@@ -91,20 +91,10 @@ class UpcomingAdapter(
         private val binding: MangaListItemBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
-            setCards(showOutline, binding.card, binding.unreadDownloadBadge.badgeView)
+            setupUpcomingRow(binding, showOutline)
         }
 
-        fun bind(entry: UpcomingEntry) {
-            val context = itemView.context
-            binding.title.text = entry.manga.title
-            binding.inLibraryBadge.badge.isVisible = false
-            binding.duplicateInLibraryBadge.duplicateBadge.isVisible = false
-            binding.subtitle.text =
-                context.resources.getQuantityString(R.plurals.upcoming_interval, entry.intervalDays, entry.intervalDays)
-            binding.coverThumbnail.dispose()
-            binding.coverThumbnail.loadManga(entry.manga)
-            itemView.setOnClickListener { onClick(entry.manga) }
-        }
+        fun bind(entry: UpcomingEntry) = bindUpcomingRow(binding, entry, showDay = false, onClick = onClick)
     }
 
     companion object {
@@ -122,5 +112,45 @@ class UpcomingAdapter(
                     set(Calendar.MILLISECOND, 0)
                 }.timeInMillis
     }
+}
+
+/** One-time setup of a library list row used for an upcoming series. */
+internal fun setupUpcomingRow(
+    binding: MangaListItemBinding,
+    showOutline: Boolean,
+) {
+    setCards(showOutline, binding.card, binding.unreadDownloadBadge.badgeView)
+    binding.inLibraryBadge.badge.isVisible = false
+    binding.duplicateInLibraryBadge.duplicateBadge.isVisible = false
+}
+
+/**
+ * @param showDay prefix the subtitle with the expected day, for lists without day headings.
+ */
+internal fun bindUpcomingRow(
+    binding: MangaListItemBinding,
+    entry: UpcomingEntry,
+    showDay: Boolean,
+    onClick: (Manga) -> Unit,
+) {
+    val resources = binding.root.resources
+    binding.title.text = entry.manga.title
+    val interval = resources.getQuantityString(R.plurals.upcoming_interval, entry.intervalDays, entry.intervalDays)
+    binding.subtitle.text =
+        if (showDay) {
+            val today = UpcomingAdapter.startOfDay(System.currentTimeMillis())
+            val day =
+                DateUtils.getRelativeTimeSpanString(
+                    UpcomingAdapter.startOfDay(entry.expected),
+                    today,
+                    DateUtils.DAY_IN_MILLIS,
+                )
+            "$day · $interval"
+        } else {
+            interval
+        }
+    binding.coverThumbnail.dispose()
+    binding.coverThumbnail.loadManga(entry.manga)
+    binding.root.setOnClickListener { onClick(entry.manga) }
 }
 // 8SIX <--

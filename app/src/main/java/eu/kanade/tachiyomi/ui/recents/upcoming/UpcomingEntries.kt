@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.ui.recents.upcoming
 
+import com.pushtorefresh.storio.sqlite.queries.RawQuery
+import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.tables.ChapterTable
+import eu.kanade.tachiyomi.data.database.tables.MangaTable
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.chapter.ReleasePrediction
 import java.util.concurrent.TimeUnit
@@ -17,6 +21,43 @@ data class UpcomingEntry(
 object UpcomingEntries {
     /** Only series expected within this many days are listed. */
     const val HORIZON_DAYS = 60L
+
+    /** Loads and builds the list from the database. Blocking: call it off the main thread. */
+    fun load(
+        db: DatabaseHelper,
+        now: Long,
+    ): List<UpcomingEntry> {
+        val mangas = db.getFavoriteMangas().executeAsBlocking().filter { it.status == SManga.ONGOING }
+        if (mangas.isEmpty()) return emptyList()
+        return build(mangas, ongoingUploadDates(db), now)
+    }
+
+    /**
+     * Only the two columns the estimate needs, for ongoing library series: loading full chapter
+     * objects for a whole library would allocate hundreds of thousands of them.
+     */
+    private fun ongoingUploadDates(db: DatabaseHelper): Map<Long, List<Long>> {
+        val query =
+            RawQuery
+                .builder()
+                .query(
+                    """
+                    SELECT C.${ChapterTable.COL_MANGA_ID}, C.${ChapterTable.COL_DATE_UPLOAD}
+                    FROM ${ChapterTable.TABLE} C
+                    JOIN ${MangaTable.TABLE} M ON M.${MangaTable.COL_ID} = C.${ChapterTable.COL_MANGA_ID}
+                    WHERE M.${MangaTable.COL_FAVORITE} = 1
+                    AND M.${MangaTable.COL_STATUS} = ${SManga.ONGOING}
+                    AND C.${ChapterTable.COL_DATE_UPLOAD} > 0
+                    """.trimIndent(),
+                ).build()
+        val result = HashMap<Long, MutableList<Long>>()
+        db.lowLevel().rawQuery(query).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.getOrPut(cursor.getLong(0)) { ArrayList() }.add(cursor.getLong(1))
+            }
+        }
+        return result
+    }
 
     /**
      * Builds the upcoming list for ongoing library manga, soonest first. Hidden (blacklisted)

@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Recents: Upcoming is now a section of the Grouped tab, below the other sections, showing the next three expected releases with the day and usual interval, and a "View all upcoming" row that opens the full screen. It replaces the toolbar button, whose icon was also black on dark themes. The estimate is reused for five minutes instead of being recomputed on every refresh.
 - Brazilian Portuguese: translated the 292 strings that were still shown in English (fork features such as feeds, merged sources, tracker details, Upcoming, FlareSolverr, auto-scroll and storage usage).
 - Manga page: download states are read from the queue once per load instead of searching the whole queue for every chapter, so manga with many chapters open faster while a large download queue is active.
 - Library: scrolling no longer creates two settings objects on every frame to check the hopper and bottom bar auto-hide options; the settings are still read live, so changing them still takes effect immediately.
@@ -86,7 +87,6 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
-- Recents: the Upcoming toolbar icon was black on dark themes; it now uses the toolbar icon color like the other icons.
 - Settings → Advanced: "Check for beta releases" is greyed out while nightly builds are on, since nightlies replace release checks and the beta choice had no effect.
 - Adding a tracker: chapters the tracker already counts as read are now shown as read right away (with the "Marked chapters as read up to…" message) instead of only after leaving the page. The sync now uses the tracker's answer, and no longer runs when linking the tracker failed.
 - Library updates: "Auto sync progress with trackers" now also runs when an update finds new chapters, as its description says. Each manga with new chapters is refreshed on its trackers, chapters the tracker already counts as read are marked read and not auto-downloaded, and further local progress is pushed to the tracker. Manga without new chapters are not synced, so updates don't call trackers for the whole library.

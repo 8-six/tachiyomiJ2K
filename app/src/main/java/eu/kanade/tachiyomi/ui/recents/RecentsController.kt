@@ -54,6 +54,8 @@ import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.recents.options.TabbedRecentsOptionsSheet
 import eu.kanade.tachiyomi.ui.recents.upcoming.UpcomingController
+import eu.kanade.tachiyomi.ui.recents.upcoming.UpcomingEntries
+import eu.kanade.tachiyomi.ui.recents.upcoming.UpcomingSectionItem
 import eu.kanade.tachiyomi.ui.source.browse.ProgressItem
 import eu.kanade.tachiyomi.util.chapter.updateTrackChapterMarkedAsRead
 import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
@@ -70,6 +72,7 @@ import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.system.setCustomTitleAndMessage
 import eu.kanade.tachiyomi.util.system.spToPx
 import eu.kanade.tachiyomi.util.system.toInt
+import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.view.GroupedRowDivider
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.collapse
@@ -90,6 +93,7 @@ import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.updateGradiantBGRadius
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
+import kotlinx.coroutines.Job
 import java.util.Locale
 import kotlin.math.max
 
@@ -692,6 +696,12 @@ class RecentsController(
         super.onDestroyView(view)
         displaySheet?.dismiss()
         displaySheet = null
+        // 8SIX -->
+        // The next view gets a new adapter, so load the section again for it
+        upcomingJob?.cancel()
+        upcomingSection = null
+        upcomingLoadedAt = 0L
+        // 8SIX <--
     }
 
     fun refresh() = presenter.getRecents()
@@ -711,6 +721,9 @@ class RecentsController(
         adapter.removeAllScrollableHeaders()
         adapter.updateDataSet(recents)
         adapter.onLoadMoreComplete(null)
+        // 8SIX -->
+        showUpcomingSection(recents.isNotEmpty())
+        // 8SIX <--
         if (isControllerVisible) {
             activityBinding?.appBar?.lockYPos = false
         }
@@ -756,6 +769,57 @@ class RecentsController(
             lastChapterId = null
         }
     }
+
+    // 8SIX -->
+    private var upcomingSection: UpcomingSectionItem? = null
+    private var upcomingLoadedAt = 0L
+    private var upcomingJob: Job? = null
+
+    /**
+     * Adds the Upcoming section below the grouped sections. The estimate reads every chapter date of
+     * the ongoing library series, so it is reused for a few minutes instead of redone on every refresh.
+     */
+    private fun showUpcomingSection(hasRecents: Boolean) {
+        val show = hasRecents && presenter.viewType == RecentsViewType.GroupedAll && !isSearching()
+        adapter.removeAllScrollableFooters()
+        if (!show) return
+        upcomingSection?.let { adapter.addScrollableFooter(it) }
+        if (upcomingJob?.isActive == true ||
+            System.currentTimeMillis() - upcomingLoadedAt < UPCOMING_CACHE_MS
+        ) {
+            return
+        }
+        upcomingJob =
+            viewScope.launchUI {
+                val entries =
+                    withIOContext {
+                        UpcomingEntries
+                            .load(presenter.db, System.currentTimeMillis())
+                            .take(UpcomingSectionItem.MAX_ROWS)
+                    }
+                upcomingLoadedAt = System.currentTimeMillis()
+                val item =
+                    entries.takeIf { it.isNotEmpty() }?.let {
+                        UpcomingSectionItem(
+                            it,
+                            presenter.preferences.outlineOnCovers().get(),
+                            onMangaClick = { manga -> router.pushController(MangaDetailsController(manga).withFadeTransaction()) },
+                            onViewAll = { router.pushController(UpcomingController().withFadeTransaction()) },
+                        )
+                    }
+                if (item == upcomingSection) return@launchUI
+                upcomingSection = item
+                // The list may have changed type or been searched while loading
+                val stillShown =
+                    view != null &&
+                        presenter.viewType == RecentsViewType.GroupedAll &&
+                        !isSearching() &&
+                        adapter.currentItems.isNotEmpty()
+                adapter.removeAllScrollableFooters()
+                if (stillShown && item != null) adapter.addScrollableFooter(item)
+            }
+    }
+    // 8SIX <--
 
     fun updateChapterDownload(
         download: Download,
@@ -1174,11 +1238,6 @@ class RecentsController(
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            // 8SIX -->
-            R.id.action_upcoming -> {
-                router.pushController(UpcomingController().withFadeTransaction())
-            }
-            // 8SIX <--
             R.id.display_options -> {
                 displaySheet =
                     TabbedRecentsOptionsSheet(
@@ -1221,3 +1280,7 @@ class RecentsController(
         adapter.setEndlessScrollListener(this, progressItem!!)
     }
 }
+
+// 8SIX -->
+private const val UPCOMING_CACHE_MS = 5 * 60 * 1000L
+// 8SIX <--

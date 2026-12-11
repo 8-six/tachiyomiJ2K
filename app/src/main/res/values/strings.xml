@@ -108,6 +108,7 @@
     <string name="suggestions">Suggestions</string>
     <!-- 8SIX -->
     <string name="upcoming">Upcoming</string>
+    <string name="view_all_upcoming">View all upcoming</string>
     <string name="no_upcoming_series">No series in your library has a regular enough release history to estimate its next chapter</string>
     <plurals name="upcoming_interval">
         <item quantity="one">Usually every day · estimated</item>

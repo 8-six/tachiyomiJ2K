@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.widget
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -12,11 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -107,14 +109,21 @@ class ComposeBottomSheetDialog(
 
 // 8SIX -->
 
-/** The app's `draggable_pill`, drawn like in the XML sheets (25% `colorOnBackground`). */
+/**
+ * The app's `draggable_pill` (50x4dp, fully rounded), drawn like in the XML sheets (25%
+ * `colorOnBackground`). Drawn directly: `painterResource` cannot load XML shape drawables and
+ * throws at runtime.
+ */
 @Composable
 fun SheetPill(modifier: Modifier = Modifier) {
-    Image(
-        painter = painterResource(R.drawable.draggable_pill),
-        contentDescription = stringResource(R.string.drag_handle),
-        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
-        modifier = modifier.alpha(0.25f),
+    val description = stringResource(R.string.drag_handle)
+    Box(
+        modifier =
+            modifier
+                .size(width = 50.dp, height = 4.dp)
+                .alpha(0.25f)
+                .background(MaterialTheme.colorScheme.onBackground, RoundedCornerShape(percent = 50))
+                .semantics { contentDescription = description },
     )
 }
 // 8SIX <--

@@ -81,6 +81,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Opening any Compose sheet (manga edit panel, Edit all trackers, Feeds) crashed: the drag pill was loaded with Compose's `painterResource`, which cannot load the XML shape drawable `draggable_pill`. The pill is now drawn directly with the same size, shape and color.
 - Edit panel: after scrolling the content down it can be scrolled back up without closing the sheet (nested scrolling is enabled for Compose bottom sheets).
 - Recents query no longer fails: the "newly added manga" branch was missing the `bookmark_color` and `blacklisted` chapter columns added by this fork, which made the UNION invalid.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.

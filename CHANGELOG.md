@@ -60,6 +60,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ### Changed
 - Manga page: download states are read from the queue once per load instead of searching the whole queue for every chapter, so manga with many chapters open faster while a large download queue is active.
+- Library: scrolling no longer creates two settings objects on every frame to check the hopper and bottom bar auto-hide options; the settings are still read live, so changing them still takes effect immediately.
 - Manga page: the cover used to pick the page's accent color is decoded at 256 px on its short side instead of full size. The color picker only samples about 112x112 pixels, so the full decode only cost several MB of memory per page and the garbage collection afterwards. The sampled pixels differ slightly, so in rare cases the chosen accent can shift slightly.
 - Every screen asks Android for the display's highest refresh rate at the current resolution (for example 120 Hz). Some phones, Samsung and Xiaomi in particular, otherwise keep apps at 60 Hz. Android can still lower it for battery saver, heat, or a 60 Hz system setting; on phones that would otherwise lower the rate this can use somewhat more battery.
 - "Show hidden chapters" on the manga page is now remembered (across manga and restarts) instead of resetting whenever the page is left.

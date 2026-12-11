@@ -327,6 +327,12 @@ open class LibraryController(
             }
         }
 
+    // 8SIX -->
+    // Held so the per-frame scroll callback reads the values without building a preference each time
+    private val autohideHopperPref by lazy { preferences.autohideHopper() }
+    private val hideBottomNavOnScrollPref by lazy { preferences.hideBottomNavOnScroll() }
+    // 8SIX <--
+
     private var scrollListener =
         object : RecyclerView.OnScrollListener() {
             override fun onScrolled(
@@ -337,11 +343,12 @@ open class LibraryController(
                 super.onScrolled(recyclerView, dx, dy)
                 val recyclerCover = binding.recyclerCover
                 if (!recyclerCover.isClickable && isAnimatingHopper != true) {
-                    if (preferences.autohideHopper().get()) {
+                    if (autohideHopperPref.get()) { // 8SIX
                         hopperOffset += dy
                         hopperOffset = hopperOffset.coerceIn(0f, maxHopperOffset)
                     }
-                    if (!preferences.hideBottomNavOnScroll().get() ||
+                    if (!hideBottomNavOnScrollPref.get() ||
+                        // 8SIX
                         activityBinding?.bottomNav == null ||
                         isSubClass
                     ) {

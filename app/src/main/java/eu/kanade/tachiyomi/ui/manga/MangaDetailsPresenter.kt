@@ -246,14 +246,24 @@ class MangaDetailsPresenter(
      * @param chapters the list of chapter from the database.
      */
     private fun setDownloadedChapters(chapters: List<ChapterItem>) {
+        // 8SIX -->
+        // One pass over the queue instead of a search of it per chapter (chapters x queue size);
+        // the first queued download of a chapter wins, like find() did
+        val queued =
+            if (downloadManager.hasQueue()) {
+                HashMap<Long?, Download>().also { map ->
+                    downloadManager.queue.forEach { map.putIfAbsent(it.chapter.id, it) }
+                }
+            } else {
+                null
+            }
+        // 8SIX <--
         for (chapter in chapters) {
             chapter.status =
                 if (downloadManager.isChapterDownloaded(chapter, manga)) {
                     Download.State.DOWNLOADED
-                } else if (downloadManager.hasQueue()) {
-                    downloadManager.queue
-                        .find { it.chapter.id == chapter.id }
-                        ?.status ?: Download.State.default
+                } else if (queued != null) {
+                    queued[chapter.id]?.status ?: Download.State.default
                 } else if (!downloadManager.isCacheInitialized) {
                     Download.State.PENDING
                 } else {

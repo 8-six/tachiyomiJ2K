@@ -51,10 +51,14 @@
         app:showAsAction="never">
         <menu>
             <!-- KMK -->
-            <item
-                android:id="@+id/action_show_blacklisted"
-                android:checkable="true"
-                android:title="@string/show_hidden_chapters" />
+            <!-- Own group: MainActivity copies checkability per group, so the other entries stay plain -->
+            <group
+                android:id="@+id/group_show_blacklisted"
+                android:checkableBehavior="all">
+                <item
+                    android:id="@+id/action_show_blacklisted"
+                    android:title="@string/show_hidden_chapters" />
+            </group>
             <item
                 android:id="@+id/action_scanlator_priority"
                 android:title="@string/scanlator_priority" />

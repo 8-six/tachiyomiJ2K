@@ -1541,6 +1541,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             if (newItem.isVisible != isVisible) {
                 newItem.isVisible = isVisible
             }
+            // 8SIX -->
+            // Checkable items (e.g. a toggle in a submenu) must follow the source menu on every update
+            if (newItem.isChecked != oldMenuItem.isChecked) {
+                newItem.isChecked = oldMenuItem.isChecked
+            }
+            // 8SIX <--
             updateSubMenu(oldMenuItem, newItem)
             return
         }

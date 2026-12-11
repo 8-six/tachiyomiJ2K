@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.util.compose
 
 import android.content.Context
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -10,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -63,9 +66,43 @@ fun Context.toComposeColorScheme(): ColorScheme {
     )
 }
 
+// 8SIX -->
+
+/**
+ * Corner sizes of the XML theme: cards use `shapeAppearanceCornerSmall` (8dp) through the
+ * `Widget.Tachiyomi.CardView.*` styles, while Compose's default card shape is `medium` (12dp).
+ */
+private val appShapes =
+    Shapes(
+        extraSmall = RoundedCornerShape(4.dp),
+        small = RoundedCornerShape(8.dp),
+        medium = RoundedCornerShape(8.dp),
+    )
+// 8SIX <--
+
+/**
+ * @param accent the cover-based accent of the manga page (`MangaDetailsColors.accent`), so sheets
+ * opened from a themed manga page use the same accent as the page's own XML views.
+ */
 @Composable
-fun AppComposeTheme(content: @Composable () -> Unit) {
+fun AppComposeTheme(
+    accent: Int? = null,
+    content: @Composable () -> Unit,
+) {
     val context = LocalContext.current
-    val colorScheme = remember(context) { context.toComposeColorScheme() }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    val colorScheme =
+        remember(context, accent) {
+            context.toComposeColorScheme().let { scheme ->
+                // 8SIX -->
+                if (accent == null) {
+                    scheme
+                } else {
+                    val color = Color(accent)
+                    val onColor = if (ColorUtils.calculateLuminance(accent) > 0.5) Color.Black else Color.White
+                    scheme.copy(primary = color, onPrimary = onColor, secondary = color, onSecondary = onColor)
+                }
+                // 8SIX <--
+            }
+        }
+    MaterialTheme(colorScheme = colorScheme, shapes = appShapes, content = content)
 }

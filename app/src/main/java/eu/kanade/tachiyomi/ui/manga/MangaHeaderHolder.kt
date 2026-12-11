@@ -888,7 +888,7 @@ class MangaHeaderHolder(
         row.isVisible = suggestions.isNotEmpty()
         if (suggestions.isEmpty()) return
         row.setContent {
-            eu.kanade.tachiyomi.util.compose.AppComposeTheme {
+            eu.kanade.tachiyomi.util.compose.AppComposeTheme(controller.themeColors().accent) {
                 SuggestionsRow(
                     suggestions = suggestions,
                     onOpen = { controller.openSuggestion(it) },

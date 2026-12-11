@@ -1839,6 +1839,9 @@ class MangaDetailsController :
             onStatus = { item, index -> presenter.setStatus(item, index) },
             onProgress = { item, chapter -> presenter.setLastChapterRead(item, chapter) },
             onScore = { item, index -> presenter.setScore(item, index) },
+            // 8SIX -->
+            accent = themeColors.accent,
+            // 8SIX <--
         )
     }
 

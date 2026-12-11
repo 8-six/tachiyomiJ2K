@@ -40,6 +40,9 @@ import eu.kanade.tachiyomi.util.compose.AppComposeTheme
  */
 class ComposeBottomSheetDialog(
     private val activity: ComponentActivity,
+    // 8SIX -->
+    private val accent: Int? = null,
+    // 8SIX <--
 ) : BottomSheetDialog(activity) {
     private val composeView = ComposeView(activity)
 
@@ -83,7 +86,7 @@ class ComposeBottomSheetDialog(
 
     fun setContent(content: @Composable () -> Unit) {
         composeView.setContent {
-            AppComposeTheme {
+            AppComposeTheme(accent) {
                 // Establishes LocalContentColor for descendants; without it, any Text with no
                 // explicit color falls back to Compose's hardcoded black default instead of the
                 // theme's onSurface, which only happens to read fine in light mode.

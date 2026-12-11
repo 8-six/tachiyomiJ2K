@@ -62,7 +62,10 @@ class EditMangaDialog : DialogController {
     override fun onCreateDialog(savedViewState: Bundle?): Dialog {
         val activity = activity as ComponentActivity
         val state = createState(activity).also { state = it }
-        val dialog = ComposeBottomSheetDialog(activity)
+        // 8SIX -->
+        val accent = (targetController as? MangaDetailsController)?.themeColors()?.accent
+        val dialog = ComposeBottomSheetDialog(activity, accent)
+        // 8SIX <--
         val actions =
             EditMangaActions(
                 onCoverClick = { infoController.changeCover() },

@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Compose screens use the same 8dp card corners as the XML cards, and sheets opened from a manga page (edit panel, Edit all trackers) and the suggestions row use the cover-based accent color when "Theme buttons based on cover" is on.
 - Compose sheets (manga edit panel, Edit all trackers, Feeds) now look and behave like the app's other bottom sheets: the app's drag pill instead of the Material 3 handle, the sheet's own rounded themed background instead of a square surface, padding above the navigation bar, and the light/dark bar icons re-applied when the sheet is shown, as `E2EBottomSheetDialog` does.
 - Manga page suggestions are now loaded by the presenter, at most three searches one after another (stopping at the first error) instead of six in parallel, cached for the session, and no longer re-run after every tracker refresh. A new setting in Settings > Browse > Suggestions chooses never / over Wi-Fi only (default) / always, and explains that each manga page sends extra requests to its source.
 - About and the overflow menu show the build commit SHA instead of the version number.

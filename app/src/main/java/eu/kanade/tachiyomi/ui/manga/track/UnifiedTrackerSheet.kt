@@ -42,8 +42,11 @@ object UnifiedTrackerSheet {
         onStatus: (TrackItem, Int) -> Unit,
         onProgress: (TrackItem, Int) -> Unit,
         onScore: (TrackItem, Int) -> Unit,
+        // 8SIX -->
+        accent: Int? = null,
+        // 8SIX <--
     ) {
-        val dialog = ComposeBottomSheetDialog(activity)
+        val dialog = ComposeBottomSheetDialog(activity, accent)
         dialog.setContent {
             UnifiedTrackerContent(items, onStatus, onProgress, onScore)
         }

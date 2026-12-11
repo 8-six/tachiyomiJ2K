@@ -81,6 +81,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Bookmark color picker on Android 8-9: the swatches used a vertical alignment that only exists from Android 10 and were drawn at the bottom of the line; they now use baseline alignment there.
 - Manga page "Chapters" submenu: in the toolbar copy of the menu, "Scanlator priority" and "Smart scanlator merge" could show checkboxes because MainActivity made the whole group checkable, and the "Show hidden chapters" tick could go stale because the copy never updated checked states. The toggle now has its own checkable group, and checked states are copied on every update.
 - Manga page suggestions: the session cache was read on the UI thread while a background search wrote to it. Being access-ordered, even reads modify it, so this could corrupt the cache; access is now synchronized.
 - Opening any Compose sheet (manga edit panel, Edit all trackers, Feeds) crashed: the drag pill was loaded with Compose's `painterResource`, which cannot load the XML shape drawable `draggable_pill`. The pill is now drawn directly with the same size, shape and color.

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.manga.chapter
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ImageSpan
@@ -66,6 +67,9 @@ object BookmarkColorDialog {
     ) {
         // 8SIX -->
         val size = 18.dpToPx
+        // ALIGN_CENTER only exists from API 29; older versions would draw the swatch at the bottom
+        val alignment =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ImageSpan.ALIGN_CENTER else ImageSpan.ALIGN_BASELINE
         val labels =
             palette
                 .map { entry ->
@@ -75,7 +79,7 @@ object BookmarkColorDialog {
                             setBounds(0, 0, size, size)
                         }
                     SpannableString("  " + activity.getString(entry.nameRes)).apply {
-                        setSpan(ImageSpan(swatch, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        setSpan(ImageSpan(swatch, alignment), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     }
                 }.toTypedArray()
         // 8SIX <--

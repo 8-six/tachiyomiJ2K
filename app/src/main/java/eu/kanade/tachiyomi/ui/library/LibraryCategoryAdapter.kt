@@ -2,11 +2,14 @@ package eu.kanade.tachiyomi.ui.library
 
 import android.view.HapticFeedbackConstants
 import android.view.View
+import com.pushtorefresh.storio.sqlite.queries.RawQuery
 import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.davidea.flexibleadapter.items.IFlexible
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.tables.ChapterTable
+import eu.kanade.tachiyomi.data.database.tables.HistoryTable
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.ui.library.search.QueryNode
@@ -16,7 +19,13 @@ import eu.kanade.tachiyomi.util.lang.removeArticles
 import eu.kanade.tachiyomi.util.system.isLTR
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
 import eu.kanade.tachiyomi.util.system.withDefContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
 import java.util.Locale
 
@@ -71,9 +80,80 @@ class LibraryCategoryAdapter(
     fun setItems(list: List<LibraryItem>) {
         // A copy of manga always unfiltered.
         mangas = list.toList()
+        // 8SIX -->
+        preloadBubbleTimes()
+        // 8SIX <--
 
         performFilter()
     }
+
+    // 8SIX -->
+
+    /** Latest read and fetch time per manga id, for the fast scroll bubble. */
+    private class BubbleTimes(
+        val lastRead: Map<Long, Long>,
+        val lastFetched: Map<Long, Long>,
+    )
+
+    /** Written on the main thread only, once a load of the current [mangas] finishes. */
+    private var bubbleTimes: BubbleTimes? = null
+    private var bubbleGeneration = 0
+    private val bubbleScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * The bubble used to query the database on the main thread for every update while dragging.
+     * Load all values in two grouped queries in the background instead, whenever the library data
+     * changes and a category sorts by last read or date fetched.
+     */
+    private fun preloadBubbleTimes() {
+        bubbleTimes = null
+        val generation = ++bubbleGeneration
+        val needsTimes =
+            mangas.any {
+                val sort = it.header?.category?.sortingMode()
+                sort == LibrarySort.LastRead || sort == LibrarySort.DateFetched
+            }
+        if (!needsTimes) return
+        bubbleScope.launch {
+            val times =
+                try {
+                    BubbleTimes(lastRead = maxPerManga(lastReadQuery), lastFetched = maxPerManga(lastFetchedQuery))
+                } catch (e: Exception) {
+                    Timber.w(e, "Could not load fast scroll times")
+                    return@launch
+                }
+            withContext(Dispatchers.Main) {
+                if (generation == bubbleGeneration) bubbleTimes = times
+            }
+        }
+    }
+
+    private fun maxPerManga(query: String): Map<Long, Long> {
+        val db: DatabaseHelper by injectLazy()
+        val result = HashMap<Long, Long>()
+        db.lowLevel().rawQuery(RawQuery.builder().query(query).build()).use { cursor ->
+            while (cursor.moveToNext()) {
+                result[cursor.getLong(0)] = cursor.getLong(1)
+            }
+        }
+        return result
+    }
+
+    private val lastReadQuery =
+        """
+        SELECT C.${ChapterTable.COL_MANGA_ID}, MAX(H.${HistoryTable.COL_LAST_READ})
+        FROM ${HistoryTable.TABLE} H
+        JOIN ${ChapterTable.TABLE} C ON H.${HistoryTable.COL_CHAPTER_ID} = C.${ChapterTable.COL_ID}
+        GROUP BY C.${ChapterTable.COL_MANGA_ID}
+        """.trimIndent()
+
+    private val lastFetchedQuery =
+        """
+        SELECT ${ChapterTable.COL_MANGA_ID}, MAX(${ChapterTable.COL_DATE_FETCH})
+        FROM ${ChapterTable.TABLE}
+        GROUP BY ${ChapterTable.COL_MANGA_ID}
+        """.trimIndent()
+    // 8SIX <--
 
     private fun setItemsPerCategoryMap() {
         val controller = controller ?: return
@@ -231,14 +311,29 @@ class LibraryCategoryAdapter(
                             }
                             LibrarySort.DateFetched -> {
                                 val id = item.manga.id ?: return ""
-                                val history = db.getChapters(id).executeAsBlocking()
-                                val last = history.maxOfOrNull { it.date_fetch }
+                                // 8SIX -->
+                                val loaded = bubbleTimes
+                                val last =
+                                    if (loaded != null) {
+                                        // No row means the manga has no chapters, like an empty max before
+                                        loaded.lastFetched[id]
+                                    } else {
+                                        db.getChapters(id).executeAsBlocking().maxOfOrNull { it.date_fetch }
+                                    }
+                                // 8SIX <--
                                 context.timeSpanFromNow(R.string.fetched_, last ?: 0)
                             }
                             LibrarySort.LastRead -> {
                                 val id = item.manga.id ?: return ""
-                                val history = db.getHistoryByMangaId(id).executeAsBlocking()
-                                val last = history.maxOfOrNull { it.last_read }
+                                // 8SIX -->
+                                val loaded = bubbleTimes
+                                val last =
+                                    if (loaded != null) {
+                                        loaded.lastRead[id]
+                                    } else {
+                                        db.getHistoryByMangaId(id).executeAsBlocking().maxOfOrNull { it.last_read }
+                                    }
+                                // 8SIX <--
                                 context.timeSpanFromNow(R.string.read_, last ?: 0)
                             }
                             LibrarySort.Unread -> {

@@ -122,7 +122,7 @@ class MangaDetailsPresenter(
         val catalogue = source as? CatalogueSource ?: return
         if (source.id == MERGED_SOURCE_ID || source is LocalSource) return
         val mangaId = manga.id ?: return
-        suggestionCache[mangaId]?.let {
+        synchronized(suggestionCache) { suggestionCache[mangaId] }?.let {
             suggestions = it
             view?.refreshSuggestions()
             return
@@ -140,7 +140,7 @@ class MangaDetailsPresenter(
                     page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
                 }
                 val result = found.values.take(MAX_SUGGESTIONS).map { SourceSuggestion(it) }
-                suggestionCache[mangaId] = result
+                synchronized(suggestionCache) { suggestionCache[mangaId] = result }
                 withUIContext {
                     suggestions = result
                     view?.refreshSuggestions()
@@ -1355,6 +1355,8 @@ class MangaDetailsPresenter(
         // 8SIX -->
         private const val MAX_SUGGESTION_SEARCHES = 3
         private const val MAX_SUGGESTIONS = 30
+
+        // Access-ordered, so even a read changes it: only touch it inside synchronized(suggestionCache)
         private val suggestionCache =
             object : LinkedHashMap<Long, List<SourceSuggestion>>(16, 0.75f, true) {
                 override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, List<SourceSuggestion>>?) = size > 50

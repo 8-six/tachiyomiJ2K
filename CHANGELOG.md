@@ -40,7 +40,6 @@ from upstream TachiyomiJ2K are not repeated here.
 
 - Library search by bookmark color (adapted from Komikku): `bookmark_color:red` (also `bmcolor:`, colors default/red/orange/yellow/green/blue/purple/pink) finds manga with a visible chapter bookmarked in that color; an empty value finds manga without bookmarks. Supports negation like other field terms.
 
-- Related manga (adapted from Komikku): manga tracked on AniList or MangaBaka (either or both; at most 12 MangaBaka relations are looked up) get a "Related manga" overflow-menu action listing sequels, prequels, side stories and similar relations; tapping one opens Global Search for it. Shown as a dialog list, not a horizontal row; MangaBaka relations are not included.
 
 - Nested categories (adapted from Komikku): a category can be given a parent in Manage category. Child categories show as "Parent › Child" in the library header and category manager. Parent choices exclude the category itself and its descendants.
 - Smart categories: a category can be bound to a tracker status (reading, completed, plan to read) and manga move into or out of it when their tracking changes; bound subcategories only apply to manga already in the parent branch. Each category can also have its own automatic update interval (6h to weekly).
@@ -55,7 +54,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library search filter sheet: Bookmark color field (red, orange, yellow, green, blue, purple, pink) that builds the `bmcolor:` search term.
 - "Edit all trackers" sheet (Compose Material 3) in the manga overflow menu: status, chapter progress and score for every linked tracker in one place (adapted from Komikku's unified tracker editor).
 - Edit panel: a cover picker (grid like search results) with the current cover, the source's own and every cover the linked trackers offer, including all MangaBaka covers; picking one downloads it. Each field (title, author, artist, description, status, tags) has a sync button that asks the linked trackers and shows a preview of what each has before applying it.
-- Manga details: a "Suggestions" row of covers under the description with related manga found in the manga's own source by searching the keywords of its title (like Komikku's related manga; the extension related-manga API of Komikku does not exist in this app); tapping a cover opens that manga, and the arrow opens the full list. It replaces the "Related manga" menu entry. The title and arrow are now drawn in the theme colors instead of black.
+- Manga details: a "Suggestions" row of covers under the description with related manga found in the manga's own source by searching the keywords of its title (like Komikku's related manga; the extension related-manga API of Komikku does not exist in this app); tapping a cover opens that manga, and the arrow opens the full list. It replaces the AniList/MangaBaka "Related manga" menu entry added earlier in this release, which is gone; the tracker relation lookups it used are not shown anywhere at the moment. The title and arrow are now drawn in the theme colors instead of black.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed

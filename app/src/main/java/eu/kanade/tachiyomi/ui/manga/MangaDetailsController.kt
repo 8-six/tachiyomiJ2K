@@ -1829,12 +1829,6 @@ class MangaDetailsController :
     }
 
     // KMK -->
-    private fun anilistTrackId(): Long? =
-        presenter.trackList
-            .mapNotNull { it.track }
-            .firstOrNull { it.sync_id == eu.kanade.tachiyomi.data.track.TrackManager.ANILIST && it.media_id > 0 }
-            ?.media_id
-
     private fun showUnifiedTrackerEditor() {
         val activity = activity as? androidx.activity.ComponentActivity ?: return
         if (isNotOnline()) return
@@ -1849,12 +1843,6 @@ class MangaDetailsController :
             // 8SIX <--
         )
     }
-
-    private fun mangaBakaTrackId(): Long? =
-        presenter.trackList
-            .mapNotNull { it.track }
-            .firstOrNull { it.sync_id == eu.kanade.tachiyomi.data.track.TrackManager.MANGABAKA && it.media_id > 0 }
-            ?.media_id
 
     private fun loadSuggestions() {
         val context = activity ?: return

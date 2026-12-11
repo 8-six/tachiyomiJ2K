@@ -879,7 +879,7 @@ class MangaHeaderHolder(
 
     // KMK -->
 
-    /** Shows the related and recommended series of the trackers in a row of covers under the description. */
+    /** Shows manga of the same source found by title keywords in a row of covers under the description. */
     fun bindSuggestions() {
         val binding = binding ?: return
         val controller = adapter.delegate

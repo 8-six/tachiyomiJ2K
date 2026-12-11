@@ -103,7 +103,7 @@ class OverflowDialog(
         }
 
         // 8SIX -->
-        val vName = BuildInfo.commitSha
+        val vName = "v${BuildConfig.VERSION_NAME}".substringBefore("-") + " · " + BuildInfo.commitSha
         // 8SIX <--
         val newVName =
             buildSpannedString {

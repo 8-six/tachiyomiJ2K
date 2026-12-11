@@ -97,7 +97,13 @@ class AboutController : SettingsController() {
                 key = "pref_version"
                 titleRes = R.string.version
                 // 8SIX -->
-                summary = BuildInfo.commitSha
+                // Version for the updater/bug reports, SHA to tell builds of one version apart
+                summary =
+                    if (BuildConfig.DEBUG) {
+                        "r${BuildInfo.commitCount} (${BuildInfo.commitSha})"
+                    } else {
+                        "${BuildConfig.VERSION_NAME} (${BuildInfo.commitSha})"
+                    }
                 // 8SIX <--
 
                 onClick {

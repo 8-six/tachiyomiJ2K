@@ -366,6 +366,49 @@ class LibraryUpdateJob(
         notifier.cancelProgressNotification()
     }
 
+    // 8SIX -->
+
+    /**
+     * Two-way progress sync for a manga that just got new chapters: the tracker may already be past them.
+     * Only manga with new chapters are synced, so a library update doesn't call every tracker for the whole library.
+     *
+     * @return the ids of the chapters that are read after the sync, empty if nothing was synced.
+     */
+    private suspend fun syncProgressWithTrackers(manga: LibraryManga): Set<Long> {
+        val syncAll = preferences.autoSyncProgressFromTrackers()
+        val tracks = db.getTracks(manga).executeAsBlocking()
+        if (tracks.isEmpty()) return emptySet()
+        var synced = false
+        tracks.forEach { track ->
+            // Like the tracking update: self-hosted trackers always sync, the others follow the setting
+            val service =
+                trackManager.getService(track.sync_id)?.takeIf {
+                    it.isLogged && (syncAll || it is EnhancedTrackService)
+                } ?: return@forEach
+            try {
+                val newTrack = service.refresh(track)
+                db.insertTrack(newTrack).executeAsBlocking()
+                // KMK -->
+                SmartCategorySync.sync(db, newTrack.manga_id)
+                // KMK <--
+                if (syncChaptersWithTrackServiceTwoWay(db, db.getChapters(manga).executeAsBlocking(), newTrack, service) != null) {
+                    synced = true
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Timber.w(e, "Could not sync tracker progress for ${manga.title}")
+            }
+        }
+        if (!synced) return emptySet()
+        return db
+            .getChapters(manga)
+            .executeAsBlocking()
+            .filter { it.read }
+            .mapNotNull { it.id }
+            .toSet()
+    }
+    // 8SIX <--
+
     private suspend fun finishUpdates(wasStopped: Boolean = false) {
         if (!wasStopped && !isStopped) {
             extraDeferredJobs.awaitAll()
@@ -479,10 +522,16 @@ class LibraryUpdateJob(
                 if (fetchedChapters.isNotEmpty()) {
                     val newChapters = syncChaptersWithSource(db, fetchedChapters, manga, source)
                     if (newChapters.first.isNotEmpty()) {
+                        // 8SIX -->
+                        // Before downloading, so chapters the tracker says are read aren't downloaded
+                        val readOnTracker = syncProgressWithTrackers(manga)
+                        // 8SIX <--
                         if (shouldDownload) {
                             downloadChapters(
                                 manga,
-                                newChapters.first.sortedBy { it.chapter_number },
+                                // 8SIX -->
+                                newChapters.first.filter { it.id !in readOnTracker }.sortedBy { it.chapter_number },
+                                // 8SIX <--
                             )
                             hasDownloads = true
                         }

@@ -81,6 +81,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Upcoming screen: it loaded every chapter of every library series as full objects to read their upload dates, which is slow and can run out of memory on big libraries. It now reads only the series id and upload date of ongoing library series in one query. Its title no longer depends on the view existing.
 - Bookmark color picker on Android 8-9: the swatches used a vertical alignment that only exists from Android 10 and were drawn at the bottom of the line; they now use baseline alignment there.
 - Manga page "Chapters" submenu: in the toolbar copy of the menu, "Scanlator priority" and "Smart scanlator merge" could show checkboxes because MainActivity made the whole group checkable, and the "Show hidden chapters" tick could go stale because the copy never updated checked states. The toggle now has its own checkable group, and checked states are copied on every update.
 - Manga page suggestions: the session cache was read on the UI thread while a background search wrote to it. Being access-ordered, even reads modify it, so this could corrupt the cache; access is now synchronized.

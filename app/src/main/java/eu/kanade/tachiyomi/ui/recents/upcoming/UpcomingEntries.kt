@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.recents.upcoming
 
-import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.chapter.ReleasePrediction
@@ -22,10 +21,12 @@ object UpcomingEntries {
     /**
      * Builds the upcoming list for ongoing library manga, soonest first. Hidden (blacklisted)
      * chapters still count as releases: they were published even if the user hid them.
+     *
+     * @param uploadsByManga chapter upload timestamps per manga id.
      */
     fun build(
         mangas: List<Manga>,
-        chaptersByManga: Map<Long, List<Chapter>>,
+        uploadsByManga: Map<Long, List<Long>>,
         now: Long,
     ): List<UpcomingEntry> {
         val limit = now + TimeUnit.DAYS.toMillis(HORIZON_DAYS)
@@ -33,7 +34,7 @@ object UpcomingEntries {
             .asSequence()
             .filter { it.status == SManga.ONGOING }
             .mapNotNull { manga ->
-                val uploads = chaptersByManga[manga.id].orEmpty().map { it.date_upload }
+                val uploads = uploadsByManga[manga.id].orEmpty()
                 val expected = ReleasePrediction.predictNext(uploads, now) ?: return@mapNotNull null
                 if (expected > limit) return@mapNotNull null
                 val interval = ReleasePrediction.medianIntervalDays(uploads) ?: return@mapNotNull null

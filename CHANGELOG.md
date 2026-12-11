@@ -86,6 +86,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Adding a tracker: chapters the tracker already counts as read are now shown as read right away (with the "Marked chapters as read up to…" message) instead of only after leaving the page. The sync now uses the tracker's answer, and no longer runs when linking the tracker failed.
 - Library fast scroll: with a category sorted by last read or date fetched, the scroll bubble queried the database on the UI thread for every update while dragging, loading a whole chapter list or history each time. The times for all manga are now loaded once in the background (two grouped queries) whenever the library data changes; the old per-item query is only used if that load has not finished yet. The bubble text is unchanged.
 - Upcoming screen: it loaded every chapter of every library series as full objects to read their upload dates, which is slow and can run out of memory on big libraries. It now reads only the series id and upload date of ongoing library series in one query. Its title no longer depends on the view existing.
 - Bookmark color picker on Android 8-9: the swatches used a vertical alignment that only exists from Android 10 and were drawn at the bottom of the line; they now use baseline alignment there.

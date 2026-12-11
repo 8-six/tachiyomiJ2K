@@ -1166,19 +1166,37 @@ class MangaDetailsPresenter(
                         trackError(e)
                         null
                     }
-                withContext(Dispatchers.IO) {
-                    if (binding != null) {
-                        db.insertTrack(binding).executeAsBlocking()
-                        // KMK -->
-                        SmartCategorySync.sync(db, binding.manga_id)
-                        // KMK <--
-                        if (trackPreferences.autoSyncMetadata().get() && service.supportsMetadata) autoSyncMetadata()
-                    }
+                // 8SIX -->
+                val syncedUpTo =
+                    // 8SIX <--
+                    withContext(Dispatchers.IO) {
+                        if (binding != null) {
+                            db.insertTrack(binding).executeAsBlocking()
+                            // KMK -->
+                            SmartCategorySync.sync(db, binding.manga_id)
+                            // KMK <--
+                            if (trackPreferences.autoSyncMetadata().get() && service.supportsMetadata) autoSyncMetadata()
+                        }
 
-                    if (service is EnhancedTrackService || preferences.autoSyncProgressFromTrackers()) {
-                        syncChaptersWithTrackServiceTwoWay(db, db.getChapters(manga).executeAsBlocking(), item, service)
+                        // 8SIX -->
+                        // Sync with what the tracker returned, and only when binding worked
+                        if (binding != null && (service is EnhancedTrackService || preferences.autoSyncProgressFromTrackers())) {
+                            syncChaptersWithTrackServiceTwoWay(db, db.getChapters(manga).executeAsBlocking(), binding, service)
+                        } else {
+                            null
+                        }
+                        // 8SIX <--
+                    }
+                // 8SIX -->
+                if (syncedUpTo != null) {
+                    // Show the chapters the tracker marked as read right away
+                    getChapters()
+                    withContext(Dispatchers.Main) {
+                        view?.updateChapters(chapters)
+                        view?.activity?.let { it.toast(it.getString(R.string.sync_progress_from_trackers_up_to_chapter, syncedUpTo)) }
                     }
                 }
+                // 8SIX <--
                 fetchTracks()
             }
         }

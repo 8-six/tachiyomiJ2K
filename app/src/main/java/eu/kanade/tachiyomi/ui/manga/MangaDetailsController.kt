@@ -636,7 +636,12 @@ class MangaDetailsController :
                 .Builder(view.context)
                 .data(presenter.manga)
                 .allowHardware(false)
-                // Decoded at full size for the palette, keep it out of the entry the grid reads
+                // 8SIX -->
+                // Palette scales any bitmap down to about 112x112 before reading it, so a full size
+                // decode only cost memory (several MB per cover) and garbage collection
+                .size(PALETTE_DECODE_SIZE)
+                // 8SIX <--
+                // Kept out of the entry the grid reads
                 .memoryCachePolicy(CachePolicy.READ_ONLY)
                 .memoryCacheKey(presenter.manga.key())
                 .target(
@@ -2549,6 +2554,12 @@ class MangaDetailsController :
         const val MANGA_EXTRA = "manga"
 
         private const val MENU_COPY_COVER = 1
+
+        // 8SIX -->
+        /** Short side in px; still more pixels than the ~112x112 area Palette samples. */
+        private const val PALETTE_DECODE_SIZE = 256
+
+        // 8SIX <--
         private const val MENU_PASTE_COVER = 2
 
         private enum class RangeMode {

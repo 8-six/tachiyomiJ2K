@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Manga page: the cover used to pick the page's accent color is decoded at 256 px on its short side instead of full size. The color picker only samples about 112x112 pixels, so the full decode only cost several MB of memory per page and the garbage collection afterwards. The sampled pixels differ slightly, so in rare cases the chosen accent can shift slightly.
 - Every screen asks Android for the display's highest refresh rate at the current resolution (for example 120 Hz). Some phones, Samsung and Xiaomi in particular, otherwise keep apps at 60 Hz. Android can still lower it for battery saver, heat, or a 60 Hz system setting; on phones that would otherwise lower the rate this can use somewhat more battery.
 - "Show hidden chapters" on the manga page is now remembered (across manga and restarts) instead of resetting whenever the page is left.
 - The new-chapter webhook settings moved from Settings > Advanced to Settings > Library > Global updates, next to the other library update settings. The stored values are unchanged.

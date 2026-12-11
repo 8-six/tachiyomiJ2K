@@ -87,6 +87,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ### Fixed
 - Recents: the Upcoming toolbar icon was black on dark themes; it now uses the toolbar icon color like the other icons.
+- Settings → Advanced: "Check for beta releases" is greyed out while nightly builds are on, since nightlies replace release checks and the beta choice had no effect.
 - Adding a tracker: chapters the tracker already counts as read are now shown as read right away (with the "Marked chapters as read up to…" message) instead of only after leaving the page. The sync now uses the tracker's answer, and no longer runs when linking the tracker failed.
 - Library updates: "Auto sync progress with trackers" now also runs when an update finds new chapters, as its description says. Each manga with new chapters is refreshed on its trackers, chapters the tracker already counts as read are marked read and not auto-downloaded, and further local progress is pushed to the tracker. Manga without new chapters are not synced, so updates don't call trackers for the whole library.
 - Library fast scroll: with a category sorted by last read or date fetched, the scroll bubble queried the database on the UI thread for every update while dragging, loading a whole chapter list or history each time. The times for all manga are now loaded once in the background (two grouped queries) whenever the library data changes; the old per-item query is only used if that load has not finished yet. The bubble text is unchanged.

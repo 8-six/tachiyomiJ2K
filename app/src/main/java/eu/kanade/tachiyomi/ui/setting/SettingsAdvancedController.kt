@@ -164,6 +164,10 @@ class SettingsAdvancedController : SettingsController() {
                     titleRes = R.string.check_for_beta_releases
                     summaryRes = R.string.try_new_features
                     bindTo(preferences.checkForBetas())
+                    // 8SIX -->
+                    // Nightlies are checked instead of releases while on, so the beta choice has no effect
+                    preferences.checkForNightly().asImmediateFlowIn(viewScope) { isEnabled = !it }
+                    // 8SIX <--
 
                     onChange {
                         it as Boolean

@@ -627,6 +627,8 @@ class PreferencesHelper(
 
     /** 0 = never, 1 = only on Wi-Fi, 2 = always. Each load runs a few searches on the manga's source. */
     fun mangaSuggestions() = flowPrefs.getInt("manga_suggestions", 1)
+
+    fun showHiddenChapters() = flowPrefs.getBoolean("show_hidden_chapters", false)
     // 8SIX <--
 
     fun webhookEnabled() = flowPrefs.getBoolean("webhook_enabled", false)

@@ -320,8 +320,12 @@ class MangaDetailsPresenter(
 
     // KMK -->
 
-    /** Whether blacklisted chapters are revealed in the list; not persisted. */
-    var showBlacklisted = false
+    // 8SIX -->
+
+    /** Whether blacklisted chapters are revealed in the list; remembered across manga and restarts. */
+    val showBlacklisted: Boolean
+        get() = preferences.showHiddenChapters().get()
+    // 8SIX <--
 
     /** Hides or restores the chapters; hidden chapters keep their history and bookmarks. */
     fun setBlacklisted(
@@ -357,7 +361,7 @@ class MangaDetailsPresenter(
     }
 
     fun toggleShowBlacklisted() {
-        showBlacklisted = !showBlacklisted
+        preferences.showHiddenChapters().set(!showBlacklisted)
         presenterScope.launch(Dispatchers.IO) {
             getChapters()
             withContext(Dispatchers.Main) { view?.updateChapters(chapters) }

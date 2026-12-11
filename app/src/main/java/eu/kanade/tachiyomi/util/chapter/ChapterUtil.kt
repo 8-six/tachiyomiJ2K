@@ -139,7 +139,11 @@ class ChapterUtil {
         private fun bookmarkedColor(
             context: Context,
             chapter: Chapter,
-        ): Int = chapter.bookmark_color.takeIf { it != 0 } ?: context.getResourceColor(R.attr.colorPrimary)
+        ): Int =
+            // 8SIX -->
+            eu.kanade.tachiyomi.ui.manga.chapter.BookmarkColorDialog
+                .displayColor(context, chapter.bookmark_color)
+        // 8SIX <--
 
         private val volumeRegex = Regex("""(vol|volume)\.? *([0-9]+)?""", RegexOption.IGNORE_CASE)
         private val seasonRegex = Regex("""(Season |S)([0-9]+)?""")

@@ -193,4 +193,13 @@
     <color name="onTertiaryContainerYinYang">#D8E2FF</color>
     <color name="surfaceContainerLowYinYang">#272727</color>
     <color name="surfaceContainerLowestYinYang">#181818</color>
+    <!-- 8SIX: chapter bookmark colors, lighter in dark mode -->
+    <color name="bookmark_red">#EF9A9A</color>
+    <color name="bookmark_orange">#FFCC80</color>
+    <color name="bookmark_yellow">#FFF59D</color>
+    <color name="bookmark_green">#A5D6A7</color>
+    <color name="bookmark_blue">#90CAF9</color>
+    <color name="bookmark_purple">#CE93D8</color>
+    <color name="bookmark_pink">#F48FB1</color>
+    <!-- 8SIX -->
 </resources>

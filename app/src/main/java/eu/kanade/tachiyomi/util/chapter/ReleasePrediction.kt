@@ -23,15 +23,34 @@ object ReleasePrediction {
         uploadDates: List<Long>,
         now: Long,
     ): Long? {
-        val dayMillis = TimeUnit.DAYS.toMillis(1)
-        val releaseDays =
-            uploadDates
-                .filter { it > 0 }
-                .map { it / dayMillis }
-                .distinct()
-                .sorted()
-        if (releaseDays.size < MIN_RELEASE_DAYS) return null
+        val releaseDays = releaseDays(uploadDates)
+        val median = medianGap(releaseDays) ?: return null
+        val expected = ((releaseDays.last() + median) * DAY_MILLIS).toLong()
+        return expected.takeIf { it > now }
+    }
 
+    // 8SIX -->
+
+    /** The rounded median number of days between recent releases, or null like [predictNext]. */
+    fun medianIntervalDays(uploadDates: List<Long>): Int? =
+        medianGap(releaseDays(uploadDates))?.let {
+            kotlin.math
+                .round(it)
+                .toInt()
+                .coerceAtLeast(1)
+        }
+
+    private val DAY_MILLIS = TimeUnit.DAYS.toMillis(1)
+
+    private fun releaseDays(uploadDates: List<Long>) =
+        uploadDates
+            .filter { it > 0 }
+            .map { it / DAY_MILLIS }
+            .distinct()
+            .sorted()
+
+    private fun medianGap(releaseDays: List<Long>): Double? {
+        if (releaseDays.size < MIN_RELEASE_DAYS) return null
         val gaps =
             releaseDays
                 .takeLast(MAX_GAPS + 1)
@@ -43,10 +62,8 @@ object ReleasePrediction {
             } else {
                 (gaps[gaps.size / 2 - 1] + gaps[gaps.size / 2]) / 2.0
             }
-        if (median > MAX_INTERVAL_DAYS) return null
-
-        val expected = ((releaseDays.last() + median) * dayMillis).toLong()
-        return expected.takeIf { it > now }
+        return median.takeIf { it <= MAX_INTERVAL_DAYS }
     }
+    // 8SIX <--
 }
 // KMK <--

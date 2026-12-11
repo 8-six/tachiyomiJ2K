@@ -62,3 +62,20 @@ architecture are recorded as `skipped` with the reason.
 | Performance / bug-fix review (s21/s23) | reviewed | No new benchmarks claimed; library reload already supersedes pending loads and new count queries are batched |
 | Source feeds | partial | Preference-backed feeds sheet (latest/popular/saved search, per-feed retry, reorder); no per-source feed tabs |
 | Unified tracker editor | done | "Edit all trackers" sheet from the manga overflow menu; reuses existing tracker calls, no schema change |
+| Upcoming / release calendar (Mihon, Komikku) | partial | Recents toolbar > Upcoming: list grouped by estimated day (ReleasePrediction, 60-day horizon). No month grid, not tied to library update scheduling. Not device-tested |
+
+## Native-fit review (fork commits)
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Suggestions network use | done | Presenter, max 3 sequential searches, session cache, Browse setting (never / Wi-Fi / always) |
+| Compose sheets vs E2E sheets | done | App pill, rounded themed background, nav bar padding, bar appearance on attach |
+| Compose theme | done | 8dp card corners; cover accent passed to manga-page sheets and suggestions row. Typography already matched (both Material 3 defaults) |
+| Manga overflow menu | done | Chapters / Tracking submenus |
+| Bookmark colors | done | Night-aware color resources, swatch picker; stored values unchanged |
+| Settings dialogs | partial | Source category name field + delete confirmation; webhook moved to Library > Global updates. Storage usage stays a checkbox dialog (matches J2K's own cleanup dialogs) |
+| Smart categories vs Group by tracking status | skipped | No functional conflict: grouping is a view, smart categories move manga between real categories. Kept both |
+| Backup proto numbers 801/811+ | skipped | Changing them would break this fork's existing backups; other forks' numbers were not verified |
+| Hidden chapters toggle | done | Persisted preference. Tracker error flag stays in-memory (it describes the last refresh of this session) |
+| About version | done | Version + SHA |
+| Related manga changelog | done | Contradiction fixed, dead helpers removed; tracker relation APIs remain unused |

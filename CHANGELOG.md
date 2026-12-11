@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Upcoming screen (calendar icon in the Recents toolbar): ongoing library series grouped by the day their next chapter is expected, with Recents-style day headings ("Tomorrow · 3 manga") and each series' usual interval. Dates are estimates from each series' own release history (median gap between recent release days, listed up to 60 days ahead), since sources do not announce release dates. Series with fewer than four release days or releases rarer than every 90 days are not listed. Like Mihon's and Komikku's Upcoming screens in purpose; this fork's own estimate, and a list rather than a month grid. Not device-tested.
 - `AGENTS.md` with the rules for working on this fork (anonymous local commits, feature branches, no
   pushing, fork markers, verification commands, changelog upkeep), adapted from Komikku's guide.
 
@@ -85,6 +86,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `ReleasePrediction` exposes the median release interval; tests for the Upcoming list.
 - `.editorconfig`: ktlint no longer flags `@Composable` functions for starting with a capital letter (the Compose naming convention), which removes 30 of the existing `lintKotlin` errors. `lintKotlin` still fails on about 290 older upstream/fork issues (mostly property naming).
 - Build/CI: commit count, commit SHA and build time moved from `BuildConfig` to generated string resources read through `BuildInfo`, so a new commit no longer invalidates the Kotlin compilation of the whole app; the nightly workflow reads/writes the Gradle cache only on `master` with cleanup, and the CI Gradle properties use 4 workers, parallel execution and the build cache.
 - The CI release workflow (`build_push.yml`) no longer runs on push; it is manual-only for now, so nightly builds are the only automatic releases.

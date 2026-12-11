@@ -107,6 +107,12 @@
     <string name="cover_source">Source cover</string>
     <string name="suggestions">Suggestions</string>
     <!-- 8SIX -->
+    <string name="upcoming">Upcoming</string>
+    <string name="no_upcoming_series">No series in your library has a regular enough release history to estimate its next chapter</string>
+    <plurals name="upcoming_interval">
+        <item quantity="one">Usually every day · estimated</item>
+        <item quantity="other">Usually every %d days · estimated</item>
+    </plurals>
     <string name="show_manga_suggestions">Show suggestions on the manga page</string>
     <string name="manga_suggestions_info">Suggestions search the manga\'s own source for words of its title. Each manga page then sends a few extra requests to that source, which some sources rate-limit.</string>
     <!-- 8SIX -->

@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.ui.main.TabbedInterface
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.recents.options.TabbedRecentsOptionsSheet
+import eu.kanade.tachiyomi.ui.recents.upcoming.UpcomingController
 import eu.kanade.tachiyomi.ui.source.browse.ProgressItem
 import eu.kanade.tachiyomi.util.chapter.updateTrackChapterMarkedAsRead
 import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
@@ -1173,6 +1174,11 @@ class RecentsController(
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            // 8SIX -->
+            R.id.action_upcoming -> {
+                router.pushController(UpcomingController().withFadeTransaction())
+            }
+            // 8SIX <--
             R.id.display_options -> {
                 displaySheet =
                     TabbedRecentsOptionsSheet(

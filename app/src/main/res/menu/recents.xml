@@ -10,6 +10,14 @@
         app:actionViewClass="eu.kanade.tachiyomi.ui.base.MiniSearchView"
         app:showAsAction="ifRoom|collapseActionView" />
 
+    <!-- 8SIX -->
+    <item
+        android:id="@+id/action_upcoming"
+        android:icon="@drawable/ic_calendar_text_outline_24dp"
+        android:title="@string/upcoming"
+        app:showAsAction="ifRoom" />
+    <!-- 8SIX -->
+
     <item
         android:id="@+id/display_options"
         android:icon="@drawable/ic_tune_24dp"

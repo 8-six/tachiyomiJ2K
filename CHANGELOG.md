@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Brazilian Portuguese: translated the 292 strings that were still shown in English (fork features such as feeds, merged sources, tracker details, Upcoming, FlareSolverr, auto-scroll and storage usage).
 - Manga page: download states are read from the queue once per load instead of searching the whole queue for every chapter, so manga with many chapters open faster while a large download queue is active.
 - Library: scrolling no longer creates two settings objects on every frame to check the hopper and bottom bar auto-hide options; the settings are still read live, so changing them still takes effect immediately.
 - Manga page: the cover used to pick the page's accent color is decoded at 256 px on its short side instead of full size. The color picker only samples about 112x112 pixels, so the full decode only cost several MB of memory per page and the garbage collection afterwards. The sampled pixels differ slightly, so in rare cases the chosen accent can shift slightly.

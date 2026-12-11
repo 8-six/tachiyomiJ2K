@@ -1374,6 +1374,11 @@ class MangaDetailsController :
             isChecked = presenter.showBlacklisted
         }
         // KMK <--
+        // 8SIX -->
+        listOf(R.id.action_chapter_options, R.id.action_tracking_options).forEach { id ->
+            menu.findItem(id)?.let { group -> group.isVisible = group.subMenu?.hasVisibleItems() == true }
+        }
+        // 8SIX <--
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

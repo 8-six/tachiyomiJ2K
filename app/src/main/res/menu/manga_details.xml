@@ -44,29 +44,46 @@
         android:title="@string/mark_all_as_unread"
         app:showAsAction="never" />
 
-    <!-- KMK -->
+    <!-- 8SIX: fork per-manga options grouped instead of one flat list -->
     <item
-        android:id="@+id/action_edit_trackers"
-        android:title="@string/edit_all_trackers"
-        app:showAsAction="never" />
+        android:id="@+id/action_chapter_options"
+        android:title="@string/chapters"
+        app:showAsAction="never">
+        <menu>
+            <!-- KMK -->
+            <item
+                android:id="@+id/action_show_blacklisted"
+                android:checkable="true"
+                android:title="@string/show_hidden_chapters" />
+            <item
+                android:id="@+id/action_scanlator_priority"
+                android:title="@string/scanlator_priority" />
+            <item
+                android:id="@+id/action_smart_merge_mode"
+                android:title="@string/smart_scanlator_merge" />
+            <!-- KMK -->
+        </menu>
+    </item>
+
     <item
-        android:id="@+id/action_scanlator_priority"
-        android:title="@string/scanlator_priority"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_preferred_tracker"
-        android:title="@string/preferred_tracker"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_smart_merge_mode"
-        android:title="@string/smart_scanlator_merge"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_show_blacklisted"
-        android:checkable="true"
-        android:title="@string/show_hidden_chapters"
-        app:showAsAction="never" />
-    <!-- KMK -->
+        android:id="@+id/action_tracking_options"
+        android:title="@string/tracking"
+        app:showAsAction="never">
+        <menu>
+            <!-- KMK -->
+            <item
+                android:id="@+id/action_edit_trackers"
+                android:title="@string/edit_all_trackers" />
+            <item
+                android:id="@+id/action_preferred_tracker"
+                android:title="@string/preferred_tracker" />
+            <!-- KMK -->
+            <item
+                android:id="@+id/action_sync_details"
+                android:title="@string/sync_details_from_trackers" />
+        </menu>
+    </item>
+    <!-- 8SIX -->
 
     <item
         android:id="@+id/action_refresh_tracking"
@@ -97,12 +114,6 @@
         android:id="@+id/action_edit"
         android:icon="@drawable/ic_edit_24dp"
         android:title="@string/edit"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_sync_details"
-        android:icon="@drawable/ic_refresh_24dp"
-        android:title="@string/sync_details_from_trackers"
         app:showAsAction="never" />
 
     <item

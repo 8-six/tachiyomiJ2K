@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.util.system.getThemeWithExtras
+import eu.kanade.tachiyomi.util.system.requestHighestRefreshRate
 import eu.kanade.tachiyomi.util.system.setLocaleByAppCompat
 import eu.kanade.tachiyomi.util.system.setThemeByPref
 import uy.kohesive.injekt.injectLazy
@@ -18,6 +19,9 @@ abstract class BaseThemedActivity : AppCompatActivity() {
         updatedTheme = null
         setThemeByPref(preferences)
         super.onCreate(savedInstanceState)
+        // 8SIX -->
+        requestHighestRefreshRate()
+        // 8SIX <--
     }
 
     override fun getTheme(): Resources.Theme {

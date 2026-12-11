@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Every screen asks Android for the display's highest refresh rate at the current resolution (for example 120 Hz). Some phones, Samsung and Xiaomi in particular, otherwise keep apps at 60 Hz. Android can still lower it for battery saver, heat, or a 60 Hz system setting; on phones that would otherwise lower the rate this can use somewhat more battery.
 - "Show hidden chapters" on the manga page is now remembered (across manga and restarts) instead of resetting whenever the page is left.
 - The new-chapter webhook settings moved from Settings > Advanced to Settings > Library > Global updates, next to the other library update settings. The stored values are unchanged.
 - Source categories: the name prompt uses the same outlined text field as Save search, the OK button stays disabled for an empty or existing name (with an error message), and deleting a category asks for confirmation.

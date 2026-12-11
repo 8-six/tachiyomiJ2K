@@ -6,6 +6,8 @@ plugins {
 allprojects {
     repositories {
         google()
+        // Google's mirror of Maven Central: CI runners get HTTP 429 from repo.maven.apache.org
+        maven { setUrl("https://maven-central.storage-download.googleapis.com/maven2/") }
         mavenCentral()
         maven { setUrl("https://jitpack.io") }
         maven { setUrl("https://plugins.gradle.org/m2/") }
@@ -34,6 +36,8 @@ buildscript {
         classpath("com.google.firebase:firebase-crashlytics-gradle:3.0.6")
     }
     repositories {
+        // Google's mirror of Maven Central: CI runners get HTTP 429 from repo.maven.apache.org
+        maven { setUrl("https://maven-central.storage-download.googleapis.com/maven2/") }
         gradlePluginPortal()
         google()
         mavenCentral()

@@ -13,7 +13,7 @@
     <!-- 8SIX -->
     <item
         android:id="@+id/action_upcoming"
-        android:icon="@drawable/ic_calendar_text_outline_24dp"
+        android:icon="@drawable/ic_upcoming_24dp"
         android:title="@string/upcoming"
         app:showAsAction="ifRoom" />
     <!-- 8SIX -->

@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Scanlators (inspired by Hyoukan, re-implemented for this app): the manga page's Chapters menu has a "Scanlators" sheet replacing the priority dialog. It sets the smart merge mode, orders groups by long-press dragging, shows or hides groups, and shows each group's coverage ("24 chapters · 1–20, 22–25"). "Smart scanlator merge" is now a checkable quick toggle in the same menu, and it is on by default for anyone who never changed it. Groups you haven't ranked now follow the group covering the most chapters instead of the source order. Groups that split a series still keep all their chapters, since only chapters with the same number compete. No database or backup change: it uses the existing priority, filter and merge-mode columns.
 - Recents: Upcoming is now a section of the Grouped tab, below the other sections, showing the next three expected releases with the day and usual interval, and a "View all upcoming" row that opens the full screen. It replaces the toolbar button, whose icon was also black on dark themes. The estimate is reused for five minutes instead of being recomputed on every refresh.
 - Brazilian Portuguese: translated the 292 strings that were still shown in English (fork features such as feeds, merged sources, tracker details, Upcoming, FlareSolverr, auto-scroll and storage usage).
 - Manga page: download states are read from the queue once per load instead of searching the whole queue for every chapter, so manga with many chapters open faster while a large download queue is active.
@@ -101,6 +102,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Tests: `ScanlatorCoverageTest` covers chapter ranges, coverage ordering, the most complete group winning duplicates, and split groups keeping their chapters.
 - Gradle resolves Maven Central artifacts through Google's Maven Central mirror first (root and `buildSrc`, including a new `buildSrc/settings.gradle.kts` for the kotlin-dsl plugin). The nightly CI build had failed because repo.maven.apache.org answered HTTP 429 (Too Many Requests) to the GitHub runner.
 - `ReleasePrediction` exposes the median release interval; tests for the Upcoming list.
 - `.editorconfig`: ktlint no longer flags `@Composable` functions for starting with a capital letter (the Compose naming convention), which removes 30 of the existing `lintKotlin` errors. `lintKotlin` still fails on about 290 older upstream/fork issues (mostly property naming).

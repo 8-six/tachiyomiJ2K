@@ -60,6 +60,11 @@
     <string name="smart_merge_follow_global">Follow global setting</string>
     <string name="smart_merge_always">Always on for this manga</string>
     <string name="smart_merge_never">Always off for this manga</string>
+    <string name="scanlator_sheet_info">Long-press and drag a group to choose which one is shown when several have the same chapter. Groups you haven\'t ranked follow, the one covering the most chapters first. Unchecked groups are hidden.</string>
+    <plurals name="scanlator_coverage">
+        <item quantity="one">%1$d chapter · %2$s</item>
+        <item quantity="other">%1$d chapters · %2$s</item>
+    </plurals>
     <string name="browse_source_category">Source category</string>
     <string name="auto_reread">Auto reread</string>
     <string name="auto_reread_summary">When you start a completed manga over, mark its chapters unread</string>

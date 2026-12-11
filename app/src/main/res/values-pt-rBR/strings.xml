@@ -1147,6 +1147,12 @@
     <string name="smart_merge_follow_global">Seguir configuração global</string>
     <string name="smart_merge_always">Sempre ativada para este mangá</string>
     <string name="smart_merge_never">Sempre desativada para este mangá</string>
+    <string name="scanlator_sheet_info">Toque e segure um grupo e arraste para escolher qual aparece quando vários têm o mesmo capítulo. Grupos que você não ordenou vêm depois, primeiro o que cobre mais capítulos. Grupos desmarcados ficam ocultos.</string>
+    <plurals name="scanlator_coverage">
+        <item quantity="one">%1$d capítulo · %2$s</item>
+        <item quantity="many">%1$d capítulos · %2$s</item>
+        <item quantity="other">%1$d capítulos · %2$s</item>
+    </plurals>
     <string name="browse_source_category">Categoria de fontes</string>
     <string name="auto_reread">Releitura automática</string>
     <string name="auto_reread_summary">Ao recomeçar um mangá concluído, marca seus capítulos como não lidos</string>

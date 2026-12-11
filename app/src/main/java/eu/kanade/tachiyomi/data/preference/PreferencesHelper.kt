@@ -471,7 +471,7 @@ class PreferencesHelper(
     fun skipDupe() = flowPrefs.getBoolean("skip_dupe", false)
 
     // KMK -->
-    fun smartScanlatorMerge() = flowPrefs.getBoolean("smart_scanlator_merge", false)
+    fun smartScanlatorMerge() = flowPrefs.getBoolean("smart_scanlator_merge", true) // 8SIX: on by default
 
     /** 0 off, 1 ask, 2 reset automatically when a completed manga is restarted. */
     fun autoReread() = flowPrefs.getInt("auto_reread", 0)

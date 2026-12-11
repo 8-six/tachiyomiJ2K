@@ -58,13 +58,15 @@
                 <item
                     android:id="@+id/action_show_blacklisted"
                     android:title="@string/show_hidden_chapters" />
+                <!-- 8SIX: quick toggle, the full mode choice is in the scanlators sheet -->
+                <item
+                    android:id="@+id/action_smart_merge_mode"
+                    android:title="@string/smart_scanlator_merge" />
             </group>
+            <!-- 8SIX: opens the scanlators sheet (priority, shown groups, coverage) -->
             <item
                 android:id="@+id/action_scanlator_priority"
-                android:title="@string/scanlator_priority" />
-            <item
-                android:id="@+id/action_smart_merge_mode"
-                android:title="@string/smart_scanlator_merge" />
+                android:title="@string/scanlators" />
             <!-- KMK -->
         </menu>
     </item>

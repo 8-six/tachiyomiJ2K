@@ -137,15 +137,23 @@ class ChapterFilter(
             }
 
         /**
-         * Keeps one chapter per recognized chapter number: the one whose scanlators rank best in [priority]
-         * (unlisted scanlators rank last), then the earliest in the source list. Nothing is deleted.
+         * Keeps one chapter per recognized chapter number: the one whose scanlators rank best in [priority],
+         * then the earliest in the source list. Nothing is deleted. Groups that split the work keep all
+         * their chapters, since only chapters with the same number compete.
          */
         fun <T : Chapter> List<T>.smartMerged(priority: List<String>): List<T> {
+            // 8SIX -->
+            // Groups the user didn't rank follow it, the one covering the most chapters first
+            val numbers = ScanlatorCoverage.numbersByScanlator(this)
+            val order = ScanlatorCoverage.order(numbers.keys, priority, numbers.mapValues { it.value.size })
+            val rankOf = HashMap<String, Int>(order.size).apply { order.forEachIndexed { index, name -> put(name, index) } }
+
             fun rank(chapter: T): Int =
                 ChapterUtil
                     .getScanlators(chapter.scanlator)
-                    .minOfOrNull { priority.indexOf(it).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
+                    .minOfOrNull { rankOf[it] ?: Int.MAX_VALUE }
                     ?: Int.MAX_VALUE
+            // 8SIX <--
             val best =
                 filter { it.isRecognizedNumber }
                     .groupBy { it.chapter_number }

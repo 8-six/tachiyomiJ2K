@@ -57,7 +57,7 @@ architecture are recorded as `skipped` with the reason.
 | Nested categories | partial | Parent assignment, "Parent › Child" labels, backup/restore; no tree tabs/chips, no include/exclude-descendant filters |
 | Smart categories / update schedules | partial | reading/completed/plan-to-read buckets only; schedule applies to automatic updates only |
 | Chapter blacklist | done (core) | DB v23 + backup 802; hide/reveal, reader/recents/next-unread/library counts aware; URL+scanlator identity fallback not needed (hidden by chapter row id) |
-| Scanlator priority + Smart Merge | done (core) | DB v24/v25 + backup 811/812, priority dialog, global toggle + per-manga override, library counts; deep-link resolve to the merged representative not done |
+| Scanlator priority + Smart Merge | done (core) | DB v24/v25 + backup 811/812, scanlators sheet (drag priority, shown groups, coverage with chapter ranges; Hyoukan-style), on by default, unranked groups ordered by coverage, quick toggle in the Chapters menu, library counts; deep-link resolve to the merged representative not done |
 | Backups / migrations review (s15/s16) | done (reviewed) | All new fields (chapter 801/802, manga 811/812, category 803-805, feeds + saved searches via app preferences) round-trip; SyncYomi not present in J2K, Fillermark migration N/A |
 | Performance / bug-fix review (s21/s23) | reviewed | No new benchmarks claimed; library reload already supersedes pending loads and new count queries are batched |
 | Source feeds | partial | Preference-backed feeds sheet (latest/popular/saved search, per-feed retry, reorder); no per-source feed tabs |

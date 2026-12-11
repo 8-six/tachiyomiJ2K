@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.all.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
 import eu.kanade.tachiyomi.ui.manga.chapter.ChapterItem
+import eu.kanade.tachiyomi.ui.manga.chapter.ScanlatorSettings
 import eu.kanade.tachiyomi.ui.manga.track.TrackItem
 import eu.kanade.tachiyomi.ui.manga.track.TrackingBottomSheet
 import eu.kanade.tachiyomi.ui.security.SecureActivityDelegate
@@ -369,6 +370,24 @@ class MangaDetailsPresenter(
         db.updateMangaFilteredScanlators(manga).executeAsBlocking()
         asyncUpdateMangaAndChapters()
     }
+
+    // 8SIX -->
+
+    /** Saves the scanlators sheet in one write and one chapter refresh. */
+    fun setScanlatorSettings(settings: ScanlatorSettings) {
+        manga.smart_merge_mode = settings.mergeMode
+        settings.priority?.let { priority ->
+            manga.scanlator_priority = priority.takeIf { it.isNotEmpty() }?.joinToString(ChapterUtil.scanlatorSeparator)
+        }
+        manga.filtered_scanlators =
+            settings.hidden
+                .filter { it in allChapterScanlators }
+                .takeIf { it.isNotEmpty() && it.size < allChapterScanlators.size }
+                ?.let { ChapterUtil.getScanlatorString(it.toSet()) }
+        db.updateMangaFilteredScanlators(manga).executeAsBlocking()
+        asyncUpdateMangaAndChapters()
+    }
+    // 8SIX <--
 
     fun toggleShowBlacklisted() {
         preferences.showHiddenChapters().set(!showBlacklisted)

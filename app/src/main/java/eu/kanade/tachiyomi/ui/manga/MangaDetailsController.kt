@@ -89,6 +89,7 @@ import eu.kanade.tachiyomi.ui.manga.chapter.BookmarkColorDialog
 import eu.kanade.tachiyomi.ui.manga.chapter.ChapterHolder
 import eu.kanade.tachiyomi.ui.manga.chapter.ChapterItem
 import eu.kanade.tachiyomi.ui.manga.chapter.ChaptersSortBottomSheet
+import eu.kanade.tachiyomi.ui.manga.chapter.ScanlatorsSheet
 import eu.kanade.tachiyomi.ui.manga.track.TrackItem
 import eu.kanade.tachiyomi.ui.manga.track.TrackingBottomSheet
 import eu.kanade.tachiyomi.ui.migration.MergeSearchController
@@ -101,7 +102,9 @@ import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceController
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchController
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.addOrRemoveToFavorites
+import eu.kanade.tachiyomi.util.chapter.ChapterFilter
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
+import eu.kanade.tachiyomi.util.chapter.ScanlatorCoverage
 import eu.kanade.tachiyomi.util.chapter.updateTrackChapterMarkedAsRead
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.moveCategories
@@ -1052,21 +1055,13 @@ class MangaDetailsController :
     }
 
     // KMK -->
-    private fun showSmartMergeMode() {
-        val activity = activity ?: return
-        val labels =
-            listOf(R.string.smart_merge_follow_global, R.string.smart_merge_always, R.string.smart_merge_never)
-                .map { activity.getString(it) }
-                .toTypedArray()
-        activity
-            .materialAlertDialog()
-            .setTitle(R.string.smart_scanlator_merge)
-            .setSingleChoiceItems(labels, presenter.manga.smart_merge_mode) { dialog, which ->
-                presenter.setSmartMergeMode(which)
-                dialog.dismiss()
-            }.setNegativeButton(android.R.string.cancel, null)
-            .show()
+    // 8SIX -->
+
+    /** Turns smart merge on or off for this manga only; "follow the global setting" is in the scanlators sheet. */
+    private fun toggleSmartMerge() {
+        presenter.setSmartMergeMode(if (ChapterFilter.smartMergeEnabled(presenter.manga)) 2 else 1)
     }
+    // 8SIX <--
 
     private fun showPreferredTracker() {
         val activity = activity ?: return
@@ -1088,23 +1083,30 @@ class MangaDetailsController :
             .show()
     }
 
+    // 8SIX -->
     private fun showScanlatorPriority() {
-        val activity = activity ?: return
-        val scanlators = presenter.allChapterScanlators.toList()
-        val ranked = ChapterUtil.getScanlators(presenter.manga.scanlator_priority).filter { it in scanlators }.toMutableList()
-        activity
-            .materialAlertDialog()
-            .setTitle(R.string.scanlator_priority)
-            .setMultiChoiceItems(
-                scanlators.map { name -> name }.toTypedArray(),
-                scanlators.map { it in ranked }.toBooleanArray(),
-            ) { _, which, checked ->
-                if (checked) ranked.add(scanlators[which]) else ranked.remove(scanlators[which])
-            }.setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(android.R.string.ok) { _, _ -> presenter.setScanlatorPriority(ranked.toList()) }
-            .setNeutralButton(R.string.reset) { _, _ -> presenter.setScanlatorPriority(emptyList()) }
-            .show()
+        val activity = activity as? androidx.activity.ComponentActivity ?: return
+        val stats = ScanlatorCoverage.stats(presenter.allChapters.map { it.chapter })
+        val order =
+            ScanlatorCoverage.order(
+                presenter.allChapterScanlators,
+                ChapterUtil.getScanlators(presenter.manga.scanlator_priority),
+                stats.mapValues { it.value.count },
+            )
+        ScanlatorsSheet.show(
+            activity,
+            accent = themeColors.accent,
+            mergeMode = presenter.manga.smart_merge_mode,
+            order = order,
+            stats = stats,
+            hidden =
+                presenter.manga.filtered_scanlators
+                    ?.let { ChapterUtil.getScanlators(it).toSet() }
+                    .orEmpty(),
+            onSave = { presenter.setScanlatorSettings(it) },
+        )
     }
+    // 8SIX <--
 
     private fun setBookmarkColor(item: ChapterItem) {
         val activity = activity ?: return
@@ -1365,9 +1367,12 @@ class MangaDetailsController :
         menu.findItem(R.id.action_preferred_tracker)?.isVisible =
             !presenter.isLockedFromSearch &&
             presenter.trackedMetadataServices().size > 1
-        menu.findItem(R.id.action_smart_merge_mode)?.isVisible =
-            !presenter.isLockedFromSearch &&
-            presenter.allChapterScanlators.size > 1
+        menu.findItem(R.id.action_smart_merge_mode)?.apply {
+            isVisible = !presenter.isLockedFromSearch && presenter.allChapterScanlators.size > 1
+            // 8SIX -->
+            isChecked = ChapterFilter.smartMergeEnabled(presenter.manga)
+            // 8SIX <--
+        }
         menu.findItem(R.id.action_scanlator_priority)?.isVisible =
             !presenter.isLockedFromSearch &&
             presenter.allChapterScanlators.size > 1
@@ -1392,7 +1397,12 @@ class MangaDetailsController :
             // KMK -->
             R.id.action_scanlator_priority -> showScanlatorPriority()
             R.id.action_edit_trackers -> showUnifiedTrackerEditor()
-            R.id.action_smart_merge_mode -> showSmartMergeMode()
+            R.id.action_smart_merge_mode -> {
+                // 8SIX -->
+                toggleSmartMerge()
+                activity?.invalidateOptionsMenu()
+                // 8SIX <--
+            }
             R.id.action_preferred_tracker -> showPreferredTracker()
             R.id.action_show_blacklisted -> {
                 presenter.toggleShowBlacklisted()

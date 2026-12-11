@@ -86,6 +86,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `.editorconfig`: ktlint no longer flags `@Composable` functions for starting with a capital letter (the Compose naming convention), which removes 30 of the existing `lintKotlin` errors. `lintKotlin` still fails on about 290 older upstream/fork issues (mostly property naming).
 - Build/CI: commit count, commit SHA and build time moved from `BuildConfig` to generated string resources read through `BuildInfo`, so a new commit no longer invalidates the Kotlin compilation of the whole app; the nightly workflow reads/writes the Gradle cache only on `master` with cleanup, and the CI Gradle properties use 4 workers, parallel execution and the build cache.
 - The CI release workflow (`build_push.yml`) no longer runs on push; it is manual-only for now, so nightly builds are the only automatic releases.
 - The Nightly workflow now runs on every push to `master` (ignoring docs/markdown-only changes) instead of the daily schedule; manual runs still work.

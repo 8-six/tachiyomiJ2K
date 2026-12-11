@@ -59,6 +59,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Manga page suggestions are now loaded by the presenter, at most three searches one after another (stopping at the first error) instead of six in parallel, cached for the session, and no longer re-run after every tracker refresh. A new setting in Settings > Browse > Suggestions chooses never / over Wi-Fi only (default) / always, and explains that each manga page sends extra requests to its source.
 - About and the overflow menu show the build commit SHA instead of the version number.
 - Removed the "next chapter around <date>" estimate from the manga page chapter header.
 - The edit panel opens as a half-height drawer with a fixed header (drag handle, title, Save/Cancel) instead of covering the whole screen, and stops below the status bar when expanded.

@@ -30,12 +30,14 @@ import eu.kanade.tachiyomi.data.track.TrackMetadataSync
 import eu.kanade.tachiyomi.data.track.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
+import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.SourceNotFoundException
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.source.online.all.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
 import eu.kanade.tachiyomi.ui.manga.chapter.ChapterItem
 import eu.kanade.tachiyomi.ui.manga.track.TrackItem
@@ -108,6 +110,44 @@ class MangaDetailsPresenter(
     /** Related manga found in the source, shown under the description. */
     var suggestions: List<SourceSuggestion> = emptyList()
     // KMK <--
+
+    // 8SIX -->
+    private var suggestionsJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * Searches the manga's own source for words of its title, one request at a time and at most
+     * [MAX_SUGGESTION_SEARCHES] of them, and caches the result for this session.
+     */
+    fun loadSuggestions() {
+        val catalogue = source as? CatalogueSource ?: return
+        if (source.id == MERGED_SOURCE_ID || source is LocalSource) return
+        val mangaId = manga.id ?: return
+        suggestionCache[mangaId]?.let {
+            suggestions = it
+            view?.refreshSuggestions()
+            return
+        }
+        if (suggestionsJob?.isActive == true) return
+        suggestionsJob =
+            presenterScope.launchIO {
+                val found = LinkedHashMap<String, SManga>()
+                for (keyword in suggestionKeywords(manga.title, manga.originalTitle)) {
+                    if (found.size >= MAX_SUGGESTIONS) break
+                    val page =
+                        runCatching { catalogue.getSearchManga(1, keyword, catalogue.getFilterList()).mangas }
+                            .onFailure { Timber.w(it, "Could not search suggestions for $keyword") }
+                            .getOrNull() ?: break // stop on the first failure, the source is likely limiting us
+                    page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
+                }
+                val result = found.values.take(MAX_SUGGESTIONS).map { SourceSuggestion(it) }
+                suggestionCache[mangaId] = result
+                withUIContext {
+                    suggestions = result
+                    view?.refreshSuggestions()
+                }
+            }
+    }
+    // 8SIX <--
 
     var chapters: List<ChapterItem> = emptyList()
         private set
@@ -1308,6 +1348,31 @@ class MangaDetailsPresenter(
     }
 
     companion object {
+        // 8SIX -->
+        private const val MAX_SUGGESTION_SEARCHES = 3
+        private const val MAX_SUGGESTIONS = 30
+        private val suggestionCache =
+            object : LinkedHashMap<Long, List<SourceSuggestion>>(16, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, List<SourceSuggestion>>?) = size > 50
+            }
+
+        /** The full titles first, then their distinct words, as search keywords. */
+        internal fun suggestionKeywords(vararg titles: String?): List<String> {
+            val special = Regex("([!~#$%^&*+_|/\\\\,?:;'\"<>(){}\\[\\]]|\\s-|-\\s|\\s\\.|\\.\\s)")
+            val words = LinkedHashSet<String>()
+            titles.filterNotNull().filter { it.isNotBlank() }.forEach { words.add(it.trim()) }
+            titles.filterNotNull().forEach { title ->
+                title
+                    .replace(special, " ")
+                    .split(Regex("\\s+"))
+                    .map { it.lowercase() }
+                    .filter { it.length > 2 && !it.all(Char::isDigit) }
+                    .forEach { word -> if (words.none { it.lowercase() == word }) words.add(word) }
+            }
+            return words.take(MAX_SUGGESTION_SEARCHES)
+        }
+        // 8SIX <--
+
         const val MULTIPLE_VOLUMES = 1
         const val TENS_OF_CHAPTERS = 2
         const val MULTIPLE_SEASONS = 3

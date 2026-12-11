@@ -141,6 +141,19 @@ class SettingsBrowseController : SettingsController() {
                 // KMK <--
             }
 
+            // 8SIX -->
+            preferenceCategory {
+                titleRes = R.string.suggestions
+                intListPreference(activity) {
+                    bindTo(preferences.mangaSuggestions())
+                    titleRes = R.string.show_manga_suggestions
+                    entriesRes = arrayOf(R.string.never, R.string.over_wifi_only, R.string.always)
+                    entryRange = 0..2
+                }
+                infoPreference(R.string.manga_suggestions_info)
+            }
+            // 8SIX <--
+
             preferenceCategory {
                 titleRes = R.string.search_history
                 switchPreference {

@@ -623,6 +623,12 @@ class PreferencesHelper(
 
     fun browseSourceCategory() = flowPrefs.getString("browse_source_category", "")
 
+    // 8SIX -->
+
+    /** 0 = never, 1 = only on Wi-Fi, 2 = always. Each load runs a few searches on the manga's source. */
+    fun mangaSuggestions() = flowPrefs.getInt("manga_suggestions", 1)
+    // 8SIX <--
+
     fun webhookEnabled() = flowPrefs.getBoolean("webhook_enabled", false)
 
     // The private prefix keeps the endpoint out of backups.

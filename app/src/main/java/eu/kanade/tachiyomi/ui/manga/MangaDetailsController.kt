@@ -115,6 +115,7 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getClipboardImageUri
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.ignoredSystemInsets
+import eu.kanade.tachiyomi.util.system.isConnectedToWifi
 import eu.kanade.tachiyomi.util.system.isInNightMode
 import eu.kanade.tachiyomi.util.system.isLandscape
 import eu.kanade.tachiyomi.util.system.isOnline
@@ -145,8 +146,6 @@ import eu.kanade.tachiyomi.util.view.toolbarHeight
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -269,6 +268,9 @@ class MangaDetailsController :
         }
 
         presenter.onFirstLoad()
+        // 8SIX -->
+        loadSuggestions()
+        // 8SIX <--
         binding.swipeRefresh.isRefreshing = presenter.isLoading
         binding.swipeRefresh.setOnRefreshListener { presenter.refreshAll() }
         updateToolbarTitleAlpha()
@@ -1846,55 +1848,18 @@ class MangaDetailsController :
             .firstOrNull { it.sync_id == eu.kanade.tachiyomi.data.track.TrackManager.MANGABAKA && it.media_id > 0 }
             ?.media_id
 
-    private var suggestionsKey: Long? = null
-
-    /** Searches the manga's own source for the keywords of its title, like Komikku's related manga. */
     private fun loadSuggestions() {
-        val source = presenter.source as? CatalogueSource ?: return
-        if (source.id == MERGED_SOURCE_ID || source is eu.kanade.tachiyomi.source.LocalSource) return
-        val manga = presenter.manga
-        val key = manga.id
-        if (key == suggestionsKey) return
-        suggestionsKey = key
-        viewScope.launch {
-            val keywords = relatedKeywords(manga.title, manga.originalTitle)
-            val found =
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    kotlinx.coroutines.supervisorScope {
-                        keywords
-                            .map { keyword ->
-                                async {
-                                    runCatching { source.getSearchManga(1, keyword, source.getFilterList()).mangas }
-                                        .onFailure { Timber.w(it, "Could not search related manga for $keyword") }
-                                        .getOrDefault(emptyList())
-                                }
-                            }.awaitAll()
-                    }
-                }
-            presenter.suggestions =
-                found
-                    .flatten()
-                    .filter { it.url != manga.url }
-                    .distinctBy { it.url }
-                    .take(30)
-                    .map { SourceSuggestion(it) }
-            getHeader()?.bindSuggestions()
-        }
-    }
-
-    private fun relatedKeywords(vararg titles: String?): List<String> {
-        val special = Regex("([!~#$%^&*+_|/\\\\,?:;'\"<>(){}\\[\\]]|\\s-|-\\s|\\s\\.|\\.\\s)")
-        val words = LinkedHashSet<String>()
-        titles.filterNotNull().filter { it.isNotBlank() }.forEach { words.add(it.trim()) }
-        titles.filterNotNull().forEach { title ->
-            title
-                .replace(special, " ")
-                .split(Regex("\\s+"))
-                .map { it.lowercase() }
-                .filter { it.length > 1 && !it.all(Char::isDigit) }
-                .forEach { word -> if (words.none { it.lowercase() == word }) words.add(word) }
-        }
-        return words.take(6)
+        val context = activity ?: return
+        // 8SIX -->
+        val allowed =
+            when (presenter.preferences.mangaSuggestions().get()) {
+                0 -> false
+                1 -> context.isConnectedToWifi()
+                else -> context.isOnline()
+            }
+        if (!allowed) return
+        presenter.loadSuggestions()
+        // 8SIX <--
     }
 
     override fun openSuggestion(sManga: eu.kanade.tachiyomi.source.model.SManga) {
@@ -2180,10 +2145,13 @@ class MangaDetailsController :
 
     fun refreshTracker() {
         getHeader()?.updateTracking()
-        // KMK -->
-        loadSuggestions()
-        // KMK <--
     }
+
+    // 8SIX -->
+    fun refreshSuggestions() {
+        getHeader()?.bindSuggestions()
+    }
+    // 8SIX <--
 
     fun trackRefreshDone() {
         trackingBottomSheet?.onRefreshDone()

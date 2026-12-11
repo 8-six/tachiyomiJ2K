@@ -1,16 +1,29 @@
 package eu.kanade.tachiyomi.widget
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.compose.AppComposeTheme
 
 /**
@@ -30,6 +43,10 @@ class ComposeBottomSheetDialog(
 ) : BottomSheetDialog(activity) {
     private val composeView = ComposeView(activity)
 
+    // 8SIX -->
+    private val isLight: Boolean
+    // 8SIX <--
+
     init {
         composeView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
         composeView.setViewTreeLifecycleOwner(activity)
@@ -43,13 +60,26 @@ class ComposeBottomSheetDialog(
         // KMK <--
         setContentView(composeView)
 
-        val activityWic = WindowInsetsControllerCompat(activity.window, activity.window.decorView)
+        isLight = WindowInsetsControllerCompat(activity.window, activity.window.decorView).isAppearanceLightStatusBars
+        applyBarAppearance()
+    }
+
+    // 8SIX -->
+
+    /** Same bar handling as [E2EBottomSheetDialog]; the window resets it when it is attached. */
+    private fun applyBarAppearance() {
         window?.let { window ->
             val wic = WindowInsetsControllerCompat(window, composeView)
-            wic.isAppearanceLightNavigationBars = activityWic.isAppearanceLightStatusBars
+            wic.isAppearanceLightNavigationBars = isLight
             wic.isAppearanceLightStatusBars = false
         }
     }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        applyBarAppearance()
+    }
+    // 8SIX <--
 
     fun setContent(content: @Composable () -> Unit) {
         composeView.setContent {
@@ -57,10 +87,31 @@ class ComposeBottomSheetDialog(
                 // Establishes LocalContentColor for descendants; without it, any Text with no
                 // explicit color falls back to Compose's hardcoded black default instead of the
                 // theme's onSurface, which only happens to read fine in light mode.
-                Surface(color = MaterialTheme.colorScheme.surface) {
-                    content()
+                // 8SIX -->
+                // Transparent so the sheet's own themed, rounded background shows like the XML sheets;
+                // the pill and nav bar padding match E2EBottomSheetDialog layouts.
+                Surface(color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
+                    Box(modifier = Modifier.navigationBarsPadding()) {
+                        Box(modifier = Modifier.padding(top = 16.dp)) { content() }
+                        SheetPill(modifier = Modifier.align(Alignment.TopCenter).padding(top = 5.dp))
+                    }
                 }
+                // 8SIX <--
             }
         }
     }
 }
+
+// 8SIX -->
+
+/** The app's `draggable_pill`, drawn like in the XML sheets (25% `colorOnBackground`). */
+@Composable
+fun SheetPill(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.draggable_pill),
+        contentDescription = stringResource(R.string.drag_handle),
+        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
+        modifier = modifier.alpha(0.25f),
+    )
+}
+// 8SIX <--

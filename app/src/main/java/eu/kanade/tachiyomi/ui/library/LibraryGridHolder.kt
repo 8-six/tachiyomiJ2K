@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.ui.library
 
 import android.app.Activity
 import android.graphics.drawable.RippleDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +19,7 @@ import coil.dispose
 import coil.size.Precision
 import coil.size.Scale
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.models.LibraryManga
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.image.coil.loadManga
 import eu.kanade.tachiyomi.databinding.MangaGridItemBinding
@@ -46,6 +50,9 @@ class LibraryGridHolder(
 
     private val compact = libraryLayout == LibraryItem.LAYOUT_COMPACT_GRID
     private val coverOnly = libraryLayout == LibraryItem.LAYOUT_COVER_ONLY_GRID
+
+    // 8SIX: Display → Show authors in compact grid
+    private val compactAuthors = compact && adapter.compactGridAuthors
 
     /** Only the comfortable grid shows the title/subtitle below the cover. */
     private val showsTextLayout = libraryLayout == LibraryItem.LAYOUT_COMFORTABLE_GRID
@@ -154,6 +161,24 @@ class LibraryGridHolder(
 
         // Each layout shows the title in a different view, no need to fill in the hidden ones
         when {
+            // 8SIX -->
+            compact && compactAuthors -> {
+                val authors = item.manga.authorArtistText()
+                binding.compactTitle.maxLines = if (authors.isBlank()) 2 else 3
+                binding.compactTitle.text =
+                    if (authors.isBlank()) {
+                        item.manga.title.highlightText(filter, color)
+                    } else {
+                        SpannableStringBuilder(item.manga.title.highlightText(filter, color))
+                            .append('\n')
+                            .append(
+                                authors.highlightText(filter, color),
+                                RelativeSizeSpan(0.85f),
+                                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                            )
+                    }
+            }
+            // 8SIX <--
             compact -> binding.compactTitle.text = item.manga.title.highlightText(filter, color)
             coverOnly -> binding.behindTitle.text = item.manga.title
             else -> binding.title.text = item.manga.title.highlightText(filter, color)
@@ -169,19 +194,7 @@ class LibraryGridHolder(
         }
 
         if (showsTextLayout) {
-            authorArtist =
-                if (item.manga.author == item.manga.artist || item.manga.artist.isNullOrBlank()) {
-                    item.manga.author?.trim() ?: ""
-                } else {
-                    listOfNotNull(
-                        item.manga.author
-                            ?.trim()
-                            ?.takeIf { it.isNotBlank() },
-                        item.manga.artist
-                            ?.trim()
-                            ?.takeIf { it.isNotBlank() },
-                    ).joinToString(", ")
-                }
+            authorArtist = item.manga.authorArtistText()
             binding.subtitle.text = authorArtist.highlightText(filter, color)
 
             // Measure the title with the room it normally gets, a previous bind may have capped it
@@ -351,3 +364,15 @@ fun MangaGridItemBinding.setBGAndFG(libraryLayout: Int) {
         }
     }
 }
+
+// 8SIX -->
+private fun LibraryManga.authorArtistText(): String =
+    if (author == artist || artist.isNullOrBlank()) {
+        author?.trim() ?: ""
+    } else {
+        listOfNotNull(
+            author?.trim()?.takeIf { it.isNotBlank() },
+            artist?.trim()?.takeIf { it.isNotBlank() },
+        ).joinToString(", ")
+    }
+// 8SIX <--

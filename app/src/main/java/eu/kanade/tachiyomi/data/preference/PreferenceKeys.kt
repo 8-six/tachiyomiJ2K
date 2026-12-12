@@ -189,6 +189,9 @@ object PreferenceKeys {
 
     const val outlineOnCovers = "outline_on_covers"
 
+    // 8SIX
+    const val compactGridAuthors = "compact_grid_authors"
+
     const val dateFormat = "app_date_format"
 
     const val defaultCategory = "default_category"

@@ -45,6 +45,9 @@ class LibraryCategoryAdapter(
 
     var showOutline = preferences.outlineOnCovers().get()
 
+    // 8SIX: read when holders are created; the library reattaches the adapter when it changes
+    val compactGridAuthors get() = preferences.compactGridAuthors().get()
+
     /** Shared by every holder, rather than each of them resolving the same attrs. */
     val colors by lazy { LibraryColors(recyclerView.context) }
 

@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.recents.upcoming
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,8 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +56,8 @@ import eu.kanade.tachiyomi.R
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -163,23 +172,38 @@ private fun DayCell(
     onDayClick: (LocalDate) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val background = if (isSelected) colors.primary else Color.Transparent
+    // 8SIX: M3 Expressive spring motion, so selecting a day eases in instead of snapping
+    val background by animateColorAsState(
+        if (isSelected) colors.primary else Color.Transparent,
+        animationSpec = spring(stiffness = 400f),
+        label = "upcoming day",
+    )
+    val resources = LocalContext.current.resources
+    val description =
+        remember(date, count) {
+            val day = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(date)
+            if (count > 0) resources.getQuantityString(R.plurals.n_manga_on_date, count, day, count) else day
+        }
     val textColor =
         when {
             isSelected -> colors.onPrimary
             count > 0 || isToday -> colors.onSurface
             else -> colors.onSurfaceVariant.copy(alpha = 0.6f)
         }
+    // 8SIX <--
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier =
             Modifier
-                .padding(3.dp)
-                .clip(CircleShape)
+                .padding(4.dp)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = description
+                    selected = isSelected
+                }.clip(CircleShape)
                 .background(background)
                 .then(if (isToday && !isSelected) Modifier.border(1.dp, colors.primary, CircleShape) else Modifier)
-                .then(if (count > 0) Modifier.clickable { onDayClick(date) } else Modifier)
+                .then(if (count > 0) Modifier.clickable(role = Role.Button) { onDayClick(date) } else Modifier)
                 .size(40.dp),
     ) {
         Text(

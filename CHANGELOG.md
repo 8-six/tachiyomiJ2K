@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Library → Display → "Show authors in compact grid" (shown with the compact grid): the author/artist line under the title, like the comfortable grid.
 - Settings → Appearance → "Density": Spacious (default, the current spacing), Comfortable or Compact. It sets the vertical room of chapter rows, extension rows, Recents/Upcoming rows and library/browse list rows, and the gaps between library/browse grid covers. Changing it rebuilds the screens.
 - Manga page suggestions are cached on disk for 3 days (per manga and per way of finding them), so they show at once when the manga is opened again, also after restarting the app and when searching isn't allowed right now (e.g. "Over Wi-Fi only" on mobile data).
 - Settings → Browse → Suggestions → "Find suggestions with": the manga's source (default, as before) or tracker recommendations. The latter takes MangaBaka's similar series, ComicK's, AniList's and MyAnimeList's user recommendations and MangaUpdates' recommendations, in turns, without needing an account (the entry is the tracked one or one found by an exact title match). Tapping one searches every source for it. If no tracker has any, the source's results are shown instead.
@@ -70,6 +71,10 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Edit details: the cover actions are two inline rows with icons, "Change cover" with an icon-only reset, and "From trackers" (compare and choose) with an icon-only autofill; the sheet's padding is tighter.
+- Library category headers: the collapse arrow has the same size and spacing as the sort button's arrow.
+- The global "⋮" menu (Settings / Stats / About) opens faster: only its card animates (on a GPU layer) instead of the whole full-screen window, which made the system redo the blur behind it every frame.
+- Upcoming calendar: the selected day now eases in with a spring animation (Material 3 Expressive motion), day cells are on the 4dp spacing scale, and each day is announced by screen readers with its date and number of series. Not device-tested.
 - Edit details: status and series type are dropdowns again (full width); "Compare and choose" and "Autofill" moved next to the cover buttons, and the explanatory texts were removed. The cover picker uses the same layout as "Compare and choose" (a card per group, actions at the bottom).
 - Upcoming (Recents section and full screen): rows follow the Recents "Uniform covers" setting instead of always cropping, and read like Recents rows: the expected day (or release rhythm) where the chapter would be, and a body with the rhythm and "Updated …" like Recents' timestamps. The calendar uses the Recents container corners and the section heading size.
 - Edit details sheet redesigned:
@@ -132,6 +137,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Descriptions whose italics or bold span several paragraphs (e.g. `*"Line one"` … `"Line two"*`) showed the literal asterisks; the emphasis is now applied to each paragraph.
 - Possible crashes found by a code audit (not seen on a device yet):
   - Sheets and menus in the cover's colors could fail to inflate layouts that use the app's own theme attributes (e.g. the chapter long-press menu's `mainActionBarSize`); the recolored theme is now filled from the app theme.
   - Opening a manga from a home-screen shortcut or from reading stats after it was removed from the database crashed; it now shows "This series is no longer in the library database".

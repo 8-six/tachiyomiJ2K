@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -27,9 +28,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -46,7 +48,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -198,36 +200,48 @@ fun EditMangaSheet(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // 8SIX: grouped cards in the cover's colors, like the settings of Material 3 apps
             EditCard(stringResource(R.string.cover)) {
+                // 8SIX: one row per source: a labelled main action and its icon-only companion
                 val coverActions: @Composable (Modifier) -> Unit = { modifier ->
                     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = { state.coverPickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.choose_cover))
-                        }
-                        if (!state.isLocal) {
-                            OutlinedButton(onClick = { state.cover = CoverChange.Reset }, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.reset_cover))
-                            }
-                        }
-                        // 8SIX: the tracker actions sit with the cover's, no card of their own
-                        if (state.trackers.isNotEmpty()) {
-                            FilledTonalButton(onClick = { compareOpen = true }, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.compare_trackers), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            OutlinedButton(
-                                onClick = actions.onAutofill,
-                                enabled = !state.autofillBusy,
-                                modifier = Modifier.fillMaxWidth(),
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            FilledTonalButton(
+                                onClick = { state.coverPickerOpen = true },
+                                contentPadding = CompactButtonPadding,
+                                modifier = Modifier.weight(1f),
                             ) {
-                                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.autofill), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.edit_change_cover), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            if (!state.isLocal) {
+                                OutlinedIconButton(onClick = { state.cover = CoverChange.Reset }) {
+                                    Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.reset_cover))
+                                }
+                            }
+                        }
+                        if (state.trackers.isNotEmpty()) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                FilledTonalButton(
+                                    onClick = { compareOpen = true },
+                                    contentPadding = CompactButtonPadding,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.CompareArrows,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.edit_from_trackers), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                OutlinedIconButton(onClick = actions.onAutofill, enabled = !state.autofillBusy) {
+                                    Icon(Icons.Default.AutoFixHigh, contentDescription = stringResource(R.string.autofill))
+                                }
                             }
                         }
                     }
@@ -236,7 +250,7 @@ fun EditMangaSheet(
                     EditMangaCover(state, actions)
                     coverActions(Modifier.fillMaxWidth())
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         EditMangaCover(state, actions)
                         coverActions(Modifier.weight(1f))
                     }
@@ -375,8 +389,8 @@ private fun EditCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
@@ -646,3 +660,7 @@ private fun DropdownField(
 
 // Covers at least this wide (width/height) switch the sheet to a panorama header
 private const val WIDE_COVER_RATIO = 1.2f
+
+// 8SIX -->
+private val CompactButtonPadding = PaddingValues(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+// 8SIX <--

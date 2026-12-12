@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.missingChaptersCount
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchCardAdapter
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchMangaItem
 import eu.kanade.tachiyomi.util.isLocal
+import eu.kanade.tachiyomi.util.lang.emphasisAcrossParagraphs
 import eu.kanade.tachiyomi.util.lang.toNormalized
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -328,7 +329,7 @@ class MangaHeaderHolder(
                     desc.isNullOrBlank() -> itemView.context.getString(R.string.no_description)
                     // 8SIX: rendered like the expanded text, only on fewer lines
                     binding.mangaSummary.maxLines != Int.MAX_VALUE -> collapsedDescription(desc)
-                    else -> markwon().toMarkdown(desc.trim())
+                    else -> markwon().toMarkdown(desc.trim().emphasisAcrossParagraphs())
                 }
             // setTextIsSelectable() resets the movement method, so it must be re-applied
             // after every text/selectable change or link taps fall through to the row click.
@@ -343,7 +344,7 @@ class MangaHeaderHolder(
      * in a few lines: line breaks become spaces, and images and indents (quotes, lists) are left out.
      */
     private fun collapsedDescription(desc: String): CharSequence {
-        val text = SpannableStringBuilder(markwon().toMarkdown(desc.trim()))
+        val text = SpannableStringBuilder(markwon().toMarkdown(desc.trim().emphasisAcrossParagraphs()))
         text
             .getSpans(0, text.length, android.text.style.ReplacementSpan::class.java)
             .sortedByDescending { text.getSpanStart(it) }

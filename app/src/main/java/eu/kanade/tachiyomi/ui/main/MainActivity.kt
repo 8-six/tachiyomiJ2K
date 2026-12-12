@@ -1379,7 +1379,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     override fun onDestroy() {
         super.onDestroy()
-        overflowDialog?.dismiss()
+        // 8SIX: no exit animation once the activity is going away
+        (overflowDialog as? OverflowDialog)?.dismissNow() ?: overflowDialog?.dismiss()
         overflowDialog = null
         if (isBindingInitialized) {
             binding.appBar.mainActivity = null

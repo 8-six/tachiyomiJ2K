@@ -1137,6 +1137,8 @@ open class LibraryController(
             preferences.uniformGrid(),
             preferences.gridSize(),
             preferences.useStaggeredGrid(),
+            // 8SIX
+            preferences.compactGridAuthors(),
         ).forEach {
             it
                 .asFlow()

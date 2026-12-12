@@ -3,11 +3,13 @@ package eu.kanade.tachiyomi.ui.more
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import androidx.core.graphics.ColorUtils
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import eu.kanade.tachiyomi.BuildConfig
@@ -145,6 +147,55 @@ class OverflowDialog(
             wic.isAppearanceLightNavigationBars = false
         }
     }
+
+    // 8SIX -->
+    private var closing = false
+
+    override fun onStart() {
+        super.onStart()
+        val card = binding.overflowCardView
+        card.alpha = 0f
+        card.doOnPreDraw {
+            card.pivotX = if (card.resources.isLTR) card.width.toFloat() else 0f
+            card.pivotY = 0f
+            card.scaleX = 0.9f
+            card.scaleY = 0.9f
+            card
+                .animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(200)
+                .setInterpolator(DecelerateInterpolator())
+                .withLayer()
+                .start()
+        }
+    }
+
+    /** Fades the card out on the GPU layer it is drawn on, then closes the window. */
+    override fun dismiss() {
+        if (closing) return
+        if (!isShowing || window?.decorView?.isAttachedToWindow != true) {
+            super.dismiss()
+            return
+        }
+        closing = true
+        binding.overflowCardView
+            .animate()
+            .alpha(0f)
+            .setDuration(120)
+            .withLayer()
+            .withEndAction { dismissNow() }
+            .start()
+    }
+
+    /** For when the activity goes away and the window has to close right away. */
+    fun dismissNow() {
+        binding.overflowCardView.animate().cancel()
+        closing = true
+        super.dismiss()
+    }
+    // 8SIX <--
 
     private companion object {
         private const val URL_HELP = "https://mihon.app/docs/guides/troubleshooting/"

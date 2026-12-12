@@ -3,9 +3,11 @@ package eu.kanade.tachiyomi.ui.library.display
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.view.isVisible
 import com.google.android.material.slider.Slider
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.LibraryDisplayLayoutBinding
+import eu.kanade.tachiyomi.ui.library.LibraryItem
 import eu.kanade.tachiyomi.util.bindToPreference
 import eu.kanade.tachiyomi.util.lang.addBetaTag
 import eu.kanade.tachiyomi.util.lang.withSubtitle
@@ -30,11 +32,18 @@ class LibraryDisplayView
         override fun inflateBinding() = LibraryDisplayLayoutBinding.bind(this)
 
         override fun initGeneralPreferences() {
-            binding.displayGroup.bindToPreference(preferences.libraryLayout())
+            // 8SIX: the compact grid's own option only shows with that layout
+            binding.displayGroup.bindToPreference(preferences.libraryLayout()) {
+                binding.compactGridAuthors.isVisible = preferences.libraryLayout().get() == LibraryItem.LAYOUT_COMPACT_GRID
+            }
             binding.uniformGrid.bindToPreference(preferences.uniformGrid()) {
                 binding.staggeredGrid.isEnabled = !it
             }
             binding.outlineOnCovers.bindToPreference(preferences.outlineOnCovers())
+            // 8SIX -->
+            binding.compactGridAuthors.bindToPreference(preferences.compactGridAuthors())
+            binding.compactGridAuthors.isVisible = preferences.libraryLayout().get() == LibraryItem.LAYOUT_COMPACT_GRID
+            // 8SIX <--
             binding.staggeredGrid.text = context.getString(R.string.use_staggered_grid).addBetaTag(context)
             binding.staggeredGrid.isEnabled = !preferences.uniformGrid().get()
             binding.staggeredGrid.bindToPreference(preferences.useStaggeredGrid())

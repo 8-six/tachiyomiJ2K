@@ -351,6 +351,9 @@ class PreferencesHelper(
 
     fun outlineOnCovers() = flowPrefs.getBoolean(Keys.outlineOnCovers, true)
 
+    // 8SIX: author/artist line under the title in the compact grid, as in the comfortable one
+    fun compactGridAuthors() = flowPrefs.getBoolean(Keys.compactGridAuthors, false)
+
     fun downloadBadge() = flowPrefs.getBoolean(Keys.downloadBadge, false)
 
     fun languageBadge() = flowPrefs.getBoolean(Keys.languageBadge, false)

@@ -73,11 +73,14 @@
             tools:tint="?attr/colorPrimary"
             tools:visibility="gone" />
 
+        <!-- 8SIX: same icon size and 6dp gap as the sort button's arrow on the other side -->
         <ImageView
             android:id="@+id/collapse_arrow"
-            android:layout_width="14dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_width="30dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="10dp"
+            android:paddingEnd="6dp"
+            android:scaleType="fitCenter"
             android:contentDescription="@string/select_all"
             android:src="@drawable/ic_expand_less_24dp"
             app:tint="?attr/colorOnBackground"

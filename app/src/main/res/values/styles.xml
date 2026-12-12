@@ -168,8 +168,9 @@
         <item name="paddingRightSystemWindowInsets">false</item>
     </style>
 
+    <!-- 8SIX: the card animates itself; scaling this whole full-screen window made the compositor redo the blur behind it every frame -->
     <style name="OverflowDialogTheme" parent="BottomSheetDialogTheme">
-        <item name="android:windowAnimationStyle">@style/Theme.Widget.Animation.DropFromAbove</item>
+        <item name="android:windowAnimationStyle">@style/Theme.Widget.Animation.Static</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBlurBehindEnabled" tools:targetApi="31">true</item>
         <item name="android:windowBlurBehindRadius" tools:targetApi="31">10dp</item>

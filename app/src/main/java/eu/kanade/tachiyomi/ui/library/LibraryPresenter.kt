@@ -1579,7 +1579,6 @@ class LibraryPresenter(
             db.insertMangas(mangaToAdd).executeOnIO()
             (view as? FilteredLibraryController)?.updateStatsPage()
             getLibrary()
-            mangaToAdd.forEach { db.insertManga(it).executeAsBlocking() }
         }
     }
 

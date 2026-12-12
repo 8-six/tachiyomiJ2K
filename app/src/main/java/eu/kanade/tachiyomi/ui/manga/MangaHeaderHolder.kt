@@ -10,6 +10,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.text.SpannableStringBuilder
 import android.text.method.LinkMovementMethod
 import android.text.style.StyleSpan
 import android.view.LayoutInflater
@@ -325,10 +326,8 @@ class MangaHeaderHolder(
             binding.mangaSummary.text =
                 when {
                     desc.isNullOrBlank() -> itemView.context.getString(R.string.no_description)
-                    binding.mangaSummary.maxLines != Int.MAX_VALUE ->
-                        desc
-                            .replace(Regex("\\s+", setOf(RegexOption.MULTILINE)), " ")
-                            .trim()
+                    // 8SIX: rendered like the expanded text, only on fewer lines
+                    binding.mangaSummary.maxLines != Int.MAX_VALUE -> collapsedDescription(desc)
                     else -> markwon().toMarkdown(desc.trim())
                 }
             // setTextIsSelectable() resets the movement method, so it must be re-applied
@@ -336,6 +335,31 @@ class MangaHeaderHolder(
             binding.mangaSummary.movementMethod = LinkMovementMethod.getInstance()
         }
     }
+
+    // 8SIX -->
+
+    /**
+     * The description rendered from markdown like the expanded one (italics, bold, links), then flattened to run on
+     * in a few lines: line breaks become spaces, and images and indents (quotes, lists) are left out.
+     */
+    private fun collapsedDescription(desc: String): CharSequence {
+        val text = SpannableStringBuilder(markwon().toMarkdown(desc.trim()))
+        text
+            .getSpans(0, text.length, android.text.style.ReplacementSpan::class.java)
+            .sortedByDescending { text.getSpanStart(it) }
+            .forEach { span ->
+                val start = text.getSpanStart(span)
+                val end = text.getSpanEnd(span)
+                text.removeSpan(span)
+                if (start in 0..<end) text.delete(start, end)
+            }
+        text.getSpans(0, text.length, android.text.style.LeadingMarginSpan::class.java).forEach(text::removeSpan)
+        Regex("\\s+").findAll(text).toList().asReversed().forEach { match ->
+            text.replace(match.range.first, match.range.last + 1, " ")
+        }
+        return text.trim()
+    }
+    // 8SIX <--
 
     fun bindChapters() {
         val presenter = adapter.delegate.mangaPresenter()

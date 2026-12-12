@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.databinding.MangaListItemBinding
 import eu.kanade.tachiyomi.util.lang.highlightText
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.makeContainerShape
 import eu.kanade.tachiyomi.util.view.setCards
 
@@ -33,6 +34,8 @@ class LibraryListHolder(
     private var transitionMangaId: Long? = null
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.card.densityMargins(top = 6, bottom = 6)
         binding.unreadDownloadBadge.badgeView.libraryColors = adapter.colors
         binding.playLayout.setOnClickListener { playButtonClicked() }
         binding.playLayout.setOnLongClickListener { itemView.performLongClick() }

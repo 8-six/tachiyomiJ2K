@@ -1504,4 +1504,9 @@
     <string name="manga_suggestions_source">Encontrar sugestões com</string>
     <string name="manga_suggestions_from_source">A fonte do mangá</string>
     <string name="manga_suggestions_from_trackers">Recomendações dos rastreadores</string>
+    <!-- 8SIX -->
+    <string name="ui_density">Densidade</string>
+    <string name="ui_density_spacious">Espaçosa</string>
+    <string name="ui_density_comfortable">Confortável</string>
+    <string name="ui_density_compact">Compacta</string>
 </resources>

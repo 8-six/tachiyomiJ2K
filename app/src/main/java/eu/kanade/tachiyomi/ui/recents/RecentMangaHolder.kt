@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
 import eu.kanade.tachiyomi.util.view.clipToRoundedCorners
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.setAnimVectorCompat
 import eu.kanade.tachiyomi.util.view.setCards
 import java.util.Date
@@ -53,6 +54,8 @@ class RecentMangaHolder(
     private val isSmallUpdates get() = isUpdates && !adapter.showUpdatedTime
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.cardLayout.densityMargins(top = 6, bottom = 6)
         binding.cardLayout.setOnClickListener { adapter.delegate.onCoverClick(flexibleAdapterPosition) }
         binding.removeHistory.setOnClickListener { adapter.delegate.onRemoveHistoryClicked(flexibleAdapterPosition) }
         binding.showMoreChapters.setOnClickListener { _ ->

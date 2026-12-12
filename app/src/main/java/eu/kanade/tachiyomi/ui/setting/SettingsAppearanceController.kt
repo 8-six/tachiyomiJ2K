@@ -116,6 +116,19 @@ class SettingsAppearanceController : SettingsController() {
                         true
                     }
                 }
+                // 8SIX -->
+                intListPreference(activity) {
+                    bindTo(preferences.uiDensity())
+                    titleRes = R.string.ui_density
+                    entriesRes = arrayOf(R.string.ui_density_spacious, R.string.ui_density_comfortable, R.string.ui_density_compact)
+                    entryRange = 0..2
+                    onChange {
+                        // Rows already shown keep their spacing, so every screen is rebuilt with the new one
+                        listView.post { activity?.recreate() }
+                        true
+                    }
+                }
+                // 8SIX <--
             }
 
             preferenceCategory {

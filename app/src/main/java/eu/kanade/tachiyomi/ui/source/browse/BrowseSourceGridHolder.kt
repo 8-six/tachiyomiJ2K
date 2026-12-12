@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.image.coil.CoverViewTarget
 import eu.kanade.tachiyomi.data.image.coil.MangaCoverFetcher
 import eu.kanade.tachiyomi.databinding.MangaGridItemBinding
 import eu.kanade.tachiyomi.ui.library.LibraryCategoryAdapter
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.setCards
 
 /**
@@ -34,6 +35,8 @@ class BrowseSourceGridHolder(
     private val binding = MangaGridItemBinding.bind(view)
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.card.densityMargins(top = 6, start = 6, end = 6)
         if (compact) {
             binding.textLayout.isVisible = false
         } else {

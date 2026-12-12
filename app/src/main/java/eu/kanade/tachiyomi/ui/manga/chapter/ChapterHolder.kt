@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterNa
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.makeContainerShape
 
 @SuppressLint("ClickableViewAccessibility")
@@ -30,6 +31,9 @@ class ChapterHolder(
     private var localSource = false
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.chapterTitle.densityMargins(top = 12)
+        binding.chapterScanlator.densityMargins(bottom = 12)
         binding.downloadButton.downloadButton.setOnLongClickListener {
             adapter.delegate.startDownloadRange(flexibleAdapterPosition)
             true

@@ -24,6 +24,8 @@ import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
 import eu.kanade.tachiyomi.util.view.applyStyle
 import eu.kanade.tachiyomi.util.view.applyStyleFromAttr
+import eu.kanade.tachiyomi.util.view.densityHeight
+import eu.kanade.tachiyomi.util.view.densityVerticalPadding
 import eu.kanade.tachiyomi.util.view.makeContainerShape
 import java.util.Locale
 
@@ -34,6 +36,9 @@ class ExtensionHolder(
     private val binding = ExtensionCardItemBinding.bind(view)
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.card.densityHeight(64, content = 40)
+        binding.sourceImage.densityVerticalPadding(12)
         binding.extButton.setOnClickListener {
             adapter.buttonClickListener.onButtonClick(flexibleAdapterPosition)
         }

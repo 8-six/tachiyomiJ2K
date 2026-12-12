@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.image.coil.CoverViewTarget
 import eu.kanade.tachiyomi.data.image.coil.MangaCoverFetcher
 import eu.kanade.tachiyomi.databinding.MangaListItemBinding
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.makeContainerShape
 import eu.kanade.tachiyomi.util.view.setCards
 
@@ -31,6 +32,8 @@ class BrowseSourceListHolder(
     private val binding = MangaListItemBinding.bind(view)
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.card.densityMargins(top = 6, bottom = 6)
         setCards(showOutline, binding.card, binding.unreadDownloadBadge.badgeView)
     }
 

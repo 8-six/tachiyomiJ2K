@@ -635,6 +635,9 @@ class PreferencesHelper(
     fun mangaSuggestions() = flowPrefs.getInt("manga_suggestions", 1)
 
     // 8SIX: where the manga page's suggestions come from, see MangaDetailsPresenter.SUGGESTIONS_FROM_SOURCE
+    // 8SIX: spacing of list rows and grid items, see eu.kanade.tachiyomi.util.view.UiDensity
+    fun uiDensity() = flowPrefs.getInt("ui_density", 0)
+
     fun mangaSuggestionsSource() = flowPrefs.getInt("manga_suggestions_source", 0)
 
     fun showHiddenChapters() = flowPrefs.getBoolean("show_hidden_chapters", false)

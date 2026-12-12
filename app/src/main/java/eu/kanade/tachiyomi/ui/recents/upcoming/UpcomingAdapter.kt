@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.util.compose.AppComposeTheme
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.view.clipToRoundedCorners
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.setCards
 import java.time.Instant
 import java.time.LocalDate
@@ -195,6 +196,8 @@ internal fun setupUpcomingRow(
 ) {
     val context = binding.root.context
     setCards(showOutline, binding.card, null)
+    // 8SIX: Settings → Appearance → Density, as in Recents
+    binding.cardLayout.densityMargins(top = 6, bottom = 6)
     binding.buttonLayout.isVisible = false
     binding.progress.isVisible = false
     binding.moreChaptersLayout.isVisible = false

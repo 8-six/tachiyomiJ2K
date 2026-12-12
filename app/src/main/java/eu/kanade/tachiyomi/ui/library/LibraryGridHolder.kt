@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.util.lang.highlightText
 import eu.kanade.tachiyomi.util.manga.MangaCoverMetadata
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.view.backgroundColor
+import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.setCards
 import eu.kanade.tachiyomi.widget.AutofitRecyclerView
 
@@ -78,6 +79,8 @@ class LibraryGridHolder(
         }
 
     init {
+        // 8SIX: Settings → Appearance → Density
+        binding.card.densityMargins(top = 6, start = 6, end = 6)
         binding.unreadDownloadBadge.badgeView.libraryColors = adapter.colors
         binding.behindTitle.isVisible = coverOnly
         if (libraryLayout >= LibraryItem.LAYOUT_COMFORTABLE_GRID) {
@@ -107,7 +110,13 @@ class LibraryGridHolder(
         }
         if (!showsTextLayout) {
             binding.card.updateLayoutParams<ConstraintLayout.LayoutParams> {
-                bottomMargin = (if (isStaggered) 2 else 6).dpToPx
+                bottomMargin =
+                    if (isStaggered) {
+                        2.dpToPx
+                    } else {
+                        eu.kanade.tachiyomi.util.view.UiDensity
+                            .px(6)
+                    }
             }
         }
         binding.setBGAndFG(libraryLayout)

@@ -2,8 +2,8 @@ package eu.kanade.tachiyomi.ui.main
 
 import android.animation.ObjectAnimator
 import android.view.ViewTreeObserver
-import android.view.animation.DecelerateInterpolator
 import com.google.android.material.tabs.TabLayout
+import eu.kanade.tachiyomi.util.view.Motion
 
 class TabsAnimator(
     val tabs: TabLayout,
@@ -23,8 +23,8 @@ class TabsAnimator(
      */
     private val animation by lazy {
         ObjectAnimator.ofInt(this, "height", tabsHeight).apply {
-            duration = 300L
-            interpolator = DecelerateInterpolator()
+            duration = Motion.MEDIUM2
+            interpolator = Motion.emphasized
         }
     }
 

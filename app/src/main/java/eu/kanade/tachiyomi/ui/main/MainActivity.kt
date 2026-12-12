@@ -27,7 +27,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.activity.BackEventCompat
@@ -136,6 +135,7 @@ import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.system.toInt
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.BackHandlerControllerInterface
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.blurBehindWindow
 import eu.kanade.tachiyomi.util.view.canStillGoBack
@@ -1077,7 +1077,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             .animate()
             .alpha(1f)
             .setDuration(ACTION_MODE_FADE_DURATION)
-            .setInterpolator(AccelerateDecelerateInterpolator())
+            .setInterpolator(Motion.standard)
             .start()
         actionMode = super.startSupportActionMode(callback)
         reEnableBackPressedCallBack()
@@ -1090,7 +1090,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             .animate()
             .alpha(0f)
             .setDuration(ACTION_MODE_FADE_DURATION)
-            .setInterpolator(AccelerateDecelerateInterpolator())
+            .setInterpolator(Motion.standard)
             .withEndAction { binding.actionModeStatusBar.isVisible = false }
             .start()
         actionMode = null

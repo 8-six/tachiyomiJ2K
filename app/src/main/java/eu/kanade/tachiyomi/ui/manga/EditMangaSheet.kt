@@ -1,10 +1,8 @@
 package eu.kanade.tachiyomi.ui.manga
 
-import android.animation.ValueAnimator
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,6 +77,7 @@ import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.image.coil.MangaCoverFetcher
 import eu.kanade.tachiyomi.data.image.coil.loadManga
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
+import eu.kanade.tachiyomi.util.view.Motion
 
 // KMK -->
 // Compose Material 3 layout modelled on Komikku's EditMangaDialog
@@ -588,16 +587,13 @@ private fun EditMangaCover(
  * Only fades when animations are reduced.
  */
 private fun editPageTransition(forward: Boolean): ContentTransform {
-    val enterFade = fadeIn(tween(durationMillis = 300, delayMillis = 100, easing = EmphasizedDecelerate))
-    val exitFade = fadeOut(tween(durationMillis = 100, easing = EmphasizedAccelerate))
-    if (!ValueAnimator.areAnimatorsEnabled()) return enterFade togetherWith exitFade
+    val enterFade = fadeIn(tween(durationMillis = 300, delayMillis = 100, easing = Motion.EmphasizedDecelerateEasing))
+    val exitFade = fadeOut(tween(durationMillis = 100, easing = Motion.EmphasizedAccelerateEasing))
+    if (!Motion.enabled) return enterFade togetherWith exitFade
     val direction = if (forward) 1 else -1
-    return (slideInHorizontally(tween(400, easing = EmphasizedDecelerate)) { direction * it / 10 } + enterFade) togetherWith
-        (slideOutHorizontally(tween(400, easing = EmphasizedDecelerate)) { -direction * it / 10 } + exitFade)
+    return (slideInHorizontally(tween(400, easing = Motion.EmphasizedDecelerateEasing)) { direction * it / 10 } + enterFade) togetherWith
+        (slideOutHorizontally(tween(400, easing = Motion.EmphasizedDecelerateEasing)) { -direction * it / 10 } + exitFade)
 }
-
-private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
-private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
 @Composable
 private fun EditTextField(

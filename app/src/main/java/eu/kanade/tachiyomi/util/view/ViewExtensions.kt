@@ -60,7 +60,6 @@ import androidx.core.view.forEach
 import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
-import androidx.interpolator.view.animation.FastOutLinearInInterpolator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
@@ -740,7 +739,7 @@ fun View.animateBlur(
         return null
     }
     return ValueAnimator.ofFloat(from, to).apply {
-        interpolator = FastOutLinearInInterpolator()
+        interpolator = Motion.standard
         this.duration = duration
         addUpdateListener { animator ->
             val amount = animator.animatedValue as Float

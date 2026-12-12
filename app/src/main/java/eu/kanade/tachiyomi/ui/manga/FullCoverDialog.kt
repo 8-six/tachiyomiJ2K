@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.util.system.getClipboardImageUri
 import eu.kanade.tachiyomi.util.system.ignoredDisplayCutout
 import eu.kanade.tachiyomi.util.system.powerManager
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.animateBlur
 import eu.kanade.tachiyomi.util.view.doOnApplyWindowInsetsCompat
 import uy.kohesive.injekt.injectLazy
@@ -334,7 +335,7 @@ class FullCoverDialog(
                     }
                 }
                 duration = shortAnimationDuration
-                interpolator = DecelerateInterpolator()
+                interpolator = Motion.emphasized
                 start()
             }
         }
@@ -487,7 +488,7 @@ class FullCoverDialog(
                         }
                     },
                 )
-                interpolator = DecelerateInterpolator()
+                interpolator = Motion.emphasized
                 duration = shortAnimationDuration
             }.start()
     }

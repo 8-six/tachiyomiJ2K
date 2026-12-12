@@ -3,18 +3,17 @@ package eu.kanade.tachiyomi.ui.base.controller
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.PathInterpolator
 import androidx.core.animation.doOnCancel
 import androidx.core.animation.doOnEnd
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.changehandler.AnimatorChangeHandler
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.util.view.Motion
 import kotlin.math.roundToLong
 
 class CrossFadeChangeHandler : AnimatorChangeHandler {
@@ -124,21 +123,21 @@ class CrossFadeChangeHandler : AnimatorChangeHandler {
         to: View?,
         toAddedToContainer: Boolean,
     ): Animator {
-        val reduceMotion = !ValueAnimator.areAnimatorsEnabled()
+        val reduceMotion = !Motion.enabled
         val animatorSet = AnimatorSet()
         if (to != null) {
             val start = if (toAddedToContainer) 0F else to.alpha
             animatorSet.play(
                 ObjectAnimator.ofFloat(to, View.ALPHA, start, 1f).apply {
                     duration = 150
-                    interpolator = EMPHASIZED_DECELERATE
+                    interpolator = Motion.emphasizedDecelerate
                 },
             )
             if (!reduceMotion) {
                 animatorSet.play(
                     ObjectAnimator.ofFloat(to, View.TRANSLATION_X, to.width * 0.1f, 0f).apply {
                         duration = 300
-                        interpolator = EMPHASIZED_DECELERATE
+                        interpolator = Motion.emphasizedDecelerate
                     },
                 )
             }
@@ -147,14 +146,14 @@ class CrossFadeChangeHandler : AnimatorChangeHandler {
             animatorSet.play(
                 ObjectAnimator.ofFloat(from, View.ALPHA, 0f).apply {
                     duration = 100
-                    interpolator = EMPHASIZED_ACCELERATE
+                    interpolator = Motion.emphasizedAccelerate
                 },
             )
             if (!reduceMotion) {
                 animatorSet.play(
                     ObjectAnimator.ofFloat(from, View.TRANSLATION_X, -from.width * 0.1f).apply {
                         duration = 300
-                        interpolator = EMPHASIZED_DECELERATE
+                        interpolator = Motion.emphasizedDecelerate
                     },
                 )
             }
@@ -164,10 +163,6 @@ class CrossFadeChangeHandler : AnimatorChangeHandler {
         return animatorSet
     }
 
-    private companion object {
-        val EMPHASIZED_DECELERATE = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
-        val EMPHASIZED_ACCELERATE = PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
-    }
     // 8SIX <--
 
     override fun resetFromView(from: View) {

@@ -5,10 +5,10 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.PathInterpolator
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.changehandler.AnimatorChangeHandler
 import com.bluelinelabs.conductor.changehandler.FadeChangeHandler
+import eu.kanade.tachiyomi.util.view.Motion
 
 /**
  * A variation of the original [FadeChangeHandler] that will cross fade two views, but keep
@@ -36,7 +36,7 @@ class FadeChangeHandler : AnimatorChangeHandler {
                     // instead of after a slow-starting 300 ms fade
                     if (isPush) {
                         duration = 150
-                        interpolator = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
+                        interpolator = Motion.emphasizedDecelerate
                     }
                 },
             )

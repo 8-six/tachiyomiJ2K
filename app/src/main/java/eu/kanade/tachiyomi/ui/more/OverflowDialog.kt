@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.more
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import androidx.core.graphics.ColorUtils
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
@@ -26,6 +25,7 @@ import eu.kanade.tachiyomi.util.system.end
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.isLTR
 import eu.kanade.tachiyomi.util.system.openInBrowser
+import eu.kanade.tachiyomi.util.view.Motion
 import uy.kohesive.injekt.injectLazy
 
 class OverflowDialog(
@@ -165,8 +165,8 @@ class OverflowDialog(
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(200)
-                .setInterpolator(DecelerateInterpolator())
+                .setDuration(Motion.SHORT4)
+                .setInterpolator(Motion.emphasizedDecelerate)
                 .withLayer()
                 .start()
         }
@@ -192,8 +192,8 @@ class OverflowDialog(
         val from = if (show) 0f else (backdropAnimator?.animatedValue as? Float ?: 1f)
         backdropAnimator =
             android.animation.ValueAnimator.ofFloat(from, if (show) 1f else 0f).apply {
-                duration = if (show) 200 else 120
-                interpolator = DecelerateInterpolator()
+                duration = if (show) Motion.SHORT4 else Motion.SHORT3
+                interpolator = if (show) Motion.emphasizedDecelerate else Motion.emphasizedAccelerate
                 addUpdateListener {
                     val progress = it.animatedValue as Float
                     val attributes = window.attributes

@@ -11,6 +11,7 @@ import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import eu.kanade.tachiyomi.ui.reader.viewer.GestureDetectorWithLongTap
+import eu.kanade.tachiyomi.util.view.Motion
 import kotlin.math.abs
 
 /**
@@ -126,7 +127,7 @@ open class WebtoonRecyclerView
             }
             animatorSet.playTogether(translationXAnimator, translationYAnimator, scaleAnimator)
             animatorSet.duration = ANIMATOR_DURATION_TIME.toLong()
-            animatorSet.interpolator = DecelerateInterpolator()
+            animatorSet.interpolator = Motion.emphasized
             animatorSet.start()
             animatorSet.addListener(
                 object : Animator.AnimatorListener {

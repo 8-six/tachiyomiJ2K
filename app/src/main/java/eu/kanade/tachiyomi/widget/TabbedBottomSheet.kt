@@ -10,13 +10,13 @@ import android.view.ViewGroup
 import androidx.core.animation.doOnEnd
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.widget.NestedScrollView
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.tabs.TabLayout
 import eu.kanade.tachiyomi.databinding.TabbedBottomSheetBinding
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.expand
 import kotlin.math.max
 
@@ -126,7 +126,7 @@ class MeasuredViewPager
             heightAnimator =
                 ValueAnimator.ofInt(height, target).apply {
                     duration = resources.getInteger(android.R.integer.config_shortAnimTime).toLong()
-                    interpolator = FastOutSlowInInterpolator()
+                    interpolator = Motion.emphasized
                     addUpdateListener {
                         animatedHeight = it.animatedValue as Int
                         requestLayout()

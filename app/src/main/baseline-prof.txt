@@ -1,0 +1,33 @@
+# 8SIX: baseline profile. ART compiles these ahead of time when the app is installed (through profileinstaller, also
+# for sideloaded APKs), instead of interpreting them and compiling them on the fly while the app is being used. Each
+# line covers a package with wildcards; the libraries (Compose, AndroidX) bring their own profiles.
+HSPLeu/kanade/tachiyomi/App;->**(**)**
+HSPLeu/kanade/tachiyomi/ui/main/**->**(**)**
+HSPLeu/kanade/tachiyomi/ui/base/**->**(**)**
+HSPLeu/kanade/tachiyomi/ui/library/**->**(**)**
+HSPLeu/kanade/tachiyomi/ui/manga/**->**(**)**
+HSPLeu/kanade/tachiyomi/ui/reader/**->**(**)**
+HSPLeu/kanade/tachiyomi/ui/recents/**->**(**)**
+HSPLeu/kanade/tachiyomi/ui/source/**->**(**)**
+HSPLeu/kanade/tachiyomi/data/**->**(**)**
+HSPLeu/kanade/tachiyomi/util/**->**(**)**
+HSPLeu/kanade/tachiyomi/widget/**->**(**)**
+HSPLeu/kanade/tachiyomi/source/**->**(**)**
+HSPLeu/kanade/tachiyomi/network/**->**(**)**
+HSPLeu/kanade/tachiyomi/extension/**->**(**)**
+Leu/kanade/tachiyomi/**;
+HSPLcom/bluelinelabs/conductor/**->**(**)**
+Lcom/bluelinelabs/conductor/**;
+HSPLeu/davidea/flexibleadapter/**->**(**)**
+Leu/davidea/flexibleadapter/**;
+HSPLcom/davemorrissey/labs/subscaleview/**->**(**)**
+Lcom/davemorrissey/labs/subscaleview/**;
+HSPLca/mpreg/imagedecoder/**->**(**)**
+HSPLcoil/**->**(**)**
+Lcoil/**;
+HSPLcom/pushtorefresh/storio/**->**(**)**
+HSPLuy/kohesive/injekt/**->**(**)**
+HSPLokhttp3/**->**(**)**
+HSPLokio/**->**(**)**
+HSPLio/noties/markwon/**->**(**)**
+HSPLcom/fredporciuncula/flow/preferences/**->**(**)**

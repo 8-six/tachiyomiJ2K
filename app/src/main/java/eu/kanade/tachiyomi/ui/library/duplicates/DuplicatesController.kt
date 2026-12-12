@@ -12,9 +12,9 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.LibraryManga
 import eu.kanade.tachiyomi.data.image.coil.loadManga
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.databinding.DuplicatesControllerBinding
 import eu.kanade.tachiyomi.databinding.MangaListItemBinding
 import eu.kanade.tachiyomi.databinding.RecentsFooterItemBinding
-import eu.kanade.tachiyomi.databinding.UpcomingControllerBinding
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
@@ -34,7 +34,7 @@ import uy.kohesive.injekt.injectLazy
  * Library entries added more than once (same title, usually from different sources). Each group can
  * be opened entry by entry or sent to migration, which keeps one and moves chapters and tracking.
  */
-class DuplicatesController : BaseController<UpcomingControllerBinding>() {
+class DuplicatesController : BaseController<DuplicatesControllerBinding>() {
     private val db: DatabaseHelper by injectLazy()
     private val preferences: PreferencesHelper by injectLazy()
     private val sourceManager: SourceManager by injectLazy()
@@ -43,11 +43,11 @@ class DuplicatesController : BaseController<UpcomingControllerBinding>() {
 
     override fun getTitle(): String? = resources?.getString(R.string.find_duplicates)
 
-    override fun createBinding(inflater: LayoutInflater) = UpcomingControllerBinding.inflate(inflater)
+    override fun createBinding(inflater: LayoutInflater) = DuplicatesControllerBinding.inflate(inflater)
 
     override fun onViewCreated(view: View) {
         super.onViewCreated(view)
-        scrollViewWith(binding.upcomingRecycler, padBottom = true)
+        scrollViewWith(binding.duplicatesRecycler, padBottom = true)
         adapter =
             DuplicatesAdapter(
                 showOutline = preferences.outlineOnCovers().get(),
@@ -61,8 +61,8 @@ class DuplicatesController : BaseController<UpcomingControllerBinding>() {
                     )
                 },
             )
-        binding.upcomingRecycler.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
-        binding.upcomingRecycler.adapter = adapter
+        binding.duplicatesRecycler.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
+        binding.duplicatesRecycler.adapter = adapter
     }
 
     override fun onDestroyView(view: View) {
@@ -85,7 +85,7 @@ class DuplicatesController : BaseController<UpcomingControllerBinding>() {
             } else {
                 binding.emptyView.hide()
             }
-            binding.upcomingRecycler.isVisible = groups.isNotEmpty()
+            binding.duplicatesRecycler.isVisible = groups.isNotEmpty()
         }
     }
 }

@@ -275,14 +275,13 @@
         app:drawableTint="?colorPrimary"
         app:layout_constraintBottom_toBottomOf="@id/manga_summary"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:rippleColor="@null" />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <androidx.constraintlayout.widget.Group
         android:id="@+id/more_button_group"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:constraint_referenced_ids="more_button,more_bg_gradient" />
+        app:constraint_referenced_ids="more_button" />
 
     <androidx.constraintlayout.widget.Group
         android:id="@+id/sub_item_group"
@@ -350,7 +349,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/manga_genres_row_scroll"
-        app:rippleColor="@null"
         tools:visibility="visible" />
 
     <com.google.android.material.button.MaterialButton

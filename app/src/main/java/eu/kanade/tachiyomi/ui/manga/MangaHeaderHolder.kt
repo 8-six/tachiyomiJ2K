@@ -56,6 +56,7 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.hueShiftedTo
 import eu.kanade.tachiyomi.util.system.isInNightMode
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import kotlin.FloatArray
 import kotlin.math.abs
@@ -224,15 +225,18 @@ class MangaHeaderHolder(
             androidx.transition.TransitionManager.endTransitions(adapter.controller.binding.recycler)
             // 8SIX: the transition starts before anything changes, so it sees the chips appear and fades them in
             // instead of them popping in at their new place
-            if (animated) beginDescTransition()
+            val animate = animated && Motion.enabled
+            if (animate) beginDescTransition()
             binding.mangaSummary.maxLines = Integer.MAX_VALUE
+            binding.mangaSummary.minHeight = 0
             binding.mangaSummary.setTextIsSelectable(true)
             setDescription()
             binding.mangaGenresTags.isVisible = true
             updateGenresRow()
             binding.lessButton.isVisible = !isTablet
             binding.moreButtonGroup.isVisible = false
-            if (animated) {
+            updateDescFade()
+            if (animate) {
                 val animVector = AnimatedVectorDrawableCompat.create(binding.root.context, R.drawable.anim_expand_more_to_less)
                 binding.lessButton.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, animVector, null)
                 animVector?.start()
@@ -255,19 +259,31 @@ class MangaHeaderHolder(
             TransitionSet()
                 .addTransition(androidx.transition.ChangeBounds())
                 .addTransition(androidx.transition.Fade())
-        transition.duration =
-            binding.root.resources
-                .getInteger(android.R.integer.config_shortAnimTime)
-                .toLong()
+        // The same easing and duration as the chevron's own morph (anim_expand_*), so they finish together
+        transition.duration = Motion.MEDIUM2
+        transition.interpolator = Motion.standard
         androidx.transition.TransitionManager.beginDelayedTransition(adapter.controller.binding.recycler, transition)
+    }
+
+    /**
+     * The fade over the last line only shows while the description is folded and fills its lines; a one or two line
+     * description is shown whole. Not part of [moreButtonGroup], whose visibility the layout reapplies on every pass.
+     */
+    private fun updateDescFade() {
+        val binding = binding ?: return
+        val filled = binding.mangaSummary.layout?.let { it.lineCount >= COLLAPSED_DESC_LINES } ?: true
+        binding.moreBgGradient.isVisible = binding.moreButtonGroup.isVisible && filled
     }
     // 8SIX <--
 
     private fun collapseDesc(animated: Boolean = false) {
         binding ?: return
         if (isTablet || !canCollapse) return
+        val animate = animated && Motion.enabled
         if (animated) {
             androidx.transition.TransitionManager.endTransitions(adapter.controller.binding.recycler)
+        }
+        if (animate) {
             val animVector =
                 AnimatedVectorDrawableCompat.create(
                     binding.root.context,
@@ -285,8 +301,11 @@ class MangaHeaderHolder(
         binding.moreButtonGroup.isVisible = true
         binding.mangaSummary.setTextIsSelectable(false)
         binding.mangaSummary.isClickable = true
-        binding.mangaSummary.maxLines = 3
+        binding.mangaSummary.maxLines = COLLAPSED_DESC_LINES
+        // The chevron sits on the last line: a shorter text would let its 48dp touch target reach the buttons above
+        binding.mangaSummary.minHeight = 48.dpToPx
         setDescription()
+        updateDescFade()
         binding.mangaGenresTags.isVisible = false
         updateGenresRow()
         binding.lessButton.isVisible = false
@@ -412,6 +431,8 @@ class MangaHeaderHolder(
             } else {
                 expand()
             }
+            // 8SIX: the text is measured now, so the fade knows whether it fills the folded lines
+            updateDescFade()
         }
         // 8SIX: not "About this manga": the series-type noun came out plural in some languages ("mangás")
         binding.mangaSummaryLabel.setText(R.string.description)
@@ -1042,6 +1063,7 @@ class MangaHeaderHolder(
             binding.mangaGenresTags.isVisible = isTablet
             updateGenresRow()
         }
+        updateDescFade()
     }
 
     fun updateCover(manga: Manga) {
@@ -1110,6 +1132,7 @@ class MangaHeaderHolder(
         }
         adapter.delegate.holdReadingFab(false)
         updateGenresRow()
+        updateDescFade()
         binding.startReadingButton.isVisible = showReadingButton && isTablet
     }
 
@@ -1117,4 +1140,11 @@ class MangaHeaderHolder(
         super.onLongClick(view)
         return false
     }
+
+    // 8SIX -->
+    private companion object {
+        /** Lines of the description shown while it is folded */
+        const val COLLAPSED_DESC_LINES = 3
+    }
+    // 8SIX <--
 }

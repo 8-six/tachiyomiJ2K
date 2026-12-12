@@ -65,7 +65,7 @@ class LibraryHeaderHolder(
         binding.checkbox.setOnClickListener { selectAll() }
 
         runningDrawable.setStyle(CircularProgressDrawable.DEFAULT)
-        runningDrawable.centerRadius = 6f.dpToPx
+        runningDrawable.centerRadius = 8f.dpToPx
         runningDrawable.strokeWidth = 2f.dpToPx
         runningDrawable.setColorSchemeColors(itemView.context.getResourceColor(R.attr.colorPrimary))
 
@@ -252,25 +252,15 @@ class LibraryHeaderHolder(
 
     @SuppressLint("DiscouragedApi")
     fun getFlagIcon(lang: String): Int? {
+        // 8SIX: getIdentifier is a slow string lookup and the answer never changes while the app runs
         val flagId =
-            itemView.resources
-                .getIdentifier(
-                    "ic_flag_${lang.replace("-", "_")}",
-                    "drawable",
-                    itemView.context.packageName,
-                ).takeIf { it != 0 } ?: (
-                if (lang.contains("-")) {
-                    itemView.resources
-                        .getIdentifier(
-                            "ic_flag_${lang.split("-").first()}",
-                            "drawable",
-                            itemView.context.packageName,
-                        ).takeIf { it != 0 }
-                } else {
-                    null
-                }
-            )
-        return flagId
+            flagCache.getOrPut(lang) {
+                val resources = itemView.resources
+                val pkg = itemView.context.packageName
+                resources.getIdentifier("ic_flag_${lang.replace("-", "_")}", "drawable", pkg).takeIf { it != 0 }
+                    ?: resources.getIdentifier("ic_flag_${lang.substringBefore("-")}", "drawable", pkg)
+            }
+        return flagId.takeIf { it != 0 }
     }
 
     fun setRefreshing(refreshing: Boolean) {
@@ -413,4 +403,10 @@ class LibraryHeaderHolder(
         super.onLongClick(view)
         return false
     }
+
+    // 8SIX -->
+    private companion object {
+        val flagCache = HashMap<String, Int>()
+    }
+    // 8SIX <--
 }

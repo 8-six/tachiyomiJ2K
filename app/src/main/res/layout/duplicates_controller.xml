@@ -6,7 +6,7 @@
     android:background="?background">
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/upcoming_recycler"
+        android:id="@+id/duplicates_recycler"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false" />

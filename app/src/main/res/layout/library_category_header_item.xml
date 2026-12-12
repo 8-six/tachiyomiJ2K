@@ -73,12 +73,14 @@
             tools:tint="?attr/colorPrimary"
             tools:visibility="gone" />
 
+        <!-- 8SIX: decorative, the header itself toggles the category. 24dp like the sort and refresh icons (the glyph
+             has its own inset), 4dp start so the chevron lines up with the title text when there is none -->
         <ImageView
             android:id="@+id/collapse_arrow"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="8dp"
-            android:contentDescription="@string/select_all"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="4dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_expand_less_24dp"
             app:tint="?attr/colorOnBackground"
             app:layout_constraintBottom_toBottomOf="@+id/category_title"
@@ -160,14 +162,15 @@
         <ImageButton
             android:id="@+id/update_button"
             style="@style/Theme.Widget.ImageBorderless"
-            android:layout_width="42dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
             android:clickable="true"
             android:contentDescription="@string/update"
             android:focusable="true"
-            android:padding="6dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:paddingEnd="16dp"
-            android:paddingStart="6dp"
+            android:paddingStart="8dp"
             android:src="@drawable/ic_refresh_24dp"
             app:tint="?attr/colorOnBackground"
             android:tooltipText="@string/update"

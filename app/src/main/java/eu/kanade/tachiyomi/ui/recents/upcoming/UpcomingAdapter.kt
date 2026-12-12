@@ -151,8 +151,7 @@ class UpcomingAdapter(
 
         /** Same heading as the Recents date headers: relative day and number of series. */
         fun bind(row: Row.Day) {
-            val today = startOfDay(System.currentTimeMillis())
-            val day = DateUtils.getRelativeTimeSpanString(row.dayStart, today, DateUtils.DAY_IN_MILLIS)
+            val day = upcomingDayLabel(itemView.context, row.dayStart)
             title.text = itemView.resources.getQuantityString(R.plurals.n_manga_on_date, row.count, day, row.count)
         }
     }
@@ -266,11 +265,7 @@ internal fun bindUpcomingRow(
             ?.let { context.timeSpanFromNow(R.string.updated_, it) }
     binding.subtitle.text =
         if (showDay) {
-            DateUtils.getRelativeTimeSpanString(
-                UpcomingAdapter.startOfDay(entry.expected),
-                UpcomingAdapter.startOfDay(System.currentTimeMillis()),
-                DateUtils.DAY_IN_MILLIS,
-            )
+            upcomingDayLabel(context, UpcomingAdapter.startOfDay(entry.expected))
         } else {
             interval
         }
@@ -281,5 +276,27 @@ internal fun bindUpcomingRow(
     binding.coverThumbnail.loadManga(entry.manga)
     binding.mainView.setOnClickListener { onClick(entry.manga) }
     binding.cardLayout.setOnClickListener { onClick(entry.manga) }
+}
+
+/**
+ * "Today" and "Tomorrow" as words, the rest of the week as the weekday with its date ("Fri, Dec 18") and later days
+ * as the date, instead of "In 12 days": the date is what the heading is for.
+ */
+internal fun upcomingDayLabel(
+    context: android.content.Context,
+    dayStart: Long,
+): CharSequence {
+    val today = UpcomingAdapter.startOfDay(System.currentTimeMillis())
+    val days = (dayStart - today) / DateUtils.DAY_IN_MILLIS
+    return when {
+        days in -1L..1L -> DateUtils.getRelativeTimeSpanString(dayStart, today, DateUtils.DAY_IN_MILLIS)
+        days < 7 ->
+            DateUtils.formatDateTime(
+                context,
+                dayStart,
+                DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL,
+            )
+        else -> DateUtils.formatDateTime(context, dayStart, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL)
+    }
 }
 // 8SIX <--

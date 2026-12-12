@@ -71,6 +71,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Upcoming: day headings and rows show "Today", "Tomorrow", then the weekday and date for the week ahead ("Fri, Dec 18") and the date after that, instead of "In 12 days". In the calendar, days with releases get a soft tinted fill and the selected day morphs from a circle into a rounded square. Not device-tested.
 - Edit details: the cover actions are two inline rows with icons, "Change cover" with an icon-only reset, and "From trackers" (compare and choose) with an icon-only autofill; the sheet's padding is tighter.
 - Library category headers: the collapse arrow has the same size and spacing as the sort button's arrow.
 - The global "⋮" menu (Settings / Stats / About) opens faster: only its card animates (on a GPU layer) instead of the whole full-screen window, which made the system redo the blur behind it every frame.
@@ -137,6 +138,11 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Reader stutters on big pages:
+  - The GPU texture limit was looked up again (setting up and tearing down an EGL display) every time a reader page view was created, on the main thread; it is now read once.
+  - Pages were decoded in tiles as large as that limit, so a tall page could be one huge bitmap decoded and uploaded to the GPU at once; tiles are now at most 2048px and load in parallel.
+  - With the automatic background colour, the page was read from disk on the main thread and decoded at full size just to sample a few edge pixels; it is now read on a background thread and decoded downsampled (at most ~2048px).
+- Extensions list: the installed list was sorted by reading each extension's install/update date (a file or package manager lookup) on every comparison, and available extensions were matched against installed ones with nested scans; both now take one pass.
 - Descriptions whose italics or bold span several paragraphs (e.g. `*"Line one"` … `"Line two"*`) showed the literal asterisks; the emphasis is now applied to each paragraph.
 - Possible crashes found by a code audit (not seen on a device yet):
   - Sheets and menus in the cover's colors could fail to inflate layouts that use the app's own theme attributes (e.g. the chapter long-press menu's `mainActionBarSize`); the recolored theme is now filled from the app theme.

@@ -587,18 +587,23 @@ class PagerPageHolder(
                     val isAnimated =
                         ImageUtil.isAnimatedAndSupported(stream) ||
                             (stream2?.let { ImageUtil.isAnimatedAndSupported(stream2) } ?: false)
+                    // 8SIX -->
+                    // Read the page for the smart background here, on the IO thread: reading it in the
+                    // UI block below froze the reader for as long as a big page took to come off disk.
+                    val bgColor = ReaderBackgroundColor.fromPreference(viewer.config.readerTheme)
+                    val bgType = getBGType(viewer.config.readerTheme, context)
+                    val needsBgBytes = !isAnimated && bgColor.isSmartColor && !(page.bg != null && page.bgType == bgType)
+                    val bgBytes = if (needsBgBytes) openStream.readBytes() else null
+                    // 8SIX <--
                     withUIContext {
-                        val bgColor = ReaderBackgroundColor.fromPreference(viewer.config.readerTheme)
                         if (!isAnimated) {
                             if (bgColor.isSmartColor) {
-                                val bgType = getBGType(viewer.config.readerTheme, context)
-                                if (page.bg != null && page.bgType == bgType) {
+                                if (bgBytes == null) {
                                     setImage(openStream, false, imageConfig)
                                     pageView?.background = page.bg
-                                }
-                                // if the user switches to automatic when pages are already cached, the bg needs to be loaded
-                                else {
-                                    val bytesArray = openStream.readBytes()
+                                } else {
+                                    // if the user switches to automatic when pages are already cached, the bg needs to be loaded
+                                    val bytesArray = bgBytes
                                     val bytesStream = bytesArray.inputStream()
                                     setImage(bytesStream, false, imageConfig)
                                     closeStreams(bytesStream)
@@ -663,12 +668,19 @@ class PagerPageHolder(
     private suspend fun setBG(bytesArray: ByteArray): Drawable =
         withContext(Default) {
             val preferences by injectLazy<PreferencesHelper>()
+            // 8SIX: the colour only needs a few edge pixels, so a page past 2048px is decoded downsampled
+            // (decoding a long strip at full size took seconds and a lot of memory)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytesArray, 0, bytesArray.size, bounds)
+            var sampleSize = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / (sampleSize * 2) >= 2048 &&
+                minOf(bounds.outWidth, bounds.outHeight) / (sampleSize * 2) >= 100
+            ) {
+                sampleSize *= 2
+            }
+            val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
             ImageUtil.autoSetBackground(
-                BitmapFactory.decodeByteArray(
-                    bytesArray,
-                    0,
-                    bytesArray.size,
-                ),
+                BitmapFactory.decodeByteArray(bytesArray, 0, bytesArray.size, options),
                 preferences.readerTheme().get() == 2,
                 context,
             )

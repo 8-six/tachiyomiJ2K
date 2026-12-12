@@ -10,42 +10,60 @@ class GLUtil private constructor() {
         // Safe minimum default size
         private const val IMAGE_MAX_BITMAP_DIMENSION = 2048
 
-        val maxTextureSize: Int
-            get() {
-                // Get EGL Display
-                val egl = EGLContext.getEGL() as EGL10
-                val display = egl.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY)
+        // 8SIX: queried once; every reader page used to set up and tear down an EGL display for it
+        val maxTextureSize: Int by lazy { queryMaxTextureSize() }
 
-                // Initialise
-                val version = IntArray(2)
-                egl.eglInitialize(display, version)
+        /**
+         * 8SIX: largest tile the reader decodes and uploads at once. Tiles as big as the texture limit
+         * made a tall page one huge bitmap, decoded and sent to the GPU in one go (a stutter of
+         * several frames); smaller tiles load in parallel and upload a bit per frame.
+         */
+        val readerTileSize: Int by lazy { minOf(maxTextureSize, READER_TILE_SIZE) }
 
-                // Query total number of configurations
-                val totalConfigurations = IntArray(1)
-                egl.eglGetConfigs(display, null, 0, totalConfigurations)
+        private const val READER_TILE_SIZE = 2048
 
-                // Query actual list configurations
-                val configurationsList = arrayOfNulls<EGLConfig>(totalConfigurations[0])
-                egl.eglGetConfigs(display, configurationsList, totalConfigurations[0], totalConfigurations)
-
-                val textureSize = IntArray(1)
-                var maximumTextureSize = 0
-
-                // Iterate through all the configurations to located the maximum texture size
-                for (i in 0 until totalConfigurations[0]) {
-                    // Only need to check for width since opengl textures are always squared
-                    egl.eglGetConfigAttrib(display, configurationsList[i], EGL10.EGL_MAX_PBUFFER_WIDTH, textureSize)
-
-                    // Keep track of the maximum texture size
-                    if (maximumTextureSize < textureSize[0]) maximumTextureSize = textureSize[0]
-                }
-
-                // Release
-                egl.eglTerminate(display)
-
-                // Return largest texture size found, or default
-                return max(maximumTextureSize, IMAGE_MAX_BITMAP_DIMENSION)
+        private fun queryMaxTextureSize(): Int =
+            try {
+                queryEglMaxTextureSize()
+            } catch (_: Throwable) {
+                IMAGE_MAX_BITMAP_DIMENSION
             }
+
+        private fun queryEglMaxTextureSize(): Int {
+            // Get EGL Display
+            val egl = EGLContext.getEGL() as EGL10
+            val display = egl.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY)
+
+            // Initialise
+            val version = IntArray(2)
+            egl.eglInitialize(display, version)
+
+            // Query total number of configurations
+            val totalConfigurations = IntArray(1)
+            egl.eglGetConfigs(display, null, 0, totalConfigurations)
+
+            // Query actual list configurations
+            val configurationsList = arrayOfNulls<EGLConfig>(totalConfigurations[0])
+            egl.eglGetConfigs(display, configurationsList, totalConfigurations[0], totalConfigurations)
+
+            val textureSize = IntArray(1)
+            var maximumTextureSize = 0
+
+            // Iterate through all the configurations to located the maximum texture size
+            for (i in 0 until totalConfigurations[0]) {
+                // Only need to check for width since opengl textures are always squared
+                egl.eglGetConfigAttrib(display, configurationsList[i], EGL10.EGL_MAX_PBUFFER_WIDTH, textureSize)
+
+                // Keep track of the maximum texture size
+                if (maximumTextureSize < textureSize[0]) maximumTextureSize = textureSize[0]
+            }
+
+            // Release
+            egl.eglTerminate(display)
+
+            // Return largest texture size found, or default
+            return max(maximumTextureSize, IMAGE_MAX_BITMAP_DIMENSION)
+        }
     }
 
     init {

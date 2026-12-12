@@ -126,34 +126,39 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
 
         val updatesSorted = installed.filter { it.hasUpdate && (showNsfwSources || !it.isNsfw) }.sortedBy { it.name }
         val sortOrder = InstalledExtensionsOrder.fromPreference(preferences)
+        // 8SIX -->
+        // The sort key is read once per extension: in the comparator, the install/update date (a file
+        // stat or a package manager call) was read again on every comparison, thousands of times
+        val installedFiltered = installed.filter { !it.hasUpdate && (showNsfwSources || !it.isNsfw) }
+        val sortKeys: Map<String, Comparable<*>> =
+            installedFiltered.associate {
+                it.pkgName to
+                    when (sortOrder) {
+                        InstalledExtensionsOrder.Name -> it.name
+                        InstalledExtensionsOrder.RecentlyUpdated -> Long.MAX_VALUE - ExtensionLoader.extensionUpdateDate(context, it)
+                        InstalledExtensionsOrder.RecentlyInstalled -> Long.MAX_VALUE - ExtensionLoader.extensionInstallDate(context, it)
+                        InstalledExtensionsOrder.Language -> it.lang
+                    }
+            }
         val installedSorted =
-            installed
-                .filter { !it.hasUpdate && (showNsfwSources || !it.isNsfw) }
-                .sortedWith(
-                    compareBy(
-                        { !it.isObsolete },
-                        {
-                            when (sortOrder) {
-                                InstalledExtensionsOrder.Name -> it.name
-                                InstalledExtensionsOrder.RecentlyUpdated ->
-                                    Long.MAX_VALUE -
-                                        ExtensionLoader.extensionUpdateDate(context, it)
-                                InstalledExtensionsOrder.RecentlyInstalled ->
-                                    Long.MAX_VALUE -
-                                        ExtensionLoader.extensionInstallDate(context, it)
-                                InstalledExtensionsOrder.Language -> it.lang
-                            }
-                        },
-                        { it.name },
-                    ),
-                )
+            installedFiltered.sortedWith(
+                compareBy(
+                    { !it.isObsolete },
+                    { sortKeys[it.pkgName] },
+                    { it.name },
+                ),
+            )
+        // 8SIX <--
         val untrustedSorted = untrusted.sortedBy { it.name }
+        val installedPkgs = installed.mapTo(HashSet()) { it.pkgName }
+        val untrustedPkgs = untrusted.mapTo(HashSet()) { it.pkgName }
         val availableSorted =
             available
                 // Filter out already installed extensions and disabled languages
                 .filter { avail ->
-                    installed.none { it.pkgName == avail.pkgName } &&
-                        untrusted.none { it.pkgName == avail.pkgName } &&
+                    // 8SIX: set lookups instead of a scan of every installed extension per available one
+                    avail.pkgName !in installedPkgs &&
+                        avail.pkgName !in untrustedPkgs &&
                         (avail.lang in activeLangs) &&
                         (showNsfwSources || !avail.isNsfw)
                 }.sortedBy { it.name }
@@ -192,8 +197,12 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         }
         if (availableSorted.isNotEmpty()) {
             val availableGroupedByLang =
+                // 8SIX: one display name per language, not one per extension
                 availableSorted
-                    .groupBy { LocaleHelper.getSourceDisplayName(it.lang, context) }
+                    .map { it.lang }
+                    .distinct()
+                    .associateWith { LocaleHelper.getSourceDisplayName(it, context) }
+                    .let { names -> availableSorted.groupBy { names[it.lang] ?: it.lang } }
                     .toSortedMap()
 
             availableGroupedByLang

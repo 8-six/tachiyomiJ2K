@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.recents.upcoming
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -178,6 +179,10 @@ private fun DayCell(
         animationSpec = spring(stiffness = 400f),
         label = "upcoming day",
     )
+    // 8SIX: the selected day morphs from a circle to a rounded square (M3 Expressive shape change)
+    val corner by animateIntAsState(if (isSelected) 32 else 50, animationSpec = spring(stiffness = 400f), label = "upcoming day shape")
+    val shape = RoundedCornerShape(percent = corner)
+    val tint = if (count > 0 && !isSelected) colors.primaryContainer.copy(alpha = 0.45f) else Color.Transparent
     val resources = LocalContext.current.resources
     val description =
         remember(date, count) {

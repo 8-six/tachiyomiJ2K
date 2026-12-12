@@ -127,7 +127,7 @@ open class ReaderPageImageView
                 } else {
                     SubsamplingScaleImageView(context)
                 }.apply {
-                    setMaxTileSize(GLUtil.maxTextureSize)
+                    setMaxTileSize(GLUtil.readerTileSize)
                     setDoubleTapZoomStyle(SubsamplingScaleImageView.ZOOM_FOCUS_CENTER)
                     setPanLimit(SubsamplingScaleImageView.PAN_LIMIT_INSIDE)
                     setMinimumTileDpi(180)

@@ -13,7 +13,7 @@ object AniListMetadata {
         val english = titles.text("english")
         val romaji = titles.text("romaji")
         val native = titles.text("native")
-        val title = MetadataText.pickTitle(options.titleStyle, english, romaji, native)
+        val title = MetadataText.pickTitle(options.titleOrder, english, romaji, native)
 
         val credits = MetadataText.Credits()
         media.obj("staff").array("edges").forEach { edge ->

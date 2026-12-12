@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.manga.chapter
 
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,19 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DragHandle
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,21 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.chapter.ScanlatorStats
 import eu.kanade.tachiyomi.widget.ComposeBottomSheetDialog
+import eu.kanade.tachiyomi.widget.ReorderableToggleList
 
 // 8SIX -->
 
@@ -185,10 +171,6 @@ private fun ScanlatorsContent(
     }
 }
 
-/**
- * Rows that move by long-pressing and dragging. The list is short (the groups of one series), so a
- * plain column is used and a row swaps with its neighbour once dragged past half of its height.
- */
 @Composable
 private fun ReorderableGroups(
     groups: MutableList<String>,
@@ -196,113 +178,15 @@ private fun ReorderableGroups(
     hidden: MutableList<String>,
     onMoved: () -> Unit,
 ) {
-    var dragging by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
-    var rowHeight by remember { mutableIntStateOf(0) }
-    val context = LocalContext.current
-
-    fun move(
-        from: Int,
-        to: Int,
-    ) {
-        if (from == to || to !in groups.indices) return
-        groups.add(to, groups.removeAt(from))
-        onMoved()
-    }
-
-    Column {
-        groups.forEachIndexed { index, name ->
-            // Keyed by name so a row keeps its drag gesture while it moves through the list
-            key(name) {
-                val isDragging = dragging == name
-                val shown = name !in hidden
-                // Keep at least one group shown, a series with every group hidden would show no chapters
-                val canHide = !shown || groups.count { it !in hidden } > 1
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .zIndex(if (isDragging) 1f else 0f)
-                            .graphicsLayer {
-                                translationY = if (isDragging) dragOffset else 0f
-                                shadowElevation = if (isDragging) 8f else 0f
-                            }.onSizeChanged { rowHeight = it.height }
-                            .semantics {
-                                customActions =
-                                    listOf(
-                                        CustomAccessibilityAction(context.getString(R.string.feed_move_up)) {
-                                            move(groups.indexOf(name), groups.indexOf(name) - 1)
-                                            true
-                                        },
-                                        CustomAccessibilityAction(context.getString(R.string.feed_move_down)) {
-                                            move(groups.indexOf(name), groups.indexOf(name) + 1)
-                                            true
-                                        },
-                                    )
-                            }.pointerInput(name) {
-                                detectDragGesturesAfterLongPress(
-                                    onDragStart = {
-                                        dragging = name
-                                        dragOffset = 0f
-                                    },
-                                    onDragEnd = {
-                                        dragging = null
-                                        dragOffset = 0f
-                                    },
-                                    onDragCancel = {
-                                        dragging = null
-                                        dragOffset = 0f
-                                    },
-                                    onDrag = { change, amount ->
-                                        change.consume()
-                                        dragOffset += amount.y
-                                        val current = groups.indexOf(name)
-                                        val half = rowHeight / 2f
-                                        if (rowHeight > 0 && dragOffset > half && current < groups.lastIndex) {
-                                            move(current, current + 1)
-                                            dragOffset -= rowHeight
-                                        } else if (rowHeight > 0 && dragOffset < -half && current > 0) {
-                                            move(current, current - 1)
-                                            dragOffset += rowHeight
-                                        }
-                                    },
-                                )
-                            }.padding(horizontal = 4.dp),
-                ) {
-                    Checkbox(
-                        checked = shown,
-                        enabled = canHide,
-                        onCheckedChange = { checked -> if (checked) hidden.remove(name) else hidden.add(name) },
-                    )
-                    Column(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .padding(vertical = 8.dp),
-                    ) {
-                        Text(
-                            "${index + 1}. $name",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = if (shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        stats[name]?.let { stat ->
-                            Text(
-                                pluralStringResource(R.plurals.scanlator_coverage, stat.count, stat.count, stat.ranges),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    Icon(
-                        Icons.Filled.DragHandle,
-                        contentDescription = stringResource(R.string.reorder),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(12.dp),
-                    )
-                }
-            }
-        }
-    }
+    // Keep at least one group shown, a series with every group hidden would show no chapters
+    ReorderableToggleList(
+        keys = groups,
+        off = hidden,
+        label = { it },
+        summary = { name ->
+            stats[name]?.let { stat -> pluralStringResource(R.plurals.scanlator_coverage, stat.count, stat.count, stat.ranges) }
+        },
+        onMoved = onMoved,
+    )
 }
 // 8SIX <--

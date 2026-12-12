@@ -3,8 +3,6 @@ package eu.kanade.tachiyomi.data.track.mangabaka.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-private val TITLE_PRIORITIES = listOf("en", "ja-Latn", "ja", "ko-Latn", "ko", "zh-Latn", "zh")
-
 @Serializable
 data class MangaBakaItemResult(
     val data: MangaBakaItem,
@@ -48,19 +46,27 @@ data class MangaBakaItem(
      * https://mangabaka.org/pages/announcements/15-titles-v2#finding-the-title-you-want (extended with zh-Latn and zh).
      * It is either a title language code, [TITLE_NATIVE], [TITLE_ROMANIZED] or null/[LANGUAGE_AUTO_CODE] to only use the default order.
      */
-    fun chooseBestTitle(preferredLanguage: String? = null): String {
-        when (preferredLanguage) {
-            TITLE_NATIVE -> nativeTitle?.takeIf { it.isNotBlank() }?.let { return it }
-            TITLE_ROMANIZED -> romanizedTitle?.takeIf { it.isNotBlank() }?.let { return it }
-        }
+    fun chooseBestTitle(preferredLanguage: String? = null): String =
+        chooseBestTitle(listOfNotNull(preferredLanguage?.takeIf { it.isNotBlank() && it != LANGUAGE_AUTO_CODE }) + TITLE_PRIORITIES)
 
-        val languages =
-            buildList {
-                if (!preferredLanguage.isNullOrBlank() && preferredLanguage !in SPECIAL_TITLES) add(preferredLanguage)
-                addAll(TITLE_PRIORITIES)
-            }.distinct()
+    // 8SIX -->
 
-        return languages.firstNotNullOfOrNull { bestTitleIn(it) }
+    /**
+     * The title in the first of [order] that it has: a title language code, [TITLE_NATIVE] or [TITLE_ROMANIZED].
+     * Falls back to the main title when it has none of them.
+     */
+    fun chooseBestTitle(order: List<String>): String {
+        val found =
+            order.distinct().firstNotNullOfOrNull { choice ->
+                when (choice) {
+                    TITLE_NATIVE -> nativeTitle?.takeIf { it.isNotBlank() }
+                    TITLE_ROMANIZED -> romanizedTitle?.takeIf { it.isNotBlank() }
+                    LANGUAGE_AUTO_CODE -> null
+                    else -> bestTitleIn(choice)
+                }
+            }
+        return found
+            // 8SIX <--
             ?: title?.takeIf { it.isNotBlank() }
             ?: titles?.firstOrNull()?.title
             ?: "ID: $id - Could not find name! (report on the MangaBaka Discord)"
@@ -84,7 +90,9 @@ data class MangaBakaItem(
         const val TITLE_NATIVE = "native"
         const val TITLE_ROMANIZED = "romanized"
         const val LANGUAGE_AUTO_CODE = "auto"
-        private val SPECIAL_TITLES = setOf(TITLE_NATIVE, TITLE_ROMANIZED, LANGUAGE_AUTO_CODE)
+
+        /** The languages a title is looked for in when the user didn't choose: English, then the original ones. */
+        val TITLE_PRIORITIES = listOf("en", "ja-Latn", "ja", "ko-Latn", "ko", "zh-Latn", "zh")
     }
 }
 

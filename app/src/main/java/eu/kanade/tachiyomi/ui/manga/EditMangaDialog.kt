@@ -135,11 +135,8 @@ class EditMangaDialog : DialogController {
             coverLanguageOrder =
                 Injekt
                     .get<TrackPreferences>()
-                    .mangabakaCoverLanguage()
-                    .get()
-                    .takeIf { it != MangaBaka.LANGUAGE_ANY }
-                    ?.let { listOf(it) }
-                    .orEmpty()
+                    .mangabakaCoverLanguages()
+                    .filter { it != MangaBaka.LANGUAGE_ORIGINAL }
             // 8SIX <--
             // Fields stay empty unless they differ from the source's values
             if (isLocal) {

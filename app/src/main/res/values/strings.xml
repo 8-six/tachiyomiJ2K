@@ -1561,6 +1561,10 @@
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
     </plurals>
+    <string name="ordered_selection_info">Long-press and drag to reorder. The first entry that is on and has an answer is used; the next ones are fallbacks.</string>
+    <string name="tracker_details_trackers_info">Details are taken from the trackers in this order. A series\' own preferred tracker, set from its page, still comes first.</string>
+    <string name="mangabaka_title_order_info">The languages MangaBaka\'s title is looked for in. When none of them has a title, the main title is used.</string>
+    <string name="mangabaka_cover_language_info">The languages MangaBaka\'s cover is looked for in. When none of them has a cover, or all are off, any language is used.</string>
     <string name="cover_sort_volume">Volume</string>
     <string name="cover_sort_language">Language</string>
     <string name="cover_sort_tracker">Tracker order</string>

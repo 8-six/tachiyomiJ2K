@@ -18,7 +18,7 @@ object MyAnimeListMetadata {
         val romaji = manga.text("title")
         val english = alternatives.text("en")
         val native = alternatives.text("ja")
-        val title = MetadataText.pickTitle(options.titleStyle, english, romaji, native)
+        val title = MetadataText.pickTitle(options.titleOrder, english, romaji, native)
 
         val credits = MetadataText.Credits()
         manga.array("authors").forEach { entry ->

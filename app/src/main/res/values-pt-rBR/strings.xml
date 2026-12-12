@@ -1517,6 +1517,10 @@
         <item quantity="many">%d títulos</item>
         <item quantity="other">%d títulos</item>
     </plurals>
+    <string name="ordered_selection_info">Mantenha pressionado e arraste para reordenar. A primeira opção ativada que tiver resposta é usada; as seguintes são alternativas.</string>
+    <string name="tracker_details_trackers_info">Os detalhes são obtidos dos rastreadores nesta ordem. O rastreador preferido de uma série, definido na página dela, continua vindo primeiro.</string>
+    <string name="mangabaka_title_order_info">Os idiomas em que o título do MangaBaka é procurado. Se nenhum deles tiver título, o título principal é usado.</string>
+    <string name="mangabaka_cover_language_info">Os idiomas em que a capa do MangaBaka é procurada. Se nenhum deles tiver capa, ou todos estiverem desativados, qualquer idioma é usado.</string>
     <string name="cover_sort_volume">Volume</string>
     <string name="cover_sort_language">Idioma</string>
     <string name="cover_sort_tracker">Ordem do rastreador</string>

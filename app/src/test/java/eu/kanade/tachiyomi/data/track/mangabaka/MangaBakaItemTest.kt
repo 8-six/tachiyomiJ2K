@@ -77,6 +77,15 @@ class MangaBakaItemTest {
         assertEquals("DICE", series.chooseBestTitle("fr"))
     }
 
+    // 8SIX -->
+    @Test
+    fun `ordered languages fall back in order`() {
+        assertEquals("DADO : El cubo que cambia todo", series.chooseBestTitle(listOf("fr", "es", "ko")))
+        assertEquals("다이스", series.chooseBestTitle(listOf("fr", MangaBakaItem.TITLE_NATIVE, "es")))
+        assertEquals("DICE", series.chooseBestTitle(listOf("fr")))
+    }
+    // 8SIX <--
+
     @Test
     fun `tags carry the group they belong to`() {
         val tags = series.tagsV2.orEmpty()

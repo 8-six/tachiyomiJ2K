@@ -22,7 +22,7 @@ object KitsuMetadata {
         val english = titles.text("en") ?: titles.text("en_us")
         val romaji = titles.text("en_jp") ?: titles.text("en_kr") ?: titles.text("en_cn") ?: attributes.text("canonicalTitle")
         val native = titles.text("ja_jp") ?: titles.text("ko_kr") ?: titles.text("zh_cn")
-        val title = MetadataText.pickTitle(options.titleStyle, english, romaji, native) ?: attributes.text("canonicalTitle")
+        val title = MetadataText.pickTitle(options.titleOrder, english, romaji, native) ?: attributes.text("canonicalTitle")
 
         val people = includedOf("people").associate { it.text("id") to it.obj("attributes").text("name") }
         val credits = MetadataText.Credits()

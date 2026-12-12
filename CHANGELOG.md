@@ -70,6 +70,13 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Tracker details settings: the single-choice settings that needed fallbacks are now ordered lists: long-press and drag to set the order, and a switch turns each entry on or off. The first entry that is on and has an answer wins, the next ones are fallbacks.
+  - **Trackers used** replaces "Ask first" and the per-tracker "Use …" switches: the order is the priority for details (and for suggestions), the switch says whether automatic syncs use it. A series' own preferred tracker still comes first.
+  - **Title style** (AniList, MyAnimeList, ComicK, Kitsu, Bangumi): English / Romaji / Native in any order; when none of the ones on has a title, any title is used.
+  - **MangaBaka title language**: native, romanized and every language in any order, falling back to the main title.
+  - **MangaBaka cover language**: original and every language in any order, falling back to any language (all off = any language). Its order also drives the "Language" sort of the cover picker.
+  - The old settings are read as the starting order until the list is changed, so nothing changes until then. "Reset" in each list goes back to that starting order.
+- Scanlator sheet: its drag list is now the shared one used by these settings (same look and gestures).
 - Suggestions screen (the arrow of the manga page's suggestions row): laid out like global search, with a row of the manga's source's title-search results and one row per tracker (MangaBaka, ComicK, AniList, MangaUpdates, MyAnimeList) with its recommendations, all shown together whatever the "Suggestions from" setting is. Each row loads on its own, says how many titles it has, and its arrow opens them all in the browse grid or list. Results are cached for 3 days per source and per tracker.
 - Edit details → Choose cover: laid out like global search, with a "This manga" row (current and source cover) and one row per tracker showing how many covers it has; the arrow opens a tracker's covers as a full grid. Covers can be sorted by volume/season number (default), by language (the MangaBaka cover language first) or in the tracker's own order, and every cover shows its resolution on it, read from the image when the tracker doesn't say.
 - Manga page: everything it opens takes the cover's colors as a whole Material 3 scheme (surfaces, containers, chips, switches, outlines), not just the accent: Edit details, tracking, scanlators, Sort & filter, the chapter long-press menu and its dialogs. Compose sheets get it on every Android version; XML sheets, menus and dialogs on Android 11+ (below that only their background is tinted).
@@ -138,6 +145,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- New preferences `tracker_metadata_order`, `tracker_title_order`, `mangabaka_title_order` and `mangabaka_cover_language_order` (ordered `a,!b,c` strings, `OrderedSelection`); the old `tracker_preferred_metadata_tracker`, `tracker_metadata_enabled_*`, `tracker_title_style`, `mangabaka_title_language` and `mangabaka_cover_language` are kept and only read as defaults. They are ordinary preferences, so backups carry them. Tests: `OrderedSelectionTest`, ordered MangaBaka titles.
 - Suggestion loading moved to `SuggestionsLoader`, shared by the manga page row and the suggestions screen.
 - Tests for cover sorting (`CoverSortTest`).
 - Nightly workflow: creating the rolling `nightly` release is retried up to 3 times (cleaning up a half-created one in between), so a transient GitHub error no longer leaves no nightly release until the next push.

@@ -1274,7 +1274,7 @@ class MangaDetailsPresenter(
         !manga.isLocal() &&
             loggedServices.any { service ->
                 service.supportsMetadata &&
-                    trackPreferences.metadataTrackerEnabled(service.id).get() &&
+                    trackPreferences.isMetadataTrackerEnabled(service.id) &&
                     tracks.any { it.sync_id == service.id }
             } ||
             // 8SIX -->
@@ -1282,7 +1282,7 @@ class MangaDetailsPresenter(
                 !manga.isLocal() &&
                     trackPreferences.metadataAnonymousTrackers().get() &&
                     Injekt.get<TrackManager>().services.any { service ->
-                        service.supportsAnonymousMetadata && trackPreferences.metadataTrackerEnabled(service.id).get()
+                        service.supportsAnonymousMetadata && trackPreferences.isMetadataTrackerEnabled(service.id)
                     }
             )
     // 8SIX <--

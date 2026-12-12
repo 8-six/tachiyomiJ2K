@@ -35,7 +35,7 @@ object ComicKMetadata {
         val romaji = defaultTitle { it.endsWith("-ro") } ?: comic.text("title")
         val original = comic.text("iso639_1")
         val native = original?.let { language -> defaultTitle { it == language } }
-        val title = MetadataText.pickTitle(options.titleStyle, english, romaji, native)
+        val title = MetadataText.pickTitle(options.titleOrder, english, romaji, native)
 
         val genres = comic.array("md_comic_md_genres").map { it.obj().obj("md_genres").text("name") }
         val categories =

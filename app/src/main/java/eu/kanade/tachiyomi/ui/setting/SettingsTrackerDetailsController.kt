@@ -51,16 +51,22 @@ class SettingsTrackerDetailsController : SettingsController() {
                     allSelectionRes = R.string.all
                     defaultValue = emptySet<String>()
                 }
-                listPreference(activity) {
-                    key = trackPreferences.preferredMetadataTracker().key()
-                    titleRes = R.string.tracker_details_preferred
-                    val services = trackManager.metadataPriority
-                    entries =
-                        listOf(context.getString(R.string.tracker_details_preferred_auto)) +
-                        services.map { context.getString(it.nameRes()) }
-                    entryValues = listOf(TrackPreferences.PREFERRED_AUTO) + services.map { it.id.toString() }
-                    defaultValue = TrackPreferences.PREFERRED_AUTO
+                // 8SIX -->
+                orderedSelectionPreference(activity) {
+                    key = trackPreferences.metadataTrackerOrder().key()
+                    titleRes = R.string.tracker_details_per_tracker
+                    store = trackPreferences.metadataTrackerOrder()
+                    val ids = trackManager.metadataPriority.map { it.id }
+                    items = { trackPreferences.metadataTrackerItems(ids) }
+                    defaultItems = { trackPreferences.metadataTrackerItems(ids, "") }
+                    label = { id -> id.toIntOrNull()?.let(trackManager::getService)?.let { context.getString(it.nameRes()) } ?: id }
+                    minEnabled = 0
+                    noneSummary = context.getString(R.string.none)
+                    info =
+                        context.getString(R.string.tracker_details_trackers_info) + "\n\n" +
+                        context.getString(R.string.tracker_details_per_tracker_info)
                 }
+                // 8SIX <--
                 // 8SIX -->
                 switchPreference {
                     key = trackPreferences.metadataAnonymousTrackers().key()
@@ -127,26 +133,25 @@ class SettingsTrackerDetailsController : SettingsController() {
                     titleRes = R.string.tracker_details_alternative_titles
                     defaultValue = false
                 }
-                listPreference(activity) {
-                    key = trackPreferences.trackerTitleStyle().key()
+                // 8SIX -->
+                orderedSelectionPreference(activity) {
+                    key = trackPreferences.trackerTitleOrderPref().key()
                     titleRes = R.string.tracker_title_style
-                    summaryRes = R.string.tracker_title_style_summary
-                    entriesRes =
-                        arrayOf(
-                            R.string.tracker_title_style_auto,
-                            R.string.tracker_title_style_english,
-                            R.string.tracker_title_style_romaji,
-                            R.string.tracker_title_style_native,
+                    store = trackPreferences.trackerTitleOrderPref()
+                    items = { trackPreferences.trackerTitleItems() }
+                    defaultItems = { trackPreferences.trackerTitleItems("") }
+                    label = { style ->
+                        context.getString(
+                            when (style) {
+                                MetadataOptions.TITLE_ROMAJI -> R.string.tracker_title_style_romaji
+                                MetadataOptions.TITLE_NATIVE -> R.string.tracker_title_style_native
+                                else -> R.string.tracker_title_style_english
+                            },
                         )
-                    entryValues =
-                        listOf(
-                            MetadataOptions.TITLE_AUTO,
-                            MetadataOptions.TITLE_ENGLISH,
-                            MetadataOptions.TITLE_ROMAJI,
-                            MetadataOptions.TITLE_NATIVE,
-                        )
-                    defaultValue = MetadataOptions.TITLE_AUTO
+                    }
+                    info = context.getString(R.string.tracker_title_style_summary)
                 }
+                // 8SIX <--
                 switchPreference {
                     key = trackPreferences.trackerHideSpoilerTags().key()
                     titleRes = R.string.tracker_hide_spoiler_tags
@@ -163,36 +168,25 @@ class SettingsTrackerDetailsController : SettingsController() {
                 }
             }
             preferenceCategory {
-                titleRes = R.string.tracker_details_per_tracker
-
-                trackManager.metadataPriority.forEach { service ->
-                    val name = context.getString(service.nameRes())
-                    switchPreference {
-                        key = trackPreferences.metadataTrackerEnabled(service.id).key()
-                        title = context.getString(R.string.tracker_details_use_tracker_, name)
-                        defaultValue = true
-                    }
-                }
-                infoPreference(R.string.tracker_details_per_tracker_info)
-            }
-            preferenceCategory {
                 titleRes = R.string.mangabaka_details
 
-                listPreference(activity) {
-                    key = trackPreferences.mangabakaTitleLanguage().key()
+                // 8SIX -->
+                orderedSelectionPreference(activity) {
+                    key = trackPreferences.mangabakaTitleOrder().key()
                     titleRes = R.string.title_language
-                    val languages = TITLE_LANGUAGES.map { it to languageName(it) }
-                    entries =
-                        listOf(
-                            context.getString(R.string.mangabaka_language_auto),
-                            context.getString(R.string.mangabaka_title_native),
-                            context.getString(R.string.mangabaka_title_romanized),
-                        ) + languages.map { it.second }
-                    entryValues =
-                        listOf(MangaBaka.LANGUAGE_AUTO, MangaBakaItem.TITLE_NATIVE, MangaBakaItem.TITLE_ROMANIZED) +
-                        languages.map { it.first }
-                    defaultValue = MangaBaka.LANGUAGE_AUTO
+                    store = trackPreferences.mangabakaTitleOrder()
+                    items = { trackPreferences.mangabakaTitleItems() }
+                    defaultItems = { trackPreferences.mangabakaTitleItems("") }
+                    label = { code ->
+                        when (code) {
+                            MangaBakaItem.TITLE_NATIVE -> context.getString(R.string.mangabaka_title_native)
+                            MangaBakaItem.TITLE_ROMANIZED -> context.getString(R.string.mangabaka_title_romanized)
+                            else -> languageName(code)
+                        }
+                    }
+                    info = context.getString(R.string.mangabaka_title_order_info)
                 }
+                // 8SIX <--
                 listPreference(activity) {
                     key = trackPreferences.mangabakaCoverMode().key()
                     titleRes = R.string.mangabaka_cover
@@ -207,18 +201,25 @@ class SettingsTrackerDetailsController : SettingsController() {
                 }
                 val coverFilters = mutableListOf<androidx.preference.Preference>()
                 coverFilters +=
-                    listPreference(activity) {
-                        key = trackPreferences.mangabakaCoverLanguage().key()
+                    // 8SIX -->
+                    orderedSelectionPreference(activity) {
+                        key = trackPreferences.mangabakaCoverLanguageOrder().key()
                         titleRes = R.string.mangabaka_cover_language
-                        val languages = COVER_LANGUAGES.map { it to languageName(it) }
-                        entries =
-                            listOf(
-                                context.getString(R.string.mangabaka_cover_language_any),
-                                context.getString(R.string.mangabaka_cover_language_original),
-                            ) + languages.map { it.second }
-                        entryValues = listOf(MangaBaka.LANGUAGE_ANY, MangaBaka.LANGUAGE_ORIGINAL) + languages.map { it.first }
-                        defaultValue = MangaBaka.LANGUAGE_ANY
+                        store = trackPreferences.mangabakaCoverLanguageOrder()
+                        items = { trackPreferences.mangabakaCoverLanguageItems() }
+                        defaultItems = { trackPreferences.mangabakaCoverLanguageItems("") }
+                        label = { code ->
+                            if (code == MangaBaka.LANGUAGE_ORIGINAL) {
+                                context.getString(R.string.mangabaka_cover_language_original)
+                            } else {
+                                languageName(code)
+                            }
+                        }
+                        minEnabled = 0
+                        noneSummary = context.getString(R.string.mangabaka_cover_language_any)
+                        info = context.getString(R.string.mangabaka_cover_language_info)
                     }
+                // 8SIX <--
                 coverFilters +=
                     listPreference(activity) {
                         key = trackPreferences.mangabakaCoverType().key()
@@ -270,28 +271,3 @@ class SettingsTrackerDetailsController : SettingsController() {
         Locale.forLanguageTag(code).let { it.getDisplayName(it).replaceFirstChar(Char::uppercaseChar) } + " ($code)"
 }
 // KMK <--
-
-private val TITLE_LANGUAGES =
-    listOf(
-        "en",
-        "ja-Latn",
-        "ja",
-        "ko-Latn",
-        "ko",
-        "zh-Latn",
-        "zh",
-        "es",
-        "pt-br",
-        "fr",
-        "de",
-        "it",
-        "id",
-        "ru",
-        "th",
-        "vi",
-        "pl",
-        "tr",
-        "ar",
-    )
-
-private val COVER_LANGUAGES = listOf("en", "ja", "ko", "zh", "es", "pt", "fr", "de", "it", "id", "ru", "th", "vi", "pl", "tr", "ar")

@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.data.track
 
+import eu.kanade.tachiyomi.data.preference.OrderedSelection
 import eu.kanade.tachiyomi.data.preference.Preference
 import eu.kanade.tachiyomi.data.preference.PreferenceStore
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
+import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaItem
 import eu.kanade.tachiyomi.data.track.metadata.MetadataApply
 import eu.kanade.tachiyomi.data.track.metadata.MetadataOptions
 
@@ -98,10 +100,94 @@ class TrackPreferences(
     fun metadataOptions() =
         MetadataOptions(
             titleStyle = trackerTitleStyle().get(),
+            // 8SIX -->
+            titleOrder = trackerTitleOrder(),
+            // 8SIX <--
             hideSpoilerTags = trackerHideSpoilerTags().get(),
             minTagRank = anilistMinTagRank().get(),
             comickLatestCover = comickLatestCover().get(),
         )
+
+    // 8SIX -->
+
+    /** The order trackers are asked for details in and which are used, see [OrderedSelection]. */
+    fun metadataTrackerOrder() = preferenceStore.getString("tracker_metadata_order", "")
+
+    /** The trackers for details in order, by id, from the preferred tracker and per-tracker switches until changed. */
+    fun metadataTrackerItems(
+        priority: List<Int>,
+        value: String = metadataTrackerOrder().get(),
+    ): List<OrderedSelection.Item> {
+        val preferred = preferredMetadataTracker().get().toIntOrNull()
+        return OrderedSelection.decode(
+            value,
+            priority.map { it.toString() },
+            OrderedSelection.Defaults(
+                order = listOfNotNull(preferred?.toString()) + priority.map { it.toString() },
+                enabled = priority.filter { metadataTrackerEnabled(it).get() }.map { it.toString() }.toSet(),
+            ),
+        )
+    }
+
+    /** Whether details are taken from this tracker. Trackers added after the order was saved are used. */
+    fun isMetadataTrackerEnabled(trackerId: Int): Boolean {
+        val value = metadataTrackerOrder().get()
+        if (value.isBlank()) return metadataTrackerEnabled(trackerId).get()
+        val id = trackerId.toString()
+        val entries = value.split(',')
+        return when {
+            id in entries -> true
+            "!$id" in entries -> false
+            else -> true
+        }
+    }
+
+    /** MangaBaka's title languages in order, see [OrderedSelection]. */
+    fun mangabakaTitleOrder() = preferenceStore.getString("mangabaka_title_order", "")
+
+    fun mangabakaTitleItems(value: String = mangabakaTitleOrder().get()): List<OrderedSelection.Item> {
+        val old = mangabakaTitleLanguage().get().takeIf { it != MangaBaka.LANGUAGE_AUTO }
+        return OrderedSelection.decode(
+            value,
+            MangaBaka.TITLE_CHOICES,
+            OrderedSelection.Defaults(
+                order = listOfNotNull(old) + MangaBakaItem.TITLE_PRIORITIES,
+                enabled = MangaBakaItem.TITLE_PRIORITIES.toSet() + listOfNotNull(old),
+            ),
+        )
+    }
+
+    /** The title languages MangaBaka's title is looked for in, first to last. */
+    fun mangabakaTitleLanguages() = mangabakaTitleItems().filter { it.enabled }.map { it.key }
+
+    /** The title styles of the other trackers in order, see [OrderedSelection]. */
+    fun trackerTitleOrderPref() = preferenceStore.getString("tracker_title_order", "")
+
+    fun trackerTitleItems(value: String = trackerTitleOrderPref().get()): List<OrderedSelection.Item> {
+        val all = MetadataOptions.orderFor(MetadataOptions.TITLE_AUTO)
+        return OrderedSelection.decode(
+            value,
+            all,
+            OrderedSelection.Defaults(order = MetadataOptions.orderFor(trackerTitleStyle().get()), enabled = all.toSet()),
+        )
+    }
+
+    fun trackerTitleOrder() = trackerTitleItems().filter { it.enabled }.map { it.key }
+
+    /** The languages MangaBaka's covers are looked for in, see [OrderedSelection]; none on means any language. */
+    fun mangabakaCoverLanguageOrder() = preferenceStore.getString("mangabaka_cover_language_order", "")
+
+    fun mangabakaCoverLanguageItems(value: String = mangabakaCoverLanguageOrder().get()): List<OrderedSelection.Item> {
+        val old = mangabakaCoverLanguage().get().takeIf { it != MangaBaka.LANGUAGE_ANY }
+        return OrderedSelection.decode(
+            value,
+            MangaBaka.COVER_LANGUAGE_CHOICES,
+            OrderedSelection.Defaults(order = listOfNotNull(old) + MangaBaka.COVER_LANGUAGE_CHOICES, enabled = setOfNotNull(old)),
+        )
+    }
+
+    fun mangabakaCoverLanguages() = mangabakaCoverLanguageItems().filter { it.enabled }.map { it.key }
+    // 8SIX <--
 
     fun autoUpdateTrack() = preferenceStore.getBoolean("pref_auto_update_manga_sync_key", true)
 

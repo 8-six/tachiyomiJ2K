@@ -65,19 +65,20 @@ class TrackMetadataSync {
 
     /**
      * The tracks of [manga] whose tracker is able to provide details, in the order they are asked in: the preferred
-     * tracker first, then the others by [TrackManager.metadataPriority].
+     * tracker first, then the others in the order set in the settings ([TrackManager.metadataOrder]).
      *
      * @param onlyEnabled leave out the trackers the user turned off for syncing details, see
-     *   [TrackPreferences.metadataTrackerEnabled].
+     *   [TrackPreferences.isMetadataTrackerEnabled].
      */
     suspend fun getSources(
         manga: Manga,
         onlyEnabled: Boolean = false,
     ): List<Pair<Track, TrackService>> {
         // KMK -->
-        val preferred = manga.preferred_tracker.takeIf { it != 0 } ?: trackPreferences.preferredMetadataTracker().get().toIntOrNull()
+        val preferred = manga.preferred_tracker.takeIf { it != 0 }
         // KMK <--
-        val priority = trackManager.metadataPriority
+        // 8SIX: the order set in the settings (preferred tracker first until it is changed)
+        val priority = trackManager.metadataOrder()
         val tracked =
             db
                 .getTracks(manga)
@@ -85,7 +86,7 @@ class TrackMetadataSync {
                 .mapNotNull { track ->
                     val service = trackManager.getService(track.sync_id) ?: return@mapNotNull null
                     if (service.supportsMetadata &&
-                        (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
+                        (!onlyEnabled || trackPreferences.isMetadataTrackerEnabled(service.id))
                     ) {
                         track to service
                     } else {
@@ -96,7 +97,7 @@ class TrackMetadataSync {
         val anonymous =
             if (trackPreferences.metadataAnonymousTrackers().get()) {
                 findUntracked(manga, tracked) { service ->
-                    service.supportsMetadata && (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
+                    service.supportsMetadata && (!onlyEnabled || trackPreferences.isMetadataTrackerEnabled(service.id))
                 }
             } else {
                 emptyList()
@@ -158,11 +159,11 @@ class TrackMetadataSync {
     }
 
     /**
-     * The entries of [manga] on the trackers that recommend other series, in [TrackManager.metadataPriority] order: the
+     * The entries of [manga] on the trackers that recommend other series, in [TrackManager.metadataOrder] order: the
      * ones it's tracked with, and the ones found by its title on trackers that need no account.
      */
     suspend fun recommendationSources(manga: Manga): List<Pair<Track, TrackService>> {
-        val priority = trackManager.metadataPriority
+        val priority = trackManager.metadataOrder()
         val tracked =
             db.getTracks(manga).executeOnIO().mapNotNull { track ->
                 trackManager.getService(track.sync_id)?.takeIf { it.supportsRecommendations }?.let { track to it }

@@ -368,7 +368,7 @@ class MangaBakaApi(
         }
     }
 
-    private fun titleLanguage() = trackPreferences.mangabakaTitleLanguage().get()
+    private fun titleLanguage() = trackPreferences.mangabakaTitleLanguages()
 
     suspend fun getCurrentUser(): MangaBakaUserProfile =
         withIOContext {

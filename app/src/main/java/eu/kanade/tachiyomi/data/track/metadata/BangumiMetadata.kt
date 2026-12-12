@@ -17,7 +17,7 @@ object BangumiMetadata {
         val native = subject.text("name")
         val chinese = subject.text("name_cn")
         val title =
-            if (options.titleStyle == MetadataOptions.TITLE_NATIVE) {
+            if (options.titleOrder.firstOrNull() == MetadataOptions.TITLE_NATIVE) {
                 native ?: chinese
             } else {
                 chinese ?: native

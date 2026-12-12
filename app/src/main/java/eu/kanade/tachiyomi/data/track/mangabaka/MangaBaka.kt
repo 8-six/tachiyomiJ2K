@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.TrackService
+import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaItem
 import eu.kanade.tachiyomi.data.track.mangabaka.dto.MangaBakaOAuth
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
@@ -44,6 +45,38 @@ class MangaBaka(
         const val LANGUAGE_AUTO = "auto"
         const val LANGUAGE_ANY = "any"
         const val LANGUAGE_ORIGINAL = "original"
+
+        // 8SIX -->
+
+        /** The title languages that can be ordered in the settings. */
+        val TITLE_LANGUAGES =
+            listOf(
+                "en",
+                "ja-Latn",
+                "ja",
+                "ko-Latn",
+                "ko",
+                "zh-Latn",
+                "zh",
+                "es",
+                "pt-br",
+                "fr",
+                "de",
+                "it",
+                "id",
+                "ru",
+                "th",
+                "vi",
+                "pl",
+                "tr",
+                "ar",
+            )
+        val TITLE_CHOICES = listOf(MangaBakaItem.TITLE_NATIVE, MangaBakaItem.TITLE_ROMANIZED) + TITLE_LANGUAGES
+
+        val COVER_LANGUAGES = listOf("en", "ja", "ko", "zh", "es", "pt", "fr", "de", "it", "id", "ru", "th", "vi", "pl", "tr", "ar")
+        val COVER_LANGUAGE_CHOICES = listOf(LANGUAGE_ORIGINAL) + COVER_LANGUAGES
+
+        // 8SIX <--
         const val COVER_DEFAULT = "default"
         const val COVER_LATEST = "latest"
         const val COVER_FIRST = "first"

@@ -20,7 +20,7 @@ internal class MangaBakaMetadataBuilder(
     suspend fun build(item: MangaBakaItem): TrackMangaMetadata {
         val warnings = mutableListOf<String>()
         val cover = chooseCover(item, warnings)
-        val title = item.chooseBestTitle(preferences.mangabakaTitleLanguage().get())
+        val title = item.chooseBestTitle(preferences.mangabakaTitleLanguages())
         return TrackMangaMetadata(
             remoteId = item.id,
             title = title,
@@ -72,21 +72,28 @@ internal class MangaBakaMetadataBuilder(
                 return main
             }
 
-        val language =
-            preferences.mangabakaCoverLanguage().get().let {
-                if (it == MangaBaka.LANGUAGE_ORIGINAL) item.originalLanguage ?: MangaBaka.LANGUAGE_ANY else it
-            }
+        // 8SIX -->
+        // The wanted languages in order, then any language when none of them has a cover
+        val languages =
+            preferences
+                .mangabakaCoverLanguages()
+                .mapNotNull { if (it == MangaBaka.LANGUAGE_ORIGINAL) item.originalLanguage else it }
+                .plus(MangaBaka.LANGUAGE_ANY)
+                .distinct()
         val chosen =
-            MangaBakaCovers
-                .chooseImage(
-                    images = images,
-                    mode = mode,
-                    language = language,
-                    type = preferences.mangabakaCoverType().get(),
-                    safeOnly = preferences.mangabakaCoverSafeOnly().get(),
-                    originalLanguage = item.originalLanguage,
-                )?.image
+            languages
+                .firstNotNullOfOrNull { language ->
+                    MangaBakaCovers.chooseImage(
+                        images = images,
+                        mode = mode,
+                        language = language,
+                        type = preferences.mangabakaCoverType().get(),
+                        safeOnly = preferences.mangabakaCoverSafeOnly().get(),
+                        originalLanguage = item.originalLanguage,
+                    )
+                }?.image
                 ?.raw
+        // 8SIX <--
         return chosen?.url?.let { CoverCandidate(it, chosen.width, chosen.height) } ?: main
     }
 

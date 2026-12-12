@@ -6,6 +6,10 @@ import eu.kanade.tachiyomi.source.model.SManga
 /** What the user chose about the details taken from trackers, as far as the parsers need to know. */
 data class MetadataOptions(
     val titleStyle: String = TITLE_AUTO,
+    // 8SIX -->
+    // The title styles to try, first to last; when none of them has a title, any title is used
+    val titleOrder: List<String> = orderFor(titleStyle),
+    // 8SIX <--
     val hideSpoilerTags: Boolean = true,
     /** AniList only: tags the community finds less relevant than this (0 to 100) are left out. */
     val minTagRank: Int = 50,
@@ -17,6 +21,17 @@ data class MetadataOptions(
         const val TITLE_ENGLISH = "english"
         const val TITLE_ROMAJI = "romaji"
         const val TITLE_NATIVE = "native"
+
+        // 8SIX -->
+
+        /** The order a single preferred style stands for: that style, then the others in a sensible order. */
+        fun orderFor(style: String): List<String> =
+            when (style) {
+                TITLE_ROMAJI -> listOf(TITLE_ROMAJI, TITLE_ENGLISH, TITLE_NATIVE)
+                TITLE_NATIVE -> listOf(TITLE_NATIVE, TITLE_ROMAJI, TITLE_ENGLISH)
+                else -> listOf(TITLE_ENGLISH, TITLE_ROMAJI, TITLE_NATIVE)
+            }
+        // 8SIX <--
     }
 }
 
@@ -28,15 +43,28 @@ object MetadataText {
         english: String?,
         romaji: String?,
         native: String?,
+    ): String? = pickTitle(MetadataOptions.orderFor(style), english, romaji, native)
+
+    // 8SIX -->
+
+    /** The title in the first style of [order] that has one, else any title at all. */
+    fun pickTitle(
+        order: List<String>,
+        english: String?,
+        romaji: String?,
+        native: String?,
     ): String? {
-        val order =
-            when (style) {
-                MetadataOptions.TITLE_ROMAJI -> listOf(romaji, english, native)
-                MetadataOptions.TITLE_NATIVE -> listOf(native, romaji, english)
-                else -> listOf(english, romaji, native)
-            }
-        return order.firstOrNull { !it.isNullOrBlank() }?.trim()
+        val byStyle =
+            mapOf(
+                MetadataOptions.TITLE_ENGLISH to english,
+                MetadataOptions.TITLE_ROMAJI to romaji,
+                MetadataOptions.TITLE_NATIVE to native,
+            )
+        return (order.mapNotNull { byStyle[it] } + listOf(english, romaji, native))
+            .firstOrNull { !it.isNullOrBlank() }
+            ?.trim()
     }
+    // 8SIX <--
 
     private val lineBreak = Regex("""<\s*br\s*/?\s*>""", RegexOption.IGNORE_CASE)
     private val paragraphEnd = Regex("""<\s*/\s*p\s*>""", RegexOption.IGNORE_CASE)

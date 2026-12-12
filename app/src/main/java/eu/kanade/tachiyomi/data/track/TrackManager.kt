@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.data.track.mangaupdates.MangaUpdates
 import eu.kanade.tachiyomi.data.track.myanimelist.MyAnimeList
 import eu.kanade.tachiyomi.data.track.shikimori.Shikimori
 import eu.kanade.tachiyomi.data.track.suwayomi.Suwayomi
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 class TrackManager(
     context: Context,
@@ -76,6 +78,24 @@ class TrackManager(
         )
 
     fun getService(id: Int) = services.find { it.id == id }
+
+    // 8SIX -->
+
+    /** The trackers asked for details in the order the user set, each with whether it's used. */
+    fun metadataTrackers(): List<Pair<TrackService, Boolean>> =
+        Injekt
+            .get<TrackPreferences>()
+            .metadataTrackerItems(metadataPriority.map { it.id })
+            .mapNotNull { item ->
+                item.key
+                    .toIntOrNull()
+                    ?.let(::getService)
+                    ?.let { it to item.enabled }
+            }
+
+    /** [metadataPriority] in the order the user set. */
+    fun metadataOrder(): List<TrackService> = metadataTrackers().map { it.first }
+    // 8SIX <--
 
     fun hasLoggedServices() = services.any { it.isLogged }
 }

@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.widget.preference.EditTextResetPreference
 import eu.kanade.tachiyomi.widget.preference.IntListMatPreference
 import eu.kanade.tachiyomi.widget.preference.ListMatPreference
 import eu.kanade.tachiyomi.widget.preference.MultiListMatPreference
+import eu.kanade.tachiyomi.widget.preference.OrderedSelectionPreference
 import eu.kanade.tachiyomi.widget.preference.SliderPreference
 import eu.kanade.tachiyomi.widget.preference.TriStateListPreference
 import eu.kanade.tachiyomi.widget.preference.TwoButtonPreference
@@ -67,6 +68,13 @@ inline fun PreferenceGroup.listPreference(
     block: (@DSL ListMatPreference).()
     -> Unit,
 ): ListMatPreference = initThenAdd(ListMatPreference(activity, context), block)
+
+// 8SIX -->
+inline fun PreferenceGroup.orderedSelectionPreference(
+    activity: Activity?,
+    block: (@DSL OrderedSelectionPreference).() -> Unit,
+): OrderedSelectionPreference = initThenAdd(OrderedSelectionPreference(activity, context), block)
+// 8SIX <--
 
 inline fun PreferenceGroup.intListPreference(
     activity: Activity?,

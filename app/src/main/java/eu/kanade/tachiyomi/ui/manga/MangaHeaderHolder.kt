@@ -230,6 +230,9 @@ class MangaHeaderHolder(
         binding ?: return
         if (binding.moreButton.isVisible || isTablet) {
             androidx.transition.TransitionManager.endTransitions(adapter.controller.binding.recycler)
+            // 8SIX: the transition starts before anything changes, so it sees the chips appear and fades them in
+            // instead of them popping in at their new place
+            if (animated) beginDescTransition()
             binding.mangaSummary.maxLines = Integer.MAX_VALUE
             binding.mangaSummary.setTextIsSelectable(true)
             setDescription()
@@ -245,29 +248,32 @@ class MangaHeaderHolder(
             binding.title.maxLines = Integer.MAX_VALUE
             binding.mangaAuthor.maxLines = Integer.MAX_VALUE
             binding.mangaSummary.requestFocus()
-            if (animated) {
-                val transition =
-                    TransitionSet()
-                        .addTransition(androidx.transition.ChangeBounds())
-                        .addTransition(androidx.transition.Fade())
-                        .addTransition(androidx.transition.Slide())
-                transition.duration =
-                    binding.root.resources
-                        .getInteger(
-                            android.R.integer.config_shortAnimTime,
-                        ).toLong()
-                androidx.transition.TransitionManager.beginDelayedTransition(
-                    adapter.controller.binding.recycler,
-                    transition,
-                )
-            }
         }
     }
+
+    // 8SIX -->
+
+    /**
+     * Animates the description growing or shrinking. The one-line genre row and the full list start at the same place,
+     * so the first line stays put while the rest fades in or out; nothing slides.
+     */
+    private fun beginDescTransition() {
+        val binding = binding ?: return
+        val transition =
+            TransitionSet()
+                .addTransition(androidx.transition.ChangeBounds())
+                .addTransition(androidx.transition.Fade())
+        transition.duration =
+            binding.root.resources
+                .getInteger(android.R.integer.config_shortAnimTime)
+                .toLong()
+        androidx.transition.TransitionManager.beginDelayedTransition(adapter.controller.binding.recycler, transition)
+    }
+    // 8SIX <--
 
     private fun collapseDesc(animated: Boolean = false) {
         binding ?: return
         if (isTablet || !canCollapse) return
-        binding.moreButtonGroup.isVisible = true
         if (animated) {
             androidx.transition.TransitionManager.endTransitions(adapter.controller.binding.recycler)
             val animVector =
@@ -282,20 +288,9 @@ class MangaHeaderHolder(
                 null,
             )
             animVector?.start()
-            val transition =
-                TransitionSet()
-                    .addTransition(androidx.transition.ChangeBounds())
-                    .addTransition(androidx.transition.Fade())
-            transition.duration =
-                binding.root.resources
-                    .getInteger(
-                        android.R.integer.config_shortAnimTime,
-                    ).toLong()
-            androidx.transition.TransitionManager.beginDelayedTransition(
-                adapter.controller.binding.recycler,
-                transition,
-            )
+            beginDescTransition()
         }
+        binding.moreButtonGroup.isVisible = true
         binding.mangaSummary.setTextIsSelectable(false)
         binding.mangaSummary.isClickable = true
         binding.mangaSummary.maxLines = 3
@@ -525,8 +520,16 @@ class MangaHeaderHolder(
                 } else {
                     resources.getString(R.string.all_chapters_read)
                 }
-            // 8SIX: nothing to start once everything is read, so it's hidden then
-            adapter.delegate.updateReadingFab(text.toString(), showReadingButton && nextChapter != null)
+            // 8SIX: nothing to start once everything is read, so it's hidden then. The floating button only names the
+            // chapter, its icon tells starting (play) from resuming (history)
+            val resume = (nextChapter?.last_page_read ?: 0) > 0
+            val fabText =
+                if (nextChapter != null && nextChapter.chapter_number > 0) {
+                    resources.getString(R.string.chapter_, adapter.decimalFormat.format(nextChapter.chapter_number.toDouble()))
+                } else {
+                    text.toString()
+                }
+            adapter.delegate.updateReadingFab(fabText, resume, showReadingButton && nextChapter != null)
         }
 
         val count = presenter.chapters.size

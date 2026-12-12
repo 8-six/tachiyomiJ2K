@@ -1817,10 +1817,12 @@ class MangaDetailsController :
 
     override fun updateReadingFab(
         text: String,
+        resume: Boolean,
         show: Boolean,
     ) {
         val fab = binding.readFab
         if (fab.text != text) fab.text = text
+        fab.setIconResource(if (resume) R.drawable.ic_history_24dp else R.drawable.ic_play_arrow_24dp)
         readingFabWanted = show
         fab.isVisible = readingFabWanted && !readingFabHeld && !isTablet
     }

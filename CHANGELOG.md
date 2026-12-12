@@ -70,6 +70,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Manga page: the floating reading button shows just the chapter ("Chapter 53"); its icon tells starting (play) from resuming (history).
 - Tabbed sheets (reader settings, library display, Recents options): the sheet is as tall as the tab that shows instead of the tallest tab, and grows or shrinks smoothly when switching tabs.
 - Manga page (phones): the full-width "Start/Continue reading" button is now a floating button at the bottom right, as in Komikku. It shrinks to its icon while scrolling down, hides while selecting chapters and when every chapter is read, and the chapter list has room under the last row for it. Tablets keep the button in the header.
 - Manga page: while the description is collapsed, the genres show as one horizontally scrolling line of chips under it (the full wrapped list still shows when expanded).
@@ -113,6 +114,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Manga page: expanding or collapsing the description no longer makes the genres jump. The one-line row sits exactly where the first line of the full list appears, the extra lines fade in or out, and the animation now starts before the change (on expand it used to start after it, so the chips popped in at their new place).
 - Nightly updates: the update dialog and notification listed the last 15 commits of master on every update, whatever build was installed. They now list only the commits between the installed nightly and the new one (from GitHub's compare API), newest first, and fall back to the release notes when GitHub cannot compare them (for example a self-made build).
 - Nightly builds no longer present themselves as the last release (1.8.1): About shows "Nightly <commit>", as do the ⋮ menu header and crash logs, and the "Updated to" sheet opens the nightly release page instead of the 1.8.1 one.
 - Compose bottom sheets (Edit details, Scanlators, tracker editor, feeds) now pass scrolling to the sheet: scrolling up while the sheet is half open expands it first, and pulling down at the top of the content collapses or closes it, like the other sheets.

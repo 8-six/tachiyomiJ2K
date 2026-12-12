@@ -221,6 +221,7 @@ class MangaDetailsAdapter(
         /** Shows [text] on the floating start/continue reading button, or hides it. */
         fun updateReadingFab(
             text: String,
+            resume: Boolean,
             show: Boolean,
         )
 

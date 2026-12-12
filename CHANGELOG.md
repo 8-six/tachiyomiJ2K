@@ -22,7 +22,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library update: a new "Not expected to release yet" restriction (off by default) skips series whose next chapter isn't due, from their own release history, cutting requests to sources; series that are late, irregular or released almost daily are always checked. Skipped series are listed with the reason like the other restrictions.
 - Manga page: a "Related manga" row above the suggestions shows the sequels, prequels, side stories and spin-offs AniList and MangaBaka list for the series, each card labelled with how it relates (Sequel, Prequel…); tapping one searches every source for it. The trackers are asked together and the result is kept for 3 days; it follows the suggestions' Wi-Fi setting and can be turned off in Settings › Browse.
 - Settings → Library → "Show subcategory series in parents" (shown when a category has a parent; off by default): a parent category also lists the series of its subcategories, at any depth (Komikku nested categories). The library reads this in one query; a series already in the parent itself is not listed twice. Moving a series that is shown in a parent only through a subcategory doesn't remove it from that subcategory.
-- Reader → "HDR pages" (Android 14+, on by default): lets the screen use its HDR brightness for pages that carry an HDR gain map (Ultra HDR); other pages look the same. Not verified on an HDR device.
+- Reader → "HDR pages" (Android 14+, off by default): lets the screen use its HDR brightness for pages that carry an HDR gain map (Ultra HDR). Not verified with an Ultra HDR page; see Fixed for why it is off by default.
 - Upcoming rows show the chapter expected next (one after the highest chapter number of the series).
 - Library → Display → "Show authors in compact grid" (shown with the compact grid): the author/artist line under the title, like the comfortable grid.
 - Settings → Appearance → "Density": Spacious (default, the current spacing), Comfortable or Compact. It sets the vertical room of chapter rows, extension rows, Recents/Upcoming rows and library/browse list rows, and the gaps between library/browse grid covers. Changing it rebuilds the screens.
@@ -171,6 +171,8 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- General settings: "Series shortcuts open new chapters" had a grammar error in its title.
+- Reader: "HDR pages" is now off by default. Switching the window to HDR color mode made the whole reader (pages, toolbar and sheets) look dimmed on a Pixel 8 (Android 14, found on a real device); with it off, whites are white again. The setting's summary now says it can dim the rest of the reader on some devices.
 - Edit details: the current cover's size no longer stays on "…", and the restore icon no longer shows on fields that have no override.
 - Changing the reading mode in the reader no longer blocks the main thread while it saves and reloads.
 - Undoing a library removal no longer writes every manga a second time on the main thread.

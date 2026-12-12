@@ -152,7 +152,7 @@ class PreferencesHelper(
     fun keepScreenOn() = flowPrefs.getBoolean(Keys.keepScreenOn, true)
 
     // 8SIX: HDR (Ultra HDR / gain map) pages at full brightness, Android 14+
-    fun readerHdr() = flowPrefs.getBoolean(Keys.readerHdr, true)
+    fun readerHdr() = flowPrefs.getBoolean(Keys.readerHdr, false)
 
     // 8SIX -->
 

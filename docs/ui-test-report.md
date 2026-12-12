@@ -30,14 +30,31 @@ Severity: **High** = broken/crash, **Medium** = wrong or confusing, **Low** = po
 | 18 | Low | All screens | Status-bar overlap is app-wide (confirmed in Settings): scrolled content runs under the clock with no scrim (see 6). | Open |
 | 19 | Low | Settings, Library | "Find duplicates" sits under the Categories section, and a second "Categories" row exists under Global updates; "Device restrictions" summary repeats its title ("Restrictions: Wi-Fi"). | Open |
 | 20 | Low | Settings, Library | "Auto reread" is the only toggle-like row without a switch or on/off value in its summary. | Unconfirmed |
+| 21 | High | Reader, HDR pages | With "HDR pages" on (the old default) the whole reader window (pages, toolbar, sheets) was dimmed on a Pixel 8 / Android 14; off, whites and toolbar are bright. | Fixed: default is now off, summary warns about dimming |
+| 22 | Low | Settings, Backup | Opening it shows "File permissions required" at once; copy mentions "Android 11" on an Android 14 device. | Open |
+| 23 | Low | Settings, Security | "Send crash reports" and "Allow analytics" default on in a personal fork; "Secure screen ... block screenshots" copy is off. | Open |
+| 24 | Low | Settings, General | "Series shortcuts opens new chapters" should read "open". | Fixed (base string) |
+| 25 | Low | Settings, Browse | "Notify extension has been updated" is awkward; "Sources to search" chip row is cramped. | Open |
+| 26 | Low | Settings, Downloads | "Concurrent source downloads" has no summary while "Concurrent page downloads" does. | Open |
+| 27 | Low | Settings, Advanced | "Data Management" breaks sentence case; "Clear database" is misleading (removes history of non-library entries); two cover-cache rows have awkward copy; "Clear WebView data" has no summary. | Open |
+| 28 | Low | Settings, About | Version shown as "r148 (hash)" here and "v1.8.1 · hash" in the menu; a raw ISO timestamp is a row title without label; social/translation links are upstream's. | Open |
+| 29 | Low | Settings, Tracking | MangaUpdates icon border/shape differs from the other trackers. | Open |
+| 30 | Low | Browse | Two adjacent three-dot icons in the toolbar; "In library" badge overhangs the cover's left edge by ~7 px; the snackbar overlaps the floating Popular/Latest/Filter pill. | Open |
+| 31 | Low | Library, selection | Migrate is an unlabeled ⇅ icon easily confused with sort; selected cards show no check mark; the selection overflow popup is lavender, unlike pink popups elsewhere. | Open |
+| 32 | Low | Migration | "Select sources" rows have no checkbox/indicator; "MangaDex (ALL)" vs "MangaDex" is ambiguous. | Open |
+| 33 | Low | Library layout | Grid margin (29), title margin (43) and search bar (26) differ; the empty-library text spans edge to edge. | Open |
+| 34 | Low | Library display sheet | Sheet height differs per tab; "Hide category hopper - Hides when scrolling" is confusing; "Use staggered grid BETA" is greyed with no explanation. | Open |
+| 35 | Medium | Library, categories | A new category was not shown though "Show all categories" is on; the search hint gains a second line "Default"; the filter sheet reopens by itself after returning from Edit categories. | Open |
+| 36 | Low | Edit categories | No empty state, small top bar unlike other large-title screens, no visible nesting control. | Open |
+| 37 | Low | Manga page | First chapter row again shown half-swiped on first open (reproduces finding 5). Menu has "Tracking" plus "Refresh tracking". | Open |
+| 38 | Low | Reader | Tap-zone overlay shows on first use of each mode; long-strip page number has no backing over art; "Default" reading mode does not say which mode it maps to. | Open |
 
 ## Verified working
 
-Recents Grouped and Updates tabs, Settings index, Library and Reader settings screens, overflow menu (Incognito, Settings, Stats, About, Help); Keiyoushi repo add and full extension list; bundled MangaDex as source (All/English) with catalog and covers;
+Second session (build db1e5896d): all 12 Settings screens, Browse listing and long-press add, library selection mode, Display/Badges/Categories sheets, category create/rename/delete UI, manga page, Edit details cover size and restore-icon fixes (findings 1 and 2 icon confirmed), reader paged and long-strip, landscape long strip (renders correctly, no layout break). Recents Grouped and Updates tabs, Settings index, Library and Reader settings screens, overflow menu (Incognito, Settings, Stats, About, Help); Keiyoushi repo add and full extension list; bundled MangaDex as source (All/English) with catalog and covers;
 manga page (description, genres, suggestions, chapters); long-press add to library with snackbar; reader open,
 page turns, RTL chapter skip; reader settings sheet; grayscale filter affects the page image only.
 
 ## Not covered
 
-Recents History/All tabs, the other Settings screens (only Library and Reader were opened), webtoon/auto-scroll, library selection mode, category dialogs, rotation. Speed and
-lag could not be judged (about 1 s screenshot latency). The device session was left open at the manga page.
+Recents History/All tabs, reader chapter list, auto-scroll, global search, Paged and Filter tabs with HDR off. No logcat was available, so non-visible crashes are unknown. Speed and lag could not be judged (about 1 s screenshot latency). Sessions were ended.

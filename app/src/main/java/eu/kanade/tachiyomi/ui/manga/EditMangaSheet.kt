@@ -614,7 +614,8 @@ private fun EditTextField(
     minLines: Int = 1,
     modifier: Modifier = Modifier,
 ) {
-    val canReset = canRestore && original != null && value != original
+    // 8SIX: nothing to restore while the field is empty (no override), and it used to show on every untouched field
+    val canReset = canRestore && original != null && value.isNotEmpty() && value != original
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,

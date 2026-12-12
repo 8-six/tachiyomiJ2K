@@ -427,9 +427,12 @@ internal fun CoverCell(
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // The size the tracker gave, or read from the image itself; null while that is still being read
-    val knownSize by produceState<Pair<Int, Int>?>(initialValue = size, size, measureKey) {
+    // A size that arrives later (the current cover reports it once loaded) has to win over what was measured
+    val measured by produceState<Pair<Int, Int>?>(initialValue = null, size, measureKey) {
+        value = null
         if (size == null && measure != null) value = measure() ?: (0 to 0)
     }
+    val knownSize = size ?: measured
     val shape = RoundedCornerShape(12.dp)
     val outline =
         if (selected) {

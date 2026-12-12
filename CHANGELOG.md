@@ -171,6 +171,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Edit details: the current cover's size no longer stays on "…", and the restore icon no longer shows on fields that have no override.
 - Changing the reading mode in the reader no longer blocks the main thread while it saves and reloads.
 - Undoing a library removal no longer writes every manga a second time on the main thread.
 - Bookmarking a chapter and changing the orientation in the reader no longer write to the database on the main thread (orientation was also written twice).

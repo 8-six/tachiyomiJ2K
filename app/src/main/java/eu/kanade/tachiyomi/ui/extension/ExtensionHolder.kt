@@ -43,6 +43,11 @@ class ExtensionHolder(
         binding.webviewButton.setOnClickListener {
             adapter.buttonClickListener.onWebViewClick(flexibleAdapterPosition)
         }
+        // 8SIX -->
+        listOf(binding.installButton, binding.updateButton, binding.settingsButton).forEach {
+            it.setOnClickListener { adapter.buttonClickListener.onButtonClick(flexibleAdapterPosition) }
+        }
+        // 8SIX <--
     }
 
     fun bind(item: ExtensionItem) {
@@ -52,7 +57,7 @@ class ExtensionHolder(
 
         val infoText = mutableListOf(extension.versionName)
         binding.date.isVisible = false
-        binding.extDivider.isVisible = extension is Extension.Installed && extension.hasUpdate
+        binding.extDivider.isVisible = false // 8SIX: icon actions need no separator
         if (extension is Extension.Installed && !extension.hasUpdate) {
             when (InstalledExtensionsOrder.fromValue(adapter.installedSortOrder)) {
                 InstalledExtensionsOrder.RecentlyUpdated -> {
@@ -112,13 +117,6 @@ class ExtensionHolder(
                 extension.isNsfw -> itemView.context.getString(R.string.nsfw_short)
                 else -> ""
             }.uppercase(Locale.ROOT)
-        binding.installProgress.progress = item.sessionProgress ?: 0
-        binding.installProgress.isVisible = item.sessionProgress != null
-        binding.cancelButton.isVisible = item.sessionProgress != null
-        binding.webviewButton.isVisible =
-            extension is Extension.Available &&
-            extension.sources.any { it.baseUrl.isNotBlank() }
-
         binding.sourceImage.dispose()
 
         binding.sourceImage.imageTintList = null
@@ -134,68 +132,112 @@ class ExtensionHolder(
                 binding.sourceImage.setImageResource(R.drawable.ic_app_untrusted_24dp)
             }
         }
-        bindButton(item)
+        bindButton(item, animate = false)
     }
 
-    @Suppress("ResourceType")
-    fun bindButton(item: ExtensionItem) =
+    // 8SIX -->
+
+    /**
+     * Mihon-style actions: an icon button to install, update or open the settings, a progress ring
+     * around the icon with a cancel button while installing, and text only for Trust and Retry.
+     */
+    fun bindButton(
+        item: ExtensionItem,
+        animate: Boolean = true,
+    ) {
+        val installStep = item.installStep
+        if (installStep == InstallStep.Done) return
+        val extension = item.extension
+        val working = item.sessionProgress != null || (installStep != null && !installStep.isCompleted())
+        bindProgress(item, working, animate)
+
+        binding.cancelButton.isVisible = working
+        binding.webviewButton.isVisible =
+            !working &&
+            extension is Extension.Available &&
+            extension.sources.any { it.baseUrl.isNotBlank() }
+        val idle = !working && installStep != InstallStep.Error && installStep != InstallStep.Installed
+        binding.installButton.isVisible = idle && extension is Extension.Available
+        binding.updateButton.isVisible = idle && extension is Extension.Installed && extension.hasUpdate
+        binding.settingsButton.isVisible = idle && extension is Extension.Installed && !extension.hasUpdate
+        if (binding.installButton.isVisible) {
+            val label = itemView.context.getString(if (adapter.installPrivately) R.string.add else R.string.install)
+            binding.installButton.contentDescription = label
+            binding.installButton.tooltipText = label
+        }
+
         with(binding.extButton) {
-            if (item.installStep == InstallStep.Done) return@with
-            val installStep = item.installStep
-            val extension = item.extension
+            isVisible =
+                !working &&
+                (installStep == InstallStep.Error || installStep == InstallStep.Installed || extension is Extension.Untrusted)
+            if (!isVisible) return@with
             isEnabled = true
             isClickable = true
-
-            binding.installProgress.progress = item.sessionProgress ?: 0
-            binding.cancelButton.isVisible = item.sessionProgress != null
-            binding.installProgress.isVisible = item.sessionProgress != null
-
-            binding.webviewButton.isVisible =
-                extension is Extension.Available &&
-                extension.sources.any { it.baseUrl.isNotBlank() } &&
-                item.sessionProgress == null
-            if (installStep != null) {
-                applyStyle(R.style.Widget_Tachiyomi_Button_TextButton)
-                setText(
-                    when (installStep) {
-                        InstallStep.Pending -> R.string.pending
-                        InstallStep.Downloading -> R.string.downloading
-                        InstallStep.Loading -> R.string.loading
-                        InstallStep.Installing -> R.string.installing
-                        InstallStep.Installed -> R.string.installed
-                        InstallStep.Error -> R.string.retry
-                        InstallStep.Done -> return@with
-                    },
-                )
-                if (installStep != InstallStep.Error) {
+            when {
+                installStep == InstallStep.Error -> {
+                    applyStyleFromAttr(R.attr.materialButtonOutlinedStyle)
+                    setText(R.string.retry)
+                }
+                installStep == InstallStep.Installed -> {
+                    applyStyle(R.style.Widget_Tachiyomi_Button_TextButton)
+                    setText(R.string.installed)
                     isEnabled = false
                     isClickable = false
                 }
-            } else if (extension is Extension.Installed) {
-                when {
-                    extension.hasUpdate -> {
-                        applyStyleFromAttr(R.attr.materialButtonStyle)
-                        setText(R.string.update)
-                    }
-                    else -> {
-                        applyStyle(R.style.Widget_Tachiyomi_Button_TextButton)
-                        setText(R.string.settings)
-                    }
+                else -> {
+                    applyStyleFromAttr(R.attr.materialButtonOutlinedStyle)
+                    setText(R.string.trust)
                 }
-            } else if (extension is Extension.Untrusted) {
-                applyStyleFromAttr(R.attr.materialButtonOutlinedStyle)
-                setText(R.string.trust)
-            } else {
-                applyStyleFromAttr(R.attr.materialButtonOutlinedStyle)
-                setText(if (adapter.installPrivately) R.string.add else R.string.install)
             }
             updateLayoutParams { width = ViewGroup.LayoutParams.WRAP_CONTENT }
         }
+    }
+
+    /** Determinate while the installer reports progress, indeterminate while pending or installing. */
+    private fun bindProgress(
+        item: ExtensionItem,
+        working: Boolean,
+        animate: Boolean,
+    ) {
+        val ring = binding.installProgress
+        val progress = item.sessionProgress
+        val determinate = progress != null && progress in 1..99
+        if (working) {
+            if (ring.isIndeterminate == determinate) {
+                // Material only allows switching modes while hidden
+                ring.isVisible = false
+                ring.isIndeterminate = !determinate
+            }
+            if (determinate) ring.setProgressCompat(progress!!, true)
+            ring.isVisible = true
+        } else {
+            ring.isVisible = false
+        }
+        val scale = if (working) ICON_SCALE_WORKING else 1f
+        if (!animate) {
+            binding.sourceImage.animate().cancel()
+            binding.sourceImage.scaleX = scale
+            binding.sourceImage.scaleY = scale
+        } else if (binding.sourceImage.scaleX != scale) {
+            binding.sourceImage
+                .animate()
+                .scaleX(scale)
+                .scaleY(scale)
+                .setDuration(150)
+                .start()
+        }
+    }
+    // 8SIX <--
 
     fun setCorners(
         top: Boolean,
         bottom: Boolean,
     ) {
         binding.extCard.shapeAppearanceModel = binding.extCard.makeContainerShape(top, bottom)
+    }
+
+    private companion object {
+        // 8SIX: the icon shrinks inside the progress ring, as in Mihon
+        const val ICON_SCALE_WORKING = 0.75f
     }
 }

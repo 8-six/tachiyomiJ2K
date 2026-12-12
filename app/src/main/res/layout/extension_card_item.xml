@@ -13,23 +13,6 @@
         android:layout_height="64dp"
         android:background="@drawable/transparent_item_selector">
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/install_progress"
-            android:layout_width="0dp"
-            android:progressBackgroundTint="?attr/background"
-            android:progressTint="?attr/colorPrimary"
-            android:layout_height="2dp"
-            android:visibility="gone"
-            tools:visibility="visible"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="12dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            tools:progress="45"
-            android:max="100"
-            />
-
         <ImageView
             android:id="@+id/source_image"
             android:layout_width="0dp"
@@ -42,6 +25,23 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:tint="?attr/colorError"
             tools:src="@drawable/ic_app_untrusted_24dp" />
+
+        <!-- 8SIX: Mihon-style progress ring around the icon while installing -->
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/install_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:visibility="gone"
+            app:indicatorSize="48dp"
+            app:trackThickness="3dp"
+            app:trackCornerRadius="2dp"
+            app:layout_constraintBottom_toBottomOf="@id/source_image"
+            app:layout_constraintEnd_toEndOf="@id/source_image"
+            app:layout_constraintStart_toStartOf="@id/source_image"
+            app:layout_constraintTop_toTopOf="@id/source_image"
+            tools:progress="45"
+            tools:visibility="visible" />
 
         <TextView
             android:id="@+id/ext_title"
@@ -161,6 +161,38 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 tools:text="Details" />
+
+            <!-- 8SIX: Mihon-style icon actions; ext_button keeps the text states (Trust, Retry) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/install_button"
+                style="@style/Widget.Tachiyomi.Button.IconButton.Standard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/install"
+                android:tooltipText="@string/install"
+                android:visibility="gone"
+                app:icon="@drawable/ic_file_download_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/update_button"
+                style="@style/Widget.Tachiyomi.Button.IconButton.ToolbarFilled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/update"
+                android:tooltipText="@string/update"
+                android:visibility="gone"
+                app:icon="@drawable/ic_file_download_24dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settings_button"
+                style="@style/Widget.Tachiyomi.Button.IconButton.Standard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/settings"
+                android:tooltipText="@string/settings"
+                android:visibility="gone"
+                app:icon="@drawable/ic_outline_settings_24dp" />
+            <!-- 8SIX -->
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancel_button"

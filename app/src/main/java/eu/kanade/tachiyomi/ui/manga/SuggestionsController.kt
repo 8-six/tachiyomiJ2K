@@ -10,11 +10,13 @@ import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.davidea.flexibleadapter.items.IFlexible
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
+import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.SuggestionsControllerBinding
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceItem
 import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceListHolder
+import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchController
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.view.GroupedRowDivider
@@ -35,9 +37,14 @@ class SuggestionsController(
     bundle: Bundle,
 ) : BaseController<SuggestionsControllerBinding>(bundle),
     FlexibleAdapter.OnItemClickListener {
-    constructor(mangaIds: List<Long>, mangaTitle: String) : this(
+    constructor(suggestions: List<Manga>, mangaTitle: String) : this(
         Bundle().apply {
-            putLongArray(MANGA_IDS, mangaIds.toLongArray())
+            val (fromTrackers, fromSource) = suggestions.partition { it.source == MangaDetailsPresenter.TRACKER_SUGGESTION_SOURCE }
+            putLongArray(MANGA_IDS, fromSource.mapNotNull { it.id }.toLongArray())
+            // A tracker's recommendations aren't in the database, so they're passed whole
+            putStringArray(TRACKER_URLS, fromTrackers.map { it.url }.toTypedArray())
+            putStringArray(TRACKER_TITLES, fromTrackers.map { it.title }.toTypedArray())
+            putStringArray(TRACKER_THUMBNAILS, fromTrackers.map { it.thumbnail_url.orEmpty() }.toTypedArray())
             putString(MANGA_TITLE, mangaTitle)
         },
     )
@@ -83,13 +90,24 @@ class SuggestionsController(
     override fun onAttach(view: View) {
         super.onAttach(view)
         val ids = args.getLongArray(MANGA_IDS) ?: return
+        val trackerUrls = args.getStringArray(TRACKER_URLS).orEmpty()
+        val trackerTitles = args.getStringArray(TRACKER_TITLES).orEmpty()
+        val trackerThumbnails = args.getStringArray(TRACKER_THUMBNAILS).orEmpty()
         viewScope.launchUI {
             val browseAsList = preferences.browseAsList()
             val listType = preferences.libraryLayout()
             val outline = preferences.outlineOnCovers()
             val items =
                 withIOContext {
-                    ids.toList().mapNotNull { db.getManga(it).executeAsBlocking() }.map {
+                    val fromTrackers =
+                        trackerUrls.indices.map { i ->
+                            MangaDetailsPresenter.trackerSuggestionManga(
+                                trackerUrls[i],
+                                trackerTitles.getOrNull(i).orEmpty(),
+                                trackerThumbnails.getOrNull(i)?.ifBlank { null },
+                            )
+                        }
+                    (ids.toList().mapNotNull { db.getManga(it).executeAsBlocking() } + fromTrackers).map {
                         BrowseSourceItem(it, browseAsList, listType, outline)
                     }
                 }
@@ -112,6 +130,10 @@ class SuggestionsController(
         position: Int,
     ): Boolean {
         val item = adapter?.getItem(position) as? BrowseSourceItem ?: return false
+        if (item.manga.source == MangaDetailsPresenter.TRACKER_SUGGESTION_SOURCE) {
+            router.pushController(GlobalSearchController(item.manga.title).withFadeTransaction())
+            return false
+        }
         router.pushController(MangaDetailsController(item.manga, true).withFadeTransaction())
         return false
     }
@@ -119,6 +141,9 @@ class SuggestionsController(
     private companion object {
         const val MANGA_IDS = "manga_ids"
         const val MANGA_TITLE = "manga_title"
+        const val TRACKER_URLS = "tracker_urls"
+        const val TRACKER_TITLES = "tracker_titles"
+        const val TRACKER_THUMBNAILS = "tracker_thumbnails"
     }
 }
 // 8SIX <--

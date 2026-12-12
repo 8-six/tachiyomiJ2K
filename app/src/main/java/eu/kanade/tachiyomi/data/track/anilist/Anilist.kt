@@ -5,9 +5,11 @@ import android.graphics.Color
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.track.TrackRecommendations
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.data.track.metadata.AniListMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
+import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.updateNewTrackInfo
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -49,6 +51,11 @@ class Anilist(
 
     // 8SIX -->
     override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
+
+    override suspend fun getRecommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.anilist(id, api.getRecommendations(track.media_id))
     // 8SIX <--
 
     // KMK -->

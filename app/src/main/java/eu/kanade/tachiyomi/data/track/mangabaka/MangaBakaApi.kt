@@ -28,6 +28,8 @@ import eu.kanade.tachiyomi.network.parseAs
 import eu.kanade.tachiyomi.util.PkceUtil
 import eu.kanade.tachiyomi.util.system.withIOContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -205,6 +207,28 @@ class MangaBakaApi(
                     .map { parseSearchItem(it) }
             }
         }
+
+    // 8SIX -->
+
+    /** The series MangaBaka finds similar to [id] (shared tags, authors and relations), most similar first. */
+    suspend fun getSimilar(id: Long): List<TrackSearch> =
+        withIOContext {
+            with(json) {
+                client
+                    .newCall(GET("${'$'}API_BASE_URL/v1/series/${'$'}id/similar?limit=24"))
+                    .awaitSuccess()
+                    .parseAs<JsonObject>()["data"]
+                    .let { it as? JsonArray }
+                    .orEmpty()
+                    .mapNotNull { element ->
+                        val series = (element as? JsonObject)?.get("series") ?: return@mapNotNull null
+                        runCatching { decodeFromJsonElement(MangaBakaItem.serializer(), series) }
+                            .getOrNull()
+                            ?.let(::parseSearchItem)
+                    }
+            }
+        }
+    // 8SIX <--
 
     private fun parseSearchItem(item: MangaBakaItem): TrackSearch =
         TrackSearch.create(trackId).apply {

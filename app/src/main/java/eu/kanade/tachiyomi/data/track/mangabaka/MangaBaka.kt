@@ -92,6 +92,10 @@ class MangaBaka(
 
     // 8SIX -->
     override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
+
+    override suspend fun getRecommendations(track: Track): List<TrackSearch> = api.getSimilar(track.media_id)
     // 8SIX <--
 
     // KMK -->

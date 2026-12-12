@@ -93,7 +93,14 @@ class TrackMetadataSync {
                     }
                 }
         // 8SIX -->
-        val anonymous = if (trackPreferences.metadataAnonymousTrackers().get()) findUntracked(manga, tracked, onlyEnabled) else emptyList()
+        val anonymous =
+            if (trackPreferences.metadataAnonymousTrackers().get()) {
+                findUntracked(manga, tracked) { service ->
+                    service.supportsMetadata && (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
+                }
+            } else {
+                emptyList()
+            }
         return (tracked + anonymous)
             // 8SIX <--
             .sortedBy { (_, service) ->
@@ -113,15 +120,12 @@ class TrackMetadataSync {
     private suspend fun findUntracked(
         manga: Manga,
         tracked: List<Pair<Track, TrackService>>,
-        onlyEnabled: Boolean,
+        wanted: (TrackService) -> Boolean,
     ): List<Pair<Track, TrackService>> {
         if (manga.isLocal()) return emptyList()
         val services =
             trackManager.services.filter { service ->
-                service.supportsMetadata &&
-                    service.supportsAnonymousMetadata &&
-                    tracked.none { it.second.id == service.id } &&
-                    (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
+                service.supportsAnonymousMetadata && tracked.none { it.second.id == service.id } && wanted(service)
             }
         if (services.isEmpty()) return emptyList()
         val titles = listOf(manga.title, manga.originalTitle).map(::normalizeTitle).filter { it.isNotEmpty() }.toSet()
@@ -151,6 +155,20 @@ class TrackMetadataSync {
                 }.awaitAll()
                 .filterNotNull()
         }
+    }
+
+    /**
+     * The entries of [manga] on the trackers that recommend other series, in [TrackManager.metadataPriority] order: the
+     * ones it's tracked with, and the ones found by its title on trackers that need no account.
+     */
+    suspend fun recommendationSources(manga: Manga): List<Pair<Track, TrackService>> {
+        val priority = trackManager.metadataPriority
+        val tracked =
+            db.getTracks(manga).executeOnIO().mapNotNull { track ->
+                trackManager.getService(track.sync_id)?.takeIf { it.supportsRecommendations }?.let { track to it }
+            }
+        val found = findUntracked(manga, tracked) { it.supportsRecommendations }
+        return (tracked + found).sortedBy { (_, service) -> priority.indexOf(service).let { if (it < 0) priority.size else it } }
     }
 
     /** A search result, or that there was none; a map can't hold null. */

@@ -144,7 +144,7 @@
         <item quantity="other">Usually every %d days · estimated</item>
     </plurals>
     <string name="show_manga_suggestions">Show suggestions on the manga page</string>
-    <string name="manga_suggestions_info">Suggestions search the manga\'s own source for words of its title. Each manga page then sends a few extra requests to that source, which some sources rate-limit.</string>
+    <string name="manga_suggestions_info">Suggestions either search the manga\'s own source for words of its title, which sends a few extra requests to that source (some sources rate-limit), or show what AniList, MangaUpdates, MyAnimeList, ComicK and MangaBaka recommend, without needing an account; tapping one of those searches every source for it. They are kept for 3 days.</string>
     <!-- 8SIX -->
     <string name="cover_volume">Volume %1$s</string>
     <string name="cover_season">Season %1$s</string>
@@ -1545,4 +1545,8 @@
     <!-- 8SIX -->
     <string name="tracker_details_anonymous">Also use trackers you are not logged in to</string>
     <string name="tracker_details_anonymous_summary">AniList, MangaUpdates, MyAnimeList, ComicK and MangaBaka are searched by the title; only an exact title match is used</string>
+    <!-- 8SIX -->
+    <string name="manga_suggestions_source">Find suggestions with</string>
+    <string name="manga_suggestions_from_source">The manga’s source</string>
+    <string name="manga_suggestions_from_trackers">Tracker recommendations</string>
 </resources>

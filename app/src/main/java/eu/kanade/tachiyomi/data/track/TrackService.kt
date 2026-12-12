@@ -95,6 +95,12 @@ abstract class TrackService(
 
     /** Whether [search] and [getMangaMetadata] also work without an account, so details can be synced when not logged in. */
     open val supportsAnonymousMetadata: Boolean = false
+
+    /** Whether [getRecommendations] is implemented by this service. */
+    open val supportsRecommendations: Boolean = false
+
+    /** The series the tracker recommends for [track], for the manga page's suggestions. Works without an account. */
+    open suspend fun getRecommendations(track: Track): List<TrackSearch> = emptyList()
     // 8SIX <--
 
     /**

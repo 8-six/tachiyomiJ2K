@@ -11,6 +11,8 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Manga page suggestions are cached on disk for 3 days (per manga and per way of finding them), so they show at once when the manga is opened again, also after restarting the app and when searching isn't allowed right now (e.g. "Over Wi-Fi only" on mobile data).
+- Settings → Browse → Suggestions → "Find suggestions with": the manga's source (default, as before) or tracker recommendations. The latter takes MangaBaka's similar series, ComicK's, AniList's and MyAnimeList's user recommendations and MangaUpdates' recommendations, in turns, without needing an account (the entry is the tracked one or one found by an exact title match). Tapping one searches every source for it. If no tracker has any, the source's results are shown instead.
 - Tracker details without an account: syncing details (and the manga page's sync action) also asks AniList, MangaUpdates, MyAnimeList, ComicK and MangaBaka when you aren't logged in to them or the manga isn't tracked there. The entry is found by searching the manga's title and only used on an exact (case and punctuation insensitive) title match; lookups are remembered while the app runs. Settings → Tracking → tracker details → "Also use trackers you are not logged in to" (on by default) turns it off. Their API clients now send read-only requests without a token instead of failing when logged out (MyAnimeList sends the app's client id).
 - Settings → Library → "Chapter names": show chapters as the source names them (default), as "Chapter 3: Perfect Mismatch" (number and title, or "Chapter 3" when a chapter has no title), or the same but only the number for the whole series when some of its chapters have no title, so the list looks consistent. The title is taken from the source's name with its volume and number removed ("Vol.1 Ch. 3 - Title" → "Title"); applies to the manga page and the reader. The per-series "Hide chapter titles" option still wins.
 - Reader → Filter: a color preset (sepia, warm, cool, or "Dark pages, same colors", which turns white pages dark while keeping hues) and a contrast slider (−50 to +50). These are the parts of Hyoukan's GPU reader that the current reader can do well. Grayscale, inverted colors, the preset and contrast now combine into one color matrix on the hardware layer the reader already used for grayscale. Any combination costs the same single pass, and with every filter off no layer paint is set at all.
@@ -125,6 +127,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `TrackService.getRecommendations`/`supportsRecommendations`, with recommendation parsing in `TrackRecommendations` (unit tested for AniList, MyAnimeList and ComicK).
 - Tests for chapter title parsing and the chapter name formats (`ChapterTitlesTest`).
 - Nightly workflow builds with `BUILD_CHANNEL=nightly`, saved as the `build_channel` resource that `BuildInfo.isNightly` reads. Tests for the nightly change list.
 - Tests: `ReaderColorMatrixTest` (identity when off, inversion unchanged from before, dark pages keep hue, contrast keeps mid grey).

@@ -1231,7 +1231,7 @@
         <item quantity="other">Geralmente a cada %d dias · estimado</item>
     </plurals>
     <string name="show_manga_suggestions">Mostrar sugestões na página do mangá</string>
-    <string name="manga_suggestions_info">As sugestões pesquisam palavras do título na própria fonte do mangá. Cada página de mangá envia então algumas requisições extras a essa fonte, e algumas fontes limitam a taxa de requisições.</string>
+    <string name="manga_suggestions_info">As sugestões pesquisam palavras do título na própria fonte do mangá, o que envia algumas requisições extras a essa fonte (algumas limitam a taxa), ou mostram o que AniList, MangaUpdates, MyAnimeList, ComicK e MangaBaka recomendam, sem precisar de conta; tocar numa delas pesquisa em todas as fontes. Elas ficam guardadas por 3 dias.</string>
     <string name="cover_volume">Volume %1$s</string>
     <string name="cover_season">Temporada %1$s</string>
     <string name="cover_generic">Capa</string>
@@ -1500,4 +1500,8 @@
     <!-- 8SIX -->
     <string name="tracker_details_anonymous">Usar também rastreadores sem login</string>
     <string name="tracker_details_anonymous_summary">AniList, MangaUpdates, MyAnimeList, ComicK e MangaBaka são pesquisados pelo título; só uma correspondência exata é usada</string>
+    <!-- 8SIX -->
+    <string name="manga_suggestions_source">Encontrar sugestões com</string>
+    <string name="manga_suggestions_from_source">A fonte do mangá</string>
+    <string name="manga_suggestions_from_trackers">Recomendações dos rastreadores</string>
 </resources>

@@ -141,6 +141,39 @@ class AnilistApi(
             }
         }
 
+    // 8SIX -->
+
+    /** The manga AniList's users recommend for [mediaId], best rated first. Public, no login needed. */
+    suspend fun getRecommendations(mediaId: Long): JsonObject =
+        withIOContext {
+            val payload =
+                buildJsonObject {
+                    put(
+                        "query",
+                        """
+                        |query (${'$'}id: Int) {
+                        |  Media(id: ${'$'}id, type: MANGA) {
+                        |    recommendations(sort: RATING_DESC, perPage: 30) {
+                        |      nodes { mediaRecommendation { id type title { userPreferred } coverImage { large } siteUrl } }
+                        |    }
+                        |  }
+                        |}
+                        |
+                        """.trimMargin(),
+                    )
+                    putJsonObject("variables") {
+                        put("id", mediaId)
+                    }
+                }
+            with(json) {
+                client
+                    .newCall(POST(apiUrl, body = payload.toString().toRequestBody(jsonMime)))
+                    .awaitSuccess()
+                    .parseAs<JsonObject>()
+            }
+        }
+    // 8SIX <--
+
     /** Everything AniList knows about a manga, for [eu.kanade.tachiyomi.data.track.metadata.AniListMetadata]. Public, no login needed. */
     suspend fun getMediaDetails(mediaId: Long): JsonObject =
         withIOContext {

@@ -150,6 +150,12 @@ class SettingsBrowseController : SettingsController() {
                     entriesRes = arrayOf(R.string.never, R.string.over_wifi_only, R.string.always)
                     entryRange = 0..2
                 }
+                intListPreference(activity) {
+                    bindTo(preferences.mangaSuggestionsSource())
+                    titleRes = R.string.manga_suggestions_source
+                    entriesRes = arrayOf(R.string.manga_suggestions_from_source, R.string.manga_suggestions_from_trackers)
+                    entryRange = 0..1
+                }
                 infoPreference(R.string.manga_suggestions_info)
             }
             // 8SIX <--

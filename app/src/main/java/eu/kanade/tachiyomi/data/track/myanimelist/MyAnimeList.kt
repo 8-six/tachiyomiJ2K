@@ -5,6 +5,7 @@ import android.graphics.Color
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.track.TrackRecommendations
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.data.track.metadata.MyAnimeListMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
@@ -27,6 +28,11 @@ class MyAnimeList(
 
     // 8SIX -->
     override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
+
+    override suspend fun getRecommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.myAnimeList(id, api.getRecommendationsJson(track.media_id))
     // 8SIX <--
 
     override suspend fun getMangaMetadata(track: Track): TrackMangaMetadata =

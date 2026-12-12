@@ -5,6 +5,7 @@ import android.graphics.Color
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.track.TrackRecommendations
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.data.track.comick.dto.ComickOAuth
 import eu.kanade.tachiyomi.data.track.metadata.ComicKMetadata
@@ -43,6 +44,11 @@ class ComicK(
 
     // 8SIX -->
     override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
+
+    override suspend fun getRecommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.comicK(id, api.getCatalogComic(track.media_id.toHid()))
     // 8SIX <--
 
     @StringRes

@@ -1908,20 +1908,25 @@ class MangaDetailsController :
     fun loadSuggestions() {
         val context = activity ?: return
         // 8SIX -->
-        val allowed =
+        // Cached suggestions show even when searching isn't allowed right now
+        val allowNetwork =
             when (presenter.preferences.mangaSuggestions().get()) {
-                0 -> false
+                0 -> return
                 1 -> context.isConnectedToWifi()
                 else -> context.isOnline()
             }
-        if (!allowed) return
-        presenter.loadSuggestions()
+        presenter.loadSuggestions(allowNetwork)
         // 8SIX <--
     }
 
     // 8SIX -->
     // Suggestions are global search cards: a tap opens the manga, a long press too (no library popup here)
     override fun onMangaClick(manga: Manga) {
+        // A tracker's recommendation is in no source: look for it in all of them
+        if (manga.source == MangaDetailsPresenter.TRACKER_SUGGESTION_SOURCE) {
+            globalSearch(manga.title)
+            return
+        }
         router.pushController(MangaDetailsController(manga, true).withFadeTransaction())
     }
 
@@ -1939,9 +1944,7 @@ class MangaDetailsController :
             activity?.toast(R.string.related_manga_none)
             return
         }
-        router.pushController(
-            SuggestionsController(suggestions.mapNotNull { it.id }, presenter.manga.title).withFadeTransaction(),
-        )
+        router.pushController(SuggestionsController(suggestions, presenter.manga.title).withFadeTransaction())
     }
     // 8SIX <--
     // KMK <--

@@ -104,6 +104,27 @@ class MyAnimeListApi(
             }
         }
 
+    // 8SIX -->
+
+    /** The manga MyAnimeList's users recommend for [id]. Works with just the app's client id. */
+    suspend fun getRecommendationsJson(id: Long): JsonObject =
+        withIOContext {
+            val url =
+                "${'$'}baseApiUrl/manga"
+                    .toUri()
+                    .buildUpon()
+                    .appendPath(id.toString())
+                    .appendQueryParameter("fields", "recommendations")
+                    .build()
+            with(json) {
+                authClient
+                    .newCall(GET(url.toString()))
+                    .awaitSuccess()
+                    .parseAs<JsonObject>()
+            }
+        }
+    // 8SIX <--
+
     /** The details of a manga as MyAnimeList sends them, for [eu.kanade.tachiyomi.data.track.metadata.MyAnimeListMetadata]. */
     suspend fun getMangaMetadataJson(id: Long): JsonObject =
         withIOContext {

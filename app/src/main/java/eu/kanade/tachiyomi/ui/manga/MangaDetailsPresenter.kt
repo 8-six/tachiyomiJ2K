@@ -115,40 +115,104 @@ class MangaDetailsPresenter(
     private var suggestionsJob: kotlinx.coroutines.Job? = null
 
     /**
-     * Searches the manga's own source for words of its title, one request at a time and at most
-     * [MAX_SUGGESTION_SEARCHES] of them, and caches the result for this session. Results become
-     * library-database entries like global search results, so they open, badge and load covers the
-     * same way; the cache keeps the network results so "In library" badges are re-read each time.
+     * Finds related manga: words of the title searched in the manga's own source (at most
+     * [MAX_SUGGESTION_SEARCHES] searches), or what the trackers recommend. The result is kept in memory
+     * and on disk ([SuggestionsCache]), so it shows at once the next time, also after a restart.
+     * Source results become library-database entries like global search results, so they open, badge
+     * and load covers the same way; the cache keeps what was found so "In library" is re-read each time.
+     *
+     * @param allowNetwork search if nothing is cached. Cached suggestions are shown either way.
      */
-    fun loadSuggestions() {
-        val catalogue = source as? CatalogueSource ?: return
-        if (source.id == MERGED_SOURCE_ID || source is LocalSource) return
+    fun loadSuggestions(allowNetwork: Boolean = true) {
         val mangaId = manga.id ?: return
+        if (source.id == MERGED_SOURCE_ID) return
+        val catalogue = (source as? CatalogueSource)?.takeIf { source !is LocalSource }
+        val wantTrackers = preferences.mangaSuggestionsSource().get() == SUGGESTIONS_FROM_TRACKERS
+        if (!wantTrackers && catalogue == null) return
         if (suggestionsJob?.isActive == true) return
         suggestionsJob =
             presenterScope.launchIO {
-                val cached = synchronized(suggestionCache) { suggestionCache[mangaId] }
-                val network =
+                val context = Injekt.get<Application>()
+                val key = SuggestionsCache.key(mangaId, wantTrackers)
+                val cached =
+                    synchronized(suggestionCache) { suggestionCache[key] }
+                        ?: SuggestionsCache.read(context, key)
+                val result =
                     cached ?: run {
-                        val found = LinkedHashMap<String, SManga>()
-                        for (keyword in suggestionKeywords(manga.title, manga.originalTitle)) {
-                            if (found.size >= MAX_SUGGESTIONS) break
-                            val page =
-                                runCatching { catalogue.getSearchManga(1, keyword, catalogue.getFilterList()).mangas }
-                                    .onFailure { Timber.w(it, "Could not search suggestions for $keyword") }
-                                    .getOrNull() ?: break // stop on the first failure, the source is likely limiting us
-                            page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
-                        }
-                        found.values.take(MAX_SUGGESTIONS).also { result ->
-                            synchronized(suggestionCache) { suggestionCache[mangaId] = result }
+                        if (!allowNetwork) return@launchIO
+                        val fromTrackers = if (wantTrackers) trackerSuggestions() else emptyList()
+                        val found =
+                            if (fromTrackers.isNotEmpty() || catalogue == null) {
+                                SuggestionsCache.Result(fromTrackers = true, entries = fromTrackers)
+                            } else {
+                                // Nothing on the trackers: the source's results are better than none
+                                SuggestionsCache.Result(fromTrackers = false, entries = sourceSuggestions(catalogue))
+                            }
+                        found.also { SuggestionsCache.write(context, key, it) }
+                    }
+                synchronized(suggestionCache) { suggestionCache[key] = result }
+                val shown =
+                    if (result.fromTrackers) {
+                        result.entries.map { trackerSuggestionManga(it.url, it.title, it.thumbnail) }
+                    } else {
+                        result.entries.map { entry ->
+                            networkToLocalManga(
+                                SManga.create().apply {
+                                    url = entry.url
+                                    title = entry.title
+                                    thumbnail_url = entry.thumbnail
+                                },
+                            )
                         }
                     }
-                val result = network.map { networkToLocalManga(it) }
                 withUIContext {
-                    suggestions = result
+                    suggestions = shown
                     view?.refreshSuggestions()
                 }
             }
+    }
+
+    /** Words of the title searched in the manga's own source, one request at a time. */
+    private suspend fun sourceSuggestions(catalogue: CatalogueSource): List<SuggestionsCache.Entry> {
+        val found = LinkedHashMap<String, SManga>()
+        for (keyword in suggestionKeywords(manga.title, manga.originalTitle)) {
+            if (found.size >= MAX_SUGGESTIONS) break
+            val page =
+                runCatching { catalogue.getSearchManga(1, keyword, catalogue.getFilterList()).mangas }
+                    .onFailure { Timber.w(it, "Could not search suggestions for $keyword") }
+                    .getOrNull() ?: break // stop on the first failure, the source is likely limiting us
+            page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
+        }
+        return found.values.take(MAX_SUGGESTIONS).map { SuggestionsCache.Entry(it.url, it.title, it.thumbnail_url) }
+    }
+
+    /**
+     * What the trackers recommend for this manga (MangaBaka, ComicK, AniList, MangaUpdates, MyAnimeList), taken in
+     * turns from each so one tracker doesn't fill the row, without duplicates or the manga itself.
+     */
+    private suspend fun trackerSuggestions(): List<SuggestionsCache.Entry> {
+        val lists =
+            TrackMetadataSync().recommendationSources(manga).map { (track, service) ->
+                runCatching { service.getRecommendations(track) }
+                    .onFailure { Timber.w(it, "Could not get recommendations from ${service.id}") }
+                    .getOrNull()
+                    .orEmpty()
+            }
+
+        fun normalized(title: String) = title.lowercase().filter { it.isLetterOrDigit() }
+        val seen = hashSetOf(normalized(manga.title), normalized(manga.originalTitle))
+        val result = ArrayList<SuggestionsCache.Entry>()
+        val longest = lists.maxOfOrNull { it.size } ?: 0
+        for (i in 0 until longest) {
+            for (list in lists) {
+                val entry = list.getOrNull(i) ?: continue
+                if (result.size < MAX_SUGGESTIONS && seen.add(normalized(entry.title))) {
+                    result +=
+                        SuggestionsCache.Entry(entry.tracking_url.ifBlank { entry.title }, entry.title, entry.cover_url.ifBlank { null })
+                }
+            }
+        }
+        return result
     }
 
     /** Drops the shown suggestions, when they are turned off from the manga page. */
@@ -1446,10 +1510,31 @@ class MangaDetailsPresenter(
         private const val MAX_SUGGESTION_SEARCHES = 3
         private const val MAX_SUGGESTIONS = 30
 
+        /** [PreferencesHelper.mangaSuggestionsSource]: search the manga's source, or ask the trackers. */
+        const val SUGGESTIONS_FROM_SOURCE = 0
+        const val SUGGESTIONS_FROM_TRACKERS = 1
+
+        /** The source of the suggestions the trackers recommend; no source has it, see [trackerSuggestionManga]. */
+        const val TRACKER_SUGGESTION_SOURCE = -8L
+
+        /**
+         * A tracker's recommendation as a manga that only lives on the manga page: it's in no source, so tapping it
+         * searches every source for its title. The id is negative so it can't be a library entry's.
+         */
+        fun trackerSuggestionManga(
+            url: String,
+            title: String,
+            thumbnail: String?,
+        ): Manga =
+            Manga.create(url, title, TRACKER_SUGGESTION_SOURCE).apply {
+                id = -(url.hashCode().toLong() and 0x7fffffffL) - 1
+                thumbnail_url = thumbnail
+            }
+
         // Access-ordered, so even a read changes it: only touch it inside synchronized(suggestionCache)
         private val suggestionCache =
-            object : LinkedHashMap<Long, List<SManga>>(16, 0.75f, true) {
-                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, List<SManga>>?) = size > 50
+            object : LinkedHashMap<String, SuggestionsCache.Result>(16, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SuggestionsCache.Result>?) = size > 50
             }
 
         /** The full titles first, then their distinct words, as search keywords. */

@@ -212,7 +212,19 @@ class ChapterUtil {
                 val number = decimalFormat.format(chapter_number.toDouble())
                 context.getString(R.string.chapter_, number)
             } else {
-                name
+                // 8SIX: "Chapter 3: Title" formats, see ChapterTitles
+                ChapterTitles.format(
+                    format = preferences.chapterNameFormat().get(),
+                    name = name,
+                    numberName =
+                        if (isRecognizedNumber) {
+                            context.getString(R.string.chapter_, decimalFormat.format(chapter_number.toDouble()))
+                        } else {
+                            null
+                        },
+                    seriesTitled = ChapterTitles.isSeriesTitled(manga.id),
+                    chapterWithTitle = { numberName, title -> context.getString(R.string.chapter_with_title, numberName, title) },
+                )
             }
     }
 }

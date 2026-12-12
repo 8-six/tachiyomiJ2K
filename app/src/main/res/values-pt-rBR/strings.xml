@@ -1490,4 +1490,9 @@
     <string name="find_duplicates_summary">Séries adicionadas à biblioteca mais de uma vez</string>
     <string name="bookmark_chapter">Favoritar</string>
     <string name="remove_bookmark">Remover favorito</string>
+    <string name="chapter_with_title">%1$s: %2$s</string>
+    <string name="chapter_names">Nomes dos capítulos</string>
+    <string name="chapter_names_source">Como a fonte os nomeia</string>
+    <string name="chapter_names_number_and_title">Número e título (Capítulo 3: Título)</string>
+    <string name="chapter_names_consistent">Número e título, ou só o número se alguns capítulos não tiverem título</string>
 </resources>

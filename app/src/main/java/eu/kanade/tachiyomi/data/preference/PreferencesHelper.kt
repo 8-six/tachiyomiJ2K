@@ -679,6 +679,9 @@ class PreferencesHelper(
 
     fun hideChapterTitlesByDefault() = flowPrefs.getBoolean(Keys.hideChapterTitles, false)
 
+    // 8SIX: see ChapterTitles
+    fun chapterNameFormat() = flowPrefs.getInt("chapter_name_format", 0)
+
     fun chaptersDescAsDefault() = flowPrefs.getBoolean(Keys.chaptersDescAsDefault, true)
 
     fun sortChapterByAscendingOrDescending() = prefs.getInt(Keys.defaultChapterSortByAscendingOrDescending, Manga.CHAPTER_SORT_DESC)

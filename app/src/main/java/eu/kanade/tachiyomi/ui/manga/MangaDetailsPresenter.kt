@@ -252,7 +252,11 @@ class MangaDetailsPresenter(
     }
 
     private suspend fun getChapters() {
-        val chapters = db.getChapters(manga).executeOnIO().map { it.toModel() }
+        val dbChapters = db.getChapters(manga).executeOnIO()
+        // 8SIX: lets the chapter name format know whether every chapter of this series has a title
+        eu.kanade.tachiyomi.util.chapter.ChapterTitles
+            .remember(manga.id, dbChapters)
+        val chapters = dbChapters.map { it.toModel() }
 
         // Find downloaded chapters
         setDownloadedChapters(chapters)

@@ -41,6 +41,20 @@ class SettingsLibraryController : SettingsController() {
                     defaultValue = false
                 }
 
+                // 8SIX -->
+                intListPreference(activity) {
+                    bindTo(preferences.chapterNameFormat())
+                    titleRes = R.string.chapter_names
+                    entriesRes =
+                        arrayOf(
+                            R.string.chapter_names_source,
+                            R.string.chapter_names_number_and_title,
+                            R.string.chapter_names_consistent,
+                        )
+                    entryValues = listOf(0, 1, 2)
+                }
+                // 8SIX <--
+
                 // KMK -->
                 intListPreference(activity) {
                     bindTo(preferences.autoReread())

@@ -138,6 +138,8 @@ class ReaderViewModel(
     private val chapterList by lazy {
         val manga = manga!!
         val dbChapters = db.getChapters(manga).executeAsBlocking()
+        eu.kanade.tachiyomi.util.chapter.ChapterTitles
+            .remember(manga.id, dbChapters) // 8SIX
 
         val selectedChapter =
             dbChapters.find { it.id == chapterId }
@@ -259,6 +261,8 @@ class ReaderViewModel(
             withContext(Dispatchers.IO) {
                 val chapterSort = ChapterSort(manga, chapterFilter, preferences)
                 val dbChapters = db.getChapters(manga).executeAsBlocking()
+                eu.kanade.tachiyomi.util.chapter.ChapterTitles
+                    .remember(manga.id, dbChapters) // 8SIX
                 chapterSort
                     .getChaptersSorted(
                         dbChapters,

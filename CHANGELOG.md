@@ -132,6 +132,13 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Possible crashes found by a code audit (not seen on a device yet):
+  - Sheets and menus in the cover's colors could fail to inflate layouts that use the app's own theme attributes (e.g. the chapter long-press menu's `mainActionBarSize`); the recolored theme is now filled from the app theme.
+  - Opening a manga from a home-screen shortcut or from reading stats after it was removed from the database crashed; it now shows "This series is no longer in the library database".
+  - Edit details restored after the app was killed, without its manga page or for a removed manga, crashed; it now closes.
+  - Repeated tags (typed twice, or re-added from the source tags) gave the tag chips duplicate keys; tags are de-duplicated case-insensitively.
+  - Source feeds crashed when a source returned the same entry twice on one page (duplicate row keys).
+  - The Updates header refresh could notify an empty list.
 - Crash when tapping the floating reading button on the manga page ("Shared element name must not be null"): it opens the reader without the shared-element transition.
 - Crash opening list dialogs themed with the cover's colors (e.g. "Select tracker" from Autofill): the recolored theme now fills in the dialog list defaults it was missing.
 - Log noise: the scanlator queries used double-quoted string literals (SQLite warns about them), and three layouts used the deprecated `layout_constraintWidth_default="wrap"`.

@@ -1531,6 +1531,7 @@
     <string name="move_tag_first">Mover para o início</string>
     <string name="add_tag_hint">Separe várias tags com vírgulas</string>
     <string name="removed_source_tags">Tags da fonte fora de uso</string>
+    <string name="manga_not_found">Esta série não está mais no banco de dados da biblioteca</string>
     <string name="cover_sort_volume">Volume</string>
     <string name="cover_sort_language">Idioma</string>
     <string name="cover_sort_tracker">Ordem do rastreador</string>

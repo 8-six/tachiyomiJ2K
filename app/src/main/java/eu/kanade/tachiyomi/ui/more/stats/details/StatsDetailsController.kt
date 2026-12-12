@@ -49,6 +49,7 @@ import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.toInt
 import eu.kanade.tachiyomi.util.system.toLocalCalendar
 import eu.kanade.tachiyomi.util.system.toUtcCalendar
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.doOnApplyWindowInsetsCompat
@@ -769,7 +770,9 @@ class StatsDetailsController :
             }
             Stats.READ_DURATION -> {
                 id?.let {
-                    router.pushController(MangaDetailsController(id).withFadeTransaction())
+                    // 8SIX: the manga may have been removed since it was read
+                    MangaDetailsController.forId(id)?.let { router.pushController(it.withFadeTransaction()) }
+                        ?: activity?.toast(R.string.manga_not_found)
                 }
             }
             else -> {

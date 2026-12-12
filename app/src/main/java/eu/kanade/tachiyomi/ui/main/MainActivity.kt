@@ -1293,7 +1293,13 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             SHORTCUT_MANGA -> {
                 val extras = intent.extras ?: return false
                 if (router.backstack.isEmpty()) nav.selectedItemId = R.id.nav_library
-                router.pushController(MangaDetailsController(extras).withFadeTransaction())
+                // 8SIX: a shortcut can outlive its manga
+                val controller =
+                    MangaDetailsController.forId(extras.getLong(MangaDetailsController.MANGA_EXTRA)) ?: run {
+                        toast(R.string.manga_not_found)
+                        return false
+                    }
+                router.pushController(controller.withFadeTransaction())
             }
             SHORTCUT_UPDATE_NOTES -> {
                 val extras = intent.extras ?: return false

@@ -132,8 +132,9 @@ object CoverScheme {
             val replaced = ColorResourcesOverride.getInstance()?.wrapContextIfPossible(context, values) ?: return context
             ContextThemeWrapper(replaced, R.style.ThemeOverlay_Tachiyomi_CoverScheme).also {
                 // The theme copied onto the recolored resources can come without some AppCompat/Material defaults
-                // (list item heights and paddings used by dialog lists); fill only what is missing
-                it.theme.applyStyle(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar, false)
+                // (list item heights used by dialog lists, the app's own attributes like mainActionBarSize); fill only what is
+                // missing from the app's base theme
+                it.theme.applyStyle(R.style.Theme_Tachiyomi, false)
             }
         } catch (e: Exception) {
             Timber.w(e, "Could not apply the cover's colors")

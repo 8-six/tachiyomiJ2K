@@ -1575,6 +1575,7 @@
     <string name="move_tag_first">Move to start</string>
     <string name="add_tag_hint">Separate several tags with commas</string>
     <string name="removed_source_tags">Source tags not in use</string>
+    <string name="manga_not_found">This series is no longer in the library database</string>
     <string name="cover_sort_volume">Volume</string>
     <string name="cover_sort_language">Language</string>
     <string name="cover_sort_tracker">Tracker order</string>

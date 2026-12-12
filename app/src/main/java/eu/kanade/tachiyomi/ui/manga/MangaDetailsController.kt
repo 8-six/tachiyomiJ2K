@@ -2643,6 +2643,17 @@ class MangaDetailsController :
         const val FROM_CATALOGUE_EXTRA = "from_catalogue"
         const val MANGA_EXTRA = "manga"
 
+        // 8SIX -->
+
+        // The page of a manga by id, or null when it isn't in the database (deleted since a shortcut or stat was made). */
+        fun forId(mangaId: Long): MangaDetailsController? =
+            Injekt
+                .get<DatabaseHelper>()
+                .getManga(mangaId)
+                .executeAsBlocking()
+                ?.let { MangaDetailsController(it) }
+        // 8SIX <--
+
         private const val MENU_COPY_COVER = 1
 
         // 8SIX: chapter long-press sheet entries

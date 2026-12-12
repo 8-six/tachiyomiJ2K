@@ -126,9 +126,11 @@ class EditMangaState(
     val resetsReadingMode get() = seriesType != oldSeriesType
 
     fun setTags(newTags: List<String>) {
+        // 8SIX: no repeats, case-insensitively: the tag chips are keyed by name
+        val unique = newTags.distinctBy { it.lowercase() }
         tags.clear()
-        tags.addAll(newTags)
-        seriesType = seriesTypeFor(newTags)
+        tags.addAll(unique)
+        seriesType = seriesTypeFor(unique)
     }
 
     fun moveTag(

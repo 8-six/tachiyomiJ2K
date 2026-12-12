@@ -82,7 +82,8 @@ class RecentMangaAdapter(
             .asFlow()
             .onEach {
                 lastUpdatedTime = it
-                if (viewType.isUpdates) {
+                // 8SIX: not before the list has its header row
+                if (viewType.isUpdates && itemCount > 0) {
                     notifyItemChanged(0)
                 }
             }.launchIn(delegate.scope())

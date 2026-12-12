@@ -167,6 +167,7 @@ class FeedsModel(
         val source =
             sourceManager.get(feed.sourceId) as? CatalogueSource
                 ?: error(activity.getString(R.string.feed_source_missing))
+        // 8SIX: sources can repeat an entry on one page; the row is keyed by url
         return when (feed.type) {
             SourceFeed.Type.LATEST -> source.getLatestUpdates(1)
             SourceFeed.Type.POPULAR -> source.getPopularManga(1)
@@ -178,7 +179,7 @@ class FeedsModel(
                 entry.filters.applyTo(filters, strict = entry.sourceId == source.id)
                 source.getSearchManga(1, entry.query, filters)
             }
-        }.mangas
+        }.mangas.distinctBy { it.url }
     }
 }
 

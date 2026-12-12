@@ -9,6 +9,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.data.track.TrackMetadataSync
 import eu.kanade.tachiyomi.data.track.TrackPreferences
 import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
@@ -35,12 +36,13 @@ import uy.kohesive.injekt.injectLazy
 // Compose Material 3 edit panel; behaviour of the previous XML dialog is kept
 // KMK <--
 class EditMangaDialog : DialogController {
+    // 8SIX: null only when restored for a manga that no longer exists; the dialog then closes itself
     private val manga: Manga
 
     private var state: EditMangaState? = null
 
     private val infoController
-        get() = targetController as MangaDetailsController
+        get() = targetController as? MangaDetailsController
 
     constructor(target: MangaDetailsController, manga: Manga) : super(
         Bundle()
@@ -58,11 +60,15 @@ class EditMangaDialog : DialogController {
             Injekt
                 .get<DatabaseHelper>()
                 .getManga(bundle.getLong(KEY_MANGA))
-                .executeAsBlocking()!!
+                .executeAsBlocking() ?: Manga.create("", "", 0L)
     }
 
     override fun onCreateDialog(savedViewState: Bundle?): Dialog {
         val activity = activity as ComponentActivity
+        // 8SIX: restored without its manga page or for a manga that's gone: nothing to edit, close
+        if (manga.id == null || infoController == null) {
+            return Dialog(activity).also { activity.window.decorView.post { dismissDialog() } }
+        }
         val state = createState(activity).also { state = it }
         // 8SIX -->
         val accent = (targetController as? MangaDetailsController)?.themeColors()?.accent
@@ -70,7 +76,7 @@ class EditMangaDialog : DialogController {
         // 8SIX <--
         val actions =
             EditMangaActions(
-                onCoverClick = { infoController.changeCover() },
+                onCoverClick = { infoController?.changeCover() },
                 onLoadTrackers = { loadTrackers(state) },
                 onApplyField = { field, serviceId -> applyField(state, field, serviceId) },
                 onPickCover = { url -> pickTrackerCover(state, url) },
@@ -107,7 +113,8 @@ class EditMangaDialog : DialogController {
         if (isLocal) {
             val extensionManager: ExtensionManager by injectLazy()
             val activeLangs =
-                infoController.presenter.preferences
+                Injekt
+                    .get<PreferencesHelper>()
                     .enabledLanguages()
                     .get()
             languages.addAll(
@@ -331,7 +338,8 @@ class EditMangaDialog : DialogController {
     private fun save(state: EditMangaState) {
         state.commitPendingTag()
         val cover = state.cover
-        infoController.presenter.updateManga(
+        val controller = infoController ?: return
+        controller.presenter.updateManga(
             state.title,
             state.author,
             state.artist,

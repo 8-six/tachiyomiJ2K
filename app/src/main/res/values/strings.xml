@@ -1565,16 +1565,12 @@
     <string name="tracker_details_trackers_info">Details are taken from the trackers in this order. A series\' own preferred tracker, set from its page, still comes first.</string>
     <string name="mangabaka_title_order_info">The languages MangaBaka\'s title is looked for in. When none of them has a title, the main title is used.</string>
     <string name="mangabaka_cover_language_info">The languages MangaBaka\'s cover is looked for in. When none of them has a cover, or all are off, any language is used.</string>
-    <string name="edit_section_trackers">From trackers</string>
-    <string name="edit_section_trackers_info">Found on %1$s. Compare what each one has and pick per field, or fill everything at once.</string>
     <string name="compare_trackers">Compare and choose</string>
-    <string name="compare_trackers_info">Pick where each field comes from. Nothing changes until you apply, and you can still edit or cancel afterwards.</string>
     <string name="autofill">Autofill</string>
     <string name="keep_current">Keep current</string>
     <string name="all_from_tracker">All from %1$s</string>
     <string name="apply_count">Apply (%1$d)</string>
     <string name="source_value">Source: %1$s</string>
-    <string name="cover_long_press_paste">Tap the cover to choose another, long-press it to paste an image.</string>
     <string name="no_tags">No tags</string>
     <string name="move_tag_first">Move to start</string>
     <string name="add_tag_hint">Separate several tags with commas</string>

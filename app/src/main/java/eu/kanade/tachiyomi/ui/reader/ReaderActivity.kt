@@ -304,12 +304,14 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
         ): Pair<Intent, Bundle?> {
             MainActivity.chapterIdToExitTo = 0L
             val intent = newIntent(activity, manga, chapter)
-            intent.putExtra(TRANSITION_NAME, sharedElement.transitionName)
+            // 8SIX: a view without a transition name (the floating read button) opens without the shared transition
+            val transitionName = sharedElement.transitionName ?: return intent to null
+            intent.putExtra(TRANSITION_NAME, transitionName)
             val activityOptions =
                 ActivityOptions.makeSceneTransitionAnimation(
                     activity,
                     sharedElement,
-                    sharedElement.transitionName,
+                    transitionName,
                 )
             return intent to activityOptions.toBundle()
         }

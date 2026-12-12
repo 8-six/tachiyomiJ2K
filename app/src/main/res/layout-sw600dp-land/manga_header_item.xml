@@ -167,7 +167,7 @@
     <com.google.android.material.button.MaterialButtonGroup
         android:id="@+id/button_layout"
         style="@style/Widget.Tachiyomi.MaterialButtonGroup"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:overflowMode="menu"
         android:spacing="4dp"
@@ -175,7 +175,7 @@
         android:orientation="horizontal"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="8dp"
-        app:layout_constraintWidth_default="wrap"
+        app:layout_constrainedWidth="true"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintBottom_toTopOf="@id/start_reading_button"
         app:layout_constraintEnd_toEndOf="parent"

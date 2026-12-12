@@ -121,13 +121,7 @@ internal fun TrackerCompareDialog(
                 Text(
                     stringResource(R.string.compare_trackers),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-                Text(
-                    stringResource(R.string.compare_trackers_info),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
                 )
                 // Everything one tracker has, in one tap
                 FlowRow(

@@ -70,6 +70,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Edit details: status and series type are dropdowns again (full width); "Compare and choose" and "Autofill" moved next to the cover buttons, and the explanatory texts were removed. The cover picker uses the same layout as "Compare and choose" (a card per group, actions at the bottom).
 - Upcoming (Recents section and full screen): rows follow the Recents "Uniform covers" setting instead of always cropping, and read like Recents rows: the expected day (or release rhythm) where the chapter would be, and a body with the rhythm and "Updated …" like Recents' timestamps. The calendar uses the Recents container corners and the section heading size.
 - Edit details sheet redesigned:
   - Grouped cards in the cover's colors (cover, from trackers, details, status and type, tags) instead of headings over a plain sheet, with more room between fields.
@@ -131,6 +132,9 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Crash when tapping the floating reading button on the manga page ("Shared element name must not be null"): it opens the reader without the shared-element transition.
+- Crash opening list dialogs themed with the cover's colors (e.g. "Select tracker" from Autofill): the recolored theme now fills in the dialog list defaults it was missing.
+- Log noise: the scanlator queries used double-quoted string literals (SQLite warns about them), and three layouts used the deprecated `layout_constraintWidth_default="wrap"`.
 - Manga page: the full-screen cover was blurry because it showed the small copy the page decodes for its colors; it now loads the cover at the screen's size (the small copy shows until then).
 - Manga page: the collapsed description renders markdown like the expanded one (italics, bold, links) instead of showing the raw `*…*` markers; it's only flattened to run on in three lines.
 - Manga page: expanding or collapsing the description no longer makes the genres jump. The one-line row sits exactly where the first line of the full list appears, the extra lines fade in or out, and the animation now starts before the change (on expand it used to start after it, so the chips popped in at their new place).

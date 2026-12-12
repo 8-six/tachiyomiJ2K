@@ -83,9 +83,10 @@ internal fun CoverPickerDialog(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.86f),
         ) {
-            Column(modifier = Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 8SIX: laid out like the "Compare and choose" dialog: a card per group on the dialog's surface
+            Column(modifier = Modifier.padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(stringResource(R.string.choose_cover), style = MaterialTheme.typography.titleLarge)
@@ -93,7 +94,7 @@ internal fun CoverPickerDialog(
                     if (state.coverBusy) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                 }
                 FlowRow(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     FilledTonalButton(onClick = {
@@ -108,7 +109,7 @@ internal fun CoverPickerDialog(
                     }
                 }
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
@@ -123,106 +124,133 @@ internal fun CoverPickerDialog(
                         )
                     }
                 }
-                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     item(key = "own") {
-                        CoverSection(title = stringResource(R.string.cover_this_manga))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            item {
-                                CoverCell(
-                                    label = stringResource(R.string.cover_current),
-                                    selected = state.cover is CoverChange.None && state.pickedCoverUrl == null,
-                                    onClick = { state.coverPickerOpen = false },
-                                    load = { it.loadManga(state.manga) },
-                                )
-                            }
-                            if (!state.isLocal) {
+                        PickerCard {
+                            CoverSection(title = stringResource(R.string.cover_this_manga))
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
                                 item {
-                                    val url = state.manga.thumbnail_url
                                     CoverCell(
-                                        label = stringResource(R.string.cover_source),
-                                        selected = state.cover is CoverChange.Reset,
-                                        onClick = {
-                                            state.cover = CoverChange.Reset
-                                            state.pickedCoverUrl = null
-                                            state.coverPickerOpen = false
-                                        },
-                                        load = {
-                                            it.load(state.manga) {
-                                                parameters(Parameters.Builder().set(MangaCoverFetcher.useCustomCover, false).build())
-                                            }
-                                        },
-                                        measure = url?.takeIf { it.startsWith("http") }?.let { { actions.measureCover(it) } },
-                                        measureKey = url,
+                                        label = stringResource(R.string.cover_current),
+                                        selected = state.cover is CoverChange.None && state.pickedCoverUrl == null,
+                                        onClick = { state.coverPickerOpen = false },
+                                        load = { it.loadManga(state.manga) },
                                     )
+                                }
+                                if (!state.isLocal) {
+                                    item {
+                                        val url = state.manga.thumbnail_url
+                                        CoverCell(
+                                            label = stringResource(R.string.cover_source),
+                                            selected = state.cover is CoverChange.Reset,
+                                            onClick = {
+                                                state.cover = CoverChange.Reset
+                                                state.pickedCoverUrl = null
+                                                state.coverPickerOpen = false
+                                            },
+                                            load = {
+                                                it.load(state.manga) {
+                                                    parameters(Parameters.Builder().set(MangaCoverFetcher.useCustomCover, false).build())
+                                                }
+                                            },
+                                            measure = url?.takeIf { it.startsWith("http") }?.let { { actions.measureCover(it) } },
+                                            measureKey = url,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                     state.trackers.forEach { source ->
                         item(key = "tracker${source.serviceId}") {
-                            when (val data = state.trackerData[source.serviceId]) {
-                                is TrackerData.Loaded -> {
-                                    val open = expanded[source.serviceId] == true
-                                    CoverSection(
-                                        title = source.name,
-                                        count = data.covers.size,
-                                        expanded = open,
-                                        onToggle = { expanded[source.serviceId] = !open }.takeIf { data.covers.size > 2 },
-                                    )
-                                    val covers = state.coverSort.sort(data.covers, state.coverLanguageOrder)
-                                    val cell: @Composable (TrackMangaMetadata.CoverCandidate) -> Unit = { cover ->
-                                        CoverCell(
-                                            label = coverTitle(cover),
-                                            detail = cover.note,
-                                            badge = cover.language?.uppercase(),
-                                            size = if (cover.width != null && cover.height != null) cover.width to cover.height else null,
-                                            measure = { actions.measureCover(cover.url) },
-                                            measureKey = cover.url,
-                                            selected = state.pickedCoverUrl == cover.url,
-                                            onClick = { actions.onPickCover(cover.url) },
-                                            load = { it.load(cover.url) },
+                            PickerCard {
+                                when (val data = state.trackerData[source.serviceId]) {
+                                    is TrackerData.Loaded -> {
+                                        val open = expanded[source.serviceId] == true
+                                        CoverSection(
+                                            title = source.name,
+                                            count = data.covers.size,
+                                            expanded = open,
+                                            onToggle = { expanded[source.serviceId] = !open }.takeIf { data.covers.size > 2 },
+                                        )
+                                        val covers = state.coverSort.sort(data.covers, state.coverLanguageOrder)
+                                        val cell: @Composable (TrackMangaMetadata.CoverCandidate) -> Unit = { cover ->
+                                            CoverCell(
+                                                label = coverTitle(cover),
+                                                detail = cover.note,
+                                                badge = cover.language?.uppercase(),
+                                                size =
+                                                    if (cover.width != null &&
+                                                        cover.height != null
+                                                    ) {
+                                                        cover.width to cover.height
+                                                    } else {
+                                                        null
+                                                    },
+                                                measure = { actions.measureCover(cover.url) },
+                                                measureKey = cover.url,
+                                                selected = state.pickedCoverUrl == cover.url,
+                                                onClick = { actions.onPickCover(cover.url) },
+                                                load = { it.load(cover.url) },
+                                            )
+                                        }
+                                        if (open) {
+                                            FlowRow(
+                                                modifier = Modifier.padding(horizontal = 16.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                            ) { covers.forEach { cell(it) } }
+                                        } else {
+                                            LazyRow(
+                                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) { items(covers, key = { it.url }) { cell(it) } }
+                                        }
+                                    }
+                                    is TrackerData.Failed -> {
+                                        CoverSection(title = source.name)
+                                        Text(
+                                            data.message,
+                                            color = MaterialTheme.colorScheme.error,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(horizontal = 16.dp),
                                         )
                                     }
-                                    if (open) {
-                                        FlowRow(
-                                            modifier = Modifier.padding(horizontal = 16.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) { covers.forEach { cell(it) } }
-                                    } else {
-                                        LazyRow(
-                                            contentPadding = PaddingValues(horizontal = 16.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) { items(covers, key = { it.url }) { cell(it) } }
+                                    else -> {
+                                        CoverSection(title = source.name, loading = true)
                                     }
-                                }
-                                is TrackerData.Failed -> {
-                                    CoverSection(title = source.name)
-                                    Text(
-                                        data.message,
-                                        color = MaterialTheme.colorScheme.error,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                    )
-                                }
-                                else -> {
-                                    CoverSection(title = source.name, loading = true)
                                 }
                             }
                         }
                     }
                 }
-                TextButton(
-                    onClick = { state.coverPickerOpen = false },
-                    modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp),
-                ) {
-                    Text(stringResource(android.R.string.cancel))
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { state.coverPickerOpen = false }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
                 }
             }
         }
+    }
+}
+
+/** One group of covers on its own card, like a field of the "Compare and choose" dialog. */
+@Composable
+private fun PickerCard(content: @Composable () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(bottom = 12.dp)) { content() }
     }
 }
 
@@ -244,7 +272,7 @@ private fun CoverSection(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             if (count != null) {
                 Text(
                     pluralStringResource(R.plurals.cover_count, count, count),

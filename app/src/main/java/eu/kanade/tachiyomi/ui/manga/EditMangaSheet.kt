@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Sync
@@ -41,8 +40,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -214,11 +211,23 @@ fun EditMangaSheet(
                                 Text(stringResource(R.string.reset_cover))
                             }
                         }
-                        Text(
-                            stringResource(R.string.cover_long_press_paste),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        // 8SIX: the tracker actions sit with the cover's, no card of their own
+                        if (state.trackers.isNotEmpty()) {
+                            FilledTonalButton(onClick = { compareOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.compare_trackers), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            OutlinedButton(
+                                onClick = actions.onAutofill,
+                                enabled = !state.autofillBusy,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.autofill), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
                     }
                 }
                 if (state.coverWide) {
@@ -228,28 +237,6 @@ fun EditMangaSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         EditMangaCover(state, actions)
                         coverActions(Modifier.weight(1f))
-                    }
-                }
-            }
-
-            if (state.trackers.isNotEmpty()) {
-                EditCard(stringResource(R.string.edit_section_trackers)) {
-                    Text(
-                        stringResource(R.string.edit_section_trackers_info, state.trackers.joinToString(", ") { it.name }),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = { compareOpen = true }, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.compare_trackers), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        OutlinedButton(onClick = actions.onAutofill, enabled = !state.autofillBusy, modifier = Modifier.weight(1f)) {
-                            Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.autofill), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
                     }
                 }
             }
@@ -305,26 +292,28 @@ fun EditMangaSheet(
 
             EditCard(stringResource(R.string.edit_section_classification)) {
                 val statuses = stringArrayResource(R.array.manga_statuses)
-                ChipChoice(
-                    label = stringResource(R.string.status),
-                    options = statuses.toList(),
-                    selected = state.status.coerceIn(0, statuses.lastIndex),
-                    onSelected = { state.status = it },
-                    note =
-                        manga.originalStatus
-                            .takeIf { !state.isLocal && it != state.status }
-                            ?.let { statuses.getOrNull(it) }
-                            ?.let { stringResource(R.string.source_value, it) },
-                    onRestore = { state.status = manga.originalStatus }.takeIf { !state.isLocal && manga.originalStatus != state.status },
-                )
                 val types = stringArrayResource(R.array.series_type)
-                ChipChoice(
-                    label = stringResource(R.string.series_type),
-                    options = types.toList(),
-                    selected = (state.seriesType - 1).coerceIn(0, types.lastIndex),
-                    onSelected = { state.seriesType = it + 1 },
-                    note = if (state.resetsReadingMode) stringResource(R.string.changing_will_reset_reading_mode) else null,
-                )
+                // Full width: long statuses like "Publishing finished" fit
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DropdownField(
+                        label = stringResource(R.string.status),
+                        options = statuses.toList(),
+                        selected = state.status.coerceIn(0, statuses.lastIndex),
+                        onSelected = { state.status = it },
+                        supportingText =
+                            manga.originalStatus
+                                .takeIf { !state.isLocal && it != state.status }
+                                ?.let { statuses.getOrNull(it) }
+                                ?.let { stringResource(R.string.source_value, it) },
+                    )
+                    DropdownField(
+                        label = stringResource(R.string.series_type),
+                        options = types.toList(),
+                        selected = (state.seriesType - 1).coerceIn(0, types.lastIndex),
+                        onSelected = { state.seriesType = it + 1 },
+                        supportingText = if (state.resetsReadingMode) stringResource(R.string.changing_will_reset_reading_mode) else null,
+                    )
+                }
             }
 
             EditCard(
@@ -400,51 +389,6 @@ private fun EditCard(
                 action?.invoke()
             }
             content()
-        }
-    }
-}
-
-/** One choice of a few, as chips: the status or the series type. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipChoice(
-    label: String,
-    options: List<String>,
-    selected: Int,
-    onSelected: (Int) -> Unit,
-    note: String? = null,
-    onRestore: (() -> Unit)? = null,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            onRestore?.let {
-                IconButton(onClick = it, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        Icons.Default.Restore,
-                        contentDescription = stringResource(R.string.restore_original),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.forEachIndexed { index, option ->
-                FilterChip(
-                    selected = index == selected,
-                    onClick = { onSelected(index) },
-                    label = { Text(option) },
-                    leadingIcon =
-                        if (index == selected) {
-                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                        } else {
-                            null
-                        },
-                )
-            }
-        }
-        note?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -660,9 +604,10 @@ private fun DropdownField(
     selected: Int,
     onSelected: (Int) -> Unit,
     supportingText: String? = null,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = it },

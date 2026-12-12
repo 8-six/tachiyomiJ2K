@@ -103,6 +103,7 @@ import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.base.controller.DialogController
 import eu.kanade.tachiyomi.ui.base.controller.currentIncognitoSourceId
 import eu.kanade.tachiyomi.ui.library.LibraryController
+import eu.kanade.tachiyomi.ui.library.duplicates.DuplicatesController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.more.AboutController
 import eu.kanade.tachiyomi.ui.more.OverflowDialog
@@ -1640,6 +1641,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     fun showStats() {
         router.pushController(StatsController().withFadeTransaction())
     }
+
+    // 8SIX -->
+    fun showDuplicates() {
+        router.pushController(DuplicatesController().withFadeTransaction())
+    }
+    // 8SIX <--
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
         ev?.let {

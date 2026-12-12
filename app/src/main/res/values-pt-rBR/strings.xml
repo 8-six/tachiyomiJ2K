@@ -1200,6 +1200,9 @@
     <string name="cover_source">Capa da fonte</string>
     <string name="suggestions">Sugestões</string>
     <string name="upcoming">Próximos lançamentos</string>
+    <string name="find_duplicates">Encontrar duplicatas</string>
+    <string name="no_duplicates_found">Nenhuma série está na sua biblioteca mais de uma vez</string>
+    <string name="duplicate_read_progress">%1$d de %2$d capítulos lidos</string>
     <string name="view_all_upcoming">Ver todos os próximos lançamentos</string>
     <string name="no_upcoming_series">Nenhuma série da sua biblioteca tem um histórico de lançamentos regular o bastante para estimar o próximo capítulo</string>
     <plurals name="upcoming_interval">

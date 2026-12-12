@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Find duplicates (inspired by Hyoukan): the ⋮ menu has "Find duplicates", a screen listing every series that is in the library more than once (same title, ignoring case and extra spaces, as the browse "Duplicate" badge does). Each copy shows its source and read progress and opens its page; "Migrate" sends the group to the existing migration screen to keep one copy. The list reloads when you return to it. Hyoukan's side-by-side open isn't included: this app's screens stack one at a time.
 - Upcoming screen (calendar icon in the Recents toolbar): ongoing library series grouped by the day their next chapter is expected, with Recents-style day headings ("Tomorrow · 3 manga") and each series' usual interval. Dates are estimates from each series' own release history (median gap between recent release days, listed up to 60 days ahead), since sources do not announce release dates. Series with fewer than four release days or releases rarer than every 90 days are not listed. Like Mihon's and Komikku's Upcoming screens in purpose; this fork's own estimate, and a list rather than a month grid. Not device-tested.
 - `AGENTS.md` with the rules for working on this fork (anonymous local commits, feature branches, no
   pushing, fork markers, verification commands, changelog upkeep), adapted from Komikku's guide.
@@ -102,6 +103,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Tests: `LibraryDuplicatesTest` covers title grouping, one entry per series across categories, and group order.
 - Tests: `ScanlatorCoverageTest` covers chapter ranges, coverage ordering, the most complete group winning duplicates, and split groups keeping their chapters.
 - Gradle resolves Maven Central artifacts through Google's Maven Central mirror first (root and `buildSrc`, including a new `buildSrc/settings.gradle.kts` for the kotlin-dsl plugin). The nightly CI build had failed because repo.maven.apache.org answered HTTP 429 (Too Many Requests) to the GitHub runner.
 - `ReleasePrediction` exposes the median release interval; tests for the Upcoming list.

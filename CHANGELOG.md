@@ -138,6 +138,13 @@ from upstream TachiyomiJ2K are not repeated here.
   - Edit details restored after the app was killed, without its manga page or for a removed manga, crashed; it now closes.
   - Repeated tags (typed twice, or re-added from the source tags) gave the tag chips duplicate keys; tags are de-duplicated case-insensitively.
   - Source feeds crashed when a source returned the same entry twice on one page (duplicate row keys).
+  - AniList requests checked the token's expiry before checking that a token existed, so a missing login crashed instead of failing the request.
+  - Kitsu lookups crashed when the response had no `included` entries; they now report the manga as not found.
+  - Kavita chapter numbers that were missing or not numbers crashed the progress sync; they now count as 0.
+  - Sharing a reader page that could not be written crashed the reader; it now shows the save error.
+  - The reader opened with no manga/chapter extras crashed instead of closing.
+  - Toolbar padding and the library's top offset no longer force-unwrap the app bar height before it is laid out.
+  - Changing the display density recreates the main activity fully instead of leaving stale controllers.
   - The Updates header refresh could notify an empty list.
 - Crash when tapping the floating reading button on the manga page ("Shared element name must not be null"): it opens the reader without the shared-element transition.
 - Crash opening list dialogs themed with the cover's colors (e.g. "Select tracker" from Autofill): the recolored theme now fills in the dialog list defaults it was missing.

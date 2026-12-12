@@ -101,10 +101,12 @@ class KavitaApi(
             var volumeNumber = 0
             var maxChapterNumber = 0
             for (volume in listVolumeDto) {
-                if (volume.chapters.maxOf { it.number!!.toFloat() } == 0f) {
+                // 8SIX: specials have no number, and a volume can be empty
+                val highest = volume.chapters.maxOfOrNull { it.number?.replace(",", ".")?.toFloatOrNull() ?: 0f } ?: 0f
+                if (highest == 0f) {
                     volumeNumber++
-                } else if (maxChapterNumber < volume.chapters.maxOf { it.number!!.toFloat() }) {
-                    maxChapterNumber = volume.chapters.maxOf { it.number!!.toFloat().toInt() }
+                } else if (maxChapterNumber < highest) {
+                    maxChapterNumber = highest.toInt()
                 }
             }
 
@@ -124,9 +126,9 @@ class KavitaApi(
                     return with(json) {
                         it
                             .parseAs<ChapterDto>()
-                            .number!!
-                            .replace(",", ".")
-                            .toFloat()
+                            .number
+                            ?.replace(",", ".")
+                            ?.toFloatOrNull() ?: 0f
                     }
                 }
                 if (it.code == 204) {

@@ -124,7 +124,7 @@ class SettingsAppearanceController : SettingsController() {
                     entryRange = 0..2
                     onChange {
                         // Rows already shown keep their spacing, so every screen is rebuilt with the new one
-                        listView.post { activity?.recreate() }
+                        listView.post { (activity as? MainActivity)?.recreateFully() ?: activity?.recreate() }
                         true
                     }
                 }

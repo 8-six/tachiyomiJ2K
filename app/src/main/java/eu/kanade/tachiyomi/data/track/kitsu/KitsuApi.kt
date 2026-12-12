@@ -248,7 +248,8 @@ class KitsuApi(
                     .let {
                         val data = it["data"]!!.jsonArray
                         if (data.size > 0) {
-                            val manga = it["included"]!!.jsonArray[0].jsonObject
+                            // 8SIX: an entry whose manga isn't included (removed upstream) is treated as not found
+                            val manga = it["included"]?.jsonArray?.firstOrNull()?.jsonObject ?: return@let null
                             KitsuLibManga(data[0].jsonObject, manga).toTrack()
                         } else {
                             null
@@ -306,7 +307,9 @@ class KitsuApi(
                     .let {
                         val data = it["data"]!!.jsonArray
                         if (data.size > 0) {
-                            val manga = it["included"]!!.jsonArray[0].jsonObject
+                            val manga =
+                                it["included"]?.jsonArray?.firstOrNull()?.jsonObject
+                                    ?: throw Exception("Could not find manga")
                             KitsuLibManga(data[0].jsonObject, manga).toTrack()
                         } else {
                             throw Exception("Could not find manga")

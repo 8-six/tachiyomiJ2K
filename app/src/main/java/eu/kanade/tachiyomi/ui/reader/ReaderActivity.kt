@@ -399,8 +399,9 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
         if (viewModel.needsInit()) {
             fromUrl = handleIntentAction(intent)
             if (!fromUrl) {
-                val manga = intent.extras!!.getLong("manga", -1)
-                val chapter = intent.extras!!.getLong("chapter", -1)
+                // 8SIX: an intent without extras can't say what to read
+                val manga = intent.extras?.getLong("manga", -1) ?: -1L
+                val chapter = intent.extras?.getLong("chapter", -1) ?: -1L
                 if (manga == -1L || chapter == -1L) {
                     finish()
                     return

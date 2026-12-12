@@ -28,22 +28,20 @@ class AnilistInterceptor(
         if (oauth == null) {
             oauth = anilist.loadOAuth()
         }
-        // Refresh access token if null or expired.
-        if (oauth!!.isExpired()) {
+        // Throw on null auth (a stored token that can't be read), before using it.
+        val currAuth = oauth ?: throw Exception("No authentication token")
+
+        // Refresh access token if expired.
+        if (currAuth.isExpired()) {
             anilist.logout()
             throw Exception("Token expired")
-        }
-
-        // Throw on null auth.
-        if (oauth == null) {
-            throw Exception("No authentication token")
         }
 
         // Add the authorization header to the original request.
         val authRequest =
             originalRequest
                 .newBuilder()
-                .addHeader("Authorization", "Bearer ${oauth!!.access_token}")
+                .addHeader("Authorization", "Bearer ${currAuth.access_token}")
                 .build()
 
         return chain.proceed(authRequest)

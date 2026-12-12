@@ -166,9 +166,11 @@ fun <T> Controller.liftAppbarWith(
                 activityBinding?.appBar?.attrToolbarHeight ?: 0
             }
         )
-        activityBinding!!.toolbar.post {
-            if (fullAppBarHeight!! > 0) {
-                appBarHeight = fullAppBarHeight!!
+        // 8SIX: no MainActivity toolbar (or no height yet): keep the padding computed above
+        activityBinding?.toolbar?.post {
+            val height = fullAppBarHeight ?: 0
+            if (height > 0) {
+                appBarHeight = height
                 recycler.requestApplyInsets()
             }
         }

@@ -989,9 +989,15 @@ class ReaderViewModel(
         val destDir = File(context.cacheDir, "shared_image")
 
         viewModelScope.launchNonCancellable {
-            destDir.deleteRecursively() // Keep only the last shared file
-            val file = saveImage(page, destDir, manga)
-            eventChannel.send(Event.ShareImage(file, page))
+            // 8SIX: a page that isn't a readable image (or a full cache) failed the share by crashing the app
+            try {
+                destDir.deleteRecursively() // Keep only the last shared file
+                val file = saveImage(page, destDir, manga)
+                eventChannel.send(Event.ShareImage(file, page))
+            } catch (e: Exception) {
+                Timber.e(e, "Could not share the page")
+                eventChannel.send(Event.SavedImage(SaveImageResult.Error(e)))
+            }
         }
     }
 

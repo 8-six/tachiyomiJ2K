@@ -36,7 +36,7 @@ class ShikimoriInterceptor(
         val authRequest =
             originalRequest
                 .newBuilder()
-                .addHeader("Authorization", "Bearer ${oauth!!.access_token}")
+                .addHeader("Authorization", "Bearer ${(oauth ?: currAuth).access_token}")
                 .header("User-Agent", "Tachiyomi")
                 .build()
 

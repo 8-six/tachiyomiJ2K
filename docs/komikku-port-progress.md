@@ -68,7 +68,7 @@ architecture are recorded as `skipped` with the reason.
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Suggestions network use | done | Presenter, max 3 sequential searches, session cache, Browse setting (never / Wi-Fi / always) |
+| Suggestions network use | done | Presenter, max 3 sequential searches, memory + 3-day disk cache, Browse setting (never / Wi-Fi / always); optional tracker recommendations (MangaBaka similar, ComicK, AniList, MAL, MangaUpdates) |
 | Compose sheets vs E2E sheets | done | App pill, rounded themed background, nav bar padding, bar appearance on attach |
 | Compose theme | done | 8dp card corners; cover accent passed to manga-page sheets and suggestions row. Typography already matched (both Material 3 defaults) |
 | Manga overflow menu | done | Chapters / Tracking submenus |
@@ -95,3 +95,13 @@ architecture are recorded as `skipped` with the reason.
 | Updater download progress | done | In-app progress dialog |
 | WebGPU/Vulkan reader | skipped (by choice) | Replaced by color presets, "dark pages", contrast on the existing reader layer |
 | Reader page transition styles, LUT files, dual-page height matching | not done | |
+
+## Manga page batch 2 (Komikku look)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Floating start/continue reading button | done | Extended FAB on phones, shrinks on scroll, hidden while selecting and when all read; tablets keep the header button |
+| Genre chips on one line when collapsed | done | Horizontal scrolling chip row under the collapsed description |
+| Tracker details without login | done | Exact-title match on AniList, MangaUpdates, MAL, ComicK, MangaBaka; tracking setting, on by default |
+| Density setting | done | Spacious (default) / Comfortable / Compact for chapter, extension, Recents/Upcoming, library and browse rows/grids |
+| Tabbed sheets sized to the current tab | done | Animated height change on tab switch |

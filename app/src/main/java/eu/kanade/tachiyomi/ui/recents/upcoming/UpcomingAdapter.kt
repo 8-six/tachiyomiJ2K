@@ -6,6 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
@@ -15,10 +20,15 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.image.coil.loadManga
 import eu.kanade.tachiyomi.databinding.RecentMangaItemBinding
+import eu.kanade.tachiyomi.util.compose.AppComposeTheme
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.view.clipToRoundedCorners
 import eu.kanade.tachiyomi.util.view.setCards
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 import java.util.Calendar
 
 // 8SIX -->
@@ -32,6 +42,8 @@ class UpcomingAdapter(
     private val onClick: (Manga) -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     sealed interface Row {
+        data object Calendar : Row
+
         data class Day(
             val dayStart: Long,
             val count: Int,
@@ -46,8 +58,23 @@ class UpcomingAdapter(
 
     private var rows: List<Row> = emptyList()
 
+    // Calendar state, read by the calendar row's composition so a new list or selection redraws it
+    private var calendarCounts by mutableStateOf<Map<LocalDate, Int>>(emptyMap())
+    private var calendarLastMonth by mutableStateOf(YearMonth.now())
+    var selectedDay by mutableStateOf<LocalDate?>(null)
+
+    /** Called with a calendar day that has releases. */
+    var onDayClick: (LocalDate) -> Unit = {}
+
     fun submit(entries: List<UpcomingEntry>) {
+        val zone = ZoneId.systemDefault()
+        calendarCounts =
+            entries
+                .groupingBy { Instant.ofEpochMilli(it.expected).atZone(zone).toLocalDate() }
+                .eachCount()
+        calendarLastMonth = calendarCounts.keys.maxOrNull()?.let { YearMonth.from(it) } ?: YearMonth.now()
         rows =
+            listOf(Row.Calendar) +
             entries
                 .groupBy { startOfDay(it.expected) }
                 .flatMap { (day, items) ->
@@ -60,17 +87,28 @@ class UpcomingAdapter(
 
     override fun getItemCount() = rows.size
 
-    override fun getItemViewType(position: Int) = if (rows[position] is Row.Day) TYPE_DAY else TYPE_SERIES
+    override fun getItemViewType(position: Int) =
+        when (rows[position]) {
+            Row.Calendar -> TYPE_CALENDAR
+            is Row.Day -> TYPE_DAY
+            is Row.Series -> TYPE_SERIES
+        }
+
+    /** The position of the heading of [date], for scrolling to it from the calendar. */
+    fun positionOf(date: LocalDate): Int {
+        val dayStart = date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return rows.indexOfFirst { it is Row.Day && it.dayStart == dayStart }
+    }
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int,
     ): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == TYPE_DAY) {
-            DayHolder(inflater.inflate(R.layout.recent_chapters_section_item, parent, false))
-        } else {
-            SeriesHolder(RecentMangaItemBinding.inflate(inflater, parent, false))
+        return when (viewType) {
+            TYPE_CALENDAR -> CalendarHolder(ComposeView(parent.context))
+            TYPE_DAY -> DayHolder(inflater.inflate(R.layout.recent_chapters_section_item, parent, false))
+            else -> SeriesHolder(RecentMangaItemBinding.inflate(inflater, parent, false))
         }
     }
 
@@ -79,8 +117,23 @@ class UpcomingAdapter(
         position: Int,
     ) {
         when (val row = rows[position]) {
+            Row.Calendar -> Unit
             is Row.Day -> (holder as DayHolder).bind(row)
             is Row.Series -> (holder as SeriesHolder).bind(row)
+        }
+    }
+
+    private inner class CalendarHolder(
+        view: ComposeView,
+    ) : RecyclerView.ViewHolder(view) {
+        init {
+            view.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            view.setContent {
+                AppComposeTheme {
+                    UpcomingCalendar(calendarCounts, calendarLastMonth, selectedDay) { onDayClick(it) }
+                }
+            }
         }
     }
 
@@ -116,6 +169,7 @@ class UpcomingAdapter(
 
     companion object {
         private const val TYPE_DAY = 0
+        private const val TYPE_CALENDAR = 2
         const val TYPE_SERIES = 1
 
         fun startOfDay(millis: Long): Long =

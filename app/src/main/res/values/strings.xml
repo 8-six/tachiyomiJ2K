@@ -1540,4 +1540,6 @@
     <string name="chapter_names_source">As the source names them</string>
     <string name="chapter_names_number_and_title">Number and title (Chapter 3: Title)</string>
     <string name="chapter_names_consistent">Number and title, or only the number if some chapters have no title</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
 </resources>

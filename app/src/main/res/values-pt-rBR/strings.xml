@@ -1495,4 +1495,6 @@
     <string name="chapter_names_source">Como a fonte os nomeia</string>
     <string name="chapter_names_number_and_title">Número e título (Capítulo 3: Título)</string>
     <string name="chapter_names_consistent">Número e título, ou só o número se alguns capítulos não tiverem título</string>
+    <string name="previous_month">Mês anterior</string>
+    <string name="next_month">Próximo mês</string>
 </resources>

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.recents.upcoming
 import android.view.LayoutInflater
 import android.view.View
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearSmoothScroller
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
@@ -42,6 +43,19 @@ class UpcomingController : BaseController<UpcomingControllerBinding>() {
             UpcomingAdapter(preferences.outlineOnCovers().get()) { manga ->
                 router.pushController(MangaDetailsController(manga).withFadeTransaction())
             }
+        // 8SIX: a tap on a calendar day scrolls its series to the top
+        adapter?.onDayClick = { date ->
+            adapter?.selectedDay = date
+            val position = adapter?.positionOf(date) ?: -1
+            if (position >= 0) {
+                val scroller =
+                    object : LinearSmoothScroller(view.context) {
+                        override fun getVerticalSnapPreference() = SNAP_TO_START
+                    }
+                scroller.targetPosition = position
+                binding.upcomingRecycler.layoutManager?.startSmoothScroll(scroller)
+            }
+        }
         binding.upcomingRecycler.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
         binding.upcomingRecycler.setHasFixedSize(true)
         binding.upcomingRecycler.adapter = adapter

@@ -35,6 +35,7 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import coil.request.CachePolicy
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonGroup
+import com.google.android.material.carousel.CarouselLayoutManager
 import com.google.android.material.chip.Chip
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
@@ -46,6 +47,8 @@ import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.ui.reader.viewer.missingChaptersCount
+import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchCardAdapter
+import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchMangaItem
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.lang.toNormalized
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -879,23 +882,41 @@ class MangaHeaderHolder(
 
     // KMK -->
 
-    /** Shows manga of the same source found by title keywords in a row of covers under the description. */
+    // 8SIX -->
+    private var suggestionsAdapter: GlobalSearchCardAdapter? = null
+    private var lastBoundSuggestions: List<Manga>? = null
+    // 8SIX <--
+
+    /**
+     * Shows manga of the same source found by title keywords under the description, in the same
+     * carousel row as a global search result (8SIX: was a Compose row of plain covers).
+     */
     fun bindSuggestions() {
         val binding = binding ?: return
         val controller = adapter.delegate
-        val suggestions = controller.mangaPresenter().suggestions
+        val presenter = controller.mangaPresenter()
+        val suggestions = presenter.suggestions
         val row = binding.suggestionsRow ?: return
-        row.isVisible = suggestions.isNotEmpty()
+        row.root.isVisible = suggestions.isNotEmpty()
         if (suggestions.isEmpty()) return
-        row.setContent {
-            eu.kanade.tachiyomi.util.compose.AppComposeTheme(controller.themeColors().accent) {
-                SuggestionsRow(
-                    suggestions = suggestions,
-                    onOpen = { controller.openSuggestion(it) },
-                    onSeeAll = { controller.showSuggestions() },
-                )
+        // 8SIX -->
+        val cards =
+            suggestionsAdapter ?: GlobalSearchCardAdapter(controller).also { cards ->
+                suggestionsAdapter = cards
+                row.recycler.layoutManager = CarouselLayoutManager()
+                row.recycler.adapter = cards
+                row.progress.isVisible = false
+                row.titleMoreIcon.isVisible = true
+                row.titleWrapper.setOnClickListener { controller.showSuggestions() }
             }
+        row.title.text = itemView.context.getString(R.string.suggestions)
+        row.subtitle.text = presenter.source.name
+        row.subtitle.isVisible = true
+        if (suggestions !== lastBoundSuggestions) {
+            lastBoundSuggestions = suggestions
+            cards.updateDataSet(suggestions.map { GlobalSearchMangaItem(it) })
         }
+        // 8SIX <--
     }
     // KMK <--
 

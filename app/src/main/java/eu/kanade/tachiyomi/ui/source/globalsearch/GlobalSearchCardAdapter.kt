@@ -9,15 +9,16 @@ import uy.kohesive.injekt.injectLazy
 /**
  * Adapter that holds the manga items from search results.
  *
- * @param controller instance of [GlobalSearchController].
+ * @param listener the screen showing the cards, [GlobalSearchController] or the manga page's suggestions.
  */
 class GlobalSearchCardAdapter(
-    controller: GlobalSearchController,
-) : FlexibleAdapter<GlobalSearchMangaItem>(null, controller, true) {
+    // 8SIX: any click listener, so the manga page's suggestions row can reuse these cards
+    listener: OnMangaClickListener,
+) : FlexibleAdapter<GlobalSearchMangaItem>(null, listener, true) {
     /**
      * Listen for browse item clicks.
      */
-    val mangaClickListener: OnMangaClickListener = controller
+    val mangaClickListener: OnMangaClickListener = listener
     private val preferences: PreferencesHelper by injectLazy()
     val showOutlines = preferences.outlineOnCovers().get()
 

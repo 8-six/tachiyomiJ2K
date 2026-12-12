@@ -1884,36 +1884,31 @@ class MangaDetailsController :
         // 8SIX <--
     }
 
-    override fun openSuggestion(sManga: eu.kanade.tachiyomi.source.model.SManga) {
-        val sourceId = presenter.source.id
-        viewScope.launch {
-            val local =
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    val db = Injekt.get<DatabaseHelper>()
-                    db.getManga(sManga.url, sourceId).executeAsBlocking() ?: Manga.create(sManga.url, sManga.title, sourceId).also {
-                        it.copyFrom(sManga)
-                        it.id = db.insertManga(it).executeAsBlocking().insertedId()
-                    }
-                }
-            router.pushController(MangaDetailsController(local, true).withFadeTransaction())
-        }
+    // 8SIX -->
+    // Suggestions are global search cards: a tap opens the manga, a long press too (no library popup here)
+    override fun onMangaClick(manga: Manga) {
+        router.pushController(MangaDetailsController(manga, true).withFadeTransaction())
     }
 
-    /** The full list of related manga, as a dialog, opened from the arrow of the suggestions row. */
+    override fun onMangaLongClick(
+        position: Int,
+        adapter: eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchCardAdapter,
+    ) {
+        adapter.getItem(position)?.manga?.let { onMangaClick(it) }
+    }
+
+    /** Every related manga, in the same grid as a source's search results. */
     override fun showSuggestions() {
-        val activity = activity ?: return
         val suggestions = presenter.suggestions
         if (suggestions.isEmpty()) {
-            activity.toast(R.string.related_manga_none)
+            activity?.toast(R.string.related_manga_none)
             return
         }
-        activity
-            .materialAlertDialog()
-            .setTitle(R.string.suggestions)
-            .setItems(suggestions.map { it.manga.title }.toTypedArray()) { _, index -> openSuggestion(suggestions[index].manga) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        router.pushController(
+            SuggestionsController(suggestions.mapNotNull { it.id }, presenter.manga.title).withFadeTransaction(),
+        )
     }
+    // 8SIX <--
     // KMK <--
 
     override fun globalSearch(text: String) {

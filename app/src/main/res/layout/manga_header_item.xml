@@ -365,8 +365,10 @@
         tools:text="Continue Reading Chapter 17.1" />
 
     <!-- KMK -->
-    <androidx.compose.ui.platform.ComposeView
+    <!-- 8SIX: the same carousel row as a global search result, so it looks and animates the same -->
+    <include
         android:id="@+id/suggestions_row"
+        layout="@layout/source_global_search_controller_card"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"

@@ -108,7 +108,7 @@ class MangaDetailsPresenter(
 
     // KMK -->
     /** Related manga found in the source, shown under the description. */
-    var suggestions: List<SourceSuggestion> = emptyList()
+    var suggestions: List<Manga> = emptyList()
     // KMK <--
 
     // 8SIX -->
@@ -116,36 +116,51 @@ class MangaDetailsPresenter(
 
     /**
      * Searches the manga's own source for words of its title, one request at a time and at most
-     * [MAX_SUGGESTION_SEARCHES] of them, and caches the result for this session.
+     * [MAX_SUGGESTION_SEARCHES] of them, and caches the result for this session. Results become
+     * library-database entries like global search results, so they open, badge and load covers the
+     * same way; the cache keeps the network results so "In library" badges are re-read each time.
      */
     fun loadSuggestions() {
         val catalogue = source as? CatalogueSource ?: return
         if (source.id == MERGED_SOURCE_ID || source is LocalSource) return
         val mangaId = manga.id ?: return
-        synchronized(suggestionCache) { suggestionCache[mangaId] }?.let {
-            suggestions = it
-            view?.refreshSuggestions()
-            return
-        }
         if (suggestionsJob?.isActive == true) return
         suggestionsJob =
             presenterScope.launchIO {
-                val found = LinkedHashMap<String, SManga>()
-                for (keyword in suggestionKeywords(manga.title, manga.originalTitle)) {
-                    if (found.size >= MAX_SUGGESTIONS) break
-                    val page =
-                        runCatching { catalogue.getSearchManga(1, keyword, catalogue.getFilterList()).mangas }
-                            .onFailure { Timber.w(it, "Could not search suggestions for $keyword") }
-                            .getOrNull() ?: break // stop on the first failure, the source is likely limiting us
-                    page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
-                }
-                val result = found.values.take(MAX_SUGGESTIONS).map { SourceSuggestion(it) }
-                synchronized(suggestionCache) { suggestionCache[mangaId] = result }
+                val cached = synchronized(suggestionCache) { suggestionCache[mangaId] }
+                val network =
+                    cached ?: run {
+                        val found = LinkedHashMap<String, SManga>()
+                        for (keyword in suggestionKeywords(manga.title, manga.originalTitle)) {
+                            if (found.size >= MAX_SUGGESTIONS) break
+                            val page =
+                                runCatching { catalogue.getSearchManga(1, keyword, catalogue.getFilterList()).mangas }
+                                    .onFailure { Timber.w(it, "Could not search suggestions for $keyword") }
+                                    .getOrNull() ?: break // stop on the first failure, the source is likely limiting us
+                            page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
+                        }
+                        found.values.take(MAX_SUGGESTIONS).also { result ->
+                            synchronized(suggestionCache) { suggestionCache[mangaId] = result }
+                        }
+                    }
+                val result = network.map { networkToLocalManga(it) }
                 withUIContext {
                     suggestions = result
                     view?.refreshSuggestions()
                 }
             }
+    }
+
+    private fun networkToLocalManga(sManga: SManga): Manga {
+        val local = db.getManga(sManga.url, source.id).executeAsBlocking()
+        if (local != null) {
+            if (!local.favorite) local.title = sManga.title
+            return local
+        }
+        return Manga.create(sManga.url, sManga.title, source.id).also {
+            it.copyFrom(sManga)
+            it.id = db.insertManga(it).executeAsBlocking().insertedId()
+        }
     }
     // 8SIX <--
 
@@ -1414,8 +1429,8 @@ class MangaDetailsPresenter(
 
         // Access-ordered, so even a read changes it: only touch it inside synchronized(suggestionCache)
         private val suggestionCache =
-            object : LinkedHashMap<Long, List<SourceSuggestion>>(16, 0.75f, true) {
-                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, List<SourceSuggestion>>?) = size > 50
+            object : LinkedHashMap<Long, List<SManga>>(16, 0.75f, true) {
+                override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, List<SManga>>?) = size > 50
             }
 
         /** The full titles first, then their distinct words, as search keywords. */

@@ -194,7 +194,9 @@ class MangaDetailsAdapter(
         MangaHeaderInterface,
         DownloadInterface
 
-    interface MangaHeaderInterface {
+    interface MangaHeaderInterface :
+        // 8SIX: suggestions use global search cards
+        eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchCardAdapter.OnMangaClickListener {
         fun themeColors(): MangaDetailsColors
 
         fun mangaPresenter(): MangaDetailsPresenter
@@ -203,8 +205,6 @@ class MangaDetailsAdapter(
         fun globalSearch(text: String)
 
         fun showSuggestions()
-
-        fun openSuggestion(sManga: eu.kanade.tachiyomi.source.model.SManga)
         // KMK <--
 
         fun prepareToShareManga()

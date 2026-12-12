@@ -20,15 +20,22 @@ import eu.kanade.tachiyomi.data.backup.BackupCreatorJob
 import eu.kanade.tachiyomi.data.backup.BackupFileValidator
 import eu.kanade.tachiyomi.data.backup.BackupRestoreJob
 import eu.kanade.tachiyomi.data.backup.models.Backup
+import eu.kanade.tachiyomi.data.database.DatabaseHelper
+import eu.kanade.tachiyomi.data.database.DatabaseSnapshots
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.disableItems
+import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.requestFilePermissionsSafe
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import timber.log.Timber
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 class SettingsBackupController : SettingsController() {
     /**
@@ -88,6 +95,30 @@ class SettingsBackupController : SettingsController() {
                     }
                 }
             }
+
+            // 8SIX -->
+            preference {
+                key = "pref_export_database"
+                titleRes = R.string.export_database
+                summaryRes = R.string.export_database_summary
+
+                onClick {
+                    try {
+                        val name =
+                            "tachiyomi_" + java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm", java.util.Locale.US).format(java.util.Date()) +
+                                ".db"
+                        val intent =
+                            Intent(Intent.ACTION_CREATE_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("application/octet-stream")
+                                .putExtra(Intent.EXTRA_TITLE, name)
+                        startActivityForResult(intent, CODE_DATABASE_EXPORT)
+                    } catch (e: ActivityNotFoundException) {
+                        context.toast(R.string.file_picker_error)
+                    }
+                }
+            }
+            // 8SIX <--
 
             preferenceCategory {
                 titleRes = R.string.automatic_backups
@@ -201,9 +232,42 @@ class SettingsBackupController : SettingsController() {
                     (activity as? MainActivity)?.showNotificationPermissionPrompt(true)
                     showBackupRestoreDialog(uri)
                 }
+
+                // 8SIX -->
+                CODE_DATABASE_EXPORT -> exportDatabase(uri)
+                // 8SIX <--
             }
         }
     }
+
+    // 8SIX -->
+
+    /** A consistent copy of the whole database, made while the app keeps running. */
+    private fun exportDatabase(uri: Uri) {
+        val context = applicationContext ?: return
+        context.toast(R.string.exporting_database)
+        viewScope.launchIO {
+            val temp = java.io.File(context.cacheDir, "database-export.db")
+            val result =
+                runCatching {
+                    val db = Injekt.get<DatabaseHelper>().openHelper.writableDatabase
+                    DatabaseSnapshots.copyTo(db, temp)
+                    context.contentResolver.openOutputStream(uri, "wt")!!.use { out ->
+                        temp.inputStream().use { it.copyTo(out) }
+                    }
+                }
+            temp.delete()
+            withUIContext {
+                result
+                    .onSuccess { context.toast(R.string.database_exported) }
+                    .onFailure {
+                        Timber.e(it, "Database export failed")
+                        context.toast(context.getString(R.string.database_export_failed, it.message ?: ""), Toast.LENGTH_LONG)
+                    }
+            }
+        }
+    }
+    // 8SIX <--
 
     fun createBackup(flags: Int) {
         backupFlags = flags
@@ -365,5 +429,8 @@ class SettingsBackupController : SettingsController() {
 private const val CODE_BACKUP_DIR = 503
 private const val CODE_BACKUP_CREATE = 504
 private const val CODE_BACKUP_RESTORE = 505
+
+// 8SIX
+private const val CODE_DATABASE_EXPORT = 506
 
 private const val HELP_URL = "https://mihon.app/docs/guides/backups"

@@ -44,13 +44,18 @@ open class DatabaseHelper(
         SupportSQLiteOpenHelper.Configuration
             .builder(context)
             .name(DbOpenCallback.DATABASE_NAME)
-            .callback(DbOpenCallback())
+            .callback(DbOpenCallback(context.applicationContext))
             .build()
+
+    // 8SIX -->
+    /** The helper under storio, for work it has no API for (checks, snapshots, export). */
+    val openHelper = RequerySQLiteOpenHelperFactory().create(configuration)
+    // 8SIX <--
 
     override val db =
         DefaultStorIOSQLite
             .builder()
-            .sqliteOpenHelper(RequerySQLiteOpenHelperFactory().create(configuration))
+            .sqliteOpenHelper(openHelper)
             .addTypeMapping(Manga::class.java, MangaTypeMapping())
             .addTypeMapping(Chapter::class.java, ChapterTypeMapping())
             .addTypeMapping(Track::class.java, TrackTypeMapping())

@@ -79,6 +79,7 @@ import com.google.common.primitives.Ints.max
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.Migrations
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.DatabaseSnapshots
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
@@ -410,6 +411,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         binding = MainActivityBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+        // 8SIX -->
+        if (savedInstanceState == null) showDatabaseRecoveryNotice()
+        // 8SIX <--
 
         binding.toolbar.overflowIcon?.setTint(getResourceColor(R.attr.actionBarTintColor))
         if (isTablet()) {
@@ -1643,6 +1647,21 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     }
 
     // 8SIX -->
+
+    /** Once, after a damaged database was replaced by its last daily copy. */
+    private fun showDatabaseRecoveryNotice() {
+        val snapshotTime = DatabaseSnapshots.consumeRecoveryNotice(this) ?: return
+        val date =
+            java.text.DateFormat
+                .getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                .format(java.util.Date(snapshotTime))
+        materialAlertDialog()
+            .setTitle(R.string.database_restored)
+            .setMessage(getString(R.string.database_restored_message, date))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     fun showDuplicates() {
         router.pushController(DuplicatesController().withFadeTransaction())
     }

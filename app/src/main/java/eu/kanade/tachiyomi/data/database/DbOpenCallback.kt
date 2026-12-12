@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.database
 
+import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable
@@ -9,8 +10,14 @@ import eu.kanade.tachiyomi.data.database.tables.MangaCategoryTable
 import eu.kanade.tachiyomi.data.database.tables.MangaTable
 import eu.kanade.tachiyomi.data.database.tables.MergedMangaTable
 import eu.kanade.tachiyomi.data.database.tables.TrackTable
+import timber.log.Timber
+import java.io.File
 
-class DbOpenCallback : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
+class DbOpenCallback(
+    // 8SIX -->
+    private val context: Context? = null,
+    // 8SIX <--
+) : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
     companion object {
         /**
          * Name of the database file.
@@ -186,6 +193,25 @@ class DbOpenCallback : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
         }
         // 8SIX <--
     }
+
+    // 8SIX -->
+
+    /**
+     * SQLite found the file damaged. The default deletes it, losing the library: move it aside and
+     * restore the newest snapshot instead (see [DatabaseSnapshots]).
+     */
+    override fun onCorruption(db: SupportSQLiteDatabase) {
+        val context = context
+        val path = db.path
+        if (context == null || path == null || path == ":memory:") {
+            super.onCorruption(db)
+            return
+        }
+        Timber.e("Database file is corrupt: moving it aside")
+        runCatching { if (db.isOpen) db.close() }
+        DatabaseSnapshots.recover(context, File(path))
+    }
+    // 8SIX <--
 
     override fun onConfigure(db: SupportSQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)

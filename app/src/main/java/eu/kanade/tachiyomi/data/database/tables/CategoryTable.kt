@@ -23,6 +23,12 @@ object CategoryTable {
     const val COL_UPDATE_LAST_RUN = "update_last_run"
     // KMK <--
 
+    // 8SIX -->
+    const val COL_DATE_ADDED = "date_added"
+
+    const val COL_DATE_MODIFIED = "date_modified"
+    // 8SIX <--
+
     val createTableQuery: String
         get() =
             """CREATE TABLE $TABLE(
@@ -34,7 +40,9 @@ object CategoryTable {
             $COL_PARENT_ID INTEGER NOT NULL DEFAULT 0,
             $COL_TRACKER_STATUS INTEGER NOT NULL DEFAULT 0,
             $COL_UPDATE_INTERVAL INTEGER NOT NULL DEFAULT 0,
-            $COL_UPDATE_LAST_RUN INTEGER NOT NULL DEFAULT 0
+            $COL_UPDATE_LAST_RUN INTEGER NOT NULL DEFAULT 0,
+            $COL_DATE_ADDED INTEGER NOT NULL DEFAULT 0,
+            $COL_DATE_MODIFIED INTEGER NOT NULL DEFAULT 0
             )"""
 
     // KMK -->
@@ -52,6 +60,14 @@ object CategoryTable {
     val addUpdateLastRun: String
         get() = "ALTER TABLE $TABLE ADD COLUMN $COL_UPDATE_LAST_RUN INTEGER NOT NULL DEFAULT 0"
     // KMK <--
+
+    // 8SIX -->
+    val addDateAdded: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_DATE_ADDED INTEGER NOT NULL DEFAULT 0"
+
+    val addDateModified: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_DATE_MODIFIED INTEGER NOT NULL DEFAULT 0"
+    // 8SIX <--
 
     val addMangaOrder: String
         get() = "ALTER TABLE $TABLE ADD COLUMN $COL_MANGA_ORDER TEXT"

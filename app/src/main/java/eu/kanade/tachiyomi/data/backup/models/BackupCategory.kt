@@ -19,6 +19,10 @@ class BackupCategory(
     @ProtoNumber(804) var trackerStatus: Int = 0,
     @ProtoNumber(805) var updateInterval: Int = 0,
     // KMK <--
+    // 8SIX -->
+    @ProtoNumber(806) var dateAdded: Long = 0,
+    @ProtoNumber(807) var dateModified: Long = 0,
+    // 8SIX <--
 ) {
     fun getCategoryImpl(): CategoryImpl =
         CategoryImpl().apply {
@@ -28,6 +32,10 @@ class BackupCategory(
             mangaSort = this@BackupCategory.mangaSort
             trackerStatus = this@BackupCategory.trackerStatus
             updateInterval = this@BackupCategory.updateInterval
+            // 8SIX -->
+            dateAdded = this@BackupCategory.dateAdded
+            dateModified = this@BackupCategory.dateModified
+            // 8SIX <--
         }
 
     companion object {
@@ -40,6 +48,10 @@ class BackupCategory(
                 parentName = category.parentName,
                 trackerStatus = category.trackerStatus,
                 updateInterval = category.updateInterval,
+                // 8SIX -->
+                dateAdded = category.dateAdded,
+                dateModified = category.dateModified,
+                // 8SIX <--
             )
     }
 }

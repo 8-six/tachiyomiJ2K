@@ -113,6 +113,12 @@
     <string name="suggestions">Suggestions</string>
     <!-- 8SIX -->
     <string name="upcoming">Upcoming</string>
+    <string name="category_sort_name_asc">Name (A–Z)</string>
+    <string name="category_sort_name_desc">Name (Z–A)</string>
+    <string name="category_sort_added_newest">Date added (newest first)</string>
+    <string name="category_sort_added_oldest">Date added (oldest first)</string>
+    <string name="category_sort_modified_newest">Date modified (newest first)</string>
+    <string name="categories_sorted">Categories sorted</string>
     <string name="find_duplicates">Find duplicates</string>
     <string name="no_duplicates_found">No series is in your library more than once</string>
     <string name="duplicate_read_progress">%1$d of %2$d chapters read</string>

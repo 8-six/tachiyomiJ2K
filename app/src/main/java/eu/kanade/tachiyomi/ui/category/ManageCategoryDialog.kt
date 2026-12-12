@@ -87,6 +87,7 @@ class ManageCategoryDialog(
                 !text.equals(this.category?.name ?: "", true)
             ) {
                 category.name = text
+                category.dateModified = System.currentTimeMillis() // 8SIX
                 if (this.category == null) {
                     val categories = db.getCategories().executeAsBlocking()
                     category.order = (categories.maxOfOrNull { it.order } ?: 0) + 1
@@ -141,6 +142,7 @@ class ManageCategoryDialog(
             category.parentId = selectedParentId
             category.trackerStatus = selectedTrackerStatus
             category.updateInterval = selectedInterval
+            category.dateModified = System.currentTimeMillis() // 8SIX
             db.insertCategory(category).executeAsBlocking()
         }
         // KMK <--

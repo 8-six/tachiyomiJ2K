@@ -1200,6 +1200,12 @@
     <string name="cover_source">Capa da fonte</string>
     <string name="suggestions">Sugestões</string>
     <string name="upcoming">Próximos lançamentos</string>
+    <string name="category_sort_name_asc">Nome (A–Z)</string>
+    <string name="category_sort_name_desc">Nome (Z–A)</string>
+    <string name="category_sort_added_newest">Data de adição (mais recentes primeiro)</string>
+    <string name="category_sort_added_oldest">Data de adição (mais antigas primeiro)</string>
+    <string name="category_sort_modified_newest">Data de modificação (mais recentes primeiro)</string>
+    <string name="categories_sorted">Categorias ordenadas</string>
     <string name="find_duplicates">Encontrar duplicatas</string>
     <string name="no_duplicates_found">Nenhuma série está na sua biblioteca mais de uma vez</string>
     <string name="duplicate_read_progress">%1$d de %2$d capítulos lidos</string>

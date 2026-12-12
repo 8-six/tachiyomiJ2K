@@ -11,6 +11,8 @@ import com.pushtorefresh.storio.sqlite.queries.InsertQuery
 import com.pushtorefresh.storio.sqlite.queries.UpdateQuery
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.CategoryImpl
+import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_DATE_ADDED
+import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_DATE_MODIFIED
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_FLAGS
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_ID
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_MANGA_ORDER
@@ -45,7 +47,11 @@ class CategoryPutResolver : DefaultPutResolver<Category>() {
             .build()
 
     override fun mapToContentValues(obj: Category) =
-        ContentValues(8).apply {
+        ContentValues(10).apply {
+            // 8SIX -->
+            put(COL_DATE_ADDED, obj.dateAdded)
+            put(COL_DATE_MODIFIED, obj.dateModified)
+            // 8SIX <--
             put(COL_PARENT_ID, obj.parentId)
             put(COL_TRACKER_STATUS, obj.trackerStatus)
             put(COL_UPDATE_INTERVAL, obj.updateInterval)
@@ -75,6 +81,10 @@ class CategoryGetResolver : DefaultGetResolver<Category>() {
             cursor.getColumnIndex(COL_TRACKER_STATUS).takeIf { it >= 0 }?.let { trackerStatus = cursor.getInt(it) }
             cursor.getColumnIndex(COL_UPDATE_INTERVAL).takeIf { it >= 0 }?.let { updateInterval = cursor.getInt(it) }
             cursor.getColumnIndex(COL_UPDATE_LAST_RUN).takeIf { it >= 0 }?.let { updateLastRun = cursor.getLong(it) }
+            // 8SIX -->
+            cursor.getColumnIndex(COL_DATE_ADDED).takeIf { it >= 0 }?.let { dateAdded = cursor.getLong(it) }
+            cursor.getColumnIndex(COL_DATE_MODIFIED).takeIf { it >= 0 }?.let { dateModified = cursor.getLong(it) }
+            // 8SIX <--
             cursor.getColumnIndex("parent_name").takeIf { it >= 0 }?.let { parentName = cursor.getString(it) }
             // KMK <--
 

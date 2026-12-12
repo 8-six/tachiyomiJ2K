@@ -2,6 +2,9 @@ package eu.kanade.tachiyomi.ui.category
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -48,6 +51,42 @@ class CategoryController(
      * Returns the toolbar title to show when this controller is attached.
      */
     override fun getTitle(): String? = resources?.getString(R.string.edit_categories)
+
+    // 8SIX -->
+    override fun onCreateOptionsMenu(
+        menu: Menu,
+        inflater: MenuInflater,
+    ) {
+        inflater.inflate(R.menu.categories, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId != R.id.action_sort_categories) return super.onOptionsItemSelected(item)
+        val activity = activity ?: return true
+        val modes = CategorySortMode.entries
+        val labels =
+            modes
+                .map {
+                    when (it) {
+                        CategorySortMode.NameAscending -> R.string.category_sort_name_asc
+                        CategorySortMode.NameDescending -> R.string.category_sort_name_desc
+                        CategorySortMode.DateAddedNewest -> R.string.category_sort_added_newest
+                        CategorySortMode.DateAddedOldest -> R.string.category_sort_added_oldest
+                        CategorySortMode.DateModifiedNewest -> R.string.category_sort_modified_newest
+                    }
+                }.map { activity.getString(it) }
+                .toTypedArray()
+        activity
+            .materialAlertDialog()
+            .setTitle(R.string.sort_by)
+            .setItems(labels) { _, which ->
+                presenter.sortCategories(modes[which])
+                activity.toast(R.string.categories_sorted)
+            }.setNegativeButton(android.R.string.cancel, null)
+            .show()
+        return true
+    }
+    // 8SIX <--
 
     override fun createBinding(inflater: LayoutInflater) = CategoriesControllerBinding.inflate(inflater)
 

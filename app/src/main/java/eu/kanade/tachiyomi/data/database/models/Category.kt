@@ -45,6 +45,15 @@ interface Category : Serializable {
     /** Epoch millis of the last scheduled update that included this category. */
     var updateLastRun: Long
 
+    // 8SIX -->
+
+    /** When the category was created, 0 if before this was recorded. */
+    var dateAdded: Long
+
+    /** When the category was last renamed or had its settings changed, 0 if never recorded. */
+    var dateModified: Long
+    // 8SIX <--
+
     val displayName: String
         get() = parentName?.let { "$it › $name" } ?: name
     // KMK <--
@@ -76,6 +85,10 @@ interface Category : Serializable {
         fun create(name: String): Category =
             CategoryImpl().apply {
                 this.name = name
+                // 8SIX -->
+                dateAdded = System.currentTimeMillis()
+                dateModified = dateAdded
+                // 8SIX <--
             }
 
         fun createDefault(context: Context): Category =

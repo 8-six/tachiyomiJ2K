@@ -33,6 +33,12 @@ class CategoryImpl : Category {
     override var updateInterval: Int = 0
 
     override var updateLastRun: Long = 0
+
+    // 8SIX -->
+    override var dateAdded: Long = 0
+
+    override var dateModified: Long = 0
+    // 8SIX <--
     // KMK <--
 
     override fun equals(other: Any?): Boolean {

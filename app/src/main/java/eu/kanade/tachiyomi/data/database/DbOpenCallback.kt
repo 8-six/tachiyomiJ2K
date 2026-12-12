@@ -20,7 +20,7 @@ class DbOpenCallback : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
         /**
          * Version of the database.
          */
-        const val DATABASE_VERSION = 28
+        const val DATABASE_VERSION = 29
     }
 
     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -178,6 +178,13 @@ class DbOpenCallback : SupportSQLiteOpenHelper.Callback(DATABASE_VERSION) {
         if (oldVersion < 28) {
             db.execSQL(MangaTable.addPreferredTracker)
         }
+        // 8SIX -->
+        if (oldVersion < 29) {
+            // 0 for existing categories: sorting by date falls back to the creation order (id)
+            db.execSQL(CategoryTable.addDateAdded)
+            db.execSQL(CategoryTable.addDateModified)
+        }
+        // 8SIX <--
     }
 
     override fun onConfigure(db: SupportSQLiteDatabase) {

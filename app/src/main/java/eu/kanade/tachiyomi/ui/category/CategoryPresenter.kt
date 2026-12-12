@@ -111,6 +111,17 @@ class CategoryPresenter(
         }
     }
 
+    // 8SIX -->
+
+    /** Sorts the categories once; the new order is saved, so the library tabs follow it. */
+    fun sortCategories(mode: CategorySortMode) {
+        val create = categories.filter { it.order == CREATE_CATEGORY_ORDER }
+        val sorted = CategorySorter.sorted(categories.filter { it.order != CREATE_CATEGORY_ORDER }, mode)
+        // reorderCategories counts the "create" row as index 0
+        reorderCategories(create + sorted)
+    }
+    // 8SIX <--
+
     /**
      * Renames a category.
      *
@@ -131,6 +142,7 @@ class CategoryPresenter(
         }
 
         category.name = name
+        category.dateModified = System.currentTimeMillis() // 8SIX
         db.insertCategory(category).executeAsBlocking()
         categories.find { it.id == category.id }?.name = name
         controller.setCategories(categories.map(::CategoryItem))

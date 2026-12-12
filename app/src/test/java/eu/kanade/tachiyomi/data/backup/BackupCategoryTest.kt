@@ -28,4 +28,14 @@ class BackupCategoryTest {
         assertEquals(0, decoded.getCategoryImpl().trackerStatus)
         assertEquals(0, decoded.getCategoryImpl().updateInterval)
     }
+
+    // 8SIX -->
+    @Test
+    fun `category dates survive a round trip and default to unknown`() {
+        val decoded = roundTrip(BackupCategory("Dated", dateAdded = 10L, dateModified = 20L)).getCategoryImpl()
+        assertEquals(10L, decoded.dateAdded)
+        assertEquals(20L, decoded.dateModified)
+        assertEquals(0L, roundTrip(BackupCategory("Old")).getCategoryImpl().dateAdded)
+    }
+    // 8SIX <--
 }

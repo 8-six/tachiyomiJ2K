@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterNa
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.makeContainerShape
 
@@ -145,7 +146,7 @@ class ChapterHolder(
     ): ObjectAnimator =
         ObjectAnimator
             .ofFloat(getFrontView(), View.TRANSLATION_X, from, to)
-            .setDuration(300)
+            .setDuration(Motion.MEDIUM2)
 
     override fun getFrontView(): View = binding.chapterCard
 

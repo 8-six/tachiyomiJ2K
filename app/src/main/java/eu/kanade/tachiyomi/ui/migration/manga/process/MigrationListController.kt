@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.RecyclerWindowInsetsListener
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.isControllerVisible
@@ -500,7 +501,7 @@ class MigrationListController(
                         backShadow.x = view.x - backShadow.width
                     }
                 }
-                animatorSet.duration = 150
+                animatorSet.duration = Motion.SHORT3
                 animatorSet.doOnEnd {
                     activityBinding?.backShadow?.alpha = 0.25f
                     activityBinding?.backShadow?.isVisible = false

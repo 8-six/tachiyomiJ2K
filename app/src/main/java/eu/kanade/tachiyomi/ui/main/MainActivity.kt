@@ -750,7 +750,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                             binding.backShadow.isVisible = false
                             nav.translationX = 0f
                         }
-                        bA.duration = 150
+                        bA.duration = Motion.SHORT3
                         bA.interpolator = DecelerateInterpolator(backVelocity.takeIf { it != 0f } ?: 1f)
                         bA.start()
                     }
@@ -1783,7 +1783,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                             ?: View.GONE
                     }
             }
-            alphaAnimation.duration = 150
+            alphaAnimation.duration = Motion.SHORT3
             animationSet?.playTogether(alphaAnimation)
             animationSet?.start()
         }
@@ -1844,7 +1844,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     binding.mainTabs.removeAllTabs()
                 }
             }
-            tA.duration = 100
+            tA.duration = Motion.SHORT2
             tabAnimation = tA
             tA.start()
         } else {

@@ -115,6 +115,7 @@ import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.view.GroupedRowDivider
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.collapse
 import eu.kanade.tachiyomi.util.view.expand
@@ -908,7 +909,7 @@ open class LibraryController(
                         if (!result) {
                             binding.categoryHopperFrame
                                 .animate()
-                                .setDuration(150L)
+                                .setDuration(Motion.SHORT3)
                                 .translationX(0f)
                                 .start()
                         }
@@ -928,7 +929,7 @@ open class LibraryController(
             if (!result && binding.libraryGridRecycler.recycler.translationX != 0f) {
                 binding.libraryGridRecycler.recycler
                     .animate()
-                    .setDuration(150L)
+                    .setDuration(Motion.SHORT3)
                     .translationX(0f)
                     .start()
             }
@@ -2369,7 +2370,7 @@ open class LibraryController(
                     TransitionSet()
                         .addTransition(Fade())
                         .addTransition(ChangeBounds())
-                        .setDuration(200L),
+                        .setDuration(Motion.SHORT4),
                 )
             }
         }

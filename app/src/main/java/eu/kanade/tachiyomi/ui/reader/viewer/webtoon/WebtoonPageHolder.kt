@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.system.withUIContext
+import eu.kanade.tachiyomi.util.view.Motion
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.collectLatest
@@ -349,7 +350,7 @@ class WebtoonPageHolder(
                 it
                     .animate()
                     .alpha(1f)
-                    .setDuration(150)
+                    .setDuration(Motion.SHORT3)
                     .start()
                 previewView = it
             }

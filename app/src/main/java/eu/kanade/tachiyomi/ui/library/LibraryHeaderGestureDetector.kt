@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import androidx.core.view.isVisible
 import eu.kanade.tachiyomi.databinding.LibraryCategoryHeaderItemBinding
 import eu.kanade.tachiyomi.util.system.dpToPx
+import eu.kanade.tachiyomi.util.view.Motion
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.pow
@@ -71,7 +72,7 @@ class LibraryHeaderGestureDetector(
         val diffY = e2.y - startingY
         val diffX = e2.x - startingX
         val mainLayout = binding?.categoryHeaderLayout ?: return false
-        val animator = binding.categoryHeaderLayout.animate().setDuration(200L)
+        val animator = binding.categoryHeaderLayout.animate().setDuration(Motion.SHORT4)
         header?.itemView?.parent?.requestDisallowInterceptTouchEvent(false)
         animator.translationX(0f)
         animator.withEndAction {

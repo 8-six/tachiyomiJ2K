@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadButtonBinding
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.Motion
 import kotlin.math.roundToInt
 
 class DownloadButton
@@ -173,7 +174,7 @@ class DownloadButton
                             binding.downloadIcon.drawable.setTint(downloadedTextColor)
                             checkAnim?.start()
                         }
-                        alphaAnimation.duration = 150
+                        alphaAnimation.duration = Motion.SHORT3
                         alphaAnimation.start()
                         binding.downloadBorder.drawable.setTint(downloadedColor)
                     } else {

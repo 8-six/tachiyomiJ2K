@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.applyStyle
 import eu.kanade.tachiyomi.util.view.applyStyleFromAttr
 import eu.kanade.tachiyomi.util.view.densityHeight
@@ -228,7 +229,7 @@ class ExtensionHolder(
                 .animate()
                 .scaleX(scale)
                 .scaleY(scale)
-                .setDuration(150)
+                .setDuration(Motion.SHORT3)
                 .start()
         }
     }

@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.databinding.DownloadItemBinding
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.system.dpToPx
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.setVectorCompat
 
 /**
@@ -121,7 +122,7 @@ class DownloadHolder(
         waveAnimation?.addUpdateListener { valueAnimator ->
             binding.downloadProgress.waveAmplitude = valueAnimator.animatedValue as Int
         }
-        waveAnimation?.duration = 100
+        waveAnimation?.duration = Motion.SHORT2
         if (!isRunning) {
             waveAnimation?.reverse()
         } else {

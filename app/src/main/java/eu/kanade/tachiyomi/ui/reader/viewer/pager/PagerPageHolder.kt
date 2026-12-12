@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.topCutoutInset
 import eu.kanade.tachiyomi.util.system.withUIContext
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
@@ -233,7 +234,7 @@ class PagerPageHolder(
                 it
                     .animate()
                     .alpha(1f)
-                    .setDuration(150)
+                    .setDuration(Motion.SHORT3)
                     .start()
                 previewView = it
             }

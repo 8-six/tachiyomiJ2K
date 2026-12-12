@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.isTablet
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.isControllerVisible
 import eu.kanade.tachiyomi.util.view.setTextColorAlpha
@@ -526,7 +527,7 @@ ExpandedAppBarLayout@JvmOverloads
             cardShadowAnimator?.cancel()
             cardShadowAnimator =
                 ValueAnimator.ofFloat(cardView.cardElevation, target).apply {
-                    duration = 150L
+                    duration = Motion.SHORT3
                     addUpdateListener {
                         toolbarFilterButton?.elevation = it.animatedValue as Float
                         cardView.cardElevation = it.animatedValue as Float

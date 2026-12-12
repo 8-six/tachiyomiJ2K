@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.updateLayoutParams
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.hide
 import kotlin.math.abs
 import kotlin.math.pow
@@ -50,7 +51,7 @@ class LibraryGestureDetector(
         val animator =
             controller.binding.categoryHopperFrame
                 .animate()
-                .setDuration(150L)
+                .setDuration(Motion.SHORT3)
         animator.translationX(0f)
         animator.withEndAction {
             hopperFrame.translationX = 0f

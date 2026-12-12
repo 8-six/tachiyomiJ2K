@@ -587,12 +587,19 @@ private fun EditMangaCover(
  * Only fades when animations are reduced.
  */
 private fun editPageTransition(forward: Boolean): ContentTransform {
-    val enterFade = fadeIn(tween(durationMillis = 300, delayMillis = 100, easing = Motion.EmphasizedDecelerateEasing))
-    val exitFade = fadeOut(tween(durationMillis = 100, easing = Motion.EmphasizedAccelerateEasing))
+    val enterFade = fadeIn(tween(durationMillis = Motion.MEDIUM2.toInt(), delayMillis = 100, easing = Motion.EmphasizedDecelerateEasing))
+    val exitFade = fadeOut(tween(durationMillis = Motion.SHORT2.toInt(), easing = Motion.EmphasizedAccelerateEasing))
     if (!Motion.enabled) return enterFade togetherWith exitFade
     val direction = if (forward) 1 else -1
-    return (slideInHorizontally(tween(400, easing = Motion.EmphasizedDecelerateEasing)) { direction * it / 10 } + enterFade) togetherWith
-        (slideOutHorizontally(tween(400, easing = Motion.EmphasizedDecelerateEasing)) { -direction * it / 10 } + exitFade)
+    return (
+        slideInHorizontally(tween(Motion.MEDIUM4.toInt(), easing = Motion.EmphasizedDecelerateEasing)) { direction * it / 10 } +
+            enterFade
+    ) togetherWith
+        (
+            slideOutHorizontally(
+                tween(Motion.MEDIUM4.toInt(), easing = Motion.EmphasizedDecelerateEasing),
+            ) { -direction * it / 10 } + exitFade
+        )
 }
 
 @Composable

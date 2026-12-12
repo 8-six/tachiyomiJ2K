@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.util.lang.chopByWords
 import eu.kanade.tachiyomi.util.lang.removeArticles
 import eu.kanade.tachiyomi.util.manga.MangaCoverMetadata
 import eu.kanade.tachiyomi.util.mapStatus
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.executeOnIO
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.withUIContext
@@ -655,7 +656,7 @@ class LibraryPresenter(
     private fun setSourceIcons(itemList: List<LibraryItem>) {
         val show = preferences.sourceBadge().get()
         val icons = HashMap<Long, android.graphics.Bitmap?>()
-        val size = (context.resources.displayMetrics.density * 20).toInt()
+        val size = 20.dpToPx
         for (item in itemList) {
             item.sourceIcon =
                 if (show && !item.manga.isLocal()) {

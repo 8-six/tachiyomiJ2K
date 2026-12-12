@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.util.system.withUIContext
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.collapse
 import eu.kanade.tachiyomi.util.view.hide
@@ -599,7 +600,7 @@ class FilterBottomSheet
             FILTER_TRACKER = ""
 
             val transition = androidx.transition.AutoTransition()
-            transition.duration = 150
+            transition.duration = Motion.SHORT3
             androidx.transition.TransitionManager.beginDelayedTransition(binding.filterLayout, transition)
             reorderFilters()
             filterItems.forEach {

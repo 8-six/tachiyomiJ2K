@@ -7,6 +7,7 @@ import eu.davidea.flexibleadapter.items.IFlexible
 import eu.kanade.tachiyomi.databinding.SourceHeaderItemBinding
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import eu.kanade.tachiyomi.util.system.dpToPx
 
 class LangHolder(
     view: View,
@@ -23,12 +24,12 @@ class LangHolder(
                     .getDrawable(itemView.context, it)
             }
         flag?.let {
-            val height = (itemView.resources.displayMetrics.density * 14).toInt()
+            val height = 14.dpToPx
             val width = if (it.intrinsicHeight > 0) height * it.intrinsicWidth / it.intrinsicHeight else height
             it.setBounds(0, 0, width, height)
         }
         binding.title.setCompoundDrawablesRelative(flag, null, null, null)
-        binding.title.compoundDrawablePadding = (itemView.resources.displayMetrics.density * 8).toInt()
+        binding.title.compoundDrawablePadding = 8.dpToPx
         // 8SIX <--
     }
 

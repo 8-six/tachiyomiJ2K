@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.view.GestureDetector
 import android.view.MotionEvent
 import eu.kanade.tachiyomi.util.system.isLTR
+import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.activityBinding
 import kotlin.math.abs
 import kotlin.math.pow
@@ -95,7 +96,7 @@ class LibraryCategoryGestureDetector(
             val animator =
                 controller.binding.libraryGridRecycler.recycler
                     .animate()
-                    .setDuration(150L)
+                    .setDuration(Motion.SHORT3)
             animator.translationX(0f)
             animator.withEndAction { recycler.translationX = 0f }
             animator.start()

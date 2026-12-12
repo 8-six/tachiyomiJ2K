@@ -172,7 +172,7 @@ open class WebtoonRecyclerView
                     newX?.let { x(it) }
                     newY?.let { y(it) }
                 }.setInterpolator(DecelerateInterpolator())
-                .setDuration(400)
+                .setDuration(Motion.MEDIUM4)
                 .start()
 
             return true

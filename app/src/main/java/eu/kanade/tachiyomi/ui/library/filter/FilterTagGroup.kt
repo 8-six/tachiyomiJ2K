@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.FilterTagGroupBinding
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.Motion
 
 class
 FilterTagGroup@JvmOverloads
@@ -125,7 +126,7 @@ FilterTagGroup@JvmOverloads
             }
             if (callBack) {
                 val transition = androidx.transition.AutoTransition()
-                transition.duration = 150
+                transition.duration = Motion.SHORT3
                 androidx.transition.TransitionManager.beginDelayedTransition(
                     parent.parent as ViewGroup,
                     transition,

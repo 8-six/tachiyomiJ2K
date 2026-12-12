@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.clipboardHasImage
 import eu.kanade.tachiyomi.util.system.coverAlertDialog
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getClipboardImageUri
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.toast
@@ -96,7 +97,7 @@ class EditMangaDialog : DialogController {
         dialog.behavior.apply {
             isFitToContents = false
             halfExpandedRatio = HALF_EXPANDED_RATIO
-            expandedOffset = (activity.resources.displayMetrics.density * EXPANDED_TOP_MARGIN_DP).toInt() + statusBarHeight(activity)
+            expandedOffset = EXPANDED_TOP_MARGIN_DP.dpToPx + statusBarHeight(activity)
             skipCollapsed = true
             setState(BottomSheetBehavior.STATE_HALF_EXPANDED)
         }

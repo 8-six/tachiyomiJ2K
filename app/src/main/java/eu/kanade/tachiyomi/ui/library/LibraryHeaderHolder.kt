@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.system.contextCompatDrawable
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.Motion
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -101,7 +102,7 @@ class LibraryHeaderHolder(
                             val anim =
                                 binding.categoryHeaderLayout
                                     .animate()
-                                    .setDuration(150L)
+                                    .setDuration(Motion.SHORT3)
                                     .translationX(0f)
                             anim.withEndAction { rearView.isVisible = true }
                             anim.start()

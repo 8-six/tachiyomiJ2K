@@ -26,8 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -90,6 +92,28 @@ class FeedsModel(
     val feeds = mutableStateListOf<SourceFeed>()
     val states = mutableStateMapOf<Long, FeedState>()
 
+    // 8SIX -->
+
+    /** The source whose feeds are shown, or null for every feed. Kept while the app runs. */
+    var selectedSource by androidx.compose.runtime.mutableStateOf(lastSelectedSource)
+        private set
+
+    fun select(sourceId: Long?) {
+        selectedSource = sourceId
+        lastSelectedSource = sourceId
+    }
+
+    /** The sources that have feeds, in the order of their first feed, for the tabs. */
+    fun feedSources(): List<Long> = feeds.map { it.sourceId }.distinct()
+
+    fun visibleFeeds(): List<SourceFeed> = selectedSource?.let { id -> feeds.filter { it.sourceId == id } } ?: feeds
+
+    /** Refreshes what's shown: the selected source's feeds, or all of them. */
+    fun refreshVisible() = visibleFeeds().toList().forEach(::refresh)
+
+    fun sourceName(sourceId: Long) = sourceManager.get(sourceId)?.name ?: sourceId.toString()
+    // 8SIX <--
+
     init {
         store.pruneSavedSearches(
             preferences
@@ -99,6 +123,8 @@ class FeedsModel(
                 .toSet(),
         )
         feeds.addAll(store.all())
+        // 8SIX: a source without feeds anymore has no tab
+        if (selectedSource != null && feeds.none { it.sourceId == selectedSource }) select(null)
         refreshAll()
     }
 
@@ -134,18 +160,23 @@ class FeedsModel(
         states.remove(feed.id)
         feeds.remove(feed)
         store.remove(feed.id)
+        // 8SIX: back to every feed once the selected source's last one is gone
+        if (feeds.none { it.sourceId == selectedSource }) select(null)
     }
 
     fun move(
         feed: SourceFeed,
         offset: Int,
     ) {
-        store.move(feed.id, offset)
+        // 8SIX: under a source's tab, swap with that source's neighbouring feed, not a hidden one of another source
+        val visible = visibleFeeds()
+        val neighbour = visible.getOrNull(visible.indexOf(feed) + offset) ?: return
+        store.move(feed.id, feeds.indexOf(neighbour) - feeds.indexOf(feed))
         feeds.clear()
         feeds.addAll(store.all())
     }
 
-    fun sourceName(feed: SourceFeed) = sourceManager.get(feed.sourceId)?.name ?: feed.sourceId.toString()
+    fun sourceName(feed: SourceFeed) = sourceName(feed.sourceId)
 
     fun typeLabel(feed: SourceFeed): String =
         when (feed.type) {
@@ -162,6 +193,12 @@ class FeedsModel(
     fun sources() = sourceManager.getCatalogueSources().sortedBy { it.name.lowercase() }
 
     fun savedSearches(source: CatalogueSource) = preferences.savedSearches().get().applicableTo(source.id)
+
+    // 8SIX -->
+    private companion object {
+        var lastSelectedSource: Long? = null
+    }
+    // 8SIX <--
 
     private suspend fun load(feed: SourceFeed): List<SManga> {
         val source =
@@ -263,7 +300,7 @@ private fun FeedsContent(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.feeds), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = model::refreshAll) {
+            IconButton(onClick = model::refreshVisible) {
                 Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.feed_refresh_all))
             }
             IconButton(onClick = onAdd) {
@@ -273,11 +310,39 @@ private fun FeedsContent(
         if (model.feeds.isEmpty()) {
             Text(stringResource(R.string.feed_empty), modifier = Modifier.padding(16.dp))
         }
-        LazyColumn {
-            items(model.feeds, key = { it.id }) { feed ->
-                FeedRow(model, feed, onOpen)
+        // 8SIX -->
+        // A tab per source with feeds, once there's more than one, so one source's feeds can be read on their own
+        val sources = model.feedSources()
+        if (sources.size > 1) {
+            val tabs = listOf<Long?>(null) + sources
+            val selected = tabs.indexOf(model.selectedSource).coerceAtLeast(0)
+            androidx.compose.material3.PrimaryScrollableTabRow(
+                selectedTabIndex = selected,
+                edgePadding = 16.dp,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            ) {
+                tabs.forEachIndexed { index, sourceId ->
+                    androidx.compose.material3.Tab(
+                        selected = index == selected,
+                        onClick = { model.select(sourceId) },
+                        text = {
+                            Text(
+                                sourceId?.let(model::sourceName) ?: stringResource(R.string.all),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+                }
             }
         }
+        val visible = model.visibleFeeds()
+        LazyColumn {
+            items(visible, key = { it.id }) { feed ->
+                FeedRow(model, feed, onOpen, showSource = model.selectedSource == null)
+            }
+        }
+        // 8SIX <--
     }
 }
 
@@ -286,6 +351,7 @@ private fun FeedRow(
     model: FeedsModel,
     feed: SourceFeed,
     onOpen: (SManga, Long) -> Unit,
+    showSource: Boolean = true,
 ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Row(
@@ -293,8 +359,18 @@ private fun FeedRow(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(model.sourceName(feed), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(model.typeLabel(feed), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // 8SIX: under a source's tab, the feed's name is the heading
+                if (showSource) {
+                    Text(
+                        model.sourceName(feed),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(model.typeLabel(feed), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else {
+                    Text(model.typeLabel(feed), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             IconButton(onClick = { model.move(feed, -1) }) {
                 Icon(Icons.Filled.ArrowUpward, contentDescription = stringResource(R.string.feed_move_up))

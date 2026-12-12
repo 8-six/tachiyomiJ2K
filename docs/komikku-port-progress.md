@@ -60,7 +60,7 @@ architecture are recorded as `skipped` with the reason.
 | Scanlator priority + Smart Merge | done (core) | DB v24/v25 + backup 811/812, scanlators sheet (drag priority, shown groups, coverage with chapter ranges; Hyoukan-style), on by default, unranked groups ordered by coverage, quick toggle in the Chapters menu, library counts; deep-link resolve to the merged representative not done |
 | Backups / migrations review (s15/s16) | done (reviewed) | All new fields (chapter 801/802, manga 811/812, category 803-805, feeds + saved searches via app preferences) round-trip; SyncYomi not present in J2K, Fillermark migration N/A |
 | Performance / bug-fix review (s21/s23) | reviewed | No new benchmarks claimed; library reload already supersedes pending loads and new count queries are batched |
-| Source feeds | partial | Preference-backed feeds sheet (latest/popular/saved search, per-feed retry, reorder); no per-source feed tabs |
+| Source feeds | done | Preference-backed feeds sheet (latest/popular/saved search, per-feed state and retry, reorder, refresh all). Per-source tabs (All + one per source with feeds) show one source's feeds on their own; refresh and reorder act on the shown tab |
 | Unified tracker editor | done | "Edit all trackers" sheet from the manga overflow menu; reuses existing tracker calls, no schema change |
 | Upcoming / release calendar (Mihon, Komikku) | partial | Recents section and full screen: month calendar, week groups (this week / next week / later), per-day headings, expected next chapter number (ReleasePrediction, 60-day horizon). Not tied to library update scheduling. Not device-tested |
 

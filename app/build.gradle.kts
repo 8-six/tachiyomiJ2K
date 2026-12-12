@@ -83,6 +83,13 @@ android {
     }
     // 8SIX <--
 
+    // 8SIX -->
+    // Debug-only test extensions (see testext/README.md).
+    if (project.hasProperty("bundleTestExtensions")) {
+        sourceSets.getByName("debug").assets.srcDir(rootProject.file("testext/assets"))
+    }
+    // 8SIX <--
+
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".debugJ2K"

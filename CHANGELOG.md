@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Reader: Ctrl + mouse wheel zooms the page in and out a step per notch (Mihon backport), in paged and long-strip modes, instead of turning or scrolling.
 - Reader: online pages show while they download (Mihon backport). The decoder is fed the bytes as they arrive, so a page fills in top to bottom (or sharpens, for progressive JPEGs) instead of showing only a spinner; the progress ring stays on top until the page is in. Single pages only in paged mode (not double or split pages); pages over about 12 megapixels, animated or HDR pages wait for the whole file as before.
 - Custom covers: a picked gallery image opens in a 2:3 frame to drag and pinch-zoom before it's used (Crop), or Use as is to keep the whole image.
 - Library: an optional source icon badge (Display › Badges › Source icon) shows each manga's extension icon on its cover, in grids and lists. Off by default.
@@ -83,6 +84,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Reader automation (auto scroll): touching the screen stops it and that touch does nothing else, so it doesn't also turn a page or open the menu; pressing a key stops it too (Mihon backport).
 - Reader: grayscale, inverted colors, color presets and contrast now apply to the page images only (Mihon backport); chapter transitions, loading spinners and error pages keep their normal colors. Each page is drawn through a layer no bigger than its visible part, instead of one layer over the whole viewer. While GPU sharpening or a color LUT is on, the filters still cover the whole viewer, since those shaders work on the screen's pixels.
 - Library: category headings are the same size as the sort text beside them, and the collapse arrow is back to its original small size.
 - Reader: the page being read starts downloading at once instead of waiting behind pages queued ahead of it, and loading ahead goes on from it (Mihon backport). After a jump, pages ahead of the old position are dropped from the queue. Only the chapter being read loads ahead; a neighbouring chapter only loads the pages it shows (e.g. its first page after the transition), so it doesn't take the bandwidth.

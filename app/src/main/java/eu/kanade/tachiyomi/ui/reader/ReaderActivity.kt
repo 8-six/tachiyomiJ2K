@@ -975,10 +975,38 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
         super.finish()
     }
 
+    // 8SIX -->
+
+    /** Whether the touch going on stopped auto scrolling, so it does nothing else. */
+    private var touchStoppedAutomation = false
+
+    /**
+     * A touch stops auto scrolling and does only that (Mihon backport): it doesn't also turn a page, scroll or open
+     * the menu.
+     */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && automation.isRunning) {
+            automation.stop()
+            touchStoppedAutomation = true
+        }
+        if (touchStoppedAutomation) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                touchStoppedAutomation = false
+            }
+            return true
+        }
+        return super.dispatchTouchEvent(event)
+    }
+    // 8SIX <--
+
     /**
      * Dispatches a key event. If the viewer doesn't handle it, call the default implementation.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // 8SIX: a key that navigates stops auto scrolling, like a touch
+        if (event.action == KeyEvent.ACTION_DOWN && automation.isRunning && !KeyEvent.isModifierKey(event.keyCode)) {
+            automation.stop()
+        }
         // Consume confirm buttons so they don't activate menu buttons while theyre hidden
         if (!menuVisible && isConfirmKeyCode(event.keyCode)) {
             return true
@@ -1093,6 +1121,21 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
      * implementation.
      */
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        // 8SIX -->
+        // Ctrl + mouse wheel zooms the page, a step per notch (Mihon backport), instead of turning or scrolling
+        if (event.actionMasked == MotionEvent.ACTION_SCROLL &&
+            event.isFromSource(InputDevice.SOURCE_CLASS_POINTER) &&
+            (event.metaState and KeyEvent.META_CTRL_ON) != 0
+        ) {
+            val wheel = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+            val viewer = viewer ?: return true
+            when {
+                wheel > 0f -> viewer.zoomIn()
+                wheel < 0f -> viewer.zoomOut()
+            }
+            return true
+        }
+        // 8SIX <--
         val handled = viewer?.handleGenericMotionEvent(event) ?: false
         return handled || super.dispatchGenericMotionEvent(event)
     }

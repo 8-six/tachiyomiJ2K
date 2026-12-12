@@ -70,7 +70,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
@@ -179,7 +178,9 @@ class MangaDetailsPresenter(
             .filter { it == manga.id }
             .onEach { fetchChapters() }
             .launchIn(presenterScope)
-        tracks = db.getTracks(manga).executeAsBlocking()
+        // 8SIX -->
+        // Nothing here touches the database on the main thread: the page (header first) shows at
+        // once and the chapters fill in as soon as they are read, usually within the push animation
         if (manga.isLocal()) {
             refreshAll()
         } else if (!manga.initialized) {
@@ -188,14 +189,19 @@ class MangaDetailsPresenter(
             controller.updateHeader()
             refreshAll()
         } else {
-            runBlocking { getChapters() }
-            controller.updateChapters(this.chapters)
-            getHistory()
+            controller.updateHeader()
+            presenterScope.launch {
+                getChapters()
+                withContext(Dispatchers.Main) { view?.updateChapters(chapters, animate = false) }
+                getHistory()
+            }
         }
         presenterScope.launch {
+            tracks = withContext(Dispatchers.IO) { db.getTracks(manga).executeAsBlocking() }
             setTrackItems()
+            withContext(Dispatchers.Main) { refreshTracking(false) }
         }
-        refreshTracking(false)
+        // 8SIX <--
         if (!downloadManager.isCacheInitialized) {
             presenterScope.launch {
                 downloadManager.awaitDownloadCacheReady()
@@ -298,7 +304,10 @@ class MangaDetailsPresenter(
         model.isLocked = isLockedFromSearch
 
         // Find an active download for this chapter.
-        val download = downloadManager.queue.find { it.chapter.id == id }
+        // 8SIX -->
+        // Skip the search entirely when nothing is queued (the usual case)
+        val download = if (downloadManager.hasQueue()) downloadManager.queue.find { it.chapter.id == id } else null
+        // 8SIX <--
 
         if (download != null) {
             // If there's an active download, assign it.

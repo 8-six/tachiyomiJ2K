@@ -94,6 +94,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Opening a manga no longer freezes the app before the page appears: its chapters and trackers were read from the database on the main thread. The page now opens at once with its header and the chapters fill in a moment later, without the row animation.
 - Settings → Advanced: "Check for beta releases" is greyed out while nightly builds are on, since nightlies replace release checks and the beta choice had no effect.
 - Adding a tracker: chapters the tracker already counts as read are now shown as read right away (with the "Marked chapters as read up to…" message) instead of only after leaving the page. The sync now uses the tracker's answer, and no longer runs when linking the tracker failed.
 - Library updates: "Auto sync progress with trackers" now also runs when an update finds new chapters, as its description says. Each manga with new chapters is refreshed on its trackers, chapters the tracker already counts as read are marked read and not auto-downloaded, and further local progress is pushed to the tracker. Manga without new chapters are not synced, so updates don't call trackers for the whole library.

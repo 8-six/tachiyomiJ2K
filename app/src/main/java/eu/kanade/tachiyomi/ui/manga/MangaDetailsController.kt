@@ -884,7 +884,12 @@ class MangaDetailsController :
         updateMenuVisibility(activityBinding?.toolbar?.menu)
     }
 
-    fun updateChapters(chapters: List<ChapterItem>) {
+    fun updateChapters(
+        chapters: List<ChapterItem>,
+        // 8SIX -->
+        animate: Boolean = true,
+        // 8SIX <--
+    ) {
         view ?: return
         binding.swipeRefresh.isRefreshing = presenter.isLoading
         if (presenter.chapters.isEmpty() && fromCatalogue && !presenter.hasRequested) {
@@ -892,8 +897,14 @@ class MangaDetailsController :
             presenter.fetchChaptersFromSource()
         }
         tabletAdapter?.notifyItemChanged(0)
+        // 8SIX -->
+        // The first fill lands mid push-animation: drop the item animator so rows simply appear
+        val itemAnimator = binding.recycler.itemAnimator
+        if (!animate) binding.recycler.itemAnimator = null
         adapter?.setChapters(chapters)
         addMangaHeader()
+        if (!animate) binding.recycler.post { if (view != null) binding.recycler.itemAnimator = itemAnimator }
+        // 8SIX <--
         colorToolbar(binding.recycler.canScrollVertically(-1))
         updateMenuVisibility(activityBinding?.toolbar?.menu)
     }

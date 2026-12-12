@@ -25,14 +25,19 @@ Severity: **High** = broken/crash, **Medium** = wrong or confusing, **Low** = po
 | 13 | Low | Reader | After closing the settings sheet the top toolbar returns ~1 s late. | Open |
 | 14 | Note | Reader | Ch.2 page 1 equals Ch.1 page 1 (likely the scanlator's title page). | Unconfirmed |
 | 15 | Note | Browse | "File permissions required" dialog shows on the first Browse visit each session. | Open |
+| 16 | Low | Recents, Updates tab | "Fetched Today" lists the newly added manga's chapters oldest first (Ch.1 as header, Ch.9 last) and fully expanded; every chapter of a just-added manga counts as an update. Newest-first would be expected. Already-read Ch.1 is not dimmed. | Open |
+| 17 | Low | Recents | Large empty gap (~180 px) between the toolbar and the "Recents" title; same on every large-title screen (Settings, Library settings, Reader settings). | Open |
+| 18 | Low | All screens | Status-bar overlap is app-wide (confirmed in Settings): scrolled content runs under the clock with no scrim (see 6). | Open |
+| 19 | Low | Settings, Library | "Find duplicates" sits under the Categories section, and a second "Categories" row exists under Global updates; "Device restrictions" summary repeats its title ("Restrictions: Wi-Fi"). | Open |
+| 20 | Low | Settings, Library | "Auto reread" is the only toggle-like row without a switch or on/off value in its summary. | Unconfirmed |
 
 ## Verified working
 
-Keiyoushi repo add and full extension list; bundled MangaDex as source (All/English) with catalog and covers;
+Recents Grouped and Updates tabs, Settings index, Library and Reader settings screens, overflow menu (Incognito, Settings, Stats, About, Help); Keiyoushi repo add and full extension list; bundled MangaDex as source (All/English) with catalog and covers;
 manga page (description, genres, suggestions, chapters); long-press add to library with snackbar; reader open,
 page turns, RTL chapter skip; reader settings sheet; grayscale filter affects the page image only.
 
 ## Not covered
 
-Recents, Settings screens, webtoon/auto-scroll, library selection mode, category dialogs, rotation. Speed and
+Recents History/All tabs, the other Settings screens (only Library and Reader were opened), webtoon/auto-scroll, library selection mode, category dialogs, rotation. Speed and
 lag could not be judged (about 1 s screenshot latency). The device session was left open at the manga page.

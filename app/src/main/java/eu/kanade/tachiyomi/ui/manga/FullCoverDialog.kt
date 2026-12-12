@@ -234,6 +234,9 @@ class FullCoverDialog(
         expandedImageView.setImageDrawable(drawable)
         binding.mangaCoverZoom.setImageDrawable(drawable)
         (drawable as? Animatable)?.start()
+        // 8SIX: the manga page only decodes its cover small (enough for its colors), so the sharp one is loaded
+        // here at the screen's size, the small one showing until it's ready
+        loadFullCover()
 
         val rect = Rect()
         thumbView.getGlobalVisibleRect(rect)
@@ -488,6 +491,29 @@ class FullCoverDialog(
                 duration = shortAnimationDuration
             }.start()
     }
+
+    // 8SIX -->
+    private fun loadFullCover() {
+        val metrics = context.resources.displayMetrics
+        val request =
+            coil.request.ImageRequest
+                .Builder(context)
+                .data(controller.presenter.manga)
+                .size(maxOf(metrics.widthPixels, metrics.heightPixels))
+                .precision(coil.size.Precision.INEXACT)
+                .crossfade(false)
+                .target(
+                    onSuccess = { full ->
+                        if (!isShowing) return@target
+                        (binding.mangaCoverFull.drawable as? Animatable)?.stop()
+                        binding.mangaCoverFull.setImageDrawable(full)
+                        binding.mangaCoverZoom.setImageDrawable(full)
+                        (full as? Animatable)?.start()
+                    },
+                ).build()
+        coil.Coil.imageLoader(context).enqueue(request)
+    }
+    // 8SIX <--
 
     private fun showCoverContextMenu(anchor: View) {
         coverActionMode?.finish()

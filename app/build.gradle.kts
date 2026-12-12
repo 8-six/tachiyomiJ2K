@@ -5,7 +5,6 @@ import java.util.Properties
 plugins {
     id(Plugins.androidApplication)
     kotlin(Plugins.kotlinAndroid)
-    kotlin(Plugins.kapt)
     id(Plugins.kotlinParcelize)
     id(Plugins.kotlinSerialization)
     id("com.google.android.gms.oss-licenses-plugin")
@@ -389,6 +388,8 @@ tasks {
     }
 
     preBuild {
-        dependsOn(formatKotlin, copyHebrewStrings)
+        // 8SIX: CI never commits formatting, so it only cost time there; lintKotlin still checks it locally
+        if (System.getenv("CI") == null) dependsOn(formatKotlin)
+        dependsOn(copyHebrewStrings)
     }
 }

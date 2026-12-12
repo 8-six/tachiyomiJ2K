@@ -79,3 +79,19 @@ architecture are recorded as `skipped` with the reason.
 | Hidden chapters toggle | done | Persisted preference. Tracker error flag stays in-memory (it describes the last refresh of this session) |
 | About version | done | Version + SHA |
 | Related manga changelog | done | Contradiction fixed, dead helpers removed; tracker relation APIs remain unused |
+
+## Hyoukan features (PineappleTwilight/hyoukan, re-implemented natively)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Smart scanlator filter / dedup | done | Scanlators sheet: drag priority, shown groups, coverage + chapter ranges; on by default; unranked groups by coverage; split groups keep chapters; quick toggle |
+| Find duplicates | done (partial) | Grouped by title, open each copy, migrate; side-by-side open skipped (single-stack Conductor UI) |
+| Article-ignoring sort, staggered grid, language badges, subcategories, source categories in global search | already present | |
+| Category sort (name, date added, date modified) driving tab order | done | DB v29, backup 806/807 |
+| Custom cover crop with nudge/zoom | not done | Needs a new crop editor; not verifiable without a device |
+| Source badges | not done | The library badge is a custom-drawn multi-part shape; adding a part blind risks visual bugs |
+| Hardened database | done | Daily checked VACUUM INTO snapshots (3), corrupt-file quarantine + auto restore, one-time notice, database export; restore was already batched |
+| SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |
+| Updater download progress | done | In-app progress dialog |
+| WebGPU/Vulkan reader | skipped (by choice) | Replaced by color presets, "dark pages", contrast on the existing reader layer |
+| Reader page transition styles, LUT files, dual-page height matching | not done | |

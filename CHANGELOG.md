@@ -69,6 +69,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Tabbed sheets (reader settings, library display, Recents options): the sheet is as tall as the tab that shows instead of the tallest tab, and grows or shrinks smoothly when switching tabs.
 - Manga page (phones): the full-width "Start/Continue reading" button is now a floating button at the bottom right, as in Komikku. It shrinks to its icon while scrolling down, hides while selecting chapters and when every chapter is read, and the chapter list has room under the last row for it. Tablets keep the button in the header.
 - Manga page: while the description is collapsed, the genres show as one horizontally scrolling line of chips under it (the full wrapped list still shows when expanded).
 - Manga page: the "Suggestions" heading has the same size and color as "About this" and more room above and below it, so it's no longer clipped or crowded by the covers.

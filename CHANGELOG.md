@@ -171,6 +171,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Manga page: coming back from the reader no longer freezes the screen for up to a second while the chapter list is re-read (it blocked the main thread); it is read in the background and applied as soon as it's in. Changing scanlator settings (priority, merge mode, filter, preferred tracker) and the chapter title display no longer write to the database on the main thread either.
 - Reader (paged): a page whose view was detached and attached again before it was shown, e.g. after jumping away and back while it downloaded, never loaded; it now picks up its download again.
 - Browse › Sources: a source without an icon could show the icon of the row it reused; icons are now set at once from a cached index instead of a scan of every extension per row.
 - The "…" menu's blur and dim now fade in and out with the menu instead of snapping on in one frame, which looked like a flicker.
@@ -221,6 +222,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `MangaDetailsPresenter`: the four copies of "change chapters, save, reload, refresh" (mark read, bookmark, bookmark color, hide) share one `editChapters`, and the scanlator setters share `saveScanlatorFields` (about 40 fewer lines).
 - `app/src/main/baseline-prof.txt` (wildcard rules, expanded by AGP: about 25,500 app methods in the release profile, up from 15). `util/view/Motion.kt` holds the M3 easing and duration tokens for Views and Compose.
 - `ReaderGpuEffects` generates its AGSL per combination of effects; tests: `ReaderGpuEffectsTest` (shader contents and color matrix packing). The shaders still compile on device only and are not device-tested.
 - `ChapterCache.putImageToCache` can also hand the bytes to a `DownloadStream` (ported from Mihon) as they're written. `PageLoader` gains `isBeingRead` and `onPageSelected`. Not device-tested.

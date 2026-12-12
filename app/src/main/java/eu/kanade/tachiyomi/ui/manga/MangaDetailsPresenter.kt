@@ -457,37 +457,54 @@ class MangaDetailsPresenter(
         get() = preferences.showHiddenChapters().get()
     // 8SIX <--
 
+    /**
+     * Changes [selectedChapters] with [edit], saves them, reloads the list and refreshes the screen. [beforeReload]
+     * runs after the save, for work that has to see the saved chapters (e.g. deleting downloads).
+     */
+    private suspend fun editChapters(
+        selectedChapters: List<ChapterItem>,
+        beforeReload: suspend () -> Unit = {},
+        edit: (ChapterItem) -> Unit,
+    ) {
+        selectedChapters.forEach(edit)
+        db.updateChaptersProgress(selectedChapters).executeOnIO()
+        beforeReload()
+        getChapters()
+        withContext(Dispatchers.Main) { view?.updateChapters(chapters) }
+    }
+
+    /** Saves the manga's scanlator related fields without blocking the main thread. */
+    private fun saveScanlatorFields(refreshChapters: Boolean = true) {
+        presenterScope.launch {
+            db.updateMangaFilteredScanlators(manga).executeOnIO()
+            if (refreshChapters) asyncUpdateMangaAndChapters()
+        }
+    }
+
     /** Hides or restores the chapters; hidden chapters keep their history and bookmarks. */
     fun setBlacklisted(
         selectedChapters: List<ChapterItem>,
         blacklisted: Boolean,
     ) {
-        presenterScope.launch(Dispatchers.IO) {
-            selectedChapters.forEach { it.blacklisted = blacklisted }
-            db.updateChaptersProgress(selectedChapters).executeAsBlocking()
-            getChapters()
-            withContext(Dispatchers.Main) { view?.updateChapters(chapters) }
-        }
+        presenterScope.launch(Dispatchers.IO) { editChapters(selectedChapters) { it.blacklisted = blacklisted } }
     }
 
     fun setScanlatorPriority(priority: List<String>) {
         manga.scanlator_priority =
             priority.takeIf { it.isNotEmpty() }?.joinToString(ChapterUtil.scanlatorSeparator)
-        db.updateMangaFilteredScanlators(manga).executeAsBlocking()
-        asyncUpdateMangaAndChapters()
+        saveScanlatorFields()
     }
 
     fun setPreferredTracker(serviceId: Int) {
         manga.preferred_tracker = serviceId
-        db.updateMangaFilteredScanlators(manga).executeAsBlocking()
+        saveScanlatorFields(refreshChapters = false)
     }
 
     fun trackedMetadataServices() = tracks.mapNotNull { track -> loggedServices.find { it.id == track.sync_id && it.supportsMetadata } }
 
     fun setSmartMergeMode(mode: Int) {
         manga.smart_merge_mode = mode
-        db.updateMangaFilteredScanlators(manga).executeAsBlocking()
-        asyncUpdateMangaAndChapters()
+        saveScanlatorFields()
     }
 
     // 8SIX -->
@@ -503,8 +520,7 @@ class MangaDetailsPresenter(
                 .filter { it in allChapterScanlators }
                 .takeIf { it.isNotEmpty() && it.size < allChapterScanlators.size }
                 ?.let { ChapterUtil.getScanlatorString(it.toSet()) }
-        db.updateMangaFilteredScanlators(manga).executeAsBlocking()
-        asyncUpdateMangaAndChapters()
+        saveScanlatorFields()
     }
     // 8SIX <--
 
@@ -773,14 +789,7 @@ class MangaDetailsPresenter(
         selectedChapters: List<ChapterItem>,
         bookmarked: Boolean,
     ) {
-        presenterScope.launch(Dispatchers.IO) {
-            selectedChapters.forEach {
-                it.bookmark = bookmarked
-            }
-            db.updateChaptersProgress(selectedChapters).executeAsBlocking()
-            getChapters()
-            withContext(Dispatchers.Main) { view?.updateChapters(chapters) }
-        }
+        presenterScope.launch(Dispatchers.IO) { editChapters(selectedChapters) { it.bookmark = bookmarked } }
     }
 
     // KMK -->
@@ -791,13 +800,10 @@ class MangaDetailsPresenter(
         color: Int,
     ) {
         presenterScope.launch(Dispatchers.IO) {
-            selectedChapters.forEach {
+            editChapters(selectedChapters) {
                 it.bookmark_color = color
                 if (color != 0) it.bookmark = true
             }
-            db.updateChaptersProgress(selectedChapters).executeAsBlocking()
-            getChapters()
-            withContext(Dispatchers.Main) { view?.updateChapters(chapters) }
         }
     }
     // KMK <--
@@ -815,19 +821,18 @@ class MangaDetailsPresenter(
         pagesLeft: Int? = null,
     ) {
         presenterScope.launch(Dispatchers.IO) {
-            selectedChapters.forEach {
+            editChapters(
+                selectedChapters,
+                beforeReload = {
+                    if (read && deleteNow && preferences.removeAfterMarkedAsRead()) deleteChapters(selectedChapters, false)
+                },
+            ) {
                 it.read = read
                 if (!read) {
                     it.last_page_read = lastRead ?: 0
                     it.pages_left = pagesLeft ?: 0
                 }
             }
-            db.updateChaptersProgress(selectedChapters).executeAsBlocking()
-            if (read && deleteNow && preferences.removeAfterMarkedAsRead()) {
-                deleteChapters(selectedChapters, false)
-            }
-            getChapters()
-            withContext(Dispatchers.Main) { view?.updateChapters(chapters) }
             if (read && deleteNow) {
                 val latestReadChapter = selectedChapters.maxByOrNull { it.chapter_number.toInt() }?.chapter
                 updateTrackChapterMarkedAsRead(db, preferences, latestReadChapter, manga.id) {
@@ -922,11 +927,11 @@ class MangaDetailsPresenter(
     fun hideTitle(hide: Boolean) {
         manga.displayMode = if (hide) Manga.CHAPTER_DISPLAY_NUMBER else Manga.CHAPTER_DISPLAY_NAME
         manga.setFilterToLocal()
-        db.updateChapterFlags(manga).executeAsBlocking()
         if (mangaFilterMatchesDefault()) {
             manga.setFilterToGlobal()
         }
         view?.refreshAdapter()
+        presenterScope.launch { db.updateChapterFlags(manga).executeOnIO() }
     }
 
     fun resetFilterToDefault() {
@@ -997,8 +1002,7 @@ class MangaDetailsPresenter(
             } else {
                 ChapterUtil.getScanlatorString(filteredScanlators)
             }
-        db.updateMangaFilteredScanlators(manga).executeAsBlocking()
-        asyncUpdateMangaAndChapters()
+        saveScanlatorFields()
     }
 
     /**

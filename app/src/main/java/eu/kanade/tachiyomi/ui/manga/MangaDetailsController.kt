@@ -150,7 +150,6 @@ import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
@@ -743,10 +742,11 @@ class MangaDetailsController :
         super.onAttach(view)
         if (!returningFromReader) return
         returningFromReader = false
-        runBlocking {
+        // 8SIX: read off the main thread (it used to block it for up to a second while the reader closed) and applied
+        // without animation as soon as it's in; the list shows the previous state for those few milliseconds
+        viewScope.launch {
+            val chapters = withTimeoutOrNull(1.seconds) { presenter.getChaptersNow() } ?: return@launch
             val itemAnimator = binding.recycler.itemAnimator
-            val chapters =
-                withTimeoutOrNull(1.seconds) { presenter.getChaptersNow() } ?: return@runBlocking
             binding.recycler.itemAnimator = null
             tabletAdapter?.notifyItemChanged(0)
             adapter?.setChapters(chapters)

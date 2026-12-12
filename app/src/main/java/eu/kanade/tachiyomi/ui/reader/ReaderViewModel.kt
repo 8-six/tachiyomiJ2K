@@ -537,8 +537,12 @@ class ReaderViewModel(
         ) {
             selectedChapter.chapter.read = true
             updateTrackChapterAfterReading(selectedChapter)
-            deleteChapterIfNeeded(selectedChapter)
-            markDuplicateChaptersAsRead(selectedChapter)
+            // 8SIX: both read and write the database; finishing a chapter used to stall the page turn for them.
+            // One after the other, as before.
+            viewModelScope.launchIO {
+                deleteChapterIfNeeded(selectedChapter)
+                markDuplicateChaptersAsRead(selectedChapter)
+            }
         }
 
         if (selectedChapter != currentChapters.currChapter) {

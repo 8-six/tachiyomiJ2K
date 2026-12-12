@@ -1,14 +1,19 @@
 package eu.kanade.tachiyomi.ui.setting
 
+import android.app.Activity
+import android.content.Intent
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.view.Display
 import androidx.core.content.getSystemService
 import androidx.preference.PreferenceScreen
+import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferenceValues
 import eu.kanade.tachiyomi.data.preference.asImmediateFlow
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
+import eu.kanade.tachiyomi.ui.reader.gpu.CubeLut
+import eu.kanade.tachiyomi.ui.reader.gpu.ReaderGpuEffects
 import eu.kanade.tachiyomi.ui.reader.settings.FlashColor
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
 import eu.kanade.tachiyomi.ui.reader.settings.PageLayout
@@ -18,6 +23,9 @@ import eu.kanade.tachiyomi.ui.reader.settings.ReadingModeType
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
 import eu.kanade.tachiyomi.util.lang.addBetaTag
 import eu.kanade.tachiyomi.util.system.isTablet
+import eu.kanade.tachiyomi.util.system.launchIO
+import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.activityBinding
 import kotlinx.coroutines.flow.launchIn
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys as Keys
@@ -117,6 +125,22 @@ class SettingsReaderController : SettingsController() {
                     summaryRes = R.string.reader_hdr_pages_summary
                     defaultValue = true
                     isVisible = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                }
+                // GPU page shaders: a .cube color LUT, turned on in the reader's filter settings
+                preference {
+                    key = "reader_lut_file"
+                    titleRes = R.string.reader_color_lut_file
+                    isVisible = ReaderGpuEffects.isSupported
+                    preferences.readerLutName().asImmediateFlowIn(viewScope) { name ->
+                        summary = name.ifBlank { context.getString(R.string.reader_color_lut_none) }
+                    }
+                    onClick {
+                        val intent =
+                            Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                .addCategory(Intent.CATEGORY_OPENABLE)
+                                .setType("*/*")
+                        runCatching { startActivityForResult(intent, CODE_LUT_FILE) }
+                    }
                 }
                 // 8SIX <--
                 switchPreference {
@@ -522,4 +546,40 @@ class SettingsReaderController : SettingsController() {
                 }
             }
         }
+
+    // 8SIX -->
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        if (requestCode != CODE_LUT_FILE || resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        val context = applicationContext ?: return
+        viewScope.launchIO {
+            val result =
+                runCatching {
+                    val text =
+                        context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+                            ?: error("Could not open the file")
+                    // Checked before it replaces the current one
+                    CubeLut.parse(text)
+                    ReaderGpuEffects.lutFile(context).writeText(text)
+                    UniFile.fromUri(context, uri)?.name ?: "LUT"
+                }
+            withUIContext {
+                result
+                    .onSuccess { name ->
+                        preferences.readerLutName().set(name)
+                        preferences.readerLutEnabled().set(true)
+                        context.toast(R.string.reader_color_lut_loaded)
+                    }.onFailure { context.toast(context.getString(R.string.reader_color_lut_invalid, it.message.orEmpty())) }
+            }
+        }
+    }
+
+    private companion object {
+        const val CODE_LUT_FILE = 8601
+    }
+    // 8SIX <--
 }

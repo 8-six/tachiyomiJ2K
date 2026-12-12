@@ -7,8 +7,11 @@ import android.util.AttributeSet
 import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.ColorInt
+import androidx.core.view.isVisible
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.ReaderColorFilterBinding
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.reader.gpu.ReaderGpuEffects
 import eu.kanade.tachiyomi.util.bindToPreference
 import eu.kanade.tachiyomi.widget.BaseReaderSettingsView
 import kotlinx.coroutines.flow.launchIn
@@ -61,6 +64,24 @@ class ReaderFilterView
                     preferences.readerContrast().set(value.toInt())
                 }
             }
+            // GPU page shaders, Android 13+; the LUT file is chosen in Settings > Reader
+            val gpu = ReaderGpuEffects.isSupported
+            binding.sharpenTitle.isVisible = gpu
+            binding.sharpenSlider.isVisible = gpu
+            binding.txtSharpenValue.isVisible = gpu
+            val sharpen = preferences.readerSharpen().get()
+            binding.sharpenSlider.value = (sharpen / 5 * 5).toFloat().coerceIn(0f, 100f)
+            binding.txtSharpenValue.text = sharpen.toString()
+            binding.sharpenSlider.addOnChangeListener { _, value, fromUser ->
+                if (fromUser) {
+                    binding.txtSharpenValue.text = value.toInt().toString()
+                    preferences.readerSharpen().set(value.toInt())
+                }
+            }
+            val lutName = preferences.readerLutName().get()
+            binding.lutSwitch.isVisible = gpu && lutName.isNotBlank()
+            binding.lutSwitch.text = context.getString(R.string.reader_color_lut_named, lutName)
+            binding.lutSwitch.bindToPreference(preferences.readerLutEnabled())
             // 8SIX <--
 
             // Get color and update values

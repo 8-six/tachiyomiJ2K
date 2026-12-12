@@ -98,6 +98,7 @@ import eu.kanade.tachiyomi.ui.main.SearchActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.AddToLibraryFirst
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.Error
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.Success
+import eu.kanade.tachiyomi.ui.reader.gpu.ReaderGpuEffects
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
@@ -2497,6 +2498,9 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                 preferences.invertedColors().asFlow(),
                 preferences.readerColorPreset().asFlow(),
                 preferences.readerContrast().asFlow(),
+                preferences.readerSharpen().asFlow(),
+                preferences.readerLutEnabled().asFlow(),
+                preferences.readerLutName().asFlow(),
             ).onEach { setLayerPaint() }
                 .launchIn(lifecycleScope)
             // 8SIX <--
@@ -2647,15 +2651,35 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             val inverted = preferences.invertedColors().get()
             val preset = preferences.readerColorPreset().get()
             val contrast = preferences.readerContrast().get()
-            val paint =
+            val colorFilter =
                 if (ReaderColorMatrix.isActive(grayscale, inverted, preset, contrast)) {
-                    Paint().apply {
-                        colorFilter =
-                            ColorMatrixColorFilter(ColorMatrix(ReaderColorMatrix.build(grayscale, inverted, preset, contrast)))
-                    }
+                    ColorMatrixColorFilter(ColorMatrix(ReaderColorMatrix.build(grayscale, inverted, preset, contrast)))
                 } else {
                     null
                 }
+            // GPU shaders (sharpening, color LUT) take the color filter into the same effect when any is on
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val effect =
+                    try {
+                        ReaderGpuEffects.build(
+                            this@ReaderActivity,
+                            colorFilter,
+                            preferences.readerLutEnabled().get(),
+                            preferences.readerSharpen().get(),
+                        )
+                    } catch (e: Exception) {
+                        Timber.e(e, "Reader GPU effects failed")
+                        null
+                    }
+                val usesShaders = preferences.readerLutEnabled().get() || preferences.readerSharpen().get() > 0
+                if (usesShaders && effect != null) {
+                    binding.viewerContainer.setLayerType(View.LAYER_TYPE_NONE, null)
+                    binding.viewerContainer.setRenderEffect(effect)
+                    return
+                }
+                binding.viewerContainer.setRenderEffect(null)
+            }
+            val paint = colorFilter?.let { Paint().apply { this.colorFilter = it } }
             // Without a filter the pages draw straight to the window: an offscreen layer would be redrawn in
             // full on every scroll frame for nothing, and its 8-bit buffer would clip HDR pages
             binding.viewerContainer.setLayerType(if (paint != null) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE, paint)

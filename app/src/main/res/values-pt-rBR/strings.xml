@@ -1570,4 +1570,11 @@
     <string name="precache_cover_choices">Pré-carregar capas dos rastreadores para Editar detalhes</string>
     <string name="see_all">Ver todas</string>
     <string name="tracker_covers">Capas dos rastreadores</string>
+    <string name="reader_sharpen">Nitidez (GPU)</string>
+    <string name="reader_color_lut">LUT de cores</string>
+    <string name="reader_color_lut_named">LUT de cores: %1$s</string>
+    <string name="reader_color_lut_file">Arquivo de LUT de cores (.cube)</string>
+    <string name="reader_color_lut_none">Nenhum. Ative-o nos filtros do leitor depois de escolher</string>
+    <string name="reader_color_lut_loaded">LUT de cores carregada</string>
+    <string name="reader_color_lut_invalid">Não é uma LUT .cube válida: %1$s</string>
 </resources>

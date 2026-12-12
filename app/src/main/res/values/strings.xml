@@ -1613,4 +1613,11 @@
     <string name="precache_cover_choices">Pre-load tracker covers for Edit details</string>
     <string name="see_all">See all</string>
     <string name="tracker_covers">Tracker covers</string>
+    <string name="reader_sharpen">Sharpen (GPU)</string>
+    <string name="reader_color_lut">Color LUT</string>
+    <string name="reader_color_lut_named">Color LUT: %1$s</string>
+    <string name="reader_color_lut_file">Color LUT file (.cube)</string>
+    <string name="reader_color_lut_none">None. Turn it on in the reader\'s filter settings once chosen</string>
+    <string name="reader_color_lut_loaded">Color LUT loaded</string>
+    <string name="reader_color_lut_invalid">Not a usable .cube LUT: %1$s</string>
 </resources>

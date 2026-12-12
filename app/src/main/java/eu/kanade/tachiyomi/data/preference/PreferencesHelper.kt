@@ -210,6 +210,14 @@ class PreferencesHelper(
     fun readerColorPreset() = flowPrefs.getInt("pref_reader_color_preset", 0)
 
     fun readerContrast() = flowPrefs.getInt("pref_reader_contrast", 0)
+
+    // 8SIX: GPU page shaders, see ReaderGpuEffects (Android 13+)
+    fun readerSharpen() = flowPrefs.getInt("pref_reader_sharpen", 0)
+
+    fun readerLutEnabled() = flowPrefs.getBoolean("pref_reader_lut_enabled", false)
+
+    /** The name of the chosen .cube file, shown in the settings; the file itself is copied into app storage. */
+    fun readerLutName() = flowPrefs.getString("pref_reader_lut_name", "")
     // 8SIX <--
 
     fun webtoonSidePadding() = flowPrefs.getInt(Keys.webtoonSidePadding, 0)

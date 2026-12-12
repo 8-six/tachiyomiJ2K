@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Reader (Android 13+): GPU page shaders. "Sharpen (GPU)" in the reader's filter settings applies contrast-adaptive sharpening on screen pixels, crisp on downscaled pages without halos; a color LUT (`.cube`, up to 64³) chosen in Settings › Reader can be switched on in the filter settings. Both run as one GPU effect with the existing color filters and cost nothing when off. While either is on, HDR pages are shown in standard range.
 - Edit details: the trackers' covers are one row under the cover, scrolled sideways like a global search row (covers join it as each tracker answers, a spinner ends it meanwhile, each card names its tracker); "See all" opens a page with every cover in a grid per tracker, and back returns to the details as they were.
 - Setting (Browse › Suggestions): pre-load tracker covers for Edit details — never, Wi-Fi only (default) or always. When a library manga opens, its trackers' cover choices are fetched and their thumbnails downloaded in the background, so Edit details shows them at once.
 - Feeds: tabs per source (plus All) once feeds of more than one source exist; a source's tab shows only its feeds, and refresh and reordering apply to that tab. The last tab is remembered while the app runs.

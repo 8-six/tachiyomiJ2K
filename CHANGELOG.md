@@ -70,6 +70,12 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Edit details sheet redesigned:
+  - Grouped cards in the cover's colors (cover, from trackers, details, status and type, tags) instead of headings over a plain sheet, with more room between fields.
+  - Author and artist side by side; the per-field sync buttons are gone, so each field only keeps its restore button.
+  - Status and series type are chips instead of dropdowns, with the source's status shown (and restorable) when it was changed.
+  - Tracker sync is a clear preview-then-apply flow: "Compare and choose" shows every field next to the current value and what each tracker has, pick per field or "All from <tracker>", and nothing changes until "Apply (n)". "Autofill" still fills everything at once.
+  - Tags: an add button next to the field, a "Move to start" and "Remove" in a tag's menu, and the source's tags that were removed are offered back as chips.
 - Tracker details settings: the single-choice settings that needed fallbacks are now ordered lists: long-press and drag to set the order, and a switch turns each entry on or off. The first entry that is on and has an answer wins, the next ones are fallbacks.
   - **Trackers used** replaces "Ask first" and the per-tracker "Use …" switches: the order is the priority for details (and for suggestions), the switch says whether automatic syncs use it. A series' own preferred tracker still comes first.
   - **Title style** (AniList, MyAnimeList, ComicK, Kitsu, Bangumi): English / Romaji / Native in any order; when none of the ones on has a title, any title is used.

@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.manga
 import android.net.Uri
 import android.widget.ImageView
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,18 +18,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,17 +41,22 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -108,7 +116,6 @@ class EditMangaState(
     var autofillBusy by mutableStateOf(false)
     var trackers by mutableStateOf<List<TrackerSource>>(emptyList())
     val trackerData = mutableStateMapOf<Int, TrackerData>()
-    var syncField by mutableStateOf<TrackMangaMetadata.Field?>(null)
     var coverPickerOpen by mutableStateOf(false)
     var coverBusy by mutableStateOf(false)
     var pickedCoverUrl by mutableStateOf<String?>(null)
@@ -178,249 +185,168 @@ class EditMangaActions(
     val onCancel: () -> Unit,
 )
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditMangaSheet(
     state: EditMangaState,
     actions: EditMangaActions,
 ) {
     val manga = state.manga
-    val syncOf: (TrackMangaMetadata.Field) -> (() -> Unit)? = { field ->
-        if (state.trackers.isEmpty()) {
-            null
-        } else {
-            {
-                actions.onLoadTrackers()
-                state.syncField = field
-            }
-        }
-    }
+    var compareOpen by remember { mutableStateOf(false) }
     Column(modifier = Modifier.imePadding()) {
         EditSheetHeader(actions)
         Column(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // 8SIX: labeled sections, like the settings screens
-            EditSection(stringResource(R.string.cover), first = true)
-            val coverAndActions: @Composable () -> Unit = {
-                EditMangaCover(state, actions)
-                Column(
-                    modifier = if (state.coverWide) Modifier.fillMaxWidth() else Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = { state.coverPickerOpen = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.choose_cover))
+            // 8SIX: grouped cards in the cover's colors, like the settings of Material 3 apps
+            EditCard(stringResource(R.string.cover)) {
+                val coverActions: @Composable (Modifier) -> Unit = { modifier ->
+                    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = { state.coverPickerOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.choose_cover))
+                        }
+                        if (!state.isLocal) {
+                            OutlinedButton(onClick = { state.cover = CoverChange.Reset }, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.reset_cover))
+                            }
+                        }
+                        Text(
+                            stringResource(R.string.cover_long_press_paste),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    FilledTonalButton(
-                        onClick = actions.onAutofill,
-                        enabled = !state.autofillBusy,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.autofill_from_tracker))
+                }
+                if (state.coverWide) {
+                    EditMangaCover(state, actions)
+                    coverActions(Modifier.fillMaxWidth())
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        EditMangaCover(state, actions)
+                        coverActions(Modifier.weight(1f))
                     }
-                    if (!state.isLocal) {
-                        TextButton(
-                            onClick = { state.cover = CoverChange.Reset },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.reset_cover))
+                }
+            }
+
+            if (state.trackers.isNotEmpty()) {
+                EditCard(stringResource(R.string.edit_section_trackers)) {
+                    Text(
+                        stringResource(R.string.edit_section_trackers_info, state.trackers.joinToString(", ") { it.name }),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = { compareOpen = true }, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.compare_trackers), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        OutlinedButton(onClick = actions.onAutofill, enabled = !state.autofillBusy, modifier = Modifier.weight(1f)) {
+                            Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.autofill), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
-            if (state.coverWide) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { coverAndActions() }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { coverAndActions() }
-            }
 
-            EditSection(stringResource(R.string.edit_section_details))
-            val originalTitle = if (state.isLocal) manga.url else manga.originalTitle
-            EditTextField(
-                value = state.title,
-                onValueChange = { state.title = it },
-                label = stringResource(R.string.title),
-                original = originalTitle,
-                canRestore = !state.isLocal,
-                singleLine = true,
-                onSync = syncOf(TrackMangaMetadata.Field.TITLE),
-            )
-            if (state.isLocal) {
+            EditCard(stringResource(R.string.edit_section_details)) {
+                val local = state.isLocal
                 EditTextField(
-                    state.author,
-                    { state.author = it },
-                    stringResource(R.string.author),
+                    value = state.title,
+                    onValueChange = { state.title = it },
+                    label = stringResource(R.string.title),
+                    original = if (local) manga.url else manga.originalTitle,
+                    canRestore = !local,
                     singleLine = true,
-                    onSync = syncOf(TrackMangaMetadata.Field.AUTHORS),
                 )
-                EditTextField(
-                    state.artist,
-                    { state.artist = it },
-                    stringResource(R.string.artist),
-                    singleLine = true,
-                    onSync = syncOf(TrackMangaMetadata.Field.ARTISTS),
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    EditTextField(
+                        state.author,
+                        { state.author = it },
+                        stringResource(R.string.author),
+                        original = manga.originalAuthor.takeIf { !local },
+                        canRestore = !local,
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    EditTextField(
+                        state.artist,
+                        { state.artist = it },
+                        stringResource(R.string.artist),
+                        original = manga.originalArtist.takeIf { !local },
+                        canRestore = !local,
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 EditTextField(
                     state.description,
                     { state.description = it },
                     stringResource(R.string.description),
+                    original = manga.originalDescription.takeIf { !local },
+                    canRestore = !local,
                     minLines = 3,
-                    onSync = syncOf(TrackMangaMetadata.Field.DESCRIPTION),
                 )
-            } else {
-                EditTextField(
-                    state.author,
-                    { state.author = it },
-                    stringResource(R.string.author),
-                    original = manga.originalAuthor,
-                    canRestore = true,
-                    singleLine = true,
-                    onSync = syncOf(TrackMangaMetadata.Field.AUTHORS),
+                if (local) {
+                    val languages = state.languages
+                    DropdownField(
+                        label = stringResource(R.string.language),
+                        options = languages.map(state.languageName),
+                        selected = languages.indexOf(state.lang).coerceAtLeast(0),
+                        onSelected = { state.lang = languages[it] },
+                    )
+                }
+            }
+
+            EditCard(stringResource(R.string.edit_section_classification)) {
+                val statuses = stringArrayResource(R.array.manga_statuses)
+                ChipChoice(
+                    label = stringResource(R.string.status),
+                    options = statuses.toList(),
+                    selected = state.status.coerceIn(0, statuses.lastIndex),
+                    onSelected = { state.status = it },
+                    note =
+                        manga.originalStatus
+                            .takeIf { !state.isLocal && it != state.status }
+                            ?.let { statuses.getOrNull(it) }
+                            ?.let { stringResource(R.string.source_value, it) },
+                    onRestore = { state.status = manga.originalStatus }.takeIf { !state.isLocal && manga.originalStatus != state.status },
                 )
-                EditTextField(
-                    state.artist,
-                    { state.artist = it },
-                    stringResource(R.string.artist),
-                    original = manga.originalArtist,
-                    canRestore = true,
-                    singleLine = true,
-                    onSync = syncOf(TrackMangaMetadata.Field.ARTISTS),
-                )
-                EditTextField(
-                    state.description,
-                    { state.description = it },
-                    stringResource(R.string.description),
-                    original = manga.originalDescription,
-                    canRestore = true,
-                    minLines = 3,
-                    onSync = syncOf(TrackMangaMetadata.Field.DESCRIPTION),
+                val types = stringArrayResource(R.array.series_type)
+                ChipChoice(
+                    label = stringResource(R.string.series_type),
+                    options = types.toList(),
+                    selected = (state.seriesType - 1).coerceIn(0, types.lastIndex),
+                    onSelected = { state.seriesType = it + 1 },
+                    note = if (state.resetsReadingMode) stringResource(R.string.changing_will_reset_reading_mode) else null,
                 )
             }
 
-            EditSection(stringResource(R.string.edit_section_classification))
-            if (state.isLocal) {
-                val languages = state.languages
-                DropdownField(
-                    label = stringResource(R.string.language),
-                    options = languages.map(state.languageName),
-                    selected = languages.indexOf(state.lang).coerceAtLeast(0),
-                    onSelected = { state.lang = languages[it] },
-                )
-            }
-
-            val statuses = stringArrayResource(R.array.manga_statuses)
-            DropdownField(
-                label = stringResource(R.string.status),
-                options = statuses.toList(),
-                selected = state.status.coerceIn(0, statuses.lastIndex),
-                onSelected = { state.status = it },
-                supportingText =
-                    manga.originalStatus
-                        .takeIf { !state.isLocal && it != state.status }
-                        ?.let { statuses.getOrNull(it) },
-                onSync = syncOf(TrackMangaMetadata.Field.STATUS),
-            )
-
-            val types = stringArrayResource(R.array.series_type)
-            DropdownField(
-                label = stringResource(R.string.series_type),
-                options = types.toList(),
-                selected = (state.seriesType - 1).coerceIn(0, types.lastIndex),
-                onSelected = { state.seriesType = it + 1 },
-                supportingText =
-                    if (state.resetsReadingMode) {
-                        stringResource(R.string.changing_will_reset_reading_mode)
-                    } else {
-                        null
-                    },
-            )
-
-            EditSection(
+            EditCard(
                 title = stringResource(R.string.tags) + if (state.tags.isNotEmpty()) " (${state.tags.size})" else "",
                 action = {
                     TextButton(onClick = actions.onResetTags) {
                         Text(
                             stringResource(
-                                if (manga.originalGenre.isNullOrBlank() || state.isLocal) {
-                                    R.string.clear_tags
-                                } else {
-                                    R.string.reset_tags
-                                },
+                                if (manga.originalGenre.isNullOrBlank() || state.isLocal) R.string.clear_tags else R.string.reset_tags,
                             ),
                         )
                     }
                 },
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                state.tags.forEachIndexed { index, tag ->
-                    val isCustom = state.originalGenres.none { it.equals(tag, ignoreCase = true) }
-                    var menuOpen by remember { mutableStateOf(false) }
-                    InputChip(
-                        selected = isCustom,
-                        onClick = { menuOpen = true },
-                        label = {
-                            Text(tag)
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.move_tag_earlier)) },
-                                    enabled = index > 0,
-                                    onClick = {
-                                        menuOpen = false
-                                        state.moveTag(index, index - 1)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.move_tag_later)) },
-                                    enabled = index < state.tags.lastIndex,
-                                    onClick = {
-                                        menuOpen = false
-                                        state.moveTag(index, index + 1)
-                                    },
-                                )
-                            }
-                        },
-                        trailingIcon = {
-                            Icon(
-                                Icons.Default.Close,
-                                contentDescription = null,
-                                modifier =
-                                    Modifier
-                                        .size(InputChipDefaults.IconSize)
-                                        .clip(RoundedCornerShape(50))
-                                        .combinedClickable(onClick = { state.setTags(state.tags - tag) }),
-                            )
-                        },
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = state.pendingTag,
-                    onValueChange = { state.pendingTag = it },
-                    label = { Text(stringResource(R.string.add_tag)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { state.commitPendingTag() }),
-                    modifier = Modifier.weight(1f),
-                )
-                syncOf(TrackMangaMetadata.Field.TAGS)?.let { SyncIconButton(it) }
+                TagEditor(state)
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 
-    state.syncField?.takeIf { it != TrackMangaMetadata.Field.COVER }?.let { TrackerFieldDialog(state, it, actions) }
+    if (compareOpen) TrackerCompareDialog(state, actions, onDismiss = { compareOpen = false })
     if (state.coverPickerOpen) CoverPickerDialog(state, actions)
 }
 
@@ -445,113 +371,193 @@ private fun EditSheetHeader(actions: EditMangaActions) {
 
 // 8SIX -->
 
-/** A section heading in the primary color, with an optional action at its end. */
+/** A group of fields on a card in the cover's colors, with its heading and an optional action at its end. */
 @Composable
-private fun EditSection(
+private fun EditCard(
     title: String,
-    first: Boolean = false,
     action: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = if (first) 0.dp else 12.dp).heightIn(min = 40.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
     ) {
+        Column(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                action?.invoke()
+            }
+            content()
+        }
+    }
+}
+
+/** One choice of a few, as chips: the status or the series type. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChipChoice(
+    label: String,
+    options: List<String>,
+    selected: Int,
+    onSelected: (Int) -> Unit,
+    note: String? = null,
+    onRestore: (() -> Unit)? = null,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            onRestore?.let {
+                IconButton(onClick = it, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        Icons.Default.Restore,
+                        contentDescription = stringResource(R.string.restore_original),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEachIndexed { index, option ->
+                FilterChip(
+                    selected = index == selected,
+                    onClick = { onSelected(index) },
+                    label = { Text(option) },
+                    leadingIcon =
+                        if (index == selected) {
+                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                        } else {
+                            null
+                        },
+                )
+            }
+        }
+        note?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * The tags as chips: tap one to move it, its cross removes it. Custom tags are highlighted, and the source's tags
+ * that were removed are offered back below. New tags are typed comma separated.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+private fun TagEditor(state: EditMangaState) {
+    if (state.tags.isEmpty()) {
         Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
+            stringResource(R.string.no_tags),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        action?.invoke()
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.tags.forEachIndexed { index, tag ->
+            key(tag) {
+                val isCustom = state.originalGenres.none { it.equals(tag, ignoreCase = true) }
+                var menuOpen by remember { mutableStateOf(false) }
+                InputChip(
+                    selected = isCustom,
+                    onClick = { menuOpen = true },
+                    label = {
+                        Text(tag)
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.move_tag_first)) },
+                                enabled = index > 0,
+                                onClick = {
+                                    menuOpen = false
+                                    state.moveTag(index, 0)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.move_tag_earlier)) },
+                                enabled = index > 0,
+                                onClick = {
+                                    menuOpen = false
+                                    state.moveTag(index, index - 1)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.move_tag_later)) },
+                                enabled = index < state.tags.lastIndex,
+                                onClick = {
+                                    menuOpen = false
+                                    state.moveTag(index, index + 1)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.remove)) },
+                                onClick = {
+                                    menuOpen = false
+                                    state.setTags(state.tags - tag)
+                                },
+                            )
+                        }
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = stringResource(R.string.remove),
+                            modifier =
+                                Modifier
+                                    .size(InputChipDefaults.IconSize)
+                                    .clip(RoundedCornerShape(50))
+                                    .combinedClickable(onClick = { state.setTags(state.tags - tag) }),
+                        )
+                    },
+                )
+            }
+        }
+    }
+    OutlinedTextField(
+        value = state.pendingTag,
+        onValueChange = { state.pendingTag = it },
+        label = { Text(stringResource(R.string.add_tag)) },
+        supportingText = { Text(stringResource(R.string.add_tag_hint)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { state.commitPendingTag() }),
+        trailingIcon = {
+            IconButton(onClick = { state.commitPendingTag() }, enabled = state.pendingTag.isNotBlank()) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_tag))
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    val removed = state.originalGenres.filter { original -> state.tags.none { it.equals(original, ignoreCase = true) } }
+    if (removed.isNotEmpty() && !state.isLocal) {
+        Text(stringResource(R.string.removed_source_tags), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            removed.forEach { tag ->
+                AssistChip(
+                    onClick = { state.setTags(state.tags + tag) },
+                    label = { Text(tag) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(AssistChipDefaults.IconSize),
+                        )
+                    },
+                )
+            }
+        }
     }
 }
 // 8SIX <--
-
-@Composable
-private fun SyncIconButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(Icons.Default.Sync, contentDescription = stringResource(R.string.sync_from_tracker))
-    }
-}
-
-private fun fieldLabelRes(field: TrackMangaMetadata.Field) =
-    when (field) {
-        TrackMangaMetadata.Field.TITLE -> R.string.title
-        TrackMangaMetadata.Field.AUTHORS -> R.string.author
-        TrackMangaMetadata.Field.ARTISTS -> R.string.artist
-        TrackMangaMetadata.Field.DESCRIPTION -> R.string.description
-        TrackMangaMetadata.Field.COVER -> R.string.cover
-        TrackMangaMetadata.Field.TAGS -> R.string.tags
-        TrackMangaMetadata.Field.STATUS -> R.string.status
-    }
-
-/** Lets the user choose which tracker a single field is taken from, showing what each one has. */
-@Composable
-private fun TrackerFieldDialog(
-    state: EditMangaState,
-    field: TrackMangaMetadata.Field,
-    actions: EditMangaActions,
-) {
-    val statuses = stringArrayResource(R.array.manga_statuses)
-    AlertDialog(
-        onDismissRequest = { state.syncField = null },
-        title = { Text(stringResource(R.string.sync_field_from_tracker, stringResource(fieldLabelRes(field)))) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                state.trackers.forEach { source ->
-                    val data = state.trackerData[source.serviceId]
-                    val preview = (data as? TrackerData.Loaded)?.metadata?.let { previewOf(field, it, statuses) }
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(enabled = preview != null) {
-                                    actions.onApplyField(field, source.serviceId)
-                                    state.syncField = null
-                                }.padding(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(source.name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                        when {
-                            data == null || data is TrackerData.Loading ->
-                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                            data is TrackerData.Failed ->
-                                Text(data.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                            preview == null ->
-                                Text(
-                                    stringResource(R.string.tracker_not_provided),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            else -> Text(preview, maxLines = 6, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = { state.syncField = null }) { Text(stringResource(android.R.string.cancel)) } },
-    )
-}
-
-private fun previewOf(
-    field: TrackMangaMetadata.Field,
-    metadata: TrackMangaMetadata,
-    statuses: Array<String>,
-): String? =
-    when (field) {
-        TrackMangaMetadata.Field.TITLE -> metadata.title
-        TrackMangaMetadata.Field.AUTHORS -> metadata.authors
-        TrackMangaMetadata.Field.ARTISTS -> metadata.artists
-        TrackMangaMetadata.Field.DESCRIPTION -> metadata.description
-        TrackMangaMetadata.Field.TAGS -> metadata.tags?.joinToString(", ")
-        TrackMangaMetadata.Field.STATUS -> metadata.status?.let { statuses.getOrNull(it) }
-        TrackMangaMetadata.Field.COVER -> metadata.coverUrl
-    }?.takeIf { it.isNotBlank() }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -621,8 +627,9 @@ private fun EditTextField(
     singleLine: Boolean = false,
     // 8SIX: room for multi-line text such as the description, without growing past the sheet
     minLines: Int = 1,
-    onSync: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
+    val canReset = canRestore && original != null && value != original
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -632,21 +639,16 @@ private fun EditTextField(
         minLines = minLines,
         maxLines = if (singleLine) 1 else 10,
         trailingIcon =
-            if ((canRestore && original != null && value != original) || onSync != null) {
+            if (canReset) {
                 {
-                    Row {
-                        if (canRestore && original != null && value != original) {
-                            IconButton(onClick = { onValueChange(original) }) {
-                                Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.restore_original))
-                            }
-                        }
-                        onSync?.let { SyncIconButton(it) }
+                    IconButton(onClick = { onValueChange(original.orEmpty()) }) {
+                        Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.restore_original))
                     }
                 }
             } else {
                 null
             },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
@@ -658,7 +660,6 @@ private fun DropdownField(
     selected: Int,
     onSelected: (Int) -> Unit,
     supportingText: String? = null,
-    onSync: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -692,7 +693,6 @@ private fun DropdownField(
                 }
             }
         }
-        onSync?.let { SyncIconButton(it) }
     }
 }
 // KMK <--

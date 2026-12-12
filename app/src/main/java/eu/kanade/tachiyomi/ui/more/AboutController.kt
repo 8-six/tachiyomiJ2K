@@ -229,6 +229,9 @@ class AboutController : SettingsController() {
                         // Start download
                         val url = args.getString(URL_KEY) ?: ""
                         AppDownloadInstallJob.start(appContext, url, true)
+                        // 8SIX -->
+                        activity?.let { UpdateProgressDialog.show(it) }
+                        // 8SIX <--
                     }
                 }.setNegativeButton(R.string.ignore, null)
                 .create()

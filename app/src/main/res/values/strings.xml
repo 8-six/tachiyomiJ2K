@@ -113,6 +113,8 @@
     <string name="suggestions">Suggestions</string>
     <!-- 8SIX -->
     <string name="upcoming">Upcoming</string>
+    <string name="downloading_update">Downloading update</string>
+    <string name="percent_value" translatable="false">%1$d%%</string>
     <string name="export_database">Export database</string>
     <string name="export_database_summary">Save a copy of the whole library database (for rescue or inspection). A backup is the way to move to another device.</string>
     <string name="exporting_database">Exporting database…</string>

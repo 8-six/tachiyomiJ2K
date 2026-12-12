@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- App updates: after tapping Update, a dialog shows the download progress inside the app (as Mihon does), on top of the notification. It closes when the download ends, and "Hide" closes it without stopping the download.
 - Database protection (inspired by Hyoukan, re-implemented here): once a day, 30 seconds after start, the app checks the library database (SQLite quick_check) and keeps a copy of it if it is healthy. Three copies are kept, in the app's private files; a damaged database is never copied, so it can't push out the good copies. If SQLite later reports the file as corrupt, it is moved aside instead of deleted (Android's default, which wiped the library), and the newest copy takes its place. A one-time message then says which day's copy was restored. Without a copy the app starts empty as before, but the damaged file is still kept. The two most recent damaged files are kept.
 - Settings → Backup and restore → "Export database": saves a consistent copy of the whole library database to a file you choose, while the app keeps running.
 - Edit categories: a Sort button reorders categories by name (A–Z or Z–A), date added (newest or oldest first) or date modified (inspired by Hyoukan). The new order is saved, so the library tabs follow it. Subcategories stay under their parent, sorted among themselves. Drag-to-reorder still works afterwards. Categories created before this update have no recorded date and sort by creation order.

@@ -44,6 +44,9 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.internal.http2.ErrorCode
@@ -146,10 +149,14 @@ class AppDownloadInstallJob(
                         savedProgress = progress
                         lastTick = currentTime
                         notifier.onProgressChange(progress)
+                        _downloadProgress.value = progress // 8SIX
                     }
                 }
             }
 
+        // 8SIX -->
+        _downloadProgress.value = 0
+        // 8SIX <--
         try {
             // Download the new update.
             val call = network.client.newCachelessCallWithProgress(GET(url), progressListener)
@@ -184,6 +191,10 @@ class AppDownloadInstallJob(
             } else {
                 notifier.onDownloadError(url)
             }
+        } finally {
+            // 8SIX -->
+            _downloadProgress.value = null
+            // 8SIX <--
         }
     }
 
@@ -261,6 +272,14 @@ class AppDownloadInstallJob(
 
     companion object {
         private const val TAG = "AppDownloadInstaller"
+
+        // 8SIX -->
+        private val _downloadProgress = MutableStateFlow<Int?>(null)
+
+        /** Percent of the update downloaded, null when no download is running. For the in-app progress. */
+        val downloadProgress: StateFlow<Int?> = _downloadProgress.asStateFlow()
+
+        // 8SIX <--
         const val PACKAGE_INSTALLED_ACTION =
             "${BuildConfig.APPLICATION_ID}.SESSION_SELF_API_PACKAGE_INSTALLED"
         internal const val EXTRA_FILE_URI = "${BuildConfig.APPLICATION_ID}.AppInstaller.FILE_URI"

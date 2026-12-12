@@ -241,7 +241,7 @@ class TrackMetadataSync {
     }
 
     /** The size of an image, read from the first bytes of it so it doesn't have to be downloaded to be compared. */
-    private suspend fun measureImage(url: String): Pair<Int, Int>? {
+    suspend fun measureImage(url: String): Pair<Int, Int>? {
         val size =
             imageSizes.getOrPut(url) {
                 try {

@@ -10,6 +10,8 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.track.TrackMetadataSync
+import eu.kanade.tachiyomi.data.track.TrackPreferences
+import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.LocalSource
@@ -72,6 +74,7 @@ class EditMangaDialog : DialogController {
                 onLoadTrackers = { loadTrackers(state) },
                 onApplyField = { field, serviceId -> applyField(state, field, serviceId) },
                 onPickCover = { url -> pickTrackerCover(state, url) },
+                measureCover = { url -> TrackMetadataSync().measureImage(url) },
                 canPasteCover = { activity.clipboardHasImage() },
                 onPasteCover = { activity.getClipboardImageUri()?.let(::updateCover) },
                 onAutofill = { autofillFromTracker(state) },
@@ -128,6 +131,16 @@ class EditMangaDialog : DialogController {
             languageName = { LocaleHelper.getSourceDisplayName(it, activity) },
             seriesTypeFor = { manga.seriesType(customTags = it.joinToString(", ")) },
         ).apply {
+            // 8SIX -->
+            coverLanguageOrder =
+                Injekt
+                    .get<TrackPreferences>()
+                    .mangabakaCoverLanguage()
+                    .get()
+                    .takeIf { it != MangaBaka.LANGUAGE_ANY }
+                    ?.let { listOf(it) }
+                    .orEmpty()
+            // 8SIX <--
             // Fields stay empty unless they differ from the source's values
             if (isLocal) {
                 if (manga.title != manga.url) title = manga.title

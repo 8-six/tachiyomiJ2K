@@ -1554,4 +1554,14 @@
     <string name="ui_density_spacious">Spacious</string>
     <string name="ui_density_comfortable">Comfortable</string>
     <string name="ui_density_compact">Compact</string>
+    <!-- 8SIX -->
+    <string name="cover_sort_volume">Volume</string>
+    <string name="cover_sort_language">Language</string>
+    <string name="cover_sort_tracker">Tracker order</string>
+    <string name="cover_this_manga">This manga</string>
+    <plurals name="cover_count">
+        <item quantity="one">%d cover</item>
+        <item quantity="other">%d covers</item>
+    </plurals>
+    <string name="cover_size_unknown">Size unknown</string>
 </resources>

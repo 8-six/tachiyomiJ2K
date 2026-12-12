@@ -2,9 +2,7 @@ package eu.kanade.tachiyomi.ui.manga
 
 import android.net.Uri
 import android.widget.ImageView
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,18 +13,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -53,11 +45,9 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -74,8 +64,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil.load
 import coil.request.Parameters
 import eu.kanade.tachiyomi.R
@@ -124,6 +112,10 @@ class EditMangaState(
     var coverPickerOpen by mutableStateOf(false)
     var coverBusy by mutableStateOf(false)
     var pickedCoverUrl by mutableStateOf<String?>(null)
+
+    // 8SIX: how the cover picker orders each tracker's covers, and the cover languages wanted first
+    var coverSort by mutableStateOf(CoverSort.VOLUME)
+    var coverLanguageOrder by mutableStateOf<List<String>>(emptyList())
     var pendingTag by mutableStateOf("")
     val tags = mutableStateListOf<String>()
 
@@ -176,6 +168,8 @@ class EditMangaActions(
     val onLoadTrackers: () -> Unit,
     val onApplyField: (TrackMangaMetadata.Field, Int) -> Unit,
     val onPickCover: (String) -> Unit,
+    // 8SIX: the size of a cover the tracker didn't give one for, read from the start of the image
+    val measureCover: suspend (String) -> Pair<Int, Int>?,
     val canPasteCover: () -> Boolean,
     val onPasteCover: () -> Unit,
     val onAutofill: () -> Unit,
@@ -558,187 +552,6 @@ private fun previewOf(
         TrackMangaMetadata.Field.STATUS -> metadata.status?.let { statuses.getOrNull(it) }
         TrackMangaMetadata.Field.COVER -> metadata.coverUrl
     }?.takeIf { it.isNotBlank() }
-
-/**
- * A grid of every cover that can be used, like the results of a search: the current one, the source's own and the
- * ones the trackers offer. Picking a tracker's cover downloads it.
- */
-@Composable
-private fun CoverPickerDialog(
-    state: EditMangaState,
-    actions: EditMangaActions,
-) {
-    LaunchedEffect(Unit) { actions.onLoadTrackers() }
-    Dialog(
-        onDismissRequest = { state.coverPickerOpen = false },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth(0.94f).fillMaxHeight(0.82f),
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.choose_cover), style = MaterialTheme.typography.titleLarge)
-                @OptIn(ExperimentalLayoutApi::class)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = {
-                        state.coverPickerOpen = false
-                        actions.onCoverClick()
-                    }) { Text(stringResource(R.string.cover_from_gallery)) }
-                    if (actions.canPasteCover()) {
-                        FilledTonalButton(onClick = {
-                            state.coverPickerOpen = false
-                            actions.onPasteCover()
-                        }) { Text(stringResource(android.R.string.paste)) }
-                    }
-                }
-                if (state.coverBusy) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    item {
-                        CoverCell(
-                            label = stringResource(R.string.cover_current),
-                            selected = state.cover is CoverChange.None && state.pickedCoverUrl == null,
-                            onClick = { state.coverPickerOpen = false },
-                            load = { it.loadManga(state.manga) },
-                        )
-                    }
-                    if (!state.isLocal) {
-                        item {
-                            CoverCell(
-                                label = stringResource(R.string.cover_source),
-                                selected = state.cover is CoverChange.Reset,
-                                onClick = {
-                                    state.cover = CoverChange.Reset
-                                    state.pickedCoverUrl = null
-                                    state.coverPickerOpen = false
-                                },
-                                load = {
-                                    it.load(state.manga) {
-                                        parameters(Parameters.Builder().set(MangaCoverFetcher.useCustomCover, false).build())
-                                    }
-                                },
-                            )
-                        }
-                    }
-                    state.trackers.forEach { source ->
-                        when (val data = state.trackerData[source.serviceId]) {
-                            is TrackerData.Loaded ->
-                                items(data.covers, key = { source.serviceId.toString() + it.url }) { cover ->
-                                    val size = if (cover.width != null && cover.height != null) " · ${cover.width}x${cover.height}" else ""
-                                    CoverCell(
-                                        label = coverTitle(cover),
-                                        detail = listOfNotNull(cover.note, source.name + size),
-                                        badge = cover.language?.uppercase(),
-                                        selected = state.pickedCoverUrl == cover.url,
-                                        onClick = { actions.onPickCover(cover.url) },
-                                        load = { it.load(cover.url) },
-                                    )
-                                }
-                            is TrackerData.Failed ->
-                                item(span = { GridItemSpan(maxLineSpan) }) {
-                                    Text(
-                                        "${source.name}: ${data.message}",
-                                        color = MaterialTheme.colorScheme.error,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                            else ->
-                                item(span = { GridItemSpan(maxLineSpan) }) {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                        Text(source.name, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                }
-                        }
-                    }
-                }
-                TextButton(onClick = { state.coverPickerOpen = false }, modifier = Modifier.align(Alignment.End)) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
-        }
-    }
-}
-
-/** "Volume 1", "Season 2" or plain "Cover" for covers the tracker doesn't describe. */
-@Composable
-private fun coverTitle(cover: TrackMangaMetadata.CoverCandidate): String {
-    val index = cover.index
-    return when (cover.type) {
-        "volume" -> if (index != null) stringResource(R.string.cover_volume, index) else stringResource(R.string.cover_generic)
-        "season" -> if (index != null) stringResource(R.string.cover_season, index) else stringResource(R.string.cover_generic)
-        null, "other" -> stringResource(R.string.cover_generic) + (index?.let { " $it" } ?: "")
-        else -> cover.type.replaceFirstChar { it.uppercase() } + (index?.let { " $it" } ?: "")
-    }
-}
-
-@Composable
-private fun CoverCell(
-    label: String,
-    detail: List<String> = emptyList(),
-    badge: String? = null,
-    selected: Boolean,
-    onClick: () -> Unit,
-    load: (ImageView) -> Unit,
-) {
-    // Same card shape and outline as the covers of the library
-    val shape = RoundedCornerShape(12.dp)
-    val outline =
-        if (selected) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        }
-    Column(modifier = Modifier.clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(2f / 3f)
-                    .clip(shape)
-                    .border(outline, shape),
-        ) {
-            AndroidView(
-                factory = { context -> ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP } },
-                update = { load(it) },
-                modifier = Modifier.fillMaxSize(),
-            )
-            if (badge != null) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                ) {
-                    Text(
-                        badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-            }
-        }
-        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        detail.forEach {
-            Text(
-                it,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

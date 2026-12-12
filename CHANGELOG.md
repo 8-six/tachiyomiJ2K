@@ -70,6 +70,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Edit details → Choose cover: laid out like global search, with a "This manga" row (current and source cover) and one row per tracker showing how many covers it has; the arrow opens a tracker's covers as a full grid. Covers can be sorted by volume/season number (default), by language (the MangaBaka cover language first) or in the tracker's own order, and every cover shows its resolution on it, read from the image when the tracker doesn't say.
 - Manga page: everything it opens takes the cover's colors as a whole Material 3 scheme (surfaces, containers, chips, switches, outlines), not just the accent: Edit details, tracking, scanlators, Sort & filter, the chapter long-press menu and its dialogs. Compose sheets get it on every Android version; XML sheets, menus and dialogs on Android 11+ (below that only their background is tinted).
 - Manga page: the floating reading button shows just the chapter ("Chapter 53"); its icon tells starting (play) from resuming (history).
 - Tabbed sheets (reader settings, library display, Recents options): the sheet is as tall as the tab that shows instead of the tallest tab, and grows or shrinks smoothly when switching tabs.
@@ -136,6 +137,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Tests for cover sorting (`CoverSortTest`).
 - Nightly workflow: creating the rolling `nightly` release is retried up to 3 times (cleaning up a half-created one in between), so a transient GitHub error no longer leaves no nightly release until the next push.
 - CI: removed the unused kapt plugin (no annotation processors are declared) and skipped the `formatKotlin` pre-build step when `CI` is set (CI never commits formatting). Measured on the nightly workflow this made no noticeable difference (4m43s vs 4m42s for the Gradle step): R8 minification (~2m10s), the non-incremental Kotlin compile (~45–70s), resource linking (~30s) and fixed job overhead dominate.
 - `TrackService.getRecommendations`/`supportsRecommendations`, with recommendation parsing in `TrackRecommendations` (unit tested for AniList, MyAnimeList and ComicK).

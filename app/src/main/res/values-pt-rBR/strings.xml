@@ -1509,4 +1509,15 @@
     <string name="ui_density_spacious">Espaçosa</string>
     <string name="ui_density_comfortable">Confortável</string>
     <string name="ui_density_compact">Compacta</string>
+    <!-- 8SIX -->
+    <string name="cover_sort_volume">Volume</string>
+    <string name="cover_sort_language">Idioma</string>
+    <string name="cover_sort_tracker">Ordem do rastreador</string>
+    <string name="cover_this_manga">Este mangá</string>
+    <plurals name="cover_count">
+        <item quantity="one">%d capa</item>
+        <item quantity="many">%d capas</item>
+        <item quantity="other">%d capas</item>
+    </plurals>
+    <string name="cover_size_unknown">Tamanho desconhecido</string>
 </resources>

@@ -910,19 +910,22 @@ class MangaHeaderHolder(
                 row.progress.isVisible = false
                 row.titleMoreIcon.isVisible = true
                 row.titleWrapper.setOnClickListener { controller.showSuggestions() }
-                // Same rhythm as "About this" above: a title-small heading 6dp under the button,
-                // cards 4dp under it, and no global-search min height or bottom padding
+                // Same heading as "About this" above (title small at its size and color), with room around it
+                // so the title isn't clipped and the cards don't crowd it
                 val appearance = android.util.TypedValue()
                 itemView.context.theme.resolveAttribute(R.attr.textAppearanceTitleSmall, appearance, true)
                 row.title.setTextAppearance(appearance.resourceId)
-                row.title.setTextColor(binding.mangaSummaryLabel.currentTextColor)
-                row.titleMoreIcon.updatePadding(top = 0, bottom = 0)
-                row.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 6.dpToPx }
+                row.title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, binding.mangaSummaryLabel.textSize)
+                row.title.updatePadding(top = 8.dpToPx, bottom = 8.dpToPx)
+                row.titleMoreIcon.updatePadding(top = 4.dpToPx, bottom = 4.dpToPx)
+                row.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 12.dpToPx }
                 row.sourceCard.minimumHeight = 0
-                row.sourceCard.updatePadding(top = 0, bottom = 0)
-                row.sourceCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
+                row.sourceCard.updatePadding(top = 4.dpToPx, bottom = 8.dpToPx)
+                row.sourceCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 2.dpToPx }
             }
         row.title.text = itemView.context.getString(R.string.suggestions)
+        // Every time, as the heading above takes the cover's colors once they're known
+        row.title.setTextColor(binding.mangaSummaryLabel.currentTextColor)
         // Just the heading, on one line: the source is the manga's own, already shown above
         row.subtitle.isVisible = false
         if (suggestions !== lastBoundSuggestions) {

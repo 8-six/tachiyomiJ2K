@@ -67,6 +67,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Manga page: the "Suggestions" heading has the same size and color as "About this" and more room above and below it, so it's no longer clipped or crowded by the covers.
 - Upcoming screen opens with a month calendar (like Mihon's): a dot under each day per expected series (up to three), today outlined, arrows to move between the months that have releases with a sliding animation, and a tap on a day scrolls the list to that day's series.
 - Manga page: the ⋮ menu no longer has the Chapters submenu, "Merge with another source", "Merged sources" or "Migrate". They are in a new "More options" section of the Sort and filter sheet, as switches (show hidden chapters, smart scanlator merge, show suggestions) and rows (scanlators, merge, merged sources, migrate), each shown only when it applies.
 - Manga page: the Suggestions heading now has the same spacing as "About this" (6dp under the reading button, cards 4dp under the heading), and the empty space under the cards is gone.

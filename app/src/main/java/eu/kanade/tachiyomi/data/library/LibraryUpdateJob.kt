@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.data.preference.DEVICE_ONLY_ON_WIFI
 import eu.kanade.tachiyomi.data.preference.MANGA_HAS_UNREAD
 import eu.kanade.tachiyomi.data.preference.MANGA_NON_COMPLETED
 import eu.kanade.tachiyomi.data.preference.MANGA_NON_READ
+import eu.kanade.tachiyomi.data.preference.MANGA_OUTSIDE_RELEASE_PERIOD
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.data.track.EnhancedTrackService
 import eu.kanade.tachiyomi.data.track.SmartCategorySync
@@ -45,6 +46,8 @@ import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.recents.upcoming.UpcomingEntries
+import eu.kanade.tachiyomi.util.chapter.ReleasePrediction
 import eu.kanade.tachiyomi.util.chapter.syncChaptersWithSource
 import eu.kanade.tachiyomi.util.chapter.syncChaptersWithTrackServiceTwoWay
 import eu.kanade.tachiyomi.util.manga.MangaShortcutManager
@@ -575,6 +578,15 @@ class LibraryUpdateJob(
 
     private fun filterMangaToUpdate(mangaToAdd: List<LibraryManga>): List<LibraryManga> {
         val restrictions = preferences.libraryUpdateMangaRestriction().get()
+        // 8SIX -->
+        val uploads =
+            if (MANGA_OUTSIDE_RELEASE_PERIOD in restrictions) {
+                UpcomingEntries.uploadDates(db, onlyOngoing = false)
+            } else {
+                emptyMap()
+            }
+        val now = System.currentTimeMillis()
+        // 8SIX <--
         return mangaToAdd.filter { manga ->
             when {
                 MANGA_NON_COMPLETED in restrictions && manga.status == SManga.COMPLETED -> {
@@ -586,6 +598,12 @@ class LibraryUpdateJob(
                 MANGA_NON_READ in restrictions && manga.totalChapters > 0 && !manga.hasRead -> {
                     skippedUpdates[manga] = context.getString(R.string.skipped_reason_not_started)
                 }
+                // 8SIX -->
+                MANGA_OUTSIDE_RELEASE_PERIOD in restrictions &&
+                    ReleasePrediction.isBeforeReleaseWindow(uploads[manga.id].orEmpty(), now) -> {
+                    skippedUpdates[manga] = context.getString(R.string.skipped_reason_not_expected)
+                }
+                // 8SIX <--
                 manga.update_strategy != UpdateStrategy.ALWAYS_UPDATE -> {
                     skippedUpdates[manga] = context.getString(R.string.skipped_reason_not_always_update)
                 }

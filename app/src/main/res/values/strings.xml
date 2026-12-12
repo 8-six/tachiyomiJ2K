@@ -1607,4 +1607,7 @@
     <string name="relation_other">Related</string>
     <string name="show_related_manga">Show related manga</string>
     <string name="show_related_manga_summary">Sequels, prequels and side stories AniList and MangaBaka list, above the suggestions</string>
+    <!-- 8SIX -->
+    <string name="pref_update_only_in_release_period">Not expected to release yet</string>
+    <string name="skipped_reason_not_expected">Skipped because no new chapter is expected yet</string>
 </resources>

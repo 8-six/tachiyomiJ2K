@@ -43,4 +43,31 @@ class ReleasePredictionTest {
         val predicted = ReleasePrediction.predictNext(uploads, now = 165 * day)
         assertEquals(171L, predicted!! / day)
     }
+
+    // 8SIX -->
+    @Test
+    fun weeklySeriesIsSkippedEarlyInTheWeek() {
+        val uploads = days(100, 107, 114, 121, 128)
+        assertEquals(true, ReleasePrediction.isBeforeReleaseWindow(uploads, now = 130 * day))
+    }
+
+    @Test
+    fun weeklySeriesIsUpdatedNearItsReleaseDay() {
+        val uploads = days(100, 107, 114, 121, 128)
+        // Expected on day 135, checked from a little before (a quarter of the gap, 1.75 days)
+        assertEquals(false, ReleasePrediction.isBeforeReleaseWindow(uploads, now = 133 * day + day / 2))
+        assertEquals(false, ReleasePrediction.isBeforeReleaseWindow(uploads, now = 140 * day))
+    }
+
+    @Test
+    fun seriesWithoutPatternIsNeverSkipped() {
+        assertEquals(false, ReleasePrediction.isBeforeReleaseWindow(days(100, 107), now = 108 * day))
+        assertEquals(false, ReleasePrediction.isBeforeReleaseWindow(emptyList(), now = 108 * day))
+    }
+
+    @Test
+    fun dailySeriesIsNeverSkipped() {
+        assertEquals(false, ReleasePrediction.isBeforeReleaseWindow(days(100, 101, 102, 103, 104), now = 104 * day + day / 2))
+    }
+    // 8SIX <--
 }

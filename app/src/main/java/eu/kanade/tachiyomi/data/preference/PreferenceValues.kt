@@ -8,6 +8,9 @@ const val MANGA_NON_COMPLETED = "manga_ongoing"
 const val MANGA_HAS_UNREAD = "manga_fully_read"
 const val MANGA_NON_READ = "manga_started"
 
+// 8SIX: skip series whose next chapter isn't due yet, see ReleasePrediction.isBeforeReleaseWindow
+const val MANGA_OUTSIDE_RELEASE_PERIOD = "manga_outside_release_period"
+
 const val MARK_DUPLICATE_CHAPTER_READ_NEW = "new"
 const val MARK_DUPLICATE_CHAPTER_READ_EXISTING = "existing"
 

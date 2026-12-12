@@ -31,14 +31,18 @@ object UpcomingEntries {
     ): List<UpcomingEntry> {
         val mangas = db.getFavoriteMangas().executeAsBlocking().filter { it.status == SManga.ONGOING }
         if (mangas.isEmpty()) return emptyList()
-        return build(mangas, ongoingUploadDates(db), now, latestChapterNumbers(db))
+        return build(mangas, uploadDates(db), now, latestChapterNumbers(db))
     }
 
     /**
      * Only the two columns the estimate needs, for ongoing library series: loading full chapter
      * objects for a whole library would allocate hundreds of thousands of them.
      */
-    private fun ongoingUploadDates(db: DatabaseHelper): Map<Long, List<Long>> {
+    fun uploadDates(
+        db: DatabaseHelper,
+        onlyOngoing: Boolean = true,
+    ): Map<Long, List<Long>> {
+        val statusFilter = if (onlyOngoing) "AND M.${MangaTable.COL_STATUS} = ${SManga.ONGOING}" else ""
         val query =
             RawQuery
                 .builder()
@@ -48,7 +52,7 @@ object UpcomingEntries {
                     FROM ${ChapterTable.TABLE} C
                     JOIN ${MangaTable.TABLE} M ON M.${MangaTable.COL_ID} = C.${ChapterTable.COL_MANGA_ID}
                     WHERE M.${MangaTable.COL_FAVORITE} = 1
-                    AND M.${MangaTable.COL_STATUS} = ${SManga.ONGOING}
+                    $statusFilter
                     AND C.${ChapterTable.COL_DATE_UPLOAD} > 0
                     """.trimIndent(),
                 ).build()

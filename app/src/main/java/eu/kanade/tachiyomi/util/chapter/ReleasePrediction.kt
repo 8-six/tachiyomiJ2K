@@ -40,6 +40,23 @@ object ReleasePrediction {
                 .coerceAtLeast(1)
         }
 
+    /**
+     * Whether a series' next chapter isn't due yet, so a library update can skip it: it's still more than a day (or a
+     * quarter of its usual gap, if longer) before the predicted date. Series without a steady pattern, released almost
+     * daily, or already past their predicted date (late, so worth checking) are never skipped.
+     */
+    fun isBeforeReleaseWindow(
+        uploadDates: List<Long>,
+        now: Long,
+    ): Boolean {
+        val releaseDays = releaseDays(uploadDates)
+        val median = medianGap(releaseDays) ?: return false
+        if (median < 2) return false
+        val expected = ((releaseDays.last() + median) * DAY_MILLIS).toLong()
+        val grace = maxOf(DAY_MILLIS, (median * DAY_MILLIS / 4).toLong())
+        return now < expected - grace
+    }
+
     private val DAY_MILLIS = TimeUnit.DAYS.toMillis(1)
 
     private fun releaseDays(uploadDates: List<Long>) =

@@ -91,6 +91,7 @@ import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
 import eu.kanade.tachiyomi.data.updater.AppUpdateJob
 import eu.kanade.tachiyomi.data.updater.AppUpdateNotifier
 import eu.kanade.tachiyomi.data.updater.AppUpdateResult
+import eu.kanade.tachiyomi.data.updater.NIGHTLY_URL
 import eu.kanade.tachiyomi.data.updater.RELEASE_URL
 import eu.kanade.tachiyomi.databinding.MainActivityBinding
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -1871,7 +1872,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     drawable = R.drawable.ic_close_24dp,
                 ),
             ),
-            title = getString(R.string.updated_to_, BuildConfig.VERSION_NAME),
+            title = getString(R.string.updated_to_, eu.kanade.tachiyomi.BuildInfo.displayVersion),
             showDivider = true,
             selectedId = 0,
             onMenuItemClicked = { _, item ->
@@ -1880,7 +1881,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                         val intent =
                             Intent(
                                 Intent.ACTION_VIEW,
-                                RELEASE_URL.toUri(),
+                                // 8SIX: a nightly is not the release its version name points to
+                                (if (eu.kanade.tachiyomi.BuildInfo.isNightly) NIGHTLY_URL else RELEASE_URL).toUri(),
                             )
                         startActivity(intent)
                     } catch (e: Throwable) {

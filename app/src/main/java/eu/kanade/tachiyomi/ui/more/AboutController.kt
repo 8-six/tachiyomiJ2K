@@ -101,6 +101,9 @@ class AboutController : SettingsController() {
                 summary =
                     if (BuildConfig.DEBUG) {
                         "r${BuildInfo.commitCount} (${BuildInfo.commitSha})"
+                    } else if (BuildInfo.isNightly) {
+                        // Nightlies keep the last release's version name; that version isn't what's installed
+                        "Nightly ${BuildInfo.commitSha} (${BuildConfig.VERSION_NAME}+)"
                     } else {
                         "${BuildConfig.VERSION_NAME} (${BuildInfo.commitSha})"
                     }

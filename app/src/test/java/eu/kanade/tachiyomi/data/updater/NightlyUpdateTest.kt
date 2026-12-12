@@ -87,4 +87,39 @@ class NightlyUpdateTest {
         // the release tag alone is no proof, the file name is
         assertFalse(NightlyUpdate.isNightlyUrl("https://github.com/x/nightly/releases/download/v1/tachiyomij2k-1.apk"))
     }
+
+    // 8SIX -->
+    private val compareJson =
+        """
+        {"status":"ahead","ahead_by":3,"total_commits":3,"commits":[
+          {"sha":"aaaaaaa1111","commit":{"message":"First change\n\nbody"}},
+          {"sha":"bbbbbbb2222","commit":{"message":"Second change"}},
+          {"sha":"ccccccc3333","commit":{"message":"Third change"}}
+        ]}
+        """.trimIndent()
+
+    @Test
+    fun `changes list only the commits ahead of the installed build, newest first`() {
+        val notes = NightlyUpdate.changesNotes(json.decodeFromString<GithubCompare>(compareJson))!!
+        val lines = notes.lines().filter { it.startsWith("- ") }
+        assertEquals(listOf("- Third change (ccccccc)", "- Second change (bbbbbbb)", "- First change (aaaaaaa)"), lines)
+        assertTrue(notes.contains("(3)"))
+    }
+
+    @Test
+    fun `no notes when the nightly is not ahead`() {
+        val behind = json.decodeFromString<GithubCompare>(compareJson.replace("\"ahead\"", "\"diverged\""))
+        assertNull(NightlyUpdate.changesNotes(behind))
+        assertNull(NightlyUpdate.changesNotes(GithubCompare("identical")))
+    }
+
+    @Test
+    fun `truncated comparisons say how many are left out`() {
+        val notes =
+            NightlyUpdate.changesNotes(
+                json.decodeFromString<GithubCompare>(compareJson.replace("\"ahead_by\":3", "\"ahead_by\":300")),
+            )!!
+        assertTrue(notes.contains("297 more"))
+    }
+    // 8SIX <--
 }

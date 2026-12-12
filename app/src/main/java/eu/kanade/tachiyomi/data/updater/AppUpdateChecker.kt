@@ -102,11 +102,29 @@ class AppUpdateChecker {
         if (release == null || release.nightlyCommit == null) return AppUpdateResult.NoNewUpdate
 
         return if (NightlyUpdate.isNewer(release.nightlyCommit, release.publishedAt, BuildInfo.commitSha, BuildInfo.buildTime)) {
-            AppUpdateResult.NewUpdate(release)
+            // 8SIX: the release notes list the latest commits of master, not what this update changes for the
+            // installed build; list the commits between the two builds instead when GitHub can tell
+            val changes = runCatching { release.nightlyCommit?.let { changesSinceInstalled(it) } }.getOrNull()
+            AppUpdateResult.NewUpdate(if (changes != null) release.copy(info = changes) else release)
         } else {
             AppUpdateResult.NoNewUpdate
         }
     }
+
+    // 8SIX -->
+
+    /**
+     * The commits between the installed build and [releaseCommit], newest first, as release notes. Null when the
+     * installed commit is unknown to GitHub (a local build) or the nightly is not ahead of it.
+     */
+    private suspend fun changesSinceInstalled(releaseCommit: String): String? {
+        val installed = BuildInfo.commitSha.takeIf { it.isNotBlank() } ?: return null
+        val compare =
+            getJson<GithubCompare>("https://api.github.com/repos/$GITHUB_REPO/compare/$installed...$releaseCommit")
+                ?: return null
+        return NightlyUpdate.changesNotes(compare)
+    }
+    // 8SIX <--
 
     /** The parsed response, or null if there is nothing there (yet), like a repo that has no release. */
     private suspend inline fun <reified T> getJson(url: String): T? {
@@ -168,3 +186,6 @@ val RELEASE_TAG: String by lazy {
 const val GITHUB_REPO: String = "8-six/tachiyomiJ2K"
 
 val RELEASE_URL = "https://github.com/$GITHUB_REPO/releases/tag/$RELEASE_TAG"
+
+// 8SIX
+val NIGHTLY_URL = "https://github.com/$GITHUB_REPO/releases/tag/${NightlyUpdate.TAG}"

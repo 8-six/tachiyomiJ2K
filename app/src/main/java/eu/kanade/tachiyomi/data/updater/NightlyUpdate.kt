@@ -55,4 +55,25 @@ object NightlyUpdate {
             releaseCommit != null
         }
     }
+
+    // 8SIX -->
+
+    /**
+     * Release notes listing what a nightly adds to the installed build: the subject line of each commit, newest
+     * first. Null unless the nightly is strictly ahead of the installed build.
+     */
+    fun changesNotes(compare: GithubCompare): String? {
+        if (compare.status != "ahead" || compare.commits.isEmpty()) return null
+        val lines =
+            compare.commits
+                .asReversed()
+                .map { "- ${it.commit.message.lineSequence().first().trim()} (${it.sha.take(7)})" }
+        val more = compare.aheadBy - compare.commits.size
+        return buildString {
+            append("### Changes since your build (").append(compare.aheadBy).append(")\n\n")
+            lines.forEach { append(it).append('\n') }
+            if (more > 0) append("- … and ").append(more).append(" more\n")
+        }
+    }
+    // 8SIX <--
 }

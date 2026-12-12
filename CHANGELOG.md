@@ -103,6 +103,8 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Nightly updates: the update dialog and notification listed the last 15 commits of master on every update, whatever build was installed. They now list only the commits between the installed nightly and the new one (from GitHub's compare API), newest first, and fall back to the release notes when GitHub cannot compare them (for example a self-made build).
+- Nightly builds no longer present themselves as the last release (1.8.1): About shows "Nightly <commit>", as do the ⋮ menu header and crash logs, and the "Updated to" sheet opens the nightly release page instead of the 1.8.1 one.
 - Compose bottom sheets (Edit details, Scanlators, tracker editor, feeds) now pass scrolling to the sheet: scrolling up while the sheet is half open expands it first, and pulling down at the top of the content collapses or closes it, like the other sheets.
 - Opening a manga no longer freezes the app before the page appears: its chapters and trackers were read from the database on the main thread. The page now opens at once with its header and the chapters fill in a moment later, without the row animation.
 - Settings → Advanced: "Check for beta releases" is greyed out while nightly builds are on, since nightlies replace release checks and the beta choice had no effect.
@@ -119,6 +121,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Nightly workflow builds with `BUILD_CHANNEL=nightly`, saved as the `build_channel` resource that `BuildInfo.isNightly` reads. Tests for the nightly change list.
 - Tests: `ReaderColorMatrixTest` (identity when off, inversion unchanged from before, dark pages keep hue, contrast keeps mid grey).
 - Database copies use SQLite's `VACUUM INTO`, supported on every Android version because the app bundles its own SQLite (requery 3.49). `DatabaseHelper` exposes its open helper for this. Backup restore already ran in transactions of 100 entries, so it needed no change for Hyoukan's "batched restore". SQLCipher encryption was not added (by choice). Tests: `DatabaseSnapshotsTest` (newest copy restored, damaged file and WAL kept aside, nothing deleted without a copy, quarantine limit).
 - Database v29: categories get `date_added` and `date_modified` columns (0 for existing ones). They are set when a category is created, renamed or has its settings changed; reordering doesn't count as a change. Backups store them as category fields 806/807; older backups restore with unknown dates. Tests: `CategorySorterTest` and a backup round trip in `BackupCategoryTest`.

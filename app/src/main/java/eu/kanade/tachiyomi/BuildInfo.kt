@@ -17,5 +17,12 @@ object BuildInfo {
     val betaCount: String get() = app.getString(R.string.build_beta_count)
     val commitSha: String get() = app.getString(R.string.build_commit_sha)
     val buildTime: String get() = app.getString(R.string.build_time)
+
+    /** Whether this is a nightly build: it keeps the last release's version name, so tell it by this. */
+    val isNightly: Boolean get() = app.getString(R.string.build_channel) == "nightly"
+
+    /** How to name this build to people: "Nightly <commit>" for nightlies, the version otherwise. */
+    val displayVersion: String
+        get() = if (isNightly) "Nightly $commitSha" else BuildConfig.VERSION_NAME
 }
 // 8SIX <--

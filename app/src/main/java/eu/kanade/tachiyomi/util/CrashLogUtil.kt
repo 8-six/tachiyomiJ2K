@@ -70,7 +70,7 @@ class CrashLogUtil(
     fun getDebugInfo(): String =
         """
         App ID: ${BuildConfig.APPLICATION_ID}
-        App version: ${BuildConfig.VERSION_NAME} (${BuildConfig.FLAVOR}, ${BuildInfo.commitSha}, ${BuildConfig.VERSION_CODE}, ${BuildInfo.buildTime})
+        App version: ${BuildInfo.displayVersion} (${BuildConfig.FLAVOR}, ${BuildInfo.commitSha}, ${BuildConfig.VERSION_CODE}, ${BuildInfo.buildTime})
         Android version: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})
         Android build ID: ${Build.DISPLAY}
         Device brand: ${Build.BRAND}

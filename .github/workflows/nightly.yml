@@ -46,6 +46,9 @@ jobs:
           cp .github/runner-files/ci-gradle.properties ~/.gradle/gradle.properties
 
       - name: Build app
+        # Marks the build as a nightly, so the app does not present it as the release it is based on
+        env:
+          BUILD_CHANNEL: nightly
         run: ./gradlew assembleStandardRelease --build-cache --stacktrace
 
       - name: Detect installed build-tools version

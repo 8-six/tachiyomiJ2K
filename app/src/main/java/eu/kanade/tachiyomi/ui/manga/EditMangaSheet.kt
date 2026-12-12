@@ -1,24 +1,30 @@
 package eu.kanade.tachiyomi.ui.manga
 
+import android.animation.ValueAnimator
 import android.net.Uri
-import android.widget.ImageView
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -66,7 +72,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import coil.load
 import coil.request.Parameters
 import eu.kanade.tachiyomi.R
@@ -196,137 +201,150 @@ fun EditMangaSheet(
     val manga = state.manga
     var compareOpen by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
-    // 8SIX: "See all" turns the sheet into a page of every tracker cover; back returns with the details as they were
-    if (state.coverGalleryOpen) {
-        TrackerCoverGallery(state, actions)
-        return
-    }
-    Column(modifier = Modifier.imePadding()) {
-        EditSheetHeader(actions)
-        Column(
-            modifier =
-                Modifier
-                    .verticalScroll(scroll)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // 8SIX: grouped cards in the cover's colors, like the settings of Material 3 apps.
-            // The cover card's header works like the chapter list's (sort, gallery, paste), and the trackers'
-            // covers are picked right below the cover, like global search rows.
-            EditCard(stringResource(R.string.cover), action = { CoverHeaderActions(state, actions) }) {
-                EditMangaCover(state, actions)
-                TrackerCoverRows(state, actions)
-            }
-
-            EditCard(
-                stringResource(R.string.edit_section_details),
-                // 8SIX: filling the fields from the trackers belongs with the fields
-                action = {
-                    if (state.trackers.isNotEmpty()) {
-                        HeaderIconButton(
-                            Icons.AutoMirrored.Filled.CompareArrows,
-                            stringResource(R.string.compare_trackers),
-                            { compareOpen = true },
-                        )
-                        HeaderIconButton(
-                            Icons.Default.AutoFixHigh,
-                            stringResource(R.string.autofill),
-                            actions.onAutofill,
-                            enabled = !state.autofillBusy,
-                        )
-                    }
-                },
+    // 8SIX: "See all" turns the sheet into a page of every tracker cover; back returns with the details as they were.
+    // Material 3 forward/backward motion between the two pages
+    AnimatedContent(
+        targetState = state.coverGalleryOpen,
+        transitionSpec = { editPageTransition(forward = targetState) },
+        label = "edit_page",
+    ) { gallery ->
+        if (gallery) {
+            TrackerCoverGallery(state, actions)
+            return@AnimatedContent
+        }
+        Column(modifier = Modifier.imePadding()) {
+            EditSheetHeader(actions)
+            Column(
+                modifier =
+                    Modifier
+                        .verticalScroll(scroll)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val local = state.isLocal
-                EditTextField(
-                    value = state.title,
-                    onValueChange = { state.title = it },
-                    label = stringResource(R.string.title),
-                    original = if (local) manga.url else manga.originalTitle,
-                    canRestore = !local,
-                    singleLine = true,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // 8SIX: grouped cards in the cover's colors, like the settings of Material 3 apps.
+                // The cover card's header works like the chapter list's (sort, gallery, paste), and the trackers'
+                // covers are picked right below the cover, like global search rows.
+                EditCard(stringResource(R.string.cover), action = { CoverHeaderActions(state, actions) }) {
+                    CoverRow(state, actions) { EditMangaCover(state, actions) }
+                }
+
+                EditCard(
+                    stringResource(R.string.edit_section_details),
+                    // 8SIX: filling the fields from the trackers belongs with the fields
+                    action = {
+                        if (state.trackers.isNotEmpty()) {
+                            HeaderIconButton(
+                                Icons.AutoMirrored.Filled.CompareArrows,
+                                stringResource(R.string.compare_trackers),
+                                { compareOpen = true },
+                            )
+                            HeaderIconButton(
+                                Icons.Default.AutoFixHigh,
+                                stringResource(R.string.autofill),
+                                actions.onAutofill,
+                                enabled = !state.autofillBusy,
+                            )
+                        }
+                    },
+                ) {
+                    val local = state.isLocal
                     EditTextField(
-                        state.author,
-                        { state.author = it },
-                        stringResource(R.string.author),
-                        original = manga.originalAuthor.takeIf { !local },
+                        value = state.title,
+                        onValueChange = { state.title = it },
+                        label = stringResource(R.string.title),
+                        original = if (local) manga.url else manga.originalTitle,
                         canRestore = !local,
                         singleLine = true,
-                        modifier = Modifier.weight(1f),
                     )
-                    EditTextField(
-                        state.artist,
-                        { state.artist = it },
-                        stringResource(R.string.artist),
-                        original = manga.originalArtist.takeIf { !local },
-                        canRestore = !local,
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                EditTextField(
-                    state.description,
-                    { state.description = it },
-                    stringResource(R.string.description),
-                    original = manga.originalDescription.takeIf { !local },
-                    canRestore = !local,
-                    minLines = 3,
-                )
-                if (local) {
-                    val languages = state.languages
-                    DropdownField(
-                        label = stringResource(R.string.language),
-                        options = languages.map(state.languageName),
-                        selected = languages.indexOf(state.lang).coerceAtLeast(0),
-                        onSelected = { state.lang = languages[it] },
-                    )
-                }
-            }
-
-            EditCard(stringResource(R.string.edit_section_classification)) {
-                val statuses = stringArrayResource(R.array.manga_statuses)
-                val types = stringArrayResource(R.array.series_type)
-                // Full width: long statuses like "Publishing finished" fit
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DropdownField(
-                        label = stringResource(R.string.status),
-                        options = statuses.toList(),
-                        selected = state.status.coerceIn(0, statuses.lastIndex),
-                        onSelected = { state.status = it },
-                        supportingText =
-                            manga.originalStatus
-                                .takeIf { !state.isLocal && it != state.status }
-                                ?.let { statuses.getOrNull(it) }
-                                ?.let { stringResource(R.string.source_value, it) },
-                    )
-                    DropdownField(
-                        label = stringResource(R.string.series_type),
-                        options = types.toList(),
-                        selected = (state.seriesType - 1).coerceIn(0, types.lastIndex),
-                        onSelected = { state.seriesType = it + 1 },
-                        supportingText = if (state.resetsReadingMode) stringResource(R.string.changing_will_reset_reading_mode) else null,
-                    )
-                }
-            }
-
-            EditCard(
-                title = stringResource(R.string.tags) + if (state.tags.isNotEmpty()) " (${state.tags.size})" else "",
-                action = {
-                    TextButton(onClick = actions.onResetTags) {
-                        Text(
-                            stringResource(
-                                if (manga.originalGenre.isNullOrBlank() || state.isLocal) R.string.clear_tags else R.string.reset_tags,
-                            ),
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        EditTextField(
+                            state.author,
+                            { state.author = it },
+                            stringResource(R.string.author),
+                            original = manga.originalAuthor.takeIf { !local },
+                            canRestore = !local,
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        EditTextField(
+                            state.artist,
+                            { state.artist = it },
+                            stringResource(R.string.artist),
+                            original = manga.originalArtist.takeIf { !local },
+                            canRestore = !local,
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                },
-            ) {
-                TagEditor(state)
-            }
+                    EditTextField(
+                        state.description,
+                        { state.description = it },
+                        stringResource(R.string.description),
+                        original = manga.originalDescription.takeIf { !local },
+                        canRestore = !local,
+                        minLines = 3,
+                    )
+                    if (local) {
+                        val languages = state.languages
+                        DropdownField(
+                            label = stringResource(R.string.language),
+                            options = languages.map(state.languageName),
+                            selected = languages.indexOf(state.lang).coerceAtLeast(0),
+                            onSelected = { state.lang = languages[it] },
+                        )
+                    }
+                }
 
-            Spacer(Modifier.height(16.dp))
+                EditCard(stringResource(R.string.edit_section_classification)) {
+                    val statuses = stringArrayResource(R.array.manga_statuses)
+                    val types = stringArrayResource(R.array.series_type)
+                    // Full width: long statuses like "Publishing finished" fit
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        DropdownField(
+                            label = stringResource(R.string.status),
+                            options = statuses.toList(),
+                            selected = state.status.coerceIn(0, statuses.lastIndex),
+                            onSelected = { state.status = it },
+                            supportingText =
+                                manga.originalStatus
+                                    .takeIf { !state.isLocal && it != state.status }
+                                    ?.let { statuses.getOrNull(it) }
+                                    ?.let { stringResource(R.string.source_value, it) },
+                        )
+                        DropdownField(
+                            label = stringResource(R.string.series_type),
+                            options = types.toList(),
+                            selected = (state.seriesType - 1).coerceIn(0, types.lastIndex),
+                            onSelected = { state.seriesType = it + 1 },
+                            supportingText =
+                                if (state.resetsReadingMode) {
+                                    stringResource(
+                                        R.string.changing_will_reset_reading_mode,
+                                    )
+                                } else {
+                                    null
+                                },
+                        )
+                    }
+                }
+
+                EditCard(
+                    title = stringResource(R.string.tags) + if (state.tags.isNotEmpty()) " (${state.tags.size})" else "",
+                    action = {
+                        TextButton(onClick = actions.onResetTags) {
+                            Text(
+                                stringResource(
+                                    if (manga.originalGenre.isNullOrBlank() || state.isLocal) R.string.clear_tags else R.string.reset_tags,
+                                ),
+                            )
+                        }
+                    },
+                ) {
+                    TagEditor(state)
+                }
+
+                Spacer(Modifier.height(16.dp))
+            }
         }
     }
 
@@ -498,58 +516,49 @@ private fun TagEditor(state: EditMangaState) {
 }
 // 8SIX <--
 
-@OptIn(ExperimentalFoundationApi::class)
+/**
+ * The cover being edited, the first cell of the cover row and the same size as the trackers' covers: a tap picks one
+ * from the gallery, a long press offers paste, and reset sits on it when there's something to reset to.
+ */
 @Composable
 private fun EditMangaCover(
     state: EditMangaState,
     actions: EditMangaActions,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    Box {
-        AndroidView(
-            factory = { context ->
-                ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    contentDescription = context.getString(R.string.cover_of_image)
+    // Read from the loaded image, so the current cover shows its size like the others
+    var loadedSize by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val canReset =
+        !state.isLocal &&
+            (state.cover is CoverChange.Custom || (state.cover is CoverChange.None && state.hasCustomCover))
+    CoverCell(
+        label = stringResource(R.string.cover_current),
+        selected = false,
+        onClick = actions.onCoverClick,
+        onLongClick = { if (actions.canPasteCover()) menuOpen = true },
+        size = loadedSize,
+        load = { view ->
+            view.contentDescription = view.context.getString(R.string.cover_of_image)
+            val onLoaded: (android.graphics.drawable.Drawable) -> Unit = {
+                if (it.intrinsicHeight > 0) {
+                    state.coverWide = it.intrinsicWidth.toFloat() / it.intrinsicHeight >= WIDE_COVER_RATIO
+                    loadedSize = it.intrinsicWidth to it.intrinsicHeight
                 }
-            },
-            update = { view ->
-                val onLoaded: (android.graphics.drawable.Drawable) -> Unit = {
-                    if (it.intrinsicHeight > 0) state.coverWide = it.intrinsicWidth.toFloat() / it.intrinsicHeight >= WIDE_COVER_RATIO
-                }
-                when (val change = state.cover) {
-                    is CoverChange.Custom -> view.load(change.uri) { listener(onSuccess = { _, r -> onLoaded(r.drawable) }) }
-                    CoverChange.Reset ->
-                        view.load(
-                            state.manga,
-                            builder = {
-                                parameters(Parameters.Builder().set(MangaCoverFetcher.useCustomCover, false).build())
-                                listener(onSuccess = { _, r -> onLoaded(r.drawable) })
-                            },
-                        )
-                    CoverChange.None -> view.loadManga(state.manga) { listener(onSuccess = { _, r -> onLoaded(r.drawable) }) }
-                }
-            },
-            modifier =
-                Modifier
-                    .then(
-                        if (state.coverWide) {
-                            Modifier.fillMaxWidth().aspectRatio(16f / 9f)
-                        } else {
-                            Modifier.size(width = 112.dp, height = 168.dp)
+            }
+            when (val change = state.cover) {
+                is CoverChange.Custom -> view.load(change.uri) { listener(onSuccess = { _, r -> onLoaded(r.drawable) }) }
+                CoverChange.Reset ->
+                    view.load(
+                        state.manga,
+                        builder = {
+                            parameters(Parameters.Builder().set(MangaCoverFetcher.useCustomCover, false).build())
+                            listener(onSuccess = { _, r -> onLoaded(r.drawable) })
                         },
-                    ).clip(RoundedCornerShape(12.dp))
-                    .combinedClickable(
-                        // 8SIX: the tracker covers are below; a tap opens the gallery
-                        onClick = actions.onCoverClick,
-                        onLongClick = { if (actions.canPasteCover()) menuOpen = true },
-                    ),
-        )
-        // 8SIX -->
-        // Reset sits on the cover, and only when there is something to reset to
-        val canReset =
-            !state.isLocal &&
-                (state.cover is CoverChange.Custom || (state.cover is CoverChange.None && state.hasCustomCover))
+                    )
+                CoverChange.None -> view.loadManga(state.manga) { listener(onSuccess = { _, r -> onLoaded(r.drawable) }) }
+            }
+        },
+    ) {
         if (canReset) {
             FilledTonalIconButton(
                 onClick = {
@@ -561,7 +570,6 @@ private fun EditMangaCover(
                 Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.reset_cover), modifier = Modifier.size(18.dp))
             }
         }
-        // 8SIX <--
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(android.R.string.paste)) },
@@ -573,6 +581,23 @@ private fun EditMangaCover(
         }
     }
 }
+
+/**
+ * Material 3 forward and backward motion for the sheet's pages: the incoming page slides a tenth of the width from
+ * the side it lives on and fades in after the outgoing one has faded out (emphasized decelerate in, accelerate out).
+ * Only fades when animations are reduced.
+ */
+private fun editPageTransition(forward: Boolean): ContentTransform {
+    val enterFade = fadeIn(tween(durationMillis = 300, delayMillis = 100, easing = EmphasizedDecelerate))
+    val exitFade = fadeOut(tween(durationMillis = 100, easing = EmphasizedAccelerate))
+    if (!ValueAnimator.areAnimatorsEnabled()) return enterFade togetherWith exitFade
+    val direction = if (forward) 1 else -1
+    return (slideInHorizontally(tween(400, easing = EmphasizedDecelerate)) { direction * it / 10 } + enterFade) togetherWith
+        (slideOutHorizontally(tween(400, easing = EmphasizedDecelerate)) { -direction * it / 10 } + exitFade)
+}
+
+private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
 @Composable
 private fun EditTextField(

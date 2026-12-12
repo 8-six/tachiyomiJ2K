@@ -1,11 +1,16 @@
 package eu.kanade.tachiyomi.ui.manga
 
 import android.widget.ImageView
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,6 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -50,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +66,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import coil.load
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
+import kotlin.coroutines.cancellation.CancellationException
 
 // 8SIX -->
 
@@ -77,17 +85,18 @@ private fun EditMangaState.allTrackerCovers(): List<Pair<TrackerSource, TrackMan
 }
 
 /**
- * The covers of the manga's trackers in one row under the cover, scrolled sideways like a global search row, with
- * "See all" opening them in a grid per tracker ([TrackerCoverGallery]). While trackers still answer, a spinner ends
- * the row; their covers join it as they come. Every cover shows its size so the sharpest is easy to find.
+ * The cover and every tracker's covers in one row, scrolled sideways like a global search row: the current cover
+ * first, then the trackers' covers as they come (a spinner ends the row while trackers still answer), then "See all",
+ * which opens them in a grid per tracker ([TrackerCoverGallery]). Under each cover: its name, then its language and
+ * size, then where it's from, so the sharpest is easy to find.
  */
 @Composable
-internal fun TrackerCoverRows(
+internal fun CoverRow(
     state: EditMangaState,
     actions: EditMangaActions,
+    current: @Composable () -> Unit,
 ) {
-    if (state.trackers.isEmpty()) return
-    LaunchedEffect(state.trackers) { actions.onLoadTrackers() }
+    if (state.trackers.isNotEmpty()) LaunchedEffect(state.trackers) { actions.onLoadTrackers() }
     val covers = state.allTrackerCovers()
     val loading =
         state.trackers.any {
@@ -95,16 +104,11 @@ internal fun TrackerCoverRows(
                 state.trackerData[it.serviceId] !is TrackerData.Failed
         }
     val failed = state.trackers.mapNotNull { source -> (state.trackerData[source.serviceId] as? TrackerData.Failed)?.let { source to it } }
-    if (covers.isEmpty() && !loading && failed.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        CoverSection(
-            title = stringResource(R.string.tracker_covers),
-            count = covers.size.takeIf { it > 0 },
-            onSeeAll = { state.coverGalleryOpen = true }.takeIf { covers.size > 3 },
-        )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "current") { current() }
             items(covers, key = { (source, cover) -> "${source.serviceId}:${cover.url}" }) { (source, cover) ->
-                TrackerCoverCell(state, actions, source, cover)
+                TrackerCoverCell(state, actions, source, cover, modifier = Modifier.animateItem())
             }
             if (loading) {
                 item(key = "loading") {
@@ -112,6 +116,9 @@ internal fun TrackerCoverRows(
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                     }
                 }
+            }
+            if (covers.size > 3) {
+                item(key = "see_all") { SeeAllCell(covers.size, Modifier.animateItem()) { state.coverGalleryOpen = true } }
             }
         }
         failed.forEach { (source, data) ->
@@ -126,6 +133,36 @@ internal fun TrackerCoverRows(
     }
 }
 
+/** The row's last cell: as big as a cover, opening every tracker cover. */
+@Composable
+private fun SeeAllCell(
+    count: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier.width(CELL_WIDTH), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Surface(
+            onClick = onClick,
+            shape = shape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(28.dp))
+                Text(stringResource(R.string.see_all), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        Text(
+            pluralStringResource(R.plurals.cover_count, count, count),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
 @Composable
 private fun TrackerCoverCell(
     state: EditMangaState,
@@ -133,12 +170,13 @@ private fun TrackerCoverCell(
     source: TrackerSource,
     cover: TrackMangaMetadata.CoverCandidate,
     modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
     onPicked: () -> Unit = {},
 ) {
     CoverCell(
         label = coverTitle(cover),
         detail = listOfNotNull(source.name, cover.note).joinToString(" · "),
-        badge = cover.language?.uppercase(),
+        language = cover.language?.uppercase(),
         size = if (cover.width != null && cover.height != null) cover.width to cover.height else null,
         measure = { actions.measureCover(cover.url) },
         measureKey = cover.url,
@@ -151,6 +189,7 @@ private fun TrackerCoverCell(
         },
         load = { it.load(cover.url) },
         modifier = modifier,
+        fillWidth = fillWidth,
     )
 }
 
@@ -163,8 +202,35 @@ internal fun TrackerCoverGallery(
     state: EditMangaState,
     actions: EditMangaActions,
 ) {
-    androidx.activity.compose.BackHandler { state.coverGalleryOpen = false }
-    Column(Modifier.fillMaxSize()) {
+    // Predictive back: the page shrinks and moves toward the swipe's edge as it's dragged, then goes back to the
+    // details; a cancelled swipe springs it back
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    var backFromLeft by remember { mutableStateOf(true) }
+    PredictiveBackHandler { events ->
+        try {
+            events.collect {
+                backProgress = it.progress
+                backFromLeft = it.swipeEdge == BackEventCompat.EDGE_LEFT
+            }
+            state.coverGalleryOpen = false
+        } catch (e: CancellationException) {
+            backProgress = 0f
+            throw e
+        }
+    }
+    val progress by animateFloatAsState(backProgress, spring(dampingRatio = 0.9f, stiffness = 1400f), label = "back")
+    Column(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                val scale = 1f - 0.1f * progress
+                scaleX = scale
+                scaleY = scale
+                translationX = (if (backFromLeft) 1f else -1f) * 8.dp.toPx() * progress
+                shape = RoundedCornerShape(28.dp * progress)
+                clip = progress > 0f
+            },
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -211,7 +277,7 @@ internal fun TrackerCoverGallery(
                         actions,
                         source,
                         cover,
-                        modifier = Modifier.fillMaxWidth(),
+                        fillWidth = true,
                         onPicked = { state.coverGalleryOpen = false },
                     )
                 }
@@ -342,24 +408,28 @@ private fun coverTitle(cover: TrackMangaMetadata.CoverCandidate): String {
     }
 }
 
+/** A cover as in the library (card shape and outline) with its name, language and size, and origin under it. */
 @Composable
-private fun CoverCell(
+internal fun CoverCell(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     load: (ImageView) -> Unit,
     detail: String? = null,
-    badge: String? = null,
+    language: String? = null,
     size: Pair<Int, Int>? = null,
     measure: (suspend () -> Pair<Int, Int>?)? = null,
     measureKey: String? = null,
     modifier: Modifier = Modifier,
+    // In a grid cell rather than the row
+    fillWidth: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     // The size the tracker gave, or read from the image itself; null while that is still being read
     val knownSize by produceState<Pair<Int, Int>?>(initialValue = size, size, measureKey) {
         if (size == null && measure != null) value = measure() ?: (0 to 0)
     }
-    // Same card shape and outline as the covers of the library
     val shape = RoundedCornerShape(12.dp)
     val outline =
         if (selected) {
@@ -367,8 +437,21 @@ private fun CoverCell(
         } else {
             BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         }
+    val sizeText =
+        if (measure != null || size != null) {
+            when (val s = knownSize) {
+                null -> "…"
+                0 to 0 -> stringResource(R.string.cover_size_unknown)
+                else -> "${s.first}×${s.second}"
+            }
+        } else {
+            null
+        }
     Column(
-        modifier = modifier.then(if (modifier == Modifier) Modifier.width(CELL_WIDTH) else Modifier).clickable(onClick = onClick),
+        modifier =
+            modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(CELL_WIDTH))
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Box(
@@ -384,39 +467,19 @@ private fun CoverCell(
                 update = { load(it) },
                 modifier = Modifier.fillMaxSize(),
             )
-            if (badge != null) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
-                ) {
-                    Text(
-                        badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-            }
-            // The size on the cover itself, like a quality badge
-            if (measure != null || size != null) {
-                val text =
-                    when (val s = knownSize) {
-                        null -> "…"
-                        0 to 0 -> stringResource(R.string.cover_size_unknown)
-                        else -> "${s.first}×${s.second}"
-                    }
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
-                ) {
-                    Text(text, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                }
-            }
+            overlay()
         }
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val info = listOfNotNull(language, sizeText).joinToString(" · ")
+        if (info.isNotEmpty()) {
+            Text(
+                info,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (detail != null) {
             Text(
                 detail,

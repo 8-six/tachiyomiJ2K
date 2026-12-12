@@ -5,6 +5,7 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.PathInterpolator
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.changehandler.AnimatorChangeHandler
 import com.bluelinelabs.conductor.changehandler.FadeChangeHandler
@@ -29,7 +30,16 @@ class FadeChangeHandler : AnimatorChangeHandler {
         val animator = AnimatorSet()
         if (to != null) {
             val start = if (toAddedToContainer) 0F else to.alpha
-            animator.play(ObjectAnimator.ofFloat(to, View.ALPHA, start, 1f))
+            animator.play(
+                ObjectAnimator.ofFloat(to, View.ALPHA, start, 1f).apply {
+                    // 8SIX: an opened page is opaque within the first frames (Material 3 emphasized decelerate)
+                    // instead of after a slow-starting 300 ms fade
+                    if (isPush) {
+                        duration = 150
+                        interpolator = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
+                    }
+                },
+            )
         }
         if (from != null && (!isPush || removesFromViewOnPush)) {
             animator.play(ObjectAnimator.ofFloat(from, View.ALPHA, 0f))

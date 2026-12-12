@@ -1226,6 +1226,10 @@
     <string name="no_duplicates_found">Nenhuma série está na sua biblioteca mais de uma vez</string>
     <string name="duplicate_read_progress">%1$d de %2$d capítulos lidos</string>
     <string name="view_all_upcoming">Ver todos os próximos lançamentos</string>
+    <string name="upcoming_this_week">Esta semana</string>
+    <string name="upcoming_next_week">Próxima semana</string>
+    <string name="upcoming_later">Mais tarde</string>
+    <string name="open_library">Abrir biblioteca</string>
     <string name="no_upcoming_series">Nenhuma série da sua biblioteca tem um histórico de lançamentos regular o bastante para estimar o próximo capítulo</string>
     <plurals name="upcoming_interval">
         <item quantity="one">Geralmente a cada dia · estimado</item>
@@ -1525,9 +1529,6 @@
     <string name="mangabaka_cover_language_info">Os idiomas em que a capa do MangaBaka é procurada. Se nenhum deles tiver capa, ou todos estiverem desativados, qualquer idioma é usado.</string>
     <string name="compare_trackers">Comparar e escolher</string>
     <string name="autofill">Preencher</string>
-    <!-- 8SIX -->
-    <string name="edit_change_cover">Trocar capa</string>
-    <string name="edit_from_trackers">Dos rastreadores</string>
     <string name="keep_current">Manter atual</string>
     <string name="all_from_tracker">Tudo do %1$s</string>
     <string name="apply_count">Aplicar (%1$d)</string>

@@ -11,8 +11,10 @@ import eu.kanade.tachiyomi.databinding.UpcomingControllerBinding
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.util.view.GroupedRowDivider
+import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.scrollViewWith
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
+import eu.kanade.tachiyomi.widget.EmptyView
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -79,7 +81,16 @@ class UpcomingController : BaseController<UpcomingControllerBinding>() {
                 }
             adapter?.submit(entries)
             if (entries.isEmpty()) {
-                binding.emptyView.show(R.drawable.ic_calendar_text_outline_24dp, R.string.no_upcoming_series)
+                binding.emptyView.show(
+                    R.drawable.ic_calendar_text_outline_24dp,
+                    R.string.no_upcoming_series,
+                    listOf(
+                        EmptyView.Action(R.string.open_library) {
+                            val nav = activityBinding?.let { it.bottomNav ?: it.sideNav }
+                            nav?.selectedItemId = R.id.nav_library
+                        },
+                    ),
+                )
             } else {
                 binding.emptyView.hide()
             }

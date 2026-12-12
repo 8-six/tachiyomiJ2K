@@ -217,9 +217,20 @@ private fun DayCell(
             fontWeight = if (count > 0 || isToday) FontWeight.SemiBold else FontWeight.Normal,
             color = textColor,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.height(6.dp).padding(top = 2.dp)) {
-            repeat(count.coerceAtMost(3)) {
-                Box(Modifier.size(4.dp).clip(CircleShape).background(if (isSelected) colors.onPrimary else colors.primary))
+        // 8SIX: dots for a few series, a count badge for a busy day
+        if (count > 3) {
+            Text(
+                "+$count",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isSelected) colors.onPrimary else colors.primary,
+                modifier = Modifier.height(10.dp),
+            )
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.height(6.dp).padding(top = 2.dp)) {
+                repeat(count) {
+                    Box(Modifier.size(4.dp).clip(CircleShape).background(if (isSelected) colors.onPrimary else colors.primary))
+                }
             }
         }
         Spacer(Modifier.height(2.dp))

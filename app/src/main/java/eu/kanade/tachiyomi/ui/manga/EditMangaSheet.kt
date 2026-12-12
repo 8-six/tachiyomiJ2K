@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -41,14 +39,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -68,7 +65,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil.load
@@ -115,7 +111,9 @@ class EditMangaState(
     var autofillBusy by mutableStateOf(false)
     var trackers by mutableStateOf<List<TrackerSource>>(emptyList())
     val trackerData = mutableStateMapOf<Int, TrackerData>()
-    var coverPickerOpen by mutableStateOf(false)
+
+    // 8SIX: whether the manga has a cover of its own that resetting would remove
+    var hasCustomCover by mutableStateOf(false)
     var coverBusy by mutableStateOf(false)
     var pickedCoverUrl by mutableStateOf<String?>(null)
 
@@ -201,63 +199,35 @@ fun EditMangaSheet(
                 Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // 8SIX: grouped cards in the cover's colors, like the settings of Material 3 apps
-            EditCard(stringResource(R.string.cover)) {
-                // 8SIX: one row per source: a labelled main action and its icon-only companion
-                val coverActions: @Composable (Modifier) -> Unit = { modifier ->
-                    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            FilledTonalButton(
-                                onClick = { state.coverPickerOpen = true },
-                                contentPadding = CompactButtonPadding,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.edit_change_cover), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            if (!state.isLocal) {
-                                OutlinedIconButton(onClick = { state.cover = CoverChange.Reset }) {
-                                    Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.reset_cover))
-                                }
-                            }
-                        }
-                        if (state.trackers.isNotEmpty()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                FilledTonalButton(
-                                    onClick = { compareOpen = true },
-                                    contentPadding = CompactButtonPadding,
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.CompareArrows,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.edit_from_trackers), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                                OutlinedIconButton(onClick = actions.onAutofill, enabled = !state.autofillBusy) {
-                                    Icon(Icons.Default.AutoFixHigh, contentDescription = stringResource(R.string.autofill))
-                                }
-                            }
-                        }
-                    }
-                }
-                if (state.coverWide) {
-                    EditMangaCover(state, actions)
-                    coverActions(Modifier.fillMaxWidth())
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        EditMangaCover(state, actions)
-                        coverActions(Modifier.weight(1f))
-                    }
-                }
+            // 8SIX: grouped cards in the cover's colors, like the settings of Material 3 apps.
+            // The cover card's header works like the chapter list's (sort, gallery, paste), and the trackers'
+            // covers are picked right below the cover, like global search rows.
+            EditCard(stringResource(R.string.cover), action = { CoverHeaderActions(state, actions) }) {
+                EditMangaCover(state, actions)
+                TrackerCoverRows(state, actions)
             }
 
-            EditCard(stringResource(R.string.edit_section_details)) {
+            EditCard(
+                stringResource(R.string.edit_section_details),
+                // 8SIX: filling the fields from the trackers belongs with the fields
+                action = {
+                    if (state.trackers.isNotEmpty()) {
+                        HeaderIconButton(
+                            Icons.AutoMirrored.Filled.CompareArrows,
+                            stringResource(R.string.compare_trackers),
+                            { compareOpen = true },
+                        )
+                        HeaderIconButton(
+                            Icons.Default.AutoFixHigh,
+                            stringResource(R.string.autofill),
+                            actions.onAutofill,
+                            enabled = !state.autofillBusy,
+                        )
+                    }
+                },
+            ) {
                 val local = state.isLocal
                 EditTextField(
                     value = state.title,
@@ -352,14 +322,13 @@ fun EditMangaSheet(
     }
 
     if (compareOpen) TrackerCompareDialog(state, actions, onDismiss = { compareOpen = false })
-    if (state.coverPickerOpen) CoverPickerDialog(state, actions)
 }
 
 @Composable
 private fun EditSheetHeader(actions: EditMangaActions) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -389,11 +358,11 @@ private fun EditCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -404,7 +373,8 @@ private fun EditCard(
                 )
                 action?.invoke()
             }
-            content()
+            // The header's end padding is smaller so its icons line up with the card's edge
+            Column(modifier = Modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
         }
     }
 }
@@ -561,10 +531,28 @@ private fun EditMangaCover(
                         },
                     ).clip(RoundedCornerShape(12.dp))
                     .combinedClickable(
-                        onClick = { state.coverPickerOpen = true },
+                        // 8SIX: the tracker covers are below; a tap opens the gallery
+                        onClick = actions.onCoverClick,
                         onLongClick = { if (actions.canPasteCover()) menuOpen = true },
                     ),
         )
+        // 8SIX -->
+        // Reset sits on the cover, and only when there is something to reset to
+        val canReset =
+            !state.isLocal &&
+                (state.cover is CoverChange.Custom || (state.cover is CoverChange.None && state.hasCustomCover))
+        if (canReset) {
+            FilledTonalIconButton(
+                onClick = {
+                    state.cover = CoverChange.Reset
+                    state.pickedCoverUrl = null
+                },
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp),
+            ) {
+                Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.reset_cover), modifier = Modifier.size(18.dp))
+            }
+        }
+        // 8SIX <--
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(android.R.string.paste)) },
@@ -660,7 +648,3 @@ private fun DropdownField(
 
 // Covers at least this wide (width/height) switch the sheet to a panorama header
 private const val WIDE_COVER_RATIO = 1.2f
-
-// 8SIX -->
-private val CompactButtonPadding = PaddingValues(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-// 8SIX <--

@@ -1,16 +1,20 @@
 package eu.kanade.tachiyomi.ui.recents.upcoming
 
+import android.graphics.Typeface
 import android.text.format.DateUtils
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
@@ -47,15 +51,22 @@ class UpcomingAdapter(
     sealed interface Row {
         data object Calendar : Row
 
+        /** "This week" / "Next week" / "Later". */
+        data class Group(
+            @StringRes val label: Int,
+        ) : Row
+
         data class Day(
             val dayStart: Long,
             val count: Int,
+            val today: Boolean,
         ) : Row
 
         data class Series(
             val entry: UpcomingEntry,
             val first: Boolean,
             val last: Boolean,
+            val today: Boolean,
         ) : Row
     }
 
@@ -76,14 +87,24 @@ class UpcomingAdapter(
                 .groupingBy { Instant.ofEpochMilli(it.expected).atZone(zone).toLocalDate() }
                 .eachCount()
         calendarLastMonth = calendarCounts.keys.maxOrNull()?.let { YearMonth.from(it) } ?: YearMonth.now()
-        rows =
-            listOf(Row.Calendar) +
-            entries
-                .groupBy { startOfDay(it.expected) }
-                .flatMap { (day, items) ->
-                    listOf(Row.Day(day, items.size)) +
-                        items.mapIndexed { index, entry -> Row.Series(entry, index == 0, index == items.lastIndex) }
+        val today = startOfDay(System.currentTimeMillis())
+        val built = mutableListOf<Row>(Row.Calendar)
+        var group: Int? = null
+        entries
+            .groupBy { startOfDay(it.expected) }
+            .forEach { (day, items) ->
+                val label = groupLabel(((day - today) / DateUtils.DAY_IN_MILLIS).toInt())
+                if (label != group) {
+                    group = label
+                    built += Row.Group(label)
                 }
+                val isToday = day == today
+                built += Row.Day(day, items.size, isToday)
+                items.forEachIndexed { index, entry ->
+                    built += Row.Series(entry, index == 0, index == items.lastIndex, isToday)
+                }
+            }
+        rows = built
         @Suppress("NotifyDataSetChanged")
         notifyDataSetChanged()
     }
@@ -93,6 +114,7 @@ class UpcomingAdapter(
     override fun getItemViewType(position: Int) =
         when (rows[position]) {
             Row.Calendar -> TYPE_CALENDAR
+            is Row.Group -> TYPE_GROUP
             is Row.Day -> TYPE_DAY
             is Row.Series -> TYPE_SERIES
         }
@@ -110,6 +132,7 @@ class UpcomingAdapter(
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_CALENDAR -> CalendarHolder(ComposeView(parent.context))
+            TYPE_GROUP -> GroupHolder(inflater.inflate(R.layout.recent_chapters_section_item, parent, false))
             TYPE_DAY -> DayHolder(inflater.inflate(R.layout.recent_chapters_section_item, parent, false))
             else -> SeriesHolder(RecentMangaItemBinding.inflate(inflater, parent, false))
         }
@@ -121,8 +144,9 @@ class UpcomingAdapter(
     ) {
         when (val row = rows[position]) {
             Row.Calendar -> Unit
-            is Row.Day -> (holder as DayHolder).bind(row)
-            is Row.Series -> (holder as SeriesHolder).bind(row)
+            is Row.Group -> (holder as? GroupHolder)?.bind(row)
+            is Row.Day -> (holder as? DayHolder)?.bind(row)
+            is Row.Series -> (holder as? SeriesHolder)?.bind(row)
         }
     }
 
@@ -140,7 +164,7 @@ class UpcomingAdapter(
         }
     }
 
-    private class DayHolder(
+    private class GroupHolder(
         view: View,
     ) : RecyclerView.ViewHolder(view) {
         private val title: TextView = view.findViewById(R.id.section_text)
@@ -149,10 +173,36 @@ class UpcomingAdapter(
             view.findViewById<View>(R.id.last_updated_text).isVisible = false
         }
 
+        fun bind(row: Row.Group) {
+            title.setText(row.label)
+        }
+    }
+
+    private class DayHolder(
+        view: View,
+    ) : RecyclerView.ViewHolder(view) {
+        private val title: TextView = view.findViewById(R.id.section_text)
+
+        init {
+            view.findViewById<View>(R.id.last_updated_text).isVisible = false
+            // 8SIX: a day sits under its week heading, so it is a step smaller
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            title.setPadding(title.paddingLeft, 10.dpToPx, title.paddingRight, 4.dpToPx)
+        }
+
         /** Same heading as the Recents date headers: relative day and number of series. */
         fun bind(row: Row.Day) {
             val day = upcomingDayLabel(itemView.context, row.dayStart)
             title.text = itemView.resources.getQuantityString(R.plurals.n_manga_on_date, row.count, day, row.count)
+            // Today in the accent color, the other days like the Recents headings
+            title.setTextColor(
+                if (row.today) {
+                    itemView.context.getResourceColor(androidx.appcompat.R.attr.colorPrimary)
+                } else {
+                    itemView.context.getResourceColor(R.attr.actionBarTintColor)
+                },
+            )
+            title.typeface = if (row.today) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
     }
 
@@ -166,12 +216,33 @@ class UpcomingAdapter(
         fun bind(row: Row.Series) {
             bindUpcomingRow(binding, row.entry, showDay = false, onClick = onClick)
             setUpcomingRowCorners(binding, row.first, row.last)
+            // 8SIX: today's group sits on a tonal container
+            val context = binding.root.context
+            val base = context.getResourceColor(R.attr.colorSurfaceContainerLowest)
+            val color =
+                if (row.today) {
+                    ColorUtils.blendARGB(base, context.getResourceColor(androidx.appcompat.R.attr.colorPrimary), 0.12f)
+                } else {
+                    base
+                }
+            binding.recentCard.setCardBackgroundColor(color)
+            binding.card.setCardBackgroundColor(color)
         }
     }
 
     companion object {
         private const val TYPE_DAY = 0
         private const val TYPE_CALENDAR = 2
+        private const val TYPE_GROUP = 3
+
+        @StringRes
+        private fun groupLabel(daysAhead: Int): Int =
+            when {
+                daysAhead < 7 -> R.string.upcoming_this_week
+                daysAhead < 14 -> R.string.upcoming_next_week
+                else -> R.string.upcoming_later
+            }
+
         const val TYPE_SERIES = 1
 
         fun startOfDay(millis: Long): Long =

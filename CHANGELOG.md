@@ -71,8 +71,14 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Edit details, cover card reworked:
+  - The trackers' covers are picked right in the sheet, below the cover, like global search rows (a row per tracker with its count; rows with many covers open into a grid). The "Choose cover" window is gone.
+  - The card's header works like the chapter list's: the cover order (Volume / Language / Tracker) as a text button with a menu, then "From gallery" and "Paste" icons. Tapping the cover also opens the gallery.
+  - "Reset cover" is a small button on the cover itself, shown only when there is a custom or newly picked cover to undo.
+  - "Compare and choose" and "Autofill" moved to the Details card's header as icons, next to the fields they fill.
+  - Card headings and the sheet's header take less vertical room.
+- Upcoming screen: days are grouped under "This week" / "Next week" / "Later" headings, with each day a step smaller; today's date is in the accent color and bold, and its series sit on a tinted card. Calendar days with more than three series show a "+N" count instead of dots. The empty state has an "Open library" button. Chapter numbers and a known/estimated distinction are not shown: every date is an estimate and the data has no next-chapter number. Not device-tested.
 - Upcoming: day headings and rows show "Today", "Tomorrow", then the weekday and date for the week ahead ("Fri, Dec 18") and the date after that, instead of "In 12 days". In the calendar, days with releases get a soft tinted fill and the selected day morphs from a circle into a rounded square. Not device-tested.
-- Edit details: the cover actions are two inline rows with icons, "Change cover" with an icon-only reset, and "From trackers" (compare and choose) with an icon-only autofill; the sheet's padding is tighter.
 - Library category headers: the collapse arrow has the same size and spacing as the sort button's arrow.
 - The global "⋮" menu (Settings / Stats / About) opens faster: only its card animates (on a GPU layer) instead of the whole full-screen window, which made the system redo the blur behind it every frame.
 - Upcoming calendar: the selected day now eases in with a spring animation (Material 3 Expressive motion), day cells are on the 4dp spacing scale, and each day is announced by screen readers with its date and number of series. Not device-tested.

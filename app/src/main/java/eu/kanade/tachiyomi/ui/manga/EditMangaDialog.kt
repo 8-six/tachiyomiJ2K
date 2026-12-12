@@ -144,6 +144,14 @@ class EditMangaDialog : DialogController {
                     .get<TrackPreferences>()
                     .mangabakaCoverLanguages()
                     .filter { it != MangaBaka.LANGUAGE_ORIGINAL }
+            hasCustomCover =
+                !isLocal &&
+                runCatching {
+                    Injekt
+                        .get<eu.kanade.tachiyomi.data.cache.CoverCache>()
+                        .getCustomCoverFile(manga)
+                        .exists()
+                }.getOrDefault(false)
             // 8SIX <--
             // Fields stay empty unless they differ from the source's values
             if (isLocal) {
@@ -234,7 +242,6 @@ class EditMangaDialog : DialogController {
                 TrackMetadataSync().downloadCover(context, url)?.let {
                     updateCover(it)
                     state.pickedCoverUrl = url
-                    state.coverPickerOpen = false
                 }
             } catch (e: Exception) {
                 Timber.e(e)

@@ -70,6 +70,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Upcoming (Recents section and full screen): rows follow the Recents "Uniform covers" setting instead of always cropping, and read like Recents rows: the expected day (or release rhythm) where the chapter would be, and a body with the rhythm and "Updated …" like Recents' timestamps. The calendar uses the Recents container corners and the section heading size.
 - Edit details sheet redesigned:
   - Grouped cards in the cover's colors (cover, from trackers, details, status and type, tags) instead of headings over a plain sheet, with more room between fields.
   - Author and artist side by side; the per-field sync buttons are gone, so each field only keeps its restore button.

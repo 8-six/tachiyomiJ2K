@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.databinding.RecentMangaItemBinding
 import eu.kanade.tachiyomi.util.compose.AppComposeTheme
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.system.timeSpanFromNow
 import eu.kanade.tachiyomi.util.view.clipToRoundedCorners
 import eu.kanade.tachiyomi.util.view.densityMargins
 import eu.kanade.tachiyomi.util.view.setCards
@@ -40,6 +41,7 @@ import java.util.Calendar
  */
 class UpcomingAdapter(
     private val showOutline: Boolean,
+    private val uniformCovers: Boolean,
     private val onClick: (Manga) -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     sealed interface Row {
@@ -159,7 +161,7 @@ class UpcomingAdapter(
         private val binding: RecentMangaItemBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
-            setupUpcomingRow(binding, showOutline)
+            setupUpcomingRow(binding, showOutline, uniformCovers)
         }
 
         fun bind(row: Row.Series) {
@@ -193,6 +195,8 @@ class UpcomingAdapter(
 internal fun setupUpcomingRow(
     binding: RecentMangaItemBinding,
     showOutline: Boolean,
+    // 8SIX: the Recents "uniform covers" setting, so the covers look like the rows around them
+    uniformCovers: Boolean,
 ) {
     val context = binding.root.context
     setCards(showOutline, binding.card, null)
@@ -209,10 +213,12 @@ internal fun setupUpcomingRow(
     }
     binding.recentCard.setCardBackgroundColor(cardColor)
     binding.card.setCardBackgroundColor(cardColor)
-    binding.coverThumbnail.adjustViewBounds = false
-    binding.coverThumbnail.scaleType = ImageView.ScaleType.CENTER_CROP
+    binding.coverThumbnail.adjustViewBounds = !uniformCovers
+    binding.coverThumbnail.scaleType = if (uniformCovers) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
     listOf(binding.coverThumbnail, binding.card).forEach {
-        it.updateLayoutParams<ViewGroup.LayoutParams> { width = ViewGroup.LayoutParams.MATCH_PARENT }
+        it.updateLayoutParams<ViewGroup.LayoutParams> {
+            width = if (uniformCovers) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+        }
     }
 }
 
@@ -239,6 +245,9 @@ internal fun setUpcomingRowCorners(
 }
 
 /**
+ * Laid out like a Recents row: the title, then what is expected in the place of the chapter, then a body with the
+ * release rhythm and when the series last updated, like Recents' "Updated …" line.
+ *
  * @param showDay show the expected day on the second line, for lists without day headings.
  */
 internal fun bindUpcomingRow(
@@ -249,21 +258,25 @@ internal fun bindUpcomingRow(
 ) {
     val resources = binding.root.resources
     binding.title.text = entry.manga.title
+    val context = binding.root.context
     val interval = resources.getQuantityString(R.plurals.upcoming_interval, entry.intervalDays, entry.intervalDays)
-    if (showDay) {
-        val today = UpcomingAdapter.startOfDay(System.currentTimeMillis())
-        binding.subtitle.text =
+    val updated =
+        entry.manga.last_update
+            .takeIf { it > 0 }
+            ?.let { context.timeSpanFromNow(R.string.updated_, it) }
+    binding.subtitle.text =
+        if (showDay) {
             DateUtils.getRelativeTimeSpanString(
                 UpcomingAdapter.startOfDay(entry.expected),
-                today,
+                UpcomingAdapter.startOfDay(System.currentTimeMillis()),
                 DateUtils.DAY_IN_MILLIS,
             )
-        binding.body.text = interval
-        binding.body.isVisible = true
-    } else {
-        binding.subtitle.text = interval
-        binding.body.isVisible = false
-    }
+        } else {
+            interval
+        }
+    binding.body.maxLines = 2
+    binding.body.text = listOfNotNull(interval.takeIf { showDay }, updated).joinToString("\n")
+    binding.body.isVisible = binding.body.text.isNotEmpty()
     binding.coverThumbnail.dispose()
     binding.coverThumbnail.loadManga(entry.manga)
     binding.mainView.setOnClickListener { onClick(entry.manga) }

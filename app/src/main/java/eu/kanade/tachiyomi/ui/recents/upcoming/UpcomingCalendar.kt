@@ -39,10 +39,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.R
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -76,7 +78,8 @@ fun UpcomingCalendar(
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = RoundedCornerShape(16.dp),
+        // 8SIX: the corners of the Recents containers around it
+        shape = RoundedCornerShape(dimensionResource(R.dimen.container_main_corner)),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
@@ -84,7 +87,8 @@ fun UpcomingCalendar(
                 Text(
                     month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) } +
                         " " + month.year,
-                    style = MaterialTheme.typography.titleMedium,
+                    // Like the Recents section headings
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
                     modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
                 IconButton(onClick = { month = month.minusMonths(1) }, enabled = month > firstMonth) {

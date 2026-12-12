@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 class UpcomingSectionItem(
     val entries: List<UpcomingEntry>,
     private val showOutline: Boolean,
+    private val uniformCovers: Boolean,
     private val onMangaClick: (Manga) -> Unit,
     private val onViewAll: () -> Unit,
 ) : AbstractFlexibleItem<UpcomingSectionItem.Holder>() {
@@ -70,7 +71,7 @@ class UpcomingSectionItem(
                 rowBindings +=
                     RecentMangaItemBinding.inflate(inflater, binding.rows, false).also {
                         binding.rows.addView(it.root)
-                        setupUpcomingRow(it, item.showOutline)
+                        setupUpcomingRow(it, item.showOutline, item.uniformCovers)
                     }
             }
             val gap = 2.dpToPx

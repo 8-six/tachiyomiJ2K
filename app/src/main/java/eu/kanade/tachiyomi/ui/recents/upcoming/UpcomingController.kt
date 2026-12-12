@@ -40,7 +40,7 @@ class UpcomingController : BaseController<UpcomingControllerBinding>() {
         super.onViewCreated(view)
         scrollViewWith(binding.upcomingRecycler, padBottom = true)
         adapter =
-            UpcomingAdapter(preferences.outlineOnCovers().get()) { manga ->
+            UpcomingAdapter(preferences.outlineOnCovers().get(), preferences.uniformGrid().get()) { manga ->
                 router.pushController(MangaDetailsController(manga).withFadeTransaction())
             }
         // 8SIX: a tap on a calendar day scrolls its series to the top

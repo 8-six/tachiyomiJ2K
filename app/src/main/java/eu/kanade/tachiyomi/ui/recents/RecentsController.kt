@@ -803,6 +803,7 @@ class RecentsController(
                         UpcomingSectionItem(
                             it,
                             presenter.preferences.outlineOnCovers().get(),
+                            presenter.preferences.uniformGrid().get(),
                             onMangaClick = { manga -> router.pushController(MangaDetailsController(manga).withFadeTransaction()) },
                             onViewAll = { router.pushController(UpcomingController().withFadeTransaction()) },
                         )

@@ -82,6 +82,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Browse › Sources: language headings show their flag, like Komikku.
 - Compact grid: a soft dark fade behind the title only as tall as the text (it used to darken a fixed band), and the authors line is dimmed so it doesn't read as part of the title.
 - Manga page opens faster: the description is rendered from markdown in the background while the page is built and kept for reopening, with one shared renderer instead of a new one on every bind.
 - Edit categories: subcategories are indented under their parent (a tree) and show their own name instead of "Parent › Child".
@@ -158,6 +159,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Browse › Sources: a source without an icon could show the icon of the row it reused; icons are now set at once from a cached index instead of a scan of every extension per row.
 - The "…" menu's blur and dim now fade in and out with the menu instead of snapping on in one frame, which looked like a flicker.
 - Auto reread: finishing a reread now sets AniList back to Completed (it stayed on Rereading), and AniList and MyAnimeList count one more reread when it is finished.
 - Renaming a subcategory from Edit categories pre-filled "Parent › Child", so saving renamed it to the whole path.

@@ -90,6 +90,7 @@ architecture are recorded as `skipped` with the reason.
 | Category sort (name, date added, date modified) driving tab order | done | DB v29, backup 806/807 |
 | Custom cover crop with nudge/zoom | done | After picking a cover from the gallery, a full-screen 2:3 frame: drag to nudge, pinch to zoom (around the fingers, never leaving an empty edge), Crop or Use as is. Works for the manga page and Edit details. The crop math is unit tested; not device-tested |
 | Source badges | done | Opt-in "Source icon" badge (Display › Badges): the extension icon in a small round plate at the cover's top end in grids and the cover's corner in lists, kept apart from the multi-part unread/download badge. One bitmap per source, made once per library load. Not device-tested |
+| Sources page with icons (Komikku s10.1) | done | Sources list: every language heading shows its flag; source icons are set on bind from an id→package index (no per-row scan of all extensions, no post), and cleared when a source has none so recycled rows never show another source's icon. Icons and flags were already in library source/language groups |
 | Hardened database | done | Daily checked VACUUM INTO snapshots (3), corrupt-file quarantine + auto restore, one-time notice, database export; restore was already batched |
 | SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |
 | Updater download progress | done | In-app progress dialog |

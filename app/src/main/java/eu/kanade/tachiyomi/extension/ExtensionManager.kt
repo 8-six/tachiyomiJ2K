@@ -74,10 +74,19 @@ class ExtensionManager(
 
     fun getAppIconForSource(source: Source): Drawable? = getAppIconForSource(source.id)
 
-    fun getPackageName(sourceId: Long): String? =
-        _installedExtensionsFlow.value
-            .find { ext -> ext.sources.any { it.id == sourceId } }
-            ?.pkgName
+    // 8SIX: source id -> package, rebuilt only when the installed list changes (was a scan of every source per call)
+    private var packageIndex: Pair<List<Extension.Installed>, Map<Long, String>>? = null
+
+    fun getPackageName(sourceId: Long): String? {
+        val installed = _installedExtensionsFlow.value
+        val index =
+            packageIndex?.takeIf { it.first === installed }?.second
+                ?: installed
+                    .flatMap { ext -> ext.sources.map { it.id to ext.pkgName } }
+                    .toMap()
+                    .also { packageIndex = installed to it }
+        return index[sourceId]
+    }
 
     private fun getAppIconForSource(sourceId: Long): Drawable? {
         val pkgName = getPackageName(sourceId)

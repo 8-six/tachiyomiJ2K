@@ -59,13 +59,13 @@ class SourceHolder(
             )
         }
 
-        // Set circle letter image.
-        itemView.post {
-            val icon = source.icon()
-            when {
-                icon != null -> binding.sourceImage.setImageDrawable(icon)
-                item.source.id == LocalSource.ID -> binding.sourceImage.setImageResource(R.mipmap.ic_local_source)
-            }
+        // 8SIX: set right away (icons are cached), and cleared when there is none, so a recycled row never shows
+        // another source's icon for a frame or for good
+        val icon = source.icon()
+        when {
+            icon != null -> binding.sourceImage.setImageDrawable(icon)
+            item.source.id == LocalSource.ID -> binding.sourceImage.setImageResource(R.mipmap.ic_local_source)
+            else -> binding.sourceImage.setImageDrawable(null)
         }
 
         binding.sourceLatest.isVisible = source.supportsLatest

@@ -1510,6 +1510,13 @@
     <string name="ui_density_comfortable">Confortável</string>
     <string name="ui_density_compact">Compacta</string>
     <!-- 8SIX -->
+    <string name="suggestions_from_source">Busca pelo título</string>
+    <string name="suggestions_from_tracker">Recomendações</string>
+    <plurals name="suggestions_count">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
     <string name="cover_sort_volume">Volume</string>
     <string name="cover_sort_language">Idioma</string>
     <string name="cover_sort_tracker">Ordem do rastreador</string>

@@ -1978,14 +1978,9 @@ class MangaDetailsController :
         adapter.getItem(position)?.manga?.let { onMangaClick(it) }
     }
 
-    /** Every related manga, in the same grid as a source's search results. */
+    /** Every related manga, a row for the source's results and one per tracker's recommendations, like global search. */
     override fun showSuggestions() {
-        val suggestions = presenter.suggestions
-        if (suggestions.isEmpty()) {
-            activity?.toast(R.string.related_manga_none)
-            return
-        }
-        router.pushController(SuggestionsController(suggestions, presenter.manga.title).withFadeTransaction())
+        router.pushController(SuggestionsController(presenter.manga.id ?: return, presenter.manga.title).withFadeTransaction())
     }
     // 8SIX <--
     // KMK <--

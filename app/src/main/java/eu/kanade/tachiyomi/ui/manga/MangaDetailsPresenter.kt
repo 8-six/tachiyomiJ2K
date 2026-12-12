@@ -153,17 +153,9 @@ class MangaDetailsPresenter(
                 synchronized(suggestionCache) { suggestionCache[key] = result }
                 val shown =
                     if (result.fromTrackers) {
-                        result.entries.map { trackerSuggestionManga(it.url, it.title, it.thumbnail) }
+                        result.entries.map(SuggestionsLoader::trackerManga)
                     } else {
-                        result.entries.map { entry ->
-                            networkToLocalManga(
-                                SManga.create().apply {
-                                    url = entry.url
-                                    title = entry.title
-                                    thumbnail_url = entry.thumbnail
-                                },
-                            )
-                        }
+                        result.entries.map { SuggestionsLoader.sourceManga(db, it, source.id) }
                     }
                 withUIContext {
                     suggestions = shown
@@ -172,65 +164,23 @@ class MangaDetailsPresenter(
             }
     }
 
-    /** Words of the title searched in the manga's own source, one request at a time. */
-    private suspend fun sourceSuggestions(catalogue: CatalogueSource): List<SuggestionsCache.Entry> {
-        val found = LinkedHashMap<String, SManga>()
-        for (keyword in suggestionKeywords(manga.title, manga.originalTitle)) {
-            if (found.size >= MAX_SUGGESTIONS) break
-            val page =
-                runCatching { catalogue.getSearchManga(1, keyword, catalogue.getFilterList()).mangas }
-                    .onFailure { Timber.w(it, "Could not search suggestions for $keyword") }
-                    .getOrNull() ?: break // stop on the first failure, the source is likely limiting us
-            page.filter { it.url != manga.url }.forEach { found.putIfAbsent(it.url, it) }
-        }
-        return found.values.take(MAX_SUGGESTIONS).map { SuggestionsCache.Entry(it.url, it.title, it.thumbnail_url) }
-    }
+    private suspend fun sourceSuggestions(catalogue: CatalogueSource) = SuggestionsLoader.fromSource(manga, catalogue)
 
     /**
      * What the trackers recommend for this manga (MangaBaka, ComicK, AniList, MangaUpdates, MyAnimeList), taken in
      * turns from each so one tracker doesn't fill the row, without duplicates or the manga itself.
      */
-    private suspend fun trackerSuggestions(): List<SuggestionsCache.Entry> {
-        val lists =
+    private suspend fun trackerSuggestions(): List<SuggestionsCache.Entry> =
+        SuggestionsLoader.interleave(
             TrackMetadataSync().recommendationSources(manga).map { (track, service) ->
-                runCatching { service.getRecommendations(track) }
-                    .onFailure { Timber.w(it, "Could not get recommendations from ${service.id}") }
-                    .getOrNull()
-                    .orEmpty()
-            }
-
-        fun normalized(title: String) = title.lowercase().filter { it.isLetterOrDigit() }
-        val seen = hashSetOf(normalized(manga.title), normalized(manga.originalTitle))
-        val result = ArrayList<SuggestionsCache.Entry>()
-        val longest = lists.maxOfOrNull { it.size } ?: 0
-        for (i in 0 until longest) {
-            for (list in lists) {
-                val entry = list.getOrNull(i) ?: continue
-                if (result.size < MAX_SUGGESTIONS && seen.add(normalized(entry.title))) {
-                    result +=
-                        SuggestionsCache.Entry(entry.tracking_url.ifBlank { entry.title }, entry.title, entry.cover_url.ifBlank { null })
-                }
-            }
-        }
-        return result
-    }
+                SuggestionsLoader.fromTracker(manga, track, service)
+            },
+        )
 
     /** Drops the shown suggestions, when they are turned off from the manga page. */
     fun clearSuggestions() {
         suggestionsJob?.cancel()
         suggestions = emptyList()
-    }
-
-    private fun networkToLocalManga(sManga: SManga): Manga {
-        val local = db.getManga(sManga.url, source.id).executeAsBlocking()
-        if (local != null) {
-            if (!local.favorite) local.title = sManga.title
-            return local
-        }
-        return Manga.create(sManga.url, sManga.title, source.id).also {
-            it.copyFrom(sManga)
-            it.id = db.insertManga(it).executeAsBlocking().insertedId()
-        }
     }
     // 8SIX <--
 
@@ -1508,7 +1458,6 @@ class MangaDetailsPresenter(
     companion object {
         // 8SIX -->
         private const val MAX_SUGGESTION_SEARCHES = 3
-        private const val MAX_SUGGESTIONS = 30
 
         /** [PreferencesHelper.mangaSuggestionsSource]: search the manga's source, or ask the trackers. */
         const val SUGGESTIONS_FROM_SOURCE = 0

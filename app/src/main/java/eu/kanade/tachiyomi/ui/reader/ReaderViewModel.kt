@@ -446,7 +446,7 @@ class ReaderViewModel(
 
     fun toggleBookmark(chapter: Chapter) {
         chapter.bookmark = !chapter.bookmark
-        db.updateChapterProgress(chapter).executeAsBlocking()
+        viewModelScope.launchIO { db.updateChapterProgress(chapter).executeAsBlocking() }
     }
 
     // KMK -->
@@ -456,7 +456,7 @@ class ReaderViewModel(
     ) {
         chapter.bookmark_color = color
         chapter.bookmark = color != 0 || chapter.bookmark
-        db.updateChapterProgress(chapter).executeAsBlocking()
+        viewModelScope.launchIO { db.updateChapterProgress(chapter).executeAsBlocking() }
     }
     // KMK <--
 
@@ -820,7 +820,6 @@ class ReaderViewModel(
     fun setMangaOrientationType(rotationType: Int) {
         val manga = manga ?: return
         this.manga?.orientationType = rotationType
-        db.updateViewerFlags(manga).executeAsBlocking()
 
         Timber.i("Manga orientation is ${manga.orientationType}")
 

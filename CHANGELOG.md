@@ -171,6 +171,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Bookmarking a chapter and changing the orientation in the reader no longer write to the database on the main thread (orientation was also written twice).
 - Finishing a chapter in the reader no longer stalls the page turn: delete-after-read and marking duplicate chapters as read now run off the main thread.
 - Manga page: coming back from the reader no longer freezes the screen for up to a second while the chapter list is re-read (it blocked the main thread); it is read in the background and applied as soon as it's in. Changing scanlator settings (priority, merge mode, filter, preferred tracker) and the chapter title display no longer write to the database on the main thread either.
 - Reader (paged): a page whose view was detached and attached again before it was shown, e.g. after jumping away and back while it downloaded, never loaded; it now picks up its download again.

@@ -671,21 +671,21 @@ fun Dialog.blurBehindWindow(
     setOnShowListener {
         onShow?.onShow(it)
         if (!supportsBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.decorView?.animateBlur(1f, blurAmount, 50)?.start()
+            window?.decorView?.animateBlur(1f, blurAmount, 200)?.start()
         }
     }
     setOnDismissListener {
         onDismiss?.onDismiss(it)
         unregister()
         if (!supportsBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.decorView?.animateBlur(blurAmount, 1f, 50, true)?.start()
+            window?.decorView?.animateBlur(blurAmount, 1f, 120, true)?.start()
         }
     }
     setOnCancelListener {
         onCancel?.onCancel(it)
         unregister()
         if (!supportsBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.decorView?.animateBlur(blurAmount, 1f, 50, true)?.start()
+            window?.decorView?.animateBlur(blurAmount, 1f, 120, true)?.start()
         }
     }
 }

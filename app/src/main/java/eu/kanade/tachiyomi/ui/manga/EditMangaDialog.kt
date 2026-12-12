@@ -182,28 +182,17 @@ class EditMangaDialog : DialogController {
 
     /** Asks every tracker of the manga for its details once, so fields and covers can be previewed. */
     private fun loadTrackers(state: EditMangaState) {
+        val mangaId = manga.id ?: return
         launchUI {
-            val sync = TrackMetadataSync()
-            val trackManager: eu.kanade.tachiyomi.data.track.TrackManager =
-                uy.kohesive.injekt.Injekt
-                    .get()
-            sync.getSources(manga).forEach { (track, service) ->
+            // 8SIX: what was pre-loaded when the manga page opened shows at once, the rest is asked for together
+            TrackMetadataSync().getSources(manga).forEach { (track, service) ->
                 if (state.trackerData[service.id] != null) return@forEach
-                state.trackerData[service.id] = TrackerData.Loading
+                state.trackerData[service.id] = TrackerCoverCache.get(mangaId, service.id) ?: TrackerData.Loading
+                if (state.trackerData[service.id] is TrackerData.Loaded) return@forEach
                 launchUI {
                     state.trackerData[service.id] =
                         try {
-                            val metadata =
-                                withIOContext { service.getMangaMetadata(track).withCoverSource(service.id) }
-                            val extra =
-                                if (service.id == eu.kanade.tachiyomi.data.track.TrackManager.MANGABAKA && track.media_id > 0) {
-                                    runCatching { withIOContext { trackManager.mangaBaka.getCoverCandidates(track.media_id) } }
-                                        .getOrDefault(emptyList())
-                                } else {
-                                    emptyList()
-                                }
-                            val covers = (metadata.coverCandidates() + extra).distinctBy { it.url }
-                            TrackerData.Loaded(metadata, covers)
+                            TrackerCoverCache.load(mangaId, track, service)
                         } catch (e: Exception) {
                             Timber.e(e)
                             TrackerData.Failed(e.message ?: e.javaClass.simpleName)

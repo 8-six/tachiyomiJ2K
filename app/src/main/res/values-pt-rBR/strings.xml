@@ -1567,4 +1567,7 @@
     <!-- 8SIX -->
     <string name="pref_update_only_in_release_period">Sem lançamento previsto ainda</string>
     <string name="skipped_reason_not_expected">Pulado porque nenhum capítulo novo é esperado ainda</string>
+    <string name="precache_cover_choices">Pré-carregar capas dos rastreadores para Editar detalhes</string>
+    <string name="see_all">Ver todas</string>
+    <string name="tracker_covers">Capas dos rastreadores</string>
 </resources>

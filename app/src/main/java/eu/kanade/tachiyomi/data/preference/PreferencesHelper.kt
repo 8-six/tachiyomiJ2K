@@ -652,6 +652,9 @@ class PreferencesHelper(
     /** Show the sequels, prequels and other related series the trackers list on the manga page. */
     fun mangaRelations() = flowPrefs.getBoolean("manga_relations", true)
 
+    /** Pre-load the trackers' cover choices for Edit details when a manga opens: 0 = never, 1 = Wi-Fi only, 2 = always. */
+    fun precacheCoverChoices() = flowPrefs.getInt("precache_cover_choices", 1)
+
     fun showHiddenChapters() = flowPrefs.getBoolean("show_hidden_chapters", false)
     // 8SIX <--
 

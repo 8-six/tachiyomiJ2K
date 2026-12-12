@@ -132,6 +132,14 @@ class LibraryGridHolder(
         binding.playLayout.setOnLongClickListener { itemView.performLongClick() }
         if (compact) {
             binding.textLayout.isVisible = false
+            // 8SIX: the fade covers just the text and a little above it, so the cover stays visible
+            binding.compactTitle.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+                val height = (bottom - top) + 4.dpToPx + 24.dpToPx
+                if (binding.gradient.layoutParams.height != height) {
+                    view.post { binding.gradient.updateLayoutParams<ViewGroup.LayoutParams> { this.height = height } }
+                }
+            }
         } else {
             binding.compactTitle.isVisible = false
             binding.gradient.isVisible = false
@@ -175,7 +183,15 @@ class LibraryGridHolder(
                                 authors.highlightText(filter, color),
                                 RelativeSizeSpan(0.85f),
                                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-                            )
+                            ).also { text ->
+                                // Dimmed so it doesn't read as part of the title; search highlights still show over it
+                                text.setSpan(
+                                    android.text.style.ForegroundColorSpan(0xB3FFFFFF.toInt()),
+                                    text.length - authors.length,
+                                    text.length,
+                                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE or (1 shl Spanned.SPAN_PRIORITY_SHIFT),
+                                )
+                            }
                     }
             }
             // 8SIX <--

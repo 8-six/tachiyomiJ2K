@@ -156,6 +156,12 @@ class SettingsBrowseController : SettingsController() {
                     entriesRes = arrayOf(R.string.manga_suggestions_from_source, R.string.manga_suggestions_from_trackers)
                     entryRange = 0..1
                 }
+                intListPreference(activity) {
+                    bindTo(preferences.precacheCoverChoices())
+                    titleRes = R.string.precache_cover_choices
+                    entriesRes = arrayOf(R.string.never, R.string.over_wifi_only, R.string.always)
+                    entryRange = 0..2
+                }
                 switchPreference {
                     bindTo(preferences.mangaRelations())
                     titleRes = R.string.show_related_manga

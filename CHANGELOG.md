@@ -11,6 +11,8 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Edit details: the trackers' covers are one row under the cover, scrolled sideways like a global search row (covers join it as each tracker answers, a spinner ends it meanwhile, each card names its tracker); "See all" opens a page with every cover in a grid per tracker, and back returns to the details as they were.
+- Setting (Browse › Suggestions): pre-load tracker covers for Edit details — never, Wi-Fi only (default) or always. When a library manga opens, its trackers' cover choices are fetched and their thumbnails downloaded in the background, so Edit details shows them at once.
 - Feeds: tabs per source (plus All) once feeds of more than one source exist; a source's tab shows only its feeds, and refresh and reordering apply to that tab. The last tab is remembered while the app runs.
 - Library update: a new "Not expected to release yet" restriction (off by default) skips series whose next chapter isn't due, from their own release history, cutting requests to sources; series that are late, irregular or released almost daily are always checked. Skipped series are listed with the reason like the other restrictions.
 - Manga page: a "Related manga" row above the suggestions shows the sequels, prequels, side stories and spin-offs AniList and MangaBaka list for the series, each card labelled with how it relates (Sequel, Prequel…); tapping one searches every source for it. The trackers are asked together and the result is kept for 3 days; it follows the suggestions' Wi-Fi setting and can be turned off in Settings › Browse.
@@ -77,6 +79,8 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Compact grid: a soft dark fade behind the title only as tall as the text (it used to darken a fixed band), and the authors line is dimmed so it doesn't read as part of the title.
+- Manga page opens faster: the description is rendered from markdown in the background while the page is built and kept for reopening, with one shared renderer instead of a new one on every bind.
 - Edit categories: subcategories are indented under their parent (a tree) and show their own name instead of "Parent › Child".
 - Edit details, cover card reworked:
   - The trackers' covers are picked right in the sheet, below the cover, like global search rows (a row per tracker with its count; rows with many covers open into a grid). The "Choose cover" window is gone.
@@ -151,6 +155,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- The "…" menu's blur and dim now fade in and out with the menu instead of snapping on in one frame, which looked like a flicker.
 - Auto reread: finishing a reread now sets AniList back to Completed (it stayed on Rereading), and AniList and MyAnimeList count one more reread when it is finished.
 - Renaming a subcategory from Edit categories pre-filled "Parent › Child", so saving renamed it to the whole path.
 - Reader: the pages were always drawn through an extra full-screen offscreen layer, also with no colour filter on; it is now used only while a filter (grayscale, invert, preset, contrast) is active, saving a full redraw per scroll frame.

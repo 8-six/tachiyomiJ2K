@@ -10,7 +10,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
-import android.text.SpannableStringBuilder
 import android.text.method.LinkMovementMethod
 import android.text.style.StyleSpan
 import android.view.LayoutInflater
@@ -52,7 +51,6 @@ import eu.kanade.tachiyomi.ui.reader.viewer.missingChaptersCount
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchCardAdapter
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchMangaItem
 import eu.kanade.tachiyomi.util.isLocal
-import eu.kanade.tachiyomi.util.lang.emphasisAcrossParagraphs
 import eu.kanade.tachiyomi.util.lang.toNormalized
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -60,10 +58,6 @@ import eu.kanade.tachiyomi.util.system.hueShiftedTo
 import eu.kanade.tachiyomi.util.system.isInNightMode
 import eu.kanade.tachiyomi.util.system.isLTR
 import eu.kanade.tachiyomi.util.view.backgroundColor
-import io.noties.markwon.Markwon
-import io.noties.markwon.SoftBreakAddsNewLinePlugin
-import io.noties.markwon.image.coil.CoilImagesPlugin
-import io.noties.markwon.linkify.LinkifyPlugin
 import kotlin.FloatArray
 import kotlin.math.abs
 
@@ -307,16 +301,8 @@ class MangaHeaderHolder(
         }
     }
 
-    private fun markwon(): Markwon =
-        Markwon
-            .builder(itemView.context)
-            .usePlugin(LinkifyPlugin.create())
-            .usePlugin(SoftBreakAddsNewLinePlugin.create())
-            .apply {
-                if (adapter.preferences.renderDescriptionImages().get()) {
-                    usePlugin(CoilImagesPlugin.create(itemView.context))
-                }
-            }.build()
+    // 8SIX: one Markwon for the app and the rendered text cached per description, see [DescriptionRenderer]
+    private fun renderImages() = adapter.preferences.renderDescriptionImages().get()
 
     private fun setDescription() {
         if (binding != null) {
@@ -328,39 +314,15 @@ class MangaHeaderHolder(
                 when {
                     desc.isNullOrBlank() -> itemView.context.getString(R.string.no_description)
                     // 8SIX: rendered like the expanded text, only on fewer lines
-                    binding.mangaSummary.maxLines != Int.MAX_VALUE -> collapsedDescription(desc)
-                    else -> markwon().toMarkdown(desc.trim().emphasisAcrossParagraphs())
+                    binding.mangaSummary.maxLines != Int.MAX_VALUE ->
+                        DescriptionRenderer.render(itemView.context, desc, collapsed = true, renderImages())
+                    else -> DescriptionRenderer.render(itemView.context, desc, collapsed = false, renderImages())
                 }
             // setTextIsSelectable() resets the movement method, so it must be re-applied
             // after every text/selectable change or link taps fall through to the row click.
             binding.mangaSummary.movementMethod = LinkMovementMethod.getInstance()
         }
     }
-
-    // 8SIX -->
-
-    /**
-     * The description rendered from markdown like the expanded one (italics, bold, links), then flattened to run on
-     * in a few lines: line breaks become spaces, and images and indents (quotes, lists) are left out.
-     */
-    private fun collapsedDescription(desc: String): CharSequence {
-        val text = SpannableStringBuilder(markwon().toMarkdown(desc.trim().emphasisAcrossParagraphs()))
-        text
-            .getSpans(0, text.length, android.text.style.ReplacementSpan::class.java)
-            .sortedByDescending { text.getSpanStart(it) }
-            .forEach { span ->
-                val start = text.getSpanStart(span)
-                val end = text.getSpanEnd(span)
-                text.removeSpan(span)
-                if (start in 0..<end) text.delete(start, end)
-            }
-        text.getSpans(0, text.length, android.text.style.LeadingMarginSpan::class.java).forEach(text::removeSpan)
-        Regex("\\s+").findAll(text).toList().asReversed().forEach { match ->
-            text.replace(match.range.first, match.range.last + 1, " ")
-        }
-        return text.trim()
-    }
-    // 8SIX <--
 
     fun bindChapters() {
         val presenter = adapter.delegate.mangaPresenter()

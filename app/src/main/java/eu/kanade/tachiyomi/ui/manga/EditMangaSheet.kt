@@ -115,6 +115,9 @@ class EditMangaState(
     // 8SIX: whether the manga has a cover of its own that resetting would remove
     var hasCustomCover by mutableStateOf(false)
     var coverBusy by mutableStateOf(false)
+
+    // 8SIX: the sheet's second page, every tracker cover in a grid
+    var coverGalleryOpen by mutableStateOf(false)
     var pickedCoverUrl by mutableStateOf<String?>(null)
 
     // 8SIX: how the cover picker orders each tracker's covers, and the cover languages wanted first
@@ -192,12 +195,18 @@ fun EditMangaSheet(
 ) {
     val manga = state.manga
     var compareOpen by remember { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    // 8SIX: "See all" turns the sheet into a page of every tracker cover; back returns with the details as they were
+    if (state.coverGalleryOpen) {
+        TrackerCoverGallery(state, actions)
+        return
+    }
     Column(modifier = Modifier.imePadding()) {
         EditSheetHeader(actions)
         Column(
             modifier =
                 Modifier
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

@@ -97,6 +97,18 @@ class MangaDetailsPresenter(
     val extension by lazy { (source as? HttpSource)?.getExtension() }
 
     var isLockedFromSearch = false
+
+    // 8SIX -->
+    init {
+        // The description is rendered from markdown while the page is still being built, so the header has it ready
+        val description = manga.description
+        val renderImages = preferences.renderDescriptionImages().get()
+        presenterScope.launch(Dispatchers.Default) {
+            DescriptionRenderer.prerender(Injekt.get<Application>(), description, renderImages)
+        }
+    }
+    // 8SIX <--
+
     var hasRequested = false
     var isLoading = false
     var scrollType = 0
@@ -287,6 +299,13 @@ class MangaDetailsPresenter(
             tracks = withContext(Dispatchers.IO) { db.getTracks(manga).executeAsBlocking() }
             setTrackItems()
             withContext(Dispatchers.Main) { refreshTracking(false) }
+        }
+        // The Edit details sheet's tracker covers, ready before it's opened (as the setting allows)
+        if (manga.favorite && !manga.isLocal()) {
+            presenterScope.launchIO {
+                kotlinx.coroutines.delay(1500)
+                TrackerCoverCache.prefetch(Injekt.get<Application>(), manga)
+            }
         }
         // 8SIX <--
         if (!downloadManager.isCacheInitialized) {

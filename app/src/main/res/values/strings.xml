@@ -1610,4 +1610,7 @@
     <!-- 8SIX -->
     <string name="pref_update_only_in_release_period">Not expected to release yet</string>
     <string name="skipped_reason_not_expected">Skipped because no new chapter is expected yet</string>
+    <string name="precache_cover_choices">Pre-load tracker covers for Edit details</string>
+    <string name="see_all">See all</string>
+    <string name="tracker_covers">Tracker covers</string>
 </resources>

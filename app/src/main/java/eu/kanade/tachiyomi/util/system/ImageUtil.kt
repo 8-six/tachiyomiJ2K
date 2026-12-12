@@ -25,8 +25,6 @@ import androidx.core.graphics.red
 import androidx.core.graphics.scale
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.R
-import tachiyomi.decoder.Format
-import tachiyomi.decoder.ImageDecoder
 import timber.log.Timber
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
@@ -58,16 +56,7 @@ object ImageUtil {
 
     fun findImageType(stream: InputStream): ImageType? =
         try {
-            when (getImageType(stream)?.format) {
-                Format.Avif -> ImageType.AVIF
-                Format.Gif -> ImageType.GIF
-                Format.Heif -> ImageType.HEIF
-                Format.Jpeg -> ImageType.JPEG
-                Format.Jxl -> ImageType.JXL
-                Format.Png -> ImageType.PNG
-                Format.Webp -> ImageType.WEBP
-                else -> null
-            }
+            readHeader(stream)?.let(::imageTypeOf)
         } catch (e: Exception) {
             null
         }
@@ -98,12 +87,12 @@ object ImageUtil {
 
     fun isAnimatedAndSupported(stream: InputStream): Boolean {
         try {
-            val type = getImageType(stream) ?: return false
-            return when (type.format) {
-                Format.Gif -> true
+            val header = readHeader(stream) ?: return false
+            return when (imageTypeOf(header)) {
+                ImageType.GIF -> true
                 // Coil supports animated WebP on Android 9.0+
                 // https://coil-kt.github.io/coil/getting_started/#supported-image-formats
-                Format.Webp -> type.isAnimated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                ImageType.WEBP -> isAnimatedWebp(header) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                 else -> false
             }
         } catch (_: Exception) {
@@ -123,25 +112,81 @@ object ImageUtil {
         JXL("image/jxl", "jxl"),
         PNG("image/png", "png"),
         WEBP("image/webp", "webp"),
+
+        // 8SIX: decoded by the image decoder library, like AVIF, HEIF and JPEG XL
+        JP2("image/jp2", "jp2"),
     }
 
-    private fun getImageType(stream: InputStream): tachiyomi.decoder.ImageType? {
-        val bytes = ByteArray(32)
+    // 8SIX -->
 
-        val length =
-            if (stream.markSupported()) {
-                stream.mark(bytes.size)
-                stream.read(bytes, 0, bytes.size).also { stream.reset() }
-            } else {
-                stream.read(bytes, 0, bytes.size)
+    /**
+     * The first bytes of [stream], which is left where it was when it supports mark/reset (callers read it again).
+     * Formats are told apart by these bytes alone, so finding the type never needs the image decoder.
+     */
+    private fun readHeader(stream: InputStream): ByteArray? {
+        val bytes = ByteArray(HEADER_SIZE)
+        var length = 0
+        if (stream.markSupported()) stream.mark(bytes.size)
+        try {
+            while (length < bytes.size) {
+                val read = stream.read(bytes, length, bytes.size - length)
+                if (read <= 0) break
+                length += read
             }
-
-        if (length == -1) {
-            return null
+        } finally {
+            if (stream.markSupported()) stream.reset()
         }
-
-        return ImageDecoder.findType(bytes)
+        return if (length <= 0) null else bytes.copyOf(length)
     }
+
+    /** The image type from its first bytes, or null when it isn't one of [ImageType]. */
+    internal fun imageTypeOf(header: ByteArray): ImageType? {
+        fun at(
+            offset: Int,
+            vararg expected: Int,
+        ) = header.size >= offset + expected.size && expected.indices.all { header[offset + it].toInt() and 0xFF == expected[it] }
+
+        fun text(
+            offset: Int,
+            value: String,
+        ) = at(offset, *value.map { it.code }.toIntArray())
+        return when {
+            at(0, 0xFF, 0xD8, 0xFF) -> ImageType.JPEG
+            at(0, 0x89, 0x50, 0x4E, 0x47) -> ImageType.PNG
+            text(0, "GIF8") -> ImageType.GIF
+            text(0, "RIFF") && text(8, "WEBP") -> ImageType.WEBP
+            at(0, 0xFF, 0x0A) || (at(0, 0, 0, 0, 0x0C) && text(4, "JXL ")) -> ImageType.JXL
+            (at(0, 0, 0, 0, 0x0C) && text(4, "jP  ")) || at(0, 0xFF, 0x4F, 0xFF, 0x51) -> ImageType.JP2
+            text(4, "ftyp") -> {
+                // ISO media: the major brand, then the compatible brands up to the end of the ftyp box
+                val boxEnd = minOf(header.size, readInt(header, 0).takeIf { it in 16..HEADER_SIZE } ?: header.size)
+                val brands = (8 until boxEnd - 3 step 4).filter { it != 12 }.map { String(header, it, 4, Charsets.US_ASCII) }
+                when {
+                    brands.any { it == "avif" || it == "avis" } -> ImageType.AVIF
+                    brands.any { it in HEIF_BRANDS } -> ImageType.HEIF
+                    else -> null
+                }
+            }
+            else -> null
+        }
+    }
+
+    /** An animated WebP has an extended header (VP8X) with its animation flag set. */
+    internal fun isAnimatedWebp(header: ByteArray): Boolean =
+        header.size > 20 &&
+            String(header, 12, 4, Charsets.US_ASCII) == "VP8X" &&
+            header[20].toInt() and 0x02 != 0
+
+    private fun readInt(
+        bytes: ByteArray,
+        offset: Int,
+    ): Int =
+        (bytes[offset].toInt() and 0xFF shl 24) or (bytes[offset + 1].toInt() and 0xFF shl 16) or
+            (bytes[offset + 2].toInt() and 0xFF shl 8) or (bytes[offset + 3].toInt() and 0xFF)
+
+    private const val HEADER_SIZE = 64
+    private val HEIF_BRANDS = setOf("heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs", "mif1", "msf1")
+    // 8SIX <--
 
     fun autoSetBackground(
         image: Bitmap?,

@@ -198,12 +198,16 @@ open class ReaderPageImageView
             insetInfo ?: return
             val topInsets = insetInfo.topCutoutInset
             val bottomInsets = insetInfo.bottomCutoutInset
-            setExtendPastCutout(
+            // 8SIX -->
+            // The image view has no extend-past-cutout switch: its min scale always leaves out the extra space,
+            // so a page that starts extended under the cutout gets none (it fills the full height instead)
+            val extendPastCutout =
                 insetInfo.cutoutBehavior == PagerConfig.CUTOUT_START_EXTENDED &&
                     topInsets + bottomInsets > 0 &&
-                    insetInfo.isFullscreen,
-            )
-            if (insetInfo.cutoutBehavior != PagerConfig.CUTOUT_IGNORE &&
+                    insetInfo.isFullscreen
+            // 8SIX <--
+            if (!extendPastCutout &&
+                insetInfo.cutoutBehavior != PagerConfig.CUTOUT_IGNORE &&
                 android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q &&
                 insetInfo.isFullscreen
             ) {

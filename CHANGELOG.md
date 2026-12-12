@@ -208,6 +208,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Dependencies: `com.github.jays2kings:subsampling-scale-image-view` → `com.github.mihonapp:subsampling-scale-image-view:72a0537151`, `com.github.mihonapp:image-decoder` → `ca.mpreg:imagedecoder:18` (Maven Central). The new page view has no extend-past-cutout switch, so "Start extended under cutout" now leaves out the cutout's extra space instead (same minimum zoom). Coil decodes AVIF/HEIF/JPEG XL/JPEG 2000 covers downsampled to the requested size. Tests: `ImageTypeSniffTest`. HDR gain-map pages and the cutout behavior with the new view are not device-tested.
 - New preferences `tracker_metadata_order`, `tracker_title_order`, `mangabaka_title_order` and `mangabaka_cover_language_order` (ordered `a,!b,c` strings, `OrderedSelection`); the old `tracker_preferred_metadata_tracker`, `tracker_metadata_enabled_*`, `tracker_title_style`, `mangabaka_title_language` and `mangabaka_cover_language` are kept and only read as defaults. They are ordinary preferences, so backups carry them. Tests: `OrderedSelectionTest`, ordered MangaBaka titles.
 - Suggestion loading moved to `SuggestionsLoader`, shared by the manga page row and the suggestions screen.
 - Tests for cover sorting (`CoverSortTest`).

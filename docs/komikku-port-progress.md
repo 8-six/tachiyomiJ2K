@@ -94,6 +94,7 @@ architecture are recorded as `skipped` with the reason.
 | Hardened database | done | Daily checked VACUUM INTO snapshots (3), corrupt-file quarantine + auto restore, one-time notice, database export; restore was already batched |
 | SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |
 | Updater download progress | done | In-app progress dialog |
+| New image decoder (Mihon) | done | `ca.mpreg:imagedecoder:18` with Mihon's page view; JPEG 2000 added; format sniffing in Kotlin. Not device-tested |
 | WebGPU/Vulkan reader | partial | Stage 1 (GPU page shaders, Android 13+): contrast-adaptive sharpening and `.cube` 3D color LUTs as AGSL RuntimeShaders chained with the color filters in one RenderEffect on the viewer layer, so they run on the system renderer (Vulkan where the device uses it; the system handles GPU context loss). LUT parser unit tested; shaders compile on device only, and a failure falls back to the plain color filter. Earlier: HDR gain-map pages on Android 14+, capped decode tiles, cached texture limit, no offscreen layer without filters, color presets/dark pages/contrast. Not done: a native Vulkan renderer, animated page transitions, ArtCNN neural upscaling (needs NDK + model), HDR-preserving shader output (the effect layer is 8-bit) |
 | Reader page transition styles, LUT files, dual-page height matching | not done | |
 

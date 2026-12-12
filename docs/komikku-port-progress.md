@@ -101,7 +101,7 @@ architecture are recorded as `skipped` with the reason.
 | Color filters on pages only (Mihon) | done | Per-page saveLayer in ReaderPageImageView.drawChild; whole viewer while GPU shaders are on. Not device-tested |
 | Auto scroll (Mihon) | done | The fork already had auto scroll / auto flip (Reader automation); added Mihon's stop-on-touch (touch consumed) and stop-on-key |
 | Ctrl + mouse wheel zoom (Mihon) | done | A zoom step per wheel notch, pager and webtoon |
-| High quality renderer (Mihon) | skipped | By choice: the GPU shader path is optimized instead |
+| High quality renderer (Mihon) | skipped | By choice: the GPU shader path was optimized instead (one fused AGSL pass per effect combination, compiled once, uniforms updated in place) |
 | WebGPU/Vulkan reader | partial | Stage 1 (GPU page shaders, Android 13+): contrast-adaptive sharpening and `.cube` 3D color LUTs as AGSL RuntimeShaders chained with the color filters in one RenderEffect on the viewer layer, so they run on the system renderer (Vulkan where the device uses it; the system handles GPU context loss). LUT parser unit tested; shaders compile on device only, and a failure falls back to the plain color filter. Earlier: HDR gain-map pages on Android 14+, capped decode tiles, cached texture limit, no offscreen layer without filters, color presets/dark pages/contrast. Not done: a native Vulkan renderer, animated page transitions, ArtCNN neural upscaling (needs NDK + model), HDR-preserving shader output (the effect layer is 8-bit) |
 | Reader page transition styles, LUT files, dual-page height matching | not done | |
 

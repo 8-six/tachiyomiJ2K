@@ -2694,28 +2694,33 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             val inverted = preferences.invertedColors().get()
             val preset = preferences.readerColorPreset().get()
             val contrast = preferences.readerContrast().get()
-            val colorFilter =
+            val colorMatrix =
                 if (ReaderColorMatrix.isActive(grayscale, inverted, preset, contrast)) {
-                    ColorMatrixColorFilter(ColorMatrix(ReaderColorMatrix.build(grayscale, inverted, preset, contrast)))
+                    ReaderColorMatrix.build(grayscale, inverted, preset, contrast)
                 } else {
                     null
                 }
-            // GPU shaders (sharpening, color LUT) take the color filter into the same effect when any is on
+            val colorFilter = colorMatrix?.let { ColorMatrixColorFilter(ColorMatrix(it)) }
+            // GPU shaders (sharpening, color LUT) take the color matrix into the same pass when any is on
+            val usesShaders = preferences.readerLutEnabled().get() || preferences.readerSharpen().get() > 0
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val effect =
-                    try {
-                        ReaderGpuEffects.build(
-                            this@ReaderActivity,
-                            colorFilter,
-                            preferences.readerLutEnabled().get(),
-                            preferences.readerSharpen().get(),
-                        )
-                    } catch (e: Exception) {
-                        Timber.e(e, "Reader GPU effects failed")
+                    if (!usesShaders) {
                         null
+                    } else {
+                        try {
+                            ReaderGpuEffects.build(
+                                this@ReaderActivity,
+                                colorMatrix,
+                                preferences.readerLutEnabled().get(),
+                                preferences.readerSharpen().get(),
+                            )
+                        } catch (e: Exception) {
+                            Timber.e(e, "Reader GPU effects failed")
+                            null
+                        }
                     }
-                val usesShaders = preferences.readerLutEnabled().get() || preferences.readerSharpen().get() > 0
-                if (usesShaders && effect != null) {
+                if (effect != null) {
                     // The shaders work on the screen's pixels, so they (and the color filter with them) cover
                     // the whole viewer
                     ReaderPageImageView.applyPageColorFilter(binding.viewerContainer, null)

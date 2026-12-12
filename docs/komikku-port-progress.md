@@ -88,7 +88,7 @@ architecture are recorded as `skipped` with the reason.
 | Find duplicates | done (partial) | Grouped by title, open each copy, migrate; side-by-side open skipped (single-stack Conductor UI) |
 | Article-ignoring sort, staggered grid, language badges, subcategories, source categories in global search | already present | |
 | Category sort (name, date added, date modified) driving tab order | done | DB v29, backup 806/807 |
-| Custom cover crop with nudge/zoom | not done | Needs a new crop editor; not verifiable without a device |
+| Custom cover crop with nudge/zoom | done | After picking a cover from the gallery, a full-screen 2:3 frame: drag to nudge, pinch to zoom (around the fingers, never leaving an empty edge), Crop or Use as is. Works for the manga page and Edit details. The crop math is unit tested; not device-tested |
 | Source badges | done | Opt-in "Source icon" badge (Display › Badges): the extension icon in a small round plate at the cover's top end in grids and the cover's corner in lists, kept apart from the multi-part unread/download badge. One bitmap per source, made once per library load. Not device-tested |
 | Hardened database | done | Daily checked VACUUM INTO snapshots (3), corrupt-file quarantine + auto restore, one-time notice, database export; restore was already batched |
 | SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |

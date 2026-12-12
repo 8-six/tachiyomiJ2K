@@ -1621,4 +1621,8 @@
     <string name="reader_color_lut_loaded">Color LUT loaded</string>
     <string name="reader_color_lut_invalid">Not a usable .cube LUT: %1$s</string>
     <string name="source_badge">Source icon</string>
+    <string name="crop_cover">Frame the cover</string>
+    <string name="crop_cover_hint">Drag to move the image and pinch to zoom; the frame is what the cover shows.</string>
+    <string name="use_as_is">Use as is</string>
+    <string name="crop">Crop</string>
 </resources>

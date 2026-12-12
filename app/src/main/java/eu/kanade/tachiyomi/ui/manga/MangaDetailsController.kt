@@ -2611,11 +2611,25 @@ class MangaDetailsController :
             if (data == null || resultCode != Activity.RESULT_OK) return
             val activity = activity ?: return
             try {
-                val uri = data.data ?: return
-                if (editMangaDialog != null) {
-                    editMangaDialog?.updateCover(uri)
+                val picked = data.data ?: return
+                // 8SIX: framed (nudged and zoomed into the cover's shape) before it's used
+                val componentActivity = activity as? androidx.activity.ComponentActivity
+                val apply = { uri: android.net.Uri ->
+                    try {
+                        if (editMangaDialog != null) {
+                            editMangaDialog?.updateCover(uri)
+                        } else {
+                            presenter.editCoverWithStream(uri)
+                        }
+                    } catch (error: IOException) {
+                        activity.toast(R.string.failed_to_update_cover)
+                        Timber.e(error)
+                    }
+                }
+                if (componentActivity != null) {
+                    CoverCropDialog(componentActivity, picked) { uri -> apply(uri) }.show()
                 } else {
-                    presenter.editCoverWithStream(uri)
+                    apply(picked)
                 }
             } catch (error: IOException) {
                 activity.toast(R.string.failed_to_update_cover)

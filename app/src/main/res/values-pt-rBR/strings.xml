@@ -1578,4 +1578,8 @@
     <string name="reader_color_lut_loaded">LUT de cores carregada</string>
     <string name="reader_color_lut_invalid">Não é uma LUT .cube válida: %1$s</string>
     <string name="source_badge">Ícone da fonte</string>
+    <string name="crop_cover">Enquadrar a capa</string>
+    <string name="crop_cover_hint">Arraste para mover a imagem e faça pinça para ampliar; a moldura é o que a capa mostra.</string>
+    <string name="use_as_is">Usar como está</string>
+    <string name="crop">Recortar</string>
 </resources>

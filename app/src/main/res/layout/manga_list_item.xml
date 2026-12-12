@@ -67,6 +67,20 @@
                     tools:ignore="ContentDescription"
                     tools:src="@mipmap/ic_launcher" />
 
+                <!-- 8SIX: the source's icon, see LibraryHolder.setSourceBadge -->
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/source_badge"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="2dp"
+                    android:background="@drawable/source_badge_background"
+                    android:padding="1dp"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.SourceBadge"
+                    tools:visibility="visible" />
+
                 <ProgressBar
                     android:id="@+id/progress"
                     style="?android:attr/progressBarStyleSmall"

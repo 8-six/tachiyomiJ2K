@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.library
 
+import androidx.core.graphics.drawable.toBitmap
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
@@ -18,6 +19,7 @@ import eu.kanade.tachiyomi.data.preference.plusAssign
 import eu.kanade.tachiyomi.data.track.TrackManager
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.SourceManager
+import eu.kanade.tachiyomi.source.icon
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
@@ -273,9 +275,11 @@ class LibraryPresenter(
                 setDownloadCount(library)
                 setUnreadBadge(library)
                 setSourceLanguage(library)
+                setSourceIcons(library)
                 setDownloadCount(hiddenItems)
                 setUnreadBadge(hiddenItems)
                 setSourceLanguage(hiddenItems)
+                setSourceIcons(hiddenItems)
                 allLibraryItems = library
                 hiddenLibraryItems = hiddenItems
                 var mangaMap = library
@@ -644,6 +648,33 @@ class LibraryPresenter(
             item.sourceLanguage = if (showLanguageBadges) getLanguage(item.manga) else null
         }
     }
+
+    // 8SIX -->
+
+    /** Each source's extension icon, made once into a small bitmap that every cover of the source can show. */
+    private fun setSourceIcons(itemList: List<LibraryItem>) {
+        val show = preferences.sourceBadge().get()
+        val icons = HashMap<Long, android.graphics.Bitmap?>()
+        val size = (context.resources.displayMetrics.density * 20).toInt()
+        for (item in itemList) {
+            item.sourceIcon =
+                if (show && !item.manga.isLocal()) {
+                    icons.getOrPut(item.manga.source) {
+                        runCatching {
+                            sourceManager.get(item.manga.source)?.icon()?.toBitmap(size, size)
+                        }.getOrNull()
+                    }
+                } else {
+                    null
+                }
+        }
+    }
+
+    /** Requests the library to have source badges changed. */
+    fun requestSourceBadgesUpdate() {
+        requestBadgeUpdate { setSourceIcons(it) }
+    }
+    // 8SIX <--
 
     private fun getLanguage(manga: Manga): String? =
         if (manga.isLocal()) {

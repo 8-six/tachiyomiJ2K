@@ -1620,4 +1620,5 @@
     <string name="reader_color_lut_none">None. Turn it on in the reader\'s filter settings once chosen</string>
     <string name="reader_color_lut_loaded">Color LUT loaded</string>
     <string name="reader_color_lut_invalid">Not a usable .cube LUT: %1$s</string>
+    <string name="source_badge">Source icon</string>
 </resources>

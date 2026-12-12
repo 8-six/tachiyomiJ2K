@@ -89,7 +89,7 @@ architecture are recorded as `skipped` with the reason.
 | Article-ignoring sort, staggered grid, language badges, subcategories, source categories in global search | already present | |
 | Category sort (name, date added, date modified) driving tab order | done | DB v29, backup 806/807 |
 | Custom cover crop with nudge/zoom | not done | Needs a new crop editor; not verifiable without a device |
-| Source badges | not done | The library badge is a custom-drawn multi-part shape; adding a part blind risks visual bugs |
+| Source badges | done | Opt-in "Source icon" badge (Display › Badges): the extension icon in a small round plate at the cover's top end in grids and the cover's corner in lists, kept apart from the multi-part unread/download badge. One bitmap per source, made once per library load. Not device-tested |
 | Hardened database | done | Daily checked VACUUM INTO snapshots (3), corrupt-file quarantine + auto restore, one-time notice, database export; restore was already batched |
 | SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |
 | Updater download progress | done | In-app progress dialog |

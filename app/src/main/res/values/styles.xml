@@ -473,4 +473,9 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <!-- 8SIX: round source icons on library covers -->
+    <style name="ShapeAppearanceOverlay.SourceBadge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

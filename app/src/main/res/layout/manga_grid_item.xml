@@ -149,6 +149,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
+
+        <!-- 8SIX: the source's icon, see LibraryHolder.setSourceBadge -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/source_badge"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/source_badge_background"
+            android:padding="2dp"
+            android:visibility="gone"
+            android:importantForAccessibility="no"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.SourceBadge"
+            app:layout_constraintEnd_toEndOf="@id/card"
+            app:layout_constraintTop_toTopOf="@id/card"
+            tools:visibility="visible" />
+
         <View
             android:id="@+id/badge_guide"
             android:layout_width="match_parent"

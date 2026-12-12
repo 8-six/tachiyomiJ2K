@@ -372,6 +372,9 @@ class PreferencesHelper(
 
     fun languageBadge() = flowPrefs.getBoolean(Keys.languageBadge, false)
 
+    // 8SIX: the source's extension icon on library covers
+    fun sourceBadge() = flowPrefs.getBoolean("display_source_badge", false)
+
     fun filterDownloaded() = flowPrefs.getInt(Keys.filterDownloaded, 0)
 
     fun filterUnread() = flowPrefs.getInt(Keys.filterUnread, 0)

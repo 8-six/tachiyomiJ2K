@@ -28,6 +28,9 @@ class LibraryItem(
     var downloadCount = -1
     var unreadType = 2
     var sourceLanguage: String? = null
+
+    // 8SIX: the source's icon for the source badge, shared by every item of the source
+    var sourceIcon: android.graphics.Bitmap? = null
     var filter = ""
 
     val sourceName: String by lazy { sourceManager.getOrStub(manga.source).name }

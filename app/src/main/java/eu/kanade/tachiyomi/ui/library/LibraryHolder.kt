@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.library
 
 import android.view.View
+import androidx.core.view.isVisible
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.isLocal
 
@@ -46,6 +47,16 @@ abstract class LibraryHolder(
             item.sourceLanguage,
             this is LibraryGridHolder,
         )
+    }
+
+    // 8SIX: the source's icon at the cover's corner, when the source badge is on
+    fun setSourceBadge(
+        view: android.widget.ImageView,
+        item: LibraryItem,
+    ) {
+        val icon = item.sourceIcon
+        view.isVisible = icon != null && !item.manga.isBlank()
+        if (icon != null) view.setImageBitmap(icon) else view.setImageDrawable(null)
     }
 
     /**

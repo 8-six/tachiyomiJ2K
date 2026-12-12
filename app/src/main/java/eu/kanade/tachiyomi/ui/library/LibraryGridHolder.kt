@@ -222,6 +222,7 @@ class LibraryGridHolder(
         }
 
         setUnreadBadge(binding.unreadDownloadBadge.badgeView, item)
+        setSourceBadge(binding.sourceBadge, item)
         setReadingButton(item)
 
         // Update the cover.

@@ -24,6 +24,8 @@ object SuggestionsCache {
         val url: String,
         val title: String,
         val thumbnail: String? = null,
+        /** How it relates to the manga (sequel, prequel, ...), for the related manga row; null for a suggestion. */
+        val relation: String? = null,
     )
 
     /** What was found, and whether the trackers found it rather than the manga's source. */
@@ -46,6 +48,9 @@ object SuggestionsCache {
         mangaId: Long,
         fromTrackers: Boolean,
     ) = "${mangaId}_${if (fromTrackers) "trackers" else "source"}"
+
+    /** The key of the sequels, prequels and other related series the trackers list for a manga. */
+    fun relationsKey(mangaId: Long) = "${mangaId}_relations"
 
     fun read(
         context: Context,

@@ -107,6 +107,7 @@ class MangaDetailsPresenter(
     var trackList: List<TrackItem> = emptyList()
 
     // KMK -->
+
     /** Related manga found in the source, shown under the description. */
     var suggestions: List<Manga> = emptyList()
     // KMK <--
@@ -177,10 +178,61 @@ class MangaDetailsPresenter(
             },
         )
 
+    /** Sequels, prequels and other series the trackers relate to this one, with how they relate (by manga id). */
+    var relations: List<Manga> = emptyList()
+        private set
+    var relationLabels: Map<Long, String> = emptyMap()
+        private set
+    private var relationsJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * Finds the sequels, prequels and other related series AniList and MangaBaka list for this manga, through its
+     * tracks or a title match like the tracker suggestions. Kept in memory and on disk like the suggestions.
+     *
+     * @param allowNetwork ask the trackers if nothing is cached. Cached relations are shown either way.
+     */
+    fun loadRelations(allowNetwork: Boolean = true) {
+        val mangaId = manga.id ?: return
+        if (source.id == MERGED_SOURCE_ID) return
+        if (!preferences.mangaRelations().get()) return
+        if (relationsJob?.isActive == true) return
+        relationsJob =
+            presenterScope.launchIO {
+                val context = Injekt.get<Application>()
+                val key = SuggestionsCache.relationsKey(mangaId)
+                val cached =
+                    synchronized(suggestionCache) { suggestionCache[key] }
+                        ?: SuggestionsCache.read(context, key)
+                val result =
+                    cached ?: run {
+                        if (!allowNetwork) return@launchIO
+                        val entries = SuggestionsLoader.fromRelations(manga, TrackMetadataSync().recommendationSources(manga))
+                        SuggestionsCache.Result(fromTrackers = true, entries = entries).also { SuggestionsCache.write(context, key, it) }
+                    }
+                synchronized(suggestionCache) { suggestionCache[key] = result }
+                val shown = result.entries.map { SuggestionsLoader.trackerManga(it) to it.relation }
+                withUIContext {
+                    relations = shown.map { it.first }
+                    relationLabels =
+                        shown
+                            .mapNotNull { (manga, relation) -> relation?.let { manga.id!! to it } }
+                            .toMap()
+                    view?.refreshSuggestions()
+                }
+            }
+    }
+
     /** Drops the shown suggestions, when they are turned off from the manga page. */
     fun clearSuggestions() {
         suggestionsJob?.cancel()
         suggestions = emptyList()
+    }
+
+    /** Drops the shown related manga, when they are turned off. */
+    fun clearRelations() {
+        relationsJob?.cancel()
+        relations = emptyList()
+        relationLabels = emptyMap()
     }
     // 8SIX <--
 

@@ -950,6 +950,9 @@ class MangaHeaderHolder(
      * carousel row as a global search result (8SIX: was a Compose row of plain covers).
      */
     fun bindSuggestions() {
+        // 8SIX -->
+        bindRelations()
+        // 8SIX <--
         val binding = binding ?: return
         val controller = adapter.delegate
         val presenter = controller.mangaPresenter()
@@ -959,37 +962,88 @@ class MangaHeaderHolder(
         if (suggestions.isEmpty()) return
         // 8SIX -->
         val cards =
-            suggestionsAdapter ?: GlobalSearchCardAdapter(controller).also { cards ->
-                suggestionsAdapter = cards
-                row.recycler.layoutManager = CarouselLayoutManager()
-                row.recycler.adapter = cards
-                row.progress.isVisible = false
-                row.titleMoreIcon.isVisible = true
-                row.titleWrapper.setOnClickListener { controller.showSuggestions() }
-                // Same heading as "About this" above (title small at its size and color), with room around it
-                // so the title isn't clipped and the cards don't crowd it
-                val appearance = android.util.TypedValue()
-                itemView.context.theme.resolveAttribute(R.attr.textAppearanceTitleSmall, appearance, true)
-                row.title.setTextAppearance(appearance.resourceId)
-                row.title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, binding.mangaSummaryLabel.textSize)
-                row.title.updatePadding(top = 8.dpToPx, bottom = 8.dpToPx)
-                row.titleMoreIcon.updatePadding(top = 4.dpToPx, bottom = 4.dpToPx)
-                row.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 12.dpToPx }
-                row.sourceCard.minimumHeight = 0
-                row.sourceCard.updatePadding(top = 4.dpToPx, bottom = 8.dpToPx)
-                row.sourceCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 2.dpToPx }
+            suggestionsAdapter ?: setUpCardRow(row, R.string.suggestions) { controller.showSuggestions() }.also {
+                suggestionsAdapter = it
             }
-        row.title.text = itemView.context.getString(R.string.suggestions)
         // Every time, as the heading above takes the cover's colors once they're known
         row.title.setTextColor(binding.mangaSummaryLabel.currentTextColor)
-        // Just the heading, on one line: the source is the manga's own, already shown above
-        row.subtitle.isVisible = false
         if (suggestions !== lastBoundSuggestions) {
             lastBoundSuggestions = suggestions
             cards.updateDataSet(suggestions.map { GlobalSearchMangaItem(it) })
         }
         // 8SIX <--
     }
+
+    // 8SIX -->
+    private var relationsAdapter: GlobalSearchCardAdapter? = null
+    private var lastBoundRelations: List<Manga>? = null
+
+    /** The sequels, prequels and other related series, each card labelled with how it relates. */
+    private fun bindRelations() {
+        val binding = binding ?: return
+        val presenter = adapter.delegate.mangaPresenter()
+        val relations = presenter.relations
+        val row = binding.relationsRow ?: return
+        row.root.isVisible = relations.isNotEmpty()
+        if (relations.isEmpty()) return
+        val cards = relationsAdapter ?: setUpCardRow(row, R.string.related_manga, null).also { relationsAdapter = it }
+        row.title.setTextColor(binding.mangaSummaryLabel.currentTextColor)
+        if (relations !== lastBoundRelations) {
+            lastBoundRelations = relations
+            val labels = presenter.relationLabels
+            cards.updateDataSet(relations.map { GlobalSearchMangaItem(it, label = relationName(labels[it.id])) })
+        }
+    }
+
+    private fun relationName(relation: String?): String? {
+        val context = itemView.context
+        return when (relation) {
+            null -> null
+            "prequel" -> context.getString(R.string.relation_prequel)
+            "sequel" -> context.getString(R.string.relation_sequel)
+            "parent", "series" -> context.getString(R.string.relation_parent)
+            "side_story" -> context.getString(R.string.relation_side_story)
+            "spin_off" -> context.getString(R.string.relation_spin_off)
+            "alternative" -> context.getString(R.string.relation_alternative)
+            "adaptation" -> context.getString(R.string.relation_adaptation)
+            else -> context.getString(R.string.relation_other)
+        }
+    }
+
+    /**
+     * Makes a global search result row a manga page row: a carousel of cards under a heading like "About this"
+     * (title small at its size and color), with room around it so the title isn't clipped and the cards don't crowd it.
+     *
+     * @param onTitleClick opens the full list; no arrow by the heading when null.
+     */
+    private fun setUpCardRow(
+        row: eu.kanade.tachiyomi.databinding.SourceGlobalSearchControllerCardBinding,
+        titleRes: Int,
+        onTitleClick: (() -> Unit)?,
+    ): GlobalSearchCardAdapter {
+        val binding = binding!!
+        val cards = GlobalSearchCardAdapter(adapter.delegate)
+        row.recycler.layoutManager = CarouselLayoutManager()
+        row.recycler.adapter = cards
+        row.progress.isVisible = false
+        row.titleMoreIcon.isVisible = onTitleClick != null
+        if (onTitleClick != null) row.titleWrapper.setOnClickListener { onTitleClick() }
+        val appearance = android.util.TypedValue()
+        itemView.context.theme.resolveAttribute(R.attr.textAppearanceTitleSmall, appearance, true)
+        row.title.setTextAppearance(appearance.resourceId)
+        row.title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, binding.mangaSummaryLabel.textSize)
+        row.title.updatePadding(top = 8.dpToPx, bottom = 8.dpToPx)
+        row.titleMoreIcon.updatePadding(top = 4.dpToPx, bottom = 4.dpToPx)
+        row.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 12.dpToPx }
+        row.sourceCard.minimumHeight = 0
+        row.sourceCard.updatePadding(top = 4.dpToPx, bottom = 8.dpToPx)
+        row.sourceCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 2.dpToPx }
+        row.title.text = itemView.context.getString(titleRes)
+        // Just the heading, on one line: the source is the manga's own, already shown above
+        row.subtitle.isVisible = false
+        return cards
+    }
+    // 8SIX <--
     // KMK <--
 
     fun updateTracking() {

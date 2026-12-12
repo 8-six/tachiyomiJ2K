@@ -20,6 +20,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -214,6 +215,42 @@ class MyAnimeListApi(
                     .let { parseMangaItem(it, track) }
             }
         }
+
+    // 8SIX -->
+
+    /** Counts one more reread of [track], when a reread is finished. */
+    suspend fun incrementRereads(track: Track) =
+        withIOContext {
+            val uri =
+                "$baseApiUrl/manga"
+                    .toUri()
+                    .buildUpon()
+                    .appendPath(track.media_id.toString())
+                    .appendQueryParameter("fields", "my_list_status{num_times_reread}")
+                    .build()
+            with(json) {
+                val current =
+                    authClient
+                        .newCall(GET(uri.toString()))
+                        .awaitSuccess()
+                        .parseAs<JsonObject>()["my_list_status"]
+                        ?.jsonObject
+                        ?.get("num_times_reread")
+                        ?.jsonPrimitive
+                        ?.intOrNull ?: 0
+                val body = FormBody.Builder().add("num_times_reread", (current + 1).toString()).build()
+                authClient
+                    .newCall(
+                        Request
+                            .Builder()
+                            .url(mangaUrl(track.media_id).toString())
+                            .put(body)
+                            .build(),
+                    ).awaitSuccess()
+                    .close()
+            }
+        }
+    // 8SIX <--
 
     suspend fun findListItem(track: Track): Track? =
         withIOContext {

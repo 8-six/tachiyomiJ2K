@@ -117,6 +117,47 @@ class AnilistApi(
             }
         }
 
+    // 8SIX -->
+
+    /** Counts one more reread of list entry [listId], when a reread is finished. */
+    suspend fun incrementRepeat(listId: Long) =
+        withIOContext {
+            with(json) {
+                val current =
+                    authClient
+                        .newCall(
+                            POST(
+                                apiUrl,
+                                body =
+                                    buildJsonObject {
+                                        put("query", "query (${'$'}id: Int) { MediaList(id: ${'$'}id) { repeat } }")
+                                        putJsonObject("variables") { put("id", listId) }
+                                    }.toString().toRequestBody(jsonMime),
+                            ),
+                        ).awaitSuccess()
+                        .parseAs<JsonObject>()["data"]
+                        ?.jsonObject
+                        ?.get("MediaList")
+                        ?.jsonObject
+                        ?.get("repeat")
+                        ?.jsonPrimitive
+                        ?.intOrNull ?: 0
+                val payload =
+                    buildJsonObject {
+                        put(
+                            "query",
+                            "mutation (${'$'}id: Int, ${'$'}repeat: Int) { SaveMediaListEntry(id: ${'$'}id, repeat: ${'$'}repeat) { id } }",
+                        )
+                        putJsonObject("variables") {
+                            put("id", listId)
+                            put("repeat", current + 1)
+                        }
+                    }
+                authClient.newCall(POST(apiUrl, body = payload.toString().toRequestBody(jsonMime))).awaitSuccess().close()
+            }
+        }
+    // 8SIX <--
+
     suspend fun search(search: String): List<TrackSearch> =
         withIOContext {
             val payload =

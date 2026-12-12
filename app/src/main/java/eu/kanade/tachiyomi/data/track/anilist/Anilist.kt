@@ -203,6 +203,9 @@ class Anilist(
         track: Track,
         setToRead: Boolean,
     ): Track {
+        // 8SIX -->
+        val wasRereading = track.status == REREADING
+        // 8SIX <--
         updateTrackStatus(track, setToRead, setToComplete = true, mustReadToComplete = true)
         // If user was using API v1 fetch library_id
         if (track.library_id == null || track.library_id!! == 0L) {
@@ -212,7 +215,14 @@ class Anilist(
             track.library_id = libManga.library_id
         }
 
-        return api.updateLibraryManga(track)
+        // 8SIX -->
+        val updated = api.updateLibraryManga(track)
+        // A finished reread counts as one more, as AniList's own reread button does
+        if (wasRereading && track.status == COMPLETED) {
+            runCatching { api.incrementRepeat(track.library_id!!) }.onFailure { Timber.w(it, "Could not count the reread") }
+        }
+        return updated
+        // 8SIX <--
     }
 
     override suspend fun bind(track: Track): Track {

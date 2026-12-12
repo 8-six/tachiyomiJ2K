@@ -4,8 +4,13 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.TrackService
+import eu.kanade.tachiyomi.data.track.anilist.Anilist
+import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.model.SManga
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import timber.log.Timber
 
 // 8SIX -->
@@ -49,6 +54,49 @@ object SuggestionsLoader {
             .take(MAX_SUGGESTIONS)
             .map { SuggestionsCache.Entry(it.tracking_url.ifBlank { it.title }, it.title, it.cover_url.ifBlank { null }) }
     }
+
+    /**
+     * The sequels, prequels and other series AniList and MangaBaka relate to the manga (recommendations left out),
+     * both asked at once, prequels first, without repeats or the manga itself. Empty when neither can be reached.
+     */
+    suspend fun fromRelations(
+        manga: Manga,
+        sources: List<Pair<Track, TrackService>>,
+    ): List<SuggestionsCache.Entry> {
+        val relatedSources = sources.filter { (track, service) -> track.media_id > 0 && (service is Anilist || service is MangaBaka) }
+        if (relatedSources.isEmpty()) return emptyList()
+        val found =
+            coroutineScope {
+                relatedSources
+                    .map { (track, service) ->
+                        async {
+                            runCatching {
+                                when (service) {
+                                    is Anilist -> service.getRelations(track.media_id)
+                                    is MangaBaka -> service.getRelations(track.media_id)
+                                    else -> emptyList()
+                                }
+                            }.onFailure { Timber.w(it, "Could not get relations from ${service.id}") }
+                                .getOrNull()
+                                .orEmpty()
+                                .filter { it.relation != null }
+                        }
+                    }.awaitAll()
+            }
+        val seen = hashSetOf(normalized(manga.title), normalized(manga.originalTitle))
+        return found
+            .flatten()
+            .map { it.copy(relation = relationKey(it.relation)) }
+            .sortedBy { RELATION_ORDER.indexOf(it.relation).let { i -> if (i < 0) RELATION_ORDER.size else i } }
+            .filter { seen.add(normalized(it.title)) }
+            .take(MAX_SUGGESTIONS)
+            .map { SuggestionsCache.Entry(it.title, it.title, it.coverUrl?.ifBlank { null }, it.relation) }
+    }
+
+    /** AniList's SIDE_STORY and MangaBaka's side_story as one name. */
+    private fun relationKey(relation: String?) = relation.orEmpty().lowercase().replace('-', '_')
+
+    private val RELATION_ORDER = listOf("prequel", "sequel", "parent", "side_story", "spin_off", "alternative", "adaptation")
 
     /** Takes from each list in turn, so no single tracker fills the row, skipping titles already taken. */
     fun interleave(lists: List<List<SuggestionsCache.Entry>>): List<SuggestionsCache.Entry> {

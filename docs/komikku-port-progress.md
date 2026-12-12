@@ -50,10 +50,10 @@ architecture are recorded as `skipped` with the reason.
 | Webtoon disable pinch zoom | partial | Preference + switch; page gap slider in Settings > Reader; scale-type/refresh-rate options not ported |
 | Tracker error indicator | partial | In-memory flag in tracker sheet; unified editor not ported |
 | Per-manga preferred tracker | done | Overflow menu choice; DB v28, backup 813. Global order is a drag list with on/off switches ("Trackers used"), as are title style, MangaBaka title language and cover language (8SIX) |
-| Colored chapter bookmarks | partial | DB v22 + backup 801 + picker on chapter long-press and on the reader chapter sheet bookmark button (long-press); Fillermarks not ported |
-| Auto Reread | partial | Setting + prompt/automatic reset when starting a fully read series; no tracker reread coordination or category/tracking automation |
+| Colored chapter bookmarks | done | DB v22 + backup 801 + picker on chapter long-press and on the reader chapter sheet bookmark button (long-press). Fillermarks: Komikku replaced them with the chapter blacklist + colored bookmarks (features.md 4.2, 25), both present here; this fork never stored Fillermark data, so there is nothing to migrate |
+| Auto Reread | done | Setting + prompt/automatic reset when starting a fully read series. Trackers with a rereading status (AniList, MyAnimeList, MangaBaka, Shikimori, Hikka) are set to it with progress 0; finishing the reread completes them again (AniList no longer stays stuck on Rereading) and counts one more reread on AniList and MyAnimeList. Trackers without a rereading status keep their completed entry. No category automation |
 | Library bookmark-color filter | done | Search term `bookmark_color:<name>` plus a filter-sheet field; source language search (`lang:`) and grouping (BY_LANGUAGE) already existed |
-| Related manga (sequel/prequel) | partial | Replaced by the Suggestions row (source or tracker recommendations) and a search-style suggestions screen with a row per source and tracker. The AniList/MangaBaka relation lookups still exist in the tracker APIs but no screen uses them |
+| Related manga (sequel/prequel) | done | A "Related manga" row above the Suggestions row on the manga page: the sequels, prequels, side stories and spin-offs AniList and MangaBaka list (through the manga's tracks or a title match, both asked at once), each card labelled with how it relates; tapping one searches every source. Cached 3 days like suggestions; can be turned off in Browse settings |
 | Nested categories | done | Parent assignment, "Parent › Child" labels, backup/restore, tree (indented) category manager, optional "show subcategory series in parents" (recursive query, counts include descendants). Not done: expand/collapse and bulk actions in the manager |
 | Smart categories / update schedules | partial | reading/completed/plan-to-read buckets only; schedule applies to automatic updates only |
 | Chapter blacklist | done (core) | DB v23 + backup 802; hide/reveal, reader/recents/next-unread/library counts aware; URL+scanlator identity fallback not needed (hidden by chapter row id) |
@@ -78,7 +78,7 @@ architecture are recorded as `skipped` with the reason.
 | Backup proto numbers 801/811+ | skipped | Changing them would break this fork's existing backups; other forks' numbers were not verified |
 | Hidden chapters toggle | done | Persisted preference. Tracker error flag stays in-memory (it describes the last refresh of this session) |
 | About version | done | Version + SHA |
-| Related manga changelog | done | Contradiction fixed, dead helpers removed; tracker relation APIs remain unused |
+| Related manga changelog | done | Contradiction fixed, dead helpers removed; the tracker relation APIs now feed the related manga row |
 
 ## Hyoukan features (PineappleTwilight/hyoukan, re-implemented natively)
 

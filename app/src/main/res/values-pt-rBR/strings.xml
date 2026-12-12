@@ -1553,4 +1553,15 @@
         <item quantity="other">%d capas</item>
     </plurals>
     <string name="cover_size_unknown">Tamanho desconhecido</string>
+    <!-- 8SIX -->
+    <string name="relation_prequel">Prequel</string>
+    <string name="relation_sequel">Sequência</string>
+    <string name="relation_parent">História principal</string>
+    <string name="relation_side_story">História paralela</string>
+    <string name="relation_spin_off">Spin-off</string>
+    <string name="relation_alternative">Versão alternativa</string>
+    <string name="relation_adaptation">Adaptação</string>
+    <string name="relation_other">Relacionado</string>
+    <string name="show_related_manga">Mostrar mangás relacionados</string>
+    <string name="show_related_manga_summary">Sequências, prequels e histórias paralelas listadas pelo AniList e MangaBaka, acima das sugestões</string>
 </resources>

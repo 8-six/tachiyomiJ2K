@@ -62,8 +62,22 @@ class GlobalSearchMangaHolder(
     fun bind(
         manga: Manga,
         isDuplicateInLibrary: Boolean,
+        label: String? = null,
     ) {
-        binding.title.text = manga.title
+        // 8SIX -->
+        if (label != null) {
+            binding.title.maxLines = 2
+            binding.title.text =
+                android.text
+                    .SpannableStringBuilder()
+                    .append(label, android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0)
+                    .append('\n')
+                    .append(manga.title)
+        } else {
+            binding.title.maxLines = 1
+            binding.title.text = manga.title
+        }
+        // 8SIX <--
         binding.favoriteButton.isVisible = manga.favorite
         binding.duplicateInLibraryButton.isVisible = isDuplicateInLibrary
         setImage(manga)

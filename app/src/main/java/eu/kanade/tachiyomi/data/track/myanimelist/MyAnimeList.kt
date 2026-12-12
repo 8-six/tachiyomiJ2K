@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.track.updateNewTrackInfo
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
 
 class MyAnimeList(
@@ -104,8 +105,16 @@ class MyAnimeList(
         track: Track,
         setToRead: Boolean,
     ): Track {
+        // 8SIX -->
+        val wasRereading = track.status == REREADING
         updateTrackStatus(track, setToRead)
-        return api.updateItem(track)
+        val updated = api.updateItem(track)
+        // A finished reread counts as one more on the list
+        if (wasRereading && track.status == COMPLETED) {
+            runCatching { api.incrementRereads(track) }.onFailure { Timber.w(it, "Could not count the reread") }
+        }
+        return updated
+        // 8SIX <--
     }
 
     override suspend fun bind(track: Track): Track {

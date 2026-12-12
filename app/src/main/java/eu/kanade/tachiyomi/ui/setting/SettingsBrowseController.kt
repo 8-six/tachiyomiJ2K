@@ -156,6 +156,11 @@ class SettingsBrowseController : SettingsController() {
                     entriesRes = arrayOf(R.string.manga_suggestions_from_source, R.string.manga_suggestions_from_trackers)
                     entryRange = 0..1
                 }
+                switchPreference {
+                    bindTo(preferences.mangaRelations())
+                    titleRes = R.string.show_related_manga
+                    summaryRes = R.string.show_related_manga_summary
+                }
                 infoPreference(R.string.manga_suggestions_info)
             }
             // 8SIX <--

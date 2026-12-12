@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Manga page: a "Related manga" row above the suggestions shows the sequels, prequels, side stories and spin-offs AniList and MangaBaka list for the series, each card labelled with how it relates (Sequel, Prequel…); tapping one searches every source for it. The trackers are asked together and the result is kept for 3 days; it follows the suggestions' Wi-Fi setting and can be turned off in Settings › Browse.
 - Settings → Library → "Show subcategory series in parents" (shown when a category has a parent; off by default): a parent category also lists the series of its subcategories, at any depth (Komikku nested categories). The library reads this in one query; a series already in the parent itself is not listed twice. Moving a series that is shown in a parent only through a subcategory doesn't remove it from that subcategory.
 - Reader → "HDR pages" (Android 14+, on by default): lets the screen use its HDR brightness for pages that carry an HDR gain map (Ultra HDR); other pages look the same. Not verified on an HDR device.
 - Upcoming rows show the chapter expected next (one after the highest chapter number of the series).
@@ -148,6 +149,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Auto reread: finishing a reread now sets AniList back to Completed (it stayed on Rereading), and AniList and MyAnimeList count one more reread when it is finished.
 - Renaming a subcategory from Edit categories pre-filled "Parent › Child", so saving renamed it to the whole path.
 - Reader: the pages were always drawn through an extra full-screen offscreen layer, also with no colour filter on; it is now used only while a filter (grayscale, invert, preset, contrast) is active, saving a full redraw per scroll frame.
 - Reader stutters on big pages:

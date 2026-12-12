@@ -649,6 +649,9 @@ class PreferencesHelper(
 
     fun mangaSuggestionsSource() = flowPrefs.getInt("manga_suggestions_source", 0)
 
+    /** Show the sequels, prequels and other related series the trackers list on the manga page. */
+    fun mangaRelations() = flowPrefs.getBoolean("manga_relations", true)
+
     fun showHiddenChapters() = flowPrefs.getBoolean("show_hidden_chapters", false)
     // 8SIX <--
 

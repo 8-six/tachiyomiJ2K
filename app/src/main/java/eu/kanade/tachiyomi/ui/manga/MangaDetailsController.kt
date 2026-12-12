@@ -1950,8 +1950,11 @@ class MangaDetailsController :
         val context = activity ?: return
         // 8SIX -->
         // Cached suggestions show even when searching isn't allowed right now
+        val suggestionsMode = presenter.preferences.mangaSuggestions().get()
+        // The related manga row only asks the trackers, a request or two: it follows the Wi-Fi rule but not "never"
+        presenter.loadRelations(if (suggestionsMode == 1) context.isConnectedToWifi() else context.isOnline())
         val allowNetwork =
-            when (presenter.preferences.mangaSuggestions().get()) {
+            when (suggestionsMode) {
                 0 -> return
                 1 -> context.isConnectedToWifi()
                 else -> context.isOnline()

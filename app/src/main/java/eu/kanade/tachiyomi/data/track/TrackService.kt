@@ -125,7 +125,8 @@ abstract class TrackService(
             track.status = readingStatus()
         }
         if (setToComplete &&
-            (!mustReadToComplete || track.status == readingStatus()) &&
+            // 8SIX: a finished reread completes the entry again too
+            (!mustReadToComplete || track.status == readingStatus() || track.status == rereadingStatus()) &&
             track.total_chapters != 0 &&
             track.last_chapter_read.toInt() == track.total_chapters
         ) {

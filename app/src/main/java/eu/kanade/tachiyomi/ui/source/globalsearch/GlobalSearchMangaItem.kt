@@ -11,6 +11,8 @@ import eu.kanade.tachiyomi.data.database.models.Manga
 class GlobalSearchMangaItem(
     val manga: Manga,
     private val isDuplicateInLibrary: Boolean = false,
+    // 8SIX: a line over the title, like how a related series relates (Sequel)
+    private val label: String? = null,
 ) : AbstractFlexibleItem<GlobalSearchMangaHolder>() {
     override fun getLayoutRes(): Int = R.layout.source_global_search_controller_card_item
 
@@ -25,7 +27,7 @@ class GlobalSearchMangaItem(
         position: Int,
         payloads: MutableList<Any?>?,
     ) {
-        holder.bind(manga, isDuplicateInLibrary)
+        holder.bind(manga, isDuplicateInLibrary, label)
     }
 
     override fun equals(other: Any?): Boolean {

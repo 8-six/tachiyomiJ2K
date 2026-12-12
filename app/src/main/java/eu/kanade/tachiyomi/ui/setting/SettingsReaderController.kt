@@ -110,6 +110,15 @@ class SettingsReaderController : SettingsController() {
                     titleRes = R.string.keep_screen_on
                     defaultValue = true
                 }
+                // 8SIX -->
+                switchPreference {
+                    key = Keys.readerHdr
+                    titleRes = R.string.reader_hdr_pages
+                    summaryRes = R.string.reader_hdr_pages_summary
+                    defaultValue = true
+                    isVisible = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                }
+                // 8SIX <--
                 switchPreference {
                     key = Keys.showPageNumber
                     titleRes = R.string.show_page_number

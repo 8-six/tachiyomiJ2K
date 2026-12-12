@@ -626,6 +626,9 @@
     <string name="dodge_lighten">Dodge / Lighten</string>
     <string name="burn_darken">Burn / Darken</string>
     <string name="keep_screen_on">Keep screen on</string>
+    <!-- 8SIX -->
+    <string name="reader_hdr_pages">HDR pages</string>
+    <string name="reader_hdr_pages_summary">Ultra HDR pages use the screen\'s full brightness; other pages look the same</string>
     <string name="e_ink">E-Ink</string>
     <string name="flash_page_on_change">Flash on page change</string>
     <string name="flash_page_on_change_summary">Reduces ghosting on e-ink displays</string>

@@ -27,6 +27,9 @@ object PreferenceKeys {
 
     const val keepScreenOn = "pref_keep_screen_on_key"
 
+    // 8SIX
+    const val readerHdr = "reader_hdr"
+
     // 8SIX -->
     const val autoScrollSpeed = "pref_reader_auto_scroll_speed"
 

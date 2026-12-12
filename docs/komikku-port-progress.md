@@ -62,7 +62,7 @@ architecture are recorded as `skipped` with the reason.
 | Performance / bug-fix review (s21/s23) | reviewed | No new benchmarks claimed; library reload already supersedes pending loads and new count queries are batched |
 | Source feeds | partial | Preference-backed feeds sheet (latest/popular/saved search, per-feed retry, reorder); no per-source feed tabs |
 | Unified tracker editor | done | "Edit all trackers" sheet from the manga overflow menu; reuses existing tracker calls, no schema change |
-| Upcoming / release calendar (Mihon, Komikku) | partial | Recents toolbar > Upcoming: list grouped by estimated day (ReleasePrediction, 60-day horizon). No month grid, not tied to library update scheduling. Not device-tested |
+| Upcoming / release calendar (Mihon, Komikku) | partial | Recents section and full screen: month calendar, week groups (this week / next week / later), per-day headings, expected next chapter number (ReleasePrediction, 60-day horizon). Not tied to library update scheduling. Not device-tested |
 
 ## Native-fit review (fork commits)
 
@@ -93,7 +93,7 @@ architecture are recorded as `skipped` with the reason.
 | Hardened database | done | Daily checked VACUUM INTO snapshots (3), corrupt-file quarantine + auto restore, one-time notice, database export; restore was already batched |
 | SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |
 | Updater download progress | done | In-app progress dialog |
-| WebGPU/Vulkan reader | skipped (by choice) | Replaced by color presets, "dark pages", contrast on the existing reader layer |
+| WebGPU/Vulkan reader | partial | No new renderer. Done on the existing reader: HDR (gain map) pages on Android 14+, capped decode tiles, cached texture limit, no offscreen layer without filters, color presets/dark pages/contrast. A Vulkan renderer (transitions, LUT files, ArtCNN upscaling, device-loss recovery) is not started |
 | Reader page transition styles, LUT files, dual-page height matching | not done | |
 
 ## Manga page batch 2 (Komikku look)

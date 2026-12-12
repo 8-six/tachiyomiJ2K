@@ -235,6 +235,9 @@
     <string name="dodge_lighten">Clarear</string>
     <string name="burn_darken">Escurecer</string>
     <string name="keep_screen_on">Manter a tela ligada</string>
+    <!-- 8SIX -->
+    <string name="reader_hdr_pages">Páginas HDR</string>
+    <string name="reader_hdr_pages_summary">Páginas Ultra HDR usam o brilho máximo da tela; as outras ficam iguais</string>
     <string name="skip_read_chapters">Pular capítulos lidos</string>
     <string name="skip_filtered_chapters">Ignorar capítulos filtrados</string>
     <string name="navigation">Navegação</string>

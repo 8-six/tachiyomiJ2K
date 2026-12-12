@@ -2480,6 +2480,9 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
 
             preferences.keepScreenOn().asImmediateFlowIn(scope) { setKeepScreenOn(it) }
 
+            // 8SIX
+            preferences.readerHdr().asImmediateFlowIn(scope) { setHdr(it) }
+
             preferences.customBrightness().asImmediateFlowIn(scope) { setCustomBrightness(it) }
 
             preferences.colorFilter().asImmediateFlowIn(scope) { setColorFilter(it) }
@@ -2536,6 +2539,23 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             binding.root.rootWindowInsetsCompat?.let { setNavColor(it) }
             binding.root.requestApplyInsets()
         }
+
+        // 8SIX -->
+
+        /**
+         * Lets the display use its HDR headroom for pages with a gain map (Ultra HDR JPEG/AVIF), so they show at
+         * full brightness; other pages are unaffected. Before Android 14 pages can't carry a gain map.
+         */
+        private fun setHdr(enabled: Boolean) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
+            window.colorMode =
+                if (enabled) {
+                    android.content.pm.ActivityInfo.COLOR_MODE_HDR
+                } else {
+                    android.content.pm.ActivityInfo.COLOR_MODE_DEFAULT
+                }
+        }
+        // 8SIX <--
 
         /**
          * Sets the keep screen on mode according to [enabled].
@@ -2636,7 +2656,9 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                 } else {
                     null
                 }
-            binding.viewerContainer.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
+            // Without a filter the pages draw straight to the window: an offscreen layer would be redrawn in
+            // full on every scroll frame for nothing, and its 8-bit buffer would clip HDR pages
+            binding.viewerContainer.setLayerType(if (paint != null) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE, paint)
         }
         // 8SIX <--
     }

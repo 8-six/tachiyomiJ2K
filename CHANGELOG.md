@@ -11,6 +11,8 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Reader → "HDR pages" (Android 14+, on by default): lets the screen use its HDR brightness for pages that carry an HDR gain map (Ultra HDR); other pages look the same. Not verified on an HDR device.
+- Upcoming rows show the chapter expected next (one after the highest chapter number of the series).
 - Library → Display → "Show authors in compact grid" (shown with the compact grid): the author/artist line under the title, like the comfortable grid.
 - Settings → Appearance → "Density": Spacious (default, the current spacing), Comfortable or Compact. It sets the vertical room of chapter rows, extension rows, Recents/Upcoming rows and library/browse list rows, and the gaps between library/browse grid covers. Changing it rebuilds the screens.
 - Manga page suggestions are cached on disk for 3 days (per manga and per way of finding them), so they show at once when the manga is opened again, also after restarting the app and when searching isn't allowed right now (e.g. "Over Wi-Fi only" on mobile data).
@@ -144,6 +146,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Reader: the pages were always drawn through an extra full-screen offscreen layer, also with no colour filter on; it is now used only while a filter (grayscale, invert, preset, contrast) is active, saving a full redraw per scroll frame.
 - Reader stutters on big pages:
   - The GPU texture limit was looked up again (setting up and tearing down an EGL display) every time a reader page view was created, on the main thread; it is now read once.
   - Pages were decoded in tiles as large as that limit, so a tall page could be one huge bitmap decoded and uploaded to the GPU at once; tiles are now at most 2048px and load in parallel.

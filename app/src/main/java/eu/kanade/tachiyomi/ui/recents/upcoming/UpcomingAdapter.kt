@@ -329,17 +329,18 @@ internal fun bindUpcomingRow(
     val resources = binding.root.resources
     binding.title.text = entry.manga.title
     val context = binding.root.context
+    // 8SIX: the chapter expected, where Recents shows the chapter
+    val next = entry.nextChapter?.let { context.getString(R.string.chapter_, it.toString()) }
     val interval = resources.getQuantityString(R.plurals.upcoming_interval, entry.intervalDays, entry.intervalDays)
     val updated =
         entry.manga.last_update
             .takeIf { it > 0 }
             ?.let { context.timeSpanFromNow(R.string.updated_, it) }
     binding.subtitle.text =
-        if (showDay) {
-            upcomingDayLabel(context, UpcomingAdapter.startOfDay(entry.expected))
-        } else {
-            interval
-        }
+        listOfNotNull(
+            next,
+            if (showDay) upcomingDayLabel(context, UpcomingAdapter.startOfDay(entry.expected)) else interval,
+        ).joinToString(" • ")
     binding.body.maxLines = 2
     binding.body.text = listOfNotNull(interval.takeIf { showDay }, updated).joinToString("\n")
     binding.body.isVisible = binding.body.text.isNotEmpty()

@@ -16,6 +16,8 @@ data class UpcomingEntry(
     val manga: Manga,
     val expected: Long,
     val intervalDays: Int,
+    /** The chapter expected next: one after the highest recognized number, null when no number is known. */
+    val nextChapter: Int? = null,
 )
 
 object UpcomingEntries {
@@ -29,7 +31,7 @@ object UpcomingEntries {
     ): List<UpcomingEntry> {
         val mangas = db.getFavoriteMangas().executeAsBlocking().filter { it.status == SManga.ONGOING }
         if (mangas.isEmpty()) return emptyList()
-        return build(mangas, ongoingUploadDates(db), now)
+        return build(mangas, ongoingUploadDates(db), now, latestChapterNumbers(db))
     }
 
     /**
@@ -59,6 +61,37 @@ object UpcomingEntries {
         return result
     }
 
+    /** The highest recognized chapter number of each ongoing library series, in one grouped query. */
+    private fun latestChapterNumbers(db: DatabaseHelper): Map<Long, Float> {
+        val query =
+            RawQuery
+                .builder()
+                .query(
+                    """
+                    SELECT C.${ChapterTable.COL_MANGA_ID}, MAX(C.${ChapterTable.COL_CHAPTER_NUMBER})
+                    FROM ${ChapterTable.TABLE} C
+                    JOIN ${MangaTable.TABLE} M ON M.${MangaTable.COL_ID} = C.${ChapterTable.COL_MANGA_ID}
+                    WHERE M.${MangaTable.COL_FAVORITE} = 1
+                    AND M.${MangaTable.COL_STATUS} = ${SManga.ONGOING}
+                    AND C.${ChapterTable.COL_CHAPTER_NUMBER} >= 0
+                    GROUP BY C.${ChapterTable.COL_MANGA_ID}
+                    """.trimIndent(),
+                ).build()
+        val result = HashMap<Long, Float>()
+        db.lowLevel().rawQuery(query).use { cursor ->
+            while (cursor.moveToNext()) {
+                if (!cursor.isNull(1)) result[cursor.getLong(0)] = cursor.getFloat(1)
+            }
+        }
+        return result
+    }
+
+    /** The chapter after [latest], counting whole numbers (after 12.5 comes 13). */
+    fun nextChapterAfter(latest: Float?): Int? =
+        latest
+            ?.takeIf { it >= 0f && it < Int.MAX_VALUE }
+            ?.let { kotlin.math.floor(it).toInt() + 1 }
+
     /**
      * Builds the upcoming list for ongoing library manga, soonest first. Hidden (blacklisted)
      * chapters still count as releases: they were published even if the user hid them.
@@ -69,6 +102,7 @@ object UpcomingEntries {
         mangas: List<Manga>,
         uploadsByManga: Map<Long, List<Long>>,
         now: Long,
+        latestByManga: Map<Long, Float> = emptyMap(),
     ): List<UpcomingEntry> {
         val limit = now + TimeUnit.DAYS.toMillis(HORIZON_DAYS)
         return mangas
@@ -79,7 +113,7 @@ object UpcomingEntries {
                 val expected = ReleasePrediction.predictNext(uploads, now) ?: return@mapNotNull null
                 if (expected > limit) return@mapNotNull null
                 val interval = ReleasePrediction.medianIntervalDays(uploads) ?: return@mapNotNull null
-                UpcomingEntry(manga, expected, interval)
+                UpcomingEntry(manga, expected, interval, nextChapterAfter(latestByManga[manga.id]))
             }.sortedWith(compareBy<UpcomingEntry> { it.expected }.thenBy { it.manga.title.lowercase() })
             .toList()
     }

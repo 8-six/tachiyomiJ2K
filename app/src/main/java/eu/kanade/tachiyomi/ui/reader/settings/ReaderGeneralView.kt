@@ -66,6 +66,10 @@ class ReaderGeneralView
             binding.showPageNumber.bindToPreference(preferences.showPageNumber())
             binding.fullscreen.bindToPreference(preferences.fullscreen())
             binding.keepscreen.bindToPreference(preferences.keepScreenOn())
+            // 8SIX -->
+            binding.hdrPages.isVisible = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+            binding.hdrPages.bindToPreference(preferences.readerHdr())
+            // 8SIX <--
             binding.alwaysShowChapterTransition.bindToPreference(preferences.alwaysShowChapterTransition())
 
             initFlashPreferences()

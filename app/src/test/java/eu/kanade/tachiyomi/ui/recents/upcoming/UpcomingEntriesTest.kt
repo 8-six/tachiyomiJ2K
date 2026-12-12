@@ -52,5 +52,14 @@ class UpcomingEntriesTest {
             )
         assertEquals(emptyList<UpcomingEntry>(), entries)
     }
+
+    @Test
+    fun `next chapter follows the highest whole number`() {
+        assertEquals(13, UpcomingEntries.nextChapterAfter(12f))
+        assertEquals(13, UpcomingEntries.nextChapterAfter(12.5f))
+        assertEquals(1, UpcomingEntries.nextChapterAfter(0f))
+        assertEquals(null, UpcomingEntries.nextChapterAfter(null))
+        assertEquals(null, UpcomingEntries.nextChapterAfter(-1f))
+    }
 }
 // 8SIX <--

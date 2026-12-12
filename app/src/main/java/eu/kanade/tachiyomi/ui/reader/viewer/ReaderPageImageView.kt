@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.reader.viewer
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.BitmapDrawable
@@ -9,6 +12,7 @@ import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowInsets
 import android.widget.FrameLayout
@@ -50,6 +54,49 @@ open class ReaderPageImageView
         private val isWebtoon: Boolean = false,
     ) : FrameLayout(context, attrs, defStyleAttrs, defStyleRes) {
         protected var pageView: View? = null
+
+        // 8SIX -->
+
+        /**
+         * The reader's color filter for the page image alone (Mihon backport), so the progress, error and transition
+         * views keep their colors. Drawn through a layer no bigger than the visible part of the page.
+         */
+        var pageColorFilter: ColorFilter? = null
+            set(value) {
+                if (field === value) return
+                field = value
+                filterPaint = value?.let { Paint().apply { colorFilter = it } }
+                invalidate()
+            }
+        private var filterPaint: Paint? = null
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            pageColorFilter = currentPageColorFilter
+        }
+
+        override fun drawChild(
+            canvas: Canvas,
+            child: View,
+            drawingTime: Long,
+        ): Boolean {
+            val paint = filterPaint
+            if (paint == null || child !== pageView) return super.drawChild(canvas, child, drawingTime)
+            val count =
+                canvas.saveLayer(
+                    child.left.toFloat(),
+                    child.top.toFloat(),
+                    child.right.toFloat(),
+                    child.bottom.toFloat(),
+                    paint,
+                )
+            return try {
+                super.drawChild(canvas, child, drawingTime)
+            } finally {
+                canvas.restoreToCount(count)
+            }
+        }
+        // 8SIX <--
 
         private var config: Config? = null
 
@@ -375,6 +422,28 @@ open class ReaderPageImageView
             val isFullscreen: Boolean,
             val insets: WindowInsets?,
         )
+
+        // 8SIX -->
+        companion object {
+            /** The page color filter for page views attached from now on; see [applyPageColorFilter]. */
+            var currentPageColorFilter: ColorFilter? = null
+                private set
+
+            /** Sets the page color filter on every page view under [root] and on those attached later. */
+            fun applyPageColorFilter(
+                root: View,
+                filter: ColorFilter?,
+            ) {
+                currentPageColorFilter = filter
+
+                fun walk(view: View) {
+                    if (view is ReaderPageImageView) view.pageColorFilter = filter
+                    if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+                }
+                walk(root)
+            }
+        }
+        // 8SIX <--
     }
 
 private const val MAX_ZOOM_SCALE = 5F

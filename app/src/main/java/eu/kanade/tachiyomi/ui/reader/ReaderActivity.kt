@@ -14,7 +14,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
-import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
@@ -110,6 +109,7 @@ import eu.kanade.tachiyomi.ui.reader.settings.ReaderColorMatrix
 import eu.kanade.tachiyomi.ui.reader.settings.ReadingModeType
 import eu.kanade.tachiyomi.ui.reader.settings.TabbedReaderSettingsSheet
 import eu.kanade.tachiyomi.ui.reader.viewer.BaseViewer
+import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.L2RPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
@@ -2673,16 +2673,20 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                     }
                 val usesShaders = preferences.readerLutEnabled().get() || preferences.readerSharpen().get() > 0
                 if (usesShaders && effect != null) {
+                    // The shaders work on the screen's pixels, so they (and the color filter with them) cover
+                    // the whole viewer
+                    ReaderPageImageView.applyPageColorFilter(binding.viewerContainer, null)
                     binding.viewerContainer.setLayerType(View.LAYER_TYPE_NONE, null)
                     binding.viewerContainer.setRenderEffect(effect)
                     return
                 }
                 binding.viewerContainer.setRenderEffect(null)
             }
-            val paint = colorFilter?.let { Paint().apply { this.colorFilter = it } }
-            // Without a filter the pages draw straight to the window: an offscreen layer would be redrawn in
-            // full on every scroll frame for nothing, and its 8-bit buffer would clip HDR pages
-            binding.viewerContainer.setLayerType(if (paint != null) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE, paint)
+            // Grayscale, inverted colors, presets and contrast apply to the page images alone (Mihon backport):
+            // transition, loading and error pages keep their colors. Without a filter the pages draw straight to
+            // the window, so HDR pages aren't clipped by an 8-bit layer.
+            binding.viewerContainer.setLayerType(View.LAYER_TYPE_NONE, null)
+            ReaderPageImageView.applyPageColorFilter(binding.viewerContainer, colorFilter)
         }
         // 8SIX <--
     }

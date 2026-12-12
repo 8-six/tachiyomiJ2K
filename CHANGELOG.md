@@ -83,6 +83,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Reader: grayscale, inverted colors, color presets and contrast now apply to the page images only (Mihon backport); chapter transitions, loading spinners and error pages keep their normal colors. Each page is drawn through a layer no bigger than its visible part, instead of one layer over the whole viewer. While GPU sharpening or a color LUT is on, the filters still cover the whole viewer, since those shaders work on the screen's pixels.
 - Library: category headings are the same size as the sort text beside them, and the collapse arrow is back to its original small size.
 - Reader: the page being read starts downloading at once instead of waiting behind pages queued ahead of it, and loading ahead goes on from it (Mihon backport). After a jump, pages ahead of the old position are dropped from the queue. Only the chapter being read loads ahead; a neighbouring chapter only loads the pages it shows (e.g. its first page after the transition), so it doesn't take the bandwidth.
 - Browse › Sources: language headings show their flag, like Komikku.

@@ -353,6 +353,8 @@ class WebtoonPageHolder(
                     .start()
                 previewView = it
             }
+        // 8SIX: filtered like the page it stands in for
+        view.colorFilter = ReaderPageImageView.currentPageColorFilter
         if (view.drawable == null) view.setImageBitmap(bitmap) else view.invalidate()
     }
 

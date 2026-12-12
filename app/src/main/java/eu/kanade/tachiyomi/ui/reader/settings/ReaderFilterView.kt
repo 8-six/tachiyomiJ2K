@@ -50,6 +50,18 @@ class ReaderFilterView
 
             binding.grayscale.bindToPreference(preferences.grayscale())
             binding.invertedColors.bindToPreference(preferences.invertedColors())
+            // 8SIX -->
+            binding.colorPreset.bindToPreference(preferences.readerColorPreset())
+            val contrast = preferences.readerContrast().get()
+            binding.contrastSlider.value = contrast.toFloat().coerceIn(binding.contrastSlider.valueFrom, binding.contrastSlider.valueTo)
+            binding.txtContrastValue.text = contrast.toString()
+            binding.contrastSlider.addOnChangeListener { _, value, fromUser ->
+                if (fromUser) {
+                    binding.txtContrastValue.text = value.toInt().toString()
+                    preferences.readerContrast().set(value.toInt())
+                }
+            }
+            // 8SIX <--
 
             // Get color and update values
             val color = preferences.colorFilterValue().get()

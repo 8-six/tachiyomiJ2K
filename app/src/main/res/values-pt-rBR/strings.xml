@@ -1200,6 +1200,12 @@
     <string name="cover_source">Capa da fonte</string>
     <string name="suggestions">Sugestões</string>
     <string name="upcoming">Próximos lançamentos</string>
+    <string name="color_preset">Predefinição de cor</string>
+    <string name="color_preset_sepia">Sépia</string>
+    <string name="color_preset_warm">Quente</string>
+    <string name="color_preset_cool">Fria</string>
+    <string name="color_preset_dark_pages">Páginas escuras, mesmas cores</string>
+    <string name="contrast">Contraste</string>
     <string name="downloading_update">Baixando atualização</string>
     <string name="export_database">Exportar banco de dados</string>
     <string name="export_database_summary">Salva uma cópia de todo o banco de dados da biblioteca (para resgate ou análise). Para mudar de aparelho, use um backup.</string>

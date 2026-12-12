@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Reader → Filter: a color preset (sepia, warm, cool, or "Dark pages, same colors", which turns white pages dark while keeping hues) and a contrast slider (−50 to +50). These are the parts of Hyoukan's GPU reader that the current reader can do well. Grayscale, inverted colors, the preset and contrast now combine into one color matrix on the hardware layer the reader already used for grayscale. Any combination costs the same single pass, and with every filter off no layer paint is set at all.
 - App updates: after tapping Update, a dialog shows the download progress inside the app (as Mihon does), on top of the notification. It closes when the download ends, and "Hide" closes it without stopping the download.
 - Database protection (inspired by Hyoukan, re-implemented here): once a day, 30 seconds after start, the app checks the library database (SQLite quick_check) and keeps a copy of it if it is healthy. Three copies are kept, in the app's private files; a damaged database is never copied, so it can't push out the good copies. If SQLite later reports the file as corrupt, it is moved aside instead of deleted (Android's default, which wiped the library), and the newest copy takes its place. A one-time message then says which day's copy was restored. Without a copy the app starts empty as before, but the damaged file is still kept. The two most recent damaged files are kept.
 - Settings → Backup and restore → "Export database": saves a consistent copy of the whole library database to a file you choose, while the app keeps running.
@@ -107,6 +108,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Tests: `ReaderColorMatrixTest` (identity when off, inversion unchanged from before, dark pages keep hue, contrast keeps mid grey).
 - Database copies use SQLite's `VACUUM INTO`, supported on every Android version because the app bundles its own SQLite (requery 3.49). `DatabaseHelper` exposes its open helper for this. Backup restore already ran in transactions of 100 entries, so it needed no change for Hyoukan's "batched restore". SQLCipher encryption was not added (by choice). Tests: `DatabaseSnapshotsTest` (newest copy restored, damaged file and WAL kept aside, nothing deleted without a copy, quarantine limit).
 - Database v29: categories get `date_added` and `date_modified` columns (0 for existing ones). They are set when a category is created, renamed or has its settings changed; reordering doesn't count as a change. Backups store them as category fields 806/807; older backups restore with unknown dates. Tests: `CategorySorterTest` and a backup round trip in `BackupCategoryTest`.
 - Tests: `LibraryDuplicatesTest` covers title grouping, one entry per series across categories, and group order.

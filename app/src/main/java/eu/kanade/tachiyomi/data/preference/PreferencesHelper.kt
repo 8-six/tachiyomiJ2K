@@ -203,6 +203,12 @@ class PreferencesHelper(
 
     fun invertedColors() = flowPrefs.getBoolean("pref_inverted_colors", false)
 
+    // 8SIX -->
+    fun readerColorPreset() = flowPrefs.getInt("pref_reader_color_preset", 0)
+
+    fun readerContrast() = flowPrefs.getInt("pref_reader_contrast", 0)
+    // 8SIX <--
+
     fun webtoonSidePadding() = flowPrefs.getInt(Keys.webtoonSidePadding, 0)
 
     fun webtoonEnableZoomOut() = flowPrefs.getBoolean(Keys.webtoonEnableZoomOut, false)

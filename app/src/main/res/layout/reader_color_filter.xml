@@ -278,9 +278,55 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/reader_settings_spacing"
-            app:layout_constraintBottom_toBottomOf="parent"
             android:text="@string/pref_inverted_colors"
             app:layout_constraintTop_toBottomOf="@id/grayscale" />
+
+        <!-- 8SIX -->
+        <eu.kanade.tachiyomi.widget.MaterialSpinnerView
+            android:id="@+id/color_preset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/reader_settings_spacing"
+            app:title="@string/color_preset"
+            android:entries="@array/reader_color_presets"
+            app:layout_constraintTop_toBottomOf="@id/inverted_colors"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/spinner_end" />
+
+        <TextView
+            android:id="@+id/contrast_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/reader_settings_spacing"
+            android:text="@string/contrast"
+            android:textAppearance="?textAppearanceBodyMedium"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/color_preset" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/contrast_slider"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:stepSize="1"
+            android:valueFrom="-50"
+            android:valueTo="50"
+            app:tickVisible="false"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/txt_contrast_value"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/contrast_title" />
+
+        <TextView
+            android:id="@+id/txt_contrast_value"
+            android:layout_width="30dp"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textAppearance="?textAppearanceBodyMedium"
+            app:layout_constraintBottom_toBottomOf="@id/contrast_slider"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/contrast_slider" />
+        <!-- 8SIX -->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </eu.kanade.tachiyomi.ui.reader.settings.ReaderFilterView>

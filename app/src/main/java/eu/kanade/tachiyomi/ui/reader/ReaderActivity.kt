@@ -105,6 +105,7 @@ import eu.kanade.tachiyomi.ui.reader.settings.FlashColor
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
 import eu.kanade.tachiyomi.ui.reader.settings.PageLayout
 import eu.kanade.tachiyomi.ui.reader.settings.ReaderBottomButton
+import eu.kanade.tachiyomi.ui.reader.settings.ReaderColorMatrix
 import eu.kanade.tachiyomi.ui.reader.settings.ReadingModeType
 import eu.kanade.tachiyomi.ui.reader.settings.TabbedReaderSettingsSheet
 import eu.kanade.tachiyomi.ui.reader.viewer.BaseViewer
@@ -2484,9 +2485,15 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
                 setColorFilter(preferences.colorFilter().get())
             }
 
-            merge(preferences.grayscale().asFlow(), preferences.invertedColors().asFlow())
-                .onEach { setLayerPaint(preferences.grayscale().get(), preferences.invertedColors().get()) }
+            // 8SIX -->
+            merge(
+                preferences.grayscale().asFlow(),
+                preferences.invertedColors().asFlow(),
+                preferences.readerColorPreset().asFlow(),
+                preferences.readerContrast().asFlow(),
+            ).onEach { setLayerPaint() }
                 .launchIn(lifecycleScope)
+            // 8SIX <--
 
             preferences.alwaysShowChapterTransition().asImmediateFlowIn(scope) {
                 showNewChapter = it
@@ -2570,49 +2577,6 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             }
         }
 
-        private fun getCombinedPaint(
-            grayscale: Boolean,
-            invertedColors: Boolean,
-        ): Paint =
-            Paint().apply {
-                colorFilter =
-                    ColorMatrixColorFilter(
-                        ColorMatrix().apply {
-                            if (grayscale) {
-                                setSaturation(0f)
-                            }
-                            if (invertedColors) {
-                                postConcat(
-                                    ColorMatrix(
-                                        floatArrayOf(
-                                            -1f,
-                                            0f,
-                                            0f,
-                                            0f,
-                                            255f,
-                                            0f,
-                                            -1f,
-                                            0f,
-                                            0f,
-                                            255f,
-                                            0f,
-                                            0f,
-                                            -1f,
-                                            0f,
-                                            255f,
-                                            0f,
-                                            0f,
-                                            0f,
-                                            1f,
-                                            0f,
-                                        ),
-                                    ),
-                                )
-                            }
-                        },
-                    )
-            }
-
         /**
          * Sets the brightness of the screen. Range is [-75, 100].
          * From -75 to -1 a semi-transparent black view is overlaid with the minimum brightness.
@@ -2652,13 +2616,26 @@ class ReaderActivity : BaseActivity<ReaderActivityBinding>() {
             binding.colorOverlay.setFilterColor(value, preferences.colorFilterMode().get())
         }
 
-        private fun setLayerPaint(
-            grayscale: Boolean,
-            invertedColors: Boolean,
-        ) {
-            val paint = if (grayscale || invertedColors) getCombinedPaint(grayscale, invertedColors) else null
+        // 8SIX -->
+
+        /** One color matrix for every page filter, on the layer the viewer already draws into. */
+        private fun setLayerPaint() {
+            val grayscale = preferences.grayscale().get()
+            val inverted = preferences.invertedColors().get()
+            val preset = preferences.readerColorPreset().get()
+            val contrast = preferences.readerContrast().get()
+            val paint =
+                if (ReaderColorMatrix.isActive(grayscale, inverted, preset, contrast)) {
+                    Paint().apply {
+                        colorFilter =
+                            ColorMatrixColorFilter(ColorMatrix(ReaderColorMatrix.build(grayscale, inverted, preset, contrast)))
+                    }
+                } else {
+                    null
+                }
             binding.viewerContainer.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
         }
+        // 8SIX <--
     }
 }
 

@@ -82,6 +82,15 @@
         <item>@string/screen</item>
     </string-array>
 
+    <!-- 8SIX: order matches ReaderColorMatrix.PRESET_* -->
+    <string-array name="reader_color_presets">
+        <item>@string/none</item>
+        <item>@string/color_preset_sepia</item>
+        <item>@string/color_preset_warm</item>
+        <item>@string/color_preset_cool</item>
+        <item>@string/color_preset_dark_pages</item>
+    </string-array>
+
     <string-array name="show_recent_download">
         <item>@string/never</item>
         <item>@string/only_unread</item>

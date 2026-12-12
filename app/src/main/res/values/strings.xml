@@ -113,6 +113,12 @@
     <string name="suggestions">Suggestions</string>
     <!-- 8SIX -->
     <string name="upcoming">Upcoming</string>
+    <string name="color_preset">Color preset</string>
+    <string name="color_preset_sepia">Sepia</string>
+    <string name="color_preset_warm">Warm</string>
+    <string name="color_preset_cool">Cool</string>
+    <string name="color_preset_dark_pages">Dark pages, same colors</string>
+    <string name="contrast">Contrast</string>
     <string name="downloading_update">Downloading update</string>
     <string name="percent_value" translatable="false">%1$d%%</string>
     <string name="export_database">Export database</string>

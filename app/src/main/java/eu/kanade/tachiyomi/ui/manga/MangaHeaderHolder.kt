@@ -923,8 +923,8 @@ class MangaHeaderHolder(
                 row.sourceCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
             }
         row.title.text = itemView.context.getString(R.string.suggestions)
-        row.subtitle.text = presenter.source.name
-        row.subtitle.isVisible = true
+        // Just the heading, on one line: the source is the manga's own, already shown above
+        row.subtitle.isVisible = false
         if (suggestions !== lastBoundSuggestions) {
             lastBoundSuggestions = suggestions
             cards.updateDataSet(suggestions.map { GlobalSearchMangaItem(it) })

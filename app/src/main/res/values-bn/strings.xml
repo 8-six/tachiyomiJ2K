@@ -430,7 +430,6 @@
     <string name="continue_reading_chapter_">অধ্যায় %1$s পড়া চালিয়ে যান</string>
     <string name="start_reading_chapter_">অধ্যায় %1$s পড়া শুরু করুন</string>
     <string name="start_reading">পড়া শুরু করুন</string>
-    <string name="about_this_">এই %1$s এর সম্বন্ধে</string>
     <string name="if_disabled_transition_will_skip">অক্ষম থাকলে, ট্রানজিশন পৃষ্ঠাটি এড়িয়ে যাবে যদি পরবর্তী অধ্যায়টি লোড হয়ে থাকে</string>
     <string name="smart_based_on_page_and_theme">স্মার্ট (পৃষ্ঠা এবং থিমের ভিত্তিতে)</string>
     <string name="smart_based_on_page">স্মার্ট (পৃষ্ঠার ভিত্তিতে)</string>

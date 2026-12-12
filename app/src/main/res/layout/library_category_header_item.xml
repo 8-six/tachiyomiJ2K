@@ -75,8 +75,8 @@
 
         <ImageView
             android:id="@+id/collapse_arrow"
-            android:layout_width="14dp"
-            android:layout_height="wrap_content"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_marginStart="8dp"
             android:contentDescription="@string/select_all"
             android:src="@drawable/ic_expand_less_24dp"
@@ -101,10 +101,10 @@
             app:layout_constraintStart_toEndOf="@id/category_title"
             app:layout_constraintWidth_min="1dp" />
 
-        <!-- 8SIX: the same size as the sort text beside it -->
+        <!-- 8SIX: same text appearance and size as the sort label beside it -->
         <TextView
             android:id="@+id/category_title"
-            style="?textAppearanceTitleMedium"
+            style="?textAppearanceLabelLarge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
@@ -120,7 +120,7 @@
             android:paddingEnd="4dp"
             android:paddingBottom="4dp"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="12sp"
+            android:textSize="14sp"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/space"
@@ -145,10 +145,9 @@
             android:maxLines="2"
             android:padding="6dp"
             android:textAlignment="textEnd"
-            style="?textAppearanceBodyMedium"
+            style="?textAppearanceLabelLarge"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="12sp"
-            android:textStyle="normal"
+            android:textSize="14sp"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toBottomOf="@id/category_title"
             app:layout_constraintEnd_toStartOf="@id/update_button"

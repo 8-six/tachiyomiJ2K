@@ -642,7 +642,6 @@
         <item quantity="one">Nilaktawan ang %d na kabanata, maaaring ito ay wala sa source o na-filter ang mga ito</item>
         <item quantity="other">Nilaktawan ang %d na mga kabanata, maaaring wala sa source o na-filter ang mga ito</item>
     </plurals>
-    <string name="about_this_">Tungkol sa %1$s na ito</string>
     <string name="start_reading">Simulang basahin</string>
     <string name="season_">Season %1$d</string>
     <string name="restrictions_">Mga kondisyon: %1$s</string>

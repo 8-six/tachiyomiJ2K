@@ -665,7 +665,6 @@
     <string name="filter_languages">भाषा फिल्टर करें</string>
     <string name="source_hidden">छिपे हुए सूत्र</string>
     <string name="extensions_updated">एक्सटेंशन अपडेट किए गए</string>
-    <string name="about_this_">%1$s के बारे में</string>
     <string name="continue_reading_chapter_">चैप्टर %1$s पढ़ना चालू रखें</string>
     <string name="start_reading_chapter_">चैप्टर %1$s पढ़ना चालू करें</string>
     <string name="show_download_button">डाउनलोड बटन दिखाएं</string>

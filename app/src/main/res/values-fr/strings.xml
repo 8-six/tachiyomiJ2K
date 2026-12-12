@@ -457,7 +457,6 @@
     <string name="reset_tags">Réinitialiser les étiquettes</string>
     <string name="clear_tags">Effacer les étiquettes</string>
     <string name="start_reading">Commencer à lire</string>
-    <string name="about_this_">À propos de ce %1$s</string>
     <string name="smart_based_on_page_and_theme">Intelligent (basé sur la page et le thème)</string>
     <string name="smart_based_on_page">Intelligent (basé sur la page)</string>
     <string name="smart_by_theme">Intelligent (par thème)</string>

@@ -400,7 +400,6 @@
     <string name="continue_reading_chapter_">Seguir leyendo el capítulo %1$s</string>
     <string name="start_reading_chapter_">Empezar a leer el capítulo %1$s</string>
     <string name="start_reading">Empezar a leer</string>
-    <string name="about_this_">Acerca de este %1$s</string>
     <string name="if_disabled_transition_will_skip">Si está deshabilitado, la página de transición se omitirá si se carga el siguiente capítulo</string>
     <string name="smart_based_on_page_and_theme">Inteligente (basado en la página y el tema)</string>
     <string name="smart_based_on_page">Inteligente (basado en la página)</string>

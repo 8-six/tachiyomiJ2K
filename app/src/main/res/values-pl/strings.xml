@@ -280,7 +280,6 @@
     <string name="if_disabled_transition_will_skip">Jeśli opcja jest wyłączona, przejście między rozdziałami będzie pominięte, jeżeli następny rozdział jest załadowany</string>
     <string name="pref_webtoon_side_padding">Marginesy boczne</string>
     <!-- Manga details -->
-    <string name="about_this_">Opis (%1$s)</string>
     <string name="start_reading">Zacznij czytać</string>
     <string name="start_reading_chapter_">Zacznij czytać Rozdział %1$s</string>
     <string name="continue_reading_chapter_">Kontynuuj czytanie Rozdziału %1$s</string>

@@ -693,7 +693,6 @@
         <item quantity="one">%1$d पृष्ठ</item>
         <item quantity="other">%1$d पृष्ठहरू</item>
     </plurals>
-    <string name="about_this_">यस बारे %1$s</string>
     <string name="confirm_manga_add_duplicate">तपाईको पुस्तकालयमा एउटै नामको इन्ट्री छ तर फरक स्रोतबाट (%1$s)।
 \n
 \nके तपाईं अझै जारी राख्न चाहनुहुन्छ\?</string>

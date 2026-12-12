@@ -12,7 +12,6 @@ import eu.kanade.tachiyomi.data.preference.DelayedLibrarySuggestionsJob
 import eu.kanade.tachiyomi.data.preference.MANGA_HAS_UNREAD
 import eu.kanade.tachiyomi.data.preference.MANGA_NON_COMPLETED
 import eu.kanade.tachiyomi.data.preference.MANGA_NON_READ
-import eu.kanade.tachiyomi.data.preference.MANGA_OUTSIDE_RELEASE_PERIOD
 import eu.kanade.tachiyomi.data.preference.MARK_DUPLICATE_CHAPTER_READ_EXISTING
 import eu.kanade.tachiyomi.data.preference.MARK_DUPLICATE_CHAPTER_READ_NEW
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
@@ -232,10 +231,8 @@ class SettingsLibraryController : SettingsController() {
                             R.string.pref_update_only_completely_read,
                             R.string.pref_update_only_started,
                             R.string.pref_update_only_non_completed,
-                            // 8SIX
-                            R.string.pref_update_only_in_release_period,
                         )
-                    entryValues = listOf(MANGA_HAS_UNREAD, MANGA_NON_READ, MANGA_NON_COMPLETED, MANGA_OUTSIDE_RELEASE_PERIOD)
+                    entryValues = listOf(MANGA_HAS_UNREAD, MANGA_NON_READ, MANGA_NON_COMPLETED)
                     noSelectionRes = R.string.none
                 }
 

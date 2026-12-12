@@ -634,7 +634,6 @@
     <string name="continue_reading_chapter_">Συνέχεια ανάγνωσης Κεφαλαίου %1$s</string>
     <string name="start_reading_chapter_">Έναρξη ανάγνωσης κεφαλαίου %1$s</string>
     <string name="start_reading">Έναρξη ανάγνωσης</string>
-    <string name="about_this_">Σχετικά με αυτό %1$s</string>
     <plurals name="pages_plural">
         <item quantity="one">%1$d σελίδα</item>
         <item quantity="other">%1$d σελίδες</item>

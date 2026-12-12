@@ -519,7 +519,6 @@
     <string name="continue_reading_chapter_">واصل قراءة الفصل %1$s</string>
     <string name="start_reading_chapter_">اقرأ الفصل %1$s</string>
     <string name="start_reading">اقرأ</string>
-    <string name="about_this_">عن هذه %1$s</string>
     <string name="if_disabled_transition_will_skip">إذا عُطِّل هذا فسوف تُتَخطَّى صفحة الانتقال إذا حمِّل الفصل التالي</string>
     <string name="smart_based_on_page_and_theme">ذكي (حسب الصفحة والسمة)</string>
     <string name="smart_based_on_page">ذكي (حسب الصفحة)</string>

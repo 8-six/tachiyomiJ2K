@@ -398,7 +398,6 @@
     <string name="continue_reading_chapter_">Nastavi čitati poglavlje %1$s</string>
     <string name="start_reading_chapter_">Počni čitati poglavlje %1$s</string>
     <string name="start_reading">Počni čitati</string>
-    <string name="about_this_">Informacije o %1$s</string>
     <string name="if_disabled_transition_will_skip">Ako je deaktivirano, prijelaz će se preskočiti ako se učita sljedeće poglavlje</string>
     <string name="smart_based_on_page_and_theme">Pametno (na osnovi stranice i teme)</string>
     <string name="smart_based_on_page">Pametno (na osnovi stranice)</string>

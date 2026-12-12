@@ -523,7 +523,6 @@
     <string name="continue_reading_chapter_">Jatka luvun lukemista %1$s</string>
     <string name="start_reading_chapter_">Aloita luvun lukeminen %1$s</string>
     <string name="start_reading">Aloita lukeminen</string>
-    <string name="about_this_">Tietoja tästä %1$s</string>
     <string name="both_axes">Molemmat akselit</string>
     <string name="vertically">Pystysuorassa</string>
     <string name="horizontally">Vaakasuunnassa</string>

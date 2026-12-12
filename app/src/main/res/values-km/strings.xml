@@ -228,7 +228,6 @@
     <string name="grouped">ដាក់ចូលគ្នា</string>
     <string name="started_reading_date">ថ្ងៃដែលចាប់ផ្ដើមអាន</string>
     <string name="recents">ប្រវត្តិ</string>
-    <string name="about_this_">អំពី %1$s នេះ</string>
     <string name="expand_all_categories">ពង្រីកថ្នាក់ទាំងអស់</string>
     <string name="search_globally">ស្វែងរក \"%1$s\" ​នៅគ្រប់ប្រភព</string>
     <string name="collapse_all_categories">ពង្រួមថ្នាក់ទាំងអស់</string>

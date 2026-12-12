@@ -424,7 +424,6 @@
     <string name="a_while_ago">เมื่อสักครู่นี้</string>
     <string name="search_extensions">ค้นหาส่วนขยาย…</string>
     <string name="changing_will_reset_reading_mode">การเปลี่ยนแปลงนี้จะรีเซ็ตโหมดการอ่านสำหรับเรื่องนี้</string>
-    <string name="about_this_">เกี่ยวกับ%1$sเรื่องนี้</string>
     <string name="vertically">แนวตั้ง</string>
     <string name="if_disabled_transition_will_skip">หากปิด การเปลี่ยนผ่านจะถูกข้าม และตอนถัดไปจะแสดงขึ้นมาหากโหลดไว้</string>
     <string name="automatic_can_still_switch">ในขณะที่ใช้เค้าโครงหน้าอัตโนมัติ คุณยังคงสามารถสลับไปมาระหว่างเค้าโครงขณะอ่านได้โดยไม่ต้องแทนที่การตั้งค่านี้</string>

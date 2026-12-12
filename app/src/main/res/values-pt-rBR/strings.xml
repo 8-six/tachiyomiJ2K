@@ -274,7 +274,6 @@
     <string name="if_disabled_transition_will_skip">Se desativada, a página de transição será pulada se o próximo capítulo estiver carregado</string>
     <string name="pref_webtoon_side_padding">Margem lateral</string>
     <!-- Manga details -->
-    <string name="about_this_">Sobre este %1$s</string>
     <string name="start_reading">Comece a ler</string>
     <string name="start_reading_chapter_">Começar a ler Capítulo %1$s</string>
     <string name="continue_reading_chapter_">Continuar a ler o capítulo %1$s</string>
@@ -1181,19 +1180,8 @@
     <string name="category_update_schedule">Agenda de atualização</string>
     <string name="category_update_schedule_value">Agenda de atualização: %1$s</string>
     <string name="follow_global_schedule">Seguir agenda global</string>
-    <string name="feeds">Feeds</string>
-    <string name="add_feed">Adicionar feed</string>
-    <string name="feed_pick_source">Escolha uma fonte</string>
-    <string name="feed_pick_type">Escolha um feed</string>
-    <string name="feed_refresh_all">Atualizar todos</string>
-    <string name="feed_empty">Nenhum feed ainda. Adicione os recentes, os populares ou uma pesquisa salva de uma fonte.</string>
-    <string name="feed_no_results">Nenhum resultado</string>
-    <string name="feed_source_missing">Fonte não instalada</string>
-    <string name="feed_search_missing">Pesquisa salva não encontrada</string>
-    <string name="feed_already_added">Este feed já existe</string>
     <string name="feed_move_up">Mover para cima</string>
     <string name="feed_move_down">Mover para baixo</string>
-    <string name="feed_remove">Remover feed</string>
     <string name="preferred_tracker">Serviço preferido para detalhes</string>
     <string name="follow_global_tracker">Seguir configuração global</string>
     <string name="edit_all_trackers">Editar todos os serviços</string>
@@ -1212,7 +1200,6 @@
     <string name="cover_current">Atual</string>
     <string name="cover_source">Capa da fonte</string>
     <string name="suggestions">Sugestões</string>
-    <string name="upcoming">Próximos lançamentos</string>
     <string name="color_preset">Predefinição de cor</string>
     <string name="color_preset_sepia">Sépia</string>
     <string name="color_preset_warm">Quente</string>
@@ -1236,17 +1223,6 @@
     <string name="find_duplicates">Encontrar duplicatas</string>
     <string name="no_duplicates_found">Nenhuma série está na sua biblioteca mais de uma vez</string>
     <string name="duplicate_read_progress">%1$d de %2$d capítulos lidos</string>
-    <string name="view_all_upcoming">Ver todos os próximos lançamentos</string>
-    <string name="upcoming_this_week">Esta semana</string>
-    <string name="upcoming_next_week">Próxima semana</string>
-    <string name="upcoming_later">Mais tarde</string>
-    <string name="open_library">Abrir biblioteca</string>
-    <string name="no_upcoming_series">Nenhuma série da sua biblioteca tem um histórico de lançamentos regular o bastante para estimar o próximo capítulo</string>
-    <plurals name="upcoming_interval">
-        <item quantity="one">Geralmente a cada dia · estimado</item>
-        <item quantity="many">Geralmente a cada %d dias · estimado</item>
-        <item quantity="other">Geralmente a cada %d dias · estimado</item>
-    </plurals>
     <string name="show_manga_suggestions">Mostrar sugestões na página do mangá</string>
     <string name="manga_suggestions_info">As sugestões pesquisam palavras do título na própria fonte do mangá, o que envia algumas requisições extras a essa fonte (algumas limitam a taxa), ou mostram o que AniList, MangaUpdates, MyAnimeList, ComicK e MangaBaka recomendam, sem precisar de conta; tocar numa delas pesquisa em todas as fontes. Elas ficam guardadas por 3 dias.</string>
     <string name="cover_volume">Volume %1$s</string>
@@ -1272,7 +1248,6 @@
     <string name="source_categories_summary">Agrupe fontes para limitar a pesquisa global a um grupo</string>
     <string name="new_source_category">Nova categoria</string>
     <string name="global_search_source_category">Categoria da pesquisa global</string>
-    <string name="next_chapter_estimate">próximo por volta de %1$s</string>
     <plurals name="n_manga_on_date">
         <item quantity="one">%1$s · %2$d mangá</item>
         <item quantity="many">%1$s · %2$d mangás</item>
@@ -1572,8 +1547,6 @@
     <string name="show_related_manga">Mostrar mangás relacionados</string>
     <string name="show_related_manga_summary">Sequências, prequels e histórias paralelas listadas pelo AniList e MangaBaka, acima das sugestões</string>
     <!-- 8SIX -->
-    <string name="pref_update_only_in_release_period">Sem lançamento previsto ainda</string>
-    <string name="skipped_reason_not_expected">Pulado porque nenhum capítulo novo é esperado ainda</string>
     <string name="precache_cover_choices">Pré-carregar capas dos rastreadores para Editar detalhes</string>
     <string name="see_all">Ver todas</string>
     <string name="tracker_covers">Capas dos rastreadores</string>

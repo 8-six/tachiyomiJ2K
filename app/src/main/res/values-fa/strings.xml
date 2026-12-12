@@ -781,7 +781,6 @@
     </plurals>
     <string name="missing_chapters_count">%d گمشده</string>
     <string name="missing_chapters_range">چپترهای گمشده %1$s</string>
-    <string name="about_this_">درباره %1$s</string>
     <string name="start_reading_chapter_">شروع به خواندن چپتر %1$s</string>
     <string name="continue_reading_chapter_">ادامه خواندن چپتر %1$s</string>
     <string name="volume_">جلد %1$d</string>

@@ -83,6 +83,11 @@ from upstream TachiyomiJ2K are not repeated here.
 - Manga details: a "Suggestions" row of covers under the description with related manga found in the manga's own source by searching the keywords of its title (like Komikku's related manga; the extension related-manga API of Komikku does not exist in this app); tapping a cover opens that manga, and the arrow opens the full list. It replaces the AniList/MangaBaka "Related manga" menu entry added earlier in this release, which is gone; the tracker relation lookups it used are not shown anywhere at the moment. The title and arrow are now drawn in the theme colors instead of black.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
+### Removed
+- Source feeds (Browse › Feeds): the sheet, its toolbar icon, the `source_feeds` preference and the strings are gone. A leftover `source_feeds` value in an old backup is ignored.
+- Upcoming / next releases: the Upcoming section and screen in Recents, the "next around <date>" estimate, the release-interval prediction, and the library-update restriction "Not expected to release yet" (a saved selection that still lists it is ignored). Their unit tests (`SourceFeedsTest`, `UpcomingEntriesTest`, `ReleasePredictionTest`) were deleted with them, since the code they test no longer exists; no other test was touched.
+- Browse language headers no longer show a flag next to the language name.
+
 ### Changed
 - Faster startup and less stutter the first times a screen is used: the APK now carries a baseline profile for the app's own code (library, manga page, reader, recents, browse, data, network) and the libraries it leans on (Conductor, FlexibleAdapter, the page view and image decoder, Coil, storio, OkHttp, Markwon), so Android compiles that code ahead of time when the app is installed instead of interpreting it and compiling it while it runs. Release builds only; the gain depends on the device and was not measured.
 - Animations follow one set of Material 3 easings and durations (`Motion`): page opening, the overflow menu and its backdrop, the full cover view, double-tap zoom in long-strip mode, tab and sheet height changes, the action mode bar and the window blur, instead of a mix of decelerate, fast-out-slow-in and accelerate-decelerate curves. Gesture-driven motion (flings, the back gesture) keeps following the finger's speed.
@@ -169,6 +174,8 @@ from upstream TachiyomiJ2K are not repeated here.
 - Release and beta builds are signed with a stable local key read from the git-ignored
   `keystore.properties`, so updates install over each other.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
+- Manga page, description: like Komikku, there is no "About this manga" heading (it read "About this mangás" in Portuguese); the description folds with its last lines fading out and a centered chevron, without the "More"/"Less" text (they stay as screen-reader labels), and the genre chips follow below. Not device-tested.
+- Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
 - About: the "Build time" row showed the raw timestamp as its title because a generated resource shared the label's name; the generated value is now `build_timestamp`. The version also reads the same ("v1.8.1 · abc1234", "r148 · abc1234" on debug builds) in About and the app menu.

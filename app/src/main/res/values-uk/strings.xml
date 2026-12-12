@@ -465,7 +465,6 @@
     <string name="continue_reading_chapter_">Продовжити читати розділ %1$s</string>
     <string name="start_reading_chapter_">Розпочати читати розділ %1$s</string>
     <string name="start_reading">Розпочати читати</string>
-    <string name="about_this_">Про що ця %1$s</string>
     <string name="if_disabled_transition_will_skip">Якщо вимкнено, сторінку переходу буде пропущено якщо наступний розділ завантажено</string>
     <string name="clean_up_downloaded_chapters">Очистити завантажені розділи</string>
     <plurals name="cache_cleared">

@@ -590,7 +590,6 @@
     <string name="chapters_">Chương %1$s</string>
     <string name="continue_reading">Tiếp tục đọc</string>
     <string name="start_reading">Bắt đầu đọc</string>
-    <string name="about_this_">Về %1$s</string>
     <plurals name="pages_plural">
         <item quantity="other">%1$d trang</item>
     </plurals>

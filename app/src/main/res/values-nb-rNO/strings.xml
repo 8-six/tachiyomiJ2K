@@ -724,7 +724,6 @@
     <string name="mark_all_chapters_as_unread">Marker alle kapitler som ulest\?</string>
     <string name="mark_all_chapters_as_read">Marker alle kapitler som lest\?</string>
     <string name="season_">Sesong %1$d</string>
-    <string name="about_this_">Om denne %1$s</string>
     <plurals name="pages_plural">
         <item quantity="one">%1$d side</item>
         <item quantity="other">%1$d sider</item>

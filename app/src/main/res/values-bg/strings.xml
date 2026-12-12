@@ -535,7 +535,6 @@
     <string name="last_read_">Последно прочетено %1$s</string>
     <string name="crop_borders_webtoon">Изрязване на граници (Webtoon)</string>
     <string name="remove_tracking">Премахнете проследяването от приложението</string>
-    <string name="about_this_">Относно това %1$s</string>
     <string name="start_reading">Започнете да четете</string>
     <string name="continue_reading_chapter_">Продължете да четете Глава %1$s</string>
     <string name="season_">Сезон %1$d</string>

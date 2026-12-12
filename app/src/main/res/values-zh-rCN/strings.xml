@@ -334,7 +334,6 @@
     <string name="continue_reading_chapter_">继续阅读第 %1$s 章</string>
     <string name="start_reading_chapter_">开始阅读第 %1$s 章</string>
     <string name="start_reading">开始阅读</string>
-    <string name="about_this_">简介</string>
     <string name="auto_refresh_covers">自动刷新封面</string>
     <string name="read_progress">阅读进度</string>
     <string name="search_globally">全局搜索「%1$s」</string>

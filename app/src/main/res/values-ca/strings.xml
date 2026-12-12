@@ -684,7 +684,6 @@
     <string name="crop_borders_webtoon">Retalla les vores (webtoon)</string>
     <string name="remove_crop">Elimina el retallat</string>
     <string name="smart_by_theme">Intel·ligent (per tema)</string>
-    <string name="about_this_">Quant a aquest %1$s</string>
     <string name="start_reading">Comença a llegir</string>
     <string name="start_reading_chapter_">Comença a llegir el capítol %1$s</string>
     <string name="must_view_details_before_migration">Cal que vegeu la pàgina de detalls d’aquest element abans de poder-lo migrar</string>

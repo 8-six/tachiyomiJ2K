@@ -505,7 +505,6 @@
     <string name="season_">Sezon %1$d</string>
     <string name="volume_">Kısım %1$d</string>
     <string name="start_reading">Okumaya başla</string>
-    <string name="about_this_">%1$s hakkında</string>
     <plurals name="pages_plural">
         <item quantity="one">%1$d sayfa</item>
         <item quantity="other">%1$d sayfa</item>

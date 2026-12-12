@@ -628,7 +628,6 @@
     <string name="volume_">Volumul %1$d</string>
     <string name="start_reading_chapter_">Începeți să citiți Capitolul %1$s</string>
     <string name="start_reading">Începeți să citiți</string>
-    <string name="about_this_">Despre aceasta %1$s</string>
     <plurals name="pages_plural">
         <item quantity="one">%1$d pagină</item>
         <item quantity="few">%1$d pagini</item>

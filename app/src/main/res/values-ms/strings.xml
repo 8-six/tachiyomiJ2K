@@ -524,7 +524,6 @@
     <string name="continue_reading_chapter_">Sambung membaca bab %1$s</string>
     <string name="start_reading_chapter_">Mula membaca bab %1$s</string>
     <string name="start_reading">Mula</string>
-    <string name="about_this_">Tentang ini %1$s</string>
     <string name="if_disabled_transition_will_skip">Jika dilumpuhkan, pemindahan muka surat akan di skip apabila bab seterusnya di</string>
     <string name="smart_based_on_page_and_theme">Smart(berdasarkan muka surat dan tema)</string>
     <string name="smart_based_on_page">Smart(berdasarkan muka surat)</string>

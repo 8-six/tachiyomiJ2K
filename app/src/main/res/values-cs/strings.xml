@@ -771,7 +771,6 @@
     <string name="default_behavior">Výchozí chování</string>
     <string name="follow_system_theme">Používat systémový motiv</string>
     <string name="expanded_toolbar">Rozšířený panel nástrojů</string>
-    <string name="about_this_">O tomto %1$s</string>
     <string name="not_tracked">Nesledováno</string>
     <string name="migrating_to">migrace do</string>
     <string name="select_a_source_then_item_to_migrate">Vyberte zdroj a poté vyberte položku, kterou chcete migrovat</string>

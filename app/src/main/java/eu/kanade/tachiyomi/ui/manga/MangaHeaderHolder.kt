@@ -56,7 +56,6 @@ import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.hueShiftedTo
 import eu.kanade.tachiyomi.util.system.isInNightMode
-import eu.kanade.tachiyomi.util.system.isLTR
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import kotlin.FloatArray
 import kotlin.math.abs
@@ -149,9 +148,6 @@ class MangaHeaderHolder(
                         true
                 }
                 false
-            }
-            if (!itemView.resources.isLTR) {
-                moreBgGradient.rotation = 180f
             }
             lessButton.setOnClickListener {
                 collapseDesc(true)
@@ -417,11 +413,8 @@ class MangaHeaderHolder(
                 expand()
             }
         }
-        binding.mangaSummaryLabel.text =
-            itemView.context.getString(
-                R.string.about_this_,
-                manga.seriesType(itemView.context),
-            )
+        // 8SIX: not "About this manga": the series-type noun came out plural in some languages ("mangás")
+        binding.mangaSummaryLabel.setText(R.string.description)
         with(binding.favoriteButton) {
             icon =
                 ContextCompat.getDrawable(
@@ -730,7 +723,6 @@ class MangaHeaderHolder(
         binding.backdropGradient.backgroundTintList = ColorStateList.valueOf(bgColor)
         binding.backdropFill.setBackgroundColor(bgColor)
         binding.moreBgGradient.backgroundTintList = ColorStateList.valueOf(bgColor)
-        binding.moreBgSolid.setBackgroundColor(bgColor)
         binding.trueBackdrop.setBackgroundColor(bgColor)
     }
 

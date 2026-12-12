@@ -80,19 +80,8 @@
     <string name="category_update_schedule">Update schedule</string>
     <string name="category_update_schedule_value">Update schedule: %1$s</string>
     <string name="follow_global_schedule">Follow global schedule</string>
-    <string name="feeds">Feeds</string>
-    <string name="add_feed">Add feed</string>
-    <string name="feed_pick_source">Choose a source</string>
-    <string name="feed_pick_type">Choose a feed</string>
-    <string name="feed_refresh_all">Refresh all</string>
-    <string name="feed_empty">No feeds yet. Add the latest, popular or a saved search of a source.</string>
-    <string name="feed_no_results">No results</string>
-    <string name="feed_source_missing">Source not installed</string>
-    <string name="feed_search_missing">Saved search not found</string>
-    <string name="feed_already_added">This feed already exists</string>
     <string name="feed_move_up">Move up</string>
     <string name="feed_move_down">Move down</string>
-    <string name="feed_remove">Remove feed</string>
     <string name="preferred_tracker">Preferred tracker for details</string>
     <string name="follow_global_tracker">Follow global setting</string>
     <string name="edit_all_trackers">Edit all trackers</string>
@@ -112,7 +101,6 @@
     <string name="cover_source">Source cover</string>
     <string name="suggestions">Suggestions</string>
     <!-- 8SIX -->
-    <string name="upcoming">Upcoming</string>
     <string name="color_preset">Color preset</string>
     <string name="color_preset_sepia">Sepia</string>
     <string name="color_preset_warm">Warm</string>
@@ -137,16 +125,6 @@
     <string name="find_duplicates">Find duplicates</string>
     <string name="no_duplicates_found">No series is in your library more than once</string>
     <string name="duplicate_read_progress">%1$d of %2$d chapters read</string>
-    <string name="view_all_upcoming">View all upcoming</string>
-    <string name="upcoming_this_week">This week</string>
-    <string name="upcoming_next_week">Next week</string>
-    <string name="upcoming_later">Later</string>
-    <string name="open_library">Open library</string>
-    <string name="no_upcoming_series">No series in your library has a regular enough release history to estimate its next chapter</string>
-    <plurals name="upcoming_interval">
-        <item quantity="one">Usually every day · estimated</item>
-        <item quantity="other">Usually every %d days · estimated</item>
-    </plurals>
     <string name="show_manga_suggestions">Show suggestions on the manga page</string>
     <string name="manga_suggestions_info">Suggestions either search the manga\'s own source for words of its title, which sends a few extra requests to that source (some sources rate-limit), or show what AniList, MangaUpdates, MyAnimeList, ComicK and MangaBaka recommend, without needing an account; tapping one of those searches every source for it. They are kept for 3 days.</string>
     <!-- 8SIX -->
@@ -344,7 +322,6 @@
     <string name="source_categories_summary">Group sources to limit Global Search to a group</string>
     <string name="new_source_category">New category</string>
     <string name="global_search_source_category">Global search category</string>
-    <string name="next_chapter_estimate">next around %1$s</string>
     <plurals name="n_manga_on_date">
         <item quantity="one">%1$s · %2$d manga</item>
         <item quantity="other">%1$s · %2$d manga</item>
@@ -732,7 +709,6 @@
     <string name="missing_chapters_range">Missing chapters %1$s</string>
 
     <!-- Manga details -->
-    <string name="about_this_">About this %1$s</string>
     <string name="start_reading">Start reading</string>
     <string name="start_reading_chapter_">Start reading Chapter %1$s</string>
     <string name="continue_reading_chapter_">Continue reading Chapter %1$s</string>
@@ -1615,8 +1591,6 @@
     <string name="show_related_manga">Show related manga</string>
     <string name="show_related_manga_summary">Sequels, prequels and side stories AniList and MangaBaka list, above the suggestions</string>
     <!-- 8SIX -->
-    <string name="pref_update_only_in_release_period">Not expected to release yet</string>
-    <string name="skipped_reason_not_expected">Skipped because no new chapter is expected yet</string>
     <string name="precache_cover_choices">Pre-load tracker covers for Edit details</string>
     <string name="see_all">See all</string>
     <string name="tracker_covers">Tracker covers</string>

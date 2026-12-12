@@ -479,7 +479,6 @@
     <string name="if_disabled_transition_will_skip">Если отключено, переход будет пропущен, если загружена следующая глава</string>
     <string name="pref_webtoon_side_padding">Боковой отступ</string>
     <!-- Manga details -->
-    <string name="about_this_">О чём эта %1$s</string>
     <string name="start_reading">Начать чтение</string>
     <string name="start_reading_chapter_">Начать чтение «Главы %1$s»</string>
     <string name="continue_reading_chapter_">Продолжить чтение «Главы %1$s»</string>

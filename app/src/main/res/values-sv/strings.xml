@@ -546,7 +546,6 @@
     <string name="continue_reading_chapter_">Fortsätt läsa kapitel %1$s</string>
     <string name="start_reading_chapter_">Börja läsa kapitel %1$s</string>
     <string name="start_reading">Börja läsa</string>
-    <string name="about_this_">Om detta %1$s</string>
     <plurals name="pages_plural">
         <item quantity="one">%1$d sida</item>
         <item quantity="other">%1$d sidor</item>

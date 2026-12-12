@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
@@ -21,8 +22,10 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.ReaderErrorBinding
 import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.settings.ReaderBackgroundColor
+import eu.kanade.tachiyomi.ui.reader.viewer.ProgressivePagePreview
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderErrorView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig.ZoomType
@@ -122,6 +125,18 @@ class PagerPageHolder(
 
     private var scope = MainScope()
 
+    // 8SIX -->
+
+    /** Shows the page while it downloads; not for pages that are joined or split once they're in. */
+    private val preview = ProgressivePagePreview(scope) { showPreview(it) }
+    private var previewView: ImageView? = null
+    private val canPreview: Boolean
+        get() = extraPage == null && page !is InsertPage && !viewer.config.splitPages && !viewer.config.doublePages
+
+    /** Whether the page has been shown, so a re-attached holder doesn't load it again. */
+    private var imageShown = false
+    // 8SIX <--
+
     init {
         addView(progressBar)
         if (viewer.config.hingeGapSize > 0) {
@@ -193,7 +208,48 @@ class PagerPageHolder(
         cancelLoadJob(2)
         cancelReadImageHeader()
         (pageView as? SubsamplingScaleImageView)?.setOnImageEventListener(null)
+        // 8SIX
+        preview.stop()
     }
+
+    // 8SIX -->
+
+    /**
+     * Loading stops when the holder is detached; one attached again before its page was shown (e.g. after jumping
+     * away and back while it downloaded) would otherwise never show it.
+     */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (statusJob == null && !imageShown) launchLoadJob()
+    }
+
+    private fun showPreview(bitmap: Bitmap) {
+        if (imageShown) return
+        val view =
+            previewView ?: ImageView(context).also {
+                it.scaleType = ImageView.ScaleType.FIT_CENTER
+                it.alpha = 0f
+                addView(it, 0, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+                it
+                    .animate()
+                    .alpha(1f)
+                    .setDuration(150)
+                    .start()
+                previewView = it
+            }
+        if (view.drawable == null) view.setImageBitmap(bitmap) else view.invalidate()
+    }
+
+    private fun clearPreview() {
+        preview.stop()
+        previewView?.let {
+            it.animate().cancel()
+            it.setImageDrawable(null)
+            removeView(it)
+        }
+        previewView = null
+    }
+    // 8SIX <--
 
     /**
      * Starts loading the page and processing changes to the page's status.
@@ -205,6 +261,8 @@ class PagerPageHolder(
         statusJob?.cancel()
 
         val loader = page.chapter.pageLoader ?: return
+        // 8SIX
+        if (canPreview) preview.prepare(page)
         loadJob =
             scope.launch {
                 loader.loadPage(page)
@@ -461,6 +519,8 @@ class PagerPageHolder(
             Page.State.DOWNLOAD_IMAGE -> {
                 launchProgressJob()
                 setDownloading()
+                // 8SIX
+                if (canPreview) preview.start(page)
             }
             Page.State.READY -> {
                 if (extraStatus == Page.State.READY || extraPage == null) {
@@ -691,6 +751,8 @@ class PagerPageHolder(
      */
     private fun setError() {
         progressBar.isVisible = false
+        // 8SIX
+        clearPreview()
         showErrorLayout(false)
     }
 
@@ -699,6 +761,10 @@ class PagerPageHolder(
      */
     private fun onImageDecoded() {
         progressBar.isVisible = false
+        // 8SIX -->
+        imageShown = true
+        clearPreview()
+        // 8SIX <--
     }
 
     /**
@@ -706,6 +772,8 @@ class PagerPageHolder(
      */
     private fun onImageDecodeError() {
         progressBar.isVisible = false
+        // 8SIX
+        clearPreview()
         showErrorLayout(true)
     }
 

@@ -40,4 +40,14 @@ abstract class PageLoader {
      * online source is used.
      */
     open fun retryPage(page: ReaderPage) {}
+
+    // 8SIX -->
+
+    /** Whether this loader's chapter is the one being read, so it may load ahead; set by the reader. */
+    @Volatile
+    var isBeingRead = true
+
+    /** Called when [page] becomes the one being read, so loading can put it first. */
+    open fun onPageSelected(page: ReaderPage) {}
+    // 8SIX <--
 }

@@ -6,6 +6,7 @@ import com.jakewharton.disklrucache.DiskLruCache
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.ui.reader.model.DownloadStream
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.saveTo
 import kotlinx.coroutines.CoroutineScope
@@ -213,6 +214,8 @@ class ChapterCache(
     fun putImageToCache(
         imageUrl: String,
         response: Response,
+        // 8SIX: also receives the bytes as they arrive, so the reader can show the page while it downloads
+        live: DownloadStream? = null,
     ) {
         // Initialize editor (edits the values for an entry).
         var editor: DiskLruCache.Editor? = null
@@ -223,7 +226,24 @@ class ChapterCache(
             editor = diskCache.edit(key) ?: throw IOException("Unable to edit key")
 
             // Get OutputStream and write image with Okio.
-            response.body.source().saveTo(editor.newOutputStream(0))
+            // 8SIX -->
+            if (live == null) {
+                response.body.source().saveTo(editor.newOutputStream(0))
+            } else {
+                live.reserve(response.body.contentLength())
+                editor.newOutputStream(0).use { out ->
+                    response.body.source().inputStream().use { input ->
+                        val buffer = ByteArray(1 shl 16)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            out.write(buffer, 0, read)
+                            live.append(buffer, 0, read)
+                        }
+                    }
+                }
+            }
+            // 8SIX <--
 
             diskCache.flush()
             editor.commit()

@@ -95,6 +95,9 @@ architecture are recorded as `skipped` with the reason.
 | SQLCipher | skipped | By choice: ~7 MB native code, slower queries, risky one-way migration |
 | Updater download progress | done | In-app progress dialog |
 | New image decoder (Mihon) | done | `ca.mpreg:imagedecoder:18` with Mihon's page view; JPEG 2000 added; format sniffing in Kotlin. Not device-tested |
+| Pages shown while downloading (Mihon) | done | Streaming decode into a preview under the progress ring, pager single pages + webtoon. Not device-tested |
+| Page being read downloads first; load ahead only in the chapter being read (Mihon) | done | Native on the queue loader (no chunked parallel loading) |
+| Pages never loading after jumping away and back (Mihon) | done | Pager holders restart loading on re-attach; the queue loader never cancelled downloads |
 | WebGPU/Vulkan reader | partial | Stage 1 (GPU page shaders, Android 13+): contrast-adaptive sharpening and `.cube` 3D color LUTs as AGSL RuntimeShaders chained with the color filters in one RenderEffect on the viewer layer, so they run on the system renderer (Vulkan where the device uses it; the system handles GPU context loss). LUT parser unit tested; shaders compile on device only, and a failure falls back to the plain color filter. Earlier: HDR gain-map pages on Android 14+, capped decode tiles, cached texture limit, no offscreen layer without filters, color presets/dark pages/contrast. Not done: a native Vulkan renderer, animated page transitions, ArtCNN neural upscaling (needs NDK + model), HDR-preserving shader output (the effect layer is 8-bit) |
 | Reader page transition styles, LUT files, dual-page height matching | not done | |
 

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.reader.viewer.webtoon
 
 import android.annotation.SuppressLint
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -10,13 +11,16 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.FrameLayout.LayoutParams
+import android.widget.ImageView
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import eu.kanade.tachiyomi.databinding.ReaderErrorBinding
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import eu.kanade.tachiyomi.ui.reader.viewer.ProgressivePagePreview
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderErrorView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.util.system.ImageUtil
@@ -74,6 +78,15 @@ class WebtoonPageHolder(
 
     private val scope = MainScope()
 
+    // 8SIX -->
+
+    /** Shows the page while it downloads, at its own height; not for pages split once they're in. */
+    private val preview = ProgressivePagePreview(scope) { showPreview(it) }
+    private var previewView: ImageView? = null
+    private val canPreview: Boolean
+        get() = !viewer.config.splitPages
+    // 8SIX <--
+
     /**
      * Job for loading the page.
      */
@@ -120,6 +133,8 @@ class WebtoonPageHolder(
     override fun recycle() {
         cancelLoadJob()
         cancelProgressJob()
+        // 8SIX
+        clearPreview()
 
         removeErrorLayout()
         frame.recycle()
@@ -139,6 +154,8 @@ class WebtoonPageHolder(
     private suspend fun loadPageAndProcessStatus() {
         val page = page ?: return
         val loader = page.chapter.pageLoader ?: return
+        // 8SIX
+        if (canPreview) preview.prepare(page)
         supervisorScope {
             launchIO { loader.loadPage(page) }
             page.statusFlow.collectLatest { processStatus(it) }
@@ -170,6 +187,8 @@ class WebtoonPageHolder(
             Page.State.DOWNLOAD_IMAGE -> {
                 launchProgressJob()
                 setDownloading()
+                // 8SIX
+                page?.let { if (canPreview) preview.start(it) }
             }
             Page.State.READY -> {
                 setImage()
@@ -288,6 +307,8 @@ class WebtoonPageHolder(
      * Called when the page has an error.
      */
     private fun setError() {
+        // 8SIX
+        clearPreview()
         progressContainer.isVisible = false
         showErrorLayout(false)
     }
@@ -296,6 +317,8 @@ class WebtoonPageHolder(
      * Called when the image is decoded and going to be displayed.
      */
     private fun onImageDecoded() {
+        // 8SIX
+        clearPreview()
         progressContainer.isVisible = false
     }
 
@@ -303,6 +326,8 @@ class WebtoonPageHolder(
      * Called when the image fails to decode.
      */
     private fun onImageDecodeError() {
+        // 8SIX
+        clearPreview()
         progressContainer.isVisible = false
         showErrorLayout(true)
     }
@@ -311,6 +336,37 @@ class WebtoonPageHolder(
      * Creates a new progress bar.
      */
     @SuppressLint("PrivateResource")
+    // 8SIX -->
+    private fun showPreview(bitmap: Bitmap) {
+        val view =
+            previewView ?: ImageView(context).also {
+                it.adjustViewBounds = true
+                it.scaleType = ImageView.ScaleType.FIT_CENTER
+                it.alpha = 0f
+                progressContainer.addView(it, 0, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+                // As tall as the page will be once it's shown, rather than a screen
+                progressContainer.updateLayoutParams<ViewGroup.LayoutParams> { height = WRAP_CONTENT }
+                it
+                    .animate()
+                    .alpha(1f)
+                    .setDuration(150)
+                    .start()
+                previewView = it
+            }
+        if (view.drawable == null) view.setImageBitmap(bitmap) else view.invalidate()
+    }
+
+    private fun clearPreview() {
+        preview.stop()
+        val view = previewView ?: return
+        view.animate().cancel()
+        view.setImageDrawable(null)
+        progressContainer.removeView(view)
+        progressContainer.updateLayoutParams<ViewGroup.LayoutParams> { height = parentHeight }
+        previewView = null
+    }
+    // 8SIX <--
+
     private fun createProgressBar(): CircularProgressIndicator {
         progressContainer = FrameLayout(context)
         frame.addView(progressContainer, MATCH_PARENT, parentHeight)

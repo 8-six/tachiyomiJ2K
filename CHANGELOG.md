@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Reader: online pages show while they download (Mihon backport). The decoder is fed the bytes as they arrive, so a page fills in top to bottom (or sharpens, for progressive JPEGs) instead of showing only a spinner; the progress ring stays on top until the page is in. Single pages only in paged mode (not double or split pages); pages over about 12 megapixels, animated or HDR pages wait for the whole file as before.
 - Custom covers: a picked gallery image opens in a 2:3 frame to drag and pinch-zoom before it's used (Crop), or Use as is to keep the whole image.
 - Library: an optional source icon badge (Display › Badges › Source icon) shows each manga's extension icon on its cover, in grids and lists. Off by default.
 - Reader (Android 13+): GPU page shaders. "Sharpen (GPU)" in the reader's filter settings applies contrast-adaptive sharpening on screen pixels, crisp on downscaled pages without halos; a color LUT (`.cube`, up to 64³) chosen in Settings › Reader can be switched on in the filter settings. Both run as one GPU effect with the existing color filters and cost nothing when off. While either is on, HDR pages are shown in standard range.
@@ -82,6 +83,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Reader: the page being read starts downloading at once instead of waiting behind pages queued ahead of it, and loading ahead goes on from it (Mihon backport). After a jump, pages ahead of the old position are dropped from the queue. Only the chapter being read loads ahead; a neighbouring chapter only loads the pages it shows (e.g. its first page after the transition), so it doesn't take the bandwidth.
 - Browse › Sources: language headings show their flag, like Komikku.
 - Compact grid: a soft dark fade behind the title only as tall as the text (it used to darken a fixed band), and the authors line is dimmed so it doesn't read as part of the title.
 - Manga page opens faster: the description is rendered from markdown in the background while the page is built and kept for reopening, with one shared renderer instead of a new one on every bind.
@@ -159,6 +161,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Reader (paged): a page whose view was detached and attached again before it was shown, e.g. after jumping away and back while it downloaded, never loaded; it now picks up its download again.
 - Browse › Sources: a source without an icon could show the icon of the row it reused; icons are now set at once from a cached index instead of a scan of every extension per row.
 - The "…" menu's blur and dim now fade in and out with the menu instead of snapping on in one frame, which looked like a flicker.
 - Auto reread: finishing a reread now sets AniList back to Completed (it stayed on Rereading), and AniList and MyAnimeList count one more reread when it is finished.
@@ -208,6 +211,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `ChapterCache.putImageToCache` can also hand the bytes to a `DownloadStream` (ported from Mihon) as they're written. `PageLoader` gains `isBeingRead` and `onPageSelected`. Not device-tested.
 - Dependencies: `com.github.jays2kings:subsampling-scale-image-view` → `com.github.mihonapp:subsampling-scale-image-view:72a0537151`, `com.github.mihonapp:image-decoder` → `ca.mpreg:imagedecoder:18` (Maven Central). The new page view has no extend-past-cutout switch, so "Start extended under cutout" now leaves out the cutout's extra space instead (same minimum zoom). Coil decodes AVIF/HEIF/JPEG XL/JPEG 2000 covers downsampled to the requested size. Tests: `ImageTypeSniffTest`. HDR gain-map pages and the cutout behavior with the new view are not device-tested.
 - New preferences `tracker_metadata_order`, `tracker_title_order`, `mangabaka_title_order` and `mangabaka_cover_language_order` (ordered `a,!b,c` strings, `OrderedSelection`); the old `tracker_preferred_metadata_tracker`, `tracker_metadata_enabled_*`, `tracker_title_style`, `mangabaka_title_language` and `mangabaka_cover_language` are kept and only read as defaults. They are ordinary preferences, so backups carry them. Tests: `OrderedSelectionTest`, ordered MangaBaka titles.
 - Suggestion loading moved to `SuggestionsLoader`, shared by the manga page row and the suggestions screen.

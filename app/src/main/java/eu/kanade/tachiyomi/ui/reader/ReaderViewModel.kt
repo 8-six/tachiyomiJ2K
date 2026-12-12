@@ -483,6 +483,8 @@ class ReaderViewModel(
         withIOContext {
             try {
                 loader.loadChapter(chapter)
+                // 8SIX: a preloaded chapter loads only what the viewer shows of it until it's read
+                if (chapter != state.value.viewerChapters?.currChapter) chapter.pageLoader?.isBeingRead = false
             } catch (e: Throwable) {
                 if (e is CancellationException) {
                     throw e
@@ -510,6 +512,16 @@ class ReaderViewModel(
         val currentChapters = state.value.viewerChapters ?: return
 
         val selectedChapter = page.chapter
+
+        // 8SIX -->
+        // Only the chapter being read loads ahead, from the page being read
+        listOfNotNull(currentChapters.prevChapter, currentChapters.currChapter, currentChapters.nextChapter)
+            .forEach { it.pageLoader?.isBeingRead = it == selectedChapter }
+        selectedChapter.pageLoader?.let {
+            it.isBeingRead = true
+            it.onPageSelected(page)
+        }
+        // 8SIX <--
 
         // Save last page read and mark as read if needed
         selectedChapter.chapter.last_page_read = page.index

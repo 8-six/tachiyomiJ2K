@@ -23,6 +23,13 @@ open class ReaderPage(
     var startPageConfidence: Int? = null
     open lateinit var chapter: ReaderChapter
 
+    // 8SIX -->
+
+    /** Set by a viewer before the download to show the page while it downloads; filled during DOWNLOAD_IMAGE. */
+    @Volatile
+    var downloadStream: DownloadStream? = null
+    // 8SIX <--
+
     /** Value to check if a page is too wide to be doubled up */
     var fullPage: Boolean? = null
         set(value) {

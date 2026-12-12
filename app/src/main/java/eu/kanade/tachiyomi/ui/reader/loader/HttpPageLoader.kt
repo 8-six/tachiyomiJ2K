@@ -19,6 +19,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.suspendCancellableCoroutine
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.PriorityBlockingQueue
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.min
@@ -45,14 +46,67 @@ class HttpPageLoader(
         scope.launchIO {
             flow {
                 while (true) {
-                    emit(runInterruptible { queue.take() }.page)
+                    emit(runInterruptible { queue.take() })
                 }
-            }.filter { it.status == Page.State.QUEUE }
+            }.filter { it.page.status == Page.State.QUEUE }
+                // 8SIX: pages queued to load ahead wait while another chapter is read, so it gets the bandwidth
+                .filter { it.priority > 0 || isBeingRead }
                 .collect {
-                    _loadPage(it)
+                    loadClaimed(it.page)
                 }
         }
     }
+
+    // 8SIX -->
+
+    /** Pages being loaded now, so the page being read can skip the queue without loading twice. */
+    private val inFlight: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+
+    /** Loads [page] unless it's already loading or loaded. */
+    private suspend fun loadClaimed(page: ReaderPage) {
+        if (page.status != Page.State.QUEUE || !inFlight.add(page.index)) return
+        try {
+            // Checked again: it may have finished between the two checks
+            if (page.status == Page.State.QUEUE) _loadPage(page)
+        } finally {
+            inFlight.remove(page.index)
+        }
+    }
+
+    /**
+     * The page being read starts loading at once instead of waiting for the downloads ahead of it in the queue,
+     * and loading ahead goes on from it.
+     */
+    override fun onPageSelected(page: ReaderPage) {
+        scope.launchIO {
+            requeueIfNeeded(page)
+            if (page.status == Page.State.QUEUE) {
+                launchIO { loadClaimed(page) }
+            }
+            // Pages ahead of an earlier selection would otherwise download first after a jump
+            synchronized(selectionPreloads) {
+                selectionPreloads.forEach { queue.remove(it) }
+                selectionPreloads.clear()
+                selectionPreloads += preloadNextPages(page, preloadSize)
+            }
+        }
+    }
+
+    private val selectionPreloads = mutableListOf<PriorityPage>()
+
+    /** Puts [page] back in the queue if it failed or its image was evicted from the cache. */
+    private fun requeueIfNeeded(page: ReaderPage) {
+        val imageUrl = page.imageUrl
+        // Check if the image has been deleted
+        if (page.status == Page.State.READY && imageUrl != null && !chapterCache.isImageInCache(imageUrl)) {
+            page.status = Page.State.QUEUE
+        }
+        // Automatically retry failed pages when subscribed to this page
+        if (page.status == Page.State.ERROR) {
+            page.status = Page.State.QUEUE
+        }
+    }
+    // 8SIX <--
 
     /**
      * Recycles this loader and the active subscriptions and queue.
@@ -104,23 +158,14 @@ class HttpPageLoader(
      */
     override suspend fun loadPage(page: ReaderPage) {
         withIOContext {
-            val imageUrl = page.imageUrl
-
-            // Check if the image has been deleted
-            if (page.status == Page.State.READY && imageUrl != null && !chapterCache.isImageInCache(imageUrl)) {
-                page.status = Page.State.QUEUE
-            }
-
-            // Automatically retry failed pages when subscribed to this page
-            if (page.status == Page.State.ERROR) {
-                page.status = Page.State.QUEUE
-            }
+            requeueIfNeeded(page)
 
             val queuedPages = mutableListOf<PriorityPage>()
             if (page.status == Page.State.QUEUE) {
                 queuedPages += PriorityPage(page, 1).also { queue.offer(it) }
             }
-            queuedPages += preloadNextPages(page, preloadSize)
+            // 8SIX: only the chapter being read loads ahead; a neighbouring one only loads the pages it shows
+            if (isBeingRead) queuedPages += preloadNextPages(page, preloadSize)
 
             suspendCancellableCoroutine<Nothing> { continuation ->
                 continuation.invokeOnCancellation {
@@ -201,14 +246,29 @@ class HttpPageLoader(
             val imageUrl = page.imageUrl!!
 
             if (!chapterCache.isImageInCache(imageUrl)) {
-                page.status = Page.State.DOWNLOAD_IMAGE
-                val imageResponse = source.getImage(page)
-                chapterCache.putImageToCache(imageUrl, imageResponse)
+                // 8SIX -->
+                // Together, so a viewer can't attach a stream after this took the page's
+                val live =
+                    synchronized(page) {
+                        page.status = Page.State.DOWNLOAD_IMAGE
+                        page.downloadStream
+                    }
+                try {
+                    val imageResponse = source.getImage(page)
+                    chapterCache.putImageToCache(imageUrl, imageResponse, live)
+                    live?.finish()
+                } catch (e: Throwable) {
+                    live?.finish(e)
+                    throw e
+                }
+                // 8SIX <--
             }
 
+            page.downloadStream = null
             page.stream = { chapterCache.getImageFile(imageUrl).inputStream() }
             page.status = Page.State.READY
         } catch (e: Throwable) {
+            page.downloadStream = null
             page.status = Page.State.ERROR
             if (e is CancellationException) {
                 throw e

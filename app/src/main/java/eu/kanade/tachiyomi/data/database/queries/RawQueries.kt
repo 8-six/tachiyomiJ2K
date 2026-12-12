@@ -86,6 +86,34 @@ val libraryQuery =
         ON MC.${MangaCategory.COL_MANGA_ID} = M.${Manga.COL_ID}
 """
 
+// 8SIX -->
+
+/**
+ * [libraryQuery], where every manga is also listed in the ancestors of its categories (a series in
+ * "Shounen › Reading" shows in "Shounen" too). UNION drops the rows of a manga already directly in the
+ * ancestor and stops at cycles; ancestors that no longer exist are left out.
+ */
+val libraryQueryWithSubcategories =
+    libraryQuery.replace(
+        "SELECT * FROM ${MangaCategory.TABLE}) AS MC",
+        """
+        WITH RECURSIVE anc(cat, ancestor) AS (
+            SELECT ${Category.COL_ID}, ${Category.COL_PARENT_ID} FROM ${Category.TABLE} WHERE ${Category.COL_PARENT_ID} != 0
+            UNION
+            SELECT anc.cat, P.${Category.COL_PARENT_ID} FROM anc
+            JOIN ${Category.TABLE} P ON P.${Category.COL_ID} = anc.ancestor
+            WHERE P.${Category.COL_PARENT_ID} != 0
+        )
+        SELECT ${MangaCategory.COL_MANGA_ID}, ${MangaCategory.COL_CATEGORY_ID} FROM ${MangaCategory.TABLE}
+        UNION
+        SELECT MCA.${MangaCategory.COL_MANGA_ID}, anc.ancestor AS ${MangaCategory.COL_CATEGORY_ID}
+        FROM ${MangaCategory.TABLE} MCA
+        JOIN anc ON anc.cat = MCA.${MangaCategory.COL_CATEGORY_ID}
+        JOIN ${Category.TABLE} EXISTING ON EXISTING.${Category.COL_ID} = anc.ancestor
+        ) AS MC""",
+    )
+// 8SIX <--
+
 /**
  * Query to get the recent chapters of manga from the library up to a date.
  */
@@ -341,9 +369,6 @@ fun getTotalChapterMangaQuery() =
     ORDER by COUNT(*)
 """
 
-/**
- * Query to get the categories for a manga.
- */
 // KMK -->
 
 /** Categories in display order, with the name of their parent category when they have one. */

@@ -317,6 +317,8 @@
     <string name="uniform_grid_covers">Uniform grid covers</string>
     <string name="use_staggered_grid">Use staggered grid</string>
     <string name="show_outline_around_covers">Show outline around covers</string>
+    <string name="include_subcategory_manga">Show subcategory series in parents</string>
+    <string name="include_subcategory_manga_summary">A parent category also lists the series of its subcategories</string>
     <!-- 8SIX -->
     <string name="compact_grid_show_authors">Show authors in compact grid</string>
     <string name="grid_size">Grid size</string>

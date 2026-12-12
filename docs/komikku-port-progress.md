@@ -54,7 +54,7 @@ architecture are recorded as `skipped` with the reason.
 | Auto Reread | partial | Setting + prompt/automatic reset when starting a fully read series; no tracker reread coordination or category/tracking automation |
 | Library bookmark-color filter | done | Search term `bookmark_color:<name>` plus a filter-sheet field; source language search (`lang:`) and grouping (BY_LANGUAGE) already existed |
 | Related manga (sequel/prequel) | partial | Replaced by the Suggestions row (source or tracker recommendations) and a search-style suggestions screen with a row per source and tracker. The AniList/MangaBaka relation lookups still exist in the tracker APIs but no screen uses them |
-| Nested categories | partial | Parent assignment, "Parent › Child" labels, backup/restore; no tree tabs/chips, no include/exclude-descendant filters |
+| Nested categories | done | Parent assignment, "Parent › Child" labels, backup/restore, tree (indented) category manager, optional "show subcategory series in parents" (recursive query, counts include descendants). Not done: expand/collapse and bulk actions in the manager |
 | Smart categories / update schedules | partial | reading/completed/plan-to-read buckets only; schedule applies to automatic updates only |
 | Chapter blacklist | done (core) | DB v23 + backup 802; hide/reveal, reader/recents/next-unread/library counts aware; URL+scanlator identity fallback not needed (hidden by chapter row id) |
 | Scanlator priority + Smart Merge | done (core) | DB v24/v25 + backup 811/812, scanlators sheet (drag priority, shown groups, coverage with chapter ranges; Hyoukan-style), on by default, unranked groups ordered by coverage, quick toggle in the Chapters menu, library counts; deep-link resolve to the merged representative not done |

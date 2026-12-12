@@ -926,6 +926,8 @@
     <string name="notification_size_warning">Grandes atualizações podem levar ao aumento do uso da bateria e as fontes a ficarem lentas. Toque para saber mais.</string>
     <string name="channel_errors">Erros</string>
     <string name="show_outline_around_covers">Mostrar contorno ao redor da capa</string>
+    <string name="include_subcategory_manga">Mostrar séries das subcategorias</string>
+    <string name="include_subcategory_manga_summary">Uma categoria pai também lista as séries das suas subcategorias</string>
     <!-- 8SIX -->
     <string name="compact_grid_show_authors">Mostrar autores na grade compacta</string>
     <string name="ext_installer_shizuku_stopped">O Shizuku não está em execução</string>

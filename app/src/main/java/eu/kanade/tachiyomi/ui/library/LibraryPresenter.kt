@@ -840,7 +840,7 @@ class LibraryPresenter(
     private fun getLibraryFromDB(): Pair<List<LibraryItem>, List<LibraryItem>> {
         removeArticles = preferences.removeArticles().get()
         val categories = db.getCategories().executeAsBlocking().toMutableList()
-        var libraryManga = db.getLibraryMangas().executeAsBlocking()
+        var libraryManga = db.getLibraryMangas(preferences.includeSubcategoryManga().get()).executeAsBlocking()
         // KMK -->
         if (preferences.smartScanlatorMerge().get() || libraryManga.any { it.smart_merge_mode == 1 }) applySmartMergeCounts(libraryManga)
         // KMK <--

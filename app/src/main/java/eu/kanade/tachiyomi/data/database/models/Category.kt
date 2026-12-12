@@ -30,6 +30,7 @@ interface Category : Serializable {
     var langId: String?
 
     // KMK -->
+
     /** Id of the parent category, or 0 for a top-level category. */
     var parentId: Int
 

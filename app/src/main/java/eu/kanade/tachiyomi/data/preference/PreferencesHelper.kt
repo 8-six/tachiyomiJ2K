@@ -354,6 +354,9 @@ class PreferencesHelper(
 
     fun outlineOnCovers() = flowPrefs.getBoolean(Keys.outlineOnCovers, true)
 
+    // 8SIX: parent categories also list the series of their subcategories
+    fun includeSubcategoryManga() = flowPrefs.getBoolean(Keys.includeSubcategoryManga, false)
+
     // 8SIX: author/artist line under the title in the compact grid, as in the comfortable one
     fun compactGridAuthors() = flowPrefs.getBoolean(Keys.compactGridAuthors, false)
 

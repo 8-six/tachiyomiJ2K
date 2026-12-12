@@ -11,6 +11,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Settings → Library → "Show subcategory series in parents" (shown when a category has a parent; off by default): a parent category also lists the series of its subcategories, at any depth (Komikku nested categories). The library reads this in one query; a series already in the parent itself is not listed twice. Moving a series that is shown in a parent only through a subcategory doesn't remove it from that subcategory.
 - Reader → "HDR pages" (Android 14+, on by default): lets the screen use its HDR brightness for pages that carry an HDR gain map (Ultra HDR); other pages look the same. Not verified on an HDR device.
 - Upcoming rows show the chapter expected next (one after the highest chapter number of the series).
 - Library → Display → "Show authors in compact grid" (shown with the compact grid): the author/artist line under the title, like the comfortable grid.
@@ -73,6 +74,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Edit categories: subcategories are indented under their parent (a tree) and show their own name instead of "Parent › Child".
 - Edit details, cover card reworked:
   - The trackers' covers are picked right in the sheet, below the cover, like global search rows (a row per tracker with its count; rows with many covers open into a grid). The "Choose cover" window is gone.
   - The card's header works like the chapter list's: the cover order (Volume / Language / Tracker) as a text button with a menu, then "From gallery" and "Paste" icons. Tapping the cover also opens the gallery.
@@ -146,6 +148,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Renaming a subcategory from Edit categories pre-filled "Parent › Child", so saving renamed it to the whole path.
 - Reader: the pages were always drawn through an extra full-screen offscreen layer, also with no colour filter on; it is now used only while a filter (grayscale, invert, preset, contrast) is active, saving a full redraw per scroll frame.
 - Reader stutters on big pages:
   - The GPU texture limit was looked up again (setting up and tearing down an EGL display) every time a reader page view was created, on the main thread; it is now read once.

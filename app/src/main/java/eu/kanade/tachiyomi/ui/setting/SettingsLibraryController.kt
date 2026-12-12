@@ -126,6 +126,12 @@ class SettingsLibraryController : SettingsController() {
                     onClick { router.pushController(CategoryController().withFadeTransaction()) }
                 }
                 // 8SIX -->
+                switchPreference {
+                    bindTo(preferences.includeSubcategoryManga())
+                    titleRes = R.string.include_subcategory_manga
+                    summaryRes = R.string.include_subcategory_manga_summary
+                    isVisible = dbCategories.any { it.parentId != 0 }
+                }
                 preference {
                     key = "find_duplicates"
                     isPersistent = false

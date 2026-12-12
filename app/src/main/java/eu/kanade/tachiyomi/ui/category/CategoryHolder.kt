@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.databinding.CategoriesItemBinding
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.ui.category.CategoryPresenter.Companion.CREATE_CATEGORY_ORDER
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import java.util.Locale
 
@@ -37,6 +38,29 @@ class CategoryHolder(
     }
 
     var createCategory = false
+
+    // 8SIX -->
+    private val editTextStartPadding = binding.editText.paddingStart
+
+    /** How many parents up the category is, from the other categories in the list (cycles stop the walk). */
+    private fun categoryDepth(category: Category): Int {
+        if (category.parentId == 0) return 0
+        val parents =
+            adapter.currentItems
+                .mapNotNull { (it as? CategoryItem)?.category }
+                .mapNotNull { cat -> cat.id?.let { it to cat.parentId } }
+                .toMap()
+        var depth = 0
+        var current = category.parentId
+        val seen = HashSet<Int>()
+        while (current != 0 && current in parents && seen.add(current)) {
+            depth++
+            current = parents[current] ?: 0
+        }
+        return depth.coerceAtMost(4)
+    }
+
+    // 8SIX <--
     private var regularDrawable: Drawable? = null
 
     /**
@@ -45,8 +69,21 @@ class CategoryHolder(
      * @param category The category to bind.
      */
     fun bind(category: Category) {
+        // 8SIX -->
+        // A tree: subcategories are indented under their parent and show their own name. Editing starts from that
+        // name too (it started from "Parent › Child", so saving renamed the category to the whole path).
+        val depth = categoryDepth(category)
+        val indent = 20.dpToPx * depth
+        binding.title.setPaddingRelative(indent, binding.title.paddingTop, binding.title.paddingEnd, binding.title.paddingBottom)
+        binding.editText.setPaddingRelative(
+            indent + editTextStartPadding,
+            binding.editText.paddingTop,
+            binding.editText.paddingEnd,
+            binding.editText.paddingBottom,
+        )
         // Set capitalized title.
-        binding.title.text = category.displayName.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        binding.title.text = category.name.replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        // 8SIX <--
         binding.editText.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 submitChanges()

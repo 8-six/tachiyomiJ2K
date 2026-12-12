@@ -1149,6 +1149,13 @@ open class LibraryController(
                 }.launchIn(viewScope)
         }
         preferences.hideStartReadingButton().register { LibraryItem.updateDisplayPrefs() }
+        // 8SIX: the rows come from a different query, so the library is read again
+        preferences
+            .includeSubcategoryManga()
+            .asFlow()
+            .drop(1)
+            .onEach { presenter.getLibrary() }
+            .launchIn(viewScope)
         preferences.outlineOnCovers().register { adapter.showOutline = it }
         preferences.categoryNumberOfItems().register { adapter.showNumber = it }
     }

@@ -36,18 +36,20 @@ interface MangaQueries : DbProvider {
                     .build(),
             ).prepare()
 
-    fun getLibraryMangas() =
-        db
-            .get()
-            .listOfObjects(LibraryManga::class.java)
-            .withQuery(
-                RawQuery
-                    .builder()
-                    .query(libraryQuery)
-                    .observesTables(MangaTable.TABLE, ChapterTable.TABLE, MangaCategoryTable.TABLE, CategoryTable.TABLE, TrackTable.TABLE)
-                    .build(),
-            ).withGetResolver(LibraryMangaGetResolver.INSTANCE)
-            .prepare()
+    fun getLibraryMangas(
+        // 8SIX: also list each manga in the parents of its categories (the library's own view only)
+        includeSubcategories: Boolean = false,
+    ) = db
+        .get()
+        .listOfObjects(LibraryManga::class.java)
+        .withQuery(
+            RawQuery
+                .builder()
+                .query(if (includeSubcategories) libraryQueryWithSubcategories else libraryQuery)
+                .observesTables(MangaTable.TABLE, ChapterTable.TABLE, MangaCategoryTable.TABLE, CategoryTable.TABLE, TrackTable.TABLE)
+                .build(),
+        ).withGetResolver(LibraryMangaGetResolver.INSTANCE)
+        .prepare()
 
     fun getDuplicateLibraryManga(manga: Manga) =
         db

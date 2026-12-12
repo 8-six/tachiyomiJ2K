@@ -195,6 +195,9 @@ object PreferenceKeys {
     // 8SIX
     const val compactGridAuthors = "compact_grid_authors"
 
+    // 8SIX
+    const val includeSubcategoryManga = "include_subcategory_manga"
+
     const val dateFormat = "app_date_format"
 
     const val defaultCategory = "default_category"

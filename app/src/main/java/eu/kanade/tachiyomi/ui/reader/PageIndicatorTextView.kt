@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.ScaleXSpan
@@ -19,6 +20,15 @@ class PageIndicatorTextView(
 ) : AppCompatTextView(context, attrs) {
     init {
         setTextColor(fillColor)
+        // 8SIX -->
+        // A soft pill keeps the number legible over light or busy art, where the outline alone is not enough
+        background =
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 12f * resources.displayMetrics.density
+                setColor(Color.argb(72, 0, 0, 0))
+            }
+        // 8SIX <--
     }
 
     @SuppressLint("SetTextI18n")

@@ -20,7 +20,7 @@
 
     <string-array name="hide_hopper">
         <item>@string/never</item>
-        <item>@string/hides_on_scroll</item>
+        <item>@string/while_scrolling</item>
         <item>@string/always</item>
     </string-array>
 

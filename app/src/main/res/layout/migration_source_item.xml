@@ -23,13 +23,25 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/material_component_lists_text_left_padding"
         android:layout_marginStart="@dimen/material_component_lists_text_left_padding"
-        android:layout_marginRight="@dimen/material_component_lists_single_line_with_avatar_height"
-        android:layout_marginEnd="@dimen/material_component_lists_single_line_with_avatar_height"
+        android:layout_marginRight="112dp"
+        android:layout_marginEnd="112dp"
         android:ellipsize="end"
         android:maxLines="1"
         android:layout_gravity="center_vertical"
         style="?textAppearanceBodyLarge"
         tools:text="Title"/>
+
+    <!-- 8SIX: shows whether the source is used for migration -->
+    <ImageView
+        android:id="@+id/enabled_check"
+        android:layout_width="@dimen/material_component_lists_single_line_with_avatar_height"
+        android:layout_height="@dimen/material_component_lists_single_line_with_avatar_height"
+        android:layout_gravity="end"
+        android:layout_marginEnd="@dimen/material_component_lists_single_line_with_avatar_height"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        app:tint="?attr/colorPrimary"
+        tools:src="@drawable/ic_check_box_24dp" />
 
     <ImageView
         android:id="@+id/reorder"

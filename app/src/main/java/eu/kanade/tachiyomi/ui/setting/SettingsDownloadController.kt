@@ -64,6 +64,7 @@ class SettingsDownloadController : SettingsController() {
             sliderPreference {
                 bindTo(preferences.numberOfConcurrentSourceDownloads())
                 titleRes = R.string.concurrent_source_downloads
+                summaryRes = R.string.concurrent_source_downloads_summary
                 entryValues = (1..10).toList()
                 valueFormatter = { context.resources.getQuantityString(R.plurals.num_sources, it, it) }
             }

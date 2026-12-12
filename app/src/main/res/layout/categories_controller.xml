@@ -15,4 +15,19 @@
         android:clipToPadding="false"
         tools:listitem="@layout/categories_item" />
 
+    <!-- 8SIX: empty state, shown while only the "Create new category" row exists -->
+    <TextView
+        android:id="@+id/empty_hint"
+        style="?textAppearanceBodyMedium"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="160dp"
+        android:gravity="center"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:text="@string/no_categories_yet"
+        android:textColor="?android:attr/textColorSecondary"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

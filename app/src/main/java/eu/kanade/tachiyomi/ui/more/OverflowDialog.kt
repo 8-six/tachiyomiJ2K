@@ -105,12 +105,7 @@ class OverflowDialog(
         }
 
         // 8SIX -->
-        val vName =
-            if (BuildInfo.isNightly) {
-                "Nightly · " + BuildInfo.commitSha
-            } else {
-                "v${BuildConfig.VERSION_NAME}".substringBefore("-") + " · " + BuildInfo.commitSha
-            }
+        val vName = BuildInfo.versionLabel
         // 8SIX <--
         val newVName =
             buildSpannedString {

@@ -99,13 +99,11 @@ class AboutController : SettingsController() {
                 // 8SIX -->
                 // Version for the updater/bug reports, SHA to tell builds of one version apart
                 summary =
-                    if (BuildConfig.DEBUG) {
-                        "r${BuildInfo.commitCount} (${BuildInfo.commitSha})"
-                    } else if (BuildInfo.isNightly) {
+                    if (BuildInfo.isNightly && !BuildConfig.DEBUG) {
                         // Nightlies keep the last release's version name; that version isn't what's installed
-                        "Nightly ${BuildInfo.commitSha} (${BuildConfig.VERSION_NAME}+)"
+                        "${BuildInfo.versionLabel} (${BuildConfig.VERSION_NAME}+)"
                     } else {
-                        "${BuildConfig.VERSION_NAME} (${BuildInfo.commitSha})"
+                        BuildInfo.versionLabel
                     }
                 // 8SIX <--
 

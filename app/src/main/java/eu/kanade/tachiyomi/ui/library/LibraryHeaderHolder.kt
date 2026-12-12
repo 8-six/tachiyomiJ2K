@@ -207,6 +207,14 @@ class LibraryHeaderHolder(
 
         binding.categorySort.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, sortDrawable, 0)
         binding.categorySort.setText(category.sortRes())
+        // 8SIX: the arrow alone doesn't say which way it sorts
+        if (sortingMode != LibrarySort.DragAndDrop && sortingMode != null) {
+            val directionRes = if (isAscending) R.string.ascending else R.string.descending
+            binding.categorySort.contentDescription =
+                "${binding.root.context.getString(category.sortRes())}, ${binding.root.context.getString(directionRes)}"
+        } else {
+            binding.categorySort.contentDescription = null
+        }
         binding.collapseArrow.setImageResource(
             if (category.isHidden) {
                 R.drawable.ic_expand_more_24dp

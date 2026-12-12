@@ -2,10 +2,12 @@ package eu.kanade.tachiyomi.ui.migration.manga.design
 
 import android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
 import android.view.View
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.MigrationSourceItemBinding
 import eu.kanade.tachiyomi.source.icon
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
+import eu.kanade.tachiyomi.util.system.LocaleHelper
 
 class MigrationSourceHolder(
     view: View,
@@ -21,7 +23,17 @@ class MigrationSourceHolder(
         source: HttpSource,
         sourceEnabled: Boolean,
     ) {
-        binding.title.text = source.nameBasedOnEnabledLanguages(adapter.enabledLanguages, adapter.extensionManager)
+        // 8SIX: spell the language out ("MangaDex (All languages)") instead of a bare "ALL" code
+        binding.title.text =
+            if (source.includeLangInName(adapter.enabledLanguages, adapter.extensionManager)) {
+                "${source.name} (${LocaleHelper.getSourceDisplayName(source.lang, itemView.context)})"
+            } else {
+                source.name
+            }
+        // 8SIX: the dimming alone didn't say the row is a checkable one
+        binding.enabledCheck.setImageResource(
+            if (sourceEnabled) R.drawable.ic_check_box_24dp else R.drawable.ic_check_box_outline_blank_24dp,
+        )
         // Update circle letter image.
         itemView.post {
             val icon = source.icon()

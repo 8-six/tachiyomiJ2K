@@ -58,7 +58,9 @@
     </plurals>
     <!-- Category -->
     <string name="category">Categoria</string>
+    <string name="no_categories_yet">Nenhuma categoria ainda. Crie uma acima para organizar sua biblioteca em grupos.</string>
     <string name="categories">Categorias</string>
+    <string name="library_update_categories">Categorias a atualizar</string>
     <string name="adding_category_to_queue">Adicionando %1$s à fila de atualização</string>
     <string name="_already_in_queue">%1$s já está na fila</string>
     <string name="create_new_category">Criar nova categoria</string>
@@ -259,6 +261,7 @@
     <string name="fit_width">Ajustar à largura</string>
     <string name="fit_height">Ajustar à altura</string>
     <string name="original_size">Tamanho original</string>
+    <string name="original_value_">Original: %1$s</string>
     <string name="smart_fit">Ajuste inteligente</string>
     <string name="zoom_start_position">Posição de zoom inicial</string>
     <string name="red_initial">R</string>
@@ -421,7 +424,7 @@
     <string name="cache_delete_error">Ocorreu um erro ao limpar</string>
     <string name="clear_cookies">Excluir cookies</string>
     <string name="cookies_cleared">Cookies limpos</string>
-    <string name="clear_database">Limpar banco de dados</string>
+    <string name="clear_database">Limpar histórico de itens fora da biblioteca</string>
     <string name="clear_database_summary">Exclua o histórico de itens que não estão salvos em sua biblioteca</string>
     <string name="clear_database_confirmation">Você tem certeza? Os capítulos lidos e o progresso de itens que não estão em sua biblioteca serão perdidos</string>
     <string name="clear_database_completed">Entradas excluídas</string>
@@ -443,8 +446,8 @@
         <item quantity="many">Limpeza realizada. %d pastas removidas</item>
         <item quantity="other">Limpeza realizada. %d pastas removidas</item>
     </plurals>
-    <string name="clean_up_cached_covers">Limpar capas em cache</string>
-    <string name="delete_old_covers_in_library_used_">Exclua capas e caches antigos de itens não usados em sua biblioteca que foram atualizados. \nAtualmente usando: %1$s</string>
+    <string name="clean_up_cached_covers">Limpar capas desatualizadas</string>
+    <string name="delete_old_covers_in_library_used_">Exclui capas em cache desatualizadas de itens da biblioteca cuja capa mudou. \nAtualmente usando: %1$s</string>
     <string name="check_for_extension_updates">Verifique se há atualizações de extensão</string>
     <string name="match_pinned_sources">Corresponder às fontes fixadas</string>
     <string name="match_enabled_sources">Corresponder às fontes ativadas</string>
@@ -619,13 +622,13 @@
     <string name="download_unread">Baixar não lidos</string>
     <string name="username_must_not_be_blank">Usuário ou senha não podem estar em branco</string>
     <string name="migration_sources_changed">Fontes de migração alteradas</string>
-    <string name="delete_all_covers__not_in_library_used_">Exclui todas as capas em cache fora da sua biblioteca.
+    <string name="delete_all_covers__not_in_library_used_">Exclui todas as capas em cache de itens que não estão na sua biblioteca.
 \nAtualmente usando: %1$s</string>
-    <string name="clear_cached_covers_non_library">Limpar capas em cache fora da biblioteca</string>
+    <string name="clear_cached_covers_non_library">Limpar capas de itens fora da biblioteca</string>
     <string name="clean_read_manga_not_in_library">Limpar ítens que não estão na biblioteca</string>
     <string name="clean_read_downloads">Limpar capítulos lidos</string>
     <string name="clean_orphaned_downloads">Limpar capítulos órfãos</string>
-    <string name="data_management">Gerenciamento de Dados</string>
+    <string name="data_management">Gerenciamento de dados</string>
     <string name="select_sources">Selecionar fontes</string>
     <string name="remove_tracking_from_">Também remover de %1$s</string>
     <string name="remove_tracking">Remover monitoramento do aplicativo</string>
@@ -731,6 +734,8 @@
     <string name="pressing_back_to_start">Pressionando voltar para a tela inicial</string>
     <string name="back_to_start">Voltar ao início</string>
     <string name="starting_screen">Tela inicial</string>
+    <string name="while_scrolling">Ao deslizar</string>
+    <string name="use_staggered_grid_needs_non_uniform">Desative \"Capas em grade uniformes\" para usar</string>
     <string name="hides_on_scroll">Ocultar ao deslizar</string>
     <string name="follow_system_theme">Seguir tema do sistema</string>
     <string name="hide_bottom_nav">Ocultar navegação inferior automaticamente</string>
@@ -814,7 +819,7 @@
     <string name="mark_range_as_read">Marcar um intervalo de capítulos como lido</string>
     <string name="cancel_all_for_series">Cancelar todos para esta série</string>
     <string name="app_shortcuts">Atalhos do app</string>
-    <string name="external_storage_permission_notice">TachiyomiJ2K requer acesso total ao armazenamento do Android 11 para baixar capítulos, criar backups automáticos e ler mangás locais.
+    <string name="external_storage_permission_notice">TachiyomiJ2K precisa de acesso total aos arquivos para baixar capítulos, criar backups automáticos e ler mangás locais.
 \n
 \nNa próxima tela ative \"Permitir acesso de gerenciamento de todos arquivos.\"</string>
     <string name="dark_theme">Tema escuro</string>
@@ -850,7 +855,7 @@
     <string name="include_">Incluir: %s</string>
     <string name="exclude_">Excluir: %s</string>
     <string name="some_extensions_may_not_update">Algumas extensões podem não atualizar automaticamente se elas forem instaladas fora do aplicativo</string>
-    <string name="notify_extension_updated">Notificar que a extensão foi atualizada</string>
+    <string name="notify_extension_updated">Notificar quando uma extensão for atualizada</string>
     <string name="auto_update_extensions">Extensão de atualização automática</string>
     <string name="about_dont_kill_my_app">Algumas fabricantes possuem restrições adicionais de aplicativos que encerram os serviços em segundo plano. Este site possui mais informações sobre como corrigir este problema.</string>
     <string name="force_download_cache_refresh">Limpar o cache de download</string>
@@ -970,6 +975,7 @@
     <string name="pref_update_only_non_completed">Com o estado \"Completo\"</string>
     <string name="pref_update_only_started">Que não tiveram a leitura iniciada</string>
     <string name="pref_clear_webview_data">Limpar os dados da WebView</string>
+    <string name="pref_clear_webview_data_summary">Exclui cookies e dados de sites salvos pelo navegador do app</string>
     <string name="webview_data_deleted">Dados da WebView limpos</string>
     <string name="tap_to_see_details">Toque para ver os detalhes</string>
     <string name="tap_to_learn_more">Toque para saber mais</string>
@@ -1010,7 +1016,7 @@
     <string name="pref_manage_notifications">Gerenciar notificações</string>
     <string name="battery_not_low">Bateria não fraca</string>
     <string name="learn_why">Saiba porque</string>
-    <string name="secure_screen_summary">A tela segura oculta os conteúdos do aplicativo durante a troca de aplicativos e impede capturas de tela</string>
+    <string name="secure_screen_summary">Oculta o conteúdo do aplicativo ao alternar entre apps e bloqueia capturas de tela</string>
     <string name="open_in_app">Abrir no app</string>
     <string name="pref_highest">Mais alta</string>
     <string name="pref_hide_threshold">Sensibilidade para ocultar o menu na rolagem</string>
@@ -1476,6 +1482,7 @@
     <string name="logging_in">Entrando…</string>
     <string name="finding_downloads">Procurando downloads…</string>
     <string name="concurrent_source_downloads">Downloads simultâneos de fontes</string>
+    <string name="concurrent_source_downloads_summary">Fontes baixando ao mesmo tempo</string>
     <string name="concurrent_page_downloads">Downloads simultâneos de páginas</string>
     <string name="concurrent_page_downloads_summary">Páginas baixadas ao mesmo tempo por fonte</string>
     <string name="unread_chapters">Capítulos não lidos</string>

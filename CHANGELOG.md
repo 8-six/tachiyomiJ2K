@@ -171,6 +171,16 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- About: the "Build time" row showed the raw timestamp as its title because a generated resource shared the label's name; the generated value is now `build_timestamp`. The version also reads the same ("v1.8.1 · abc1234", "r148 · abc1234" on debug builds) in About and the app menu.
+- Browse: the toolbar had two three-dot buttons next to each other; Feeds and Source categories are icons now. The "added to library" and error snackbars sit above the floating Popular/Latest/Filter bar instead of covering it.
+- Library: selected covers get a check mark (not just an outline); the selection toolbar's migrate action uses a swap icon instead of one that looked like sort; the sort button announces its direction to TalkBack; the "Use staggered grid" option says why it is greyed out; "Hide category hopper" reads "While scrolling" instead of "Hides when scrolling".
+- Library settings: "Find duplicates" moved to the General section, the update-categories row is called "Categories to update", and "Device restrictions" no longer repeats "Restrictions:" in its summary.
+- Edit details: an unfocused empty Title/Author/Artist/Description now shows "Original: ..." underneath, and "Reset tags" only appears when the tags differ from the original.
+- Manga menu: "Refresh tracking" is hidden until a tracker is linked.
+- Migration: "Select sources" rows show a check box and spell out the language ("MangaDex (All languages)").
+- Edit categories: an empty state explains the blank screen. Empty-state messages (e.g. an empty library) keep a margin from the screen edges.
+- Reader: the page number sits on a soft pill so it stays readable over light art; the filter tab keeps the "Use custom color filter" switch on one line with Preview at the end, and Contrast/Sharpen share the other sliders' padding and value style.
+- Copy: Backup's file-permission dialog no longer says "in Android 11" on newer Android; "Secure screen" summary grammar; "Data Management" is sentence case; "Clear database" is named for what it does ("Clear history of non-library entries"); the two cover-cache rows and "Notify when an extension is updated" read naturally; "Concurrent source downloads" and "Clear WebView data" gained summaries.
 - General settings: "Series shortcuts open new chapters" had a grammar error in its title.
 - Reader: "HDR pages" is now off by default. Switching the window to HDR color mode made the whole reader (pages, toolbar and sheets) look dimmed on a Pixel 8 (Android 14, found on a real device); with it off, whites are white again. The setting's summary now says it can dim the rest of the reader on some devices.
 - Edit details: the current cover's size no longer stays on "…", and the restore icon no longer shows on fields that have no override.

@@ -31,6 +31,17 @@ class LibraryDisplayView
 
         override fun inflateBinding() = LibraryDisplayLayoutBinding.bind(this)
 
+        // 8SIX: say why the option is greyed out instead of leaving it unexplained
+        private fun updateStaggeredGridText(uniformGrid: Boolean) {
+            val label = context.getString(R.string.use_staggered_grid)
+            binding.staggeredGrid.text =
+                if (uniformGrid) {
+                    label.withSubtitle(context, R.string.use_staggered_grid_needs_non_uniform)
+                } else {
+                    label.addBetaTag(context)
+                }
+        }
+
         override fun initGeneralPreferences() {
             // 8SIX: the compact grid's own option only shows with that layout
             binding.displayGroup.bindToPreference(preferences.libraryLayout()) {
@@ -38,13 +49,14 @@ class LibraryDisplayView
             }
             binding.uniformGrid.bindToPreference(preferences.uniformGrid()) {
                 binding.staggeredGrid.isEnabled = !it
+                updateStaggeredGridText(it)
             }
             binding.outlineOnCovers.bindToPreference(preferences.outlineOnCovers())
             // 8SIX -->
             binding.compactGridAuthors.bindToPreference(preferences.compactGridAuthors())
             binding.compactGridAuthors.isVisible = preferences.libraryLayout().get() == LibraryItem.LAYOUT_COMPACT_GRID
             // 8SIX <--
-            binding.staggeredGrid.text = context.getString(R.string.use_staggered_grid).addBetaTag(context)
+            updateStaggeredGridText(preferences.uniformGrid().get())
             binding.staggeredGrid.isEnabled = !preferences.uniformGrid().get()
             binding.staggeredGrid.bindToPreference(preferences.useStaggeredGrid())
             binding.gridSeekbar.value = ((preferences.gridSize().get() + .5f) * 2f).roundToInt().toFloat()

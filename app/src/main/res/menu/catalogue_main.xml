@@ -16,12 +16,15 @@
         app:showAsAction="ifRoom"/>
 
     <!-- KMK -->
+    <!-- 8SIX: icons instead of a second overflow menu next to the app's own "more" button -->
     <item android:id="@+id/action_feeds"
         android:title="@string/feeds"
-        app:showAsAction="never"/>
+        android:icon="@drawable/ic_rss_feed_24dp"
+        app:showAsAction="ifRoom"/>
     <item android:id="@+id/action_source_category"
         android:title="@string/browse_source_category"
-        app:showAsAction="never"/>
+        android:icon="@drawable/ic_label_outline_24dp"
+        app:showAsAction="ifRoom"/>
     <!-- KMK -->
 
     <item

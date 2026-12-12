@@ -69,6 +69,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.load
 import coil.request.Parameters
@@ -330,12 +331,19 @@ fun EditMangaSheet(
                 EditCard(
                     title = stringResource(R.string.tags) + if (state.tags.isNotEmpty()) " (${state.tags.size})" else "",
                     action = {
-                        TextButton(onClick = actions.onResetTags) {
-                            Text(
-                                stringResource(
-                                    if (manga.originalGenre.isNullOrBlank() || state.isLocal) R.string.clear_tags else R.string.reset_tags,
-                                ),
-                            )
+                        // 8SIX: only offered when it would change something (it used to show on untouched tags)
+                        val noOriginal = manga.originalGenre.isNullOrBlank() || state.isLocal
+                        val tagsChanged =
+                            if (noOriginal) {
+                                state.tags.isNotEmpty()
+                            } else {
+                                state.tags.size != state.originalGenres.size ||
+                                    state.tags.any { tag -> state.originalGenres.none { it.equals(tag, ignoreCase = true) } }
+                            }
+                        if (tagsChanged) {
+                            TextButton(onClick = actions.onResetTags) {
+                                Text(stringResource(if (noOriginal) R.string.clear_tags else R.string.reset_tags))
+                            }
                         }
                     },
                 ) {
@@ -621,6 +629,11 @@ private fun EditTextField(
         onValueChange = onValueChange,
         label = { Text(label) },
         placeholder = original?.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 1) } },
+        // 8SIX: an unfocused empty field only shows its label, so the original value is spelled out underneath
+        supportingText =
+            original?.takeIf { value.isEmpty() && it.isNotBlank() }?.let {
+                { Text(stringResource(R.string.original_value_, it), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            },
         singleLine = singleLine,
         minLines = minLines,
         maxLines = if (singleLine) 1 else 10,

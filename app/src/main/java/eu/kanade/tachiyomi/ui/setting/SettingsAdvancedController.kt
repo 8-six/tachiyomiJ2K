@@ -271,6 +271,7 @@ class SettingsAdvancedController : SettingsController() {
                 preference {
                     key = "pref_clear_webview_data"
                     titleRes = R.string.pref_clear_webview_data
+                    summaryRes = R.string.pref_clear_webview_data_summary
 
                     onClick { clearWebViewData() }
                 }

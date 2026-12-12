@@ -6,6 +6,7 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.BaseTransientBottomBar
@@ -136,7 +137,10 @@ class CategoryController(
      * @param categories The new list of categories to display.
      */
     fun setCategories(categories: List<CategoryItem>) {
-        adapter?.updateDataSet(categories)
+        val adapter = adapter ?: return
+        adapter.updateDataSet(categories)
+        // 8SIX: explain the otherwise blank screen
+        binding.emptyHint.isVisible = categories.none { it.category.order != CREATE_CATEGORY_ORDER }
     }
 
     /**

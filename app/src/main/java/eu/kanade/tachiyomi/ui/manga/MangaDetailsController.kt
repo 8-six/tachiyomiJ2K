@@ -1462,6 +1462,8 @@ class MangaDetailsController :
             presenter.trackList.any { it.track != null }
         // KMK <--
         // 8SIX -->
+        // Nothing to refresh until a tracker is linked
+        menu.findItem(R.id.action_refresh_tracking)?.isVisible = presenter.trackList.any { it.track != null }
         listOf(R.id.action_tracking_options).forEach { id ->
             menu.findItem(id)?.let { group -> group.isVisible = group.subMenu?.hasVisibleItems() == true }
         }

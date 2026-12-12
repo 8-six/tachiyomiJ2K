@@ -259,6 +259,7 @@ class LibraryGridHolder(
                 card.strokeWidth = strokeWidth
             }
             card.isSelected = isSelected
+            selectedCheck.isVisible = isSelected
             unreadDownloadBadge.root.isSelected = isSelected
             title.isSelected = isSelected
             subtitle.isSelected = isSelected

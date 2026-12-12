@@ -114,6 +114,8 @@ fun View.snack(
     if (f != null) {
         snack.f()
     }
+    // 8SIX: on Browse, sit above the floating Popular/Latest/Filter bar instead of covering it
+    rootView.findViewById<View>(R.id.floating_browse_bar)?.takeIf { it.isShown }?.let { snack.anchorView = it }
     if (ThemeUtil.isPitchBlack(context)) {
         val textView: TextView =
             snack.view.findViewById(com.google.android.material.R.id.snackbar_text)

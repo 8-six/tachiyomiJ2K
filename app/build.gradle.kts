@@ -37,7 +37,7 @@ android {
         resValue("string", "build_commit_count", getCommitCount())
         resValue("string", "build_beta_count", getBetaCount())
         resValue("string", "build_commit_sha", getGitSha())
-        resValue("string", "build_time", getBuildTime())
+        resValue("string", "build_timestamp", getBuildTime())
         // "nightly" for the nightly workflow's builds, which keep the version name of the last release
         resValue("string", "build_channel", System.getenv("BUILD_CHANNEL") ?: "")
         // 8SIX <--

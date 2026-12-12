@@ -23,17 +23,15 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toEndOf="parent" />
 
+        <!-- 8SIX: the switch leads and Preview sits at the end of the row, so the label is not squeezed -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/swipe_down"
             style="@style/Widget.Material3Expressive.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
             android:text="@string/preview"
-            app:layout_constraintEnd_toStartOf="@id/switch_color_filter"
             app:layout_constraintBaseline_toBaselineOf="@+id/switch_color_filter"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <!-- Color filter -->
 
@@ -42,9 +40,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginEnd="6dp"
             android:text="@string/use_custom_color_filter"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/swipe_down"
+            app:layout_constraintEnd_toStartOf="@id/swipe_down"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Red filter -->
@@ -311,6 +310,7 @@
             android:stepSize="1"
             android:valueFrom="-50"
             android:valueTo="50"
+            android:padding="@dimen/material_component_text_fields_floating_label_padding_between_label_and_input_text"
             app:tickVisible="false"
             app:layout_constraintEnd_toStartOf="@id/txt_contrast_value"
             app:layout_constraintStart_toStartOf="parent"
@@ -320,8 +320,8 @@
             android:id="@+id/txt_contrast_value"
             android:layout_width="30dp"
             android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textAppearance="?textAppearanceBodyMedium"
+            style="?textAppearanceBodyLarge"
+            android:textColor="?android:textColorSecondary"
             app:layout_constraintBottom_toBottomOf="@id/contrast_slider"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/contrast_slider" />
@@ -345,6 +345,7 @@
             android:stepSize="5"
             android:valueFrom="0"
             android:valueTo="100"
+            android:padding="@dimen/material_component_text_fields_floating_label_padding_between_label_and_input_text"
             app:tickVisible="false"
             app:layout_constraintEnd_toStartOf="@id/txt_sharpen_value"
             app:layout_constraintStart_toStartOf="parent"
@@ -354,8 +355,8 @@
             android:id="@+id/txt_sharpen_value"
             android:layout_width="30dp"
             android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textAppearance="?textAppearanceBodyMedium"
+            style="?textAppearanceBodyLarge"
+            android:textColor="?android:textColorSecondary"
             app:layout_constraintBottom_toBottomOf="@id/sharpen_slider"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/sharpen_slider" />

@@ -112,6 +112,21 @@ class SettingsLibraryController : SettingsController() {
                     entryValues = listOf(MARK_DUPLICATE_CHAPTER_READ_EXISTING, MARK_DUPLICATE_CHAPTER_READ_NEW)
                     noSelectionRes = R.string.never
                 }
+                // 8SIX -->
+                preference {
+                    key = "find_duplicates"
+                    isPersistent = false
+                    titleRes = R.string.find_duplicates
+                    summaryRes = R.string.find_duplicates_summary
+                    onClick {
+                        router.pushController(
+                            eu.kanade.tachiyomi.ui.library.duplicates
+                                .DuplicatesController()
+                                .withFadeTransaction(),
+                        )
+                    }
+                }
+                // 8SIX <--
             }
 
             val dbCategories = db.getCategories().executeAsBlocking()
@@ -132,19 +147,6 @@ class SettingsLibraryController : SettingsController() {
                     titleRes = R.string.include_subcategory_manga
                     summaryRes = R.string.include_subcategory_manga_summary
                     isVisible = dbCategories.any { it.parentId != 0 }
-                }
-                preference {
-                    key = "find_duplicates"
-                    isPersistent = false
-                    titleRes = R.string.find_duplicates
-                    summaryRes = R.string.find_duplicates_summary
-                    onClick {
-                        router.pushController(
-                            eu.kanade.tachiyomi.ui.library.duplicates
-                                .DuplicatesController()
-                                .withFadeTransaction(),
-                        )
-                    }
                 }
                 // 8SIX <--
                 intListPreference(activity) {
@@ -209,7 +211,6 @@ class SettingsLibraryController : SettingsController() {
                     titleRes = R.string.library_update_restriction
                     entriesRes = arrayOf(R.string.wifi, R.string.charging, R.string.battery_not_low)
                     entryValues = listOf(DEVICE_ONLY_ON_WIFI, DEVICE_CHARGING, DEVICE_BATTERY_NOT_LOW)
-                    preSummaryRes = R.string.restrictions_
                     noSelectionRes = R.string.none
 
                     preferences.libraryUpdateInterval().asImmediateFlowIn(viewScope) {
@@ -242,7 +243,7 @@ class SettingsLibraryController : SettingsController() {
                     preferences.apply {
                         bindTo(libraryUpdateCategories(), libraryUpdateCategoriesExclude())
                     }
-                    titleRes = R.string.categories
+                    titleRes = R.string.library_update_categories
 
                     val categories = listOf(Category.createDefault(context)) + dbCategories
                     entries = categories.map { it.name }

@@ -24,6 +24,12 @@ class EmptyView
         private val binding: CommonViewEmptyBinding =
             CommonViewEmptyBinding.inflate(LayoutInflater.from(context), this, true)
 
+        // 8SIX: keep long messages off the screen edges (they used to run edge to edge)
+        init {
+            val horizontal = (24 * resources.displayMetrics.density).toInt()
+            setPaddingRelative(horizontal, paddingTop, horizontal, paddingBottom)
+        }
+
         /**
          * Hide the information view
          */

@@ -73,14 +73,11 @@
             tools:tint="?attr/colorPrimary"
             tools:visibility="gone" />
 
-        <!-- 8SIX: same icon size and 6dp gap as the sort button's arrow on the other side -->
         <ImageView
             android:id="@+id/collapse_arrow"
-            android:layout_width="30dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="10dp"
-            android:paddingEnd="6dp"
-            android:scaleType="fitCenter"
+            android:layout_width="14dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:contentDescription="@string/select_all"
             android:src="@drawable/ic_expand_less_24dp"
             app:tint="?attr/colorOnBackground"
@@ -104,6 +101,7 @@
             app:layout_constraintStart_toEndOf="@id/category_title"
             app:layout_constraintWidth_min="1dp" />
 
+        <!-- 8SIX: the same size as the sort text beside it -->
         <TextView
             android:id="@+id/category_title"
             style="?textAppearanceTitleMedium"
@@ -122,7 +120,7 @@
             android:paddingEnd="4dp"
             android:paddingBottom="4dp"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="18sp"
+            android:textSize="12sp"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/space"

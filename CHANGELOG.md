@@ -131,6 +131,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Nightly workflow: creating the rolling `nightly` release is retried up to 3 times (cleaning up a half-created one in between), so a transient GitHub error no longer leaves no nightly release until the next push.
 - CI: removed the unused kapt plugin (no annotation processors are declared) and skipped the `formatKotlin` pre-build step when `CI` is set (CI never commits formatting). Measured on the nightly workflow this made no noticeable difference (4m43s vs 4m42s for the Gradle step): R8 minification (~2m10s), the non-incremental Kotlin compile (~45–70s), resource linking (~30s) and fixed job overhead dominate.
 - `TrackService.getRecommendations`/`supportsRecommendations`, with recommendation parsing in `TrackRecommendations` (unit tested for AniList, MyAnimeList and ComicK).
 - Tests for chapter title parsing and the chapter name formats (`ChapterTitlesTest`).

@@ -97,10 +97,19 @@ jobs:
       - name: Publish nightly release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Delete-then-create keeps the release's date and files exactly this build's (the app's update check reads
+        # both), so a failed create is retried instead of leaving no nightly until the next push
         run: |
           gh release delete nightly --cleanup-tag --yes || true
-          gh release create nightly release-files/*.apk \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "Nightly ${{ env.VERSION }}" \
-            --notes-file release-notes.md
+          for attempt in 1 2 3; do
+            gh release create nightly release-files/*.apk \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "Nightly ${{ env.VERSION }}" \
+              --notes-file release-notes.md && exit 0
+            echo "Creating the release failed (attempt $attempt), retrying"
+            # A half-created release would make the next attempt fail on the existing tag
+            gh release delete nightly --cleanup-tag --yes || true
+            sleep $((attempt * 10))
+          done
+          exit 1

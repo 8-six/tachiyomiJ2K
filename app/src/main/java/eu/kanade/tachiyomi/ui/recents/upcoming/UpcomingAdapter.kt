@@ -4,20 +4,29 @@ import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
+import com.google.android.material.shape.CornerFamily
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.image.coil.loadManga
-import eu.kanade.tachiyomi.databinding.MangaListItemBinding
+import eu.kanade.tachiyomi.databinding.RecentMangaItemBinding
+import eu.kanade.tachiyomi.util.system.dpToPx
+import eu.kanade.tachiyomi.util.system.getResourceColor
+import eu.kanade.tachiyomi.util.view.clipToRoundedCorners
 import eu.kanade.tachiyomi.util.view.setCards
 import java.util.Calendar
 
 // 8SIX -->
 
-/** Day headings (the Recents section header) followed by the series expected that day. */
+/**
+ * Day headings (the Recents section header) followed by the series expected that day, each day's
+ * series drawn as one group of Recents container cards (rounded group ends, inset dividers).
+ */
 class UpcomingAdapter(
     private val showOutline: Boolean,
     private val onClick: (Manga) -> Unit,
@@ -30,6 +39,8 @@ class UpcomingAdapter(
 
         data class Series(
             val entry: UpcomingEntry,
+            val first: Boolean,
+            val last: Boolean,
         ) : Row
     }
 
@@ -39,7 +50,10 @@ class UpcomingAdapter(
         rows =
             entries
                 .groupBy { startOfDay(it.expected) }
-                .flatMap { (day, items) -> listOf(Row.Day(day, items.size)) + items.map { Row.Series(it) } }
+                .flatMap { (day, items) ->
+                    listOf(Row.Day(day, items.size)) +
+                        items.mapIndexed { index, entry -> Row.Series(entry, index == 0, index == items.lastIndex) }
+                }
         @Suppress("NotifyDataSetChanged")
         notifyDataSetChanged()
     }
@@ -56,7 +70,7 @@ class UpcomingAdapter(
         return if (viewType == TYPE_DAY) {
             DayHolder(inflater.inflate(R.layout.recent_chapters_section_item, parent, false))
         } else {
-            SeriesHolder(MangaListItemBinding.inflate(inflater, parent, false))
+            SeriesHolder(RecentMangaItemBinding.inflate(inflater, parent, false))
         }
     }
 
@@ -66,7 +80,7 @@ class UpcomingAdapter(
     ) {
         when (val row = rows[position]) {
             is Row.Day -> (holder as DayHolder).bind(row)
-            is Row.Series -> (holder as SeriesHolder).bind(row.entry)
+            is Row.Series -> (holder as SeriesHolder).bind(row)
         }
     }
 
@@ -88,18 +102,21 @@ class UpcomingAdapter(
     }
 
     private inner class SeriesHolder(
-        private val binding: MangaListItemBinding,
+        private val binding: RecentMangaItemBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
             setupUpcomingRow(binding, showOutline)
         }
 
-        fun bind(entry: UpcomingEntry) = bindUpcomingRow(binding, entry, showDay = false, onClick = onClick)
+        fun bind(row: Row.Series) {
+            bindUpcomingRow(binding, row.entry, showDay = false, onClick = onClick)
+            setUpcomingRowCorners(binding, row.first, row.last)
+        }
     }
 
     companion object {
         private const val TYPE_DAY = 0
-        private const val TYPE_SERIES = 1
+        const val TYPE_SERIES = 1
 
         fun startOfDay(millis: Long): Long =
             Calendar
@@ -114,21 +131,61 @@ class UpcomingAdapter(
     }
 }
 
-/** One-time setup of a library list row used for an upcoming series. */
+/**
+ * One-time setup of a Recents row used for an upcoming series: a contained card like the grouped
+ * Recents sections, with a uniform cover and no chapter buttons.
+ */
 internal fun setupUpcomingRow(
-    binding: MangaListItemBinding,
+    binding: RecentMangaItemBinding,
     showOutline: Boolean,
 ) {
-    setCards(showOutline, binding.card, binding.unreadDownloadBadge.badgeView)
-    binding.inLibraryBadge.badge.isVisible = false
-    binding.duplicateInLibraryBadge.duplicateBadge.isVisible = false
+    val context = binding.root.context
+    setCards(showOutline, binding.card, null)
+    binding.buttonLayout.isVisible = false
+    binding.progress.isVisible = false
+    binding.moreChaptersLayout.isVisible = false
+    binding.endView.isVisible = false
+    val cardColor = context.getResourceColor(R.attr.colorSurfaceContainerLowest)
+    binding.recentCard.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+        marginStart = 8.dpToPx
+        marginEnd = 8.dpToPx
+    }
+    binding.recentCard.setCardBackgroundColor(cardColor)
+    binding.card.setCardBackgroundColor(cardColor)
+    binding.coverThumbnail.adjustViewBounds = false
+    binding.coverThumbnail.scaleType = ImageView.ScaleType.CENTER_CROP
+    listOf(binding.coverThumbnail, binding.card).forEach {
+        it.updateLayoutParams<ViewGroup.LayoutParams> { width = ViewGroup.LayoutParams.MATCH_PARENT }
+    }
+}
+
+/** Rounds the card's corners at the ends of its group, like a Recents section. */
+internal fun setUpcomingRowCorners(
+    binding: RecentMangaItemBinding,
+    top: Boolean,
+    bottom: Boolean,
+) {
+    val resources = binding.root.resources
+    val main = resources.getDimension(R.dimen.container_main_corner)
+    val sub = resources.getDimension(R.dimen.container_sub_corner)
+    val topRadius = if (top) main else sub
+    val bottomRadius = if (bottom) main else sub
+    binding.mainView.clipToRoundedCorners(topRadius, bottomRadius)
+    binding.recentCard.shapeAppearanceModel =
+        binding.recentCard.shapeAppearanceModel
+            .toBuilder()
+            .setTopLeftCorner(CornerFamily.ROUNDED, topRadius)
+            .setTopRightCorner(CornerFamily.ROUNDED, topRadius)
+            .setBottomLeftCorner(CornerFamily.ROUNDED, bottomRadius)
+            .setBottomRightCorner(CornerFamily.ROUNDED, bottomRadius)
+            .build()
 }
 
 /**
- * @param showDay prefix the subtitle with the expected day, for lists without day headings.
+ * @param showDay show the expected day on the second line, for lists without day headings.
  */
 internal fun bindUpcomingRow(
-    binding: MangaListItemBinding,
+    binding: RecentMangaItemBinding,
     entry: UpcomingEntry,
     showDay: Boolean,
     onClick: (Manga) -> Unit,
@@ -136,21 +193,23 @@ internal fun bindUpcomingRow(
     val resources = binding.root.resources
     binding.title.text = entry.manga.title
     val interval = resources.getQuantityString(R.plurals.upcoming_interval, entry.intervalDays, entry.intervalDays)
-    binding.subtitle.text =
-        if (showDay) {
-            val today = UpcomingAdapter.startOfDay(System.currentTimeMillis())
-            val day =
-                DateUtils.getRelativeTimeSpanString(
-                    UpcomingAdapter.startOfDay(entry.expected),
-                    today,
-                    DateUtils.DAY_IN_MILLIS,
-                )
-            "$day · $interval"
-        } else {
-            interval
-        }
+    if (showDay) {
+        val today = UpcomingAdapter.startOfDay(System.currentTimeMillis())
+        binding.subtitle.text =
+            DateUtils.getRelativeTimeSpanString(
+                UpcomingAdapter.startOfDay(entry.expected),
+                today,
+                DateUtils.DAY_IN_MILLIS,
+            )
+        binding.body.text = interval
+        binding.body.isVisible = true
+    } else {
+        binding.subtitle.text = interval
+        binding.body.isVisible = false
+    }
     binding.coverThumbnail.dispose()
     binding.coverThumbnail.loadManga(entry.manga)
-    binding.root.setOnClickListener { onClick(entry.manga) }
+    binding.mainView.setOnClickListener { onClick(entry.manga) }
+    binding.cardLayout.setOnClickListener { onClick(entry.manga) }
 }
 // 8SIX <--

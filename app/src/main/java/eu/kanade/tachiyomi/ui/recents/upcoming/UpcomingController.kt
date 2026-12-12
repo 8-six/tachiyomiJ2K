@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.UpcomingControllerBinding
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
+import eu.kanade.tachiyomi.util.view.GroupedRowDivider
 import eu.kanade.tachiyomi.util.view.scrollViewWith
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
@@ -42,7 +43,12 @@ class UpcomingController : BaseController<UpcomingControllerBinding>() {
                 router.pushController(MangaDetailsController(manga).withFadeTransaction())
             }
         binding.upcomingRecycler.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
+        binding.upcomingRecycler.setHasFixedSize(true)
         binding.upcomingRecycler.adapter = adapter
+        // The same gaps between a day's cards as between the cards of a Recents section
+        binding.upcomingRecycler.addItemDecoration(
+            GroupedRowDivider(view.context, isGroupedRow = { it.itemViewType == UpcomingAdapter.TYPE_SERIES }),
+        )
         load()
     }
 

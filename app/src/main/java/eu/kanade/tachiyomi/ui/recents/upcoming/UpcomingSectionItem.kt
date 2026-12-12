@@ -2,14 +2,17 @@ package eu.kanade.tachiyomi.ui.recents.upcoming
 
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.davidea.flexibleadapter.items.AbstractFlexibleItem
 import eu.davidea.flexibleadapter.items.IFlexible
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
-import eu.kanade.tachiyomi.databinding.MangaListItemBinding
+import eu.kanade.tachiyomi.databinding.RecentMangaItemBinding
 import eu.kanade.tachiyomi.databinding.UpcomingSectionItemBinding
+import eu.kanade.tachiyomi.util.system.dpToPx
 
 // 8SIX -->
 
@@ -54,7 +57,7 @@ class UpcomingSectionItem(
         private val binding = UpcomingSectionItemBinding.bind(view)
 
         /** Row views kept across binds, so a rebind only changes their content. */
-        private val rowBindings = mutableListOf<MangaListItemBinding>()
+        private val rowBindings = mutableListOf<RecentMangaItemBinding>()
 
         init {
             binding.header.title.setText(R.string.upcoming)
@@ -65,15 +68,22 @@ class UpcomingSectionItem(
             val inflater = LayoutInflater.from(itemView.context)
             while (rowBindings.size < item.entries.size) {
                 rowBindings +=
-                    MangaListItemBinding.inflate(inflater, binding.rows, false).also {
+                    RecentMangaItemBinding.inflate(inflater, binding.rows, false).also {
                         binding.rows.addView(it.root)
                         setupUpcomingRow(it, item.showOutline)
                     }
             }
+            val gap = 2.dpToPx
             rowBindings.forEachIndexed { index, row ->
                 val entry = item.entries.getOrNull(index)
                 row.root.visibility = if (entry == null) View.GONE else View.VISIBLE
-                if (entry != null) bindUpcomingRow(row, entry, showDay = true, onClick = item.onMangaClick)
+                if (entry != null) {
+                    val last = index == item.entries.lastIndex
+                    bindUpcomingRow(row, entry, showDay = true, onClick = item.onMangaClick)
+                    // One group of cards like a Recents section: rounded ends, a small gap between
+                    setUpcomingRowCorners(row, top = index == 0, bottom = last)
+                    row.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = if (last) 0 else gap }
+                }
             }
             binding.viewAll.root.setOnClickListener { item.onViewAll() }
         }

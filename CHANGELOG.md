@@ -65,6 +65,12 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Changed
+- Manga page: the ⋮ menu no longer has the Chapters submenu, "Merge with another source", "Merged sources" or "Migrate". They are in a new "More options" section of the Sort and filter sheet, as switches (show hidden chapters, smart scanlator merge, show suggestions) and rows (scanlators, merge, merged sources, migrate), each shown only when it applies.
+- Manga page: the Suggestions heading now has the same spacing as "About this" (6dp under the reading button, cards 4dp under the heading), and the empty space under the cards is gone.
+- Suggestions can be turned off from the Sort and filter sheet; turning them off hides the row at once and stops the source searches (the same setting as Settings → Browse).
+- Chapter long-press sheet: starts with this chapter's own actions (mark as read or unread, bookmark, download or remove the download), then the bulk "previous" and range marks, then web view, bookmark color and hide, as groups separated by dividers. Under the chapter's name it shows its upload date and scanlator along with when it was last read.
+- Edit details sheet: fields are grouped under Cover, Details, Status and type, and Tags headings; the description field starts three lines tall, and the tag reset moved next to the Tags heading, which shows the tag count.
+- "Find duplicates" moved from the main ⋮ menu to Settings → Library.
 - Extensions list rows act like Mihon's: icon buttons to install (download), update (filled download) or open an extension's settings (gear), and while an extension downloads or installs a progress ring circles its icon (determinate when the installer reports progress) next to the cancel button, instead of a text button and a thin bar. "Trust" and "Retry" stay as text buttons, and the card containers and language groups are unchanged.
 - Upcoming ("Próximos lançamentos"), both the Recents section and the full screen, now uses the same rows as the other Recents sections: contained cards with the Recents cover size, rounded ends for each group and the same small gaps between cards, instead of library list rows. The section shows the expected day with the release interval below it; the full screen groups the cards under each day.
 - Manga page suggestions now use the same carousel row as global search results (the cards shrink and fade as they scroll, and show "In library"), with the source name under the heading. The arrow opens a full screen of every suggestion in the same grid or list as a source's search results, instead of a plain list of titles in a dialog. As in global search, suggestions are stored as library-database entries (not added to the library), so they open instantly.
@@ -97,6 +103,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - The issue templates, About screen and tracker User-Agents link to this fork instead of upstream.
 
 ### Fixed
+- Compose bottom sheets (Edit details, Scanlators, tracker editor, feeds) now pass scrolling to the sheet: scrolling up while the sheet is half open expands it first, and pulling down at the top of the content collapses or closes it, like the other sheets.
 - Opening a manga no longer freezes the app before the page appears: its chapters and trackers were read from the database on the main thread. The page now opens at once with its header and the chapters fill in a moment later, without the row animation.
 - Settings → Advanced: "Check for beta releases" is greyed out while nightly builds are on, since nightlies replace release checks and the beta choice had no effect.
 - Adding a tracker: chapters the tracker already counts as read are now shown as read right away (with the "Marked chapters as read up to…" message) instead of only after leaving the page. The sync now uses the tracker's answer, and no longer runs when linking the tracker failed.

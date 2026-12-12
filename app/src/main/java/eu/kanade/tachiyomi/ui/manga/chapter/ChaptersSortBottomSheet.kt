@@ -10,8 +10,12 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.databinding.ChapterSortBottomSheetBinding
+import eu.kanade.tachiyomi.source.CatalogueSource
+import eu.kanade.tachiyomi.source.LocalSource
+import eu.kanade.tachiyomi.source.online.all.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
+import eu.kanade.tachiyomi.util.chapter.ChapterFilter
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
@@ -23,7 +27,7 @@ import eu.kanade.tachiyomi.widget.SortTextView
 import kotlin.math.max
 
 class ChaptersSortBottomSheet(
-    controller: MangaDetailsController,
+    private val controller: MangaDetailsController,
 ) : E2EBottomSheetDialog<ChapterSortBottomSheetBinding>(controller.activity!!) {
     val activity = controller.activity!!
 
@@ -71,7 +75,9 @@ class ChaptersSortBottomSheet(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         initGeneralPreferences()
-        setBottomEdge(binding.hideTitles, activity)
+        // 8SIX
+        initMoreOptions()
+        setBottomEdge(binding.bottomSpace, activity)
         binding.settingsScrollView.checkHeightThen {
             val isScrollable =
                 binding.settingsScrollView.height < binding.sortLayout.height +
@@ -202,6 +208,64 @@ class ChaptersSortBottomSheet(
                 }
         }
     }
+
+    // 8SIX -->
+
+    /** Chapter and source options that used to live in the manga page's overflow menu. */
+    private fun initMoreOptions() {
+        val locked = presenter.isLockedFromSearch
+        val multipleGroups = !locked && presenter.allChapterScanlators.size > 1
+
+        binding.showHiddenSwitch.isVisible = !locked
+        binding.showHiddenSwitch.isChecked = presenter.showBlacklisted
+        binding.showHiddenSwitch.setOnCheckedChangeListener { _, _ -> presenter.toggleShowBlacklisted() }
+
+        binding.smartMergeSwitch.isVisible = multipleGroups
+        binding.smartMergeSwitch.isChecked = ChapterFilter.smartMergeEnabled(presenter.manga)
+        binding.smartMergeSwitch.setOnCheckedChangeListener { _, _ -> controller.toggleSmartMerge() }
+
+        val canSuggest =
+            !locked &&
+                presenter.source is CatalogueSource &&
+                presenter.source.id != MERGED_SOURCE_ID &&
+                presenter.source !is LocalSource
+        binding.suggestionsSwitch.isVisible = canSuggest
+        binding.suggestionsSwitch.isChecked = presenter.preferences.mangaSuggestions().get() != 0
+        binding.suggestionsSwitch.setOnCheckedChangeListener { _, isChecked -> controller.setSuggestionsEnabled(isChecked) }
+
+        binding.scanlatorsItem.isVisible = multipleGroups
+        binding.scanlatorsItem.setOnClickListener {
+            dismiss()
+            controller.showScanlatorPriority()
+        }
+        binding.mergeItem.isVisible = controller.canMerge
+        binding.mergeItem.setOnClickListener {
+            dismiss()
+            controller.startMerge()
+        }
+        binding.mergedSourcesItem.isVisible = controller.isMerged
+        binding.mergedSourcesItem.setOnClickListener {
+            dismiss()
+            controller.showMergedSourcesDialog()
+        }
+        binding.migrateItem.isVisible = controller.canMigrate
+        binding.migrateItem.text = activity.getString(R.string.migrate_, presenter.manga.seriesType(activity))
+        binding.migrateItem.setOnClickListener {
+            dismiss()
+            controller.migrateManga()
+        }
+        binding.moreTitle.isVisible =
+            listOf(
+                binding.showHiddenSwitch,
+                binding.smartMergeSwitch,
+                binding.suggestionsSwitch,
+                binding.scanlatorsItem,
+                binding.mergeItem,
+                binding.mergedSourcesItem,
+                binding.migrateItem,
+            ).any { it.isVisible }
+    }
+    // 8SIX <--
 
     private fun setHideTitleListener() {
         binding.hideTitles.setOnCheckedChangeListener { _, isChecked ->

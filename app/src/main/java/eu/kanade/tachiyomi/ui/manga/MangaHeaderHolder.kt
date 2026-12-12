@@ -29,6 +29,7 @@ import androidx.core.view.children
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.core.widget.TextViewCompat
 import androidx.transition.TransitionSet
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
@@ -51,6 +52,7 @@ import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchCardAdapter
 import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchMangaItem
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.lang.toNormalized
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.hueShiftedTo
 import eu.kanade.tachiyomi.util.system.isInNightMode
@@ -908,6 +910,17 @@ class MangaHeaderHolder(
                 row.progress.isVisible = false
                 row.titleMoreIcon.isVisible = true
                 row.titleWrapper.setOnClickListener { controller.showSuggestions() }
+                // Same rhythm as "About this" above: a title-small heading 6dp under the button,
+                // cards 4dp under it, and no global-search min height or bottom padding
+                val appearance = android.util.TypedValue()
+                itemView.context.theme.resolveAttribute(R.attr.textAppearanceTitleSmall, appearance, true)
+                row.title.setTextAppearance(appearance.resourceId)
+                row.title.setTextColor(binding.mangaSummaryLabel.currentTextColor)
+                row.titleMoreIcon.updatePadding(top = 0, bottom = 0)
+                row.root.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 6.dpToPx }
+                row.sourceCard.minimumHeight = 0
+                row.sourceCard.updatePadding(top = 0, bottom = 0)
+                row.sourceCard.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
             }
         row.title.text = itemView.context.getString(R.string.suggestions)
         row.subtitle.text = presenter.source.name

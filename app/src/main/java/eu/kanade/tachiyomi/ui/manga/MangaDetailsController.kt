@@ -973,69 +973,113 @@ class MangaDetailsController :
     override fun onItemLongClick(position: Int) {
         val adapter = adapter ?: return
         val item = (adapter.getItem(position) as? ChapterItem) ?: return
+        val activity = activity ?: return
         val descending = presenter.sortDescending()
-        val items =
-            mutableListOf(
+        // 8SIX -->
+        // Grouped: this chapter, then the bulk marks, then the rest; with the chapter's own details
+        val locked = presenter.isLockedFromSearch
+        val items = mutableListOf<MaterialMenuSheet.MenuSheetItem>()
+        if (!locked) {
+            items +=
                 MaterialMenuSheet.MenuSheetItem(
-                    0,
+                    ITEM_TOGGLE_READ,
+                    if (item.read) R.drawable.ic_eye_off_24dp else R.drawable.ic_eye_24dp,
+                    if (item.read) R.string.mark_as_unread else R.string.mark_as_read,
+                )
+            items +=
+                MaterialMenuSheet.MenuSheetItem(
+                    ITEM_TOGGLE_BOOKMARK,
+                    if (item.bookmark) R.drawable.ic_bookmark_off_24dp else R.drawable.ic_bookmark_border_24dp,
+                    if (item.bookmark) R.string.remove_bookmark else R.string.bookmark_chapter,
+                )
+            if (!presenter.manga.isLocal()) {
+                val notDownloaded = item.status == Download.State.NOT_DOWNLOADED || item.status == Download.State.ERROR
+                items +=
+                    MaterialMenuSheet.MenuSheetItem(
+                        ITEM_DOWNLOAD,
+                        if (notDownloaded) R.drawable.ic_file_download_24dp else R.drawable.ic_delete_24dp,
+                        if (notDownloaded) R.string.download else R.string.remove_download,
+                    )
+            }
+        }
+        items +=
+            listOf(
+                MaterialMenuSheet.MenuSheetItem(
+                    ITEM_PREVIOUS_READ,
                     if (descending) R.drawable.ic_eye_down_24dp else R.drawable.ic_eye_up_24dp,
                     R.string.mark_previous_as_read,
+                    dividerAbove = items.isNotEmpty(),
                 ),
                 MaterialMenuSheet.MenuSheetItem(
-                    1,
+                    ITEM_PREVIOUS_UNREAD,
                     if (descending) R.drawable.ic_eye_off_down_24dp else R.drawable.ic_eye_off_up_24dp,
                     R.string.mark_previous_as_unread,
                 ),
-                MaterialMenuSheet.MenuSheetItem(
-                    2,
-                    R.drawable.ic_eye_range_24dp,
-                    R.string.mark_range_as_read,
-                ),
-                MaterialMenuSheet.MenuSheetItem(
-                    3,
-                    R.drawable.ic_eye_off_range_24dp,
-                    R.string.mark_range_as_unread,
-                ),
+                MaterialMenuSheet.MenuSheetItem(ITEM_RANGE_READ, R.drawable.ic_eye_range_24dp, R.string.mark_range_as_read),
+                MaterialMenuSheet.MenuSheetItem(ITEM_RANGE_UNREAD, R.drawable.ic_eye_off_range_24dp, R.string.mark_range_as_unread),
             )
+        var groupStart = true
         if (presenter.getChapterUrl(item.chapter) != null) {
-            items.add(
-                0,
+            items +=
                 MaterialMenuSheet.MenuSheetItem(
-                    4,
+                    ITEM_WEBVIEW,
                     R.drawable.ic_open_in_webview_24dp,
                     R.string.open_in_webview,
-                ),
-            )
+                    dividerAbove = true,
+                )
+            groupStart = false
         }
         // KMK -->
-        items.add(MaterialMenuSheet.MenuSheetItem(5, R.drawable.ic_bookmark_24dp, R.string.bookmark_color))
-        items.add(
+        items +=
             MaterialMenuSheet.MenuSheetItem(
-                6,
+                ITEM_BOOKMARK_COLOR,
+                R.drawable.ic_bookmark_24dp,
+                R.string.bookmark_color,
+                dividerAbove = groupStart,
+            )
+        items +=
+            MaterialMenuSheet.MenuSheetItem(
+                ITEM_HIDE,
                 if (item.blacklisted) R.drawable.ic_eye_24dp else R.drawable.ic_eye_off_24dp,
                 if (item.blacklisted) R.string.unhide_chapter else R.string.hide_chapter,
-            ),
-        )
+            )
         // KMK <--
+        val details =
+            listOfNotNull(
+                item.date_upload.takeIf { it > 0 }?.let {
+                    java.text.DateFormat
+                        .getDateInstance(java.text.DateFormat.MEDIUM)
+                        .format(java.util.Date(it))
+                },
+                item.scanlator?.takeIf { it.isNotBlank() }?.let { ChapterUtil.getScanlators(it).joinToString(", ") },
+            ).joinToString(" • ")
         val lastRead =
             presenter.allHistory.find { it.chapter_id == item.id }?.let {
-                activity?.timeSpanFromNow(R.string.read_, it.last_read) + "\n"
+                activity.timeSpanFromNow(
+                    R.string.read_,
+                    it.last_read,
+                )
             }
+        val subtitle = listOfNotNull(details.takeIf { it.isNotBlank() }, lastRead).joinToString("\n").takeIf { it.isNotBlank() }
         val menuSheet =
-            MaterialMenuSheet(activity!!, items, item.name, subtitle = lastRead) { _, itemPos ->
-                when (itemPos) {
-                    0 -> markPreviousAs(item, true)
-                    1 -> markPreviousAs(item, false)
-                    2 -> startReadRange(position, RangeMode.Read)
-                    3 -> startReadRange(position, RangeMode.Unread)
-                    4 -> openChapterInWebView(item)
+            MaterialMenuSheet(activity, items, item.name, subtitle = subtitle) { _, itemId ->
+                when (itemId) {
+                    ITEM_TOGGLE_READ -> toggleReadChapter(position)
+                    ITEM_TOGGLE_BOOKMARK -> bookmarkChapter(position)
+                    ITEM_DOWNLOAD -> downloadChapter(position)
+                    ITEM_PREVIOUS_READ -> markPreviousAs(item, true)
+                    ITEM_PREVIOUS_UNREAD -> markPreviousAs(item, false)
+                    ITEM_RANGE_READ -> startReadRange(position, RangeMode.Read)
+                    ITEM_RANGE_UNREAD -> startReadRange(position, RangeMode.Unread)
+                    ITEM_WEBVIEW -> openChapterInWebView(item)
                     // KMK -->
-                    5 -> setBookmarkColor(item)
-                    6 -> presenter.setBlacklisted(listOf(item), !item.blacklisted)
+                    ITEM_BOOKMARK_COLOR -> setBookmarkColor(item)
+                    ITEM_HIDE -> presenter.setBlacklisted(listOf(item), !item.blacklisted)
                     // KMK <--
                 }
                 true
             }
+        // 8SIX <--
         menuSheet.show()
     }
 
@@ -1068,8 +1112,48 @@ class MangaDetailsController :
     // KMK -->
     // 8SIX -->
 
+    // 8SIX -->
+    // Chapter and source actions for the sort and filter sheet (formerly overflow menu items)
+    val canMigrate: Boolean
+        get() =
+            !presenter.isLockedFromSearch &&
+                !presenter.manga.isLocal() &&
+                !MergeManager().isMerged(presenter.manga) &&
+                presenter.manga.favorite
+
+    val canMerge: Boolean
+        get() {
+            val mergeManager = MergeManager()
+            return !presenter.isLockedFromSearch &&
+                presenter.manga.favorite &&
+                (mergeManager.isMerged(presenter.manga) || mergeManager.canMerge(presenter.manga))
+        }
+
+    val isMerged: Boolean
+        get() = !presenter.isLockedFromSearch && MergeManager().isMerged(presenter.manga)
+
+    fun migrateManga() {
+        if (isNotOnline()) return
+        PreMigrationController.navigateToMigration(
+            presenter.preferences.skipPreMigration().get(),
+            router,
+            listOf(manga!!.id!!),
+        )
+    }
+
+    fun setSuggestionsEnabled(enabled: Boolean) {
+        presenter.preferences.mangaSuggestions().set(if (enabled) 1 else 0)
+        if (enabled) {
+            loadSuggestions()
+        } else {
+            presenter.clearSuggestions()
+            refreshSuggestions()
+        }
+    }
+    // 8SIX <--
+
     /** Turns smart merge on or off for this manga only; "follow the global setting" is in the scanlators sheet. */
-    private fun toggleSmartMerge() {
+    fun toggleSmartMerge() {
         presenter.setSmartMergeMode(if (ChapterFilter.smartMergeEnabled(presenter.manga)) 2 else 1)
     }
     // 8SIX <--
@@ -1095,7 +1179,7 @@ class MangaDetailsController :
     }
 
     // 8SIX -->
-    private fun showScanlatorPriority() {
+    fun showScanlatorPriority() {
         val activity = activity as? androidx.activity.ComponentActivity ?: return
         val stats = ScanlatorCoverage.stats(presenter.allChapters.map { it.chapter })
         val order =
@@ -1300,11 +1384,6 @@ class MangaDetailsController :
         inflater.inflate(R.menu.manga_details, menu)
         colorToolbar(binding.recycler.canScrollVertically(-1))
         updateMenuVisibility(menu)
-        menu.findItem(R.id.action_migrate).title =
-            view?.context?.getString(
-                R.string.migrate_,
-                presenter.manga.seriesType(view!!.context),
-            )
         menu.findItem(R.id.download_next).title =
             view?.resources?.getQuantityString(R.plurals.next_unread_chapters, 1, 1)
         menu.findItem(R.id.download_next_5).title =
@@ -1361,42 +1440,19 @@ class MangaDetailsController :
         menu.findItem(R.id.remove_non_bookmarked)?.isVisible =
             presenter.hasBookmark() &&
             !presenter.isLockedFromSearch
-        val mergeManager = MergeManager()
-        val isMerged = mergeManager.isMerged(presenter.manga)
-        menu.findItem(R.id.action_migrate)?.isVisible = !presenter.isLockedFromSearch &&
-            !presenter.manga.isLocal() &&
-            !isMerged &&
-            presenter.manga.favorite
         menu.findItem(R.id.action_sync_details)?.isVisible = !presenter.isLockedFromSearch &&
             presenter.manga.favorite &&
             presenter.canSyncMetadata()
-        menu.findItem(R.id.action_merge)?.isVisible = !presenter.isLockedFromSearch &&
-            presenter.manga.favorite &&
-            (isMerged || mergeManager.canMerge(presenter.manga))
-        menu.findItem(R.id.action_merged_sources)?.isVisible = !presenter.isLockedFromSearch && isMerged
         // KMK -->
         menu.findItem(R.id.action_preferred_tracker)?.isVisible =
             !presenter.isLockedFromSearch &&
             presenter.trackedMetadataServices().size > 1
-        menu.findItem(R.id.action_smart_merge_mode)?.apply {
-            isVisible = !presenter.isLockedFromSearch && presenter.allChapterScanlators.size > 1
-            // 8SIX -->
-            isChecked = ChapterFilter.smartMergeEnabled(presenter.manga)
-            // 8SIX <--
-        }
-        menu.findItem(R.id.action_scanlator_priority)?.isVisible =
-            !presenter.isLockedFromSearch &&
-            presenter.allChapterScanlators.size > 1
         menu.findItem(R.id.action_edit_trackers)?.isVisible =
             !presenter.isLockedFromSearch &&
             presenter.trackList.any { it.track != null }
-        menu.findItem(R.id.action_show_blacklisted)?.apply {
-            isVisible = !presenter.isLockedFromSearch
-            isChecked = presenter.showBlacklisted
-        }
         // KMK <--
         // 8SIX -->
-        listOf(R.id.action_chapter_options, R.id.action_tracking_options).forEach { id ->
+        listOf(R.id.action_tracking_options).forEach { id ->
             menu.findItem(id)?.let { group -> group.isVisible = group.subMenu?.hasVisibleItems() == true }
         }
         // 8SIX <--
@@ -1406,33 +1462,12 @@ class MangaDetailsController :
         when (item.itemId) {
             R.id.action_edit -> openEditMangaDialog()
             // KMK -->
-            R.id.action_scanlator_priority -> showScanlatorPriority()
             R.id.action_edit_trackers -> showUnifiedTrackerEditor()
-            R.id.action_smart_merge_mode -> {
-                // 8SIX -->
-                toggleSmartMerge()
-                activity?.invalidateOptionsMenu()
-                // 8SIX <--
-            }
             R.id.action_preferred_tracker -> showPreferredTracker()
-            R.id.action_show_blacklisted -> {
-                presenter.toggleShowBlacklisted()
-                activity?.invalidateOptionsMenu()
-            }
             // KMK <--
             R.id.action_open_in_web_view -> openInWebView()
             R.id.action_refresh_tracking -> presenter.refreshTracking(true)
             R.id.action_sync_details -> syncDetailsFromTrackers()
-            R.id.action_merge -> startMerge()
-            R.id.action_merged_sources -> showMergedSourcesDialog()
-            R.id.action_migrate ->
-                if (!isNotOnline()) {
-                    PreMigrationController.navigateToMigration(
-                        presenter.preferences.skipPreMigration().get(),
-                        router,
-                        listOf(manga!!.id!!),
-                    )
-                }
             R.id.action_mark_all_as_read -> {
                 activity!!
                     .materialAlertDialog()
@@ -1870,7 +1905,7 @@ class MangaDetailsController :
         )
     }
 
-    private fun loadSuggestions() {
+    fun loadSuggestions() {
         val context = activity ?: return
         // 8SIX -->
         val allowed =
@@ -2312,7 +2347,7 @@ class MangaDetailsController :
         }
 
     //region merging
-    private fun startMerge() {
+    fun startMerge() {
         if (isNotOnline()) return
         val controller = MergeSearchController(presenter.manga)
         controller.targetController = this
@@ -2368,7 +2403,7 @@ class MangaDetailsController :
         }
     }
 
-    private fun showMergedSourcesDialog() {
+    fun showMergedSourcesDialog() {
         val activity = activity ?: return
         val mergeManager = MergeManager()
         val members = mergeManager.getMembers(presenter.manga)
@@ -2570,6 +2605,18 @@ class MangaDetailsController :
         const val MANGA_EXTRA = "manga"
 
         private const val MENU_COPY_COVER = 1
+
+        // 8SIX: chapter long-press sheet entries
+        private const val ITEM_PREVIOUS_READ = 0
+        private const val ITEM_PREVIOUS_UNREAD = 1
+        private const val ITEM_RANGE_READ = 2
+        private const val ITEM_RANGE_UNREAD = 3
+        private const val ITEM_WEBVIEW = 4
+        private const val ITEM_BOOKMARK_COLOR = 5
+        private const val ITEM_HIDE = 6
+        private const val ITEM_TOGGLE_READ = 7
+        private const val ITEM_TOGGLE_BOOKMARK = 8
+        private const val ITEM_DOWNLOAD = 9
 
         // 8SIX -->
         /** Short side in px; still more pixels than the ~112x112 area Palette samples. */

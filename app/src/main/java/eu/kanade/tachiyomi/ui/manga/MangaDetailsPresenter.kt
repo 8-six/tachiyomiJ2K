@@ -151,6 +151,12 @@ class MangaDetailsPresenter(
             }
     }
 
+    /** Drops the shown suggestions, when they are turned off from the manga page. */
+    fun clearSuggestions() {
+        suggestionsJob?.cancel()
+        suggestions = emptyList()
+    }
+
     private fun networkToLocalManga(sManga: SManga): Manga {
         val local = db.getManga(sManga.url, source.id).executeAsBlocking()
         if (local != null) {

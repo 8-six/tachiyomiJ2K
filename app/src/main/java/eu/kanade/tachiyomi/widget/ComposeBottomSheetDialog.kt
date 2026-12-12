@@ -14,8 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,11 +60,9 @@ class ComposeBottomSheetDialog(
         composeView.setViewTreeViewModelStoreOwner(activity)
         composeView.setViewTreeSavedStateRegistryOwner(activity)
 
-        // KMK -->
-        // Lets scrollable content cooperate with the sheet; otherwise dragging down always drags the sheet
-        androidx.core.view.ViewCompat
-            .setNestedScrollingEnabled(composeView, true)
-        // KMK <--
+        // 8SIX: scrolling cooperates with the sheet through rememberNestedScrollInteropConnection in
+        // setContent. The outer ComposeView must not be marked nested-scrolling itself: the sheet
+        // would pick it as its scrolling child and ignore the events, which come from the inner view.
         setContentView(composeView)
 
         isLight = WindowInsetsControllerCompat(activity.window, activity.window.decorView).isAppearanceLightStatusBars
@@ -96,7 +96,9 @@ class ComposeBottomSheetDialog(
                 // Transparent so the sheet's own themed, rounded background shows like the XML sheets;
                 // the pill and nav bar padding match E2EBottomSheetDialog layouts.
                 Surface(color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
-                    Box(modifier = Modifier.navigationBarsPadding()) {
+                    // 8SIX: hands content scrolls to the sheet, so scrolling up expands it first and
+                    // scrolling down at the top collapses it, like the XML sheets
+                    Box(modifier = Modifier.nestedScroll(rememberNestedScrollInteropConnection()).navigationBarsPadding()) {
                         Box(modifier = Modifier.padding(top = 16.dp)) { content() }
                         SheetPill(modifier = Modifier.align(Alignment.TopCenter).padding(top = 5.dp))
                     }

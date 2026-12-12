@@ -111,6 +111,21 @@ class SettingsLibraryController : SettingsController() {
                     if (catCount > 0) summary = context.resources.getQuantityString(R.plurals.category_plural, catCount, catCount)
                     onClick { router.pushController(CategoryController().withFadeTransaction()) }
                 }
+                // 8SIX -->
+                preference {
+                    key = "find_duplicates"
+                    isPersistent = false
+                    titleRes = R.string.find_duplicates
+                    summaryRes = R.string.find_duplicates_summary
+                    onClick {
+                        router.pushController(
+                            eu.kanade.tachiyomi.ui.library.duplicates
+                                .DuplicatesController()
+                                .withFadeTransaction(),
+                        )
+                    }
+                }
+                // 8SIX <--
                 intListPreference(activity) {
                     key = Keys.defaultCategory
                     titleRes = R.string.default_category

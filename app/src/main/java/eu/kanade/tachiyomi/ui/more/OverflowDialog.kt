@@ -127,13 +127,6 @@ class OverflowDialog(
             dismiss()
         }
 
-        // 8SIX -->
-        binding.duplicatesItem.setOnClickListener {
-            activity.showDuplicates()
-            dismiss()
-        }
-        // 8SIX <--
-
         val insets = activity.cachedSystemInsets
         binding.overflowCardView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = activity.toolbarHeight - 2.dpToPx + insets.top

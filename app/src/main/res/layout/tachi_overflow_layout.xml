@@ -94,25 +94,12 @@
                     app:layout_constraintWidth_min="wrap"
                     android:layout_height="wrap_content"
                     app:layout_constraintTop_toBottomOf="@id/settings_item"
-                    app:layout_constraintBottom_toTopOf="@+id/duplicates_item"
+                    app:layout_constraintBottom_toTopOf="@+id/about_item"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     android:text="@string/stats"
                     app:icon="@drawable/ic_query_stats_24dp" />
 
-                <!-- 8SIX -->
-                <eu.kanade.tachiyomi.widget.MenuSheetItemView
-                    android:id="@+id/duplicates_item"
-                    android:layout_width="0dp"
-                    app:layout_constraintWidth_min="wrap"
-                    android:layout_height="wrap_content"
-                    app:layout_constraintTop_toBottomOf="@id/stats_item"
-                    app:layout_constraintBottom_toTopOf="@+id/about_item"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    android:text="@string/find_duplicates"
-                    app:icon="@drawable/ic_content_copy_24dp" />
-                <!-- 8SIX -->
 
 
                 <eu.kanade.tachiyomi.widget.MenuSheetItemView
@@ -120,7 +107,7 @@
                     android:layout_width="0dp"
                     app:layout_constraintWidth_min="wrap"
                     android:layout_height="wrap_content"
-                    app:layout_constraintTop_toBottomOf="@id/duplicates_item"
+                    app:layout_constraintTop_toBottomOf="@id/stats_item"
                     app:layout_constraintBottom_toTopOf="@+id/help_item"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

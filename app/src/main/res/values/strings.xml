@@ -1528,4 +1528,11 @@
     <string name="restore_original">Restore original</string>
     <string name="move_tag_earlier">Move earlier</string>
     <string name="move_tag_later">Move later</string>
+    <!-- 8SIX -->
+    <string name="more_options">More options</string>
+    <string name="edit_section_details">Details</string>
+    <string name="edit_section_classification">Status and type</string>
+    <string name="find_duplicates_summary">Series added to the library more than once</string>
+    <string name="bookmark_chapter">Bookmark</string>
+    <string name="remove_bookmark">Remove bookmark</string>
 </resources>

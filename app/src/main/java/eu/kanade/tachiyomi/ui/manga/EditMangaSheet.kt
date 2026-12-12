@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -209,6 +210,8 @@ fun EditMangaSheet(
                     .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // 8SIX: labeled sections, like the settings screens
+            EditSection(stringResource(R.string.cover), first = true)
             val coverAndActions: @Composable () -> Unit = {
                 EditMangaCover(state, actions)
                 Column(
@@ -244,6 +247,7 @@ fun EditMangaSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { coverAndActions() }
             }
 
+            EditSection(stringResource(R.string.edit_section_details))
             val originalTitle = if (state.isLocal) manga.url else manga.originalTitle
             EditTextField(
                 value = state.title,
@@ -273,6 +277,7 @@ fun EditMangaSheet(
                     state.description,
                     { state.description = it },
                     stringResource(R.string.description),
+                    minLines = 3,
                     onSync = syncOf(TrackMangaMetadata.Field.DESCRIPTION),
                 )
             } else {
@@ -300,10 +305,12 @@ fun EditMangaSheet(
                     stringResource(R.string.description),
                     original = manga.originalDescription,
                     canRestore = true,
+                    minLines = 3,
                     onSync = syncOf(TrackMangaMetadata.Field.DESCRIPTION),
                 )
             }
 
+            EditSection(stringResource(R.string.edit_section_classification))
             if (state.isLocal) {
                 val languages = state.languages
                 DropdownField(
@@ -341,6 +348,22 @@ fun EditMangaSheet(
                     },
             )
 
+            EditSection(
+                title = stringResource(R.string.tags) + if (state.tags.isNotEmpty()) " (${state.tags.size})" else "",
+                action = {
+                    TextButton(onClick = actions.onResetTags) {
+                        Text(
+                            stringResource(
+                                if (manga.originalGenre.isNullOrBlank() || state.isLocal) {
+                                    R.string.clear_tags
+                                } else {
+                                    R.string.reset_tags
+                                },
+                            ),
+                        )
+                    }
+                },
+            )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -398,17 +421,6 @@ fun EditMangaSheet(
                 )
                 syncOf(TrackMangaMetadata.Field.TAGS)?.let { SyncIconButton(it) }
             }
-            TextButton(onClick = actions.onResetTags) {
-                Text(
-                    stringResource(
-                        if (manga.originalGenre.isNullOrBlank() || state.isLocal) {
-                            R.string.clear_tags
-                        } else {
-                            R.string.reset_tags
-                        },
-                    ),
-                )
-            }
 
             Spacer(Modifier.height(24.dp))
         }
@@ -436,6 +448,30 @@ private fun EditSheetHeader(actions: EditMangaActions) {
         HorizontalDivider()
     }
 }
+
+// 8SIX -->
+
+/** A section heading in the primary color, with an optional action at its end. */
+@Composable
+private fun EditSection(
+    title: String,
+    first: Boolean = false,
+    action: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = if (first) 0.dp else 12.dp).heightIn(min = 40.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        action?.invoke()
+    }
+}
+// 8SIX <--
 
 @Composable
 private fun SyncIconButton(onClick: () -> Unit) {
@@ -770,6 +806,8 @@ private fun EditTextField(
     original: String? = null,
     canRestore: Boolean = false,
     singleLine: Boolean = false,
+    // 8SIX: room for multi-line text such as the description, without growing past the sheet
+    minLines: Int = 1,
     onSync: (() -> Unit)? = null,
 ) {
     OutlinedTextField(
@@ -778,6 +816,8 @@ private fun EditTextField(
         label = { Text(label) },
         placeholder = original?.takeIf { it.isNotBlank() }?.let { { Text(it, maxLines = 1) } },
         singleLine = singleLine,
+        minLines = minLines,
+        maxLines = if (singleLine) 1 else 10,
         trailingIcon =
             if ((canRestore && original != null && value != original) || onSync != null) {
                 {

@@ -1483,4 +1483,11 @@
     <string name="move_tag_earlier">Mover para antes</string>
     <string name="move_tag_later">Mover para depois</string>
     <!-- 8SIX <-->
+    <!-- 8SIX -->
+    <string name="more_options">Mais opções</string>
+    <string name="edit_section_details">Detalhes</string>
+    <string name="edit_section_classification">Status e tipo</string>
+    <string name="find_duplicates_summary">Séries adicionadas à biblioteca mais de uma vez</string>
+    <string name="bookmark_chapter">Favoritar</string>
+    <string name="remove_bookmark">Remover favorito</string>
 </resources>

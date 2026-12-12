@@ -45,32 +45,7 @@
         app:showAsAction="never" />
 
     <!-- 8SIX: fork per-manga options grouped instead of one flat list -->
-    <item
-        android:id="@+id/action_chapter_options"
-        android:title="@string/chapters"
-        app:showAsAction="never">
-        <menu>
-            <!-- KMK -->
-            <!-- Own group: MainActivity copies checkability per group, so the other entries stay plain -->
-            <group
-                android:id="@+id/group_show_blacklisted"
-                android:checkableBehavior="all">
-                <item
-                    android:id="@+id/action_show_blacklisted"
-                    android:title="@string/show_hidden_chapters" />
-                <!-- 8SIX: quick toggle, the full mode choice is in the scanlators sheet -->
-                <item
-                    android:id="@+id/action_smart_merge_mode"
-                    android:title="@string/smart_scanlator_merge" />
-            </group>
-            <!-- 8SIX: opens the scanlators sheet (priority, shown groups, coverage) -->
-            <item
-                android:id="@+id/action_scanlator_priority"
-                android:title="@string/scanlators" />
-            <!-- KMK -->
-        </menu>
-    </item>
-
+    <!-- 8SIX: chapter options, merge and migrate moved to the sort and filter sheet -->
     <item
         android:id="@+id/action_tracking_options"
         android:title="@string/tracking"
@@ -120,23 +95,5 @@
         android:id="@+id/action_edit"
         android:icon="@drawable/ic_edit_24dp"
         android:title="@string/edit"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_merge"
-        android:icon="@drawable/ic_swap_calls_24dp"
-        android:title="@string/merge_with_another_source"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_merged_sources"
-        android:icon="@drawable/ic_swap_calls_24dp"
-        android:title="@string/merged_sources"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_migrate"
-        android:icon="@drawable/ic_swap_calls_24dp"
-        android:title="@string/migrate"
         app:showAsAction="never" />
 </menu>

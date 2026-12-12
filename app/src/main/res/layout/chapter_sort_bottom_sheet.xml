@@ -109,6 +109,79 @@
                 android:layout_marginEnd="12dp"
                 android:text="@string/hide_chapter_titles" />
 
+            <!-- 8SIX: chapter and source options that used to be in the manga page's overflow menu -->
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/more_title"
+                style="?textAppearanceHeadlineSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="4dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/more_options" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/show_hidden_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/show_hidden_chapters" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/smart_merge_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/smart_scanlator_merge" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/suggestions_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/show_manga_suggestions" />
+
+            <eu.kanade.tachiyomi.widget.MenuSheetItemView
+                android:id="@+id/scanlators_item"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/scanlators"
+                app:icon="@drawable/ic_translate_24dp" />
+
+            <eu.kanade.tachiyomi.widget.MenuSheetItemView
+                android:id="@+id/merge_item"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/merge_with_another_source"
+                app:icon="@drawable/ic_swap_calls_24dp" />
+
+            <eu.kanade.tachiyomi.widget.MenuSheetItemView
+                android:id="@+id/merged_sources_item"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/merged_sources"
+                app:icon="@drawable/ic_swap_calls_24dp" />
+
+            <eu.kanade.tachiyomi.widget.MenuSheetItemView
+                android:id="@+id/migrate_item"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/migrate"
+                app:icon="@drawable/ic_swap_calls_24dp" />
+
+            <Space
+                android:id="@+id/bottom_space"
+                android:layout_width="match_parent"
+                android:layout_height="8dp" />
+            <!-- 8SIX -->
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

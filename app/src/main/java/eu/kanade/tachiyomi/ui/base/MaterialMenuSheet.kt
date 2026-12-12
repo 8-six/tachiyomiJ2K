@@ -2,8 +2,12 @@ package eu.kanade.tachiyomi.ui.base
 
 import android.animation.ValueAnimator
 import android.app.Activity
+import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Rect
 import android.view.LayoutInflater
+import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -63,6 +67,11 @@ class MaterialMenuSheet(
 
         binding.menuSheetRecycler.layoutManager = LinearLayoutManager(context)
         binding.menuSheetRecycler.adapter = fastAdapter
+        // 8SIX -->
+        if (items.any { it.dividerAbove }) {
+            binding.menuSheetRecycler.addItemDecoration(GroupDivider(activity) { pos -> items.getOrNull(pos)?.dividerAbove == true })
+        }
+        // 8SIX <--
 
         fastAdapter.onClickListener = { _, _, item, _ ->
             val shouldDismiss = onMenuItemClicked(this@MaterialMenuSheet, item.sheetItem.id)
@@ -160,5 +169,54 @@ class MaterialMenuSheet(
         @StringRes val textRes: Int = 0,
         val text: String? = null,
         var endDrawableRes: Int = 0,
+        // 8SIX: starts a new group, drawn with a divider above it
+        val dividerAbove: Boolean = false,
     )
+
+    // 8SIX -->
+
+    /** An inset divider with a little space above the items that start a group. */
+    private class GroupDivider(
+        context: Context,
+        private val startsGroup: (Int) -> Boolean,
+    ) : RecyclerView.ItemDecoration() {
+        private val divider =
+            context.obtainStyledAttributes(intArrayOf(android.R.attr.listDivider)).let {
+                val drawable = it.getDrawable(0)!!.mutate()
+                it.recycle()
+                drawable
+            }
+        private val gap = 8.dpToPx
+
+        override fun getItemOffsets(
+            outRect: Rect,
+            view: View,
+            parent: RecyclerView,
+            state: RecyclerView.State,
+        ) {
+            val position = parent.getChildAdapterPosition(view)
+            if (position > 0 && startsGroup(position)) outRect.set(0, gap * 2 + divider.intrinsicHeight, 0, 0) else outRect.setEmpty()
+        }
+
+        override fun onDraw(
+            c: Canvas,
+            parent: RecyclerView,
+            state: RecyclerView.State,
+        ) {
+            for (i in 0 until parent.childCount) {
+                val child = parent.getChildAt(i)
+                val position = parent.getChildAdapterPosition(child)
+                if (position <= 0 || !startsGroup(position)) continue
+                val top = child.top - gap - divider.intrinsicHeight
+                divider.setBounds(
+                    parent.paddingStart + 16.dpToPx,
+                    top,
+                    parent.width - parent.paddingEnd - 16.dpToPx,
+                    top + divider.intrinsicHeight,
+                )
+                divider.draw(c)
+            }
+        }
+    }
+    // 8SIX <--
 }

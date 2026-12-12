@@ -234,6 +234,7 @@ class MangaHeaderHolder(
             binding.mangaSummary.setTextIsSelectable(true)
             setDescription()
             binding.mangaGenresTags.isVisible = true
+            updateGenresRow()
             binding.lessButton.isVisible = !isTablet
             binding.moreButtonGroup.isVisible = false
             if (animated) {
@@ -300,6 +301,7 @@ class MangaHeaderHolder(
         binding.mangaSummary.maxLines = 3
         setDescription()
         binding.mangaGenresTags.isVisible = false
+        updateGenresRow()
         binding.lessButton.isVisible = false
         binding.title.maxLines = 4
         binding.mangaAuthor.maxLines = 2
@@ -495,8 +497,9 @@ class MangaHeaderHolder(
 
         with(binding.startReadingButton) {
             val nextChapter = presenter.getNextUnreadChapter()
-            isVisible = presenter.chapters.isNotEmpty() && !item.isLocked && !adapter.hasFilter()
-            showReadingButton = isVisible
+            showReadingButton = presenter.chapters.isNotEmpty() && !item.isLocked && !adapter.hasFilter()
+            // 8SIX: the floating button takes its place, except on tablets where the header has room for it
+            isVisible = showReadingButton && isTablet
             isEnabled = (nextChapter != null)
             text =
                 if (nextChapter != null) {
@@ -522,6 +525,8 @@ class MangaHeaderHolder(
                 } else {
                     resources.getString(R.string.all_chapters_read)
                 }
+            // 8SIX: nothing to start once everything is read, so it's hidden then
+            adapter.delegate.updateReadingFab(text.toString(), showReadingButton && nextChapter != null)
         }
 
         val count = presenter.chapters.size
@@ -635,31 +640,53 @@ class MangaHeaderHolder(
                     ),
                 )
             val colorStateList = ColorStateList(states, colors)
+            // 8SIX: the same chips go in the one-line row shown while the description is collapsed
+            binding.mangaGenresRow?.removeAllViews()
             if (manga.genre.isNullOrBlank().not()) {
                 (manga.getGenres() ?: emptyList()).forEach { genreText ->
-                    val chip =
-                        LayoutInflater.from(binding.root.context).inflate(
-                            R.layout.genre_chip,
-                            this,
-                            false,
-                        ) as Chip
-                    val id = View.generateViewId()
-                    chip.id = id
-                    chip.chipBackgroundColor = colorStateList
-                    chip.setTextColor(textColor)
-                    chip.text = genreText
-                    chip.setOnClickListener {
-                        adapter.delegate.onTagClicked(genreText)
+                    listOfNotNull(this, binding.mangaGenresRow).forEach { group ->
+                        val chip =
+                            LayoutInflater.from(binding.root.context).inflate(
+                                R.layout.genre_chip,
+                                group,
+                                false,
+                            ) as Chip
+                        val id = View.generateViewId()
+                        chip.id = id
+                        chip.chipBackgroundColor = colorStateList
+                        chip.setTextColor(textColor)
+                        chip.text = genreText
+                        chip.setOnClickListener {
+                            adapter.delegate.onTagClicked(genreText)
+                        }
+                        chip.setOnLongClickListener {
+                            adapter.delegate.onTagLongClicked(genreText)
+                            true
+                        }
+                        group.addView(chip)
                     }
-                    chip.setOnLongClickListener {
-                        adapter.delegate.onTagLongClicked(genreText)
-                        true
-                    }
-                    this.addView(chip)
                 }
             }
+            updateGenresRow()
         }
     }
+
+    // 8SIX -->
+
+    /**
+     * The one-line genre row shows while the full chip list doesn't: the description is collapsed, the header isn't
+     * (selecting chapters) and it's not a tablet, where the list always shows.
+     */
+    private fun updateGenresRow() {
+        val binding = binding ?: return
+        val row = binding.mangaGenresRowScroll ?: return
+        row.isVisible =
+            !isTablet &&
+            binding.mangaSummary.isVisible &&
+            !binding.mangaGenresTags.isVisible &&
+            (binding.mangaGenresRow?.childCount ?: 0) > 0
+    }
+    // 8SIX <--
 
     /** Marks that the next bind() should force the favorite button to re-measure its width */
     fun requestFavoriteButtonResize() {
@@ -774,6 +801,7 @@ class MangaHeaderHolder(
                     .first { it.tag == MaterialButtonGroup.OVERFLOW_BUTTON_TAG } as? MaterialButton
             overflowButton ?.iconTint = ColorStateList.valueOf(accentColor)
             startReadingButton.setTextColor(ColorStateList(states, textColors))
+            adapter.delegate.tintReadingFab(ColorStateList(states, colors), ColorStateList(states, textColors))
             baseWebviewIconColor?.let { webviewButton.iconTint = ColorStateList.valueOf(it.hueShiftedTo(accentColor)) }
             baseShareIconColor?.let { shareButton.iconTint = ColorStateList.valueOf(it.hueShiftedTo(accentColor)) }
 
@@ -968,12 +996,15 @@ class MangaHeaderHolder(
         binding ?: return
         if (!canCollapse) return
         binding.subItemGroup.isVisible = false
+        adapter.delegate.holdReadingFab(true)
+        updateGenresRow()
         binding.startReadingButton.isVisible = false
         if (binding.moreButton.isVisible || binding.moreButton.isInvisible) {
             binding.moreButtonGroup.isInvisible = !isTablet
         } else {
             binding.lessButton.isVisible = false
             binding.mangaGenresTags.isVisible = isTablet
+            updateGenresRow()
         }
     }
 
@@ -1038,9 +1069,12 @@ class MangaHeaderHolder(
             } else {
                 binding.lessButton.isVisible = !isTablet
                 binding.mangaGenresTags.isVisible = true
+                updateGenresRow()
             }
         }
-        binding.startReadingButton.isVisible = showReadingButton
+        adapter.delegate.holdReadingFab(false)
+        updateGenresRow()
+        binding.startReadingButton.isVisible = showReadingButton && isTablet
     }
 
     override fun onLongClick(view: View?): Boolean {

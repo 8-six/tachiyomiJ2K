@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.manga
 
+import android.content.res.ColorStateList
 import android.view.ActionMode
 import android.view.View
 import android.widget.TextView
@@ -214,6 +215,24 @@ class MangaDetailsAdapter(
         fun startDownloadRange(position: Int)
 
         fun readNextChapter(readingButton: View)
+
+        // 8SIX -->
+
+        /** Shows [text] on the floating start/continue reading button, or hides it. */
+        fun updateReadingFab(
+            text: String,
+            show: Boolean,
+        )
+
+        /** Hides the floating reading button while the header is collapsed (selecting chapters), or shows it again. */
+        fun holdReadingFab(hold: Boolean)
+
+        /** Colors the floating reading button like the header's buttons. */
+        fun tintReadingFab(
+            background: ColorStateList,
+            content: ColorStateList,
+        )
+        // 8SIX <--
 
         fun topCoverHeight(): Int
 

@@ -523,6 +523,12 @@ class MangaDetailsController :
                     dy: Int,
                 ) {
                     super.onScrolled(recyclerView, dx, dy)
+                    // 8SIX: the reading button shrinks to its icon while scrolling down, like Komikku's
+                    if (dy > 4) {
+                        binding.readFab.shrink()
+                    } else if (dy < -4) {
+                        binding.readFab.extend()
+                    }
                     if (!isTablet) {
                         updateToolbarTitleAlpha(isScrollingDown = dy > 0 && !binding.root.context.isTablet())
                         val atTop = !recyclerView.canScrollVertically(-1)
@@ -542,6 +548,8 @@ class MangaDetailsController :
                 }
             },
         )
+
+        binding.readFab.setOnClickListener { readNextChapter(it) }
 
         binding.touchView.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_DOWN) {
@@ -569,7 +577,9 @@ class MangaDetailsController :
         offset: Int,
     ) {
         val systemInsets = insets.ignoredSystemInsets
-        binding.recycler.updatePaddingRelative(bottom = systemInsets.bottom + 2.dpToPx)
+        // 8SIX: room under the last chapter for the floating reading button
+        binding.recycler.updatePaddingRelative(bottom = systemInsets.bottom + 2.dpToPx + 72.dpToPx)
+        binding.readFab.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = systemInsets.bottom + 16.dpToPx }
         binding.tabletRecycler.updatePaddingRelative(bottom = systemInsets.bottom)
         val tHeight = toolbarHeight.takeIf { (it ?: 0) > 0 } ?: appbarHeight
         headerHeight = tHeight + systemInsets.top
@@ -1800,6 +1810,35 @@ class MangaDetailsController :
         rangeMode = mode
         onItemClick(null, position)
     }
+
+    // 8SIX -->
+    private var readingFabWanted = false
+    private var readingFabHeld = false
+
+    override fun updateReadingFab(
+        text: String,
+        show: Boolean,
+    ) {
+        val fab = binding.readFab
+        if (fab.text != text) fab.text = text
+        readingFabWanted = show
+        fab.isVisible = readingFabWanted && !readingFabHeld && !isTablet
+    }
+
+    override fun holdReadingFab(hold: Boolean) {
+        readingFabHeld = hold
+        binding.readFab.isVisible = readingFabWanted && !readingFabHeld && !isTablet
+    }
+
+    override fun tintReadingFab(
+        background: android.content.res.ColorStateList,
+        content: android.content.res.ColorStateList,
+    ) {
+        binding.readFab.backgroundTintList = background
+        binding.readFab.setTextColor(content)
+        binding.readFab.iconTint = content
+    }
+    // 8SIX <--
 
     override fun readNextChapter(readingButton: View) {
         if (activity is SearchActivity && presenter.isLockedFromSearch) {

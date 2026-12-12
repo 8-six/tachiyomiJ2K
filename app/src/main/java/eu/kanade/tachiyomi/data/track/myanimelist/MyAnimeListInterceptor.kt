@@ -20,7 +20,11 @@ class MyAnimeListInterceptor(
         val originalRequest = chain.request()
 
         if (token.isNullOrEmpty()) {
-            throw IOException("Not authenticated with MyAnimeList")
+            // 8SIX: read-only public calls (search, details) also work without a login, for syncing details and suggestions
+            // MAL's public API identifies the app by its client id instead
+            return chain.proceed(
+                originalRequest.newBuilder().header("X-MAL-CLIENT-ID", MyAnimeListApi.CLIENT_ID).build(),
+            )
         }
         if (oauth == null) {
             oauth = myanimelist.loadOAuth()

@@ -1262,7 +1262,16 @@ class MangaDetailsPresenter(
                 service.supportsMetadata &&
                     trackPreferences.metadataTrackerEnabled(service.id).get() &&
                     tracks.any { it.sync_id == service.id }
-            }
+            } ||
+            // 8SIX -->
+            (
+                !manga.isLocal() &&
+                    trackPreferences.metadataAnonymousTrackers().get() &&
+                    Injekt.get<TrackManager>().services.any { service ->
+                        service.supportsAnonymousMetadata && trackPreferences.metadataTrackerEnabled(service.id).get()
+                    }
+            )
+    // 8SIX <--
 
     /**
      * Syncs the details of the trackers to the manga because the user asked for it: every enabled detail is replaced.

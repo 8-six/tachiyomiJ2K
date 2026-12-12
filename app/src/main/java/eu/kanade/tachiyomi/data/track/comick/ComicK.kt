@@ -41,6 +41,10 @@ class ComicK(
 
     override val supportsMetadata: Boolean = true
 
+    // 8SIX -->
+    override val supportsAnonymousMetadata: Boolean = true
+    // 8SIX <--
+
     @StringRes
     override fun nameRes() = R.string.comick
 

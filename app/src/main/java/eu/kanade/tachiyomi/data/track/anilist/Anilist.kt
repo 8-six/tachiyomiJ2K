@@ -47,6 +47,10 @@ class Anilist(
 
     override val supportsMetadata: Boolean = true
 
+    // 8SIX -->
+    override val supportsAnonymousMetadata: Boolean = true
+    // 8SIX <--
+
     // KMK -->
     suspend fun getRelations(mediaId: Long): List<eu.kanade.tachiyomi.data.track.model.Suggestion> = api.getRelations(mediaId)
     // KMK <--

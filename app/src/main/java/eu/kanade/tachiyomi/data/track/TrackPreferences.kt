@@ -43,6 +43,12 @@ class TrackPreferences(
     /** Which tracker is asked first, a tracker id or [PREFERRED_AUTO]. */
     fun preferredMetadataTracker() = preferenceStore.getString("tracker_preferred_metadata_tracker", PREFERRED_AUTO)
 
+    // 8SIX -->
+
+    /** Also ask the trackers that work without an account, found by the manga's title, when syncing details. */
+    fun metadataAnonymousTrackers() = preferenceStore.getBoolean("tracker_metadata_anonymous_trackers", true)
+    // 8SIX <--
+
     /** Take what a tracker doesn't have from the next ones. */
     fun metadataFillGaps() = preferenceStore.getBoolean("tracker_metadata_fill_gaps", true)
 

@@ -17,7 +17,8 @@ class MangaBakaInterceptor(
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
 
-        var currentAuth = oauth ?: throw Exception("Not authenticated with MangaBaka")
+        // 8SIX: read-only public calls (search, details) also work without a login, for syncing details and suggestions
+        var currentAuth = oauth ?: return chain.proceed(originalRequest)
 
         if (currentAuth.isExpired()) {
             val response = chain.proceed(MangaBakaApi.refreshTokenRequest(currentAuth.refreshToken))

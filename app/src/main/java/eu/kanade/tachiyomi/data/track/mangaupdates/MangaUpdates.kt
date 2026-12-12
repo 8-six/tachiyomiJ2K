@@ -36,6 +36,10 @@ class MangaUpdates(
 
     override val supportsMetadata: Boolean = true
 
+    // 8SIX -->
+    override val supportsAnonymousMetadata: Boolean = true
+    // 8SIX <--
+
     override suspend fun getMangaMetadata(track: Track): TrackMangaMetadata = MangaUpdatesMetadata.parse(api.getSeries(track.media_id))
 
     @StringRes

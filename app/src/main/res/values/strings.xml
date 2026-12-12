@@ -1542,4 +1542,7 @@
     <string name="chapter_names_consistent">Number and title, or only the number if some chapters have no title</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
+    <!-- 8SIX -->
+    <string name="tracker_details_anonymous">Also use trackers you are not logged in to</string>
+    <string name="tracker_details_anonymous_summary">AniList, MangaUpdates, MyAnimeList, ComicK and MangaBaka are searched by the title; only an exact title match is used</string>
 </resources>

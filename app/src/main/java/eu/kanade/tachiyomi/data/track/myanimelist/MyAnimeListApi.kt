@@ -341,6 +341,9 @@ class MyAnimeListApi(
         // Registered under jay's MAL account
         private const val clientId = "8d3821c90edb495432a5ecb61de59200"
 
+        // 8SIX: for logged-out public calls, see MyAnimeListInterceptor
+        const val CLIENT_ID = clientId
+
         private const val baseOAuthUrl = "https://myanimelist.net/v1/oauth2"
         private const val baseApiUrl = "https://api.myanimelist.net/v2"
 

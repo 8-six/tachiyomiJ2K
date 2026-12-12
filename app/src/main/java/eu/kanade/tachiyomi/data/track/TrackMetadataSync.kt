@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.data.track.metadata.MetadataApply
 import eu.kanade.tachiyomi.data.track.metadata.MetadataCombiner
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata.Field
+import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.await
@@ -24,6 +25,9 @@ import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.system.executeOnIO
 import eu.kanade.tachiyomi.util.system.withIOContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import okhttp3.Headers
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
@@ -52,6 +56,11 @@ class TrackMetadataSync {
 
         // Sizes don't change, and a sync of every tracker would otherwise measure the same covers again
         val imageSizes = ConcurrentHashMap<String, Pair<Int, Int>>()
+
+        // 8SIX -->
+        // Looked up once per manga and tracker while the app runs
+        val anonymousMatches = ConcurrentHashMap<String, Match>()
+        // 8SIX <--
     }
 
     /**
@@ -69,25 +78,88 @@ class TrackMetadataSync {
         val preferred = manga.preferred_tracker.takeIf { it != 0 } ?: trackPreferences.preferredMetadataTracker().get().toIntOrNull()
         // KMK <--
         val priority = trackManager.metadataPriority
-        return db
-            .getTracks(manga)
-            .executeOnIO()
-            .mapNotNull { track ->
-                val service = trackManager.getService(track.sync_id) ?: return@mapNotNull null
-                if (service.supportsMetadata &&
-                    (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
-                ) {
-                    track to service
-                } else {
-                    null
+        val tracked =
+            db
+                .getTracks(manga)
+                .executeOnIO()
+                .mapNotNull { track ->
+                    val service = trackManager.getService(track.sync_id) ?: return@mapNotNull null
+                    if (service.supportsMetadata &&
+                        (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
+                    ) {
+                        track to service
+                    } else {
+                        null
+                    }
                 }
-            }.sortedBy { (_, service) ->
+        // 8SIX -->
+        val anonymous = if (trackPreferences.metadataAnonymousTrackers().get()) findUntracked(manga, tracked, onlyEnabled) else emptyList()
+        return (tracked + anonymous)
+            // 8SIX <--
+            .sortedBy { (_, service) ->
                 when {
                     service.id == preferred -> -1
                     else -> priority.indexOf(service).let { if (it < 0) priority.size else it }
                 }
             }
     }
+
+    // 8SIX -->
+
+    /**
+     * The trackers that work without an account and [manga] isn't tracked with, each with the entry whose title is the
+     * manga's. Entries are only taken on an exact title match so another series' details are never synced.
+     */
+    private suspend fun findUntracked(
+        manga: Manga,
+        tracked: List<Pair<Track, TrackService>>,
+        onlyEnabled: Boolean,
+    ): List<Pair<Track, TrackService>> {
+        if (manga.isLocal()) return emptyList()
+        val services =
+            trackManager.services.filter { service ->
+                service.supportsMetadata &&
+                    service.supportsAnonymousMetadata &&
+                    tracked.none { it.second.id == service.id } &&
+                    (!onlyEnabled || trackPreferences.metadataTrackerEnabled(service.id).get())
+            }
+        if (services.isEmpty()) return emptyList()
+        val titles = listOf(manga.title, manga.originalTitle).map(::normalizeTitle).filter { it.isNotEmpty() }.toSet()
+        if (titles.isEmpty()) return emptyList()
+        return coroutineScope {
+            services
+                .map { service ->
+                    async {
+                        val key = "${manga.id ?: manga.url}:${service.id}"
+                        val match =
+                            anonymousMatches.getOrPut(key) {
+                                try {
+                                    service
+                                        .search(manga.originalTitle)
+                                        .firstOrNull { normalizeTitle(it.title) in titles }
+                                        ?.also { it.sync_id = service.id }
+                                        .let(::Match)
+                                } catch (e: Exception) {
+                                    if (e is CancellationException) throw e
+                                    Timber.w(e, "Could not search ${service.id} for ${manga.title}")
+                                    // Not cached, so it's tried again next time
+                                    return@async null
+                                }
+                            }
+                        match.value?.let { it to service }
+                    }
+                }.awaitAll()
+                .filterNotNull()
+        }
+    }
+
+    /** A search result, or that there was none; a map can't hold null. */
+    private class Match(
+        val value: TrackSearch?,
+    )
+
+    private fun normalizeTitle(title: String) = title.lowercase().filter { it.isLetterOrDigit() }
+    // 8SIX <--
 
     /** The fields that are allowed to be synced. */
     fun enabledFields() = Field.fromKeys(trackPreferences.metadataSyncFields().get())

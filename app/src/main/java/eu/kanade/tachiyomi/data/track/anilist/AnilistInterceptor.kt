@@ -22,7 +22,8 @@ class AnilistInterceptor(
         val originalRequest = chain.request()
 
         if (token.isNullOrEmpty()) {
-            throw Exception("Not authenticated with Anilist")
+            // 8SIX: read-only public calls (search, details) also work without a login, for syncing details and suggestions
+            return chain.proceed(originalRequest)
         }
         if (oauth == null) {
             oauth = anilist.loadOAuth()

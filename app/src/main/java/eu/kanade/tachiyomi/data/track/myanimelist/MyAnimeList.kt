@@ -25,6 +25,10 @@ class MyAnimeList(
 
     override val supportsMetadata: Boolean = true
 
+    // 8SIX -->
+    override val supportsAnonymousMetadata: Boolean = true
+    // 8SIX <--
+
     override suspend fun getMangaMetadata(track: Track): TrackMangaMetadata =
         MyAnimeListMetadata.parse(api.getMangaMetadataJson(track.media_id), trackPreferences.metadataOptions())
 

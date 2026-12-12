@@ -91,6 +91,12 @@ abstract class TrackService(
     /** Whether [getMangaMetadata] is implemented by this service. */
     open val supportsMetadata: Boolean = false
 
+    // 8SIX -->
+
+    /** Whether [search] and [getMangaMetadata] also work without an account, so details can be synced when not logged in. */
+    open val supportsAnonymousMetadata: Boolean = false
+    // 8SIX <--
+
     /**
      * Fetches the series information of a tracked entry so the manga's details can be filled in or synced.
      */

@@ -61,6 +61,14 @@ class SettingsTrackerDetailsController : SettingsController() {
                     entryValues = listOf(TrackPreferences.PREFERRED_AUTO) + services.map { it.id.toString() }
                     defaultValue = TrackPreferences.PREFERRED_AUTO
                 }
+                // 8SIX -->
+                switchPreference {
+                    key = trackPreferences.metadataAnonymousTrackers().key()
+                    titleRes = R.string.tracker_details_anonymous
+                    summaryRes = R.string.tracker_details_anonymous_summary
+                    defaultValue = true
+                }
+                // 8SIX <--
                 switchPreference {
                     key = trackPreferences.metadataFillGaps().key()
                     titleRes = R.string.tracker_details_fill_gaps

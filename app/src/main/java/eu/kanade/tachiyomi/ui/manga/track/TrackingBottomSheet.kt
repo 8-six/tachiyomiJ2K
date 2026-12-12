@@ -41,11 +41,11 @@ import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.manga.TrackerSearchDivider
 import eu.kanade.tachiyomi.util.lang.indexesOf
 import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
+import eu.kanade.tachiyomi.util.system.coverAlertDialog
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isPromptChecked
 import eu.kanade.tachiyomi.util.system.launchIO
-import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toLocalCalendar
 import eu.kanade.tachiyomi.util.system.toUtcCalendar
@@ -61,7 +61,7 @@ import java.util.Calendar
 
 class TrackingBottomSheet(
     private val controller: MangaDetailsController,
-) : E2EBottomSheetDialog<TrackingBottomSheetBinding>(controller.activity!!),
+) : E2EBottomSheetDialog<TrackingBottomSheetBinding>(controller.activity!!, controller.themeColors().accent),
     TrackAdapter.OnClickListener {
     val activity = controller.activity!!
 
@@ -423,7 +423,7 @@ class TrackingBottomSheet(
                         ),
                     )
                 activity
-                    .materialAlertDialog()
+                    .coverAlertDialog(controller.themeColors().accent)
                     .setTitle(R.string.remove_previous_tracker)
                     .setItems(arrayOf(wordToSpan, text2)) { dialog, i ->
                         if (i == 0) {
@@ -456,7 +456,7 @@ class TrackingBottomSheet(
         val selectedIndex = statusList.indexOf(item.track.status)
 
         activity
-            .materialAlertDialog()
+            .coverAlertDialog(controller.themeColors().accent)
             .setTitle(R.string.status)
             .setNegativeButton(android.R.string.cancel, null)
             .setSingleChoiceItems(
@@ -474,7 +474,7 @@ class TrackingBottomSheet(
 
         val dialog =
             activity
-                .materialAlertDialog()
+                .coverAlertDialog(controller.themeColors().accent)
                 .setTitle(R.string.remove_tracking)
                 .setNegativeButton(android.R.string.cancel, null)
 
@@ -518,7 +518,7 @@ class TrackingBottomSheet(
         val binding = TrackChaptersDialogBinding.inflate(activity.layoutInflater)
         val dialog =
             activity
-                .materialAlertDialog()
+                .coverAlertDialog(controller.themeColors().accent)
                 .setTitle(R.string.chapters)
                 .setView(binding.root)
                 .setNegativeButton(android.R.string.cancel, null)
@@ -554,7 +554,7 @@ class TrackingBottomSheet(
         val binding = TrackScoreDialogBinding.inflate(activity.layoutInflater)
         val dialog =
             activity
-                .materialAlertDialog()
+                .coverAlertDialog(controller.themeColors().accent)
                 .setTitle(R.string.score)
                 .setView(binding.root)
                 .setNegativeButton(android.R.string.cancel, null)

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: applied over the app theme for sheets, menus and dialogs opened from a manga page, once the
+     cover_scheme_* colors were replaced with the cover's (needs Android 11 for replacing resources) -->
+<resources>
+    <style name="ThemeOverlay.Tachiyomi.CoverScheme" parent="">
+        <item name="colorPrimary">@color/cover_scheme_primary</item>
+        <item name="colorOnPrimary">@color/cover_scheme_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cover_scheme_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/cover_scheme_on_primary_container</item>
+        <item name="colorSecondary">@color/cover_scheme_secondary</item>
+        <item name="colorOnSecondary">@color/cover_scheme_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/cover_scheme_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/cover_scheme_on_secondary_container</item>
+        <item name="colorTertiary">@color/cover_scheme_tertiary</item>
+        <item name="colorOnTertiary">@color/cover_scheme_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/cover_scheme_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/cover_scheme_on_tertiary_container</item>
+        <item name="colorSurface">@color/cover_scheme_surface</item>
+        <item name="colorOnSurface">@color/cover_scheme_on_surface</item>
+        <item name="colorSurfaceVariant">@color/cover_scheme_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/cover_scheme_on_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/cover_scheme_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/cover_scheme_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/cover_scheme_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/cover_scheme_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/cover_scheme_surface_container_highest</item>
+        <item name="colorOutline">@color/cover_scheme_outline</item>
+        <item name="colorOutlineVariant">@color/cover_scheme_outline_variant</item>
+        <item name="colorOnBackground">@color/cover_scheme_on_background</item>
+        <item name="colorPrimaryInverse">@color/cover_scheme_inverse_primary</item>
+        <item name="android:colorBackground">@color/cover_scheme_background</item>
+        <item name="background">@color/cover_scheme_background</item>
+        <item name="colorBackgroundFloating">@color/cover_scheme_surface_container_low</item>
+        <item name="android:colorBackgroundFloating">@color/cover_scheme_surface_container_low</item>
+        <item name="colorAccent">@color/cover_scheme_primary</item>
+        <item name="colorControlActivated">@color/cover_scheme_primary</item>
+        <item name="actionBarTintColor">@color/cover_scheme_on_surface_variant</item>
+        <item name="tabBarIconColor">@color/cover_scheme_primary</item>
+        <item name="tabBarIconInactive">@color/cover_scheme_on_surface_variant</item>
+        <item name="android:textColorPrimary">@color/cover_scheme_on_surface</item>
+        <item name="android:textColorSecondary">@color/cover_scheme_on_surface_variant</item>
+    </style>
+</resources>

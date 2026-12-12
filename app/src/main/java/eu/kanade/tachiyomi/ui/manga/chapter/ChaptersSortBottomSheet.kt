@@ -17,8 +17,8 @@ import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.util.chapter.ChapterFilter
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
+import eu.kanade.tachiyomi.util.system.coverAlertDialog
 import eu.kanade.tachiyomi.util.system.dpToPx
-import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.setNegativeStateItems
 import eu.kanade.tachiyomi.util.view.checkHeightThen
 import eu.kanade.tachiyomi.util.view.setBottomEdge
@@ -28,7 +28,7 @@ import kotlin.math.max
 
 class ChaptersSortBottomSheet(
     private val controller: MangaDetailsController,
-) : E2EBottomSheetDialog<ChapterSortBottomSheetBinding>(controller.activity!!) {
+) : E2EBottomSheetDialog<ChapterSortBottomSheetBinding>(controller.activity!!, controller.themeColors().accent) {
     val activity = controller.activity!!
 
     private val presenter = controller.presenter
@@ -185,7 +185,7 @@ class ChaptersSortBottomSheet(
             val preselected = scanlators.map { it in filteredScanlators }.toBooleanArray()
             var alertDialog: AlertDialog? = null
             activity
-                .materialAlertDialog()
+                .coverAlertDialog(controller.themeColors().accent)
                 .setTitle(R.string.filter_groups)
                 .setNegativeStateItems(scanlators, preselected) { _, pos, checked ->
                     if (checked) {

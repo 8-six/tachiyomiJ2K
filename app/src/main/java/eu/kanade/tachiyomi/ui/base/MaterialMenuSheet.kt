@@ -37,8 +37,10 @@ class MaterialMenuSheet(
     maxHeight: Int? = null,
     showDivider: Boolean = false,
     subtitle: String? = null,
+    // 8SIX: a manga's cover color, see E2EBottomSheetDialog
+    accent: Int? = null,
     onMenuItemClicked: (MaterialMenuSheet, Int) -> Boolean,
-) : E2EBottomSheetDialog<BottomMenuSheetBinding>(activity) {
+) : E2EBottomSheetDialog<BottomMenuSheetBinding>(activity, accent) {
     override fun createBinding(inflater: LayoutInflater) = BottomMenuSheetBinding.inflate(inflater)
 
     private val fastAdapter: FastAdapter<MaterialMenuSheetItem>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: the colors of a manga's cover scheme (util/system/CoverScheme.kt). The values here are only placeholders:
+     they are replaced at runtime for a context wrapped with the cover's colors, and nothing else uses them. -->
+<resources>
+    <color name="cover_scheme_primary">#FF808080</color>
+    <color name="cover_scheme_on_primary">#FF808080</color>
+    <color name="cover_scheme_primary_container">#FF808080</color>
+    <color name="cover_scheme_on_primary_container">#FF808080</color>
+    <color name="cover_scheme_secondary">#FF808080</color>
+    <color name="cover_scheme_on_secondary">#FF808080</color>
+    <color name="cover_scheme_secondary_container">#FF808080</color>
+    <color name="cover_scheme_on_secondary_container">#FF808080</color>
+    <color name="cover_scheme_tertiary">#FF808080</color>
+    <color name="cover_scheme_on_tertiary">#FF808080</color>
+    <color name="cover_scheme_tertiary_container">#FF808080</color>
+    <color name="cover_scheme_on_tertiary_container">#FF808080</color>
+    <color name="cover_scheme_surface">#FF808080</color>
+    <color name="cover_scheme_on_surface">#FF808080</color>
+    <color name="cover_scheme_surface_variant">#FF808080</color>
+    <color name="cover_scheme_on_surface_variant">#FF808080</color>
+    <color name="cover_scheme_surface_container_lowest">#FF808080</color>
+    <color name="cover_scheme_surface_container_low">#FF808080</color>
+    <color name="cover_scheme_surface_container">#FF808080</color>
+    <color name="cover_scheme_surface_container_high">#FF808080</color>
+    <color name="cover_scheme_surface_container_highest">#FF808080</color>
+    <color name="cover_scheme_outline">#FF808080</color>
+    <color name="cover_scheme_outline_variant">#FF808080</color>
+    <color name="cover_scheme_background">#FF808080</color>
+    <color name="cover_scheme_on_background">#FF808080</color>
+    <color name="cover_scheme_inverse_primary">#FF808080</color>
+</resources>

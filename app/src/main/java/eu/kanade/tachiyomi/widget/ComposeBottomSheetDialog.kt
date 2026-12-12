@@ -29,6 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.compose.AppComposeTheme
+import eu.kanade.tachiyomi.util.system.CoverScheme
 
 /**
  * A [BottomSheetDialog] that hosts Compose content instead of an inflated/bound XML layout.
@@ -47,7 +48,7 @@ class ComposeBottomSheetDialog(
     // 8SIX -->
     private val accent: Int? = null,
     // 8SIX <--
-) : BottomSheetDialog(activity) {
+) : BottomSheetDialog(CoverScheme.wrap(activity, accent)) {
     private val composeView = ComposeView(activity)
 
     // 8SIX -->
@@ -83,6 +84,16 @@ class ComposeBottomSheetDialog(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         applyBarAppearance()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The sheet behind the Compose content is drawn in the cover's colors on every Android version
+        accent?.let { accent ->
+            findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.backgroundTintList =
+                android.content.res.ColorStateList
+                    .valueOf(CoverScheme.sheetBackground(accent, CoverScheme.isDark(activity)))
+        }
     }
     // 8SIX <--
 

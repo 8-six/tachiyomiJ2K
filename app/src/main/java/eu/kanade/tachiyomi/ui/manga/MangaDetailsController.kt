@@ -114,6 +114,7 @@ import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
 import eu.kanade.tachiyomi.util.system.clipboardHasImage
 import eu.kanade.tachiyomi.util.system.clipboardManager
 import eu.kanade.tachiyomi.util.system.contextCompatColor
+import eu.kanade.tachiyomi.util.system.coverAlertDialog
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getClipboardImageUri
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -125,7 +126,6 @@ import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isPromptChecked
 import eu.kanade.tachiyomi.util.system.isTablet
 import eu.kanade.tachiyomi.util.system.launchUI
-import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.system.setCustomTitleAndMessage
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
@@ -833,7 +833,7 @@ class MangaDetailsController :
             else -> {
                 val chapterNames = deletedChapters.map { it.name }
                 context
-                    .materialAlertDialog()
+                    .coverAlertDialog(themeColors.accent)
                     .setCustomTitleAndMessage(
                         R.string.chapters_removed,
                         context.resources.getQuantityString(
@@ -1072,7 +1072,7 @@ class MangaDetailsController :
             }
         val subtitle = listOfNotNull(details.takeIf { it.isNotBlank() }, lastRead).joinToString("\n").takeIf { it.isNotBlank() }
         val menuSheet =
-            MaterialMenuSheet(activity, items, item.name, subtitle = subtitle) { _, itemId ->
+            MaterialMenuSheet(activity, items, item.name, subtitle = subtitle, accent = themeColors.accent) { _, itemId ->
                 when (itemId) {
                     ITEM_TOGGLE_READ -> toggleReadChapter(position)
                     ITEM_TOGGLE_BOOKMARK -> bookmarkChapter(position)
@@ -1179,7 +1179,7 @@ class MangaDetailsController :
             ).toTypedArray()
         val checked = services.indexOfFirst { it.id == presenter.manga.preferred_tracker } + 1
         activity
-            .materialAlertDialog()
+            .coverAlertDialog(themeColors.accent)
             .setTitle(R.string.preferred_tracker)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 presenter.setPreferredTracker(if (which == 0) 0 else services[which - 1].id)
@@ -1344,7 +1344,7 @@ class MangaDetailsController :
                 reset()
             } else {
                 activity
-                    .materialAlertDialog()
+                    .coverAlertDialog(themeColors.accent)
                     .setMessage(R.string.auto_reread_prompt)
                     .setPositiveButton(R.string.mark_unread_and_read) { _, _ -> reset() }
                     .setNegativeButton(R.string.keep_read_state) { _, _ -> openChapterNow(chapter, sharedElement) }
@@ -1480,7 +1480,7 @@ class MangaDetailsController :
             R.id.action_sync_details -> syncDetailsFromTrackers()
             R.id.action_mark_all_as_read -> {
                 activity!!
-                    .materialAlertDialog()
+                    .coverAlertDialog(themeColors.accent)
                     .setMessage(R.string.mark_all_chapters_as_read)
                     .setPositiveButton(R.string.mark_as_read) { _, _ ->
                         markAsRead(presenter.chapters)
@@ -1490,7 +1490,7 @@ class MangaDetailsController :
             R.id.remove_all, R.id.remove_read, R.id.remove_non_bookmarked, R.id.remove_custom -> massDeleteChapters(item.itemId)
             R.id.action_mark_all_as_unread -> {
                 activity!!
-                    .materialAlertDialog()
+                    .coverAlertDialog(themeColors.accent)
                     .setMessage(R.string.mark_all_chapters_as_unread)
                     .setPositiveButton(R.string.mark_as_unread) { _, _ ->
                         markAsUnread(presenter.chapters)
@@ -1657,7 +1657,7 @@ class MangaDetailsController :
     ) {
         val context = view?.context ?: return
         context
-            .materialAlertDialog()
+            .coverAlertDialog(themeColors.accent)
             .setMessage(
                 if (isEverything) {
                     context.getString(R.string.remove_all_downloads)
@@ -2350,7 +2350,7 @@ class MangaDetailsController :
         val activity = activity ?: return
         val progress =
             activity
-                .materialAlertDialog()
+                .coverAlertDialog(themeColors.accent)
                 .setMessage(R.string.syncing_details)
                 .setCancelable(false)
                 .show()
@@ -2421,7 +2421,7 @@ class MangaDetailsController :
         val activity = activity ?: return
         val progress =
             activity
-                .materialAlertDialog()
+                .coverAlertDialog(themeColors.accent)
                 .setMessage(R.string.merging)
                 .setCancelable(false)
                 .show()
@@ -2465,7 +2465,7 @@ class MangaDetailsController :
                 }.toTypedArray()
 
         activity
-            .materialAlertDialog()
+            .coverAlertDialog(themeColors.accent)
             .setTitle(R.string.merged_sources)
             .setItems(items) { _, index -> showMergedSourceOptions(members, index) }
             .setPositiveButton(R.string.merge_add_source) { _, _ -> startMerge() }
@@ -2494,7 +2494,7 @@ class MangaDetailsController :
         if (members.size > 1) options += R.string.merge_remove_source to { mergeManager.removeMember(merged, member) }
 
         activity
-            .materialAlertDialog()
+            .coverAlertDialog(themeColors.accent)
             .setTitle("${Injekt.get<SourceManager>().getOrStub(member.source).name} - ${member.originalTitle}")
             .setItems(options.map { activity.getString(it.first) }.toTypedArray()) { _, which ->
                 runMergeTask {
@@ -2511,7 +2511,7 @@ class MangaDetailsController :
         val members = MergeManager().getMembers(presenter.manga)
         val primary = (members.firstOrNull { it.first.isInfoManga } ?: members.firstOrNull())?.second ?: return
         activity
-            .materialAlertDialog()
+            .coverAlertDialog(themeColors.accent)
             .setMessage(activity.getString(R.string.unmerge_confirm_, primary.originalTitle))
             .setPositiveButton(R.string.unmerge) { _, _ ->
                 viewScope.launch {

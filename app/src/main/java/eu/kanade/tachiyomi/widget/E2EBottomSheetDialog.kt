@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.widget
 
 import android.app.Activity
+import android.content.res.ColorStateList
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.view.WindowInsetsControllerCompat
@@ -8,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import eu.kanade.tachiyomi.util.system.CoverScheme
 
 /**
  * Edge to Edge BottomSheetDialog that uses a custom theme and settings to extend pass the nav bar
@@ -15,7 +18,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 @Suppress("LeakingThis")
 abstract class E2EBottomSheetDialog<VB : ViewBinding>(
     activity: Activity,
-) : BottomSheetDialog(activity) {
+    // 8SIX: a manga's cover color, to draw the sheet in the cover's colors (see CoverScheme)
+    private val accent: Int? = null,
+) : BottomSheetDialog(CoverScheme.wrap(activity, accent)) {
     protected val binding: VB
 
     protected val sheetBehavior: BottomSheetBehavior<*>
@@ -24,8 +29,14 @@ abstract class E2EBottomSheetDialog<VB : ViewBinding>(
     private val isLight: Boolean
 
     init {
-        binding = createBinding(activity.layoutInflater)
+        // 8SIX: inflated with the cover's colors when there is an accent; otherwise exactly as before
+        binding = createBinding(if (accent == null) activity.layoutInflater else LayoutInflater.from(context))
         setContentView(binding.root)
+        // Below Android 11 the theme can't take the cover's colors, so at least the sheet itself does
+        if (accent != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            binding.root.backgroundTintList =
+                ColorStateList.valueOf(CoverScheme.sheetBackground(accent, CoverScheme.isDark(activity)))
+        }
 
         sheetBehavior = BottomSheetBehavior.from(binding.root.parent as ViewGroup)
 

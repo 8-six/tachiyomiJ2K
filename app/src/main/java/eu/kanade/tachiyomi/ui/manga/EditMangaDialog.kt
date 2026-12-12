@@ -18,9 +18,9 @@ import eu.kanade.tachiyomi.ui.base.controller.DialogController
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.clipboardHasImage
+import eu.kanade.tachiyomi.util.system.coverAlertDialog
 import eu.kanade.tachiyomi.util.system.getClipboardImageUri
 import eu.kanade.tachiyomi.util.system.launchUI
-import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.withIOContext
 import eu.kanade.tachiyomi.widget.ComposeBottomSheetDialog
@@ -266,7 +266,7 @@ class EditMangaDialog : DialogController {
                                 sources.map { context.getString(it.second.nameRes()) }
                         ).toTypedArray()
                     context
-                        .materialAlertDialog()
+                        .coverAlertDialog((targetController as? MangaDetailsController)?.themeColors()?.accent)
                         .setTitle(R.string.select_tracker)
                         .setItems(names) { _, index ->
                             launchUI {

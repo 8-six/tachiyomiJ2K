@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.util.system.CoverScheme
 import eu.kanade.tachiyomi.util.system.getResourceColor
 
 /**
@@ -94,13 +95,9 @@ fun AppComposeTheme(
         remember(context, accent) {
             context.toComposeColorScheme().let { scheme ->
                 // 8SIX -->
-                if (accent == null) {
-                    scheme
-                } else {
-                    val color = Color(accent)
-                    val onColor = if (ColorUtils.calculateLuminance(accent) > 0.5) Color.Black else Color.White
-                    scheme.copy(primary = color, onPrimary = onColor, secondary = color, onSecondary = onColor)
-                }
+                // The whole scheme comes from the cover's color, not just the accent, so containers,
+                // surfaces, chips and switches take it too
+                if (accent == null) scheme else CoverScheme.compose(accent, CoverScheme.isDark(context))
                 // 8SIX <--
             }
         }

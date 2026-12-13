@@ -536,7 +536,18 @@ why in plain words. Update it in the same commit as the change. Do not rewrite r
 
 ## Skills
 
-`.agents/skills/` holds the Material 3 for Android skills (theming, color, typography, shape,
-elevation, icons, motion, interaction, layout, components, accessibility, content design). Load the
-matching skill before you design or review UI. Do not edit these files; dprint and the hooks skip
-them.
+`.agents/skills/` holds the skills that agents load before they work on a topic. Load every skill
+that matches the task before you write or review code.
+
+| Skill                 | Load before you                                                                           |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `kotlin-style`        | write or review any `.kt` or `.kts` file                                                  |
+| `kotlin-coroutines`   | use `suspend`, `Flow`, `StateFlow`, `Channel` or a `CoroutineScope`                       |
+| `tachi-architecture`  | add a screen, ViewModel, repository, use case, module or Metro binding                    |
+| `compose-performance` | write a composable, a lazy list or a state-reading modifier                               |
+| `tachi-testing`       | write tests in `src/test`, `src/androidTest` or `e2e/maestro`                             |
+| `tachi-benchmarking`  | touch `benchmark/` or `src/benchmark`, regenerate profiles, or claim a performance change |
+| `m3-*`                | design or review UI with Material 3                                                       |
+
+The `m3-*` skills come from an outside source. Do not edit them. Edit the other skills in the same
+commit as the rule change they describe. dprint and the hooks skip `.agents/skills`.

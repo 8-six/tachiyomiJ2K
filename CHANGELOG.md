@@ -27,5 +27,7 @@ All notable changes to Tachi are recorded here. The format follows
   longer requires KDoc on every public class and function.
 - `quality` runs detekt with type resolution, so the coroutines rules (`InjectDispatcher`,
   `SuspendFunSwallowedCancellation`) run. The plain `detekt` task skipped them.
+- Agent skills for Kotlin style, coroutines, architecture, Compose performance, testing and
+  benchmarking, written from the Kotlin and Android guides.
 - Git hooks through prek, GitHub Actions CI, and nightly and release workflows that stay disabled
   until Tachi has its own repository.

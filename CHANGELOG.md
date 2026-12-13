@@ -23,5 +23,7 @@ All notable changes to Tachi are recorded here. The format follows
   microbenchmarks, Macrobenchmark startup and frame tests, baseline profile generation.
 - Placeholder folders for the manga and novel readers, entry details, extensions, downloads,
   tracking, backup, migration, WebView, local source and LNReader novel plugins.
+- Anti-slop policy in AGENTS.md. Comments that only restated the code were removed, and detekt no
+  longer requires KDoc on every public class and function.
 - Git hooks through prek, GitHub Actions CI, and nightly and release workflows that stay disabled
   until Tachi has its own repository.

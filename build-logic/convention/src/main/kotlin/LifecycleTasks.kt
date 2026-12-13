@@ -1,9 +1,6 @@
 import org.gradle.api.Project
 
-/**
- * Two lifecycle tasks in every module, so one command covers all modules without the slow
- * all-variant `check`: `./gradlew quality unitTest`.
- */
+// `check` runs lint and tests for every variant. These cover the debug variant only.
 internal fun Project.registerLifecycleTasks(lint: String?, unitTest: String?) {
     tasks.register("quality") {
         group = "verification"

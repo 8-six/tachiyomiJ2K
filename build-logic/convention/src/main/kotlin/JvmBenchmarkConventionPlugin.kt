@@ -8,10 +8,6 @@ import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.allopen.gradle.AllOpenExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
-/**
- * JMH microbenchmarks through kotlinx-benchmark, in a separate `benchmark` source set.
- * Nothing here is part of `check` or `assemble`. Run `./gradlew :module:benchmark` or `smokeBenchmark`.
- */
 class JvmBenchmarkConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {

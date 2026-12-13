@@ -5,8 +5,6 @@ plugins {
     alias(libs.plugins.metro)
 }
 
-// Release signing comes from the environment only. Without it, release builds are unsigned
-// and nightly builds fall back to the local debug key. Never commit a keystore.
 val keystorePath: Provider<String> = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
 
 android {
@@ -71,7 +69,6 @@ android {
 }
 
 baselineProfile {
-    // Profiles are generated on demand on a device; see AGENTS.md, "Performance".
     automaticGenerationDuringBuild = false
     mergeIntoMain = true
 }

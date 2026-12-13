@@ -4,7 +4,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Tachiyomi blue, used when dynamic color is not available.
 internal val TachiLightColors =
     lightColorScheme(
         primary = Color(0xFF0057CE),

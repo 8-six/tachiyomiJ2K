@@ -1,5 +1,3 @@
-# Checks every push and pull request to next. Four jobs run in parallel: format, static analysis,
-# JVM tests and assemble (with the APK size budget). Nothing here reads a signing secret.
 name: CI
 
 on:

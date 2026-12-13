@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Prints Markdown release notes for the commits in <range>, grouped by Conventional Commits type.
 # Usage: release-notes.sh <git-range>
 set -euo pipefail
 

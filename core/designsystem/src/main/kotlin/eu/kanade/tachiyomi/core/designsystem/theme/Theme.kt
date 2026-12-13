@@ -8,10 +8,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-/**
- * The Tachi theme. Uses the wallpaper colors (dynamic color) on Android 12 and later, and the
- * Tachi palette before that or when [dynamicColor] is false (tests and previews).
- */
 @Composable
 fun TachiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

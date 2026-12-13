@@ -1,5 +1,3 @@
-# compose-rules settings, added only for modules that apply tachi.android.compose.
-
 Compose:
   ModifierMissing:
     checkModifiersForVisibility: only_public

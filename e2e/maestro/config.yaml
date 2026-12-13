@@ -1,4 +1,3 @@
-# Maestro workspace config. Flows run in file-name order.
 flows:
   - "*.yaml"
 

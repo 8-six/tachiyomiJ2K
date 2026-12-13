@@ -19,7 +19,6 @@ dependencies {
     compileOnly(libs.roborazzi.gradle.plugin)
     compileOnly(libs.ktlint.gradle.plugin)
     compileOnly(libs.detekt.gradle.plugin)
-    // Add SQLDelight to the root plugins block when the first module applies tachi.sqldelight.
     compileOnly(libs.sqldelight.gradle.plugin)
 }
 

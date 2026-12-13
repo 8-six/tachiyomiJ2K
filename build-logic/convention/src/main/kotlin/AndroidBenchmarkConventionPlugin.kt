@@ -4,7 +4,6 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
-/** Macrobenchmark and baseline profile producer module. Runs only on a device, on demand. */
 class AndroidBenchmarkConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {

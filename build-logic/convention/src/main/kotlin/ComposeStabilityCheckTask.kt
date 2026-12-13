@@ -12,11 +12,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-/**
- * Reads the Compose compiler reports (`*-composables.txt`) and fails when a screen-level composable,
- * a function named `*Screen` or `*Content`, has an unstable parameter. ViewModel parameters are
- * allowed: only `*Screen` functions take a ViewModel, and they pass plain state down to `*Content`.
- */
+// ViewModel parameters are allowed: only *Screen functions take one, and they pass plain state to *Content.
 @CacheableTask
 abstract class ComposeStabilityCheckTask : DefaultTask() {
     @get:Input

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Copies the per-ABI and universal APKs of <variant> to dist/ as tachi-<version>-<abi>.apk and
-# writes dist/SHA256SUMS. Obtainium and the future in-app updater pick the asset by ABI in its name.
 # Usage: collect-apks.sh <variant> <version>
 set -euo pipefail
 

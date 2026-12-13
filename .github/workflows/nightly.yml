@@ -1,9 +1,4 @@
-# Rolling nightly prerelease: on every push to next, build the signed nightly variant
-# (eu.kanade.tachiyomi.nightly, installs beside stable) and replace the single "nightly" prerelease.
-#
-# DISABLED until Tachi has its own repository. This repository's releases feed the existing J2K app's
-# updater, so nothing may publish from here. The job runs only when the repository variable
-# RELEASES_ENABLED is 'true'. See AGENTS.md, section CI and release.
+# Disabled until Tachi has its own repository: releases here would feed the J2K app's updater.
 name: Nightly
 
 on:

@@ -1,12 +1,13 @@
-# Strict detekt: the default config, with every rule active (allRules), and these changes.
-# Any finding fails the build (failOnSeverity = Info in build-logic).
-
 config:
   validation: true
   warningsAsErrors: true
 
 comments:
-  # Public classes and functions need KDoc. Properties and enum entries document themselves by name.
+  # Comments explain why, not what. See AGENTS.md, "Anti-slop policy".
+  UndocumentedPublicClass:
+    active: false
+  UndocumentedPublicFunction:
+    active: false
   UndocumentedPublicProperty:
     active: false
 

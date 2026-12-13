@@ -22,10 +22,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 
-/** Test tag of the start list. Macrobenchmarks find it as a resource id. */
+// Macrobenchmarks find the list by this tag, exposed as a resource id.
 const val START_LIST_TAG = "start_list"
 
-/** Stateful entry point: reads the ViewModel and passes plain state to [StartContent]. */
 @Composable
 fun StartScreen(
     viewModel: StartViewModel,
@@ -36,7 +35,6 @@ fun StartScreen(
     StartContent(state = state, onEvent = viewModel::onEvent, modifier = modifier)
 }
 
-/** Stateless content. Tests and previews call it directly. */
 @Composable
 fun StartContent(
     state: StartUiState,

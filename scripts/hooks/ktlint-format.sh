@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Formats only the staged Kotlin files given as arguments. ktlint-gradle reads the
-# internalKtlintGitFilter property, the same one its own generated git hook uses.
+# internalKtlintGitFilter is the property ktlint-gradle's own git hook uses to limit the files.
 set -euo pipefail
 
 if [[ $# -eq 0 ]]; then

@@ -7,6 +7,6 @@ android {
 }
 
 baselineProfile {
-    // Use a real device connected through adb. No Gradle managed device: it needs a large system image.
+    // A managed device would download a large system image, and emulator numbers are meaningless.
     useConnectedDevices = true
 }

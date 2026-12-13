@@ -1,9 +1,4 @@
-# Stable release: push a tag vMAJOR.MINOR.PATCH on a commit in next. Runs the full check, builds
-# the signed release APKs (one per ABI plus universal) and publishes a GitHub release with SHA256SUMS
-# and notes grouped by Conventional Commits type. Asset names stay Obtainium-compatible.
-#
-# DISABLED until Tachi has its own repository: the jobs run only when the repository variable
-# RELEASES_ENABLED is 'true'. Maestro E2E runs only when E2E_ENABLED is also 'true'.
+# Disabled until Tachi has its own repository: releases here would feed the J2K app's updater.
 name: Release
 
 on:

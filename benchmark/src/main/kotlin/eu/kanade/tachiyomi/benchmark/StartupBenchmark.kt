@@ -10,19 +10,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Cold and warm startup. Run on a real device: `./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest`. */
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmark {
     @get:Rule
     val rule = MacrobenchmarkRule()
 
-    /** Process not running: the full cold start. */
     @Test
     fun startupCold() {
         startup(StartupMode.COLD)
     }
 
-    /** Process alive, activity recreated. */
     @Test
     fun startupWarm() {
         startup(StartupMode.WARM)

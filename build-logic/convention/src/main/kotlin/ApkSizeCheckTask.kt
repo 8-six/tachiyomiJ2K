@@ -11,7 +11,6 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-/** Fails when any APK in [apkDirectory] is larger than [budgetKiB]. The universal APK is the largest. */
 @CacheableTask
 abstract class ApkSizeCheckTask : DefaultTask() {
     @get:InputDirectory

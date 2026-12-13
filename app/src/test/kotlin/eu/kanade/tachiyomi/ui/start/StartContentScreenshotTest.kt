@@ -11,10 +11,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/**
- * Roborazzi screenshot tests. Baselines live in src/test/screenshots. Every unit test run compares
- * against them; record new ones with `./gradlew :app:recordRoborazziDebug`.
- */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h640dp-xhdpi")

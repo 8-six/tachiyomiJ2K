@@ -6,7 +6,6 @@ import org.gradle.kotlin.dsl.dependencies
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
-/** ktlint (standard rules, see .editorconfig) and detekt (strict, with compose-rules for Compose modules). */
 internal fun Project.configureQuality(composeRules: Boolean = false) {
     pluginManager.apply("org.jlleitschuh.gradle.ktlint")
     pluginManager.apply("dev.detekt")

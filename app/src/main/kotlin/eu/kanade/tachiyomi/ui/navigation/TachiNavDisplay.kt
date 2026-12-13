@@ -11,7 +11,6 @@ import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.ui.start.StartScreen
 
-/** The app back stack. Each route gets its own ViewModel store and saved state. */
 @Composable
 fun TachiNavDisplay(
     graph: AppGraph,

@@ -4,7 +4,6 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.withType
 
-/** Settings that every Android module shares: SDK levels, bytecode, build features, lint and tests. */
 internal fun Project.configureAndroid(
     android: CommonExtension,
     unitTests: Boolean = true,
@@ -19,7 +18,6 @@ internal fun Project.configureAndroid(
         targetCompatibility = BYTECODE_VERSION
     }
 
-    // Turn off every build feature that no module uses. Each one adds tasks to every variant.
     android.buildFeatures.apply {
         aidl = false
         buildConfig = false
@@ -33,7 +31,7 @@ internal fun Project.configureAndroid(
         checkDependencies = false
         // lintVital would run lint again inside assembleRelease. CI runs lintDebug instead.
         checkReleaseBuilds = false
-        // Network-based version checks make the build depend on the day it runs. Renovate owns updates.
+        // Network-based version checks make the result depend on the day the build runs.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 
@@ -44,7 +42,7 @@ internal fun Project.configureAndroid(
     }
 }
 
-/** JUnit Jupiter for plain tests. The vintage engine runs the JUnit 4 based Robolectric tests. */
+// The vintage engine runs the JUnit 4 based Robolectric and Compose tests.
 internal fun Project.configureJUnitPlatform() {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()

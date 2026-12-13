@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 internal val BYTECODE_VERSION: JavaVersion = JavaVersion.VERSION_17
 
-/** JDK 21 toolchain, Java 17 bytecode, warnings as errors. */
 internal fun Project.configureKotlin() {
     extensions.configure<KotlinProjectExtension> {
         jvmToolchain(Sdk.TOOLCHAIN)
@@ -23,7 +22,7 @@ internal fun Project.configureKotlin() {
     }
 }
 
-/** Plain JVM modules compile against the Java 17 API, not only to Java 17 bytecode. */
+// JVM modules only: AGP rejects --release because it sets up the Android bootclasspath itself.
 internal fun Project.configureJvmRelease() {
     tasks.withType<KotlinJvmCompile>().configureEach {
         compilerOptions.freeCompilerArgs.add("-Xjdk-release=17")

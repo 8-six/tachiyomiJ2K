@@ -10,13 +10,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Frame timing while the start list scrolls. */
 @RunWith(AndroidJUnit4::class)
 class ScrollBenchmark {
     @get:Rule
     val rule = MacrobenchmarkRule()
 
-    /** Measures frame times of two flings on the start list. */
     @Test
     fun scrollStart() {
         rule.measureRepeated(

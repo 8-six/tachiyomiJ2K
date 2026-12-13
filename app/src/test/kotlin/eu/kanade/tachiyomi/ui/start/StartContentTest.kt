@@ -11,7 +11,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Compose UI test on the JVM (Robolectric). No device or emulator. */
 @RunWith(RobolectricTestRunner::class)
 class StartContentTest {
     @get:Rule

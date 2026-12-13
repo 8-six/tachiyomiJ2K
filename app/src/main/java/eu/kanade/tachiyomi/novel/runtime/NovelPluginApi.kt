@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.novel.runtime
 
+import eu.kanade.tachiyomi.novel.document.InvalidChapterResponse
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -51,8 +52,11 @@ class NovelPluginApi(
         novelJson.decodeFromJsonElement(SourcePage.serializer(), call("parsePage", args(JsonPrimitive(path), JsonPrimitive(page))))
 
     /** The chapter's HTML. */
-    suspend fun parseChapter(path: String): String =
-        (call("parseChapter", args(JsonPrimitive(path))) as? JsonPrimitive)?.contentOrNull.orEmpty()
+    suspend fun parseChapter(path: String): String {
+        val html = call("parseChapter", args(JsonPrimitive(path))) as? JsonPrimitive
+        if (html == null || !html.isString) throw InvalidChapterResponse()
+        return html.content
+    }
 
     suspend fun resolveUrl(
         path: String,

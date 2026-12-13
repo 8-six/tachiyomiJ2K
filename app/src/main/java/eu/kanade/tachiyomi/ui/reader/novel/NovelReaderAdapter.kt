@@ -24,22 +24,41 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.novel.document.ChapterFailure
+import eu.kanade.tachiyomi.novel.document.ChapterFailureKind
+import eu.kanade.tachiyomi.novel.document.NovelChapterDocument
+import eu.kanade.tachiyomi.novel.document.NovelResourceResult
+import eu.kanade.tachiyomi.novel.document.ResourceKey
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlight
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlightColors
 import eu.kanade.tachiyomi.novel.text.NovelBlock
-import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
-import okhttp3.Headers
 import kotlin.math.roundToInt
 
 // 8SIX -->
 
+internal fun ChapterFailure.messageFor(context: Context): String =
+    context.getString(
+        when (kind) {
+            ChapterFailureKind.EMPTY -> R.string.novel_chapter_empty
+            ChapterFailureKind.INVALID -> R.string.novel_chapter_invalid
+            ChapterFailureKind.PROTECTED -> R.string.epub_drm_protected
+            ChapterFailureKind.AUTHENTICATION -> R.string.novel_chapter_login_required
+            ChapterFailureKind.CHALLENGE -> R.string.novel_chapter_blocked
+            ChapterFailureKind.REMOVED -> R.string.novel_chapter_removed
+            ChapterFailureKind.RATE_LIMITED -> R.string.novel_chapter_rate_limited
+            ChapterFailureKind.UNAVAILABLE -> R.string.novel_chapter_unavailable
+            ChapterFailureKind.TIMEOUT -> R.string.novel_chapter_timeout
+            ChapterFailureKind.PLUGIN -> R.string.novel_chapter_plugin_error
+        },
+    )
+
 /** A row of the novel reader. Rows of one chapter share its [chapterId]. */
-sealed interface NovelReaderItem {
+internal sealed interface NovelReaderItem {
     val chapterId: Long
     val key: String
 
@@ -54,6 +73,8 @@ sealed interface NovelReaderItem {
         override val chapterId: Long,
         val index: Int,
         val block: NovelBlock,
+        val revision: String,
+        val resources: Map<ResourceKey, NovelResourceResult.Reference>,
         /** The chapter's last block: reaching its end finishes the chapter. */
         val last: Boolean,
     ) : NovelReaderItem {
@@ -80,7 +101,8 @@ sealed interface NovelReaderItem {
         val index: Int,
         val total: Int,
         val page: NovelPaginator.Page,
-        val content: NovelChapterContent,
+        val content: NovelChapterDocument,
+        val resources: Map<ResourceKey, NovelResourceResult.Reference>,
     ) : NovelReaderItem {
         override val key get() = "p$chapterId:$index"
         val last get() = index == total - 1
@@ -96,7 +118,7 @@ sealed interface NovelReaderItem {
 }
 
 /** Draws a precomputed [Layout] with the reader's margins and the space after a paragraph. */
-class NovelTextBlockView(
+internal class NovelTextBlockView(
     context: Context,
 ) : View(context) {
     var textLayout: NovelBlockLayout? = null
@@ -165,7 +187,7 @@ class NovelTextBlockView(
 }
 
 /** Draws one page: slices of the chapter's text layouts, rules, and a footer with the chapter and page number. */
-class NovelPageView(
+internal class NovelPageView(
     context: Context,
     private val renderer: NovelTextRenderer,
 ) : View(context) {
@@ -189,7 +211,7 @@ class NovelPageView(
         style: NovelReaderStyle,
     ): NovelBlockLayout? {
         val block = item.content.blocks[blockIndex] as? NovelTextualBlock ?: return null
-        return renderer.layout(item.chapterId, blockIndex, block, textWidth, style, vertical)
+        return renderer.layout(item.content.revision, blockIndex, block, textWidth, style, vertical, item.resources)
     }
 
     fun set(
@@ -308,7 +330,7 @@ class NovelPageView(
     }
 }
 
-class NovelReaderAdapter(
+internal class NovelReaderAdapter(
     private val renderer: NovelTextRenderer,
     private val listener: Listener,
 ) : ListAdapter<NovelReaderItem, RecyclerView.ViewHolder>(Diff) {
@@ -321,7 +343,6 @@ class NovelReaderAdapter(
     }
 
     var style: NovelReaderStyle? = null
-    var headers: Headers? = null
 
     /** A range of a chapter's text. */
     data class Highlight(
@@ -483,7 +504,7 @@ class NovelReaderAdapter(
             is NovelReaderItem.Block ->
                 when (val block = item.block) {
                     is NovelTextualBlock -> {
-                        val layout = renderer.layout(item.chapterId, item.index, block, textWidth, style)
+                        val layout = renderer.layout(item.revision, item.index, block, textWidth, style, resources = item.resources)
                         val after =
                             when {
                                 item.last -> style.verticalMargin * 2
@@ -498,8 +519,14 @@ class NovelReaderAdapter(
                         view as ImageView
                         view.updatePadding(style.horizontalMargin, 0, style.horizontalMargin, style.paragraphSpacing)
                         view.contentDescription = block.alt
-                        view.load(block.url) { headers?.let(::headers) }
-                        view.setOnClickListener { listener.onImageClick(block.url) }
+                        val resource = item.resources[block.resource]
+                        view.load(resource?.uri) { resource?.headers?.let(::headers) }
+                        view.setOnClickListener(
+                            resource
+                                ?.uri
+                                ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                                ?.let { uri -> View.OnClickListener { listener.onImageClick(uri) } },
+                        )
                     }
                     is NovelRuleBlock -> {
                         view.minimumHeight = style.paragraphSpacing * 3
@@ -513,7 +540,8 @@ class NovelReaderAdapter(
                     view as ImageView
                     view.setPadding(style.horizontalMargin, pageInsetTop, style.horizontalMargin, pageInsetBottom)
                     view.contentDescription = block.alt
-                    view.load(block.url) { headers?.let(::headers) }
+                    val resource = item.resources[block.resource]
+                    view.load(resource?.uri) { resource?.headers?.let(::headers) }
                 } else {
                     val width = if (item.content.vertical) verticalTextWidth else textWidth
                     (view as NovelPageView).set(item, style, width, pageInsetTop, pageInsetBottom, marksFor(item.chapterId))
@@ -526,7 +554,7 @@ class NovelReaderAdapter(
                     setTextColor(style.textColor)
                 }
                 view.findViewById<MaterialButton>(R.id.button).apply {
-                    text = context.getString(R.string.retry)
+                    text = context.getString(R.string.novel_reload_chapter)
                     setOnClickListener { listener.onRetry(item.chapterId) }
                 }
             }

@@ -21,10 +21,18 @@ import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.novel.NovelChapterFiles
 import eu.kanade.tachiyomi.novel.NovelTextSource
+import eu.kanade.tachiyomi.novel.document.ChapterHtml
+import eu.kanade.tachiyomi.novel.document.ChapterKey
+import eu.kanade.tachiyomi.novel.document.ChapterLoadOptions
+import eu.kanade.tachiyomi.novel.document.ChapterLoadPurpose
+import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
+import eu.kanade.tachiyomi.novel.document.NovelChapterResult
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginSource
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.reader.novel.messageFor
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.DiskUtil.NOMEDIA_FILE
@@ -694,9 +702,18 @@ class Downloader(
         download.pages = listOf(page)
         download.status = Download.State.DOWNLOADING
         tmpDir.listFiles()?.forEach { it.delete() }
-        val html = (source as NovelTextSource).getChapterText(download.chapter)
-        if (html.isBlank()) throw Exception(context.getString(R.string.no_pages_found))
-        val baseUrl = runCatching { source.getChapterUrl(download.chapter) }.getOrNull()
+        val key = ChapterKey(source.id, download.manga.url, download.chapter.url)
+        val provider =
+            (source as? NovelPluginSource)?.documentSource(key) ?: HtmlDocumentSource(key) { chapter ->
+                val html = (source as NovelTextSource).getChapterText(chapter)
+                ChapterHtml(html, source.getChapterUrl(chapter))
+            }
+        val raw =
+            when (val result = provider.loadChapter(download.chapter, ChapterLoadOptions(ChapterLoadPurpose.DOWNLOAD))) {
+                is NovelChapterResult.Ready -> result.snapshot
+                is NovelChapterResult.Failed -> throw Exception(result.failure.messageFor(context), result.failure.cause)
+            }
+        val (html, baseUrl) = raw
         val content =
             NovelChapterFiles.localizeImages(html, baseUrl) { index, url ->
                 withIOContext {

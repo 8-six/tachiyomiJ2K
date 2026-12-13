@@ -4,7 +4,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 
 // 8SIX -->
 
-/** A source whose chapters are text: the novel reader asks it for each chapter's HTML. */
+/** The existing raw HTML contract for text consumers. The reader loads validated documents through its internal sources. */
 interface NovelTextSource {
     suspend fun getChapterText(chapter: SChapter): String
 }

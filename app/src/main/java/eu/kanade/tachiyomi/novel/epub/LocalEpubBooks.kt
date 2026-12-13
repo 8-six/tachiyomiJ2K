@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.novel.document.ChapterHtml
+import eu.kanade.tachiyomi.novel.document.ProtectedChapter
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.storage.DiskUtil
@@ -121,44 +123,53 @@ object LocalEpubBooks {
         context: Context,
         file: File,
         sectionPath: String,
-    ): String =
+    ): String = readDocumentInput(context, file, sectionPath).html
+
+    internal fun readDocumentInput(
+        context: Context,
+        file: File,
+        sectionPath: String,
+    ): ChapterHtml =
         NovelEpub(file).use { book ->
-            if (book.isProtected) throw Exception(context.getString(R.string.epub_drm_protected))
+            if (book.isProtected) throw ProtectedChapter()
             if (sectionPath.isEmpty()) throw Exception(context.getString(R.string.chapter_not_found))
             val images = File(context.cacheDir, "novel_epub/" + DiskUtil.hashKeyForDisk(file.absolutePath + file.lastModified()))
             // Embedded fonts are extracted next to the images, under fonts/
             val fonts = File(images, "fonts")
-            book.readSection(
-                sectionPath,
-                image@{ path ->
-                    val target =
-                        File(images, DiskUtil.hashKeyForDisk(path) + "." + path.substringAfterLast('.', "img").take(5))
-                    if (!target.exists()) {
-                        val bytes = book.readBytes(path) ?: return@image null
-                        images.mkdirs()
-                        target.writeBytes(bytes)
-                    }
-                    "file://" + target.absolutePath
-                },
-                font@{ path ->
-                    val extension =
-                        path
-                            .substringAfterLast('.', "")
-                            .substringAfterLast('/')
-                            .filter { it.isLetterOrDigit() }
-                            .take(5)
-                            .ifEmpty { "font" }
-                    val target = File(fonts, DiskUtil.hashKeyForDisk(path) + "." + extension)
-                    if (!target.exists()) {
-                        val bytes = book.readBytes(path) ?: return@font null
-                        val decoded =
-                            NovelEpubFonts.deobfuscate(bytes, book.fontAlgorithm(path) ?: "", book.uniqueIdentifier)
-                        fonts.mkdirs()
-                        target.writeBytes(decoded)
-                    }
-                    "file://" + target.absolutePath
-                },
-            )
+            val resources = mutableSetOf<String>()
+            val html =
+                book.readSection(
+                    sectionPath,
+                    image@{ path ->
+                        val target =
+                            File(images, DiskUtil.hashKeyForDisk(path) + "." + path.substringAfterLast('.', "img").take(5))
+                        if (!target.exists()) {
+                            val bytes = book.readBytes(path) ?: return@image null
+                            images.mkdirs()
+                            target.writeBytes(bytes)
+                        }
+                        target.toURI().toASCIIString().also { resources += it }
+                    },
+                    font@{ path ->
+                        val extension =
+                            path
+                                .substringAfterLast('.', "")
+                                .substringAfterLast('/')
+                                .filter { it.isLetterOrDigit() }
+                                .take(5)
+                                .ifEmpty { "font" }
+                        val target = File(fonts, DiskUtil.hashKeyForDisk(path) + "." + extension)
+                        if (!target.exists()) {
+                            val bytes = book.readBytes(path) ?: return@font null
+                            val decoded =
+                                NovelEpubFonts.deobfuscate(bytes, book.fontAlgorithm(path) ?: "", book.uniqueIdentifier)
+                            fonts.mkdirs()
+                            target.writeBytes(decoded)
+                        }
+                        target.toURI().toASCIIString().also { resources += it }
+                    },
+                )
+            ChapterHtml(html, localResources = resources)
         }
 }
 // 8SIX <--

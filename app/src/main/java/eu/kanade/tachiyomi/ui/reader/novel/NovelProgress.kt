@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader.novel
 
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.novel.document.NovelChapterDocument
+import eu.kanade.tachiyomi.novel.document.NovelLocation
 
 // 8SIX -->
 
@@ -9,6 +11,42 @@ import eu.kanade.tachiyomi.data.database.models.Chapter
  * holds the percent left (1..100) so lists can show "n% read" without the chapter text.
  */
 object NovelProgress {
+    internal data class Snapshot(
+        val storedOffset: Int,
+        val percentLeft: Int,
+        val read: Boolean,
+        val location: NovelLocation? = null,
+    ) {
+        companion object {
+            fun of(chapter: Chapter) = Snapshot(chapter.last_page_read, chapter.pages_left, chapter.read)
+        }
+    }
+
+    internal fun snapshot(
+        previous: Snapshot,
+        document: NovelChapterDocument,
+        offset: Int,
+        finished: Boolean,
+    ): Snapshot {
+        if (previous.read) return previous
+        val location = document.location(if (finished) document.length else offset)
+        if (!finished && location.offset == 0 && previous.storedOffset == 0 && previous.location == null) return previous
+        return Snapshot(
+            document.offsets.toLegacy(location.offset),
+            percentLeft(location.offset, document.length),
+            finished,
+            location,
+        )
+    }
+
+    internal fun completes(
+        visibleEnd: Boolean,
+        short: Boolean,
+        advanced: Boolean,
+        leaving: Boolean,
+        sought: Boolean,
+    ): Boolean = visibleEnd && !sought && if (short) leaving else advanced
+
     fun percentLeft(
         offset: Int,
         length: Int,

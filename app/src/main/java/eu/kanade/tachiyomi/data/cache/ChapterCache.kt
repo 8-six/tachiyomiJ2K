@@ -191,11 +191,26 @@ class ChapterCache(
             null
         }
 
-    /** Keeps a novel chapter's HTML, so reading it again needs no network. */
+    /** Removes only the invalid response the caller read, in case another reader has already refreshed it. */
+    fun removeNovelText(
+        chapter: Chapter,
+        invalid: String,
+    ) {
+        synchronized(diskCache) {
+            if (getNovelText(chapter) != invalid) return
+            try {
+                diskCache.remove(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter)))
+            } catch (e: IOException) {
+                // A damaged cache entry can be replaced by the next successful load.
+            }
+        }
+    }
+
+    /** Keeps validated HTML, so reading it again needs no network. */
     fun putNovelText(
         chapter: Chapter,
         html: String,
-    ) {
+    ) = synchronized(diskCache) {
         var editor: DiskLruCache.Editor? = null
         try {
             editor = diskCache.edit(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter))) ?: return

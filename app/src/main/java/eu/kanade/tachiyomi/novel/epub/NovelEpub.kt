@@ -199,11 +199,19 @@ class NovelEpub(
             val uri = href?.takeIf { it.isNotEmpty() }?.let { imageUri(resolve(path, it)) }
             if (uri == null) svg.remove() else svg.replaceWith(Element("img").attr("src", uri))
         }
-        val bodyHtml = document.body().html()
-        // A writing mode on body needs a wrapper, the body HTML loses the body's own attributes
-        val bodyStyle = document.body().attr("style")
-        val writingMode = listOf("vertical-rl", "vertical-lr").firstOrNull { mode -> "writing-mode:$mode" in bodyStyle }
-        return if (writingMode == null) bodyHtml else """<div style="writing-mode:$writingMode">$bodyHtml</div>"""
+        val body = document.body()
+        val root = body.parent()
+        val writingMode = listOf("vertical-rl", "vertical-lr").firstOrNull { mode -> "writing-mode:$mode" in body.attr("style") }
+        val wrapper = Element("div")
+        writingMode?.let { wrapper.attr("style", "writing-mode:$it") }
+        for (attribute in listOf("dir", "lang", "xml:lang")) {
+            body
+                .attr(attribute)
+                .ifEmpty { root?.attr(attribute).orEmpty() }
+                .takeIf { it.isNotEmpty() }
+                ?.let { wrapper.attr(attribute, it) }
+        }
+        return if (wrapper.attributes().size() == 0) body.html() else wrapper.html(body.html()).outerHtml()
     }
 
     // The CSS of a section in document order, and the embedded fonts it declares as lowercase family to URI

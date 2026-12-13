@@ -23,6 +23,9 @@ import android.util.LruCache
 import androidx.core.graphics.ColorUtils
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.novel.document.InlinePayload
+import eu.kanade.tachiyomi.novel.document.NovelResourceResult
+import eu.kanade.tachiyomi.novel.document.ResourceKey
 import eu.kanade.tachiyomi.novel.text.NovelAlign
 import eu.kanade.tachiyomi.novel.text.NovelBionic
 import eu.kanade.tachiyomi.novel.text.NovelStyle
@@ -117,9 +120,9 @@ data class NovelReaderStyle(
  * paragraph format. Layouts are kept in an LRU cache (by bytes) keyed by chapter, block, width and style, so scrolling back and the
  * background pass that lays out a whole chapter in advance do not repeat the work.
  */
-class NovelTextRenderer {
+internal class NovelTextRenderer {
     private data class Key(
-        val chapterId: Long,
+        val revision: String,
         val blockIndex: Int,
         val width: Int,
         val style: NovelReaderStyle,
@@ -139,28 +142,29 @@ class NovelTextRenderer {
     private val fonts = mutableMapOf<String, Typeface?>()
 
     fun cached(
-        chapterId: Long,
+        revision: String,
         blockIndex: Int,
         width: Int,
         style: NovelReaderStyle,
         vertical: Boolean = false,
-    ): NovelBlockLayout? = layouts.get(Key(chapterId, blockIndex, width, style, vertical))
+    ): NovelBlockLayout? = layouts.get(Key(revision, blockIndex, width, style, vertical))
 
     /** The layout of [block] in [width]; [vertical] lays it out for vertical writing, to be drawn turned 90° clockwise. */
     fun layout(
-        chapterId: Long,
+        revision: String,
         blockIndex: Int,
         block: NovelTextualBlock,
         width: Int,
         style: NovelReaderStyle,
         vertical: Boolean = false,
+        resources: Map<ResourceKey, NovelResourceResult.Reference> = emptyMap(),
     ): NovelBlockLayout {
-        val key = Key(chapterId, blockIndex, width, style, vertical)
+        val key = Key(revision, blockIndex, width, style, vertical)
         layouts.get(key)?.let { return it }
         val layout =
             when (block) {
-                is NovelTextBlock -> NovelTextLayout(build(block, spanned(block, style, vertical), width, style))
-                is NovelTableBlock -> buildTable(block, width, style, vertical)
+                is NovelTextBlock -> NovelTextLayout(build(block, spanned(block, style, vertical, resources = resources), width, style))
+                is NovelTableBlock -> buildTable(block, width, style, vertical, resources)
             }
         layouts.put(key, layout)
         return layout
@@ -206,10 +210,11 @@ class NovelTextRenderer {
         width: Int,
         style: NovelReaderStyle,
         vertical: Boolean,
+        resources: Map<ResourceKey, NovelResourceResult.Reference>,
     ): NovelTableLayout {
         val cells =
             block.rows.map { row ->
-                row.map { Triple(spanned(it.block, style, vertical, inTable = true), it.block.start, it.header) }
+                row.map { Triple(spanned(it.block, style, vertical, inTable = true, resources = resources), it.block.start, it.header) }
             }
         val flat = block.rows.flatten()
         return NovelTableLayout.build(
@@ -245,6 +250,7 @@ class NovelTextRenderer {
         style: NovelReaderStyle,
         vertical: Boolean = false,
         inTable: Boolean = false,
+        resources: Map<ResourceKey, NovelResourceResult.Reference> = emptyMap(),
     ): CharSequence {
         val text = SpannableStringBuilder(block.text)
         val all = Spanned.SPAN_INCLUSIVE_EXCLUSIVE
@@ -286,7 +292,13 @@ class NovelTextRenderer {
                 NovelStyle.BIG -> text.setSpan(RelativeSizeSpan(BIG_SIZE), start, end, flags)
                 NovelStyle.LINK -> text.setSpan(ForegroundColorSpan(style.linkColor), start, end, flags)
                 NovelStyle.RUBY -> span.value?.let { text.setSpan(NovelRubySpan(it, vertical), start, end, flags) }
-                NovelStyle.FONT -> span.value?.let(::font)?.let { text.setSpan(NovelFontSpan(it), start, end, flags) }
+                NovelStyle.FONT ->
+                    (span.payload as? InlinePayload.Font)
+                        ?.key
+                        ?.let { resources[it]?.uri }
+                        ?.let(::font)
+                        ?.let { text.setSpan(NovelFontSpan(it), start, end, flags) }
+                NovelStyle.FLOW -> Unit
                 NovelStyle.SIZE ->
                     span.value?.toFloatOrNull()?.let { text.setSpan(RelativeSizeSpan(it.coerceIn(MIN_SIZE, MAX_SIZE)), start, end, flags) }
             }

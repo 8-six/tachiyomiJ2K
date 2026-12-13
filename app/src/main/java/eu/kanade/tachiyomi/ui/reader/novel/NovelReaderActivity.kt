@@ -34,16 +34,17 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.databinding.NovelReaderActivityBinding
+import eu.kanade.tachiyomi.novel.document.NovelChapterDocument
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlight
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlightMarkdown
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlightRepository
-import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
 import eu.kanade.tachiyomi.novel.text.NovelSelection
@@ -52,6 +53,7 @@ import eu.kanade.tachiyomi.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderViewModel.Restore
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +67,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import kotlinx.serialization.json.Json
 import timber.log.Timber
 import kotlin.math.roundToInt
 
@@ -85,7 +88,14 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     private var menuVisible = true
     private var currentChapterId: Long? = null
-    private var restoring: Pair<Long, Int>? = null
+    private var restoring: Restore? = null
+    private var activeRestore: Restore? = null
+    private var renderGeneration = 0
+    private var displayedDocuments = emptyMap<Long, NovelChapterDocument>()
+    private var lastShown: ShownPosition? = null
+    private var seeking = false
+    private var seekChapterId: Long? = null
+    private var pageAdvance = false
     private var layoutJob: Job? = null
     private var firstFrameLogged = false
     private val insetsController by lazy { WindowInsetsControllerCompat(window, binding.root) }
@@ -96,6 +106,18 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     /** Pages of each chapter, for the current width, height and style. */
     private val pages = mutableMapOf<Long, List<NovelPaginator.Page>>()
     private val paging = mutableMapOf<Long, Job>()
+    private val pageRevisions = mutableMapOf<Long, String>()
+    private lateinit var reloadMenuItem: MenuItem
+
+    private data class ShownPosition(
+        val chapter: Chapter,
+        val document: NovelChapterDocument,
+        val offset: Int,
+        val end: Boolean,
+        val short: Boolean,
+    ) {
+        val id: Long get() = chapter.id!!
+    }
 
     /** Rows must be bound again: the width, height or mode changed. */
     private var rebind = false
@@ -113,9 +135,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             NovelReaderAdapter(
                 renderer,
                 object : NovelReaderAdapter.Listener {
-                    override fun onRetry(chapterId: Long) = viewModel.retry(chapterId)
+                    override fun onRetry(chapterId: Long) = viewModel.reload(chapterId)
 
-                    override fun onOpenChapter(chapter: Chapter) = viewModel.open(chapter)
+                    override fun onOpenChapter(chapter: Chapter) = openChapter(chapter, forward = true)
 
                     override fun onImageClick(url: String) = openInBrowser(url)
                 },
@@ -123,6 +145,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         layoutManager = LinearLayoutManager(this)
         binding.recycler.layoutManager = layoutManager
         binding.recycler.adapter = adapter
+        binding.recycler.isSaveEnabled = false
         binding.recycler.itemAnimator = null
         binding.recycler.setItemViewCacheSize(4)
 
@@ -150,6 +173,15 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 true
             }
         }
+        reloadMenuItem =
+            binding.toolbar.menu.add(R.string.novel_reload_chapter).apply {
+                setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+                setOnMenuItemClickListener {
+                    saveProgress()
+                    currentChapterId?.let(viewModel::reload)
+                    true
+                }
+            }
         binding.toolbar.menu.add(R.string.novel_text_settings).apply {
             setIcon(R.drawable.ic_format_size_24dp)
             setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
@@ -158,14 +190,18 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 true
             }
         }
-        binding.previousChapter.setOnClickListener { currentChapterId?.let(viewModel::previousChapter)?.let(viewModel::open) }
-        binding.nextChapter.setOnClickListener { currentChapterId?.let(viewModel::nextChapter)?.let(viewModel::open) }
+        binding.previousChapter.setOnClickListener {
+            currentChapterId?.let(viewModel::previousChapter)?.let { openChapter(it) }
+        }
+        binding.nextChapter.setOnClickListener {
+            currentChapterId?.let(viewModel::nextChapter)?.let { openChapter(it, forward = true) }
+        }
         binding.autoScroll.setOnClickListener { if (autoScroll == null) startAutoScroll() else stopAutoScroll() }
         binding.slider.addOnChangeListener { _, value, fromUser ->
             if (!fromUser) return@addOnChangeListener
             val chapterId = currentChapterId ?: return@addOnChangeListener
             val length = contentOf(chapterId)?.length ?: return@addOnChangeListener
-            scrollTo(chapterId, (value / 100f * length).roundToInt())
+            seekTo(chapterId, (value / 100f * length).roundToInt())
             binding.percent.text = "${value.roundToInt()}%"
         }
 
@@ -187,7 +223,12 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
         val mangaId = intent.getLongExtra(MANGA, -1)
         val chapterId = intent.getLongExtra(CHAPTER, -1)
-        viewModel.init(mangaId, chapterId)
+        val saved =
+            savedInstanceState?.getString(READER_POSITION)?.let { value ->
+                runCatching { Json.decodeFromString<Restore>(value) }.getOrNull()
+            }
+        restoring = saved
+        viewModel.init(mangaId, chapterId, saved)
         binding.recycler.addOnLayoutChangeListener { view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (right - left == oldRight - oldLeft && bottom - top == oldBottom - oldTop && observing) return@addOnLayoutChangeListener
             view.post { onSizeChanged() }
@@ -215,8 +256,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     /** Keeps the reading position and drops the pages, before the text is laid out anew. */
     private fun relayout() {
-        if (restoring == null) restoring = topPosition()
+        if (restoring == null) restoring = sessionPosition()
         pages.clear()
+        pageRevisions.clear()
         paging.values.forEach { it.cancel() }
         paging.clear()
         rebind = true
@@ -228,6 +270,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     private fun applyMode(force: Boolean = false) {
         val paged = viewModel.paged
         val changed = paged != this.paged
+        if (restoring == null && (force || changed)) restoring = sessionPosition()
         this.paged = paged
         layoutManager.orientation = if (paged) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
         snapHelper.attachToRecyclerView(if (paged) binding.recycler else null)
@@ -239,7 +282,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         } else {
             binding.recycler.updatePadding(top = barInsets.top + style.verticalMargin, bottom = barInsets.bottom + style.verticalMargin)
         }
-        if (force || changed || pageHeight() != pagedHeight) {
+        if (force || changed || paged && pageHeight() != pagedHeight) {
             // A new row size needs new views
             binding.recycler.recycledViewPool.clear()
             relayout()
@@ -257,22 +300,43 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     /** The height text can fill on a page. */
     private fun pageHeight() = binding.recycler.height - adapter.pageInsetTop - adapter.pageInsetBottom
 
-    /** The reading mode changed: reopen the chapter on screen, alone, at the same character. */
+    /** Capture the visible row before changing the orientation or adapting the chapter window. */
     private fun onModeChanged() {
-        val position = pinned?.takeIf { paged } ?: topPosition()
-        applyMode()
-        val (chapterId, offset) = position ?: return
+        val position = sessionPosition()
+        saveProgress()
+        stopAutoScroll()
         val chapter =
             viewModel.state.value.chapters
-                .find { it.id == chapterId }
-                ?.chapter ?: return
-        viewModel.open(chapter, offset)
+                .find { it.id == position?.chapterId }
+                ?.chapter
+        if (chapter != null && position != null) {
+            restoring = position
+            viewModel.open(chapter, position)
+        }
+        applyMode(force = true)
+    }
+
+    private fun openChapter(
+        chapter: Chapter,
+        forward: Boolean = false,
+        position: Restore = Restore(chapter.id!!, 0),
+    ) {
+        saveProgress(leaving = forward, advanced = forward)
+        saveHistory()
+        lastShown = null
+        pinned = null
+        seekChapterId = null
+        restoring = position
+        currentChapterId = position.chapterId
+        binding.recycler.stopScroll()
+        viewModel.open(chapter, position)
     }
 
     /** A text setting changed: new colors and sizes, then the text is laid out again in place. */
     private fun applyStyle() {
         val style = NovelReaderStyle.from(this, preferences)
         if (style == this.style) return
+        if (restoring == null) restoring = sessionPosition()
         this.style = style
         adapter.style = style
         binding.root.setBackgroundColor(style.backgroundColor)
@@ -342,52 +406,99 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         }
 
     private fun render(state: NovelReaderViewModel.State) {
+        val generation = ++renderGeneration
         binding.errorText.isVisible = state.error != null
-        binding.errorText.text = state.error
+        binding.errorText.text = state.error?.let(::getString)
         binding.progress.isVisible = state.error == null && state.chapters.all { it.content == null && it.error == null }
-        if (adapter.headers == null) adapter.headers = viewModel.sourceHeaders()
         state.manga?.let { binding.toolbar.title = it.title }
-        if (state.restore != null) {
-            restoring = state.restore
-            currentChapterId = state.restore.first
-            viewModel.consumeRestore()
+        if (state.reloadFailed) {
+            Snackbar.make(binding.root, R.string.novel_reload_failed, Snackbar.LENGTH_LONG).show()
+            viewModel.consumeReloadWarning()
         }
-        // Vertical writing reads from right to left: the next page is on the left
-        val rightToLeft = paged && state.chapters.any { it.content?.vertical == true }
-        if (layoutManager.reverseLayout != rightToLeft) layoutManager.reverseLayout = rightToLeft
+
+        val request = state.restore
+        if (request != null && request !== activeRestore) {
+            activeRestore = request
+            restoring = request
+            currentChapterId = request.chapterId
+            pageAdvance = false
+        }
+        val documents = state.chapters.mapNotNull { row -> row.content?.let { row.id to it } }.toMap()
+        val previous = displayedDocuments
+        val expired = previous.keys.filter { previous[it]?.revision != documents[it]?.revision }
+        if (expired.isNotEmpty()) {
+            expired.forEach { id ->
+                highlights.remove(id)
+                highlightRevisions.remove(id)
+                loadingHighlights.remove(id)
+            }
+            adapter.saved = highlights.toMap()
+            if (adapter.highlight?.chapterId in expired) adapter.highlight = null
+            if (adapter.selection?.chapterId in expired) {
+                selecting = false
+                adapter.selection = null
+            }
+        }
+        val current = currentChapterId
+        if (restoring == null && current != null && previous[current]?.revision != documents[current]?.revision) {
+            restoring = sessionPosition()
+        }
+        (pageRevisions.keys + paging.keys).toSet().forEach { id ->
+            if (documents[id]?.revision == null || pageRevisions[id] != documents[id]?.revision) {
+                paging.remove(id)?.cancel()
+                pages.remove(id)
+                pageRevisions.remove(id)
+            }
+        }
+        reloadMenuItem.isEnabled = current != null
+        val currentRow = state.chapters.find { it.id == current }
+        if (currentRow != null && (restoring != null || currentRow.error != null)) {
+            updateChrome(currentRow.chapter, 0, currentRow.content?.length ?: 0)
+        }
+        val rightToLeft = paged && documents[restoring?.chapterId ?: current]?.vertical == true
+        if (layoutManager.reverseLayout != rightToLeft) {
+            if (restoring == null) restoring = sessionPosition()
+            layoutManager.reverseLayout = rightToLeft
+        }
         val items = itemsOf(state.chapters)
-        // Only a chapter added before the current one moves the text; keep the current row in place then
         val prepended = adapter.currentList.isNotEmpty() && items.firstOrNull()?.key != adapter.currentList.firstOrNull()?.key
         val anchor = if (restoring == null && prepended) anchor() else null
         val rebind = rebind
-        this.rebind = false
         adapter.submitList(items) {
-            if (rebind) adapter.notifyItemRangeChanged(0, adapter.itemCount)
+            if (generation != renderGeneration) return@submitList
+            displayedDocuments = documents
+            if (rebind) {
+                this.rebind = false
+                adapter.notifyItemRangeChanged(0, adapter.itemCount)
+            }
             val target = restoring
-            if (target != null && isReady(target.first)) {
-                restoring = null
-                pinned = target
-                scrollTo(target.first, target.second)
-                binding.recycler.post { Timber.d("Novel reader: restored offset %d, top is now %s", target.second, topPosition()) }
+            val document = documents[target?.chapterId]
+            val ready = target != null && document != null && (!paged || pages[target.chapterId] != null)
+            if (ready && target != null && document != null) {
+                val offset = target.resolve(document)
+                pinned = if (paged) target.chapterId to offset else null
+                seekChapterId = target.chapterId.takeIf { target.seek }
+                scrollTo(target.chapterId, offset)
                 logFirstFrame()
+            } else if (target != null && items.any { it is NovelReaderItem.Error && it.chapterId == target.chapterId }) {
+                val errorRow = items.indexOfFirst { it is NovelReaderItem.Error && it.chapterId == target.chapterId }
+                layoutManager.scrollToPositionWithOffset(errorRow, 0)
             } else if (anchor != null) {
                 val index = items.indexOfFirst { it.key == anchor.first }
                 if (index >= 0) layoutManager.scrollToPositionWithOffset(index, anchor.second)
             }
             if (!paged) layoutAhead(state.chapters)
             state.chapters.forEach { if (it.content != null) loadHighlights(it.id) }
-            // After the scroll above is laid out
-            binding.recycler.post { updateProgress() }
+            binding.recycler.doOnPreDraw {
+                if (generation != renderGeneration) return@doOnPreDraw
+                if (ready && restoring === target) {
+                    restoring = null
+                    request?.let(viewModel::consumeRestore)
+                }
+                updateProgress()
+                prefetch()
+            }
         }
-    }
-
-    /** Whether a chapter can be shown at a position: its text is loaded and, in paged mode, paged. */
-    private fun isReady(chapterId: Long): Boolean {
-        val loaded =
-            viewModel.state.value.chapters
-                .find { it.id == chapterId } ?: return false
-        if (loaded.error != null) return true
-        return loaded.content != null && (!paged || pages[chapterId] != null)
     }
 
     /** The row at the start of the list and its distance from the start, to keep it in place when rows change before. */
@@ -408,22 +519,41 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 val content = loaded.content
                 if (!paged) add(NovelReaderItem.Header(loaded.chapter))
                 when {
-                    loaded.error != null -> add(NovelReaderItem.Error(loaded.id, loaded.error))
+                    loaded.error != null -> add(NovelReaderItem.Error(loaded.id, loaded.error.messageFor(this@NovelReaderActivity)))
                     content == null -> add(NovelReaderItem.Loading(loaded.id))
                     paged -> {
                         val chapterPages = pages[loaded.id]
                         if (chapterPages == null) {
                             add(NovelReaderItem.Loading(loaded.id))
-                            paginate(loaded.id, content)
+                            paginate(loaded)
                         } else {
                             chapterPages.forEachIndexed { pageIndex, page ->
-                                add(NovelReaderItem.Page(loaded.id, loaded.chapter.name, pageIndex, chapterPages.size, page, content))
+                                add(
+                                    NovelReaderItem.Page(
+                                        loaded.id,
+                                        loaded.chapter.name,
+                                        pageIndex,
+                                        chapterPages.size,
+                                        page,
+                                        content,
+                                        loaded.resources,
+                                    ),
+                                )
                             }
                         }
                     }
                     else ->
                         content.blocks.forEachIndexed { blockIndex, block ->
-                            add(NovelReaderItem.Block(loaded.id, blockIndex, block, blockIndex == content.blocks.lastIndex))
+                            add(
+                                NovelReaderItem.Block(
+                                    loaded.id,
+                                    blockIndex,
+                                    block,
+                                    content.revision,
+                                    loaded.resources,
+                                    blockIndex == content.blocks.lastIndex,
+                                ),
+                            )
                         }
                 }
                 val last = index == chapters.lastIndex
@@ -436,10 +566,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     /** Lays out a chapter and cuts it into pages in the background, then shows them. */
-    private fun paginate(
-        chapterId: Long,
-        content: NovelChapterContent,
-    ) {
+    private fun paginate(loaded: NovelReaderViewModel.LoadedChapter) {
+        val chapterId = loaded.id
+        val content = loaded.content ?: return
         if (paging[chapterId]?.isActive == true) return
         // Vertical writing is laid out along the page's height and paged across its width
         val vertical = content.vertical
@@ -447,6 +576,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         val height = if (vertical) adapter.textWidth else pageHeight()
         if (width <= 0 || height <= 0) return
         pagedHeight = pageHeight()
+        pageRevisions[chapterId] = content.revision
         if (vertical) adapter.verticalTextWidth = width
         val style = style
         paging[chapterId] =
@@ -456,9 +586,19 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     withContext(Dispatchers.Default) {
                         val measured =
                             content.blocks.mapIndexed { index, block ->
+                                yield()
                                 when (block) {
                                     is NovelTextualBlock -> {
-                                        val layout = renderer.layout(chapterId, index, block, width, style, vertical)
+                                        val layout =
+                                            renderer.layout(
+                                                content.revision,
+                                                index,
+                                                block,
+                                                width,
+                                                style,
+                                                vertical,
+                                                loaded.resources,
+                                            )
                                         val heading = (block as? NovelTextBlock)?.kind == NovelTextKind.HEADING
                                         NovelPaginator.MeasuredText(
                                             block.start,
@@ -479,6 +619,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     result.size,
                     (System.nanoTime() - start) / 1_000_000,
                 )
+                if (pageRevisions[chapterId] != content.revision || contentOf(chapterId)?.revision != content.revision) return@launch
+                paging.remove(chapterId)
                 pages[chapterId] = result
                 render(viewModel.state.value)
             }
@@ -492,8 +634,11 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         layoutJob =
             lifecycleScope.launch(Dispatchers.Default) {
                 chapters.forEach { loaded ->
-                    loaded.content?.blocks?.forEachIndexed { index, block ->
-                        if (block is NovelTextualBlock) renderer.layout(loaded.id, index, block, width, style)
+                    val content = loaded.content ?: return@forEach
+                    content.blocks.forEachIndexed { index, block ->
+                        if (block is NovelTextualBlock) {
+                            renderer.layout(content.revision, index, block, width, style, resources = loaded.resources)
+                        }
                         yield()
                     }
                 }
@@ -532,7 +677,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         val block = content.blocks[blockIndex]
         val y =
             if (block is NovelTextualBlock) {
-                val layout = renderer.layout(chapterId, blockIndex, block, adapter.textWidth, style)
+                val item = items[position] as NovelReaderItem.Block
+                val layout = renderer.layout(content.revision, blockIndex, block, adapter.textWidth, style, resources = item.resources)
                 layout.lineTop(layout.lineForOffset((offset - block.start).coerceIn(0, block.length)))
             } else {
                 0
@@ -552,13 +698,14 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             val item = adapter.currentList.getOrNull(currentPosition()) ?: return null
             val pinned = pinned
             if (item is NovelReaderItem.Page && pinned != null && pinned.first == item.chapterId) {
-                val end = pages[item.chapterId]?.getOrNull(item.index + 1)?.startOffset ?: Int.MAX_VALUE
-                if (pinned.second in item.page.startOffset until end) return pinned
+                val chapterPages = pages[item.chapterId]
+                if (chapterPages != null && NovelPaginator.pageAt(chapterPages, pinned.second) == item.index) return pinned
             }
+            if (restoring == null) this.pinned = null
             return item.chapterId to
                 when (item) {
                     is NovelReaderItem.Page -> item.page.startOffset
-                    is NovelReaderItem.End -> contentOf(item.chapterId)?.length ?: 0
+                    is NovelReaderItem.End -> displayedDocuments[item.chapterId]?.length ?: 0
                     else -> 0
                 }
         }
@@ -588,9 +735,16 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     }
                     is NovelImageBlock, is NovelRuleBlock -> block.start
                 }
-            is NovelReaderItem.End -> contentOf(item.chapterId)?.length ?: 0
+            is NovelReaderItem.End -> displayedDocuments[item.chapterId]?.length ?: 0
             else -> 0
         }
+
+    private fun sessionPosition(): Restore? {
+        restoring?.let { return it }
+        val (id, offset) = topPosition() ?: lastShown?.let { it.id to it.offset } ?: return null
+        val document = displayedDocuments[id]
+        return Restore(id, offset, document?.location(offset), seek = seekChapterId == id)
+    }
 
     private fun setupScrolling() {
         binding.recycler.addOnScrollListener(
@@ -600,111 +754,205 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     dx: Int,
                     dy: Int,
                 ) {
-                    if (restoring != null || paged) return
-                    updateProgress()
-                    checkFinished()
-                    if (!viewModel.continuous) return
-                    val remaining =
-                        recyclerView.computeVerticalScrollRange() - recyclerView.computeVerticalScrollOffset() - recyclerView.height
-                    if (remaining < recyclerView.height * 3 / 2) viewModel.appendNext()
-                    if (dy < 0 && layoutManager.findFirstVisibleItemPosition() <= 1) viewModel.prependPrevious()
+                    if (restoring != null || seeking || paged) return
+                    val userAdvanced = dy > 0 && (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE || autoScroll != null)
+                    updateProgress(advanced = userAdvanced)
+                    prefetch()
+                    if (viewModel.continuous && dy < 0 && layoutManager.findFirstVisibleItemPosition() <= 1) {
+                        viewModel.prependPrevious()
+                    }
                 }
 
                 override fun onScrollStateChanged(
                     recyclerView: RecyclerView,
                     newState: Int,
                 ) {
+                    if (newState == RecyclerView.SCROLL_STATE_DRAGGING) pageAdvance = false
                     if (newState == RecyclerView.SCROLL_STATE_IDLE) onSettled()
                 }
             },
         )
     }
 
-    /** The list stopped: save the position; in paged mode, load the chapters around and finish the chapter. */
+    private fun prefetch() {
+        if (restoring != null || !viewModel.continuous) return
+        val last =
+            viewModel.state.value.chapters
+                .lastOrNull() ?: return
+        if (currentChapterId != last.id) return
+        val nearEnd =
+            if (paged) {
+                currentPosition() >= adapter.itemCount - 2
+            } else {
+                val recycler = binding.recycler
+                recycler.computeVerticalScrollRange() - recycler.computeVerticalScrollOffset() < recycler.height * 5 / 2
+            }
+        if (nearEnd) viewModel.appendNext()
+    }
+
     private fun onSettled() {
-        if (restoring != null) return
-        if (paged) {
-            updateProgress()
-            checkFinished()
-            val position = currentPosition()
-            if (position >= adapter.itemCount - 2) viewModel.appendNext()
-            if (position <= 1) viewModel.prependPrevious()
+        if (restoring != null || seeking) return
+        val latest = topPosition()
+        val shown = lastShown
+        val advanced =
+            if (paged && latest != null && shown != null) {
+                pageAdvance ||
+                    latest.first == shown.id &&
+                    latest.second > shown.offset ||
+                    viewModel.nextChapter(shown.id)?.id == latest.first
+            } else {
+                false
+            }
+        pageAdvance = false
+        updateProgress(advanced)
+        prefetch()
+        if (paged &&
+            currentPosition() <= 1 &&
+            advanced.not() &&
+            currentChapterId ==
+            viewModel.state.value.chapters
+                .firstOrNull()
+                ?.id
+        ) {
+            viewModel.prependPrevious()
         }
         saveProgress()
         currentChapterId?.let { if (viewModel.continuous) viewModel.trimAround(it) }
     }
 
-    /** Updates the chapter shown in the toolbar and the progress slider; a chapter change records the one left. */
-    private fun updateProgress() {
+    /** Updates visible position, retaining the last snapshot when a neighbor is still loading or fails. */
+    private fun updateProgress(advanced: Boolean = false) {
+        if (restoring != null || seeking) return
         val (chapterId, offset) = topPosition() ?: return
         val loaded =
             viewModel.state.value.chapters
                 .find { it.id == chapterId } ?: return
+        val old = lastShown
         if (chapterId != currentChapterId) {
-            viewModel.state.value.chapters
-                .find { it.id == currentChapterId }
-                ?.let { viewModel.saveHistory(it.chapter) }
+            if (old != null && old.id != chapterId) {
+                val next = viewModel.nextChapter(old.id)?.id
+                saveShown(old, leaving = advanced && next == chapterId, advanced = advanced && next == chapterId)
+                saveHistory()
+                lastShown = null
+                if (seekChapterId == old.id) seekChapterId = null
+            }
             currentChapterId = chapterId
         }
-        binding.toolbar.subtitle = loaded.chapter.name
-        binding.previousChapter.isEnabled = viewModel.previousChapter(chapterId) != null
-        binding.nextChapter.isEnabled = viewModel.nextChapter(chapterId) != null
-        val length = loaded.content?.length ?: 0
+        val document = displayedDocuments[chapterId]
+        if (document != null) {
+            val (end, fits) = visibleEnd(chapterId)
+            val short = fits || (old?.id == chapterId && old.document.revision == document.revision && old.short)
+            if (!end && seekChapterId == chapterId) seekChapterId = null
+            val shown = ShownPosition(loaded.chapter, document, offset, end, short)
+            lastShown = shown
+            if (advanced && end && !short) saveShown(shown, advanced = true)
+        }
+        updateChrome(loaded.chapter, offset, document?.length ?: 0)
+    }
+
+    private fun updateChrome(
+        chapter: Chapter,
+        offset: Int,
+        length: Int,
+    ) {
+        binding.toolbar.subtitle = chapter.name
+        binding.previousChapter.isEnabled = viewModel.previousChapter(chapter.id!!) != null
+        binding.nextChapter.isEnabled = viewModel.nextChapter(chapter.id!!) != null
         val percent = if (length == 0) 0 else (offset * 100f / length).roundToInt().coerceIn(0, 100)
         if (!binding.slider.isPressed) binding.slider.value = percent.toFloat()
         binding.percent.text = "$percent%"
     }
 
-    /** A chapter whose last line or last page is on screen is finished. */
-    private fun checkFinished() {
+    /** The last line must be visible. Short chapters must also show their beginning in the same viewport. */
+    private fun visibleEnd(chapterId: Long): Pair<Boolean, Boolean> {
         if (paged) {
-            when (val item = adapter.currentList.getOrNull(currentPosition())) {
-                is NovelReaderItem.Page -> if (item.last) finish(item.chapterId)
-                is NovelReaderItem.End -> finish(item.chapterId)
-                else -> Unit
-            }
-            return
+            val item = adapter.currentList.getOrNull(currentPosition())
+            if (item?.chapterId != chapterId) return false to false
+            val end = item is NovelReaderItem.End || item is NovelReaderItem.Page && item.last
+            return end to (end && pages[chapterId]?.size == 1)
         }
+        val top = binding.recycler.paddingTop
         val bottom = binding.recycler.height - binding.recycler.paddingBottom
+        var start = false
+        var end = false
         for (position in layoutManager.findFirstVisibleItemPosition()..layoutManager.findLastVisibleItemPosition()) {
             val item = adapter.currentList.getOrNull(position) as? NovelReaderItem.Block ?: continue
-            if (!item.last) continue
+            if (item.chapterId != chapterId) continue
             val view = layoutManager.findViewByPosition(position) ?: continue
-            if (view.bottom - ((view as? NovelTextBlockView)?.spaceAfter ?: 0) > bottom) continue
-            finish(item.chapterId)
+            if (item.index == 0 && view.top >= top && view.top < bottom) start = true
+            val textBottom = view.bottom - ((view as? NovelTextBlockView)?.spaceAfter ?: 0)
+            if (item.last && view.top < bottom && textBottom in (top + 1)..bottom) end = true
         }
+        return end to (start && end)
     }
 
-    private fun finish(chapterId: Long) {
-        val loaded =
-            viewModel.state.value.chapters
-                .find { it.id == chapterId } ?: return
-        if (!loaded.chapter.read) viewModel.saveProgress(loaded.chapter, loaded.content?.length ?: 0, finished = true)
+    private fun saveShown(
+        shown: ShownPosition,
+        leaving: Boolean = false,
+        advanced: Boolean = false,
+    ) {
+        val finish = NovelProgress.completes(shown.end, shown.short, advanced, leaving, seekChapterId == shown.id)
+        viewModel.saveProgress(shown.chapter, shown.document, shown.offset, finish)
     }
 
-    private fun saveProgress() {
-        val (chapterId, offset) = topPosition() ?: return
-        val loaded =
-            viewModel.state.value.chapters
-                .find { it.id == chapterId } ?: return
-        if (loaded.content == null) return
-        Timber.d("Novel reader: saving offset %d", offset)
-        viewModel.saveProgress(loaded.chapter, offset, finished = false, length = loaded.content.length)
+    private fun saveProgress(
+        leaving: Boolean = false,
+        advanced: Boolean = false,
+    ) {
+        if (restoring == null && !seeking) {
+            val top = topPosition()
+            val last = lastShown
+            if (top != null && top.first == last?.id) {
+                val (end, short) = visibleEnd(last.id)
+                saveShown(last.copy(offset = top.second, end = end, short = short || last.short), leaving, advanced)
+                return
+            }
+        }
+        lastShown?.let { saveShown(it, leaving, advanced) }
+    }
+
+    private fun saveHistory() {
+        lastShown?.chapter?.let(viewModel::saveHistory)
+    }
+
+    private fun seekTo(
+        chapterId: Long,
+        offset: Int,
+    ) {
+        seeking = true
+        seekChapterId = chapterId
+        pinned = if (paged) chapterId to offset else null
+        pageAdvance = false
+        scrollTo(chapterId, offset)
+        binding.recycler.doOnPreDraw {
+            seeking = false
+            updateProgress()
+            saveProgress()
+        }
     }
 
     /** Turns [delta] pages in paged mode, or scrolls most of a screen otherwise. */
     private fun turn(delta: Int) {
+        if (restoring != null) return
         if (!paged) {
+            if (delta > 0 && !binding.recycler.canScrollVertically(1)) saveProgress(leaving = true, advanced = true)
             val distance = (binding.recycler.height - binding.recycler.paddingTop - binding.recycler.paddingBottom) * SCROLL_FRACTION
             binding.recycler.smoothScrollBy(0, (delta * distance).roundToInt())
             return
         }
-        val target = (currentPosition() + delta).coerceIn(0, (adapter.itemCount - 1).coerceAtLeast(0))
+        val current = currentPosition()
+        val target = (current + delta).coerceIn(0, (adapter.itemCount - 1).coerceAtLeast(0))
+        if (target == current) {
+            if (delta > 0) saveProgress(leaving = true, advanced = true)
+            return
+        }
+        pinned = null
+        pageAdvance = delta > 0
         if (preferences.novelPageAnimation().get() && !preferences.reduceMotion().get()) {
             binding.recycler.smoothScrollToPosition(target)
         } else {
             layoutManager.scrollToPositionWithOffset(target, 0)
-            binding.recycler.post { onSettled() }
+            binding.recycler.doOnPreDraw { onSettled() }
         }
     }
 
@@ -785,6 +1033,12 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(MENU_VISIBLE, menuVisible)
+        val position = sessionPosition()
+        if (position != null) {
+            val location = if (viewModel.anonymous) position.location?.copy(context = null) else position.location
+            val saved = position.copy(location = location, quote = null)
+            outState.putString(READER_POSITION, Json.encodeToString(saved))
+        }
         super.onSaveInstanceState(outState)
     }
 
@@ -832,7 +1086,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     /** Saved highlights of the loaded chapters. */
     private val highlights = mutableMapOf<Long, List<NovelHighlight>>()
-    private val loadingHighlights = mutableSetOf<Long>()
+    private val highlightRevisions = mutableMapOf<Long, String>()
+    private val loadingHighlights = mutableMapOf<Long, String>()
     private var selecting = false
     private var selectionAnchor: Pair<Int, Int>? = null
 
@@ -840,11 +1095,22 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         chapterId: Long,
         force: Boolean = false,
     ) {
-        if (!force && (chapterId in highlights || chapterId in loadingHighlights)) return
-        loadingHighlights += chapterId
+        val document = contentOf(chapterId) ?: return
+        val revision = document.revision
+        if (!force && (highlightRevisions[chapterId] == revision || loadingHighlights[chapterId] == revision)) return
+        loadingHighlights[chapterId] = revision
         lifecycleScope.launch {
-            val list = withContext(Dispatchers.IO) { runCatching { highlightRepository.forChapter(chapterId) }.getOrDefault(emptyList()) }
-            loadingHighlights -= chapterId
+            val list =
+                withContext(Dispatchers.IO) {
+                    runCatching { highlightRepository.forChapter(chapterId) }.getOrDefault(emptyList()).mapNotNull { saved ->
+                        document.highlightRange(saved.start, saved.end, saved.text)?.let { range ->
+                            saved.copy(start = range.start, end = range.endExclusive)
+                        }
+                    }
+                }
+            if (contentOf(chapterId)?.revision != revision) return@launch
+            loadingHighlights.remove(chapterId)
+            highlightRevisions[chapterId] = revision
             val changed = list != highlights[chapterId].orEmpty()
             highlights[chapterId] = list
             if (changed) refreshMarks()
@@ -980,12 +1246,21 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     private fun openHighlight(highlight: NovelHighlight) {
-        if (contentOf(highlight.chapterId) != null) {
-            showHighlighted(highlight.chapterId, highlight.start, highlight.end)
+        val id = highlight.chapterId
+        val document = contentOf(id)
+        if (document != null && (!paged || pages[id] != null)) {
+            val range = document.highlightRange(highlight.start, highlight.end, highlight.text)
+            if (range !=
+                null
+            ) {
+                showHighlighted(id, range.start, range.endExclusive)
+            } else {
+                seekTo(id, document.offsets.fromLegacy(highlight.start))
+            }
             return
         }
-        val chapter = viewModel.chapterList.find { it.id == highlight.chapterId } ?: return
-        viewModel.open(chapter, highlight.start)
+        val chapter = viewModel.chapterList.find { it.id == id } ?: return
+        openChapter(chapter, position = Restore(id, highlight.start, quote = highlight.text, seek = true))
     }
 
     private val exportHighlights =
@@ -1025,17 +1300,12 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         start: Int,
         end: Int,
     ) {
-        pinned = chapterId to start
         // The bars would cover the line found
         setMenuVisible(false)
-        scrollTo(chapterId, start)
+        seekTo(chapterId, start)
         adapter.highlightColor = ColorUtils.setAlphaComponent(style.linkColor, HIGHLIGHT_ALPHA)
         adapter.highlight = NovelReaderAdapter.Highlight(chapterId, start, end)
         adapter.notifyItemRangeChanged(0, adapter.itemCount)
-        binding.recycler.post {
-            updateProgress()
-            saveProgress()
-        }
         highlightJob?.cancel()
         highlightJob =
             lifecycleScope.launch {
@@ -1047,7 +1317,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     private fun openContents() {
         NovelContentsSheet(this, viewModel.chapterList, currentChapterId) { chapter ->
-            if (chapter.id != currentChapterId) viewModel.open(chapter)
+            if (chapter.id != currentChapterId) openChapter(chapter)
         }.show()
     }
 
@@ -1131,12 +1401,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     override fun onPause() {
         stopAutoScroll()
-        saveProgress()
-        currentChapterId
-            ?.let { id ->
-                viewModel.state.value.chapters
-                    .find { it.id == id }
-            }?.let { viewModel.saveHistory(it.chapter) }
+        saveProgress(leaving = isFinishing)
+        saveHistory()
         super.onPause()
     }
 
@@ -1150,6 +1416,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         private const val MANGA = "manga"
         private const val CHAPTER = "chapter"
         private const val MENU_VISIBLE = "menu_visible"
+        private const val READER_POSITION = "novel_position"
         private const val PADDING = 4
         private const val ANIMATION_MILLIS = 200L
         private const val SCROLL_FRACTION = 0.85f

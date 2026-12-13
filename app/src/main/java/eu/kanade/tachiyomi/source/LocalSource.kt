@@ -5,6 +5,10 @@ import com.github.junrar.Archive
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.novel.NovelTextSource
+import eu.kanade.tachiyomi.novel.document.ChapterHtml
+import eu.kanade.tachiyomi.novel.document.ChapterKey
+import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
+import eu.kanade.tachiyomi.novel.document.NovelDocumentSource
 import eu.kanade.tachiyomi.novel.epub.LocalEpubBooks
 import eu.kanade.tachiyomi.novel.epub.NovelEpub
 import eu.kanade.tachiyomi.source.model.Filter
@@ -336,9 +340,13 @@ class LocalSource(
     override suspend fun getPageList(chapter: SChapter) = throw Exception("Unused")
 
     // 8SIX: a section of a local EPUB book
-    override suspend fun getChapterText(chapter: SChapter): String {
+    override suspend fun getChapterText(chapter: SChapter): String = chapterHtml(chapter).html
+
+    internal fun documentSource(key: ChapterKey): NovelDocumentSource = HtmlDocumentSource(key, read = ::chapterHtml)
+
+    private fun chapterHtml(chapter: SChapter): ChapterHtml {
         val format = getFormat(chapter) as? Format.Epub ?: throw Exception(context.getString(R.string.local_invalid_format))
-        return LocalEpubBooks.readSection(context, format.file, chapter.url.substringAfter(LocalEpubBooks.SECTION_SEPARATOR, ""))
+        return LocalEpubBooks.readDocumentInput(context, format.file, chapter.url.substringAfter(LocalEpubBooks.SECTION_SEPARATOR, ""))
     }
 
     private fun isSupportedFile(extension: String): Boolean = extension.lowercase() in SUPPORTED_ARCHIVE_TYPES

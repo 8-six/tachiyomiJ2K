@@ -161,6 +161,20 @@ interface HistoryQueries : DbProvider {
         return cursor.getLong(0)
     }
 
+    // 8SIX: different novel sources can use the same chapter path.
+    fun getHistoryByChapterId(chapterId: Long) =
+        db
+            .get()
+            .`object`(History::class.java)
+            .withQuery(
+                RawQuery
+                    .builder()
+                    .query("SELECT * FROM ${HistoryTable.TABLE} WHERE ${HistoryTable.COL_CHAPTER_ID} = ?")
+                    .args(chapterId)
+                    .observesTables(HistoryTable.TABLE)
+                    .build(),
+            ).prepare()
+
     fun getHistoryByChapterUrl(chapterUrl: String) =
         db
             .get()

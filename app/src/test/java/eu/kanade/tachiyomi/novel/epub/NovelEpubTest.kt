@@ -1,5 +1,14 @@
 package eu.kanade.tachiyomi.novel.epub
 
+import eu.kanade.tachiyomi.novel.document.ChapterHtml
+import eu.kanade.tachiyomi.novel.document.ChapterKey
+import eu.kanade.tachiyomi.novel.document.ChapterLoadOptions
+import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
+import eu.kanade.tachiyomi.novel.document.NovelChapterResult
+import eu.kanade.tachiyomi.novel.document.ResourceType
+import eu.kanade.tachiyomi.novel.text.NovelImageBlock
+import eu.kanade.tachiyomi.source.model.SChapter
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -107,6 +116,30 @@ class NovelEpubTest {
             assertTrue(book.readSection(book.sections[2].path, { "file:///$it" }).contains("""<img src="file:///OPS/images/capa 1.jpg">"""))
         }
     }
+
+    @Test
+    fun `spine sections supply the document without exposing archive paths`() =
+        runBlocking {
+            NovelEpub(epub2()).use { book ->
+                val section = book.sections.first()
+                val local = "file:///fixtures/cover.jpg"
+                val chapter = SChapter.create().apply { url = section.path }
+                val source =
+                    HtmlDocumentSource(ChapterKey(0, "book", chapter.url)) {
+                        val html = book.readSection(section.path, { path -> local.takeIf { book.readBytes(path) != null } })
+                        ChapterHtml(html, localResources = setOf(local))
+                    }
+                val ready = source.loadChapter(chapter, ChapterLoadOptions()) as NovelChapterResult.Ready
+                assertTrue(ready.document.text.startsWith(longText.trim()))
+                assertEquals(
+                    listOf(ResourceType.IMAGE),
+                    ready.document.resources.values
+                        .map { it.type },
+                )
+                assertTrue(ready.document.blocks.last() is NovelImageBlock)
+                assertFalse(ready.document.toString().contains(local))
+            }
+        }
 
     @Test
     fun `epub 3 nav titles and declared cover`() {

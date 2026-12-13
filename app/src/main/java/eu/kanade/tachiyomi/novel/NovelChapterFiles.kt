@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.novel
 
 import android.content.Context
 import com.hippo.unifile.UniFile
+import kotlinx.coroutines.CancellationException
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.File
@@ -43,7 +44,14 @@ object NovelChapterFiles {
         var index = 0
         for (image in document.body().select("img")) {
             val url = imageUrl(image) ?: continue
-            val name = runCatching { save(index++, url) }.getOrNull() ?: continue
+            val name =
+                try {
+                    save(index++, url)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                } ?: continue
             LAZY_ATTRIBUTES.forEach(image::removeAttr)
             image.attr("src", url)
             image.attr(LOCAL_ATTRIBUTE, name)
@@ -59,7 +67,9 @@ object NovelChapterFiles {
         if (LOCAL_ATTRIBUTE !in html) return html
         val document = Jsoup.parseBodyFragment(html)
         document.body().select("img[$LOCAL_ATTRIBUTE]").forEach { image ->
-            val uri = uriOf(image.attr(LOCAL_ATTRIBUTE)) ?: return@forEach
+            val name = image.attr(LOCAL_ATTRIBUTE)
+            if (name.isEmpty() || name == "." || name == ".." || '/' in name || '\\' in name) return@forEach
+            val uri = uriOf(name) ?: return@forEach
             LAZY_ATTRIBUTES.forEach(image::removeAttr)
             image.attr("src", uri)
         }
@@ -74,12 +84,20 @@ object NovelChapterFiles {
         context: Context,
         chapter: UniFile,
         chapterId: Long,
+        onLocalResource: (String) -> Unit = {},
     ): String? {
         if (chapter.isDirectory) {
             val html = chapter.findFile(CONTENT)?.openInputStream()?.use { it.readBytes().toString(Charsets.UTF_8) } ?: return null
-            return resolveLocalImages(html) { name -> chapter.findFile(name)?.uri?.toString() }
+            return resolveLocalImages(html) { name ->
+                chapter
+                    .findFile(name)
+                    ?.takeIf { it.isFile }
+                    ?.uri
+                    ?.toString()
+                    ?.also(onLocalResource)
+            }
         }
-        val images = File(context.cacheDir, "novel_downloads/$chapterId").apply { deleteRecursively() }
+        val images = File(context.cacheDir, "novel_downloads/$chapterId/${chapter.lastModified()}-${chapter.length()}")
         var html: String? = null
         ZipInputStream(chapter.openInputStream()).use { zip ->
             generateSequence { zip.nextEntry }.forEach { entry ->
@@ -87,12 +105,31 @@ object NovelChapterFiles {
                 when {
                     entry.isDirectory -> Unit
                     name == CONTENT -> html = zip.readBytes().toString(Charsets.UTF_8)
-                    else -> File(images.apply { mkdirs() }, name).outputStream().use { zip.copyTo(it) }
+                    name.isEmpty() || name == "." || name == ".." -> Unit
+                    else -> {
+                        images.mkdirs()
+                        val target = File(images, name)
+                        if (!target.isFile) {
+                            val temporary = File.createTempFile("image-", ".tmp", images)
+                            try {
+                                temporary.outputStream().use { zip.copyTo(it) }
+                                check(temporary.renameTo(target))
+                            } finally {
+                                temporary.delete()
+                            }
+                        }
+                    }
                 }
             }
         }
         return html?.let { text ->
-            resolveLocalImages(text) { name -> File(images, name).takeIf { it.exists() }?.toURI()?.toString() }
+            resolveLocalImages(text) { name ->
+                File(images, name)
+                    .takeIf { it.isFile }
+                    ?.toURI()
+                    ?.toASCIIString()
+                    ?.also(onLocalResource)
+            }
         }
     }
 

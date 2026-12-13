@@ -68,6 +68,17 @@
         <item quantity="one">%d result</item>
         <item quantity="other">%d results</item>
     </plurals>
+    <string name="novel_reload_chapter">Reload chapter</string>
+    <string name="novel_reload_failed">Could not reload the chapter. The previous version is still available.</string>
+    <string name="novel_chapter_empty">The source returned an empty chapter</string>
+    <string name="novel_chapter_invalid">The response has no readable chapter content</string>
+    <string name="novel_chapter_login_required">The site requires you to sign in</string>
+    <string name="novel_chapter_blocked">The site requires a security check</string>
+    <string name="novel_chapter_removed">The chapter is no longer available at the source</string>
+    <string name="novel_chapter_rate_limited">The site received too many requests. Try again later.</string>
+    <string name="novel_chapter_unavailable">Could not load the chapter</string>
+    <string name="novel_chapter_timeout">The site took too long to respond</string>
+    <string name="novel_chapter_plugin_error">The source could not open this chapter</string>
     <string name="novel_contents">Contents</string>
     <string name="novel_current_chapter">Current chapter</string>
     <string name="novel_auto_scroll">Auto scroll</string>

@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
  * A laid-out text block: a paragraph ([NovelTextLayout]) or a table ([NovelTableLayout]). Offsets are relative to the
  * block. "Lines" are the units a page may not split: text lines, or table rows.
  */
-sealed interface NovelBlockLayout {
+internal sealed interface NovelBlockLayout {
     val width: Int
     val height: Int
     val lineCount: Int
@@ -63,7 +63,7 @@ sealed interface NovelBlockLayout {
 }
 
 /** A paragraph, heading, quote or preformatted block. */
-class NovelTextLayout(
+internal class NovelTextLayout(
     val layout: StaticLayout,
 ) : NovelBlockLayout {
     override val width get() = layout.width
@@ -133,7 +133,7 @@ class NovelTextLayout(
  * A table: cells laid out in columns, rows one under another, with grid lines and a tinted background for header cells.
  * [columnX] has the left edge of each column plus the table's right edge; [rowTops] the top of each row plus the bottom.
  */
-class NovelTableLayout(
+internal class NovelTableLayout(
     override val text: CharSequence,
     private val rows: List<List<Cell>>,
     private val rowTops: IntArray,

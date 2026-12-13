@@ -1,5 +1,9 @@
 package eu.kanade.tachiyomi.novel.text
 
+import eu.kanade.tachiyomi.novel.document.InlinePayload
+import eu.kanade.tachiyomi.novel.document.LinkTarget
+import eu.kanade.tachiyomi.novel.document.StyleOrigin
+import eu.kanade.tachiyomi.novel.document.TextDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,9 +15,9 @@ class NovelChapterParserTest {
     @Test
     fun `paragraphs with collapsed whitespace`() {
         val content = NovelChapterParser.parse("<p>  One\n   two  three </p>\n<p></p><p>&nbsp;</p><div>Four</div>")
-        assertEquals(listOf("One two three", "Four"), content.blocks.map { (it as NovelTextBlock).text })
-        assertEquals("One two three\nFour", content.text)
-        assertEquals(14, content.blocks[1].start)
+        assertEquals(listOf("One two  three", "Four"), content.blocks.map { (it as NovelTextBlock).text })
+        assertEquals("One two  three\nFour", content.text)
+        assertEquals(15, content.blocks[1].start)
     }
 
     @Test
@@ -39,7 +43,7 @@ class NovelChapterParserTest {
         assertEquals("Hi bold both it", block.text)
         assertTrue(NovelSpan(8, 12, NovelStyle.ITALIC) in block.spans)
         assertTrue(NovelSpan(3, 12, NovelStyle.BOLD) in block.spans)
-        assertTrue(NovelSpan(13, 15, NovelStyle.ITALIC) in block.spans)
+        assertTrue(NovelSpan(13, 15, NovelStyle.ITALIC, origin = StyleOrigin.AUTHOR) in block.spans)
     }
 
     @Test
@@ -75,13 +79,14 @@ class NovelChapterParserTest {
 
     @Test
     fun `images resolve against the chapter url and take one character`() {
+        val references = mutableMapOf<eu.kanade.tachiyomi.novel.document.ResourceKey, String>()
         val content =
             NovelChapterParser.parse(
                 "<p>Before</p><p><img data-src=\"/i/1.jpg\" src=\"data:image/gif;base64,R0\" alt=\"Map\"></p><img src=\"t.gif\" width=\"1\"><p>After</p>",
                 "https://site.org/novel/c1",
-            )
+            ) { key, uri -> references[key] = uri }
         val image = content.blocks[1] as NovelImageBlock
-        assertEquals("https://site.org/i/1.jpg", image.url)
+        assertEquals("https://site.org/i/1.jpg", references[image.resource])
         assertEquals("Map", image.alt)
         assertEquals(3, content.blocks.size)
         assertEquals("Before\n￼\nAfter", content.text)
@@ -96,7 +101,7 @@ class NovelChapterParserTest {
                 ).blocks
                 .single() as NovelTextBlock
         assertEquals("漢字です", block.text)
-        assertEquals(NovelSpan(0, 2, NovelStyle.RUBY, "かんじ"), block.spans.single())
+        assertEquals(NovelSpan(0, 2, NovelStyle.RUBY, "かんじ", InlinePayload.Ruby("かんじ")), block.spans.single())
     }
 
     @Test
@@ -156,19 +161,53 @@ class NovelChapterParserTest {
                 "<div style=\"font-weight:bold;\"><p>One <i>two</i></p></div>" +
                     "<p style=\"font-size:0.8em;font-family:monospace;\" data-novel-font=\"file:///f.ttf\">Small</p>" +
                     "<p><span style=\"vertical-align:super\">2</span></p>",
+                localResources = setOf("file:///f.ttf"),
             )
         val (first, second, third) = content.blocks.map { it as NovelTextBlock }
-        assertTrue(first.spans.any { it.style == NovelStyle.BOLD && it.start == 0 && it.end >= 3 })
-        assertTrue(first.spans.any { it.style == NovelStyle.BOLD && it.start == 4 && it.end == 7 })
+        assertTrue(first.spans.any { it.style == NovelStyle.BOLD && it.start == 0 && it.end == 7 })
         assertTrue(first.spans.any { it.style == NovelStyle.ITALIC && it.start == 4 && it.end == 7 })
         assertEquals(
-            setOf(NovelStyle.SIZE to "0.8", NovelStyle.MONOSPACE to null, NovelStyle.FONT to "file:///f.ttf"),
+            setOf(NovelStyle.SIZE to "0.8", NovelStyle.MONOSPACE to null, NovelStyle.FONT to null),
             second.spans.map { it.style to it.value }.toSet(),
         )
         assertEquals(NovelStyle.SUPERSCRIPT, third.spans.single().style)
         // A style on an inline element applies once
         val inline = NovelChapterParser.parse("<p><span style=\"font-size:1.5em\">x</span></p>").blocks.single() as NovelTextBlock
         assertEquals(1, inline.spans.size)
+    }
+
+    @Test
+    fun `inherited styles survive breaks and an explicit reset`() {
+        val content =
+            NovelChapterParser.parse(
+                "<div dir='rtl' lang='ar'><b>أ<br><br><em>ب</em><br><br>" +
+                    "<span style='font-weight: normal !important; font-weight: bold'>ج</span></b></div>",
+            )
+        val (one, two, three) = content.blocks.filterIsInstance<NovelTextBlock>()
+        assertEquals(listOf(NovelStyle.BOLD), one.spans.map { it.style })
+        assertEquals(setOf(NovelStyle.BOLD, NovelStyle.ITALIC), two.spans.map { it.style }.toSet())
+        assertTrue(three.spans.none { it.style == NovelStyle.BOLD })
+        assertEquals(TextDirection.RTL, two.style.flow.direction)
+        assertEquals("ar", three.style.flow.language)
+    }
+
+    @Test
+    fun `anchors links significant whitespace and table spans stay typed`() {
+        val html =
+            "<div class='advert-new'><p id='intro'>A <a href='#end'>note</a></p></div>" +
+                "<pre id='end'>  x\u00a0\n  </pre>" +
+                "<table><tr><th rowspan='2'>N</th><th>M</th></tr><tr><td colspan='2'>O</td><td>P</td></tr></table>"
+        val content = NovelChapterParser.parse(html.replace("x\u00a0\n  ", "x&nbsp;\n  "))
+        val first = content.blocks[0] as NovelTextBlock
+        assertEquals(InlinePayload.Link(LinkTarget.Anchor("end")), first.runs.single().payload)
+        assertEquals(0, content.anchors["intro"])
+        val code = content.blocks[1] as NovelTextBlock
+        assertEquals("  x\u00a0\n  ", code.text)
+        assertEquals(code.start, content.anchors["end"])
+        val table = content.blocks[2] as NovelTableBlock
+        assertEquals(2, table.rows[0][0].rowSpan)
+        assertEquals(1, table.rows[1][0].column)
+        assertEquals(2, table.rows[1][0].columnSpan)
     }
 
     @Test

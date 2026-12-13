@@ -2,6 +2,10 @@ package eu.kanade.tachiyomi.novel.plugin
 
 import androidx.preference.PreferenceScreen
 import eu.kanade.tachiyomi.novel.NovelTextSource
+import eu.kanade.tachiyomi.novel.document.ChapterHtml
+import eu.kanade.tachiyomi.novel.document.ChapterKey
+import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
+import eu.kanade.tachiyomi.novel.document.NovelDocumentSource
 import eu.kanade.tachiyomi.novel.runtime.NovelChapterItem
 import eu.kanade.tachiyomi.novel.runtime.NovelItem
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginApi
@@ -114,6 +118,29 @@ open class NovelPluginSource(
     override suspend fun getPageList(chapter: SChapter): List<Page> = listOf(Page(0, chapter.url))
 
     override suspend fun getChapterText(chapter: SChapter): String = withPlugin { it.parseChapter(chapter.url) }
+
+    internal fun documentSource(key: ChapterKey): NovelDocumentSource =
+        HtmlDocumentSource(key, headers) { chapter ->
+            val html = getChapterText(chapter)
+            ChapterHtml(html, chapterBase(chapter))
+        }
+
+    internal suspend fun chapterBase(chapter: SChapter): String {
+        val path = chapter.url
+        if (isAbsolute(path)) return path
+        if (meta.has("resolveUrl")) {
+            val resolved =
+                try {
+                    withTimeoutOrNull(RESOLVE_TIMEOUT_MILLIS) { withPlugin { it.resolveUrl(path, false) } }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            if (!resolved.isNullOrBlank()) return resolved
+        }
+        return join(baseUrl, path)
+    }
 
     override fun getMangaUrl(manga: SManga): String = resolve(manga.url, isNovel = true)
 

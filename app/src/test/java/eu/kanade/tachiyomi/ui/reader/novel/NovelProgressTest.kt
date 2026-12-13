@@ -4,8 +4,11 @@ import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.ofType
+import eu.kanade.tachiyomi.novel.text.NovelChapterParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // 8SIX: novel support, phase 7
@@ -35,6 +38,33 @@ class NovelProgressTest {
                 },
             ),
         )
+    }
+
+    @Test
+    fun `snapshots preserve offsets and completion without mutating the chapter`() {
+        val document = NovelChapterParser.parse("<p>Read&nbsp;&nbsp;this chapter.</p>")
+        val chapter = Chapter.create().apply { last_page_read = 1 }
+        val before = NovelProgress.Snapshot.of(chapter)
+        val offset = document.text.indexOf("this")
+        val reading = NovelProgress.snapshot(before, document, offset, finished = false)
+        assertEquals("Read ".length, reading.storedOffset)
+        assertEquals(offset, document.resolve(reading.location!!))
+        assertEquals(1, chapter.last_page_read)
+        val done = NovelProgress.snapshot(reading, document, offset, finished = true)
+        assertTrue(done.read)
+        assertEquals(1, done.percentLeft)
+        assertEquals(document.length, done.location!!.offset)
+        assertEquals(done, NovelProgress.snapshot(done, document, 1, finished = false))
+        assertFalse(chapter.read)
+    }
+
+    @Test
+    fun `short chapters finish only on exit or advance and seeks do not finish`() {
+        assertFalse(NovelProgress.completes(true, short = true, advanced = false, leaving = false, sought = false))
+        assertTrue(NovelProgress.completes(true, short = true, advanced = false, leaving = true, sought = false))
+        assertTrue(NovelProgress.completes(true, short = false, advanced = true, leaving = false, sought = false))
+        assertFalse(NovelProgress.completes(true, short = false, advanced = true, leaving = true, sought = true))
+        assertFalse(NovelProgress.completes(false, short = false, advanced = true, leaving = true, sought = false))
     }
 
     @Test

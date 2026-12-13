@@ -84,6 +84,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Manga page: the suggestions and related rows have a fixed height, so new cards don't re-measure the whole header, and genre chips are recolored instead of rebuilt when the cover colors arrive.
 - Browse opens with less work: the extensions and migration lists behind the collapsed bottom sheet are only laid out once the sheet starts to open (main-thread CPU while switching tabs fell by about a third in a 9-switch trace).
 - Faster cold start (measured on a Galaxy A54 with 15 extensions, release build: first frame 609 ms → 487 ms median over 6–8 launches). The Library, the download badge, the extension update check and the download-queue tip no longer wait on the main thread for every extension to load: the source and download managers are fetched lazily or off the main thread. The widget picker preview is built once a day, 15 s after start, instead of at every start, and the database recovery notice is read off the main thread.
 - Faster-feeling navigation: the fade-in when a screen opens is 100 ms instead of 150 ms, and the Library fades in over 200 ms instead of 500 ms.

@@ -586,6 +586,7 @@ class MangaHeaderHolder(
 
     /** What the genre chips on screen were built from; null until the first build */
     private var genreChipsKey: List<Any?>? = null
+    private var genreColorsKey: List<Int>? = null
 
     private fun setGenreTags(
         binding: MangaHeaderItemBinding,
@@ -647,14 +648,28 @@ class MangaHeaderHolder(
                 )
             // 8SIX: bind runs on every refresh; inflating the chips again (twice, for the one-line row) is
             // the slowest part of opening a series, so rebuild them only when the genres or colors change
-            val chipsKey = listOf(manga.genre, downloadedColor, textColor, colors[1], binding.mangaGenresRow != null)
+            val chipsKey = listOf(manga.genre, binding.mangaGenresRow != null)
+            val colorsKey = listOf(downloadedColor, textColor, colors[1])
+            if (chipsKey == genreChipsKey && colorsKey == genreColorsKey) {
+                updateGenresRow()
+                return@with
+            }
+            val colorStateList = ColorStateList(states, colors)
+            genreColorsKey = colorsKey
+            // The cover's colors arrive after the first bind: recolor the chips there are instead of
+            // inflating them all again
             if (chipsKey == genreChipsKey) {
+                listOfNotNull(this, binding.mangaGenresRow).forEach { group ->
+                    group.children.forEach { chip ->
+                        (chip as? Chip)?.chipBackgroundColor = colorStateList
+                        (chip as? Chip)?.setTextColor(textColor)
+                    }
+                }
                 updateGenresRow()
                 return@with
             }
             genreChipsKey = chipsKey
             removeAllViews()
-            val colorStateList = ColorStateList(states, colors)
             // 8SIX: the same chips go in the one-line row shown while the description is collapsed
             binding.mangaGenresRow?.removeAllViews()
             if (manga.genre.isNullOrBlank().not()) {
@@ -1010,6 +1025,10 @@ class MangaHeaderHolder(
         val binding = binding!!
         val cards = GlobalSearchCardAdapter(adapter.delegate)
         row.recycler.layoutManager = CarouselLayoutManager()
+        // A known height (the 180dp card plus its 4dp top margin) instead of wrap_content: measuring the
+        // header then doesn't lay the carousel out, and new cards don't re-measure the whole header
+        row.recycler.updateLayoutParams { height = 184.dpToPx }
+        row.recycler.setHasFixedSize(true)
         row.recycler.adapter = cards
         row.progress.isVisible = false
         row.titleMoreIcon.isVisible = onTitleClick != null

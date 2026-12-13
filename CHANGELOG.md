@@ -84,6 +84,8 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Faster-feeling navigation: the fade-in when a screen opens is 100 ms instead of 150 ms, and the Library fades in over 200 ms instead of 500 ms.
+- Recents: the reset-history button uses the neutral icon tint instead of red, and the series row buttons are 48dp wide (they were 45dp).
 - Series screen: the title uses the M3 title-large style instead of a 20sp override, and the chapter sort and filter button has a 48dp touch target (it was about 34dp).
 - Material 3 spacing and type: Recents headers use the M3 title style without a 20sp override and 4/8/16dp spacing, and badge and cover-title text is 12sp.
 - Material 3 consistency: the shared download button is 48dp (the glyph keeps its size), and the icon tints in the category list, repo list, filter sheet and stats screen use `colorOnSurfaceVariant` instead of a fixed gray.

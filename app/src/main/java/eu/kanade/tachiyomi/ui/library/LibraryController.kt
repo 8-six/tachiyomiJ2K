@@ -1311,7 +1311,7 @@ open class LibraryController(
             binding.recyclerLayout
                 .animate()
                 .alpha(1f)
-                .setDuration(500)
+                .setDuration(Motion.SHORT4)
                 .start()
         }
         if (justStarted && freshStart && !isSubClass) {

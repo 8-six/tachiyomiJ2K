@@ -178,7 +178,7 @@
 
                 <ImageButton
                     android:id="@+id/show_more_chapters"
-                    android:layout_width="45dp"
+                    android:layout_width="48dp"
                     android:layout_height="match_parent"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/show_more_chapters"
@@ -193,7 +193,7 @@
 
                 <ImageButton
                     android:id="@+id/remove_history"
-                    android:layout_width="45dp"
+                    android:layout_width="48dp"
                     android:layout_height="match_parent"
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/reset_chapter_history"
@@ -201,7 +201,7 @@
                     android:tooltipText="@string/reset_chapter_history"
                     app:layout_constraintHorizontal_chainStyle="spread"
                     app:srcCompat="@drawable/ic_eye_remove_outline_24dp"
-                    app:tint="@color/holo_red" />
+                    app:tint="?attr/colorOnSurfaceVariant" />
                 <include
                     android:id="@+id/download_button"
                     layout="@layout/download_button"

@@ -146,7 +146,7 @@
 
             <FrameLayout
                 android:id="@+id/play_layout"
-                android:layout_width="45dp"
+                android:layout_width="48dp"
                 android:layout_height="0dp"
                 android:clickable="true"
                 android:focusable="true"

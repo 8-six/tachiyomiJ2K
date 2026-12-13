@@ -129,7 +129,7 @@ class CrossFadeChangeHandler : AnimatorChangeHandler {
             val start = if (toAddedToContainer) 0F else to.alpha
             animatorSet.play(
                 ObjectAnimator.ofFloat(to, View.ALPHA, start, 1f).apply {
-                    duration = Motion.SHORT3
+                    duration = Motion.SHORT2
                     interpolator = Motion.emphasizedDecelerate
                 },
             )

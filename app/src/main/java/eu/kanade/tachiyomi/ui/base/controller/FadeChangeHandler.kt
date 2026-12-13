@@ -35,7 +35,7 @@ class FadeChangeHandler : AnimatorChangeHandler {
                     // 8SIX: an opened page is opaque within the first frames (Material 3 emphasized decelerate)
                     // instead of after a slow-starting 300 ms fade
                     if (isPush) {
-                        duration = Motion.SHORT3
+                        duration = Motion.SHORT2
                         interpolator = Motion.emphasizedDecelerate
                     }
                 },

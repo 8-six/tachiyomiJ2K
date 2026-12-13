@@ -556,6 +556,8 @@
     <string name="current_chapter">Current:</string>
     <string name="next_title">Next:</string>
     <string name="previous_title">Previous:</string>
+    <string name="previous_category">Previous category</string>
+    <string name="next_category">Next category</string>
     <string name="theres_no_next_chapter">There\'s no next chapter</string>
     <string name="theres_no_previous_chapter">There\'s no previous chapter</string>
     <string name="loading_pages">Loading pages…</string>

@@ -165,6 +165,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- Library: the category hopper buttons now announce "Previous category" and "Next category" (they read the chapter-title labels "Previous:" and "Next:"), and the hopper container no longer adds an unlabeled stop for screen readers.
 - Download queue and Extensions sheets: the close button now announces "Close" to screen readers.
 - Recents: the cover that opens a series now has the series title as its screen-reader label.
 - Screen readers: the toolbar back button and the search bar icon now announce "Back" and "Search" (they had no label).

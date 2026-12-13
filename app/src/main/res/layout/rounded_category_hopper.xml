@@ -19,7 +19,8 @@
         android:layout_height="wrap_content"
         android:background="?attr/colorPrimary"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:importantForAccessibility="no">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/up_category"
@@ -27,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             app:iconGravity="textStart"
-            android:contentDescription="@string/previous_title"
+            android:contentDescription="@string/previous_category"
             android:padding="12dp"
             app:icon="@drawable/ic_expand_less_24dp" />
 
@@ -46,7 +47,7 @@
             style="@style/Theme.Widget.ImageBorderlessExpressive.Standard"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:contentDescription="@string/next_title"
+            android:contentDescription="@string/next_category"
             android:padding="12dp"
             app:icon="@drawable/ic_expand_more_24dp" />
     </com.google.android.material.button.MaterialButtonGroup>

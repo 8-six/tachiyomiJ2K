@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
+import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -39,7 +40,9 @@ import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.collapse
 import eu.kanade.tachiyomi.util.view.doOnApplyWindowInsetsCompat
 import eu.kanade.tachiyomi.util.view.expand
+import eu.kanade.tachiyomi.util.view.isCollapsed
 import eu.kanade.tachiyomi.util.view.isExpanded
+import eu.kanade.tachiyomi.util.view.isHidden
 import eu.kanade.tachiyomi.util.view.popupMenu
 import eu.kanade.tachiyomi.util.view.smoothScrollToTop
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
@@ -102,6 +105,31 @@ class ExtensionBottomSheet
             }
             migAdapter?.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
             sheetBehavior = BottomSheetBehavior.from(this)
+            // 8SIX: the pages sit behind the collapsed sheet where nobody sees them, yet laying them
+            // out filled both lists with rows on every visit to Browse, most of that tab's first frame.
+            // They're left out of layout until the sheet starts to open.
+            binding.pager.isVisible = false
+
+            fun showPagerIfOpen() {
+                if (!binding.pager.isVisible && !sheetBehavior.isCollapsed() && !sheetBehavior.isHidden()) {
+                    binding.pager.isVisible = true
+                }
+            }
+            sheetBehavior?.addBottomSheetCallback(
+                object : BottomSheetBehavior.BottomSheetCallback() {
+                    override fun onStateChanged(
+                        bottomSheet: View,
+                        newState: Int,
+                    ) = showPagerIfOpen()
+
+                    override fun onSlide(
+                        bottomSheet: View,
+                        slideOffset: Float,
+                    ) = showPagerIfOpen()
+                },
+            )
+            // A state set before the first layout (restored, or expanded by the controller) skips the callback
+            addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> showPagerIfOpen() }
             // Create recycler and set adapter.
 
             binding.pager.adapter = TabbedSheetAdapter()

@@ -225,7 +225,7 @@ class LibraryHeaderHolder(
         when {
             adapter.mode == SelectableAdapter.Mode.MULTI -> {
                 binding.checkbox.isVisible = !category.isHidden
-                binding.collapseArrow.isVisible = category.isHidden && !adapter.isSingleCategory
+                binding.collapseArrow.isVisible = category.isHidden && adapter.canCollapseCategories
                 binding.updateButton.isVisible = false
                 setSelection()
             }
@@ -236,13 +236,13 @@ class LibraryHeaderHolder(
                 binding.updateButton.isVisible = false
             }
             LibraryUpdateJob.categoryInQueue(category.id) -> {
-                binding.collapseArrow.isVisible = !adapter.isSingleCategory
+                binding.collapseArrow.isVisible = adapter.canCollapseCategories
                 binding.checkbox.isVisible = false
                 binding.updateButton.isVisible = true
                 setRefreshing(true)
             }
             else -> {
-                binding.collapseArrow.isVisible = !adapter.isSingleCategory
+                binding.collapseArrow.isVisible = adapter.canCollapseCategories
                 binding.checkbox.isVisible = false
                 setRefreshing(false)
                 binding.updateButton.isVisible = !adapter.isSingleCategory

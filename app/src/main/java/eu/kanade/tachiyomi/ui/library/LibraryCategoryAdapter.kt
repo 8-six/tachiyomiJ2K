@@ -75,6 +75,11 @@ class LibraryCategoryAdapter(
     val isSingleCategory
         get() = controller?.singleCategory == true || controller?.presenter?.showAllCategories == false
 
+    // 8SIX: a lone group can still be collapsed by tapping its header, so it shows the arrow too; otherwise the
+    // library looked empty with nothing saying why
+    val canCollapseCategories
+        get() = controller?.presenter?.showAllCategories != false
+
     /**
      * Sets a list of manga in the adapter.
      *

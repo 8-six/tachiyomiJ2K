@@ -177,6 +177,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- Library: a group header always shows its collapse arrow, also when it is the only group (for example everything "Not tracked" when grouping by tracking). Tapping a lone header collapsed it with no arrow, so the library looked empty with nothing saying why.
 - Library: the play button, category picker and search no longer block the main thread on database reads, and typing in the search waits 120 ms before filtering.
 - Library grid: the two-line title under each cover was cut in half at large font sizes (1.3x) because its container had a fixed height in sp. The container now wraps its content.
 - Library: the category hopper buttons now announce "Previous category" and "Next category" (they read the chapter-title labels "Previous:" and "Next:"), and the hopper container no longer adds an unlabeled stop for screen readers.

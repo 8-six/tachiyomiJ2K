@@ -62,7 +62,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textStyle="italic"
-            android:textAppearance="?textAppearanceCaption"
+            android:textAppearance="?textAppearanceBodySmall"
             android:textColor="?actionBarTintColor"
             android:visibility="gone"
             tools:visibility="visible"

@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textAppearance="?textAppearanceListItem"
+            android:textAppearance="?textAppearanceBodyLarge"
             tools:text="Vertical seekbar height" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -27,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:textAppearance="?textAppearanceListItem"
+            android:textAppearance="?textAppearanceBodyLarge"
             android:textColor="?attr/colorPrimary"
             tools:text="65%" />
 
@@ -37,7 +37,7 @@
         android:id="@+id/slider_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="?textAppearanceListItemSecondary"
+        android:textAppearance="?textAppearanceBodyMedium"
         android:textColor="?android:textColorSecondary"
         tools:text="Vertical seekbar height summary that can go on for a while and might need to wrap" />
 

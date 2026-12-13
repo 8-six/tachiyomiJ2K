@@ -205,7 +205,7 @@
                 <include
                     android:id="@+id/download_button"
                     layout="@layout/download_button"
-                    android:layout_width="45dp"
+                    android:layout_width="48dp"
                     android:layout_height="match_parent" />
             </LinearLayout>
 

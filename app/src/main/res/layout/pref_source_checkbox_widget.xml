@@ -7,8 +7,8 @@
 
     <ImageButton
         android:id="@+id/source_settings"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/source_settings"
         android:src="@drawable/ic_tune_24dp"

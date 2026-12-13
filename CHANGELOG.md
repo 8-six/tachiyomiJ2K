@@ -184,6 +184,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- The collapsed Extensions and Downloads sheets have the same color as the bottom navigation bar again; since the Material 3 sheet change they showed a lighter band above it.
 - Library: a group header always shows its collapse arrow, also when it is the only group (for example everything "Not tracked" when grouping by tracking). Tapping a lone header collapsed it with no arrow, so the library looked empty with nothing saying why.
 - Library: the play button, category picker and search no longer block the main thread on database reads, and typing in the search waits 120 ms before filtering.
 - Library grid: the two-line title under each cover was cut in half at large font sizes (1.3x) because its container had a fixed height in sp. The container now wraps its content.

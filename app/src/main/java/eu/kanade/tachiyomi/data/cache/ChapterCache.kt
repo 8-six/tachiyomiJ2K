@@ -51,6 +51,9 @@ class ChapterCache(
 
         /** The maximum number of bytes this cache should use to store.  */
         const val PARAMETER_CACHE_SIZE = 50L * 1024 * 1024
+
+        // 8SIX: novel chapter texts share the cache with page lists and images
+        private const val NOVEL_KEY_PREFIX = "novel:"
     }
 
     /** Google Json class used for parsing JSON files.  */
@@ -177,6 +180,38 @@ class ChapterCache(
             editor?.abortUnlessCommitted()
         }
     }
+
+    // 8SIX -->
+
+    /** The HTML of a novel chapter read before, or null. */
+    fun getNovelText(chapter: Chapter): String? =
+        try {
+            diskCache.get(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter)))?.use { it.getString(0) }
+        } catch (e: IOException) {
+            null
+        }
+
+    /** Keeps a novel chapter's HTML, so reading it again needs no network. */
+    fun putNovelText(
+        chapter: Chapter,
+        html: String,
+    ) {
+        var editor: DiskLruCache.Editor? = null
+        try {
+            editor = diskCache.edit(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter))) ?: return
+            editor.newOutputStream(0).sink().buffer().use {
+                it.write(html.toByteArray())
+                it.flush()
+            }
+            diskCache.flush()
+            editor.commit()
+        } catch (e: Exception) {
+            // Ignore: the chapter is fetched again next time
+        } finally {
+            editor?.abortUnlessCommitted()
+        }
+    }
+    // 8SIX <--
 
     /**
      * Returns true if image is in cache.

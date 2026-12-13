@@ -126,7 +126,7 @@ references; nothing is copied.
 | 1. Data model (DB 30, backup) | done | content types on entries and categories, highlights and plugin storage tables; backup fields; migration checked with sqlite3 and on device |
 | 2. LNReader runtime | done | quickjs-kt contexts with limits, bytecode cache, pool; esbuild bundle with polyfills and `@libs/*`; OkHttp bridge, persistent storage, timers; 14 runtime tests + 13 real plugins on recorded responses (JVM). Not wired into the app until phase 3 |
 | 3. Plugins as sources | done | LNReader repos in Extension stores; plugins in the extension list (install, update, uninstall, details, settings); sources with filters, paged chapter lists, `pluginSettings`, hidden-WebView `fetchViaWebview`; All/Manga/Novels row in Browse and global search. Checked on device with Central Novel (browse, filter, details, 2364 chapters). Context start 66–97 ms cached, 178 ms uncached. Reading needs phase 4 |
-| 4. Native text engine (scroll) | todo | |
+| 4. Native text engine (scroll) | done | Jsoup HTML → blocks with char offsets; StaticLayout drawn by custom views, LRU layout cache, background layout; continuous scroll across chapters; offset saved in `last_page_read`, read marking, trackers, history; text in ChapterCache. First frame 13–21 ms after parse on device. One-chapter mode has no setting until phase 6 |
 | 5. Paged mode | todo | |
 | 6. Appearance, fonts, settings tabs | todo | |
 | 7. Novels tab, categories by type, badges | todo | |

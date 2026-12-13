@@ -403,6 +403,25 @@ class PreferencesHelper(
     // 8SIX: sources shown in Browse and global search by content type (-1 all, 0 manga, 1 novel)
     fun sourceContentType() = flowPrefs.getInt("source_content_type", -1)
 
+    // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time)
+    fun novelReadingMode() = flowPrefs.getInt("novel_reading_mode", 0)
+
+    fun novelTextSize() = flowPrefs.getFloat("novel_text_size", 18f)
+
+    fun novelLineHeight() = flowPrefs.getFloat("novel_line_height", 1.5f)
+
+    fun novelParagraphSpacing() = flowPrefs.getFloat("novel_paragraph_spacing", 0.8f)
+
+    fun novelParagraphIndent() = flowPrefs.getFloat("novel_paragraph_indent", 0f)
+
+    fun novelHorizontalMargin() = flowPrefs.getInt("novel_margin_horizontal", 20)
+
+    fun novelVerticalMargin() = flowPrefs.getInt("novel_margin_vertical", 16)
+
+    fun novelJustify() = flowPrefs.getBoolean("novel_justify", false)
+
+    fun novelHyphenation() = flowPrefs.getBoolean("novel_hyphenation", true)
+
     /** Repo URLs (as stored in [extensionRepos]) that are kept in the list but skipped when fetching extensions. */
     fun disabledExtensionRepos() = flowPrefs.getStringSet("disabled_repos", emptySet())
 

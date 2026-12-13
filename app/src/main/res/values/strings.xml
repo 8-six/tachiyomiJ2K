@@ -14,6 +14,8 @@
     <!-- 8SIX: novel support -->
     <string name="novel">Novel</string>
     <string name="novels">Novels</string>
+    <string name="chapter_progress">Chapter progress</string>
+    <string name="no_more_chapters">There are no more chapters</string>
     <string name="manhwa">Manhwa</string>
     <string name="manhua">Manhua</string>
     <string name="comic">Comic</string>

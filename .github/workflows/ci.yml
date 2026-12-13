@@ -1,0 +1,130 @@
+# Checks every push and pull request to next. Four jobs run in parallel: format, static analysis,
+# JVM tests and assemble (with the APK size budget). Nothing here reads a signing secret.
+name: CI
+
+on:
+  pull_request:
+    branches: [next]
+
+  push:
+    branches: [next]
+
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CACHE_READ_ONLY: ${{ github.ref != 'refs/heads/next' }}
+
+jobs:
+  format:
+    name: Format and secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: dprint/check@84bad67496489d795764b52b60d0667746b2961f # v2.7
+        with:
+          dprint-version: 0.67.1
+
+      - name: Secret scan
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner .
+
+      - uses: ./.github/actions/setup
+        with:
+          android-sdk: "false"
+          cache-read-only: ${{ env.CACHE_READ_ONLY }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - run: ./gradlew ktlintCheck
+
+  static:
+    name: detekt, Android Lint, Compose stability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-read-only: ${{ env.CACHE_READ_ONLY }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - run: ./gradlew detekt lintDebug checkComposeStability
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: static-reports-${{ github.sha }}
+          path: |
+            **/build/reports/
+          retention-days: 7
+
+  test:
+    name: JVM tests and screenshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-read-only: ${{ env.CACHE_READ_ONLY }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - run: ./gradlew unitTest
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-reports-${{ github.sha }}
+          path: |
+            **/build/reports/tests/
+            **/build/test-results/
+            **/build/outputs/roborazzi/
+          retention-days: 7
+
+  assemble:
+    name: Assemble and APK size
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-read-only: ${{ env.CACHE_READ_ONLY }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Debug, release (R8, unsigned), size budget, benchmark APK
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:checkReleaseApkSize :benchmark:assembleBenchmarkRelease
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/*universal*.apk
+          retention-days: 14

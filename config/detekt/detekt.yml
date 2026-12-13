@@ -1,0 +1,24 @@
+# Strict detekt: the default config, with every rule active (allRules), and these changes.
+# Any finding fails the build (failOnSeverity = Info in build-logic).
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+comments:
+  # Public classes and functions need KDoc. Properties and enum entries document themselves by name.
+  UndocumentedPublicProperty:
+    active: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  FunctionNameMaxLength:
+    # Test names are sentences in backticks.
+    excludes: ["**/test/**", "**/androidTest/**"]
+
+style:
+  MagicNumber:
+    ignoreAnnotated: ["Preview"]
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true

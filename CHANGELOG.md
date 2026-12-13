@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to Tachi are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## Unreleased
+
+### Added
+
+- Start screen with the planned sections, built with Compose, Material 3 and Navigation 3.
+- Tachi theme with dynamic color on Android 12 and later.
+- Debug ("Tachi Debug") and nightly ("Tachi Nightly") builds install beside the release build and
+  have tinted launcher icons.
+
+### Technical
+
+- New project on an orphan `next` branch: Kotlin 2.5, AGP 9.5, Gradle 9.9, minSdk 29, targetSdk 37.
+- Convention plugins in `build-logic` and a version catalog. Metro for dependency injection, without
+  KSP or kapt.
+- ktlint, strict detekt with compose-rules, Android Lint with compose lint checks, and dprint.
+- JVM tests: JUnit Jupiter, Robolectric Compose UI tests and Roborazzi screenshot tests.
+- Performance layers: Compose stability check and APK size budget in CI, kotlinx-benchmark
+  microbenchmarks, Macrobenchmark startup and frame tests, baseline profile generation.
+- Git hooks through prek, GitHub Actions CI, and nightly and release workflows that stay disabled
+  until Tachi has its own repository.

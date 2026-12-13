@@ -1,0 +1,67 @@
+# Git hooks, run by prek (https://prek.j178.dev). Install once: prek install
+# pre-commit: format staged files, scan for secrets, fix whitespace.
+# commit-msg: Conventional Commits.
+# pre-push: detekt, Android Lint and JVM tests of all modules.
+
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+
+default_stages: [pre-commit]
+
+exclude: ^\.agents/skills/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args:
+          - --strict
+          - --scopes
+          - app,designsystem,ui,common,domain,data,database,network,preferences,testing,library,updates,history,browse,reader,settings,more,source-api,updater,benchmark,microbenchmark,build,ci,deps,docs,e2e,release
+          - build
+          - chore
+          - ci
+          - docs
+          - feat
+          - fix
+          - perf
+          - refactor
+          - revert
+          - style
+          - test
+
+  - repo: local
+    hooks:
+      - id: dprint
+        name: dprint fmt (staged JSON, YAML, TOML, Markdown)
+        language: node
+        additional_dependencies: [dprint@0.67.1]
+        entry: dprint fmt --allow-no-files
+        types_or: [json, yaml, toml, markdown]
+
+      - id: ktlint-format
+        name: ktlint format (staged Kotlin)
+        language: system
+        entry: scripts/hooks/ktlint-format.sh
+        types_or: [kotlin]
+
+      - id: pre-push-checks
+        name: detekt, Android Lint, JVM tests
+        language: system
+        entry: scripts/hooks/pre-push.sh
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

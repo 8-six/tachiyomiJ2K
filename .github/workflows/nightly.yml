@@ -1,0 +1,83 @@
+# Rolling nightly prerelease: on every push to next, build the signed nightly variant
+# (eu.kanade.tachiyomi.nightly, installs beside stable) and replace the single "nightly" prerelease.
+#
+# DISABLED until Tachi has its own repository. This repository's releases feed the existing J2K app's
+# updater, so nothing may publish from here. The job runs only when the repository variable
+# RELEASES_ENABLED is 'true'. See AGENTS.md, section CI and release.
+name: Nightly
+
+on:
+  push:
+    branches: [next]
+
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    if: vars.RELEASES_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          cache-read-only: "true"
+
+      - name: Version
+        run: |
+          sha=$(git rev-parse --short=7 HEAD)
+          echo "SHORT_SHA=$sha" >> "$GITHUB_ENV"
+          echo "TACHI_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "TACHI_VERSION_NAME=nightly-$(date -u +%Y%m%d)-$sha" >> "$GITHUB_ENV"
+
+      - name: Decode keystore
+        run: .github/scripts/decode-keystore.sh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Check and build
+        run: ./gradlew quality unitTest :app:assembleNightly
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Collect APKs
+        run: .github/scripts/collect-apks.sh nightly "$TACHI_VERSION_NAME"
+
+      - name: Publish rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(git rev-parse -q --verify "refs/tags/nightly" || true)
+
+          {
+            echo "Nightly build of \`next\` at $SHORT_SHA ($TACHI_VERSION_NAME, code $TACHI_VERSION_CODE)."
+            echo
+            echo "Installs beside the stable app as **Tachi Nightly** (\`eu.kanade.tachiyomi.nightly\`)."
+            echo
+            .github/scripts/release-notes.sh "${prev:+$prev..}HEAD"
+          } > notes.md
+
+          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+          gh release create nightly dist/* \
+            --prerelease --latest=false --target "$(git rev-parse HEAD)" \
+            --title "Tachi Nightly $TACHI_VERSION_NAME" --notes-file notes.md

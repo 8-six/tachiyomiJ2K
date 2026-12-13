@@ -1,0 +1,27 @@
+# Gradle and build output
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# Android
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets: never commit these
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# OS
+.DS_Store

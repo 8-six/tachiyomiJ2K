@@ -1,0 +1,13 @@
+# Opens the app and checks the start screen. Run on a device: maestro test e2e/maestro
+appId: eu.kanade.tachiyomi
+
+---
+
+- launchApp:
+    clearState: true
+
+- assertVisible: "Welcome to Tachi"
+
+- tapOn: "Browse"
+
+- assertVisible: "Selected"

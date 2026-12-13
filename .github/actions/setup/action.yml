@@ -1,0 +1,41 @@
+name: Set up build
+
+description: JDK 21, Android SDK (platform 37.1, build-tools 37.0.0) and Gradle with build and configuration caches.
+
+inputs:
+  cache-read-only:
+    description: Only read the Gradle cache. True on pull requests and on branches other than next.
+    default: "true"
+
+  cache-encryption-key:
+    description: Key that encrypts the configuration cache in the Gradle cache (secret GRADLE_ENCRYPTION_KEY).
+    default: ""
+
+  android-sdk:
+    description: Install the Android SDK. The format job does not need it.
+    default: "true"
+
+runs:
+  using: composite
+
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 21
+
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      if: inputs.android-sdk == 'true'
+      with:
+        packages: platform-tools
+
+    - name: Install SDK platform and build tools
+      if: inputs.android-sdk == 'true'
+      shell: bash
+      # setup-android already accepted the licenses. Piping `yes` would fail under pipefail (SIGPIPE).
+      run: sdkmanager "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
+
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-read-only: ${{ inputs.cache-read-only }}
+        cache-encryption-key: ${{ inputs.cache-encryption-key }}

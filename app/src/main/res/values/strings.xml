@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Tachi</string>
+    <string name="start_title">Welcome to Tachi</string>
+    <string name="start_subtitle">These sections are on the way.</string>
+    <string name="start_section_library">Library</string>
+    <string name="start_section_updates">Updates</string>
+    <string name="start_section_history">History</string>
+    <string name="start_section_browse">Browse</string>
+    <string name="start_section_more">More</string>
+    <string name="start_section_selected">Selected</string>
+</resources>

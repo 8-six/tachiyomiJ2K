@@ -11,6 +11,9 @@
 
     <!-- Manga Type -->
     <string name="manga">Manga</string>
+    <!-- 8SIX: novel support -->
+    <string name="novel">Novel</string>
+    <string name="novels">Novels</string>
     <string name="manhwa">Manhwa</string>
     <string name="manhua">Manhua</string>
     <string name="comic">Comic</string>

@@ -15,6 +15,8 @@ class RepoItem(
     val repo: String,
     val metadata: RepoMetadata? = null,
     var repoEnabled: Boolean = true,
+    // 8SIX: an LNReader plugin repository
+    val isNovel: Boolean = false,
 ) : AbstractFlexibleItem<RepoHolder>() {
     /**
      * Whether this item is currently selected.
@@ -56,7 +58,7 @@ class RepoItem(
         position: Int,
         payloads: List<Any?>?,
     ) {
-        holder.bind(repo, metadata, repoEnabled)
+        holder.bind(repo, metadata, repoEnabled, isNovel)
         holder.isEditing(isEditing)
         holder.setLoading(isLoading)
     }

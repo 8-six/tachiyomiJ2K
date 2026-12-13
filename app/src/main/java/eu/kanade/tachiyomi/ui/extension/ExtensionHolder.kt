@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.databinding.ExtensionCardItemBinding
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
+import eu.kanade.tachiyomi.extension.model.isNovelPlugin
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.ui.base.holder.BaseFlexibleViewHolder
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -62,6 +63,8 @@ class ExtensionHolder(
         // Set source name
 
         val infoText = mutableListOf(extension.versionName)
+        // 8SIX: LNReader plugins carry a Novel label
+        if (extension.isNovelPlugin) infoText.add(itemView.context.getString(R.string.novel))
         binding.date.isVisible = false
         binding.extDivider.isVisible = false // 8SIX: icon actions need no separator
         if (extension is Extension.Installed && !extension.hasUpdate) {
@@ -101,7 +104,7 @@ class ExtensionHolder(
         }
         binding.lang.isVisible = binding.date.isGone && extension !is Extension.Untrusted
         binding.extTitle.text =
-            if (infoText.size > 1) {
+            if (binding.date.isVisible) {
                 buildSpannedString {
                     append(extension.name + " ")
                     color(binding.extTitle.context.getResourceColor(android.R.attr.textColorSecondary)) {

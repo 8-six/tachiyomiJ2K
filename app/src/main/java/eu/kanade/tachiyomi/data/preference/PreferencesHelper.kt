@@ -397,6 +397,12 @@ class PreferencesHelper(
 
     fun extensionRepos() = flowPrefs.getStringSet("extension_repos", emptySet())
 
+    // 8SIX: LNReader plugin repositories (index URLs), added in the same screen as extension repositories
+    fun novelPluginRepos() = flowPrefs.getStringSet("novel_plugin_repos", emptySet())
+
+    // 8SIX: sources shown in Browse and global search by content type (-1 all, 0 manga, 1 novel)
+    fun sourceContentType() = flowPrefs.getInt("source_content_type", -1)
+
     /** Repo URLs (as stored in [extensionRepos]) that are kept in the list but skipped when fetching extensions. */
     fun disabledExtensionRepos() = flowPrefs.getStringSet("disabled_repos", emptySet())
 

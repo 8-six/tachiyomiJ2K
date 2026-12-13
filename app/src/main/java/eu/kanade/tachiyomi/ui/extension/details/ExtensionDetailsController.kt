@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.data.preference.plusAssign
 import eu.kanade.tachiyomi.databinding.ExtensionDetailControllerBinding
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginSource
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -371,7 +372,8 @@ class ExtensionDetailsController(
             val newScreen = screen.preferenceManager.createPreferenceScreen(context)
             source.setupPreferenceScreen(newScreen)
 
-            val dataStore = SharedPreferencesDataStore(source.sourcePreferences())
+            // 8SIX: LNReader plugin settings live in the plugin's storage
+            val dataStore = (source as? NovelPluginSource.Configurable)?.settings ?: SharedPreferencesDataStore(source.sourcePreferences())
             // Reparent the preferences
             while (newScreen.preferenceCount != 0) {
                 val pref = newScreen.getPreference(0)

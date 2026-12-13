@@ -4,6 +4,7 @@ import android.content.Context
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.novel.NovelSourceRegistry
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
@@ -373,6 +374,8 @@ interface Manga : SManga {
         fun create(source: Long): Manga =
             MangaImpl().apply {
                 this.source = source
+                // 8SIX: entries from novel sources are novels
+                if (NovelSourceRegistry.isNovelSource(source)) contentType = ContentType.NOVEL
             }
 
         fun create(
@@ -384,6 +387,8 @@ interface Manga : SManga {
                 url = pathUrl
                 this.title = title
                 this.source = source
+                // 8SIX: entries from novel sources are novels
+                if (NovelSourceRegistry.isNovelSource(source)) contentType = ContentType.NOVEL
             }
     }
 }

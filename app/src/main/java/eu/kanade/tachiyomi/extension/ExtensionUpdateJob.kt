@@ -26,8 +26,11 @@ import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.data.updater.AppDownloadInstallJob
 import eu.kanade.tachiyomi.extension.api.ExtensionApi
 import eu.kanade.tachiyomi.extension.model.Extension
+import eu.kanade.tachiyomi.extension.model.isNovelPlugin
+import eu.kanade.tachiyomi.extension.model.novelPluginId
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
 import eu.kanade.tachiyomi.util.system.connectivityManager
 import eu.kanade.tachiyomi.util.system.localeContext
 import eu.kanade.tachiyomi.util.system.notification
@@ -45,12 +48,21 @@ class ExtensionUpdateJob(
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result =
         coroutineScope {
-            val pendingUpdates =
+            val extensionUpdates =
                 try {
                     ExtensionApi().checkForUpdates(context)
                 } catch (e: Exception) {
                     return@coroutineScope Result.failure()
                 }
+            // 8SIX: LNReader plugins update with the extensions. They need no installer: when automatic updates are
+            // on and the network allows, they are installed here, and only the ones that failed are notified
+            val novelPlugins = Injekt.get<NovelPluginManager>()
+            runCatching { novelPlugins.findAvailable() }
+            var pluginUpdates = novelPlugins.updatesAsExtensions()
+            if (pluginUpdates.isNotEmpty() && canAutoUpdatePlugins()) {
+                pluginUpdates = pluginUpdates.filter { runCatching { novelPlugins.update(it.novelPluginId) }.getOrNull() == null }
+            }
+            val pendingUpdates = extensionUpdates + pluginUpdates
 
             if (pendingUpdates.isNotEmpty()) {
                 createUpdateNotification(pendingUpdates)
@@ -62,6 +74,14 @@ class ExtensionUpdateJob(
             Result.success()
         }
 
+    private fun canAutoUpdatePlugins(): Boolean {
+        val preferences: PreferencesHelper by injectLazy()
+        val mode = preferences.autoUpdateExtensions()
+        return inputData.getBoolean(RUN_AUTO, true) &&
+            mode != AppDownloadInstallJob.NEVER &&
+            (mode == AppDownloadInstallJob.ALWAYS || !context.connectivityManager.isActiveNetworkMetered)
+    }
+
     private fun createUpdateNotification(extensionsList: List<Extension.Available>) {
         val extensions = extensionsList.toMutableList()
         val preferences: PreferencesHelper by injectLazy()
@@ -69,7 +89,7 @@ class ExtensionUpdateJob(
         val extensionsInstalledByApp by lazy {
             if (preferences.extensionInstaller().get() == ExtensionInstaller.SHIZUKU) {
                 if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                    extensions
+                    extensions.filterNot { it.isNovelPlugin }
                 } else {
                     emptyList()
                 }

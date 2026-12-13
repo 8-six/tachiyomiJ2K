@@ -2,7 +2,11 @@ package eu.kanade.tachiyomi.novel.runtime
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 // 8SIX -->
 
@@ -42,7 +46,16 @@ data class NovelChapterItem(
     val chapterNumber: Double? = null,
     /** The page of the chapter list this chapter is on, for plugins that split it (see [SourceNovel.totalPages]). */
     val page: String? = null,
-)
+    /** A name or a list of names. */
+    val scanlator: JsonElement? = null,
+) {
+    fun scanlatorText(): String? =
+        when (scanlator) {
+            is JsonArray -> scanlator.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.joinToString(", ")
+            is JsonPrimitive -> scanlator.contentOrNull
+            else -> null
+        }?.takeIf(String::isNotBlank)
+}
 
 @Serializable
 data class SourceNovel(

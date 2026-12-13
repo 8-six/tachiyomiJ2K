@@ -4,6 +4,13 @@ import android.graphics.drawable.Drawable
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.serialization.Serializable
 
+// 8SIX: LNReader plugins appear in the extension list as extensions whose package name has this prefix
+const val NOVEL_PLUGIN_PREFIX = "lnreader:"
+
+val Extension.isNovelPlugin: Boolean get() = pkgName.startsWith(NOVEL_PLUGIN_PREFIX)
+
+val Extension.novelPluginId: String get() = pkgName.removePrefix(NOVEL_PLUGIN_PREFIX)
+
 sealed class Extension {
     abstract val name: String
     abstract val pkgName: String

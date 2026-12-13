@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.novel.runtime
 
 import com.dokar.quickjs.QuickJs
+import com.dokar.quickjs.binding.define
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -19,6 +22,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.Closeable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 // 8SIX -->
 
@@ -33,6 +38,10 @@ class NovelJsContext private constructor(
     private val executor: ExecutorService,
     private val dispatcher: CoroutineDispatcher,
 ) : Closeable {
+    /** How long the last start took, per step, for the logs. */
+    var timings: String = ""
+        internal set
+
     lateinit var meta: NovelPluginMeta
         private set
 
@@ -117,6 +126,7 @@ class NovelJsContext private constructor(
             host: NovelJsHost,
             bytecode: NovelBytecodeCache,
         ): NovelJsContext {
+            warmUpTypeConversion()
             val executor =
                 Executors.newSingleThreadExecutor { runnable ->
                     Thread(null, runnable, "NovelJs-$pluginId", THREAD_STACK_BYTES).apply { isDaemon = true }
@@ -131,8 +141,18 @@ class NovelJsContext private constructor(
                         js.maxStackSize = MAX_STACK_BYTES
                         js.evaluationTimeoutMillis = CALL_TIMEOUT_MILLIS
                         host.install(js)
-                        js.evaluate<Any?>(bytecode.runtime(js))
+                        val start = System.nanoTime()
+                        val runtime = bytecode.runtime(js)
+                        val read = System.nanoTime()
+                        js.evaluate<Any?>(runtime)
+                        val ran = System.nanoTime()
                         js.evaluate<Any?>(bytecode.plugin(js, pluginId, pluginCode))
+                        context.timings =
+                            "runtime read %d ms, run %d ms; plugin %d ms".format(
+                                (read - start) / MILLIS,
+                                (ran - read) / MILLIS,
+                                (System.nanoTime() - ran) / MILLIS,
+                            )
                     }
                 }
                 val meta = novelJson.decodeFromString(NovelPluginMeta.serializer(), context.evaluate("__lnr.meta()") as String)
@@ -143,6 +163,28 @@ class NovelJsContext private constructor(
                 context.close()
                 if (e is NovelPluginException) throw e
                 throw NovelPluginException("$pluginId could not be loaded: ${e.message}", cause = e)
+            }
+        }
+
+        private const val MILLIS = 1_000_000L
+
+        private val warmedUp = AtomicBoolean(false)
+
+        /**
+         * quickjs-kt converts the first value a host function returns through kotlin-reflect, whose one-time start costs
+         * about 300 ms on a phone. Done once per process on another thread, it overlaps with loading the runtime.
+         */
+        fun warmUpTypeConversion() {
+            if (!warmedUp.compareAndSet(false, true)) return
+            thread(name = "NovelJs-warmup", isDaemon = true) {
+                runCatching {
+                    runBlocking {
+                        QuickJs.create(Dispatchers.Unconfined).use { js ->
+                            js.define("probe") { function("call") { _ -> null } }
+                            js.evaluate<Any?>("probe.call()")
+                        }
+                    }
+                }
             }
         }
 

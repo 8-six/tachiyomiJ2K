@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.source
 import android.content.Context
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
@@ -17,14 +18,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.util.concurrent.ConcurrentHashMap
 
 class SourceManager(
     private val context: Context,
     private val extensionManager: ExtensionManager,
+    // 8SIX
+    private val novelPluginManager: NovelPluginManager = Injekt.get(),
 ) {
     private val scope = CoroutineScope(Job() + Dispatchers.IO)
 
@@ -46,18 +52,22 @@ class SourceManager(
 
     init {
         scope.launch {
-            extensionManager.installedExtensionsFlow
-                .collectLatest { extensions ->
-                    val mutableMap = ConcurrentHashMap<Long, Source>(mapOf(LocalSource.ID to LocalSource(context)))
-                    extensions.forEach { extension ->
-                        extension.sources.forEach {
-                            mutableMap[it.id] = it
-                            delegatedSources[it.id]?.delegatedHttpSource?.delegate = it as? HttpSource
+            // 8SIX: LNReader plugins are sources too
+            combine(extensionManager.installedExtensionsFlow, novelPluginManager.installedFlow) { extensions, plugins ->
+                extensions to
+                    plugins
+            }.collectLatest { (extensions, plugins) ->
+                val mutableMap = ConcurrentHashMap<Long, Source>(mapOf(LocalSource.ID to LocalSource(context)))
+                extensions.forEach { extension ->
+                    extension.sources.forEach {
+                        mutableMap[it.id] = it
+                        delegatedSources[it.id]?.delegatedHttpSource?.delegate = it as? HttpSource
 //                            registerStubSource(it)
-                        }
                     }
-                    sourcesMapFlow.value = mutableMap
                 }
+                novelPluginManager.sources(plugins).forEach { mutableMap[it.id] = it }
+                sourcesMapFlow.value = mutableMap
+            }
         }
 
 //        scope.launch {

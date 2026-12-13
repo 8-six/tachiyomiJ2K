@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: the restore button of a changed setting, dimmed with the row when the setting is disabled -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:alpha=".38" android:color="?attr/colorOnSurfaceVariant" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
+</selector>

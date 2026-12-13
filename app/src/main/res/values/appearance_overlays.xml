@@ -187,6 +187,8 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Tachiyomi.Rounded.LabelLarge</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Tachiyomi.Rounded.LabelMedium</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Tachiyomi.Rounded.LabelSmall</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Tachiyomi.Rounded.BodyLarge</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Tachiyomi.Rounded.BodyLarge</item>
     </style>
 
     <style name="TextAppearance.Tachiyomi.Serif.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
@@ -287,5 +289,7 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Tachiyomi.Serif.LabelLarge</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Tachiyomi.Serif.LabelMedium</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Tachiyomi.Serif.LabelSmall</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Tachiyomi.Serif.BodyLarge</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Tachiyomi.Serif.BodyLarge</item>
     </style>
 </resources>

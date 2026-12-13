@@ -1588,5 +1588,5 @@
     <string name="restore_default">Restaurar padrão</string>
     <string name="restore_default_">Restaurar padrão: %1$s</string>
     <string name="setting_modified_">%1$s, alterado</string>
-    <string name="settings_modified_hint">Um ponto após o nome de uma opção indica que você a alterou. Toque e segure para restaurar o padrão.</string>
+    <string name="settings_modified_hint">Um asterisco vermelho após o nome de uma opção indica que você a alterou. O botão no fim da linha restaura o padrão.</string>
 </resources>

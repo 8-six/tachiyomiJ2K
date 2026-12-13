@@ -42,6 +42,8 @@
 
     </LinearLayout>
 
+    <include layout="@layout/preference_m3_restore" />
+
     <LinearLayout
         android:id="@android:id/widget_frame"
         android:layout_width="wrap_content"

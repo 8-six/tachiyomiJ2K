@@ -1,15 +1,18 @@
 package eu.kanade.tachiyomi.widget.preference
 
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.view.Gravity
+import android.text.style.ForegroundColorSpan
+import android.view.TouchDelegate
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -118,48 +121,64 @@ class GroupedPreferenceAdapter(
         }
     }
 
-    /** A changed setting gets a dot after its title, and a long press offers to put its default back. */
+    /**
+     * A changed setting gets a red asterisk after its title and a restore button at the end of its row. The button's
+     * icon lines up with the row's end (where a switch would end); next to a switch it sits just before it.
+     */
     private fun markModified(
         holder: PreferenceViewHolder,
         preference: Preference,
     ) {
         val view = holder.itemView
-        val title = holder.findViewById(android.R.id.title) as? TextView
-        if (!PreferenceDefaults.isModified(preference)) {
-            view.setOnLongClickListener(null)
-            view.isLongClickable = false
+        val title = (holder.findViewById(android.R.id.title) ?: holder.findViewById(R.id.slider_title)) as? TextView
+        val restore = holder.findViewById(R.id.restore_default) ?: return
+        view.touchDelegate = null
+        if (title == null || !PreferenceDefaults.isModified(preference)) {
+            restore.isVisible = false
+            restore.setOnClickListener(null)
             title?.contentDescription = null
             return
         }
         val context = view.context
-        title?.let {
-            val text = it.text ?: ""
-            val dot = ModifiedDotSpan(context.getResourceColor(R.attr.colorPrimary), 3.dpToPx.toFloat(), 6.dpToPx.toFloat())
-            it.text = SpannableStringBuilder(text).append(" ", dot, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            it.contentDescription = context.getString(R.string.setting_modified_, text)
+        val text = title.text ?: ""
+        title.text =
+            SpannableStringBuilder(text).append(
+                "\u00A0*",
+                ForegroundColorSpan(context.getResourceColor(R.attr.colorError)),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        title.contentDescription = context.getString(R.string.setting_modified_, text)
+
+        val label = PreferenceDefaults.defaultLabel(preference)
+        val description =
+            if (label != null) context.getString(R.string.restore_default_, label) else context.getString(R.string.restore_default)
+        restore.contentDescription = description
+        TooltipCompat.setTooltipText(restore, description)
+        restore.isVisible = true
+        val inRow = restore.parent === view
+        restore.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            // The 24dp icon has 12dp of touch area around it. Pulled into the row's end padding, the icon ends where a
+            // switch would; pulled into a switch's 16dp start padding, it sits 16dp before the switch. Up and down it
+            // keeps the 48dp button from making a title line taller
+            marginEnd = -RESTORE_INSET.dpToPx
+            topMargin = if (inRow) 0 else -RESTORE_INSET.dpToPx
+            bottomMargin = topMargin
         }
-        view.setOnLongClickListener { anchor ->
-            val label = PreferenceDefaults.defaultLabel(preference)
-            PopupMenu(context, anchor, Gravity.END)
-                .apply {
-                    menu.add(
-                        if (label !=
-                            null
-                        ) {
-                            context.getString(R.string.restore_default_, label)
-                        } else {
-                            context.getString(R.string.restore_default)
-                        },
-                    )
-                    setOnMenuItemClickListener {
-                        if (PreferenceDefaults.restore(preference)) {
-                            val position = holder.bindingAdapterPosition
-                            if (position != RecyclerView.NO_POSITION) notifyItemChanged(position)
-                        }
-                        true
-                    }
-                }.show()
-            true
+        if (!inRow) {
+            // The button reaches past its title line, so the row passes those touches on to keep a 48dp target
+            view.post {
+                if (!restore.isVisible) return@post
+                val area = Rect()
+                restore.getHitRect(area)
+                (view as? ViewGroup)?.offsetDescendantRectToMyCoords(restore.parent as View, area)
+                view.touchDelegate = TouchDelegate(area, restore)
+            }
+        }
+        restore.setOnClickListener {
+            if (PreferenceDefaults.restore(preference)) {
+                val position = holder.bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) notifyItemChanged(position)
+            }
         }
     }
 
@@ -193,5 +212,8 @@ class GroupedPreferenceAdapter(
         /** Tonal icon circle: a 24dp icon with 8dp around it, and its distance to the block's edges. */
         const val ICON_SIZE = 40
         const val ICON_INSET = 12
+
+        /** Touch area around the restore button's icon. */
+        const val RESTORE_INSET = 12
     }
 }

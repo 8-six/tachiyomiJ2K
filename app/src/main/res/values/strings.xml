@@ -1613,7 +1613,7 @@
     <string name="crop">Crop</string>
     <!-- 8SIX: one-line summaries of the main Settings entries -->
     <string name="settings_general_summary">Start screen, shortcuts, language, updates</string>
-    <string name="settings_appearance_summary">Theme, toolbar, manga page, navigation</string>
+    <string name="settings_appearance_summary">Theme, style, manga page, navigation</string>
     <string name="settings_library_summary">Display, categories, updates</string>
     <string name="settings_reader_summary">Reading mode, display, navigation, e-ink</string>
     <string name="settings_downloads_summary">New chapters, download ahead, removal</string>
@@ -1649,5 +1649,5 @@
     <string name="restore_default">Restore default</string>
     <string name="restore_default_">Restore default: %1$s</string>
     <string name="setting_modified_">%1$s, changed</string>
-    <string name="settings_modified_hint">A dot after a setting\'s name means you changed it. Long-press it to restore the default.</string>
+    <string name="settings_modified_hint">A red asterisk after a setting\'s name means you changed it. The button at the end of its row restores the default.</string>
 </resources>

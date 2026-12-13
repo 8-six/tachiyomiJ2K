@@ -12,6 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <com.google.android.material.textview.MaterialTextView
@@ -30,6 +31,8 @@
             android:textAppearance="?textAppearanceBodyLarge"
             android:textColor="?attr/colorPrimary"
             tools:text="65%" />
+
+        <include layout="@layout/preference_m3_restore" />
 
     </LinearLayout>
 

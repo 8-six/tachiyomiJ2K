@@ -39,6 +39,8 @@
                 android:layout_height="wrap_content"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <include layout="@layout/preference_m3_restore" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButtonToggleGroup

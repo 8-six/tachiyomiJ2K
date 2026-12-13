@@ -84,6 +84,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Series screen: the title uses the M3 title-large style instead of a 20sp override, and the chapter sort and filter button has a 48dp touch target (it was about 34dp).
 - Material 3 spacing and type: Recents headers use the M3 title style without a 20sp override and 4/8/16dp spacing, and badge and cover-title text is 12sp.
 - Material 3 consistency: the shared download button is 48dp (the glyph keeps its size), and the icon tints in the category list, repo list, filter sheet and stats screen use `colorOnSurfaceVariant` instead of a fixed gray.
 - Material 3 scale: the cover selection highlight and the scroller bubble use 12dp corners, chip ripples use 16dp, the tab indicator radius no longer grows with font size, and text sizes of 15sp and 17sp moved to 14sp and 16sp (the nearest M3 label and title steps).

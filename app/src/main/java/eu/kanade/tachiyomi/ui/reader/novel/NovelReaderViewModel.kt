@@ -74,7 +74,10 @@ class NovelReaderViewModel(
     private var hasTrackers = false
     private var readStart: Long? = null
 
-    val continuous: Boolean get() = preferences.novelReadingMode().get() == MODE_CONTINUOUS
+    /** Whether chapters follow one another: in continuous scrolling and in paged mode. */
+    val continuous: Boolean get() = preferences.novelReadingMode().get() != MODE_CHAPTER
+
+    val paged: Boolean get() = preferences.novelReadingMode().get() == MODE_PAGED
 
     fun init(
         mangaId: Long,
@@ -249,6 +252,7 @@ class NovelReaderViewModel(
     companion object {
         const val MODE_CONTINUOUS = 0
         const val MODE_CHAPTER = 1
+        const val MODE_PAGED = 2
         const val KEEP_AROUND = 2
     }
 }

@@ -403,7 +403,7 @@ class PreferencesHelper(
     // 8SIX: sources shown in Browse and global search by content type (-1 all, 0 manga, 1 novel)
     fun sourceContentType() = flowPrefs.getInt("source_content_type", -1)
 
-    // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time)
+    // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time, 2 paged)
     fun novelReadingMode() = flowPrefs.getInt("novel_reading_mode", 0)
 
     fun novelTextSize() = flowPrefs.getFloat("novel_text_size", 18f)
@@ -421,6 +421,8 @@ class PreferencesHelper(
     fun novelJustify() = flowPrefs.getBoolean("novel_justify", false)
 
     fun novelHyphenation() = flowPrefs.getBoolean("novel_hyphenation", true)
+
+    fun novelPageAnimation() = flowPrefs.getBoolean("novel_page_animation", true)
 
     /** Repo URLs (as stored in [extensionRepos]) that are kept in the list but skipped when fetching extensions. */
     fun disabledExtensionRepos() = flowPrefs.getStringSet("disabled_repos", emptySet())

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.text.Layout
+import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -12,6 +13,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -22,6 +24,7 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.novel.text.NovelBlock
+import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
@@ -64,6 +67,19 @@ sealed interface NovelReaderItem {
         val message: String,
     ) : NovelReaderItem {
         override val key get() = "e$chapterId"
+    }
+
+    /** A page of a chapter in paged mode. */
+    class Page(
+        override val chapterId: Long,
+        val chapterName: String,
+        val index: Int,
+        val total: Int,
+        val page: NovelPaginator.Page,
+        val content: NovelChapterContent,
+    ) : NovelReaderItem {
+        override val key get() = "p$chapterId:$index"
+        val last get() = index == total - 1
     }
 
     /** The end of the chapter in one-chapter mode, or of the last chapter: a button to the next one. */
@@ -116,6 +132,90 @@ class NovelTextBlockView(
     }
 }
 
+/** Draws one page: slices of the chapter's text layouts, rules, and a footer with the chapter and page number. */
+class NovelPageView(
+    context: Context,
+    private val renderer: NovelTextRenderer,
+) : View(context) {
+    private var item: NovelReaderItem.Page? = null
+    private var style: NovelReaderStyle? = null
+    private var textWidth = 0
+    private var insetTop = 0
+    private var insetBottom = 0
+    private val footerPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
+    private val rulePaint = android.graphics.Paint()
+
+    fun set(
+        item: NovelReaderItem.Page,
+        style: NovelReaderStyle,
+        textWidth: Int,
+        insetTop: Int,
+        insetBottom: Int,
+    ) {
+        this.item = item
+        this.style = style
+        this.textWidth = textWidth
+        this.insetTop = insetTop
+        this.insetBottom = insetBottom
+        footerPaint.textSize = style.footerTextSize
+        footerPaint.color = style.secondaryColor
+        rulePaint.color = ColorUtils.setAlphaComponent(style.textColor, RULE_ALPHA)
+        rulePaint.strokeWidth = resources.displayMetrics.density
+        contentDescription =
+            item.page.slices
+                .filterIsInstance<NovelPaginator.TextSlice>()
+                .joinToString(" ") { slice ->
+                    val block = item.content.blocks[slice.blockIndex] as NovelTextBlock
+                    renderer.layout(item.chapterId, slice.blockIndex, block, textWidth, style).let {
+                        it.text.subSequence(it.getLineStart(slice.firstLine), it.getLineStart(slice.endLine))
+                    }
+                }
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val item = item ?: return
+        val style = style ?: return
+        val left = style.horizontalMargin.toFloat()
+        item.page.slices.forEach { slice ->
+            when (slice) {
+                is NovelPaginator.TextSlice -> {
+                    val block = item.content.blocks[slice.blockIndex] as? NovelTextBlock ?: return@forEach
+                    val layout = renderer.layout(item.chapterId, slice.blockIndex, block, textWidth, style)
+                    val top = layout.getLineTop(slice.firstLine)
+                    canvas.save()
+                    canvas.translate(left, (insetTop + slice.y - top).toFloat())
+                    canvas.clipRect(0, top, layout.width, layout.getLineTop(slice.endLine))
+                    layout.draw(canvas)
+                    canvas.restore()
+                }
+                is NovelPaginator.RuleSlice -> {
+                    val y = insetTop + slice.y + slice.height / 2f
+                    val half = RULE_WIDTH * resources.displayMetrics.density / 2
+                    canvas.drawLine(width / 2f - half, y, width / 2f + half, y, rulePaint)
+                }
+            }
+        }
+        val baseline = height - insetBottom + style.footerHeight - footerPaint.descent()
+        val number = "${item.index + 1} / ${item.total}"
+        val numberWidth = footerPaint.measureText(number)
+        canvas.drawText(number, width - left - numberWidth, baseline, footerPaint)
+        val name =
+            android.text.TextUtils.ellipsize(
+                item.chapterName,
+                footerPaint,
+                (width - 2 * left - numberWidth - style.footerHeight).coerceAtLeast(0f),
+                android.text.TextUtils.TruncateAt.END,
+            )
+        canvas.drawText(name, 0, name.length, left, baseline, footerPaint)
+    }
+
+    private companion object {
+        const val RULE_ALPHA = 0x4D
+        const val RULE_WIDTH = 96
+    }
+}
+
 class NovelReaderAdapter(
     private val renderer: NovelTextRenderer,
     private val listener: Listener,
@@ -134,6 +234,11 @@ class NovelReaderAdapter(
     /** Text width: the list width without the side margins. */
     var textWidth = 0
 
+    /** Paged mode: every row fills the screen, and pages leave room for the system bars. */
+    var paged = false
+    var pageInsetTop = 0
+    var pageInsetBottom = 0
+
     override fun getItemViewType(position: Int): Int =
         when (val item = getItem(position)) {
             is NovelReaderItem.Header -> TYPE_HEADER
@@ -143,6 +248,7 @@ class NovelReaderAdapter(
                     is NovelImageBlock -> TYPE_IMAGE
                     is NovelRuleBlock -> TYPE_RULE
                 }
+            is NovelReaderItem.Page -> if (item.page.image != null) TYPE_PAGE_IMAGE else TYPE_PAGE
             is NovelReaderItem.Loading -> TYPE_LOADING
             is NovelReaderItem.Error -> TYPE_ERROR
             is NovelReaderItem.End -> TYPE_END
@@ -156,6 +262,11 @@ class NovelReaderAdapter(
         val view: View =
             when (viewType) {
                 TYPE_TEXT -> NovelTextBlockView(context)
+                TYPE_PAGE -> NovelPageView(context, renderer)
+                TYPE_PAGE_IMAGE ->
+                    ImageView(context).apply {
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                    }
                 TYPE_IMAGE ->
                     ImageView(context).apply {
                         adjustViewBounds = true
@@ -188,7 +299,8 @@ class NovelReaderAdapter(
                     }
                 else -> messageView(context)
             }
-        view.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val height = if (paged) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+        view.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
         return object : RecyclerView.ViewHolder(view) {}
     }
 
@@ -252,6 +364,18 @@ class NovelReaderAdapter(
                         (view as FrameLayout).getChildAt(0).setBackgroundColor(style.textColor)
                     }
                 }
+            is NovelReaderItem.Page -> {
+                val image = item.page.image
+                if (image != null) {
+                    val block = item.content.blocks[image] as NovelImageBlock
+                    view as ImageView
+                    view.setPadding(style.horizontalMargin, pageInsetTop, style.horizontalMargin, pageInsetBottom)
+                    view.contentDescription = block.alt
+                    view.load(block.url) { headers?.let(::headers) }
+                } else {
+                    (view as NovelPageView).set(item, style, textWidth, pageInsetTop, pageInsetBottom)
+                }
+            }
             is NovelReaderItem.Loading -> Unit
             is NovelReaderItem.Error -> {
                 view.findViewById<TextView>(R.id.title).apply {
@@ -289,7 +413,12 @@ class NovelReaderAdapter(
         override fun areContentsTheSame(
             oldItem: NovelReaderItem,
             newItem: NovelReaderItem,
-        ) = oldItem == newItem
+        ) = if (oldItem is NovelReaderItem.Page && newItem is NovelReaderItem.Page) {
+            // Contents are compared by identity: a chapter's pages are only rebuilt with a new paging
+            oldItem.page === newItem.page && oldItem.total == newItem.total
+        } else {
+            oldItem == newItem
+        }
     }
 
     companion object {
@@ -300,6 +429,8 @@ class NovelReaderAdapter(
         const val TYPE_LOADING = 5
         const val TYPE_ERROR = 6
         const val TYPE_END = 7
+        const val TYPE_PAGE = 8
+        const val TYPE_PAGE_IMAGE = 9
 
         fun dp(
             context: Context,

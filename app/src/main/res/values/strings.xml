@@ -16,6 +16,8 @@
     <string name="novels">Novels</string>
     <string name="chapter_progress">Chapter progress</string>
     <string name="no_more_chapters">There are no more chapters</string>
+    <string name="novel_mode_continuous">Continuous scroll</string>
+    <string name="novel_mode_chapter">One chapter at a time</string>
     <string name="manhwa">Manhwa</string>
     <string name="manhua">Manhua</string>
     <string name="comic">Comic</string>

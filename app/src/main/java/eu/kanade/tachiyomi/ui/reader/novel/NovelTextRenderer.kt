@@ -46,8 +46,14 @@ data class NovelReaderStyle(
     val secondaryColor: Int,
     val linkColor: Int,
     val backgroundColor: Int,
+    /** Paged mode: size of the footer text and the height kept for it under the text. */
+    val footerTextSize: Float,
+    val footerHeight: Int,
 ) {
     companion object {
+        private const val FOOTER_TEXT_SP = 12f
+        private const val FOOTER_HEIGHT_DP = 24f
+
         fun from(
             context: Context,
             preferences: PreferencesHelper,
@@ -69,6 +75,8 @@ data class NovelReaderStyle(
                 secondaryColor = ColorUtils.setAlphaComponent(textColor, 0xA0),
                 linkColor = context.getResourceColor(R.attr.colorPrimary),
                 backgroundColor = context.getResourceColor(android.R.attr.colorBackground),
+                footerTextSize = FOOTER_TEXT_SP * metrics.scaledDensity,
+                footerHeight = (FOOTER_HEIGHT_DP * metrics.density).roundToInt(),
             )
         }
     }

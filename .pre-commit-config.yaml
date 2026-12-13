@@ -30,7 +30,7 @@ repos:
         args:
           - --strict
           - --scopes
-          - app,designsystem,ui,common,domain,data,database,network,preferences,testing,library,updates,history,browse,reader,settings,more,source-api,updater,benchmark,microbenchmark,build,ci,deps,docs,e2e,release
+          - app,designsystem,ui,common,domain,data,database,network,preferences,testing,library,updates,history,browse,reader,reader-manga,reader-novel,reader-shared,settings,more,manga,extensions,downloads,migration,webview,novel,extension,download,track,backup,source-api,source-local,source-novel-plugins,updater,benchmark,microbenchmark,build,ci,deps,docs,e2e,release
           - build
           - chore
           - ci

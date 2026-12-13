@@ -23,19 +23,34 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 
 ## Modules
 
-| Path                                                                                                                            | Gradle path          | Content                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ |
-| `app`                                                                                                                           | `:app`               | `App` (Application), `MainActivity`, Metro graph, Navigation 3 display, start screen |
-| `core/designsystem`                                                                                                             | `:core:designsystem` | `TachiTheme`: dynamic color, typography, shapes                                      |
-| `benchmark`                                                                                                                     | `:benchmark`         | Macrobenchmarks and the baseline profile generator (device only)                     |
-| `microbenchmark`                                                                                                                | `:microbenchmark`    | JVM microbenchmark sample (kotlinx-benchmark)                                        |
-| `build-logic`                                                                                                                   | included build       | Convention plugins                                                                   |
-| `core/ui`, `core/common`, `core/domain`, `core/data`, `core/database`, `core/network`, `core/preferences`, `core/testing`       | none yet             | Placeholders                                                                         |
-| `feature/library`, `feature/updates`, `feature/history`, `feature/browse`, `feature/reader`, `feature/settings`, `feature/more` | none yet             | Placeholders                                                                         |
-| `source-api`                                                                                                                    | none yet             | Extension API. Must keep the `eu.kanade.tachiyomi.source` ABI                        |
-| `updater`                                                                                                                       | none yet             | Notify-and-download updater                                                          |
-| `e2e/maestro`                                                                                                                   | none                 | Maestro flows                                                                        |
-| `docs`                                                                                                                          | none                 | Project documents, such as `docs/performance.md`                                     |
+| Path                                                                                                                      | Gradle path          | Content                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ |
+| `app`                                                                                                                     | `:app`               | `App` (Application), `MainActivity`, Metro graph, Navigation 3 display, start screen |
+| `core/designsystem`                                                                                                       | `:core:designsystem` | `TachiTheme`: dynamic color, typography, shapes                                      |
+| `benchmark`                                                                                                               | `:benchmark`         | Macrobenchmarks and the baseline profile generator (device only)                     |
+| `microbenchmark`                                                                                                          | `:microbenchmark`    | JVM microbenchmark sample (kotlinx-benchmark)                                        |
+| `build-logic`                                                                                                             | included build       | Convention plugins                                                                   |
+| `core/ui`, `core/common`, `core/domain`, `core/data`, `core/database`, `core/network`, `core/preferences`, `core/testing` | none yet             | Placeholders                                                                         |
+| `core/novel`                                                                                                              | none yet             | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
+| `core/extension`                                                                                                          | none yet             | Extension loading, installing and trust                                              |
+| `core/download`                                                                                                           | none yet             | Download queue, storage and chapter files                                            |
+| `core/track`                                                                                                              | none yet             | Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates                                  |
+| `core/backup`                                                                                                             | none yet             | Backup and restore of library, categories, history, tracking, settings               |
+| `feature/library`, `feature/updates`, `feature/history`, `feature/browse`, `feature/settings`, `feature/more`             | none yet             | Placeholders                                                                         |
+| `feature/manga`                                                                                                           | none yet             | Entry details and chapter list                                                       |
+| `feature/reader/manga`                                                                                                    | none yet             | Manga reader: paged and webtoon viewers, page loaders                                |
+| `feature/reader/novel`                                                                                                    | none yet             | Novel reader: text layout, EPUB, highlights and notes                                |
+| `feature/reader/shared`                                                                                                   | none yet             | Parts both readers use: progress, reader menus, color filters                        |
+| `feature/extensions`                                                                                                      | none yet             | Extension list, install, update, trust UI                                            |
+| `feature/downloads`                                                                                                       | none yet             | Download queue screen                                                                |
+| `feature/migration`                                                                                                       | none yet             | Move entries between sources                                                         |
+| `feature/webview`                                                                                                         | none yet             | WebView for source login and Cloudflare challenges                                   |
+| `source-api`                                                                                                              | none yet             | Extension API. Must keep the `eu.kanade.tachiyomi.source` ABI                        |
+| `source-local`                                                                                                            | none yet             | Local source: folders, CBZ, ZIP, EPUB                                                |
+| `source-novel-plugins`                                                                                                    | none yet             | LNReader-compatible novel plugins (JavaScript runtime)                               |
+| `updater`                                                                                                                 | none yet             | Notify-and-download updater                                                          |
+| `e2e/maestro`                                                                                                             | none                 | Maestro flows                                                                        |
+| `docs`                                                                                                                    | none                 | Project documents, such as `docs/performance.md`                                     |
 
 Rule: **add a module to `settings.gradle.kts` only when its folder has code.** An empty folder holds
 a `.gitkeep` and nothing else. An empty module still costs configuration time in every build.
@@ -65,7 +80,9 @@ against them with `compileOnly`. Add a new Gradle plugin in both places.
 
 ## Feature module layout
 
-Each feature module uses the same package layout. `feature/library` holds the template.
+Each feature module uses the same package layout. `feature/library`, `feature/reader/manga` and
+`feature/reader/novel` hold the template. Nested folders such as `feature/reader/manga` become
+Gradle paths such as `:feature:reader:manga`.
 
 ```text
 feature/<name>/src/main/kotlin/eu/kanade/tachiyomi/feature/<name>/
@@ -396,9 +413,11 @@ Conventional Commits, checked by the `commit-msg` hook.
 
 Scopes (optional, one per module or area): `app`, `designsystem`, `ui`, `common`, `domain`, `data`,
 `database`, `network`, `preferences`, `testing`, `library`, `updates`, `history`, `browse`,
-`reader`, `settings`, `more`, `source-api`, `updater`, `benchmark`, `microbenchmark`, `build`, `ci`,
-`deps`, `docs`, `e2e`, `release`. Add a new scope to `.pre-commit-config.yaml` when you add a
-module.
+`reader`, `settings`, `more`, `manga`, `reader-manga`, `reader-novel`, `reader-shared`,
+`extensions`, `downloads`, `migration`, `webview`, `novel`, `extension`, `download`, `track`,
+`backup`, `source-api`, `source-local`, `source-novel-plugins`, `updater`, `benchmark`,
+`microbenchmark`, `build`, `ci`, `deps`, `docs`, `e2e`, `release`. Add a new scope to
+`.pre-commit-config.yaml` when you add a module.
 
 - Subject: imperative mood, lower case first letter, no final period, at most 72 characters.
 - Body: explain why the change is needed. Wrap at 72 characters.

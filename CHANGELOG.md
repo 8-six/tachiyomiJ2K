@@ -21,5 +21,7 @@ All notable changes to Tachi are recorded here. The format follows
 - JVM tests: JUnit Jupiter, Robolectric Compose UI tests and Roborazzi screenshot tests.
 - Performance layers: Compose stability check and APK size budget in CI, kotlinx-benchmark
   microbenchmarks, Macrobenchmark startup and frame tests, baseline profile generation.
+- Placeholder folders for the manga and novel readers, entry details, extensions, downloads,
+  tracking, backup, migration, WebView, local source and LNReader novel plugins.
 - Git hooks through prek, GitHub Actions CI, and nightly and release workflows that stay disabled
   until Tachi has its own repository.

@@ -14,8 +14,10 @@ import com.mikepenz.fastadapter.adapters.ItemAdapter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaCategory
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.databinding.SetCategoriesSheetBinding
 import eu.kanade.tachiyomi.ui.category.ManageCategoryDialog
 import eu.kanade.tachiyomi.ui.main.MainActivity
@@ -59,6 +61,17 @@ class SetCategoriesSheet(
         addingToLibrary,
         onMangaAdded,
     )
+
+    // 8SIX: manga and novels have their own categories; only those of the entries' type are offered
+    private val contentType = listManga.firstOrNull()?.contentType ?: ContentType.MANGA
+
+    init {
+        val keep = categories.indices.filter { categories[it].contentType == contentType || (categories[it].id ?: 0) <= 0 }
+        if (keep.size != categories.size) {
+            preselected = keep.map { preselected[it] }.toTypedArray()
+            categories = keep.map { categories[it] }.toMutableList()
+        }
+    }
 
     private val fastAdapter: FastAdapter<AddCategoryItem>
     private val itemAdapter = ItemAdapter<AddCategoryItem>()
@@ -222,8 +235,13 @@ class SetCategoriesSheet(
 
         binding.cancelButton.setOnClickListener { dismiss() }
         binding.newCategoryButton.setOnClickListener {
-            ManageCategoryDialog(null) {
-                categories = db.getCategories().executeAsBlocking()
+            ManageCategoryDialog(null, contentType) {
+                categories =
+                    db
+                        .getCategories()
+                        .executeAsBlocking()
+                        .ofType(contentType)
+                        .toMutableList()
                 val map = itemAdapter.adapterItems.associate { it.category.id to it.state }
                 itemAdapter.set(
                     categories.mapIndexed { index, category ->

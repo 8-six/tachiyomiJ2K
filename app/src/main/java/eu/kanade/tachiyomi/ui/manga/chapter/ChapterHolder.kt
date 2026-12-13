@@ -11,9 +11,11 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.ChaptersItemBinding
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsAdapter
+import eu.kanade.tachiyomi.ui.reader.novel.NovelProgress
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.isLocal
@@ -66,7 +68,10 @@ class ChapterHolder(
 
         val showPagesLeft = !chapter.read && chapter.last_page_read > 0 && !isLocked
 
-        if (showPagesLeft && chapter.pages_left > 0) {
+        if (showPagesLeft && item.manga.isNovel) {
+            // 8SIX: a novel's position is a character offset; show the percent read
+            statuses.add(itemView.context.getString(R.string.novel_percent_read, NovelProgress.percentRead(chapter) ?: 0))
+        } else if (showPagesLeft && chapter.pages_left > 0) {
             statuses.add(
                 itemView.resources.getQuantityString(
                     R.plurals.pages_left,

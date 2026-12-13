@@ -17,6 +17,16 @@ const val DEVICE_CHARGING = "ac"
 const val DEVICE_BATTERY_NOT_LOW = "battery_not_low"
 
 object PreferenceValues {
+    // 8SIX: Settings → Appearance → Navigation → Novels tab
+    const val NOVELS_TAB_AUTO = 0
+    const val NOVELS_TAB_ALWAYS = 1
+    const val NOVELS_TAB_NEVER = 2
+
+    // 8SIX: Recents type filter
+    const val RECENTS_TYPE_ALL = 0
+    const val RECENTS_TYPE_MANGA = 1
+    const val RECENTS_TYPE_NOVEL = 2
+
     enum class SecureScreenMode(
         val titleResId: Int,
     ) {

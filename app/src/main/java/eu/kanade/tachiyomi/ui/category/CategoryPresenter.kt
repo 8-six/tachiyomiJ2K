@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.category
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.ui.library.LibrarySort
 import eu.kanade.tachiyomi.util.system.executeOnIO
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +38,7 @@ class CategoryPresenter(
         scope.launch(Dispatchers.IO) {
             categories.clear()
             categories.add(newCategory())
-            categories.addAll(db.getCategories().executeAsBlocking())
+            categories.addAll(db.getCategories().executeAsBlocking().ofType(controller.contentType))
             val catItems = categories.map(::CategoryItem)
             withContext(Dispatchers.Main) {
                 controller.setCategories(catItems)
@@ -66,7 +67,7 @@ class CategoryPresenter(
         }
 
         // Create category.
-        val cat = Category.create(name)
+        val cat = Category.create(name).also { it.contentType = controller.contentType }
 
         // Set the new item in the last position.
         cat.order = (categories.maxOfOrNull { it.order } ?: 0) + 1
@@ -74,7 +75,7 @@ class CategoryPresenter(
         // Insert into database.
         cat.mangaSort = LibrarySort.Title.categoryValue
         db.insertCategory(cat).executeAsBlocking()
-        val cats = db.getCategories().executeAsBlocking()
+        val cats = db.getCategories().executeAsBlocking().ofType(controller.contentType)
         val newCat = cats.find { it.name == name } ?: return false
         categories.add(1, newCat)
         reorderCategories(categories)

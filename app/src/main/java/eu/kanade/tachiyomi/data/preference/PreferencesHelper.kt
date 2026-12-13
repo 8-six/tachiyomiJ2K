@@ -403,6 +403,18 @@ class PreferencesHelper(
     // 8SIX: sources shown in Browse and global search by content type (-1 all, 0 manga, 1 novel)
     fun sourceContentType() = flowPrefs.getInt("source_content_type", -1)
 
+    // 8SIX: Novels tab in the navigation (PreferenceValues.NOVELS_TAB_*)
+    fun novelsTab() = flowPrefs.getInt("novels_tab", 0)
+
+    // 8SIX: Recents shows all entries, only manga or only novels (PreferenceValues.RECENTS_TYPE_*)
+    fun recentsContentType() = flowPrefs.getInt("recents_content_type", 0)
+
+    fun novelGroupLibraryBy() = flowPrefs.getInt("novel_group_library_by", 0)
+
+    fun novelLastUsedCategory() = flowPrefs.getInt("novel_last_used_category", 0)
+
+    fun novelLastUsedCategoryAtTop() = flowPrefs.getBoolean("novel_last_used_category_at_top", true)
+
     // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time, 2 paged)
     fun novelReadingMode() = flowPrefs.getInt("novel_reading_mode", 0)
 

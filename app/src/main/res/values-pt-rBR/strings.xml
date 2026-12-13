@@ -35,6 +35,13 @@
     <string name="novel_text_settings">Configurações de texto</string>
     <string name="novel_text">Texto</string>
     <string name="novel_theme">Tema</string>
+    <string name="edit_novel_categories">Editar categorias de novels</string>
+    <string name="novels_tab">Aba Novels</string>
+    <string name="novels_tab_summary">Automático mostra a aba quando a biblioteca tem uma novel ou há um plugin de novel instalado</string>
+    <string name="recents_show_type">Mostrar</string>
+    <string name="novel_content_description">%1$s, novel</string>
+    <string name="novel_percent_read">%1$d%% lido</string>
+    <string name="novel_library_is_empty">Sua biblioteca de novels está vazia. Adicione novels de uma fonte de novels em Navegar.</string>
     <string name="novel_margins">Margens</string>
     <string name="novel_hex_color">Cor em hexadecimal</string>
     <string name="novel_invalid_color">Digite uma cor como #F4ECD8</string>

@@ -15,6 +15,15 @@
         android:orientation="vertical"
         android:background="@android:color/transparent">
 
+        <!-- 8SIX: Recents type filter -->
+        <eu.kanade.tachiyomi.widget.MaterialSpinnerView
+            android:id="@+id/recents_content_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:entries="@array/recents_content_type"
+            app:title="@string/recents_show_type" />
+
         <eu.kanade.tachiyomi.widget.MaterialSpinnerView
             android:id="@+id/show_recents_download"
             android:layout_width="match_parent"

@@ -132,7 +132,9 @@ interface Manga : SManga {
     ): String =
         context
             .getString(
-                when (seriesType(sourceManager = sourceManager)) {
+                // 8SIX: a novel is named as such wherever the series type is shown
+                when (if (contentType == ContentType.NOVEL) -1 else seriesType(sourceManager = sourceManager)) {
+                    -1 -> R.string.novel
                     TYPE_WEBTOON -> R.string.webtoon
                     TYPE_MANHWA -> R.string.manhwa
                     TYPE_MANHUA -> R.string.manhua

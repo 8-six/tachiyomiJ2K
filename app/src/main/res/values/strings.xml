@@ -42,6 +42,13 @@
     <string name="novel_text_settings">Text settings</string>
     <string name="novel_text">Text</string>
     <string name="novel_theme">Theme</string>
+    <string name="edit_novel_categories">Edit novel categories</string>
+    <string name="novels_tab">Novels tab</string>
+    <string name="novels_tab_summary">Automatic shows it when the library has a novel or a novel plugin is installed</string>
+    <string name="recents_show_type">Show</string>
+    <string name="novel_content_description">%1$s, novel</string>
+    <string name="novel_percent_read">%1$d%% read</string>
+    <string name="novel_library_is_empty">Your novel library is empty. Add novels from a novel source in Browse.</string>
     <string name="novel_theme_sample" translatable="false">Aa</string>
     <string name="novel_margins">Margins</string>
     <string name="novel_hex_color">Hex color</string>

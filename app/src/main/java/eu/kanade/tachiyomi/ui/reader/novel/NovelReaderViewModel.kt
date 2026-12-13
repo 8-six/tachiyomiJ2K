@@ -208,6 +208,7 @@ class NovelReaderViewModel(
         chapter: Chapter,
         offset: Int,
         finished: Boolean,
+        length: Int = 0,
     ) {
         val manga = manga ?: return
         val incognito = isIncognitoModeForSource(manga.source, preferences)
@@ -215,6 +216,8 @@ class NovelReaderViewModel(
         val markRead = finished && !chapter.read
         if (chapter.last_page_read == offset && !markRead) return
         chapter.last_page_read = offset
+        // 8SIX: for a novel, pages_left holds the percent left, shown as "n% read"
+        if (length > 0) chapter.pages_left = NovelProgress.percentLeft(offset, length)
         if (markRead) chapter.read = true
         // Not tied to the reader: leaving it must not cancel the save
         launchIO {

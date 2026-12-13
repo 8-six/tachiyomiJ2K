@@ -91,6 +91,12 @@
         <item>@string/color_preset_dark_pages</item>
     </string-array>
 
+    <!-- 8SIX: Recents type filter -->
+    <string-array name="recents_content_type">
+        <item>@string/all</item>
+        <item>@string/manga</item>
+        <item>@string/novels</item>
+    </string-array>
     <string-array name="show_recent_download">
         <item>@string/never</item>
         <item>@string/only_unread</item>

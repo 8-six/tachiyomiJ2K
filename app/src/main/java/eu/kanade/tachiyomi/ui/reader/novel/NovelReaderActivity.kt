@@ -644,7 +644,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 .find { it.id == chapterId } ?: return
         if (loaded.content == null) return
         Timber.d("Novel reader: saving offset %d", offset)
-        viewModel.saveProgress(loaded.chapter, offset, finished = false)
+        viewModel.saveProgress(loaded.chapter, offset, finished = false, length = loaded.content.length)
     }
 
     /** Turns [delta] pages in paged mode, or scrolls most of a screen otherwise. */

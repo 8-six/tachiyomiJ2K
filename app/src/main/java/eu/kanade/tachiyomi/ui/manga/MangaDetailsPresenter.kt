@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.download.model.DownloadQueue
@@ -1010,7 +1011,7 @@ class MangaDetailsPresenter(
      *
      * @return List of categories, not including the default category
      */
-    fun getCategories(): List<Category> = db.getCategories().executeAsBlocking()
+    fun getCategories(): List<Category> = db.getCategories().executeAsBlocking().ofType(manga.contentType) // 8SIX: this entry's type
 
     fun confirmDeletion() {
         launchIO {

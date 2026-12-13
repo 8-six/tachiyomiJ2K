@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaCategory
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.data.track.EnhancedTrackService
 import eu.kanade.tachiyomi.data.track.TrackManager
@@ -200,7 +201,8 @@ fun Manga.addOrRemoveToFavorites(
             }
         }
 
-        val categories = db.getCategories().executeAsBlocking()
+        // 8SIX: a novel goes to a novel category, a manga to a manga one
+        val categories = db.getCategories().executeAsBlocking().ofType(contentType)
         val defaultCategoryId = preferences.defaultCategory()
         val defaultCategory = categories.find { it.id == defaultCategoryId }
         val lastUsedCategories =

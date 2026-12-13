@@ -20,4 +20,7 @@ object ContentType {
 }
 
 val Manga.isNovel: Boolean get() = contentType == ContentType.NOVEL
+
+/** The categories of one content type: manga and novels each have their own. */
+fun <T : Category> List<T>.ofType(contentType: Int): List<T> = filter { it.contentType == contentType }
 // 8SIX <--

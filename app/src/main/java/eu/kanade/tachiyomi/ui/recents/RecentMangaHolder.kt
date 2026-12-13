@@ -23,12 +23,15 @@ import com.google.android.material.shape.CornerFamily
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.ChapterHistory
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.image.coil.loadManga
+import eu.kanade.tachiyomi.data.preference.PreferenceValues.RECENTS_TYPE_ALL
 import eu.kanade.tachiyomi.databinding.RecentMangaItemBinding
 import eu.kanade.tachiyomi.databinding.RecentSubChapterItemBinding
 import eu.kanade.tachiyomi.ui.download.DownloadButton
 import eu.kanade.tachiyomi.ui.manga.chapter.BaseChapterHolder
+import eu.kanade.tachiyomi.ui.reader.novel.NovelProgress
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.isLocal
@@ -191,7 +194,13 @@ class RecentMangaHolder(
         if ((context as? Activity)?.isDestroyed != true) {
             binding.coverThumbnail.loadManga(item.mch.manga)
         }
-        binding.cardLayout.contentDescription = item.mch.manga.title
+        binding.novelBadge.isVisible = item.mch.manga.isNovel && adapter.preferences.recentsContentType().get() == RECENTS_TYPE_ALL
+        binding.cardLayout.contentDescription =
+            if (item.mch.manga.isNovel) {
+                context.getString(R.string.novel_content_description, item.mch.manga.title)
+            } else {
+                item.mch.manga.title
+            }
         if (!item.mch.manga.isLocal()) {
             notifyStatus(
                 if (adapter.isSelected(flexibleAdapterPosition)) Download.State.CHECKED else item.status,
@@ -314,7 +323,12 @@ class RecentMangaHolder(
                     }
                 }
                 item.chapter.id != item.mch.chapter.id -> readLastText(item, !expanded)
-                item.chapter.pages_left > 0 && !item.chapter.read ->
+                // 8SIX: a novel shows the percent read, not pages
+                item.mch.manga.isNovel && NovelProgress.percentRead(item.chapter) != null ->
+                    context.timeSpanFromNow(R.string.read_, item.mch.history.last_read) +
+                        "\n" +
+                        context.getString(R.string.novel_percent_read, NovelProgress.percentRead(item.chapter))
+                item.chapter.pages_left > 0 && !item.chapter.read && !item.mch.manga.isNovel ->
                     context.timeSpanFromNow(R.string.read_, item.mch.history.last_read) +
                         "\n" +
                         itemView.resources.getQuantityString(

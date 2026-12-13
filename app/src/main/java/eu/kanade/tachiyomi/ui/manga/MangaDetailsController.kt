@@ -59,6 +59,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.image.coil.getBestColor
@@ -1134,8 +1135,10 @@ class MangaDetailsController :
     val canMerge: Boolean
         get() {
             val mergeManager = MergeManager()
+            // 8SIX: novel sources do not merge with manga sources
             return !presenter.isLockedFromSearch &&
                 presenter.manga.favorite &&
+                !presenter.manga.isNovel &&
                 (mergeManager.isMerged(presenter.manga) || mergeManager.canMerge(presenter.manga))
         }
 

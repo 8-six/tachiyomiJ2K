@@ -229,6 +229,17 @@ class SettingsAppearanceController : SettingsController() {
                         true
                     }
                 }
+                intListPreference(activity) {
+                    bindTo(preferences.novelsTab())
+                    titleRes = R.string.novels_tab
+                    summaryRes = R.string.novels_tab_summary
+                    entriesRes = arrayOf(R.string.automatic, R.string.always, R.string.never)
+                    entryRange = 0..2
+                    onChange {
+                        listView.post { (activity as? MainActivity)?.updateNovelsTab() }
+                        true
+                    }
+                }
                 // 8SIX <--
 
                 intListPreference(activity) {

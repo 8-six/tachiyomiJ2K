@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.databinding.ChapterSortBottomSheetBinding
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.LocalSource
@@ -213,7 +214,9 @@ class ChaptersSortBottomSheet(
             !locked &&
                 presenter.source is CatalogueSource &&
                 presenter.source.id != MERGED_SOURCE_ID &&
-                presenter.source !is LocalSource
+                presenter.source !is LocalSource &&
+                // 8SIX: suggestions search manga sources
+                !presenter.manga.isNovel
         binding.suggestionsSwitch.isVisible = canSuggest
         binding.suggestionsSwitch.isChecked = presenter.preferences.mangaSuggestions().get() != 0
         binding.suggestionsSwitch.setOnCheckedChangeListener { _, isChecked -> controller.setSuggestionsEnabled(isChecked) }

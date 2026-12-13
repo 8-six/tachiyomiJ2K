@@ -165,6 +165,8 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- Keep the category dialog open when a new category name is empty or already exists, so the name can be corrected.
+- Sort options now announce whether they are selected and their direction to screen readers.
 - About: the "Build time" row showed the raw timestamp as its title because a generated resource shared the label's name; the generated value is now `build_timestamp`. The version also reads the same ("v1.8.1 · abc1234", "r148 · abc1234" on debug builds) in About and the app menu.
 - Browse: the toolbar had two three-dot buttons next to each other; Feeds and Source categories are icons now. The "added to library" and error snackbars sit above the floating Popular/Latest/Filter bar instead of covering it.
 - Library: selected covers get a check mark (not just an outline); the selection toolbar's migrate action uses a swap icon instead of one that looked like sort; the sort button announces its direction to TalkBack; the "Use staggered grid" option says why it is greyed out; "Hide category hopper" reads "While scrolling" instead of "Hides when scrolling".
@@ -232,6 +234,7 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ### Technical
 - Preserve legacy model, preference, tracker and extension API names while making their naming exceptions explicit to ktlint; fix remaining formatting errors.
+- Add Android tests for sort control accessibility states and category name validation.
 - Debug test builds can bundle extensions: with `-PbundleTestExtensions`, the APKs in `testext/assets/testext/` are installed as private extensions on first launch, trusted, and the Keiyoushi repo is added (debug-only `TestExtensionProvider`; see `testext/README.md`). Release and default builds are unaffected.
 - Animation durations that matched a Material 3 duration token (100, 150, 200, 300, 400 ms) now reference `Motion.SHORT2`/`SHORT3`/`SHORT4`/`MEDIUM2`/`MEDIUM4` instead of literals in the library, reader, extension, download, main-activity and controller-transition code and in the edit-manga sheet transitions (values unchanged). Four ad-hoc `displayMetrics.density * N` conversions (source language header, library source icons, edit-manga sheet offset) use the existing `dpToPx` helper.
 - `MangaDetailsPresenter`: the four copies of "change chapters, save, reload, refresh" (mark read, bookmark, bookmark color, hide) share one `editChapters`, and the scanlator setters share `saveScanlatorFields` (about 40 fewer lines).

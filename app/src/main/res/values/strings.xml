@@ -1397,6 +1397,8 @@
     <string name="always">Always</string>
     <string name="always_ask">Always ask</string>
     <string name="ascending">Ascending</string>
+    <!-- Accessibility state for an inactive sort option. -->
+    <string name="sort_not_selected">Not selected</string>
     <string name="automatic">Automatic</string>
     <string name="back">Back</string>
     <string name="beta">BETA</string>

@@ -73,6 +73,11 @@ class ManageCategoryDialog(
         onViewCreated()
         dialog.setOnShowListener {
             binding.title.requestFocus()
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE)?.setOnClickListener {
+                if (onPositiveButtonClick()) {
+                    dialog.dismiss()
+                }
+            }
         }
         dialog.show()
     }

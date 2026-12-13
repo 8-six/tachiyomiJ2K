@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
 import androidx.core.view.updateLayoutParams
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.databinding.SortTextViewBinding
@@ -62,6 +63,8 @@ class SortTextView constructor(
 
         a.recycle()
 
+        updateDrawable()
+
         setOnClickListener {
             state =
                 when (state) {
@@ -83,6 +86,13 @@ class SortTextView constructor(
     }
 
     fun updateDrawable() {
+        val stateDescription =
+            when (state) {
+                State.ASCENDING -> R.string.ascending
+                State.DESCENDING -> R.string.descending
+                State.NONE -> R.string.sort_not_selected
+            }
+        ViewCompat.setStateDescription(this, context.getString(stateDescription))
         with(binding.sortImageView) {
             when (state) {
                 State.ASCENDING -> {

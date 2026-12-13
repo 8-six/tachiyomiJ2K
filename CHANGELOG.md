@@ -88,6 +88,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Settings: moved the extension installer and "Revoke trusted unknown extensions" from Advanced to Browse → Extensions, and the nightly and beta update switches from Advanced to General → Auto-updates, so each topic has one place.
 - Settings look like Android's own Settings (Material 3): each section is one rounded block with 2dp gaps between rows, compact rows, section headers in the accent color and no divider lines. The main page groups its entries, says what each one holds and shows its icons in tonal circles.
 - Settings choices: two or three short options are segmented buttons under the title (for example Density or the side navigation icon alignment); longer lists open a bottom sheet with radio rows instead of a dialog. Settings where several options can be picked keep their dialog.
 - Consistent type and section headers: the Browse source list (and the migration source list) and the Extensions list label their sections like Settings does (title small, primary color) instead of plain body text or a large headline. Text that set a size on top of a Material 3 text style now uses the matching style (tracker search results, chapter count header, category and repo rows, extension rows, library category header, filter tags). Text fields in the category, saved search and tracking dialogs use the Material 3 outlined style, and the extension "Update all" button and tab labels use Material 3 styles.

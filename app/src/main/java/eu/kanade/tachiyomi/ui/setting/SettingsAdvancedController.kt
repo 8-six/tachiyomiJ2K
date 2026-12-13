@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.setting
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.webkit.WebStorage
@@ -24,11 +23,6 @@ import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob.Target
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys
-import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
-import eu.kanade.tachiyomi.data.updater.AppUpdateJob
-import eu.kanade.tachiyomi.extension.ShizukuInstaller
-import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
-import eu.kanade.tachiyomi.extension.util.TrustExtension
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.PREF_DOH_360
 import eu.kanade.tachiyomi.network.PREF_DOH_ADGUARD
@@ -45,7 +39,6 @@ import eu.kanade.tachiyomi.ui.setting.database.ClearDatabaseController
 import eu.kanade.tachiyomi.ui.setting.debug.DebugController
 import eu.kanade.tachiyomi.util.CrashLogUtil
 import eu.kanade.tachiyomi.util.system.disableItems
-import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.localeContext
@@ -61,7 +54,6 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.Headers
-import rikka.sui.Sui
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -78,8 +70,6 @@ class SettingsAdvancedController : SettingsController() {
     private val coverCache: CoverCache by injectLazy()
 
     private val downloadManager: DownloadManager by injectLazy()
-
-    val trustExtension: TrustExtension by injectLazy()
 
     private val isUpdaterEnabled = BuildConfig.INCLUDE_UPDATER
 
@@ -144,45 +134,6 @@ class SettingsAdvancedController : SettingsController() {
 
                     onClick {
                         openInBrowser("https://dontkillmyapp.com/")
-                    }
-                }
-            }
-
-            if (isUpdaterEnabled) {
-                switchPreference {
-                    titleRes = R.string.update_to_nightly
-                    summaryRes = R.string.update_to_nightly_summary
-                    bindTo(preferences.checkForNightly())
-
-                    onChange {
-                        // The check is more frequent for nightlies
-                        AppUpdateJob.setupTask(context, nightly = it as Boolean)
-                        true
-                    }
-                }
-                switchPreference {
-                    titleRes = R.string.check_for_beta_releases
-                    summaryRes = R.string.try_new_features
-                    bindTo(preferences.checkForBetas())
-                    // 8SIX -->
-                    // Nightlies are checked instead of releases while on, so the beta choice has no effect
-                    preferences.checkForNightly().asImmediateFlowIn(viewScope) { isEnabled = !it }
-                    // 8SIX <--
-
-                    onChange {
-                        it as Boolean
-                        if (it != BuildConfig.BETA) {
-                            activity!!
-                                .materialAlertDialog()
-                                .setTitle(R.string.warning)
-                                .setMessage(if (it) R.string.warning_enroll_into_beta else R.string.warning_unenroll_from_beta)
-                                .setPositiveButton(android.R.string.ok) { _, _ -> isChecked = it }
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show()
-                            false
-                        } else {
-                            true
-                        }
                     }
                 }
             }
@@ -379,62 +330,6 @@ class SettingsAdvancedController : SettingsController() {
                             return@onChange false
                         }
                         true
-                    }
-                }
-            }
-
-            preferenceCategory {
-                titleRes = R.string.extensions
-
-                intListPreference(activity) {
-                    bindTo(preferences.extensionInstaller())
-                    titleRes = R.string.ext_installer_pref
-                    entriesRes =
-                        arrayOf(
-                            R.string.default_value,
-                            R.string.ext_installer_shizuku,
-                            R.string.ext_installer_private,
-                        )
-                    entryValues =
-                        listOf(
-                            ExtensionInstaller.PACKAGE_INSTALLER,
-                            ExtensionInstaller.SHIZUKU,
-                            ExtensionInstaller.PRIVATE,
-                        )
-
-                    onChange {
-                        it as Int
-                        if (it == ExtensionInstaller.SHIZUKU) {
-                            return@onChange if (!context.isPackageInstalled(ShizukuInstaller.shizukuPkgName) && !Sui.isSui()) {
-                                context
-                                    .materialAlertDialog()
-                                    .setTitle(R.string.ext_installer_shizuku)
-                                    .setMessage(R.string.ext_installer_shizuku_unavailable_dialog)
-                                    .setPositiveButton(R.string.download) { _, _ ->
-                                        openInBrowser(ShizukuInstaller.downloadLink)
-                                    }.setNegativeButton(android.R.string.cancel, null)
-                                    .show()
-                                false
-                            } else {
-                                true
-                            }
-                        }
-                        true
-                    }
-                }
-                infoPreference(R.string.ext_installer_summary).apply {
-                    preferences.extensionInstaller().asImmediateFlowIn(viewScope) {
-                        isVisible =
-                            it != ExtensionInstaller.PACKAGE_INSTALLER &&
-                            Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-                    }
-                }
-                preference {
-                    titleRes = R.string.ext_revoke_trust
-
-                    onClick {
-                        trustExtension.revokeAll()
-                        activity?.toast(R.string.requires_app_restart)
                     }
                 }
             }

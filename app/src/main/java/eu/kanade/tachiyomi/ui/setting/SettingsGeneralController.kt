@@ -11,9 +11,12 @@ import androidx.core.os.LocaleListCompat
 import androidx.preference.PreferenceScreen
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.data.updater.AppDownloadInstallJob
+import eu.kanade.tachiyomi.data.updater.AppUpdateJob
 import eu.kanade.tachiyomi.util.lang.addBetaTag
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
+import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.systemLangContext
 import java.util.Date
 import java.util.Locale
@@ -115,16 +118,55 @@ class SettingsGeneralController : SettingsController() {
                 }
             }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isUpdaterEnabled) {
+            if (isUpdaterEnabled) {
+                // 8SIX: every app update setting in one block (nightly and beta came from Advanced)
                 preferenceCategory {
                     titleRes = R.string.auto_updates
 
-                    intListPreference(activity) {
-                        key = Keys.shouldAutoUpdate
-                        titleRes = R.string.auto_update_app
-                        entryRange = 0..2
-                        entriesRes = arrayOf(R.string.over_any_network, R.string.over_wifi_only, R.string.dont_auto_update)
-                        defaultValue = AppDownloadInstallJob.ONLY_ON_UNMETERED
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        intListPreference(activity) {
+                            key = Keys.shouldAutoUpdate
+                            titleRes = R.string.auto_update_app
+                            entryRange = 0..2
+                            entriesRes = arrayOf(R.string.over_any_network, R.string.over_wifi_only, R.string.dont_auto_update)
+                            defaultValue = AppDownloadInstallJob.ONLY_ON_UNMETERED
+                        }
+                    }
+                    switchPreference {
+                        titleRes = R.string.update_to_nightly
+                        summaryRes = R.string.update_to_nightly_summary
+                        bindTo(preferences.checkForNightly())
+
+                        onChange {
+                            // The check is more frequent for nightlies
+                            AppUpdateJob.setupTask(context, nightly = it as Boolean)
+                            true
+                        }
+                    }
+                    switchPreference {
+                        titleRes = R.string.check_for_beta_releases
+                        summaryRes = R.string.try_new_features
+                        bindTo(preferences.checkForBetas())
+                        // 8SIX -->
+                        // Nightlies are checked instead of releases while on, so the beta choice has no effect
+                        preferences.checkForNightly().asImmediateFlowIn(viewScope) { isEnabled = !it }
+                        // 8SIX <--
+
+                        onChange {
+                            it as Boolean
+                            if (it != BuildConfig.BETA) {
+                                activity!!
+                                    .materialAlertDialog()
+                                    .setTitle(R.string.warning)
+                                    .setMessage(if (it) R.string.warning_enroll_into_beta else R.string.warning_unenroll_from_beta)
+                                    .setPositiveButton(android.R.string.ok) { _, _ -> isChecked = it }
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .show()
+                                false
+                            } else {
+                                true
+                            }
+                        }
                     }
                 }
             }

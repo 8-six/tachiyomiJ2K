@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.setting
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
@@ -13,17 +14,26 @@ import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.data.updater.AppDownloadInstallJob
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionUpdateJob
+import eu.kanade.tachiyomi.extension.ShizukuInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
+import eu.kanade.tachiyomi.extension.util.TrustExtension
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.migration.MigrationController
 import eu.kanade.tachiyomi.ui.source.browse.repos.RepoController
 import eu.kanade.tachiyomi.ui.source.searchhistory.clearSearchHistory
+import eu.kanade.tachiyomi.util.system.isPackageInstalled
+import eu.kanade.tachiyomi.util.system.materialAlertDialog
+import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.view.openInBrowser
 import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
+import rikka.sui.Sui
 import uy.kohesive.injekt.injectLazy
 
 class SettingsBrowseController : SettingsController() {
+    private val trustExtension: TrustExtension by injectLazy()
+
     val sourceManager: SourceManager by injectLazy()
     var updatedExtNotifPref: SwitchPreferenceCompat? = null
 
@@ -113,6 +123,59 @@ class SettingsBrowseController : SettingsController() {
                         }
                     preferences.automaticExtUpdates().asImmediateFlowIn(viewScope) { value ->
                         arrayOf(intPref, infoPref, switchPref).forEach { it?.isVisible = value }
+                    }
+                }
+
+                // 8SIX: moved from Advanced, so every extension setting is in one place
+                intListPreference(activity) {
+                    bindTo(preferences.extensionInstaller())
+                    titleRes = R.string.ext_installer_pref
+                    entriesRes =
+                        arrayOf(
+                            R.string.default_value,
+                            R.string.ext_installer_shizuku,
+                            R.string.ext_installer_private,
+                        )
+                    entryValues =
+                        listOf(
+                            ExtensionInstaller.PACKAGE_INSTALLER,
+                            ExtensionInstaller.SHIZUKU,
+                            ExtensionInstaller.PRIVATE,
+                        )
+
+                    onChange {
+                        it as Int
+                        if (it == ExtensionInstaller.SHIZUKU) {
+                            return@onChange if (!context.isPackageInstalled(ShizukuInstaller.shizukuPkgName) && !Sui.isSui()) {
+                                context
+                                    .materialAlertDialog()
+                                    .setTitle(R.string.ext_installer_shizuku)
+                                    .setMessage(R.string.ext_installer_shizuku_unavailable_dialog)
+                                    .setPositiveButton(R.string.download) { _, _ ->
+                                        openInBrowser(ShizukuInstaller.downloadLink)
+                                    }.setNegativeButton(android.R.string.cancel, null)
+                                    .show()
+                                false
+                            } else {
+                                true
+                            }
+                        }
+                        true
+                    }
+                }
+                infoPreference(R.string.ext_installer_summary).apply {
+                    preferences.extensionInstaller().asImmediateFlowIn(viewScope) {
+                        isVisible =
+                            it != ExtensionInstaller.PACKAGE_INSTALLER &&
+                            Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                    }
+                }
+                preference {
+                    titleRes = R.string.ext_revoke_trust
+
+                    onClick {
+                        trustExtension.revokeAll()
+                        activity?.toast(R.string.requires_app_restart)
                     }
                 }
             }

@@ -192,6 +192,12 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- Settings: Density (Appearance) now also tightens the settings rows; before it only changed chapter, extension, Recents and library rows, so it seemed to do nothing on most screens. Rows never go below a 48dp touch target.
+- Settings: the last block of every settings page keeps 24dp above the navigation bar (it touched the 3-button bar), and the main page's icon circles sit 12dp from the block's start, top and bottom edges alike.
+- Settings: the unselected options of a two or three way choice are tonal buttons (secondary container) instead of a fill close to the block's own color, so each option reads as a button.
+- Settings: the theme picker has room above, between and below its two rows, its labels match the section style, and it scrolls inside the rounded block instead of running past it.
+- Edit categories: the "No categories yet" hint sits under the "Create new category" block wherever the list puts it; it overlapped the block with the large toolbar.
+- Library compact grid: a stronger fade and a text shadow behind the title and authors, so they stay legible on bright covers.
 - The collapsed Extensions and Downloads sheets have the same color as the bottom navigation bar again; since the Material 3 sheet change they showed a lighter band above it.
 - Library: a group header always shows its collapse arrow, also when it is the only group (for example everything "Not tracked" when grouping by tracking). Tapping a lone header collapsed it with no arrow, so the library looked empty with nothing saying why.
 - Library: the play button, category picker and search no longer block the main thread on database reads, and typing in the search waits 120 ms before filtering.

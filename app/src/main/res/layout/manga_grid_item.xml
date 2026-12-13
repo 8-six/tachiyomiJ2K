@@ -124,6 +124,9 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:textColor="@android:color/white"
+                android:shadowColor="#CC000000"
+                android:shadowDy="1"
+                android:shadowRadius="4"
                 android:textSize="12sp"
                 tools:text="Sample name" />
 

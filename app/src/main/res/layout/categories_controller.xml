@@ -21,7 +21,6 @@
         style="?textAppearanceBodyMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="160dp"
         android:gravity="center"
         android:paddingStart="32dp"
         android:paddingEnd="32dp"

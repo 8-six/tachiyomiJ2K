@@ -5,4 +5,6 @@
     <item name="action_remove_from_library" type="id"/>
     <!-- 8SIX: GroupedCardsDecoration remembers the corners it last gave a row -->
     <item name="grouped_card_corners" type="id"/>
+    <!-- 8SIX: a settings row's own vertical padding, before Density shrinks it -->
+    <item name="density_base_padding" type="id" />
 </resources>

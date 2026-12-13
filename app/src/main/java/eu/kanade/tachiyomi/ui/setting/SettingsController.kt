@@ -4,6 +4,7 @@ import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.TypedValue
@@ -28,6 +29,7 @@ import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.main.FloatingSearchInterface
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.view.BackHandlerControllerInterface
 import eu.kanade.tachiyomi.util.view.activityBinding
@@ -66,6 +68,22 @@ abstract class SettingsController :
         val view = super.onCreateView(inflater, container, savedInstanceState)
         view.backgroundColor = view.context.getResourceColor(R.attr.background)
         scrollViewWith(listView, padBottom = true)
+        // 8SIX: the last block keeps some room above the navigation bar (3-button navigation)
+        listView.addItemDecoration(
+            object : RecyclerView.ItemDecoration() {
+                override fun getItemOffsets(
+                    outRect: Rect,
+                    view: View,
+                    parent: RecyclerView,
+                    state: RecyclerView.State,
+                ) {
+                    val position = parent.getChildAdapterPosition(view)
+                    if (position != RecyclerView.NO_POSITION && position == (parent.adapter?.itemCount ?: 0) - 1) {
+                        outRect.bottom = 24.dpToPx
+                    }
+                }
+            },
+        )
         return view
     }
 

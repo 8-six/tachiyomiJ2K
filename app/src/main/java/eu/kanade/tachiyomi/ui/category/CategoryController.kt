@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.category.CategoryPresenter.Companion.CREATE_CATEGORY_ORDER
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.materialAlertDialog
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.liftAppbarWith
@@ -99,6 +100,16 @@ class CategoryController(
      */
     override fun onViewCreated(view: View) {
         super.onViewCreated(view)
+        binding.recycler.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeEmptyHint() }
+        binding.recycler.addOnScrollListener(
+            object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+                override fun onScrolled(
+                    recyclerView: androidx.recyclerview.widget.RecyclerView,
+                    dx: Int,
+                    dy: Int,
+                ) = placeEmptyHint()
+            },
+        )
         liftAppbarWith(binding.recycler, true, changeMarginsInstead = true)
 
         adapter = CategoryAdapter(this@CategoryController)
@@ -144,6 +155,14 @@ class CategoryController(
         adapter.updateDataSet(categories)
         // 8SIX: explain the otherwise blank screen
         binding.emptyHint.isVisible = categories.none { it.category.order != CREATE_CATEGORY_ORDER }
+        placeEmptyHint()
+    }
+
+    // 8SIX: the hint sits under the "Create new category" block wherever the list puts it (toolbar size, insets)
+    private fun placeEmptyHint() {
+        if (!binding.emptyHint.isVisible) return
+        val first = binding.recycler.getChildAt(0) ?: return
+        binding.emptyHint.translationY = (binding.recycler.top + first.bottom + 24.dpToPx - binding.emptyHint.top).toFloat()
     }
 
     /**

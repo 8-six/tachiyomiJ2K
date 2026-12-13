@@ -267,7 +267,7 @@
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/vertical_seekbar_placement"
-                    style="@style/Widget.Tachiyomi.MaterialButtonGroup.Connected"
+                    style="@style/Widget.Tachiyomi.SegmentedGroup"
                     android:layout_width="wrap_content"
                     app:singleSelection="true"
                     app:selectionRequired="true"
@@ -281,14 +281,14 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/place_left_button"
                         app:toggleCheckedStateOnClick="true"
-                        style="@style/Widget.Tachiyomi.Button.OutlinedButton.Icon"
+                        style="@style/Widget.Tachiyomi.SegmentedButton"
                         android:layout_marginEnd="4dp"
                         tools:checked="true"
                         android:text="@string/left" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/place_right_button"
                         app:toggleCheckedStateOnClick="true"
-                        style="@style/Widget.Tachiyomi.Button.OutlinedButton.Icon"
+                        style="@style/Widget.Tachiyomi.SegmentedButton"
                         android:layout_marginEnd="4dp"
                         tools:checked="false"
                         android:text="@string/right" />

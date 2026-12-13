@@ -151,18 +151,19 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <!-- 8SIX: one button of a segmented choice in settings -->
-    <style name="Widget.Tachiyomi.SegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+    <!-- 8SIX: a choice in settings as a Material 3 Expressive connected button group: 2dp apart, small inner
+         corners, and the picked button morphs into a full pill and fills with the primary color -->
+    <style name="Widget.Tachiyomi.SegmentedGroup" parent="Widget.Material3Expressive.MaterialButtonToggleGroup" />
+
+    <style name="Widget.Tachiyomi.SegmentedButton" parent="Widget.Material3Expressive.Button">
+        <item name="android:checkable">true</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:minHeight">40dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="iconPadding">6dp</item>
-        <item name="iconSize">18dp</item>
-        <item name="iconGravity">textStart</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="backgroundTint">@color/segmented_button_background</item>
         <item name="android:textColor">@color/segmented_button_text</item>
         <item name="iconTint">@color/segmented_button_text</item>

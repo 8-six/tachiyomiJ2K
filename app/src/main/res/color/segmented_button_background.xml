@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 8SIX: Material 3 segmented button container: secondary container when selected -->
+<!-- 8SIX: connected button group: primary when picked, a raised tonal surface otherwise -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="?attr/colorSecondaryContainer" />
-    <item android:color="@android:color/transparent" />
+    <item android:state_enabled="false" android:alpha="0.12" android:color="?attr/colorOnSurface" />
+    <item android:state_checked="true" android:color="?attr/colorPrimary" />
+    <item android:color="?attr/colorSurfaceContainerHighest" />
 </selector>

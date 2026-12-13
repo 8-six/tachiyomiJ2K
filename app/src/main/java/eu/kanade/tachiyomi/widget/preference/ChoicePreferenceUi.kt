@@ -44,14 +44,10 @@ object ChoicePreferenceUi {
             button.text = entry
             button.isEnabled = enabled
             button.isChecked = index == selected
-            button.icon = if (index == selected) button.context.getDrawable(R.drawable.ic_check_24dp) else null
         }
         group.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
             val index = buttons.indexOfFirst { it.id == checkedId }
-            buttons.forEachIndexed { i, button ->
-                button.icon = if (i == index) button.context.getDrawable(R.drawable.ic_check_24dp) else null
-            }
             if (index != selected) onPick(index)
         }
     }

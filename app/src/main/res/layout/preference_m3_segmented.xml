@@ -43,8 +43,7 @@
 
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/segmented_group"
-        style="@style/Widget.Material3.MaterialButtonToggleGroup"
-        android:spacing="0dp"
+        style="@style/Widget.Tachiyomi.SegmentedGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

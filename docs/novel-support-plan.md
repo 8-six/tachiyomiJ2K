@@ -1,5 +1,7 @@
 # Suporte a novels: pesquisa e plano
 
+Continuação das fases 0–13: [plano de paridade das extensões LNReader](novel-extensions-plan.md).
+
 Status: plano aprovado nas decisões abaixo; nada implementado ainda.
 Referências estudadas (dez/2026): `LNReader/lnreader-plugins` (394 plugins, API v3), `LNReader/lnreader` (host oficial),
 `BunoriApp/bunori_lnreader_runtime` + `BunoriApp/Bunori` (host Kotlin/QuickJS), `PineappleTwilight/hyoukan` (leitor de

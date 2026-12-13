@@ -10,11 +10,14 @@ import com.pushtorefresh.storio.sqlite.queries.DeleteQuery
 import com.pushtorefresh.storio.sqlite.queries.InsertQuery
 import com.pushtorefresh.storio.sqlite.queries.UpdateQuery
 import eu.kanade.tachiyomi.data.database.memoAdapter
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaImpl
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_ARTIST
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_AUTHOR
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_CHAPTER_FLAGS
+import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_CONTENT_TYPE
+import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_CONTENT_TYPE_LOCKED
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_DATE_ADDED
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_DESCRIPTION
 import eu.kanade.tachiyomi.data.database.tables.MangaTable.COL_FAVORITE
@@ -85,6 +88,10 @@ class MangaPutResolver : DefaultPutResolver<Manga>() {
             put(COL_PREFERRED_TRACKER, obj.preferred_tracker)
             put(COL_UPDATE_STRATEGY, obj.update_strategy.let(updateStrategyAdapter::encode))
             put(COL_MEMO, obj.memo.let(memoAdapter::encode))
+            // 8SIX -->
+            put(COL_CONTENT_TYPE, obj.contentType)
+            put(COL_CONTENT_TYPE_LOCKED, if (obj.contentTypeLocked) 1 else 0)
+            // 8SIX <--
         }
 }
 
@@ -119,6 +126,9 @@ interface BaseMangaGetResolver {
                 updateStrategyAdapter::decode,
             )
         memo = cursor.getString(cursor.getColumnIndex(COL_MEMO)).orEmpty().let(memoAdapter::decode)
+        // 8SIX: queries listing their own columns may leave these out; they then read as manga
+        cursor.getColumnIndex(COL_CONTENT_TYPE).takeIf { it >= 0 }?.let { contentType = ContentType.sanitize(cursor.getInt(it)) }
+        cursor.getColumnIndex(COL_CONTENT_TYPE_LOCKED).takeIf { it >= 0 }?.let { contentTypeLocked = cursor.getInt(it) == 1 }
     }
 }
 

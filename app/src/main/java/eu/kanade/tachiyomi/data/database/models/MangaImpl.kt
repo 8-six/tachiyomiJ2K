@@ -104,6 +104,12 @@ open class MangaImpl : Manga {
     @Suppress("ktlint:standard:property-naming")
     override var preferred_tracker: Int = 0
 
+    // 8SIX -->
+    override var contentType: Int = ContentType.MANGA
+
+    override var contentTypeLocked: Boolean = false
+    // 8SIX <--
+
     lateinit var ogTitle: String
         private set
     var ogAuthor: String? = null

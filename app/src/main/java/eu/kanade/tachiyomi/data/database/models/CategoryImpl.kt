@@ -38,6 +38,8 @@ class CategoryImpl : Category {
     override var dateAdded: Long = 0
 
     override var dateModified: Long = 0
+
+    override var contentType: Int = ContentType.MANGA
     // 8SIX <--
     // KMK <--
 

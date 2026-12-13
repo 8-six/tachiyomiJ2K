@@ -29,6 +29,12 @@ interface Category : Serializable {
 
     var langId: String?
 
+    // 8SIX -->
+
+    /** [ContentType] of the library tab this category belongs to. */
+    var contentType: Int
+    // 8SIX <--
+
     // KMK -->
 
     /** Id of the parent category, or 0 for a top-level category. */

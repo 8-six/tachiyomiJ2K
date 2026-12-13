@@ -53,6 +53,15 @@ interface Manga : SManga {
     var preferred_tracker: Int
     // KMK <--
 
+    // 8SIX -->
+
+    /** [ContentType] of this entry: which library tab and which reader it uses. */
+    var contentType: Int
+
+    /** True when the user chose the type by hand; detection and source updates then leave it alone. */
+    var contentTypeLocked: Boolean
+    // 8SIX <--
+
     fun isBlank() = id == Long.MIN_VALUE
 
     fun isHidden() = status == -1

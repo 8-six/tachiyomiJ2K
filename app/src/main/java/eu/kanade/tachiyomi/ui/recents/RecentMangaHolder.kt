@@ -190,6 +190,7 @@ class RecentMangaHolder(
         if ((context as? Activity)?.isDestroyed != true) {
             binding.coverThumbnail.loadManga(item.mch.manga)
         }
+        binding.cardLayout.contentDescription = item.mch.manga.title
         if (!item.mch.manga.isLocal()) {
             notifyStatus(
                 if (adapter.isSelected(flexibleAdapterPosition)) Download.State.CHECKED else item.status,

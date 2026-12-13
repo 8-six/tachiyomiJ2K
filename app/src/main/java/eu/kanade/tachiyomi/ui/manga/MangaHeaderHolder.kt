@@ -584,12 +584,14 @@ class MangaHeaderHolder(
         }
     }
 
+    /** What the genre chips on screen were built from; null until the first build */
+    private var genreChipsKey: List<Any?>? = null
+
     private fun setGenreTags(
         binding: MangaHeaderItemBinding,
         manga: Manga,
     ) {
         with(binding.mangaGenresTags) {
-            removeAllViews()
             val dark = context.isInNightMode()
             val amoled =
                 adapter.delegate
@@ -643,6 +645,15 @@ class MangaHeaderHolder(
                         0.25f,
                     ),
                 )
+            // 8SIX: bind runs on every refresh; inflating the chips again (twice, for the one-line row) is
+            // the slowest part of opening a series, so rebuild them only when the genres or colors change
+            val chipsKey = listOf(manga.genre, downloadedColor, textColor, colors[1], binding.mangaGenresRow != null)
+            if (chipsKey == genreChipsKey) {
+                updateGenresRow()
+                return@with
+            }
+            genreChipsKey = chipsKey
+            removeAllViews()
             val colorStateList = ColorStateList(states, colors)
             // 8SIX: the same chips go in the one-line row shown while the description is collapsed
             binding.mangaGenresRow?.removeAllViews()

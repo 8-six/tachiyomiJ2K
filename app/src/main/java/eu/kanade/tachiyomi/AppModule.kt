@@ -27,71 +27,86 @@ import uy.kohesive.injekt.api.InjektRegistrar
 import uy.kohesive.injekt.api.addSingleton
 import uy.kohesive.injekt.api.addSingletonFactory
 import uy.kohesive.injekt.api.get
+import kotlin.concurrent.thread
 
 class AppModule(
     val app: Application,
 ) : InjektModule {
+    /**
+     * Injekt builds a singleton with putIfAbsent, so two threads asking for the same type at the
+     * same time would both run the factory. The worker thread below makes that possible, so each
+     * factory goes through a synchronized lazy first.
+     */
+    private inline fun <reified T : Any> InjektRegistrar.addLazySingleton(crossinline factory: () -> T) {
+        val instance = lazy { factory() }
+        addSingletonFactory<T> { instance.value }
+    }
+
     override fun InjektRegistrar.registerInjectables() {
         addSingleton(app)
 
-        addSingletonFactory<PreferenceStore> {
+        addLazySingleton<PreferenceStore> {
             AndroidPreferenceStore(app)
         }
 
-        addSingletonFactory { PreferencesHelper(app) }
+        addLazySingleton { PreferencesHelper(app) }
 
-        addSingletonFactory { TrackPreferences(get()) }
+        addLazySingleton { TrackPreferences(get()) }
 
-        addSingletonFactory { DatabaseHelper(app) }
+        addLazySingleton { DatabaseHelper(app) }
 
-        addSingletonFactory { ChapterCache(app) }
+        addLazySingleton { ChapterCache(app) }
 
-        addSingletonFactory { CoverCache(app) }
+        addLazySingleton { CoverCache(app) }
 
-        addSingletonFactory { NetworkHelper(app) }
+        addLazySingleton { NetworkHelper(app) }
 
-        addSingletonFactory { JavaScriptEngine(app) }
+        addLazySingleton { JavaScriptEngine(app) }
 
-        addSingletonFactory { SourceManager(app, get()) }
-        addSingletonFactory { ExtensionManager(app) }
+        addLazySingleton { SourceManager(app, get()) }
+        addLazySingleton { ExtensionManager(app) }
 
-        addSingletonFactory { DownloadManager(app) }
+        addLazySingleton { DownloadManager(app) }
 
-        addSingletonFactory { CustomMangaManager(app) }
+        addLazySingleton { CustomMangaManager(app) }
 
         // KMK -->
-        addSingletonFactory { WebhookNotifier(get(), get()) }
+        addLazySingleton { WebhookNotifier(get(), get()) }
         // KMK <--
 
-        addSingletonFactory { TrackManager(app) }
+        addLazySingleton { TrackManager(app) }
 
-        addSingletonFactory {
+        addLazySingleton {
             Json {
                 ignoreUnknownKeys = true
                 explicitNulls = false
             }
         }
 
-        addSingletonFactory<ProtoBuf> {
+        addLazySingleton<ProtoBuf> {
             ProtoBuf
         }
 
-        addSingletonFactory { ChapterFilter() }
+        addLazySingleton { ChapterFilter() }
 
-        addSingletonFactory { MangaShortcutManager() }
+        addLazySingleton { MangaShortcutManager() }
 
-        addSingletonFactory { TrustExtension(get()) }
+        addLazySingleton { TrustExtension(get()) }
 
-        // Asynchronously init expensive components for a faster cold start
-
+        // Preferences are needed by the first screen, so they stay on the main thread
         ContextCompat.getMainExecutor(app).execute {
             get<PreferencesHelper>()
+        }
+
+        // The rest is built on a worker thread so cold start doesn't wait for the database,
+        // the extension list and the download cache. Singletons are lazy and synchronized, so a
+        // screen that needs one earlier just waits for the same instance.
+        thread(name = "app-init", priority = Thread.NORM_PRIORITY) {
+            get<DatabaseHelper>()
 
             get<NetworkHelper>()
 
             get<SourceManager>()
-
-            get<DatabaseHelper>()
 
             get<DownloadManager>()
 

@@ -84,6 +84,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Faster start and series screen: the database, network, sources and download cache now load on a worker thread instead of the main thread, and the genre chips on the series screen are built once instead of on every refresh. Measured on a Galaxy A54 (debug build): jank when opening a series went from 31% to about 15% of frames, and the slowest frames from 250 ms to 150 ms.
 - Faster startup and less stutter the first times a screen is used: the APK now carries a baseline profile for the app's own code (library, manga page, reader, recents, browse, data, network) and the libraries it leans on (Conductor, FlexibleAdapter, the page view and image decoder, Coil, storio, OkHttp, Markwon), so Android compiles that code ahead of time when the app is installed instead of interpreting it and compiling it while it runs. Release builds only; the gain depends on the device and was not measured.
 - Animations follow one set of Material 3 easings and durations (`Motion`): page opening, the overflow menu and its backdrop, the full cover view, double-tap zoom in long-strip mode, tab and sheet height changes, the action mode bar and the window blur, instead of a mix of decelerate, fast-out-slow-in and accelerate-decelerate curves. Gesture-driven motion (flings, the back gesture) keeps following the finger's speed.
 - Edit details: the cover is one row. The current cover is its first cell, the same size and style as the trackers' covers after it, and "See all" is the row's last cell. The language and size moved off the covers into the text under them (name, then language · size, then where it's from), and the current cover shows its size too.
@@ -241,6 +242,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Dependency singletons in `AppModule` go through a synchronized `lazy`: Injekt 1.16.1 builds a singleton with `putIfAbsent`, so two threads asking for the same type could both construct it.
 - Added an Android test that times the reader's save queries on a 200,000-chapter database (worst case 1 ms on a Galaxy A54; the test fails above 100 ms).
 - Preserve legacy model, preference, tracker and extension API names while making their naming exceptions explicit to ktlint; fix remaining formatting errors.
 - Add Android tests for concurrent reader chapter updates, sort control accessibility states, and category name validation.

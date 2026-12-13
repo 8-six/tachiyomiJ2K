@@ -1,10 +1,8 @@
 package eu.kanade.tachiyomi.util.compose
 
 import android.content.Context
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -12,9 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.CoverScheme
 import eu.kanade.tachiyomi.util.system.getResourceColor
 
@@ -69,16 +67,6 @@ fun Context.toComposeColorScheme(): ColorScheme {
 
 // 8SIX -->
 
-/**
- * Corner sizes of the XML theme: cards use `shapeAppearanceCornerSmall` (8dp) through the
- * `Widget.Tachiyomi.CardView.*` styles, while Compose's default card shape is `medium` (12dp).
- */
-private val appShapes =
-    Shapes(
-        extraSmall = RoundedCornerShape(4.dp),
-        small = RoundedCornerShape(8.dp),
-        medium = RoundedCornerShape(8.dp),
-    )
 // 8SIX <--
 
 /**
@@ -101,5 +89,8 @@ fun AppComposeTheme(
                 // 8SIX <--
             }
         }
-    MaterialTheme(colorScheme = colorScheme, shapes = appShapes, content = content)
+    // 8SIX: Settings → Appearance (corners, font)
+    val shapes = remember { AppearanceStyle.composeShapes() }
+    val typography = remember { AppearanceStyle.composeTypography() }
+    MaterialTheme(colorScheme = colorScheme, shapes = shapes, typography = typography, content = content)
 }

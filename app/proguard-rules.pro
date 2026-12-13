@@ -101,3 +101,5 @@
     public <init>();
     public void destroy();
 }
+# 8SIX: settings read each option's declared default to mark changed options (PreferenceDefaults)
+-keepclassmembers class androidx.preference.Preference { java.lang.Object mDefaultValue; }

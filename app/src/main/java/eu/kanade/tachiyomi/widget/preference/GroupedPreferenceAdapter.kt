@@ -3,16 +3,24 @@ package eu.kanade.tachiyomi.widget.preference
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceViewHolder
 import androidx.recyclerview.widget.RecyclerView
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.view.UiDensity
@@ -22,10 +30,12 @@ import eu.kanade.tachiyomi.util.view.UiDensity
  * sit in one rounded block, 2dp apart, with large outer and small inner corners.
  *
  * @param tonalIcons puts each row's icon in a tonal circle (the main Settings page).
+ * @param showIcons false hides every row's icon (Settings → Appearance → "Icons in Settings").
  */
 class GroupedPreferenceAdapter(
     group: PreferenceGroup,
     private val tonalIcons: Boolean = false,
+    private val showIcons: Boolean = true,
 ) : PreferenceGroupAdapter(group) {
     override fun onBindViewHolder(
         holder: PreferenceViewHolder,
@@ -40,6 +50,11 @@ class GroupedPreferenceAdapter(
         view.background = rowBackground(view, first, last)
         // Content that scrolls sideways (the theme picker) stays inside the rounded block
         view.clipToOutline = true
+        markModified(holder, preference)
+        if (!showIcons) {
+            holder.findViewById(R.id.icon_frame)?.isVisible = false
+            holder.findViewById(android.R.id.icon)?.isVisible = false
+        }
         if (tonalIcons) {
             symmetricIconRow(holder)
         } else {
@@ -58,8 +73,9 @@ class GroupedPreferenceAdapter(
         first: Boolean,
         last: Boolean,
     ): RippleDrawable {
-        val outer = OUTER_RADIUS.dpToPx.toFloat()
-        val inner = INNER_RADIUS.dpToPx.toFloat()
+        val scale = AppearanceStyle.cornerScale
+        val outer = OUTER_RADIUS.dpToPx * scale
+        val inner = INNER_RADIUS.dpToPx * scale
         val top = if (first) outer else inner
         val bottom = if (last) outer else inner
         val radii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
@@ -99,6 +115,51 @@ class GroupedPreferenceAdapter(
             target.updatePadding(top = (base[0] * scale).toInt(), bottom = (base[1] * scale).toInt())
             // Never below a 48dp touch target
             target.minimumHeight = if (base[2] == 0) 0 else maxOf((base[2] * scale).toInt(), 48.dpToPx)
+        }
+    }
+
+    /** A changed setting gets a dot after its title, and a long press offers to put its default back. */
+    private fun markModified(
+        holder: PreferenceViewHolder,
+        preference: Preference,
+    ) {
+        val view = holder.itemView
+        val title = holder.findViewById(android.R.id.title) as? TextView
+        if (!PreferenceDefaults.isModified(preference)) {
+            view.setOnLongClickListener(null)
+            view.isLongClickable = false
+            title?.contentDescription = null
+            return
+        }
+        val context = view.context
+        title?.let {
+            val text = it.text ?: ""
+            val dot = ModifiedDotSpan(context.getResourceColor(R.attr.colorPrimary), 3.dpToPx.toFloat(), 6.dpToPx.toFloat())
+            it.text = SpannableStringBuilder(text).append(" ", dot, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            it.contentDescription = context.getString(R.string.setting_modified_, text)
+        }
+        view.setOnLongClickListener { anchor ->
+            val label = PreferenceDefaults.defaultLabel(preference)
+            PopupMenu(context, anchor, Gravity.END)
+                .apply {
+                    menu.add(
+                        if (label !=
+                            null
+                        ) {
+                            context.getString(R.string.restore_default_, label)
+                        } else {
+                            context.getString(R.string.restore_default)
+                        },
+                    )
+                    setOnMenuItemClickListener {
+                        if (PreferenceDefaults.restore(preference)) {
+                            val position = holder.bindingAdapterPosition
+                            if (position != RecyclerView.NO_POSITION) notifyItemChanged(position)
+                        }
+                        true
+                    }
+                }.show()
+            true
         }
     }
 

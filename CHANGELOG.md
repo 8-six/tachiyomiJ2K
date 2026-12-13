@@ -11,6 +11,8 @@ from upstream TachiyomiJ2K are not repeated here.
 
 ## [Unreleased]
 ### Added
+- Settings → Appearance: more ways to make the app your own. Every default keeps the current look. **Color contrast** (Standard, Medium, High) strengthens secondary text, hints and outlines. **Corners** (Rounded, More rounded, Square) changes the corners of cards, covers, settings blocks, sheets and Compose screens. **Font** (System, Rounded with Nunito, Serif) changes the app's text, not the reader's pages. **Reduce motion** opens and closes pages at once, without sliding or fading. **Icons in Settings** shows or hides the main Settings page icons. **Navigation labels** (Always, Selected, Never) for the bottom bar and the side rail.
+- Settings: a setting you changed from its default shows a small accent dot after its name (TalkBack reads it as "changed"). Long-press it to "Restore default", which names the default and applies it the same way picking it would.
 - Reader: Ctrl + mouse wheel zooms the page in and out a step per notch (Mihon backport), in paged and long-strip modes, instead of turning or scrolling.
 - Reader: online pages show while they download (Mihon backport). The decoder is fed the bytes as they arrive, so a page fills in top to bottom (or sharpens, for progressive JPEGs) instead of showing only a spinner; the progress ring stays on top until the page is in. Single pages only in paged mode (not double or split pages); pages over about 12 megapixels, animated or HDR pages wait for the whole file as before.
 - Custom covers: a picked gallery image opens in a 2:3 frame to drag and pinch-zoom before it's used (Crop), or Use as is to keep the whole image.
@@ -278,6 +280,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Bundled the Nunito variable font (SIL Open Font License 1.1, license in `assets/licenses/nunito-OFL.txt`) for the Rounded font option. New preferences `ui_corner_style`, `ui_color_contrast`, `ui_app_font`, `ui_reduce_motion`, `ui_settings_icons` and `ui_nav_labels` are included in backups with the other app preferences. A ProGuard rule keeps androidx.preference's default value field, which the changed-setting mark reads. Unit tests for the default comparison.
 - Removed the unused `Theme.Widget.Button` style; the tab and chip text styles now derive from Material 3 instead of MaterialComponents.
 - Unit test for the rule that picks segmented buttons or a sheet for a settings choice.
 - `-PperfBuild=<suffix>` release builds are profileable from the shell and keep class names (no obfuscation), so simpleperf traces are readable. `-PperfBuild=debugJ2K` installs over the dev debug app and keeps its test data.

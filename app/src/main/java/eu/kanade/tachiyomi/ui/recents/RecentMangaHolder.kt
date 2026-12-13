@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.ui.manga.chapter.BaseChapterHolder
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil.Companion.preferredChapterName
 import eu.kanade.tachiyomi.util.isLocal
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.contextCompatColor
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -611,8 +612,8 @@ class RecentMangaHolder(
         useContainers(true)
         val finalCard = binding.moreChaptersLayout.children.lastOrNull() as? MaterialCardView
         val hasSubChapters = finalCard != null && binding.moreChaptersLayout.isVisible
-        val mainCornerRadius = itemView.resources.getDimension(R.dimen.container_main_corner)
-        val subCornerRadius = itemView.resources.getDimension(R.dimen.container_sub_corner)
+        val mainCornerRadius = itemView.resources.getDimension(R.dimen.container_main_corner) * AppearanceStyle.cornerScale
+        val subCornerRadius = itemView.resources.getDimension(R.dimen.container_sub_corner) * AppearanceStyle.cornerScale
         val topRadius = if (top) mainCornerRadius else subCornerRadius
         val bottomRadius = if (bottom) mainCornerRadius else subCornerRadius
         binding.mainView.clipToRoundedCorners(topRadius, if (hasSubChapters) 0f else bottomRadius)

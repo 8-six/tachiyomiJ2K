@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.ui.source.searchhistory.FilterApplyResult
 import eu.kanade.tachiyomi.ui.source.searchhistory.SearchHistoryDelegate
 import eu.kanade.tachiyomi.ui.source.searchhistory.SearchHistoryEntry
 import eu.kanade.tachiyomi.ui.source.searchhistory.addToSearchHistory
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getBottomGestureInsets
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -318,7 +319,7 @@ class BrowseController :
             binding.bottomSheet.root.sheetBehavior
                 ?.expand()
         }
-        ogRadius = view.resources.getDimension(R.dimen.rounded_radius)
+        ogRadius = view.resources.getDimension(R.dimen.rounded_radius) * AppearanceStyle.cornerScale
 
         setSheetToolbar()
         presenter.onCreate()

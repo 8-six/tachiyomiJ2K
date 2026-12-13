@@ -55,6 +55,7 @@ import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.recents.options.TabbedRecentsOptionsSheet
 import eu.kanade.tachiyomi.ui.source.browse.ProgressItem
 import eu.kanade.tachiyomi.util.chapter.updateTrackChapterMarkedAsRead
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getBottomGestureInsets
@@ -510,7 +511,7 @@ class RecentsController(
                 LibraryUpdateJob.startNow(view.context)
             }
         }
-        ogRadius = view.resources.getDimension(R.dimen.rounded_radius)
+        ogRadius = view.resources.getDimension(R.dimen.rounded_radius) * AppearanceStyle.cornerScale
         setSheetToolbar()
         if (showingDownloads) {
             binding.downloadBottomSheet.dlBottomSheet.sheetBehavior

@@ -656,6 +656,19 @@ class PreferencesHelper(
     // 8SIX: spacing of list rows and grid items, see eu.kanade.tachiyomi.util.view.UiDensity
     fun uiDensity() = flowPrefs.getInt("ui_density", 0)
 
+    // 8SIX: Settings → Appearance; every default is the app's look before these options existed
+    fun cornerStyle() = flowPrefs.getInt("ui_corner_style", 0)
+
+    fun colorContrast() = flowPrefs.getInt("ui_color_contrast", 0)
+
+    fun appFont() = flowPrefs.getInt("ui_app_font", 0)
+
+    fun reduceMotion() = flowPrefs.getBoolean("ui_reduce_motion", false)
+
+    fun settingsIcons() = flowPrefs.getBoolean("ui_settings_icons", true)
+
+    fun navLabels() = flowPrefs.getInt("ui_nav_labels", 0)
+
     fun mangaSuggestionsSource() = flowPrefs.getInt("manga_suggestions_source", 0)
 
     /** Show the sequels, prequels and other related series the trackers list on the manga page. */

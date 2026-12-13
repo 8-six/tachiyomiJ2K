@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: Settings → Appearance. Theme overlays layered over the chosen theme by AppearanceStyle; none is applied at
+     the defaults, so the app looks as before until an option changes. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Corners: More rounded raises every Material 3 corner token, Square sets them to 0dp -->
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreExtraSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreMedium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreLargeIncreased" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">36dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreExtraLargeIncreased" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">40dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.MoreExtraExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">56dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Tachiyomi.Corners.Square" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Corners.More" parent="">
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Tachiyomi.Corners.MoreExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Tachiyomi.Corners.MoreSmall</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Tachiyomi.Corners.MoreMedium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Tachiyomi.Corners.MoreLarge</item>
+        <item name="shapeAppearanceCornerLargeIncreased">@style/ShapeAppearance.Tachiyomi.Corners.MoreLargeIncreased</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Tachiyomi.Corners.MoreExtraLarge</item>
+        <item name="shapeAppearanceCornerExtraLargeIncreased">@style/ShapeAppearance.Tachiyomi.Corners.MoreExtraLargeIncreased</item>
+        <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.Tachiyomi.Corners.MoreExtraExtraLarge</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Tachiyomi.Corners.MoreSmall</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Tachiyomi.Corners.MoreMedium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Tachiyomi.Corners.MoreLarge</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Corners.Square" parent="">
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerLargeIncreased">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerExtraLargeIncreased">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Tachiyomi.Corners.Square</item>
+    </style>
+
+    <!-- Contrast: secondary text, hints and outlines move toward the main text color. Medium joins the faint outlines
+         to the normal ones; High also draws secondary text and outlines at full strength -->
+    <style name="ThemeOverlay.Tachiyomi.Contrast.Medium" parent="">
+        <item name="colorOutlineVariant">?attr/colorOutline</item>
+        <item name="android:textColorSecondary">@color/text_color_secondary_medium</item>
+        <item name="android:textColorHint">@color/text_color_hint_medium</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Contrast.High" parent="">
+        <item name="colorOnSurfaceVariant">?attr/colorOnSurface</item>
+        <item name="colorOutline">?attr/colorOnSurface</item>
+        <item name="colorOutlineVariant">@color/outline_variant_high</item>
+        <item name="android:textColorSecondary">@color/text_color_secondary_high</item>
+        <item name="android:textColorHint">@color/text_color_hint_high</item>
+    </style>
+
+    <!-- Font: the Material 3 type scale with another family; plain text without a type style follows android:fontFamily -->
+    <style name="TextAppearance.Tachiyomi.Rounded.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Rounded.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Font.Rounded" parent="">
+        <item name="android:fontFamily">@font/app_rounded</item>
+        <item name="fontFamily">@font/app_rounded</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Tachiyomi.Rounded.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Tachiyomi.Rounded.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Tachiyomi.Rounded.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Tachiyomi.Rounded.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Tachiyomi.Rounded.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Tachiyomi.Rounded.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Tachiyomi.Rounded.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Tachiyomi.Rounded.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Tachiyomi.Rounded.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Tachiyomi.Rounded.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Tachiyomi.Rounded.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Tachiyomi.Rounded.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Tachiyomi.Rounded.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Tachiyomi.Rounded.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Tachiyomi.Rounded.LabelSmall</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.Tachiyomi.Serif.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="ThemeOverlay.Tachiyomi.Font.Serif" parent="">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Tachiyomi.Serif.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Tachiyomi.Serif.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Tachiyomi.Serif.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Tachiyomi.Serif.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Tachiyomi.Serif.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Tachiyomi.Serif.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Tachiyomi.Serif.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Tachiyomi.Serif.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Tachiyomi.Serif.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Tachiyomi.Serif.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Tachiyomi.Serif.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Tachiyomi.Serif.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Tachiyomi.Serif.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Tachiyomi.Serif.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Tachiyomi.Serif.LabelSmall</item>
+    </style>
+</resources>

@@ -125,6 +125,7 @@ import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceController
 import eu.kanade.tachiyomi.ui.source.browse.repos.RepoController
 import eu.kanade.tachiyomi.util.manga.MangaCoverMetadata
 import eu.kanade.tachiyomi.util.manga.MangaShortcutManager
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.contextCompatDrawable
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.end
@@ -575,6 +576,10 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     else -> R.id.nav_library
                 }
         }
+
+        // 8SIX: Settings → Appearance → Navigation labels
+        binding.bottomNav?.labelVisibilityMode = AppearanceStyle.navLabelVisibility
+        binding.sideNav?.labelVisibilityMode = AppearanceStyle.navLabelVisibility
 
         nav.setOnItemSelectedListener { item ->
             val id = item.itemId

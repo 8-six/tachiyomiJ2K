@@ -55,6 +55,8 @@ object ThemeUtil {
 
 fun AppCompatActivity.setThemeByPref(preferences: PreferencesHelper) {
     setTheme(getPrefTheme(preferences).styleRes)
+    // 8SIX: Settings → Appearance (corners, contrast, font). setTheme() layers each overlay over the theme
+    AppearanceStyle.themeOverlays().forEach { setTheme(it) }
 }
 
 fun AppCompatActivity.getThemeWithExtras(

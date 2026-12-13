@@ -71,6 +71,7 @@ import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.snackbar.Snackbar
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.lang.tintText
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.ThemeUtil
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
@@ -462,8 +463,8 @@ fun MaterialCardView.makeContainerShape(
     bottom: Boolean,
     clipContentTo: View? = null,
 ): ShapeAppearanceModel {
-    val mainCornerRadius = resources.getDimension(R.dimen.container_main_corner)
-    val subCornerRadius = resources.getDimension(R.dimen.container_sub_corner)
+    val mainCornerRadius = resources.getDimension(R.dimen.container_main_corner) * AppearanceStyle.cornerScale
+    val subCornerRadius = resources.getDimension(R.dimen.container_sub_corner) * AppearanceStyle.cornerScale
     val topRadius = if (top) mainCornerRadius else subCornerRadius
     val bottomRadius = if (bottom) mainCornerRadius else subCornerRadius
     clipContentTo?.clipToRoundedCorners(topRadius, bottomRadius)

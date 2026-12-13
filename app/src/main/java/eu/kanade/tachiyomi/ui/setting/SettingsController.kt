@@ -120,8 +120,11 @@ abstract class SettingsController :
     // 8SIX: Material 3 grouped lists; the main page also puts its icons in tonal circles
     protected open val tonalIcons = false
 
+    /** Settings → Appearance → "Icons in Settings": off hides the main page's icons. */
+    protected open val showIcons = true
+
     override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> =
-        GroupedPreferenceAdapter(preferenceScreen, tonalIcons)
+        GroupedPreferenceAdapter(preferenceScreen, tonalIcons && showIcons, showIcons)
 
     open fun onActionViewExpand(item: MenuItem?) { }
 

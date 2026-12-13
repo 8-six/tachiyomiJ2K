@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.shape.ShapeAppearanceModel
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.util.system.AppearanceStyle
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
 
@@ -25,8 +26,8 @@ class GroupedCardsDecoration(
 ) : RecyclerView.ItemDecoration() {
     private val side = 16.dpToPx
     private val gap = 2.dpToPx
-    private val outer = 20.dpToPx.toFloat()
-    private val inner = 4.dpToPx.toFloat()
+    private val outer = 20.dpToPx * AppearanceStyle.cornerScale
+    private val inner = 4.dpToPx * AppearanceStyle.cornerScale
     private val color = context.getResourceColor(R.attr.colorSurfaceContainer)
 
     override fun getItemOffsets(

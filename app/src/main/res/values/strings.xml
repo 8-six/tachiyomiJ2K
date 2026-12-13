@@ -1623,4 +1623,31 @@
     <string name="settings_security_summary">App lock, secure screen, crash reports</string>
     <string name="settings_advanced_summary">Background activity, data, network</string>
     <string name="settings_about_summary">Version, updates, licenses</string>
+    <!-- 8SIX: Settings → Appearance customization, changed-setting marks -->
+    <string name="appearance_style">Style</string>
+    <string name="color_contrast">Color contrast</string>
+    <string name="contrast_standard">Standard</string>
+    <string name="contrast_medium">Medium</string>
+    <string name="contrast_high">High</string>
+    <string name="corner_style">Corners</string>
+    <string name="corners_rounded">Rounded</string>
+    <string name="corners_more_rounded">More rounded</string>
+    <string name="corners_square">Square</string>
+    <string name="app_font">Font</string>
+    <string name="app_font_summary">For the app, not the pages of the reader</string>
+    <string name="font_system">System</string>
+    <string name="font_rounded">Rounded</string>
+    <string name="font_serif">Serif</string>
+    <string name="reduce_motion">Reduce motion</string>
+    <string name="reduce_motion_summary">Pages open and close at once, without sliding or fading</string>
+    <string name="settings_icons">Icons in Settings</string>
+    <string name="settings_icons_summary">Show an icon beside each section of the main Settings page</string>
+    <string name="nav_labels">Navigation labels</string>
+    <string name="nav_labels_selected">Selected</string>
+    <string name="switch_on">On</string>
+    <string name="switch_off">Off</string>
+    <string name="restore_default">Restore default</string>
+    <string name="restore_default_">Restore default: %1$s</string>
+    <string name="setting_modified_">%1$s, changed</string>
+    <string name="settings_modified_hint">A dot after a setting\'s name means you changed it. Long-press it to restore the default.</string>
 </resources>

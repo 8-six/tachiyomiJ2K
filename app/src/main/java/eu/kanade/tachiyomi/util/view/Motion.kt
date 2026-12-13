@@ -5,6 +5,8 @@ import android.graphics.Path
 import android.view.animation.Interpolator
 import android.view.animation.PathInterpolator
 import androidx.compose.animation.core.CubicBezierEasing
+import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import uy.kohesive.injekt.injectLazy
 
 // 8SIX -->
 
@@ -42,7 +44,12 @@ object Motion {
     const val MEDIUM2 = 300L
     const val MEDIUM4 = 400L
 
-    /** False when the user turned animations off: slides and scales should become plain fades. */
-    val enabled: Boolean get() = ValueAnimator.areAnimatorsEnabled()
+    private val preferences: PreferencesHelper by injectLazy()
+
+    /** Settings → Appearance → Reduce motion: page changes are instant, slides and scales are skipped. */
+    val reduced: Boolean get() = preferences.reduceMotion().get()
+
+    /** False when the user turned animations off (system or app): slides and scales should become plain fades. */
+    val enabled: Boolean get() = ValueAnimator.areAnimatorsEnabled() && !reduced
 }
 // 8SIX <--

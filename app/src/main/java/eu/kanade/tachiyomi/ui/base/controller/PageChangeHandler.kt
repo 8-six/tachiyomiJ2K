@@ -35,6 +35,8 @@ sealed class PageChangeHandler(
     protected fun Animator.withCompanion(): Animator {
         val other = companion ?: return this
         companion = null
+        // Reduce motion: the app bar jumps to its end state with the page
+        if (Motion.reduced) other.duration = 0
         return AnimatorSet().apply { playTogether(this@withCompanion, other) }
     }
 
@@ -61,6 +63,23 @@ sealed class PageChangeHandler(
         set.interpolator = DecelerateInterpolator(MainActivity.backVelocity.takeIf { it != 0f } ?: 1f)
         set.doOnEnd { to?.translationX = 0f }
         set.doOnCancel { to?.translationX = 0f }
+        return set
+    }
+
+    /** Settings → Appearance → Reduce motion: the new page replaces the old one at once. */
+    protected fun instant(
+        from: View?,
+        to: View?,
+    ): Animator {
+        val set = AnimatorSet()
+        to?.let {
+            it.translationX = 0f
+            it.scaleX = 1f
+            it.scaleY = 1f
+            set.play(ObjectAnimator.ofFloat(it, View.ALPHA, 1f))
+        }
+        from?.let { set.play(ObjectAnimator.ofFloat(it, View.ALPHA, 0f)) }
+        set.duration = 0
         return set
     }
 
@@ -110,6 +129,7 @@ class SharedAxisChangeHandler : PageChangeHandler {
         toAddedToContainer: Boolean,
     ): Animator {
         if (isGestureFinish(from, isPush)) return gestureFinish(from, to).withCompanion()
+        if (Motion.reduced) return instant(from, to).withCompanion()
         val direction = if (isPush) 1f else -1f
         val set = AnimatorSet()
         from?.let {
@@ -166,6 +186,7 @@ class FadeThroughChangeHandler : PageChangeHandler {
         toAddedToContainer: Boolean,
     ): Animator {
         if (isGestureFinish(from, isPush)) return gestureFinish(from, to).withCompanion()
+        if (Motion.reduced) return instant(from, to).withCompanion()
         val set = AnimatorSet()
         from?.let {
             set.play(

@@ -27,6 +27,8 @@ class SettingsMainController :
 
     override val tonalIcons = true
 
+    override val showIcons get() = preferences.settingsIcons().get()
+
     override fun setupPreferenceScreen(screen: PreferenceScreen) =
         with(screen) {
             titleRes = R.string.settings

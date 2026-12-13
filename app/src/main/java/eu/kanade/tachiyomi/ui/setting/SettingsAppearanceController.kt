@@ -88,9 +88,48 @@ class SettingsAppearanceController : SettingsController() {
                         true
                     }
                 }
+
+                // 8SIX -->
+                intListPreference(activity) {
+                    bindTo(preferences.colorContrast())
+                    titleRes = R.string.color_contrast
+                    entriesRes = arrayOf(R.string.contrast_standard, R.string.contrast_medium, R.string.contrast_high)
+                    entryRange = 0..2
+                    onChange {
+                        listView.post { (activity as? MainActivity)?.recreateFully() ?: activity?.recreate() }
+                        true
+                    }
+                }
+                // 8SIX <--
             }
 
             preferenceCategory {
+                // 8SIX: how the app looks besides its colors
+                titleRes = R.string.appearance_style
+
+                intListPreference(activity) {
+                    bindTo(preferences.cornerStyle())
+                    titleRes = R.string.corner_style
+                    entriesRes = arrayOf(R.string.corners_rounded, R.string.corners_more_rounded, R.string.corners_square)
+                    entryRange = 0..2
+                    onChange {
+                        listView.post { (activity as? MainActivity)?.recreateFully() ?: activity?.recreate() }
+                        true
+                    }
+                }
+
+                intListPreference(activity) {
+                    bindTo(preferences.appFont())
+                    titleRes = R.string.app_font
+                    summaryRes = R.string.app_font_summary
+                    entriesRes = arrayOf(R.string.font_system, R.string.font_rounded, R.string.font_serif)
+                    entryRange = 0..2
+                    onChange {
+                        listView.post { (activity as? MainActivity)?.recreateFully() ?: activity?.recreate() }
+                        true
+                    }
+                }
+
                 switchPreference {
                     bindTo(preferences.useLargeToolbar())
                     titleRes = R.string.expanded_toolbar
@@ -128,6 +167,24 @@ class SettingsAppearanceController : SettingsController() {
                         true
                     }
                 }
+
+                switchPreference {
+                    bindTo(preferences.reduceMotion())
+                    titleRes = R.string.reduce_motion
+                    summaryRes = R.string.reduce_motion_summary
+                }
+
+                switchPreference {
+                    bindTo(preferences.settingsIcons())
+                    titleRes = R.string.settings_icons
+                    summaryRes = R.string.settings_icons_summary
+                    onChange {
+                        listView.post { (activity as? MainActivity)?.recreateFully() ?: activity?.recreate() }
+                        true
+                    }
+                }
+
+                infoPreference(R.string.settings_modified_hint)
                 // 8SIX <--
             }
 
@@ -161,6 +218,18 @@ class SettingsAppearanceController : SettingsController() {
                     summaryRes = R.string.hides_on_scroll
                     defaultValue = true
                 }
+                // 8SIX -->
+                intListPreference(activity) {
+                    bindTo(preferences.navLabels())
+                    titleRes = R.string.nav_labels
+                    entriesRes = arrayOf(R.string.always, R.string.nav_labels_selected, R.string.never)
+                    entryRange = 0..2
+                    onChange {
+                        listView.post { (activity as? MainActivity)?.recreateFully() ?: activity?.recreate() }
+                        true
+                    }
+                }
+                // 8SIX <--
 
                 intListPreference(activity) {
                     key = Keys.sideNavIconAlignment

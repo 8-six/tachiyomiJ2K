@@ -1562,4 +1562,31 @@
     <string name="crop_cover_hint">Arraste para mover a imagem e faça pinça para ampliar; a moldura é o que a capa mostra.</string>
     <string name="use_as_is">Usar como está</string>
     <string name="crop">Recortar</string>
+    <!-- 8SIX: Settings → Appearance customization, changed-setting marks -->
+    <string name="appearance_style">Estilo</string>
+    <string name="color_contrast">Contraste das cores</string>
+    <string name="contrast_standard">Padrão</string>
+    <string name="contrast_medium">Médio</string>
+    <string name="contrast_high">Alto</string>
+    <string name="corner_style">Cantos</string>
+    <string name="corners_rounded">Arredondado</string>
+    <string name="corners_more_rounded">Mais redondo</string>
+    <string name="corners_square">Reto</string>
+    <string name="app_font">Fonte</string>
+    <string name="app_font_summary">Para o app, não para as páginas do leitor</string>
+    <string name="font_system">Sistema</string>
+    <string name="font_rounded">Arredondada</string>
+    <string name="font_serif">Serifada</string>
+    <string name="reduce_motion">Reduzir movimento</string>
+    <string name="reduce_motion_summary">As páginas abrem e fecham de uma vez, sem deslizar nem esmaecer</string>
+    <string name="settings_icons">Ícones nas Configurações</string>
+    <string name="settings_icons_summary">Mostra um ícone ao lado de cada seção da página principal das Configurações</string>
+    <string name="nav_labels">Rótulos da navegação</string>
+    <string name="nav_labels_selected">Selecionado</string>
+    <string name="switch_on">Ligado</string>
+    <string name="switch_off">Desligado</string>
+    <string name="restore_default">Restaurar padrão</string>
+    <string name="restore_default_">Restaurar padrão: %1$s</string>
+    <string name="setting_modified_">%1$s, alterado</string>
+    <string name="settings_modified_hint">Um ponto após o nome de uma opção indica que você a alterou. Toque e segure para restaurar o padrão.</string>
 </resources>

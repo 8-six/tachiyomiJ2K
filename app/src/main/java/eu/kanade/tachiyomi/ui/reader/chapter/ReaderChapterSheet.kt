@@ -26,7 +26,6 @@ import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.getResourceColor
-import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.collapse
 import eu.kanade.tachiyomi.util.view.expand
@@ -48,6 +47,7 @@ class ReaderChapterSheet
         lateinit var viewModel: ReaderViewModel
         var adapter: FastAdapter<ReaderChapterItem>? = null
         private val itemAdapter = ItemAdapter<ReaderChapterItem>()
+        private lateinit var latestRefresh: LatestChapterRefresh
         var selectedChapterId = -1L
 
         var loadingPos = 0
@@ -61,6 +61,7 @@ class ReaderChapterSheet
 
         fun setup(activity: ReaderActivity) {
             viewModel = activity.viewModel
+            latestRefresh = LatestChapterRefresh(activity.lifecycleScope)
             val fullPrimary = activity.getResourceColor(R.attr.colorSurface)
             val primary = ColorUtils.setAlphaComponent(fullPrimary, 200)
             val navPrimary =
@@ -233,8 +234,11 @@ class ReaderChapterSheet
                         item: ReaderChapterItem,
                     ) {
                         if (!activity.isLoading && sheetBehavior.isExpanded()) {
-                            viewModel.toggleBookmark(item.chapter)
-                            refreshList()
+                            val update = viewModel.toggleBookmark(item.chapter)
+                            activity.lifecycleScope.launch {
+                                update.join()
+                                refreshList()
+                            }
                         }
                     }
                 },
@@ -258,8 +262,11 @@ class ReaderChapterSheet
                     ): Boolean {
                         if (activity.isLoading || !sheetBehavior.isExpanded()) return false
                         BookmarkColorDialog.show(activity, item.chapter.bookmark_color) { color ->
-                            viewModel.setBookmarkColor(item.chapter, color)
-                            refreshList()
+                            val update = viewModel.setBookmarkColor(item.chapter, color)
+                            activity.lifecycleScope.launch {
+                                update.join()
+                                refreshList()
+                            }
                         }
                         return true
                     }
@@ -321,7 +328,7 @@ class ReaderChapterSheet
         }
 
         fun refreshList() {
-            launchUI {
+            latestRefresh.launch {
                 val chapters = viewModel.getChapters()
 
                 selectedChapterId = chapters.find { it.isCurrent }?.chapter?.id ?: -1L

@@ -63,8 +63,12 @@ class StatsDetailsAdapter(
             Stats.READ_DURATION -> handleDurationLayout(holder, position)
             else -> handleLayout(holder, position)
         }
+        val boundItem = list[position]
         holder.itemView.setOnClickListener {
-            list[position].let { item -> listener?.onItemClicked(item.id, item.label) }
+            val currentItem = list.getOrNull(holder.bindingAdapterPosition)
+            if (currentItem === boundItem) {
+                listener?.onItemClicked(boundItem.id, boundItem.label)
+            }
         }
     }
 

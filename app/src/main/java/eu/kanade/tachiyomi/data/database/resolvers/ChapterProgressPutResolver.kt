@@ -9,7 +9,9 @@ import eu.kanade.tachiyomi.data.database.inTransactionReturn
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable
 
-class ChapterProgressPutResolver : PutResolver<Chapter>() {
+class ChapterProgressPutResolver(
+    private val fields: Map<String, Any>? = null,
+) : PutResolver<Chapter>() {
     override fun performPut(
         db: StorIOSQLite,
         chapter: Chapter,
@@ -30,7 +32,17 @@ class ChapterProgressPutResolver : PutResolver<Chapter>() {
             .build()
 
     fun mapToContentValues(chapter: Chapter) =
-        ContentValues(3).apply {
+        ContentValues(6).apply {
+            if (fields != null) {
+                fields.forEach { (key, value) ->
+                    when (value) {
+                        is Boolean -> put(key, value)
+                        is Int -> put(key, value)
+                        else -> error("Unsupported chapter field type")
+                    }
+                }
+                return@apply
+            }
             put(ChapterTable.COL_READ, chapter.read)
             put(ChapterTable.COL_BOOKMARK, chapter.bookmark)
             put(ChapterTable.COL_BOOKMARK_COLOR, chapter.bookmark_color)

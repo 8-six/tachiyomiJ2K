@@ -144,6 +144,15 @@ interface ChapterQueries : DbProvider {
             .withPutResolver(ChapterProgressPutResolver())
             .prepare()
 
+    fun updateReaderChapter(
+        chapter: Chapter,
+        fields: Map<String, Any>,
+    ) = db
+        .put()
+        .`object`(chapter)
+        .withPutResolver(ChapterProgressPutResolver(fields))
+        .prepare()
+
     fun updateChaptersProgress(chapters: List<Chapter>) =
         db
             .put()

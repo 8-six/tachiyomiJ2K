@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.resolvers.ReaderChapterUpdate
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -150,8 +151,6 @@ class ReaderViewModel(
         chaptersForReader.sortedWith(chapterSort.sortComparator(true)).map(::ReaderChapter)
     }
 
-    private var chapterItems = emptyList<ReaderChapterItem>()
-
     private var scope = CoroutineScope(Job() + Dispatchers.Default)
 
     private var hasTrackers: Boolean = false
@@ -256,27 +255,24 @@ class ReaderViewModel(
 
     suspend fun getChapters(): List<ReaderChapterItem> {
         val manga = manga ?: return emptyList()
-        chapterItems =
-            withContext(Dispatchers.IO) {
-                val chapterSort = ChapterSort(manga, chapterFilter, preferences)
-                val dbChapters = db.getChapters(manga).executeAsBlocking()
-                eu.kanade.tachiyomi.util.chapter.ChapterTitles
-                    .remember(manga.id, dbChapters) // 8SIX
-                chapterSort
-                    .getChaptersSorted(
-                        dbChapters,
-                        filterForReader = true,
-                        currentChapter = getCurrentChapter()?.chapter,
-                    ).map {
-                        ReaderChapterItem(
-                            it,
-                            manga,
-                            it.id == (getCurrentChapter()?.chapter?.id ?: chapterId),
-                        )
-                    }
-            }
-
-        return chapterItems
+        return withContext(Dispatchers.IO) {
+            val chapterSort = ChapterSort(manga, chapterFilter, preferences)
+            val dbChapters = db.getChapters(manga).executeAsBlocking()
+            eu.kanade.tachiyomi.util.chapter.ChapterTitles
+                .remember(manga.id, dbChapters) // 8SIX
+            chapterSort
+                .getChaptersSorted(
+                    dbChapters,
+                    filterForReader = true,
+                    currentChapter = getCurrentChapter()?.chapter,
+                ).map {
+                    ReaderChapterItem(
+                        it,
+                        manga,
+                        it.id == (getCurrentChapter()?.chapter?.id ?: chapterId),
+                    )
+                }
+        }
     }
 
     fun canLoadUrl(uri: Uri): Boolean {
@@ -443,19 +439,33 @@ class ReaderViewModel(
         return lastPage
     }
 
-    fun toggleBookmark(chapter: Chapter) {
+    private var bookmarkUpdateJob: Job? = null
+
+    private fun saveReaderBookmark(
+        chapter: Chapter,
+        fields: Map<String, Any>,
+    ): Job {
+        val previous = bookmarkUpdateJob
+        return viewModelScope
+            .launch {
+                previous?.join()
+                withContext(Dispatchers.IO) { db.updateReaderChapter(chapter, fields).executeAsBlocking() }
+            }.also { bookmarkUpdateJob = it }
+    }
+
+    fun toggleBookmark(chapter: Chapter): Job {
         chapter.bookmark = !chapter.bookmark
-        viewModelScope.launchIO { db.updateChapterProgress(chapter).executeAsBlocking() }
+        return saveReaderBookmark(chapter, ReaderChapterUpdate.bookmark(chapter))
     }
 
     // KMK -->
     fun setBookmarkColor(
         chapter: Chapter,
         color: Int,
-    ) {
+    ): Job {
         chapter.bookmark_color = color
         chapter.bookmark = color != 0 || chapter.bookmark
-        viewModelScope.launchIO { db.updateChapterProgress(chapter).executeAsBlocking() }
+        return saveReaderBookmark(chapter, ReaderChapterUpdate.bookmarkColor(chapter))
     }
     // KMK <--
 
@@ -692,11 +702,8 @@ class ReaderViewModel(
      */
     private fun saveChapterProgress(readerChapter: ReaderChapter) {
         readerChapter.requestedPage = readerChapter.chapter.last_page_read
-        db.getChapter(readerChapter.chapter.id!!).executeAsBlocking()?.let { dbChapter ->
-            readerChapter.chapter.bookmark = dbChapter.bookmark
-        }
         if (!isIncognitoModeForSource(manga?.source, preferences) || hasTrackers) {
-            db.updateChapterProgress(readerChapter.chapter).executeAsBlocking()
+            db.updateReaderChapter(readerChapter.chapter, ReaderChapterUpdate.progress(readerChapter.chapter)).executeAsBlocking()
         }
     }
 

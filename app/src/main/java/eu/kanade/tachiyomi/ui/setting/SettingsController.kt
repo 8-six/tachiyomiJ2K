@@ -4,6 +4,7 @@ import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -12,11 +13,13 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.animation.doOnEnd
 import androidx.core.view.isVisible
 import androidx.preference.Preference
 import androidx.preference.PreferenceController
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceScreen
+import androidx.recyclerview.widget.RecyclerView
 import com.bluelinelabs.conductor.ControllerChangeHandler
 import com.bluelinelabs.conductor.ControllerChangeType
 import eu.kanade.tachiyomi.R
@@ -32,6 +35,7 @@ import eu.kanade.tachiyomi.util.view.backgroundColor
 import eu.kanade.tachiyomi.util.view.isControllerVisible
 import eu.kanade.tachiyomi.util.view.scrollViewWith
 import eu.kanade.tachiyomi.widget.LinearLayoutManagerAccurateOffset
+import eu.kanade.tachiyomi.widget.preference.GroupedPreferenceAdapter
 import kotlinx.coroutines.MainScope
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -50,6 +54,8 @@ abstract class SettingsController :
     ) {
         super.onViewCreated(view, savedInstanceState)
         listView.layoutManager = LinearLayoutManagerAccurateOffset(view.context)
+        // 8SIX: groups are separated by their cards and headers, not lines
+        setDivider(null)
     }
 
     override fun onCreateView(
@@ -93,6 +99,12 @@ abstract class SettingsController :
 
     abstract fun setupPreferenceScreen(screen: PreferenceScreen): PreferenceScreen
 
+    // 8SIX: Material 3 grouped lists; the main page also puts its icons in tonal circles
+    protected open val tonalIcons = false
+
+    override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> =
+        GroupedPreferenceAdapter(preferenceScreen, tonalIcons)
+
     open fun onActionViewExpand(item: MenuItem?) { }
 
     open fun onActionViewCollapse(item: MenuItem?) { }
@@ -104,13 +116,19 @@ abstract class SettingsController :
     }
 
     private fun animatePreferenceHighlight(view: View) {
+        // 8SIX: flash a layer over the row so its rounded card background stays as it is
+        val highlight = ColorDrawable(Color.TRANSPARENT)
+        view.foreground = highlight
+        view.clipToOutline = true
         ValueAnimator
             .ofObject(ArgbEvaluator(), Color.TRANSPARENT, view.context.getResourceColor(R.attr.colorControlHighlight))
             .apply {
                 duration = 500L
                 repeatCount = 2
-                addUpdateListener { animator -> view.setBackgroundColor(animator.animatedValue as Int) }
-                reverse()
+                repeatMode = ValueAnimator.REVERSE
+                addUpdateListener { animator -> highlight.color = animator.animatedValue as Int }
+                doOnEnd { view.foreground = null }
+                start()
             }
     }
 

@@ -17,10 +17,8 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAllCaps="true"
-        android:textSize="14sp"
-        android:textAppearance="?textAppearanceTitleMedium"
-        android:textColor="?attr/colorOnBackground"
+        android:textAppearance="?textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface"
         tools:text="Header" />
 
     <ImageView
@@ -28,6 +26,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         tools:src="@drawable/ic_expand_more_24dp"
-        app:tint="?attr/colorOnBackground" />
+        app:tint="?attr/colorOnSurfaceVariant" />
 
 </LinearLayout>

@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.liftAppbarWith
 import eu.kanade.tachiyomi.util.view.snack
+import eu.kanade.tachiyomi.widget.GroupedCardsDecoration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -92,6 +93,8 @@ class RepoController(
         binding.recycler.layoutManager = LinearLayoutManager(view.context)
         binding.recycler.setHasFixedSize(true)
         binding.recycler.adapter = adapter
+        // 8SIX: the repos as one Material 3 grouped list, like Edit categories
+        binding.recycler.addItemDecoration(GroupedCardsDecoration(view.context))
         adapter?.isPermanentDelete = false
 
         presenter.getRepos()

@@ -66,12 +66,106 @@
         <item name="android:minHeight">?attr/mainActionBarSize</item>
     </style>
 
+    <!-- 8SIX: settings rows in Material 3: compact rows, section headers in primary, no empty icon gap -->
     <style name="Tachiyomi.PreferenceTheme" parent="@style/PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/Preference.Tachiyomi</item>
+        <item name="preferenceScreenStyle">@style/Preference.Tachiyomi.Screen</item>
+        <item name="preferenceCategoryStyle">@style/Preference.Tachiyomi.Category</item>
+        <item name="dialogPreferenceStyle">@style/Preference.Tachiyomi.Dialog</item>
+        <item name="editTextPreferenceStyle">@style/Preference.Tachiyomi.EditText</item>
+        <item name="checkBoxPreferenceStyle">@style/Preference.Tachiyomi.CheckBox</item>
         <item name="switchPreferenceCompatStyle">@style/Widget.Tachiyomi.SwitchPreferenceCompat</item>
+        <item name="dropdownPreferenceStyle">@style/Preference.Tachiyomi.DropDown</item>
+    </style>
+
+    <style name="Preference.Tachiyomi" parent="Preference.Material">
+        <item name="android:layout">@layout/preference_m3</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Tachiyomi.Screen" parent="Preference.PreferenceScreen.Material">
+        <item name="android:layout">@layout/preference_m3</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Tachiyomi.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/preference_category_m3</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Tachiyomi.Dialog" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/preference_m3</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Tachiyomi.EditText" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/preference_m3</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Tachiyomi.CheckBox" parent="Preference.CheckBoxPreference.Material">
+        <item name="android:layout">@layout/preference_m3</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="Preference.Tachiyomi.DropDown" parent="Preference.DropDown.Material">
+        <item name="iconSpaceReserved">false</item>
     </style>
 
     <style name="Widget.Tachiyomi.SwitchPreferenceCompat" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/preference_m3</item>
+        <item name="iconSpaceReserved">false</item>
         <item name="widgetLayout">@layout/preference_widget_material_switch</item>
+    </style>
+
+    <!-- 8SIX: every switch in the app shows a check on its thumb when on -->
+    <style name="Widget.Tachiyomi.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbIcon">@drawable/switch_thumb_icon</item>
+    </style>
+
+    <!-- 8SIX: on/off row in a sheet, matching settings: label at the start, switch at the end -->
+    <style name="Widget.Tachiyomi.SwitchRow" parent="Widget.Tachiyomi.MaterialSwitch">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- 8SIX: the same row inside a container that already pads its content -->
+    <style name="Widget.Tachiyomi.SwitchRow.Flush">
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+
+    <!-- 8SIX: one option of a choice in a sheet, matching the settings choice sheet: label, radio at the end -->
+    <style name="Widget.Tachiyomi.RadioRow" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:button">@null</item>
+        <item name="android:drawableEnd">?android:attr/listChoiceIndicatorSingle</item>
+        <item name="android:drawableTint">@color/selection_control_tint</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- 8SIX: one button of a segmented choice in settings -->
+    <style name="Widget.Tachiyomi.SegmentedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="backgroundTint">@color/segmented_button_background</item>
+        <item name="android:textColor">@color/segmented_button_text</item>
+        <item name="iconTint">@color/segmented_button_text</item>
     </style>
 
     <style name="Widget.Tachiyomi.CardView.Elevated" parent="Widget.Material3.CardView.Elevated">

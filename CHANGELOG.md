@@ -86,6 +86,10 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Settings look like Android's own Settings (Material 3): each section is one rounded block with 2dp gaps between rows, compact rows, section headers in the accent color and no divider lines. The main page groups its entries, says what each one holds and shows its icons in tonal circles.
+- Settings choices: two or three short options are segmented buttons under the title (for example Density or the side navigation icon alignment); longer lists open a bottom sheet with radio rows instead of a dialog. Settings where several options can be picked keep their dialog.
+- Every switch in the app shows a check on its thumb when on.
+- Library display sheet, reader settings sheet and source filter sheet match the settings: on/off options are switch rows, choices have the radio at the end of the row, dropdown rows use the same text sizes, and section headers use the accent color. Edit categories and extension repos are shown as one grouped list.
 - Library selection: a selected cover shrinks into a soft frame with a check (as in Google Photos) instead of the whole tile turning blue, and pressing a cover shows a light neutral layer on the cover only.
 - Page transitions follow Material 3: opening and closing a page uses the shared axis (a short 30dp slide with a fade-through) and switching bottom tabs uses fade-through. The app bar moves with the page, so a page such as Settings changes as a whole instead of only its content swapping under a fixed bar.
 - Menus: every menu (the main ⋮, toolbar overflows, popups) is one Material 3 menu: surface container color, 16dp corners, an icon on each item, no blur or dim behind it.
@@ -265,6 +269,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Unit test for the rule that picks segmented buttons or a sheet for a settings choice.
 - `-PperfBuild=<suffix>` release builds are profileable from the shell and keep class names (no obfuscation), so simpleperf traces are readable. `-PperfBuild=debugJ2K` installs over the dev debug app and keeps its test data.
 - `-PperfBuild=1` makes `assembleDevRelease` install as `eu.kanade.tachiyomi.perf` with the debug key, so release (R8) timings can be measured without replacing the real app. Release cold start on a Galaxy A54: about 545 ms.
 - Dependency singletons in `AppModule` go through a synchronized `lazy`: Injekt 1.16.1 builds a singleton with `putIfAbsent`, so two threads asking for the same type could both construct it.

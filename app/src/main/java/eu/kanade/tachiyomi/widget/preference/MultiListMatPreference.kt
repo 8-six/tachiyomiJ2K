@@ -38,6 +38,9 @@ class MultiListMatPreference
 
         private var defValue: Set<String> = emptySet()
 
+        // 8SIX: many options can be picked, so this keeps its dialog
+        override val isSingleChoice = false
+
         override fun onSetInitialValue(defaultValue: Any?) {
             super.onSetInitialValue(defaultValue)
             defValue = (defaultValue as? Collection<*>).orEmpty().mapNotNull { it as? String }.toSet()

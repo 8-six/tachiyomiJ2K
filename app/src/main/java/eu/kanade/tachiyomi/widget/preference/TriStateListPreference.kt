@@ -40,6 +40,9 @@ class TriStateListPreference
         private var defValue: Set<String> = emptySet()
         private var exlDefValue: Set<String> = emptySet()
 
+        // 8SIX: many options can be picked, so this keeps its dialog
+        override val isSingleChoice = false
+
         override fun onSetInitialValue(defaultValue: Any?) {
             super.onSetInitialValue(defaultValue)
             defValue =

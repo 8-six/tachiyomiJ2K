@@ -13,7 +13,6 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.main.FloatingSearchInterface
 import eu.kanade.tachiyomi.ui.more.AboutController
 import eu.kanade.tachiyomi.ui.setting.search.SettingsSearchController
-import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.fadeTransactionHandler
 import eu.kanade.tachiyomi.util.view.openInBrowser
@@ -26,77 +25,86 @@ class SettingsMainController :
         setHasOptionsMenu(true)
     }
 
+    override val tonalIcons = true
+
     override fun setupPreferenceScreen(screen: PreferenceScreen) =
         with(screen) {
             titleRes = R.string.settings
 
-            val tintColor = context.getResourceColor(R.attr.colorPrimary)
-
-            preference {
-                iconRes = R.drawable.ic_tune_24dp
-                iconTint = tintColor
-                titleRes = R.string.general
-                onClick { navigateTo(SettingsGeneralController()) }
+            // 8SIX: grouped like the system Settings, each entry says what it holds
+            preferenceCategory {
+                preference {
+                    iconRes = R.drawable.ic_tune_24dp
+                    titleRes = R.string.general
+                    summaryRes = R.string.settings_general_summary
+                    onClick { navigateTo(SettingsGeneralController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_appearance_outline_24dp
+                    titleRes = R.string.appearance
+                    summaryRes = R.string.settings_appearance_summary
+                    onClick { navigateTo(SettingsAppearanceController()) }
+                }
             }
-            preference {
-                iconRes = R.drawable.ic_appearance_outline_24dp
-                iconTint = tintColor
-                titleRes = R.string.appearance
-                onClick { navigateTo(SettingsAppearanceController()) }
+            preferenceCategory {
+                preference {
+                    iconRes = R.drawable.ic_library_outline_24dp
+                    titleRes = R.string.library
+                    summaryRes = R.string.settings_library_summary
+                    onClick { navigateTo(SettingsLibraryController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_read_outline_24dp
+                    titleRes = R.string.reader
+                    summaryRes = R.string.settings_reader_summary
+                    onClick { navigateTo(SettingsReaderController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_file_download_24dp
+                    titleRes = R.string.downloads
+                    summaryRes = R.string.settings_downloads_summary
+                    onClick { navigateTo(SettingsDownloadController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_browse_outline_24dp
+                    titleRes = R.string.browse
+                    summaryRes = R.string.settings_browse_summary
+                    onClick { navigateTo(SettingsBrowseController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_sync_24dp
+                    titleRes = R.string.tracking
+                    summaryRes = R.string.settings_tracking_summary
+                    onClick { navigateTo(SettingsTrackingController()) }
+                }
             }
-            preference {
-                iconRes = R.drawable.ic_library_outline_24dp
-                iconTint = tintColor
-                titleRes = R.string.library
-                onClick { navigateTo(SettingsLibraryController()) }
+            preferenceCategory {
+                preference {
+                    iconRes = R.drawable.ic_backup_restore_24dp
+                    titleRes = R.string.backup_and_restore
+                    summaryRes = R.string.settings_backup_summary
+                    onClick { navigateTo(SettingsBackupController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_security_24dp
+                    titleRes = R.string.security
+                    summaryRes = R.string.settings_security_summary
+                    onClick { navigateTo(SettingsSecurityController()) }
+                }
+                preference {
+                    iconRes = R.drawable.ic_code_24dp
+                    titleRes = R.string.advanced
+                    summaryRes = R.string.settings_advanced_summary
+                    onClick { navigateTo(SettingsAdvancedController()) }
+                }
             }
-            preference {
-                iconRes = R.drawable.ic_read_outline_24dp
-                iconTint = tintColor
-                titleRes = R.string.reader
-                onClick { navigateTo(SettingsReaderController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_file_download_24dp
-                iconTint = tintColor
-                titleRes = R.string.downloads
-                onClick { navigateTo(SettingsDownloadController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_browse_outline_24dp
-                iconTint = tintColor
-                titleRes = R.string.browse
-                onClick { navigateTo(SettingsBrowseController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_sync_24dp
-                iconTint = tintColor
-                titleRes = R.string.tracking
-                onClick { navigateTo(SettingsTrackingController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_backup_restore_24dp
-                iconTint = tintColor
-                titleRes = R.string.backup_and_restore
-                onClick { navigateTo(SettingsBackupController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_security_24dp
-                iconTint = tintColor
-                titleRes = R.string.security
-                onClick { navigateTo(SettingsSecurityController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_code_24dp
-                iconTint = tintColor
-                titleRes = R.string.advanced
-                onClick { navigateTo(SettingsAdvancedController()) }
-            }
-            preference {
-                iconRes = R.drawable.ic_info_outline_24dp
-                iconTint = tintColor
-                titleRes = R.string.about
-                onClick { navigateTo(AboutController()) }
+            preferenceCategory {
+                preference {
+                    iconRes = R.drawable.ic_info_outline_24dp
+                    titleRes = R.string.about
+                    summaryRes = R.string.settings_about_summary
+                    onClick { navigateTo(AboutController()) }
+                }
             }
             this
         }

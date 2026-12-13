@@ -5,7 +5,9 @@ import android.app.Activity
 import android.content.Context
 import android.util.AttributeSet
 import androidx.core.content.edit
+import androidx.preference.PreferenceViewHolder
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import eu.kanade.tachiyomi.R
 
 open class ListMatPreference
     @JvmOverloads
@@ -61,6 +63,51 @@ open class ListMatPreference
             super.dialog().apply {
                 setListItems()
             }
+
+        // 8SIX -->
+
+        /** Multi choice subclasses keep their dialog; a single choice is segmented buttons or a sheet. */
+        protected open val isSingleChoice = true
+        private val isSegmented get() = layoutResource == R.layout.preference_m3_segmented
+
+        override fun onAttached() {
+            super.onAttached()
+            if (isSingleChoice && ChoicePreferenceUi.isSegmentable(entries)) {
+                layoutResource = R.layout.preference_m3_segmented
+            }
+        }
+
+        override fun onBindViewHolder(holder: PreferenceViewHolder) {
+            super.onBindViewHolder(holder)
+            if (isSegmented) {
+                ChoicePreferenceUi.bindSegments(holder, entries, indexOfPref, isEnabled, ::pick)
+            }
+        }
+
+        override fun onClick() {
+            if (!isSingleChoice) return super.onClick()
+            if (isSegmented) return
+            val activity = activity ?: return super.onClick()
+            ChoicePreferenceUi.showSheet(activity, dialogTitleRes?.let(context::getString) ?: title, entries, indexOfPref, ::pick)
+        }
+
+        private fun pick(pos: Int) {
+            val value = entryValues.getOrNull(pos) ?: return
+            if (callChangeListener(value)) {
+                if (isPersistent) {
+                    if (preferenceDataStore != null) {
+                        preferenceDataStore?.putString(key, value)
+                    } else {
+                        sharedPreferences?.edit { putString(key, value) }
+                    }
+                } else {
+                    tempValue = pos
+                    tempEntry = entries.getOrNull(pos)
+                }
+            }
+            notifyChanged()
+        }
+        // 8SIX <--
 
         @SuppressLint("CheckResult")
         open fun MaterialAlertDialogBuilder.setListItems() {

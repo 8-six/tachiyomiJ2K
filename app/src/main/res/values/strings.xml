@@ -1610,4 +1610,16 @@
     <string name="crop_cover_hint">Drag to move the image and pinch to zoom; the frame is what the cover shows.</string>
     <string name="use_as_is">Use as is</string>
     <string name="crop">Crop</string>
+    <!-- 8SIX: one-line summaries of the main Settings entries -->
+    <string name="settings_general_summary">Start screen, shortcuts, language, updates</string>
+    <string name="settings_appearance_summary">Theme, toolbar, manga page, navigation</string>
+    <string name="settings_library_summary">Display, categories, updates</string>
+    <string name="settings_reader_summary">Reading mode, display, navigation, e-ink</string>
+    <string name="settings_downloads_summary">New chapters, download ahead, removal</string>
+    <string name="settings_browse_summary">Extensions, global search, suggestions, migration</string>
+    <string name="settings_tracking_summary">Services, progress, tracker details</string>
+    <string name="settings_backup_summary">Create, restore, automatic backups</string>
+    <string name="settings_security_summary">App lock, secure screen, crash reports</string>
+    <string name="settings_advanced_summary">Background activity, data, network</string>
+    <string name="settings_about_summary">Version, updates, licenses</string>
 </resources>

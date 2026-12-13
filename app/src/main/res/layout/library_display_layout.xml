@@ -26,21 +26,25 @@
                 android:paddingEnd="12dp">
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
+                    style="@style/Widget.Tachiyomi.RadioRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/list" />
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
+                    style="@style/Widget.Tachiyomi.RadioRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/compact_grid" />
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
+                    style="@style/Widget.Tachiyomi.RadioRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/comfortable_grid" />
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
+                    style="@style/Widget.Tachiyomi.RadioRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/cover_only_grid" />
@@ -99,7 +103,8 @@
                     android:text="@string/reset" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <com.google.android.material.checkbox.MaterialCheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/Widget.Tachiyomi.SwitchRow"
                 android:id="@+id/uniform_grid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -107,7 +112,8 @@
                 android:layout_marginEnd="12dp"
                 android:text="@string/uniform_grid_covers" />
 
-            <com.google.android.material.checkbox.MaterialCheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/Widget.Tachiyomi.SwitchRow"
                 android:id="@+id/staggered_grid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -115,7 +121,8 @@
                 android:layout_marginEnd="12dp"
                 android:text="@string/use_staggered_grid" />
 
-            <com.google.android.material.checkbox.MaterialCheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/Widget.Tachiyomi.SwitchRow"
                 android:id="@+id/outline_on_covers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -124,7 +131,8 @@
                 android:text="@string/show_outline_around_covers" />
 
             <!-- 8SIX -->
-            <com.google.android.material.checkbox.MaterialCheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
+                style="@style/Widget.Tachiyomi.SwitchRow"
                 android:id="@+id/compact_grid_authors"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

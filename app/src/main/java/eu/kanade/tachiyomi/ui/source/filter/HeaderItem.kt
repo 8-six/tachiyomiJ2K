@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.source.filter
 
 import android.annotation.SuppressLint
+import android.util.TypedValue
 import android.view.View
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -31,7 +32,11 @@ class HeaderItem(
     ) {
         val view = holder.itemView as TextView
         view.text = filter.name
-        view.setTextColor(view.context.getResourceColor(R.attr.colorOnBackground))
+        // 8SIX: a section header like the ones in settings and the other sheets
+        val appearance = TypedValue()
+        view.context.theme.resolveAttribute(R.attr.textAppearanceTitleSmall, appearance, true)
+        view.setTextAppearance(appearance.resourceId)
+        view.setTextColor(view.context.getResourceColor(R.attr.colorPrimary))
     }
 
     override fun equals(other: Any?): Boolean {

@@ -63,6 +63,7 @@
             app:title="@string/background_color" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/show_page_number"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -71,6 +72,7 @@
             android:textColor="?attr/colorOnBackground" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/fullscreen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -79,6 +81,7 @@
             android:textColor="?attr/colorOnBackground" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/keepscreen"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -88,6 +91,7 @@
 
         <!-- 8SIX -->
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/hdr_pages"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,6 +100,7 @@
             android:textColor="?attr/colorOnBackground" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/always_show_chapter_transition"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -104,6 +109,7 @@
             android:textColor="?attr/colorOnBackground" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/flash_on_page_change"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

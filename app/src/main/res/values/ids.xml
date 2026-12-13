@@ -3,4 +3,6 @@
 
     <item name="reader_pager" type="id"/>
     <item name="action_remove_from_library" type="id"/>
+    <!-- 8SIX: GroupedCardsDecoration remembers the corners it last gave a row -->
+    <item name="grouped_card_corners" type="id"/>
 </resources>

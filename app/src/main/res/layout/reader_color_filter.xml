@@ -36,6 +36,7 @@
         <!-- Color filter -->
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/switch_color_filter"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -217,6 +218,7 @@
         <!-- Brightness -->
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/custom_brightness"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -265,6 +267,7 @@
             app:layout_constraintTop_toTopOf="@id/brightness_slider" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/grayscale"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -273,6 +276,7 @@
             app:layout_constraintTop_toBottomOf="@id/brightness_slider" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/inverted_colors"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -362,6 +366,7 @@
             app:layout_constraintTop_toTopOf="@id/sharpen_slider" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/lut_switch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

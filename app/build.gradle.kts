@@ -84,6 +84,10 @@ android {
     // 8SIX <--
 
     // 8SIX -->
+    // -PperfBuild: a release build marked profileable, for simpleperf.
+    if (project.hasProperty("perfBuild")) {
+        sourceSets.getByName("release").manifest.srcFile("src/perf/AndroidManifest.xml")
+    }
     // Debug-only test extensions (see testext/README.md).
     if (project.hasProperty("bundleTestExtensions")) {
         sourceSets.getByName("debug").assets.srcDir(rootProject.file("testext/assets"))
@@ -96,13 +100,20 @@ android {
             versionNameSuffix = "-d${getCommitCount()}"
         }
         getByName("release") {
-            applicationIdSuffix = if (project.hasProperty("perfBuild")) ".perf" else ".j2k"
+            // -PperfBuild=1 installs as .perf; any other value is used as the suffix (debugJ2K upgrades the
+            // dev debug app in place and keeps its test data)
+            applicationIdSuffix =
+                (project.findProperty("perfBuild") as String?)?.let { if (it == "1") ".perf" else ".$it" } ?: ".j2k"
             isShrinkResources = true
             isMinifyEnabled = true
             proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
             // 8SIX -->
             signingConfigs.findByName("fork")?.let { signingConfig = it }
-            if (project.hasProperty("perfBuild")) signingConfig = signingConfigs.getByName("debug")
+            if (project.hasProperty("perfBuild")) {
+                signingConfig = signingConfigs.getByName("debug")
+                // Readable names in simpleperf and profileable from the shell
+                proguardFile("proguard-perf.pro")
+            }
             // 8SIX <--
         }
         create("beta") {

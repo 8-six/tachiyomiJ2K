@@ -252,6 +252,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `-PperfBuild=<suffix>` release builds are profileable from the shell and keep class names (no obfuscation), so simpleperf traces are readable. `-PperfBuild=debugJ2K` installs over the dev debug app and keeps its test data.
 - `-PperfBuild=1` makes `assembleDevRelease` install as `eu.kanade.tachiyomi.perf` with the debug key, so release (R8) timings can be measured without replacing the real app. Release cold start on a Galaxy A54: about 545 ms.
 - Dependency singletons in `AppModule` go through a synchronized `lazy`: Injekt 1.16.1 builds a singleton with `putIfAbsent`, so two threads asking for the same type could both construct it.
 - Added an Android test that times the reader's save queries on a 200,000-chapter database (worst case 1 ms on a Galaxy A54; the test fails above 100 ms).

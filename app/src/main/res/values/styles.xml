@@ -156,6 +156,8 @@
     <style name="Widget.Tachiyomi.SegmentedGroup" parent="Widget.Material3Expressive.MaterialButtonToggleGroup" />
 
     <style name="Widget.Tachiyomi.SegmentedButton" parent="Widget.Material3Expressive.Button">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:checkable">true</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>

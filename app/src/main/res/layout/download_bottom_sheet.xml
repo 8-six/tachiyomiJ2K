@@ -66,6 +66,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintVertical_bias="1.0"
             app:menu="@menu/download_queue"
+            app:navigationContentDescription="@string/close"
             app:navigationIcon="@drawable/ic_close_24dp"
             app:navigationIconTint="?actionBarTintColor"
             app:titleTextColor="?actionBarTintColor" >

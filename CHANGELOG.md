@@ -79,6 +79,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Removed
+- Unused navigation drawer widgets (`SimpleNavigationView`, `DrawerSwipeCloseListener`); nothing referenced them.
 - Source feeds (Browse › Feeds): the sheet, its toolbar icon, the `source_feeds` preference and the strings are gone. A leftover `source_feeds` value in an old backup is ignored.
 - Upcoming / next releases: the Upcoming section and screen in Recents, the "next around <date>" estimate, the release-interval prediction, and the library-update restriction "Not expected to release yet" (a saved selection that still lists it is ignored). Their unit tests (`SourceFeedsTest`, `UpcomingEntriesTest`, `ReleasePredictionTest`) were deleted with them, since the code they test no longer exists; no other test was touched.
 - Browse language headers no longer show a flag next to the language name.

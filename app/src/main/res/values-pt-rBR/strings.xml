@@ -37,6 +37,10 @@
     <string name="novel_theme">Tema</string>
     <string name="edit_novel_categories">Editar categorias de novels</string>
     <string name="novels_tab">Aba Novels</string>
+    <string name="read_as_book">Ler como livro</string>
+    <string name="read_as_comic">Ler como quadrinho</string>
+    <string name="novel_section_n">Seção %d</string>
+    <string name="epub_drm_protected">Este EPUB tem proteção DRM e não pode ser aberto</string>
     <string name="export_as_epub">Exportar como EPUB</string>
     <string name="export_epub_action">Exportar</string>
     <string name="exporting_epub">Exportando EPUB…</string>

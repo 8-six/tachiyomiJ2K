@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.Track
@@ -31,6 +32,7 @@ import eu.kanade.tachiyomi.data.track.TrackMetadataSync
 import eu.kanade.tachiyomi.data.track.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
+import eu.kanade.tachiyomi.novel.epub.LocalEpubBooks
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.Source
@@ -632,6 +634,28 @@ class MangaDetailsPresenter(
         return dbManga
     }
 
+    // 8SIX -->
+
+    /** The local source may have found that the entry is a book (or the reverse): take the saved type. */
+    private fun syncLocalContentType() {
+        if (!manga.isLocal()) return
+        db.getManga(manga.id!!).executeAsBlocking()?.let {
+            manga.contentType = it.contentType
+            manga.contentTypeLocked = it.contentTypeLocked
+        }
+    }
+
+    /** Local EPUB entries: switch between reading as a book and as a comic, and keep the choice. */
+    fun switchLocalContentType() {
+        manga.contentType = if (manga.contentType == ContentType.NOVEL) ContentType.MANGA else ContentType.NOVEL
+        manga.contentTypeLocked = true
+        presenterScope.launch {
+            withContext(Dispatchers.IO) { LocalEpubBooks.save(manga) }
+            refreshAll()
+        }
+    }
+    // 8SIX <--
+
     /** Refresh Manga Info and Chapter List (not tracking) */
     fun refreshAll() {
         if (view?.isNotOnline() == true && !manga.isLocal()) return
@@ -654,6 +678,7 @@ class MangaDetailsPresenter(
                     }
                 }
 
+            withContext(Dispatchers.IO) { syncLocalContentType() }
             val networkManga = update?.manga
             if (networkManga != null) {
                 manga.copyFrom(networkManga)
@@ -749,6 +774,7 @@ class MangaDetailsPresenter(
                     return@launch
                 }
             isLoading = false
+            syncLocalContentType()
             try {
                 syncChaptersWithSource(db, chapters, manga, source)
 

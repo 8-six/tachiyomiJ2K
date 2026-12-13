@@ -99,6 +99,15 @@
         </menu>
     </item>
 
+    <!-- 8SIX: local EPUB entries: read as a book or as a comic -->
+    <item
+        android:id="@+id/action_read_as"
+        android:icon="@drawable/ic_novels_outline_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        android:title="@string/read_as_book"
+        android:visible="false"
+        app:showAsAction="never" />
+
     <!-- 8SIX: novels only, when chapters are downloaded -->
     <item
         android:id="@+id/action_export_epub"

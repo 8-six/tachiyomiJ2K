@@ -1455,6 +1455,13 @@ class MangaDetailsController :
             presenter.hasDownloads() &&
             !presenter.isLockedFromSearch &&
             !presenter.manga.isLocal()
+        menu.findItem(R.id.action_read_as)?.apply {
+            isVisible =
+                presenter.manga.isLocal() &&
+                presenter.manga.favorite &&
+                presenter.allChapters.any { it.url.contains(".epub", true) }
+            setTitle(if (presenter.manga.isNovel) R.string.read_as_comic else R.string.read_as_book)
+        }
         menu.findItem(R.id.action_export_epub)?.isVisible =
             presenter.manga.isNovel &&
             presenter.hasDownloads() &&
@@ -1503,6 +1510,7 @@ class MangaDetailsController :
             }
             R.id.remove_all, R.id.remove_read, R.id.remove_non_bookmarked, R.id.remove_custom -> massDeleteChapters(item.itemId)
             R.id.action_export_epub -> chooseEpubChapters()
+            R.id.action_read_as -> presenter.switchLocalContentType()
             R.id.action_mark_all_as_unread -> {
                 activity!!
                     .coverAlertDialog(themeColors.accent)

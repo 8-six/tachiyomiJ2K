@@ -131,7 +131,7 @@ references; nothing is copied.
 | 6. Appearance, fonts, settings tabs | done | Settings → Reader Manga/Novel tabs (main tab bar, `TabbedInterface`); themes app/light/sepia/dark/black/custom with WCAG auto text color; system/serif/mono + imported TTF/OTF fonts (`files/fonts`); size, line height, letter/paragraph spacing, indent, justify, hyphenation, margins, volume keys; in-reader text panel; live relayout keeps the offset. Tri-state "follow the book" comes with EPUB (phase 9) |
 | 7. Novels tab, categories by type, badges | done | `NovelLibraryController` (LibraryController with `contentType`), Novels tab Automatic/Always/Never, categories by type everywhere they are listed or created, per-type last category and grouping, Recents book badge + Show filter, series page wording and "n% read". Other library display/filter/sort prefs stay shared |
 | 8. Novel downloads, EPUB export | done | Common queue and folders; `content.html` + images (folder or CBZ); reader reads downloads offline; remove after read; EPUB 3 export (nav + NCX, cover, metadata) from the series menu. EPUB validated with xmllint only (no epubcheck) |
-| 9. Local EPUB as a book | todo | |
+| 9. Local EPUB as a book | done | `NovelEpub` + `LocalEpubBooks`: sections as chapters (lazy), nav/NCX titles, metadata and declared cover, charsets, percent-encoded names, DRM refused, book/comic detection with a kept manual choice. Book CSS and embedded fonts move to phase 12 with ruby, tables and vertical writing |
 | 10. Search, contents, auto scroll, bionic | todo | |
 | 11. Highlights and notes | todo | |
 | 12. Ruby, tables, vertical writing | todo | |

@@ -11,10 +11,9 @@
     <TextView
         android:id="@+id/section_text"
         style="?textAppearanceTitleLarge"
-        android:textSize="20sp"
         android:layout_width="0dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="6dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"

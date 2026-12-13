@@ -84,6 +84,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Material 3 consistency: the shared download button is 48dp (the glyph keeps its size), and the icon tints in the category list, repo list, filter sheet and stats screen use `colorOnSurfaceVariant` instead of a fixed gray.
 - Material 3 scale: the cover selection highlight and the scroller bubble use 12dp corners, chip ripples use 16dp, the tab indicator radius no longer grows with font size, and text sizes of 15sp and 17sp moved to 14sp and 16sp (the nearest M3 label and title steps).
 - Material 3 consistency: the download button on Recents rows and the source-settings button in Browse settings now have 48dp touch targets (they were 32 to 45dp), and the layouts that still used Material 2 text styles (caption, subtitle 1, list item) use the matching Material 3 styles at the same sizes.
 - Browse opens faster with many extensions installed: they are now loaded in parallel (the loader's `runBlocking` had no dispatcher, so every extension loaded one after another on a single thread). Opening the Browse tab with 16 extensions dropped from about 630 ms to about 340 ms in the presenter constructor (debug build, profiler).

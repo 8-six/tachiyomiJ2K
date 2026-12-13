@@ -59,7 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="2dp"
             app:icon="@drawable/ic_edit_24dp"
-            app:tint="@color/gray_button"
+            app:tint="?attr/colorOnSurfaceVariant"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

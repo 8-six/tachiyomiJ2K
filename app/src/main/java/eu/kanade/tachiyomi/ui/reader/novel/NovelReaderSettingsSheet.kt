@@ -58,6 +58,15 @@ class NovelReaderSettingsSheet(
         binding.justify.setOnCheckedChangeListener { _, checked -> preferences.novelJustify().set(checked) }
         binding.hyphenation.isChecked = preferences.novelHyphenation().get()
         binding.hyphenation.setOnCheckedChangeListener { _, checked -> preferences.novelHyphenation().set(checked) }
+        binding.bionic.isChecked = preferences.novelBionicReading().get()
+        binding.bionic.setOnCheckedChangeListener { _, checked -> preferences.novelBionicReading().set(checked) }
+        slider(
+            binding.autoScrollSpeed,
+            binding.autoScrollSpeedValue,
+            NovelAutoScroll.MIN_SPEED..NovelAutoScroll.MAX_SPEED,
+            1,
+            preferences.novelAutoScrollSpeed(),
+        ) { "$it" }
     }
 
     private fun tenths(value: Int) = String.format(Locale.getDefault(), "%.1f", value / 10f)

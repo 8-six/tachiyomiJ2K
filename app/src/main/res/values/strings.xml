@@ -47,6 +47,21 @@
     <string name="read_as_book">Read as a book</string>
     <string name="read_as_comic">Read as a comic</string>
     <string name="novel_section_n">Section %d</string>
+    <string name="novel_search_chapter">Search in chapter</string>
+    <string name="novel_search_no_results">No results in this chapter</string>
+    <string name="novel_search_results_more">More than %d results</string>
+    <plurals name="novel_search_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="novel_contents">Contents</string>
+    <string name="novel_current_chapter">Current chapter</string>
+    <string name="novel_auto_scroll">Auto scroll</string>
+    <string name="novel_auto_scroll_stop">Stop auto scroll</string>
+    <string name="novel_auto_scroll_speed">Auto scroll speed</string>
+    <string name="novel_speed">Speed</string>
+    <string name="novel_bionic_reading">Bionic reading</string>
+    <string name="novel_bionic_reading_summary">Bold the start of each word to guide the eye</string>
     <string name="epub_drm_protected">This EPUB is protected by DRM and can\'t be opened</string>
     <string name="export_as_epub">Export as EPUB</string>
     <string name="export_epub_action">Export</string>

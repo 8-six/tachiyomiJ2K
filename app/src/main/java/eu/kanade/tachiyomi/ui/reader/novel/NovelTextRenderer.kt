@@ -23,6 +23,7 @@ import androidx.core.graphics.ColorUtils
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.novel.text.NovelAlign
+import eu.kanade.tachiyomi.novel.text.NovelBionic
 import eu.kanade.tachiyomi.novel.text.NovelStyle
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
@@ -43,6 +44,7 @@ data class NovelReaderStyle(
     val verticalMargin: Int,
     val justify: Boolean,
     val hyphenation: Boolean,
+    val bionic: Boolean,
     val typeface: Typeface,
     val textColor: Int,
     val secondaryColor: Int,
@@ -93,6 +95,7 @@ data class NovelReaderStyle(
                 verticalMargin = (preferences.novelVerticalMargin().get() * metrics.density).roundToInt(),
                 justify = preferences.novelJustify().get(),
                 hyphenation = preferences.novelHyphenation().get(),
+                bionic = preferences.novelBionicReading().get(),
                 typeface = NovelFonts.typeface(context, preferences.novelFont().get()),
                 textColor = textColor,
                 secondaryColor = ColorUtils.setAlphaComponent(textColor, 0xA0),
@@ -220,6 +223,12 @@ class NovelTextRenderer {
                 NovelStyle.LINK -> text.setSpan(ForegroundColorSpan(style.linkColor), start, end, flags)
                 // Ruby annotations get their own layout with vertical writing (plan phase 12)
                 NovelStyle.RUBY -> Unit
+            }
+        }
+        if (style.bionic && (block.kind == NovelTextKind.PARAGRAPH || block.kind == NovelTextKind.QUOTE)) {
+            val ranges = NovelBionic.boldRanges(block.text)
+            for (index in 0 until ranges.size - 1 step 2) {
+                text.setSpan(StyleSpan(Typeface.BOLD), ranges[index], ranges[index + 1], Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
         if (block.kind == NovelTextKind.HEADING && block.align == NovelAlign.START) {

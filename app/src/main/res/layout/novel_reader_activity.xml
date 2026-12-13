@@ -88,6 +88,15 @@
             android:textAppearance="?textAppearanceLabelLarge" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/auto_scroll"
+            style="?materialIconButtonStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/novel_auto_scroll"
+            android:tooltipText="@string/novel_auto_scroll"
+            app:icon="@drawable/ic_auto_scroll_24dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/next_chapter"
             style="?materialIconButtonStyle"
             android:layout_width="48dp"

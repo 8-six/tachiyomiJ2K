@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.main.TabbedInterface
 import eu.kanade.tachiyomi.ui.reader.gpu.CubeLut
 import eu.kanade.tachiyomi.ui.reader.gpu.ReaderGpuEffects
+import eu.kanade.tachiyomi.ui.reader.novel.NovelAutoScroll
 import eu.kanade.tachiyomi.ui.reader.novel.NovelColorDialog
 import eu.kanade.tachiyomi.ui.reader.novel.NovelFonts
 import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderTheme
@@ -768,6 +769,11 @@ class SettingsReaderController :
                     titleRes = R.string.novel_hyphenation
                     summaryRes = R.string.novel_hyphenation_summary
                 }
+                switchPreference {
+                    bindTo(preferences.novelBionicReading())
+                    titleRes = R.string.novel_bionic_reading
+                    summaryRes = R.string.novel_bionic_reading_summary
+                }
             }
 
             preferenceCategory {
@@ -788,6 +794,11 @@ class SettingsReaderController :
 
             preferenceCategory {
                 titleRes = R.string.navigation
+                sliderPreference {
+                    bindTo(preferences.novelAutoScrollSpeed())
+                    titleRes = R.string.novel_auto_scroll_speed
+                    entryValues = (NovelAutoScroll.MIN_SPEED..NovelAutoScroll.MAX_SPEED).toList()
+                }
                 switchPreference {
                     bindTo(preferences.novelVolumeKeys())
                     titleRes = R.string.volume_keys

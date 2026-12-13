@@ -115,6 +115,9 @@ class NovelReaderViewModel(
         }
     }
 
+    /** The chapters in reading order, for the contents list. */
+    val chapterList: List<Chapter> get() = readingOrder
+
     fun consumeRestore() = mutableState.update { it.copy(restore = null) }
 
     fun previousChapter(of: Long): Chapter? = readingOrder.getOrNull(readingOrder.indexOfFirst { it.id == of } - 1)

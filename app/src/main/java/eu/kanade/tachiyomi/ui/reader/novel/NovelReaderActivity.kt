@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Choreographer
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MenuItem
@@ -12,6 +13,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -45,6 +47,7 @@ import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -115,6 +118,22 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         binding.recycler.setItemViewCacheSize(4)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.menu.add(R.string.novel_search_chapter).apply {
+            setIcon(R.drawable.ic_search_24dp)
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            setOnMenuItemClickListener {
+                openSearch()
+                true
+            }
+        }
+        binding.toolbar.menu.add(R.string.novel_contents).apply {
+            setIcon(R.drawable.ic_format_list_numbered_24dp)
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            setOnMenuItemClickListener {
+                openContents()
+                true
+            }
+        }
         binding.toolbar.menu.add(R.string.novel_text_settings).apply {
             setIcon(R.drawable.ic_format_size_24dp)
             setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
@@ -125,6 +144,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         }
         binding.previousChapter.setOnClickListener { currentChapterId?.let(viewModel::previousChapter)?.let(viewModel::open) }
         binding.nextChapter.setOnClickListener { currentChapterId?.let(viewModel::nextChapter)?.let(viewModel::open) }
+        binding.autoScroll.setOnClickListener { if (autoScroll == null) startAutoScroll() else stopAutoScroll() }
         binding.slider.addOnChangeListener { _, value, fromUser ->
             if (!fromUser) return@addOnChangeListener
             val chapterId = currentChapterId ?: return@addOnChangeListener
@@ -262,11 +282,18 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             preferences.novelVerticalMargin().asFlow().drop(1),
             preferences.novelJustify().asFlow().drop(1),
             preferences.novelHyphenation().asFlow().drop(1),
+            preferences.novelBionicReading().asFlow().drop(1),
             preferences.novelTheme().asFlow().drop(1),
             preferences.novelCustomBackground().asFlow().drop(1),
             preferences.novelCustomText().asFlow().drop(1),
         ).debounce(STYLE_DEBOUNCE_MILLIS)
             .onEach { applyStyle() }
+            .launchIn(lifecycleScope)
+        preferences
+            .novelAutoScrollSpeed()
+            .asFlow()
+            .drop(1)
+            .onEach { speed -> if (autoScroll != null) autoScroll = NovelAutoScroll(speed) }
             .launchIn(lifecycleScope)
         preferences
             .novelKeepScreenOn()
@@ -709,6 +736,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     rv: RecyclerView,
                     e: MotionEvent,
                 ): Boolean {
+                    // Touching the text stops auto scroll; the tap then shows the bars as usual
+                    if (e.actionMasked == MotionEvent.ACTION_DOWN) stopAutoScroll()
                     detector.onTouchEvent(e)
                     return false
                 }
@@ -759,6 +788,117 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         }
     }
 
+    // Search, contents and auto scroll
+
+    private var searchQuery = ""
+    private var highlightJob: Job? = null
+
+    /** Searches the chapter on screen; a result opens at its line or page, highlighted for a moment. */
+    private fun openSearch() {
+        val chapterId = currentChapterId ?: return
+        val content = contentOf(chapterId) ?: return
+        NovelSearchSheet(this, content.text, searchQuery, { searchQuery = it }) { match ->
+            showHighlighted(chapterId, match.start, match.end)
+        }.show()
+    }
+
+    private fun showHighlighted(
+        chapterId: Long,
+        start: Int,
+        end: Int,
+    ) {
+        pinned = chapterId to start
+        // The bars would cover the line found
+        setMenuVisible(false)
+        scrollTo(chapterId, start)
+        adapter.highlightColor = ColorUtils.setAlphaComponent(style.linkColor, HIGHLIGHT_ALPHA)
+        adapter.highlight = NovelReaderAdapter.Highlight(chapterId, start, end)
+        adapter.notifyItemRangeChanged(0, adapter.itemCount)
+        binding.recycler.post {
+            updateProgress()
+            saveProgress()
+        }
+        highlightJob?.cancel()
+        highlightJob =
+            lifecycleScope.launch {
+                delay(HIGHLIGHT_MILLIS)
+                adapter.highlight = null
+                adapter.notifyItemRangeChanged(0, adapter.itemCount)
+            }
+    }
+
+    private fun openContents() {
+        NovelContentsSheet(this, viewModel.chapterList, currentChapterId) { chapter ->
+            if (chapter.id != currentChapterId) viewModel.open(chapter)
+        }.show()
+    }
+
+    private var autoScroll: NovelAutoScroll? = null
+    private var lastFrameNanos = 0L
+
+    private val scrollFrame =
+        object : Choreographer.FrameCallback {
+            override fun doFrame(frameTimeNanos: Long) {
+                val scroll = autoScroll ?: return
+                if (lastFrameNanos != 0L) {
+                    val pixels = scroll.pixels(frameTimeNanos - lastFrameNanos, resources.displayMetrics.density)
+                    if (pixels > 0) {
+                        if (!binding.recycler.canScrollVertically(1)) {
+                            stopAutoScroll()
+                            return
+                        }
+                        binding.recycler.scrollBy(0, pixels)
+                    }
+                }
+                lastFrameNanos = frameTimeNanos
+                Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+
+    private val pageTurn =
+        object : Runnable {
+            override fun run() {
+                val scroll = autoScroll ?: return
+                if (currentPosition() >= adapter.itemCount - 1) {
+                    stopAutoScroll()
+                    return
+                }
+                turn(1)
+                binding.recycler.postDelayed(this, scroll.pageMillis)
+            }
+        }
+
+    /** Scrolls on its own, or turns a page at a set pace in paged mode, until a touch or the end. */
+    private fun startAutoScroll() {
+        val scroll = NovelAutoScroll(preferences.novelAutoScrollSpeed().get())
+        autoScroll = scroll
+        setMenuVisible(false)
+        updateAutoScrollButton()
+        if (paged) {
+            binding.recycler.postDelayed(pageTurn, scroll.pageMillis)
+        } else {
+            lastFrameNanos = 0L
+            Choreographer.getInstance().postFrameCallback(scrollFrame)
+        }
+    }
+
+    private fun stopAutoScroll() {
+        if (autoScroll == null) return
+        autoScroll = null
+        Choreographer.getInstance().removeFrameCallback(scrollFrame)
+        binding.recycler.removeCallbacks(pageTurn)
+        updateAutoScrollButton()
+        onSettled()
+    }
+
+    private fun updateAutoScrollButton() {
+        val running = autoScroll != null
+        binding.autoScroll.setIconResource(if (running) R.drawable.ic_pause_24dp else R.drawable.ic_auto_scroll_24dp)
+        val label = getString(if (running) R.string.novel_auto_scroll_stop else R.string.novel_auto_scroll)
+        binding.autoScroll.contentDescription = label
+        binding.autoScroll.tooltipText = label
+    }
+
     private fun logFirstFrame() {
         if (firstFrameLogged) return
         firstFrameLogged = true
@@ -772,6 +912,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     override fun onPause() {
+        stopAutoScroll()
         saveProgress()
         currentChapterId
             ?.let { id ->
@@ -795,6 +936,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         private const val ANIMATION_MILLIS = 200L
         private const val SCROLL_FRACTION = 0.85f
         private const val STYLE_DEBOUNCE_MILLIS = 60L
+        private const val HIGHLIGHT_MILLIS = 2500L
+        private const val HIGHLIGHT_ALPHA = 0x66
 
         fun newIntent(
             context: Context,

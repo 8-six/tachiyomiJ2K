@@ -40,6 +40,22 @@
     <string name="read_as_book">Ler como livro</string>
     <string name="read_as_comic">Ler como quadrinho</string>
     <string name="novel_section_n">Seção %d</string>
+    <string name="novel_search_chapter">Buscar no capítulo</string>
+    <string name="novel_search_no_results">Nenhum resultado neste capítulo</string>
+    <string name="novel_search_results_more">Mais de %d resultados</string>
+    <plurals name="novel_search_results">
+        <item quantity="one">%d resultado</item>
+        <item quantity="many">%d resultados</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+    <string name="novel_contents">Sumário</string>
+    <string name="novel_current_chapter">Capítulo atual</string>
+    <string name="novel_auto_scroll">Rolagem automática</string>
+    <string name="novel_auto_scroll_stop">Parar rolagem automática</string>
+    <string name="novel_auto_scroll_speed">Velocidade da rolagem automática</string>
+    <string name="novel_speed">Velocidade</string>
+    <string name="novel_bionic_reading">Leitura biônica</string>
+    <string name="novel_bionic_reading_summary">Negrito no início de cada palavra para guiar os olhos</string>
     <string name="epub_drm_protected">Este EPUB tem proteção DRM e não pode ser aberto</string>
     <string name="export_as_epub">Exportar como EPUB</string>
     <string name="export_epub_action">Exportar</string>

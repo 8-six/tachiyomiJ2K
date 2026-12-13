@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.reader.novel
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.text.Layout
 import android.text.TextPaint
 import android.util.TypedValue
@@ -101,6 +103,10 @@ class NovelTextBlockView(
         private set
     var spaceAfter = 0
         private set
+    private var highlightStart = -1
+    private var highlightEnd = -1
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val highlightPath = Path()
 
     fun set(
         layout: Layout,
@@ -116,6 +122,23 @@ class NovelTextBlockView(
         invalidate()
     }
 
+    /** Temporary highlight over [start] until [end] of the block's text; an empty or reversed range clears it. */
+    fun setHighlight(
+        start: Int,
+        end: Int,
+        color: Int,
+    ) {
+        if (start >= end) {
+            highlightStart = -1
+            highlightEnd = -1
+        } else {
+            highlightStart = start
+            highlightEnd = end
+            highlightPaint.color = color
+        }
+        invalidate()
+    }
+
     override fun onMeasure(
         widthMeasureSpec: Int,
         heightMeasureSpec: Int,
@@ -127,6 +150,12 @@ class NovelTextBlockView(
         val layout = textLayout ?: return
         canvas.save()
         canvas.translate(horizontalMargin.toFloat(), 0f)
+        val start = highlightStart.coerceIn(0, layout.text.length)
+        val end = highlightEnd.coerceIn(0, layout.text.length)
+        if (start < end) {
+            layout.getSelectionPath(start, end, highlightPath)
+            canvas.drawPath(highlightPath, highlightPaint)
+        }
         layout.draw(canvas)
         canvas.restore()
     }
@@ -144,6 +173,10 @@ class NovelPageView(
     private var insetBottom = 0
     private val footerPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
     private val rulePaint = android.graphics.Paint()
+    private var highlight: NovelReaderAdapter.Highlight? = null
+    private var highlightColor = 0
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val highlightPath = Path()
 
     fun set(
         item: NovelReaderItem.Page,
@@ -151,12 +184,16 @@ class NovelPageView(
         textWidth: Int,
         insetTop: Int,
         insetBottom: Int,
+        highlight: NovelReaderAdapter.Highlight? = null,
+        highlightColor: Int = 0,
     ) {
         this.item = item
         this.style = style
         this.textWidth = textWidth
         this.insetTop = insetTop
         this.insetBottom = insetBottom
+        this.highlight = highlight
+        this.highlightColor = highlightColor
         footerPaint.textSize = style.footerTextSize
         footerPaint.color = style.secondaryColor
         rulePaint.color = ColorUtils.setAlphaComponent(style.textColor, RULE_ALPHA)
@@ -186,6 +223,25 @@ class NovelPageView(
                     canvas.save()
                     canvas.translate(left, (insetTop + slice.y - top).toFloat())
                     canvas.clipRect(0, top, layout.width, layout.getLineTop(slice.endLine))
+                    val highlight = highlight
+                    timber.log.Timber.d(
+                        "HL page %s slice %d block %d..%d hl %s",
+                        item.index,
+                        slice.blockIndex,
+                        block.start,
+                        block.end,
+                        highlight,
+                    )
+                    if (highlight != null && highlight.chapterId == item.chapterId) {
+                        val limit = minOf(block.length, layout.text.length)
+                        val start = (highlight.start - block.start).coerceIn(0, limit)
+                        val end = (highlight.end - block.start).coerceIn(0, limit)
+                        if (start < end) {
+                            highlightPaint.color = highlightColor
+                            layout.getSelectionPath(start, end, highlightPath)
+                            canvas.drawPath(highlightPath, highlightPaint)
+                        }
+                    }
                     layout.draw(canvas)
                     canvas.restore()
                 }
@@ -230,6 +286,16 @@ class NovelReaderAdapter(
 
     var style: NovelReaderStyle? = null
     var headers: Headers? = null
+
+    /** A temporary search highlight: offsets into the chapter's text, drawn until it is cleared. */
+    data class Highlight(
+        val chapterId: Long,
+        val start: Int,
+        val end: Int,
+    )
+
+    var highlight: Highlight? = null
+    var highlightColor: Int = 0
 
     /** Text width: the list width without the side margins. */
     var textWidth = 0
@@ -350,7 +416,20 @@ class NovelReaderAdapter(
                                 block.kind == NovelTextKind.HEADING -> style.paragraphSpacing * 2
                                 else -> style.paragraphSpacing
                             }
-                        (view as NovelTextBlockView).set(layout, style.horizontalMargin, after)
+                        val textView = view as NovelTextBlockView
+                        textView.set(layout, style.horizontalMargin, after)
+                        val highlight = highlight?.takeIf { it.chapterId == item.chapterId }
+                        if (highlight == null) {
+                            textView.setHighlight(0, 0, highlightColor)
+                        } else {
+                            val start = maxOf(highlight.start, block.start)
+                            val end = minOf(highlight.end, block.end)
+                            textView.setHighlight(
+                                (start - block.start).coerceIn(0, block.length),
+                                (end - block.start).coerceIn(0, block.length),
+                                highlightColor,
+                            )
+                        }
                     }
                     is NovelImageBlock -> {
                         view as ImageView
@@ -373,7 +452,7 @@ class NovelReaderAdapter(
                     view.contentDescription = block.alt
                     view.load(block.url) { headers?.let(::headers) }
                 } else {
-                    (view as NovelPageView).set(item, style, textWidth, pageInsetTop, pageInsetBottom)
+                    (view as NovelPageView).set(item, style, textWidth, pageInsetTop, pageInsetBottom, highlight, highlightColor)
                 }
             }
             is NovelReaderItem.Loading -> Unit

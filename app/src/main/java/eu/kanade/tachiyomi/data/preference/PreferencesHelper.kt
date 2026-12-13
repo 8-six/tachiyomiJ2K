@@ -458,6 +458,12 @@ class PreferencesHelper(
 
     fun novelPageAnimation() = flowPrefs.getBoolean("novel_page_animation", true)
 
+    // 8SIX: novel reader, bold the start of each word
+    fun novelBionicReading() = flowPrefs.getBoolean("novel_bionic_reading", false)
+
+    // 8SIX: novel reader auto scroll speed (NovelAutoScroll.MIN_SPEED..MAX_SPEED)
+    fun novelAutoScrollSpeed() = flowPrefs.getInt("novel_auto_scroll_speed", 4)
+
     /** Repo URLs (as stored in [extensionRepos]) that are kept in the list but skipped when fetching extensions. */
     fun disabledExtensionRepos() = flowPrefs.getStringSet("disabled_repos", emptySet())
 

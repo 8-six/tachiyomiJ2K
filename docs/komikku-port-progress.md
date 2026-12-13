@@ -132,7 +132,7 @@ references; nothing is copied.
 | 7. Novels tab, categories by type, badges | done | `NovelLibraryController` (LibraryController with `contentType`), Novels tab Automatic/Always/Never, categories by type everywhere they are listed or created, per-type last category and grouping, Recents book badge + Show filter, series page wording and "n% read". Other library display/filter/sort prefs stay shared |
 | 8. Novel downloads, EPUB export | done | Common queue and folders; `content.html` + images (folder or CBZ); reader reads downloads offline; remove after read; EPUB 3 export (nav + NCX, cover, metadata) from the series menu. EPUB validated with xmllint only (no epubcheck) |
 | 9. Local EPUB as a book | done | `NovelEpub` + `LocalEpubBooks`: sections as chapters (lazy), nav/NCX titles, metadata and declared cover, charsets, percent-encoded names, DRM refused, book/comic detection with a kept manual choice. Book CSS and embedded fonts move to phase 12 with ruby, tables and vertical writing |
-| 10. Search, contents, auto scroll, bionic | todo | |
+| 10. Search, contents, auto scroll, bionic | done | Search ignores case and accents, with snippets and a temporary highlight; contents sheet of chapters; auto scroll (frame-driven in continuous modes, timed turns in paged mode, stops on touch); bionic reading as layout spans. Nested EPUB contents are shown flat |
 | 11. Highlights and notes | todo | |
 | 12. Ruby, tables, vertical writing | todo | |
 | 13. Trackers | todo | |

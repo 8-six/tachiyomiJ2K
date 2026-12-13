@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.data.database.models
 class MangaCategory {
     var id: Long? = null
 
+    @Suppress("ktlint:standard:property-naming")
     var manga_id: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     var category_id: Int = 0
 
     companion object {

@@ -273,7 +273,10 @@ class ShizukuInstaller(
     }
 
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         const val shizukuPkgName = "moe.shizuku.privileged.api"
+
+        @Suppress("ktlint:standard:property-naming")
         const val downloadLink = "https://shizuku.rikka.app/download"
         private const val SHIZUKU_PERMISSION_REQUEST_CODE = 14045
         private const val ACTION_INSTALL_RESULT = "${BuildConfig.APPLICATION_ID}.ACTION_SHIZUKU_INSTALL_RESULT"

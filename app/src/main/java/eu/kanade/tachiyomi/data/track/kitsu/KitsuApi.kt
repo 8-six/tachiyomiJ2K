@@ -363,19 +363,34 @@ class KitsuApi(
         }
 
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         private const val clientId =
             "dd031b32d2f56c990b1425efe6c42ad847e7fe3ab46bf1299f05ecd856bdb7dd"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val clientSecret =
             "54d7307928f63414defd96399fc31ba847961ceaecef3a5fd93144e960c0e151"
 
+        @Suppress("ktlint:standard:property-naming")
         private const val baseUrl = "https://kitsu.io/api/edge/"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val loginUrl = "https://kitsu.io/api/oauth/token"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val baseMangaUrl = "https://kitsu.io/manga/"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val algoliaKeyUrl = "https://kitsu.io/api/edge/algolia-keys/media/"
 
+        @Suppress("ktlint:standard:property-naming")
         private const val algoliaUrl =
             "https://AWQO5J657S-dsn.algolia.net/1/indexes/production_media/query/"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val algoliaAppId = "AWQO5J657S"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val algoliaFilter =
             "&facetFilters=%5B%22kind%3Amanga%22%5D&attributesToRetrieve=%5B%22synopsis%22%2C%22canonicalTitle%22%2C%22chapterCount%22%2C%22posterImage%22%2C%22startDate%22%2C%22subtype%22%2C%22endDate%22%2C%20%22id%22%5D"
 

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.merge
 
 class WorkerInfoController : BaseCoroutineController<SubDebugControllerBinding, WorkerInfoPresenter>() {
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         const val title = "Worker info"
     }
 

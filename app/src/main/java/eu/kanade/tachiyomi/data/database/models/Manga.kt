@@ -20,26 +20,36 @@ interface Manga : SManga {
 
     var favorite: Boolean
 
+    @Suppress("ktlint:standard:property-naming")
     var last_update: Long
 
+    @Suppress("ktlint:standard:property-naming")
     var date_added: Long
 
+    @Suppress("ktlint:standard:property-naming")
     var viewer_flags: Int
 
+    @Suppress("ktlint:standard:property-naming")
     var chapter_flags: Int
 
+    @Suppress("ktlint:standard:property-naming")
     var hide_title: Boolean
 
+    @Suppress("ktlint:standard:property-naming")
     var filtered_scanlators: String?
 
     // KMK -->
+
     /** Preferred scanlators, best first, in the same format as [filtered_scanlators]. */
+    @Suppress("ktlint:standard:property-naming")
     var scanlator_priority: String?
 
     /** 0 follows the global smart merge setting, 1 forces it on, 2 forces it off. */
+    @Suppress("ktlint:standard:property-naming")
     var smart_merge_mode: Int
 
     /** Id of the tracker asked first for details of this manga, 0 follows the global preference. */
+    @Suppress("ktlint:standard:property-naming")
     var preferred_tracker: Int
     // KMK <--
 

@@ -14,16 +14,19 @@ interface History : Serializable {
     /**
      * Chapter id of history object.
      */
+    @Suppress("ktlint:standard:property-naming")
     var chapter_id: Long
 
     /**
      * Last time chapter was read in time long format
      */
+    @Suppress("ktlint:standard:property-naming")
     var last_read: Long
 
     /**
      * Total time chapter was read
      */
+    @Suppress("ktlint:standard:property-naming")
     var time_read: Long
 
     companion object {

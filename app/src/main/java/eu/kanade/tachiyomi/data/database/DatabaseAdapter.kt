@@ -13,6 +13,7 @@ val dateAdapter =
         override fun encode(value: Date): Long = value.time
     }
 
+@Suppress("ktlint:standard:property-naming")
 private const val listOfStringsSeparator = ", "
 val listOfStringsAdapter =
     object : ColumnAdapter<List<String>, String> {

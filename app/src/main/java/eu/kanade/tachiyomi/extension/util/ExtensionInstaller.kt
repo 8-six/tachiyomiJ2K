@@ -103,6 +103,7 @@ internal class ExtensionInstaller(
     /**
      * StateFlow used to notify the installation step of every download.
      */
+    @Suppress("ktlint:standard:backing-property-naming")
     private val _downloadsSharedFlow = MutableSharedFlow<Pair<String, ExtensionIntallInfo>>()
     val downloadSharedFlow = _downloadsSharedFlow.asSharedFlow()
 

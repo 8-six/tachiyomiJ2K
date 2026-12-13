@@ -175,13 +175,22 @@ class BangumiApi(
         )
 
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         private const val clientId = "bgm67926a6c31a905d09"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val clientSecret = "0519b3d139522a0257c2d0dedb894b35"
 
+        @Suppress("ktlint:standard:property-naming")
         private const val apiUrl = "https://api.bgm.tv"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val oauthUrl = "https://bgm.tv/oauth/access_token"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val loginUrl = "https://bgm.tv/oauth/authorize"
 
+        @Suppress("ktlint:standard:property-naming")
         private const val redirectUrl = "tachiyomij2k://bangumi-auth"
 
         private const val APP_JSON = "application/json"

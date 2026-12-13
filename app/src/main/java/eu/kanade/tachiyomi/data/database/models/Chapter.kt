@@ -8,6 +8,7 @@ interface Chapter :
     Serializable {
     var id: Long?
 
+    @Suppress("ktlint:standard:property-naming")
     var manga_id: Long?
 
     var read: Boolean
@@ -15,19 +16,25 @@ interface Chapter :
     var bookmark: Boolean
 
     // KMK -->
+
     /** ARGB color of the bookmark, 0 for the theme default. */
+    @Suppress("ktlint:standard:property-naming")
     var bookmark_color: Int
 
     /** Hidden from the chapter list and reader navigation without being deleted. */
     var blacklisted: Boolean
     // KMK <--
 
+    @Suppress("ktlint:standard:property-naming")
     var last_page_read: Int
 
+    @Suppress("ktlint:standard:property-naming")
     var pages_left: Int
 
+    @Suppress("ktlint:standard:property-naming")
     var date_fetch: Long
 
+    @Suppress("ktlint:standard:property-naming")
     var source_order: Int
 
     val isRecognizedNumber: Boolean

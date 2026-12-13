@@ -231,6 +231,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Preserve legacy model, preference, tracker and extension API names while making their naming exceptions explicit to ktlint; fix remaining formatting errors.
 - Debug test builds can bundle extensions: with `-PbundleTestExtensions`, the APKs in `testext/assets/testext/` are installed as private extensions on first launch, trusted, and the Keiyoushi repo is added (debug-only `TestExtensionProvider`; see `testext/README.md`). Release and default builds are unaffected.
 - Animation durations that matched a Material 3 duration token (100, 150, 200, 300, 400 ms) now reference `Motion.SHORT2`/`SHORT3`/`SHORT4`/`MEDIUM2`/`MEDIUM4` instead of literals in the library, reader, extension, download, main-activity and controller-transition code and in the edit-manga sheet transitions (values unchanged). Four ad-hoc `displayMetrics.density * N` conversions (source language header, library source icons, edit-manga sheet offset) use the existing `dpToPx` helper.
 - `MangaDetailsPresenter`: the four copies of "change chapters, save, reload, refresh" (mark read, bookmark, bookmark color, hide) share one `editChapters`, and the scanlator setters share `saveScanlatorFields` (about 40 fewer lines).

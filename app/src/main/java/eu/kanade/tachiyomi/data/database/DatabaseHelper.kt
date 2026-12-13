@@ -48,6 +48,7 @@ open class DatabaseHelper(
             .build()
 
     // 8SIX -->
+
     /** The helper under storio, for work it has no API for (checks, snapshots, export). */
     val openHelper = RequerySQLiteOpenHelperFactory().create(configuration)
     // 8SIX <--

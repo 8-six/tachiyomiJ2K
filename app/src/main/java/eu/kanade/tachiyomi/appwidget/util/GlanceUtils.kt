@@ -39,6 +39,7 @@ fun DpSize.calculateRowAndColumnCount(): Pair<Int, Int> {
 }
 
 // Max Cover limit to not overload the widget's memory budget
+@Suppress("ktlint:standard:property-naming")
 private const val MaxCellCount = 24
 
 private fun capCellCount(

@@ -12,10 +12,11 @@ import eu.kanade.tachiyomi.data.database.tables.HistoryTable
 import eu.kanade.tachiyomi.util.lang.sqLite
 
 interface HistoryQueries : DbProvider {
-    /**
+    /*
      * Insert history into database
      * @param history object containing history information
      */
+
 //    fun insertHistory(history: History) = db.put().`object`(history).prepare()
 
 //    /**

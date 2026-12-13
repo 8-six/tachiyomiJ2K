@@ -640,6 +640,7 @@ class FilterBottomSheet
             const val STATE_INCLUDE = 1
             const val STATE_EXCLUDE = 2
 
+            @Suppress("ktlint:standard:property-naming")
             var FILTER_TRACKER = ""
         }
 

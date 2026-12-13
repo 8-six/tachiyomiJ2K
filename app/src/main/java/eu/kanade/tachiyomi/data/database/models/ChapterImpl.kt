@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 class ChapterImpl : Chapter {
     override var id: Long? = null
 
+    @Suppress("ktlint:standard:property-naming")
     override var manga_id: Long? = null
 
     override lateinit var url: String
@@ -17,20 +18,27 @@ class ChapterImpl : Chapter {
 
     override var bookmark: Boolean = false
 
+    @Suppress("ktlint:standard:property-naming")
     override var bookmark_color: Int = 0
 
     override var blacklisted: Boolean = false
 
+    @Suppress("ktlint:standard:property-naming")
     override var last_page_read: Int = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var pages_left: Int = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var date_fetch: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var date_upload: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var chapter_number: Float = 0f
 
+    @Suppress("ktlint:standard:property-naming")
     override var source_order: Int = 0
 
     override var memo: JsonObject = JsonObject(emptyMap())

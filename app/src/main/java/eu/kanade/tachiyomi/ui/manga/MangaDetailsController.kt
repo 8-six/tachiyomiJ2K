@@ -2688,6 +2688,7 @@ class MangaDetailsController :
         private const val ITEM_DOWNLOAD = 9
 
         // 8SIX -->
+
         /** Short side in px; still more pixels than the ~112x112 area Palette samples. */
         private const val PALETTE_DECODE_SIZE = 256
 

@@ -9,8 +9,10 @@ interface SChapter : Serializable {
 
     var name: String
 
+    @Suppress("ktlint:standard:property-naming")
     var date_upload: Long
 
+    @Suppress("ktlint:standard:property-naming")
     var chapter_number: Float
 
     var scanlator: String?

@@ -194,6 +194,7 @@ class ChapterUtil {
 
         fun hasTensOfChapters(chapters: List<ChapterItem>): Boolean = chapters.size > 20
 
+        @Suppress("ktlint:standard:property-naming")
         const val scanlatorSeparator = " & "
 
         fun getScanlators(scanlators: String?): List<String> {

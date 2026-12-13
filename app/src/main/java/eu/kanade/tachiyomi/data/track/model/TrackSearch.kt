@@ -5,40 +5,53 @@ import eu.kanade.tachiyomi.data.database.models.Track
 class TrackSearch : Track {
     override var id: Long? = null
 
+    @Suppress("ktlint:standard:property-naming")
     override var manga_id: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var sync_id: Int = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var media_id: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var library_id: Long? = null
 
     override lateinit var title: String
 
+    @Suppress("ktlint:standard:property-naming")
     override var last_chapter_read: Float = 0F
 
+    @Suppress("ktlint:standard:property-naming")
     override var total_chapters: Int = 0
 
     override var score: Float = 0f
 
     override var status: Int = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var started_reading_date: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var finished_reading_date: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override lateinit var tracking_url: String
 
     override var private: Boolean = false
 
+    @Suppress("ktlint:standard:property-naming")
     var cover_url: String = ""
 
     var summary: String = ""
 
+    @Suppress("ktlint:standard:property-naming")
     var publishing_status: String = ""
 
+    @Suppress("ktlint:standard:property-naming")
     var publishing_type: String = ""
 
+    @Suppress("ktlint:standard:property-naming")
     var start_date: String = ""
 
     override fun equals(other: Any?): Boolean {

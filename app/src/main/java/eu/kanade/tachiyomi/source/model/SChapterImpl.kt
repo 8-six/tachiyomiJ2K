@@ -7,8 +7,10 @@ class SChapterImpl : SChapter {
 
     override lateinit var name: String
 
+    @Suppress("ktlint:standard:property-naming")
     override var date_upload: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var chapter_number: Float = -1f
 
     override var scanlator: String? = null

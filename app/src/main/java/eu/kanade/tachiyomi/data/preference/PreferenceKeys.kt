@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.preference
 /**
  * This class stores the keys for the preferences in the application.
  */
+@Suppress("ktlint:standard:property-naming")
 object PreferenceKeys {
     const val nightMode = "night_mode"
     const val lightTheme = "light_theme"

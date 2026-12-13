@@ -18,6 +18,7 @@ import kotlinx.serialization.protobuf.schema.ProtoBufSchemaGenerator
 
 class BackupSchemaController : BaseController<SubDebugControllerBinding>() {
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         const val title = "Backup file schema"
     }
 

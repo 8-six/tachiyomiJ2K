@@ -326,6 +326,7 @@ class MangaCoverFetcher(
     }
 
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         const val useCustomCover = "use_custom_cover"
 
         private val CACHE_CONTROL_FORCE_NETWORK_NO_CACHE =

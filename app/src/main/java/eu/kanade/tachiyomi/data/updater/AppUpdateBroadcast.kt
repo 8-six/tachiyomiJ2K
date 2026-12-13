@@ -37,7 +37,14 @@ class AppUpdateBroadcast : BroadcastReceiver() {
                         AppDownloadInstallJob.stop(context)
                     }
                 }
-                PackageInstaller.STATUS_FAILURE, PackageInstaller.STATUS_FAILURE_ABORTED, PackageInstaller.STATUS_FAILURE_BLOCKED, PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE, PackageInstaller.STATUS_FAILURE_INVALID, PackageInstaller.STATUS_FAILURE_STORAGE -> {
+                PackageInstaller.STATUS_FAILURE,
+                PackageInstaller.STATUS_FAILURE_ABORTED,
+                PackageInstaller.STATUS_FAILURE_BLOCKED,
+                PackageInstaller.STATUS_FAILURE_CONFLICT,
+                PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
+                PackageInstaller.STATUS_FAILURE_INVALID,
+                PackageInstaller.STATUS_FAILURE_STORAGE,
+                -> {
                     if (status != PackageInstaller.STATUS_FAILURE_ABORTED) {
                         context.toast(R.string.could_not_install_update)
                         val uri = intent.getStringExtra(AppDownloadInstallJob.EXTRA_FILE_URI) ?: return

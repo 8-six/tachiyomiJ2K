@@ -9,6 +9,7 @@ class LibraryManga : MangaImpl() {
     var bookmarkCount: Int = 0
 
     // KMK -->
+
     /** Distinct colors (ARGB, 0 = default) of this manga's visible bookmarked chapters. */
     var bookmarkColors: Set<Int> = emptySet()
     // KMK <--

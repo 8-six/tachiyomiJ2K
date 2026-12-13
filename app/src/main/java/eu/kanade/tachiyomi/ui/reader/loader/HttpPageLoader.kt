@@ -237,6 +237,7 @@ class HttpPageLoader(
      *
      * @param page the page whose source image has to be downloaded.
      */
+    @Suppress("ktlint:standard:function-naming")
     private suspend fun _loadPage(page: ReaderPage) {
         try {
             if (page.imageUrl.isNullOrEmpty()) {

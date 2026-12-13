@@ -843,11 +843,12 @@ class LibraryPresenter(
         return category
     }
 
-    /**
+    /*
      * Get the categories and all its manga from the database.
      *
      * @return an list of all the manga in a itemized form.
      */
+
     // KMK -->
 
     /** Recomputes read/unread counts from the chapters smart merge would show; SQL cannot rank scanlators. */
@@ -1834,20 +1835,32 @@ class LibraryPresenter(
         private var lastLibraryItems: List<LibraryItem>? = null
         private var lastCategories: List<Category>? = null
         private var lastAllLibraryItems: List<LibraryItem>? = null
+
+        @Suppress("ktlint:standard:property-naming")
         private const val sourceSplitter = "◘•◘"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val langSplitter = "⨼⨦⨠"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val dynamicCategorySplitter = "▄╪\t▄╪\t▄"
 
         private val randomTags = arrayOf(0, 1, 2)
+
+        @Suppress("ktlint:standard:property-naming")
         private const val randomSource = 4
+
+        @Suppress("ktlint:standard:property-naming")
         private const val randomTitle = 3
 
-        @Suppress("unused")
+        @Suppress("unused", "ktlint:standard:property-naming")
         private const val randomTag = 0
         private val randomGroupOfTags = arrayOf(1, 2)
+
+        @Suppress("ktlint:standard:property-naming")
         private const val randomGroupOfTagsNormal = 1
 
-        @Suppress("unused")
+        @Suppress("unused", "ktlint:standard:property-naming")
         private const val randomGroupOfTagsNegate = 2
 
         fun onLowMemory() {

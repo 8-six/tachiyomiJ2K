@@ -12,15 +12,18 @@ class HistoryImpl : History {
     /**
      * Chapter id of history object.
      */
+    @Suppress("ktlint:standard:property-naming")
     override var chapter_id: Long = 0
 
     /**
      * Last time chapter was read in time long format
      */
+    @Suppress("ktlint:standard:property-naming")
     override var last_read: Long = 0
 
     /**
      * Total time chapter was read
      */
+    @Suppress("ktlint:standard:property-naming")
     override var time_read: Long = 0
 }

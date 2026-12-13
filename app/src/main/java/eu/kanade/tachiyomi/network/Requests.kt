@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:function-naming") // HTTP helper names are part of the extension API.
+
 package eu.kanade.tachiyomi.network
 
 import okhttp3.CacheControl

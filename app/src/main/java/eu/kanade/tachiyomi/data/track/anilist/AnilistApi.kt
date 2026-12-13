@@ -438,9 +438,16 @@ class AnilistApi(
     )
 
     companion object {
+        @Suppress("ktlint:standard:property-naming")
         private const val clientId = "47403"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val apiUrl = "https://graphql.anilist.co/"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val baseUrl = "https://anilist.co/api/v2/"
+
+        @Suppress("ktlint:standard:property-naming")
         private const val baseMangaUrl = "https://anilist.co/manga/"
 
         fun mangaUrl(mediaId: Long): String = baseMangaUrl + mediaId

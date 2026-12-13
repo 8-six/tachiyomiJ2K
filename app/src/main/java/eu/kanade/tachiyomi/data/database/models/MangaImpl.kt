@@ -65,32 +65,43 @@ open class MangaImpl : Manga {
             ogStatus = value
         }
 
+    @Suppress("ktlint:standard:property-naming")
     override var thumbnail_url: String? = null
 
     override var favorite: Boolean = false
 
+    @Suppress("ktlint:standard:property-naming")
     override var last_update: Long = 0
 
     override var initialized: Boolean = false
 
+    @Suppress("ktlint:standard:property-naming")
     override var viewer_flags: Int = -1
 
+    @Suppress("ktlint:standard:property-naming")
     override var chapter_flags: Int = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var hide_title: Boolean = false
 
+    @Suppress("ktlint:standard:property-naming")
     override var date_added: Long = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var update_strategy: UpdateStrategy = UpdateStrategy.ALWAYS_UPDATE
 
     override var memo: JsonObject = JsonObject(emptyMap())
 
+    @Suppress("ktlint:standard:property-naming")
     override var filtered_scanlators: String? = null
 
+    @Suppress("ktlint:standard:property-naming")
     override var scanlator_priority: String? = null
 
+    @Suppress("ktlint:standard:property-naming")
     override var smart_merge_mode: Int = 0
 
+    @Suppress("ktlint:standard:property-naming")
     override var preferred_tracker: Int = 0
 
     lateinit var ogTitle: String

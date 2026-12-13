@@ -19,8 +19,10 @@ interface SManga : Serializable {
 
     var status: Int
 
+    @Suppress("ktlint:standard:property-naming")
     var thumbnail_url: String?
 
+    @Suppress("ktlint:standard:property-naming")
     var update_strategy: UpdateStrategy
 
     var initialized: Boolean

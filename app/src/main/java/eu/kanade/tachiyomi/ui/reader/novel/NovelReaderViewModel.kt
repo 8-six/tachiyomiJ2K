@@ -7,7 +7,9 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.novel.NovelChapterFiles
 import eu.kanade.tachiyomi.novel.NovelTextSource
 import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelChapterParser
@@ -45,6 +47,7 @@ class NovelReaderViewModel(
     private val preferences: PreferencesHelper = Injekt.get(),
     private val chapterFilter: ChapterFilter = Injekt.get(),
     private val chapterCache: ChapterCache = Injekt.get(),
+    private val downloadManager: DownloadManager = Injekt.get(),
 ) : ViewModel() {
     /** A chapter in the reader. [content] is null while it loads; [error] is set when it could not be loaded. */
     data class LoadedChapter(
@@ -171,7 +174,10 @@ class NovelReaderViewModel(
                 val result =
                     runCatching {
                         val start = System.nanoTime()
-                        val html = chapterCache.getNovelText(chapter) ?: fetch(chapter).also { chapterCache.putNovelText(chapter, it) }
+                        val html =
+                            downloaded(chapter)
+                                ?: chapterCache.getNovelText(chapter)
+                                ?: fetch(chapter).also { chapterCache.putNovelText(chapter, it) }
                         val fetched = System.nanoTime()
                         val baseUrl = (source as? HttpSource)?.let { runCatching { it.getChapterUrl(chapter) }.getOrNull() }
                         val content = withContext(Dispatchers.Default) { NovelChapterParser.parse(html, baseUrl) }
@@ -192,6 +198,18 @@ class NovelReaderViewModel(
                     ),
                 )
             }
+    }
+
+    /** The text of a downloaded chapter, with its images pointing at the local copies. */
+    private fun downloaded(chapter: Chapter): String? {
+        val manga = manga ?: return null
+        val source = source ?: return null
+        if (!downloadManager.isChapterDownloaded(chapter, manga)) return null
+        val dir = downloadManager.findChapterDir(chapter, manga, source) ?: return null
+        return runCatching { NovelChapterFiles.read(preferences.context, dir, chapter.id!!) }
+            .onSuccess { Timber.d("Novel chapter %s: read from the download %s", chapter.name, dir.name) }
+            .onFailure { Timber.e(it, "Novel reader: could not read the download of %s", chapter.name) }
+            .getOrNull()
     }
 
     private suspend fun fetch(chapter: Chapter): String {
@@ -216,6 +234,7 @@ class NovelReaderViewModel(
         val markRead = finished && !chapter.read
         if (chapter.last_page_read == offset && !markRead) return
         chapter.last_page_read = offset
+        if (markRead) deleteAfterRead(chapter)
         // 8SIX: for a novel, pages_left holds the percent left, shown as "n% read"
         if (length > 0) chapter.pages_left = NovelProgress.percentLeft(offset, length)
         if (markRead) chapter.read = true
@@ -226,6 +245,36 @@ class NovelReaderViewModel(
                 updateTrackChapterRead(db, preferences, manga.id, chapter.chapter_number, true)
             }
         }
+    }
+
+    /**
+     * "Remove after read": once [chapter] is read, queues the deletion of the downloaded chapter the setting points at
+     * (the read one, or one to five before it). Deleted when the reader closes, like in the manga reader.
+     */
+    private fun deleteAfterRead(chapter: Chapter) {
+        val manga = manga ?: return
+        val slots = preferences.removeAfterReadSlots().get()
+        if (slots == -1) return
+        val target = readingOrder.getOrNull(readingOrder.indexOfFirst { it.id == chapter.id } - slots) ?: return
+        if (target.id != chapter.id && !target.read) return
+        launchIO {
+            val excluded = preferences.removeExcludeCategories().get().map(String::toInt)
+            if (excluded.isNotEmpty()) {
+                val categories =
+                    db
+                        .getCategoriesForManga(manga)
+                        .executeAsBlocking()
+                        .mapNotNull { it.id }
+                        .ifEmpty { listOf(0) }
+                if (categories.any { it in excluded }) return@launchIO
+            }
+            if (downloadManager.isChapterDownloaded(target, manga)) downloadManager.enqueueDeleteChapters(listOf(target), manga)
+        }
+    }
+
+    override fun onCleared() {
+        launchIO { downloadManager.deletePendingChapters() }
+        super.onCleared()
     }
 
     /** Records reading time and the last read date of [chapter] in the history. */

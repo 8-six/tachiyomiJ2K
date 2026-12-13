@@ -17,6 +17,10 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.download.model.DownloadQueue
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.novel.NovelChapterFiles
+import eu.kanade.tachiyomi.novel.NovelTextSource
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.model.Page
@@ -57,6 +61,7 @@ import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
 import java.io.BufferedOutputStream
 import java.io.File
+import java.util.Locale
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -412,6 +417,19 @@ class Downloader(
         val chapterDirname = provider.getChapterDirName(download.chapter)
         val tmpDir = mangaDir.createDirectory(chapterDirname + TMP_DIR_SUFFIX)
 
+        // 8SIX: a novel chapter is its text and images
+        if (download.source is NovelTextSource) {
+            try {
+                downloadNovelChapter(download, mangaDir, tmpDir, chapterDirname)
+            } catch (error: Throwable) {
+                if (error is CancellationException) throw error
+                Timber.e(error)
+                download.status = Download.State.ERROR
+                notifier.onError(error.message, chapName, download.manga.title)
+            }
+            return
+        }
+
         try {
             // If the page list already exists, start from the file
             val pageList =
@@ -658,6 +676,53 @@ class Downloader(
             false
         }
     }
+
+    // 8SIX -->
+
+    /**
+     * Saves a novel chapter: its HTML as [NovelChapterFiles.CONTENT] and its images next to it. An image that fails stays
+     * online. The chapter is stored like a manga chapter: a folder, or an archive with "save as CBZ".
+     */
+    private suspend fun downloadNovelChapter(
+        download: Download,
+        mangaDir: UniFile,
+        tmpDir: UniFile,
+        dirname: String,
+    ) {
+        val source = download.source
+        val page = Page(0, download.chapter.url)
+        download.pages = listOf(page)
+        download.status = Download.State.DOWNLOADING
+        tmpDir.listFiles()?.forEach { it.delete() }
+        val html = (source as NovelTextSource).getChapterText(download.chapter)
+        if (html.isBlank()) throw Exception(context.getString(R.string.no_pages_found))
+        val baseUrl = runCatching { source.getChapterUrl(download.chapter) }.getOrNull()
+        val content =
+            NovelChapterFiles.localizeImages(html, baseUrl) { index, url ->
+                withIOContext {
+                    source.client.newCall(GET(url, source.headers)).awaitSuccess().use { response ->
+                        val extension = ImageUtil.getExtensionFromMimeType(response.body.contentType()?.toString())
+                        val name = String.format(Locale.ENGLISH, "image_%03d.%s", index + 1, extension)
+                        val file = tmpDir.createFile(name) ?: return@use null
+                        file.openOutputStream().use { response.body.byteStream().copyTo(it) }
+                        name
+                    }
+                }
+            }
+        val file = tmpDir.createFile(NovelChapterFiles.CONTENT) ?: throw Exception("Could not write the chapter")
+        file.openOutputStream().use { it.write(content.toByteArray(Charsets.UTF_8)) }
+        page.status = Page.State.READY
+        page.progress = 100
+        notifier.onProgressChange(download)
+        if (preferences.saveChaptersAsCBZ().get()) {
+            archiveChapter(mangaDir, dirname, tmpDir)
+        } else {
+            tmpDir.renameTo(dirname)
+        }
+        cache.addChapter(dirname, download.manga)
+        download.status = Download.State.DOWNLOADED
+    }
+    // 8SIX <--
 
     /**
      * Checks if the download was successful.

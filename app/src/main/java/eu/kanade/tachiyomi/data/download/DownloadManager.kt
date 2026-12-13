@@ -206,6 +206,13 @@ class DownloadManager(
             }
     }
 
+    /** 8SIX: the downloaded folder or archive of [chapter], or null. */
+    fun findChapterDir(
+        chapter: Chapter,
+        manga: Manga,
+        source: Source,
+    ) = provider.findChapterDir(chapter, manga, source)
+
     /**
      * Returns true if the chapter is downloaded.
      *

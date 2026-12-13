@@ -37,6 +37,13 @@
     <string name="novel_theme">Tema</string>
     <string name="edit_novel_categories">Editar categorias de novels</string>
     <string name="novels_tab">Aba Novels</string>
+    <string name="export_as_epub">Exportar como EPUB</string>
+    <string name="export_epub_action">Exportar</string>
+    <string name="exporting_epub">Exportando EPUB…</string>
+    <plurals name="exported_epub_chapters">
+        <item quantity="one">%d capítulo exportado como EPUB</item>
+        <item quantity="other">%d capítulos exportados como EPUB</item>
+    </plurals>
     <string name="novels_tab_summary">Automático mostra a aba quando a biblioteca tem uma novel ou há um plugin de novel instalado</string>
     <string name="recents_show_type">Mostrar</string>
     <string name="novel_content_description">%1$s, novel</string>

@@ -237,6 +237,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Added an Android test that times the reader's save queries on a 200,000-chapter database (worst case 1 ms on a Galaxy A54; the test fails above 100 ms).
 - Preserve legacy model, preference, tracker and extension API names while making their naming exceptions explicit to ktlint; fix remaining formatting errors.
 - Add Android tests for concurrent reader chapter updates, sort control accessibility states, and category name validation.
 - Debug test builds can bundle extensions: with `-PbundleTestExtensions`, the APKs in `testext/assets/testext/` are installed as private extensions on first launch, trusted, and the Keiyoushi repo is added (debug-only `TestExtensionProvider`; see `testext/README.md`). Release and default builds are unaffected.

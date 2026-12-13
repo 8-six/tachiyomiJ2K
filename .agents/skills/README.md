@@ -1,6 +1,6 @@
 # Material 3 skills for native Android
 
-One model-invoked skill per M3 topic. Each covers Jetpack Compose and XML Views (MDC-Android) side by side, including M3 Expressive. Sources: m3.material.io, the androidx Compose Material 3 tokens/APIs, and the MDC-Android docs (as of Dec 2026). tachiyomiJ2K was inspiration only.
+One model-invoked skill per M3 topic. Each covers Jetpack Compose and XML Views (MDC-Android) side by side, including M3 Expressive. Sources: m3.material.io, the androidx Compose Material 3 tokens/APIs, and the MDC-Android docs (as of Dec 2026). 
 
 | Skill | Covers |
 |---|---|

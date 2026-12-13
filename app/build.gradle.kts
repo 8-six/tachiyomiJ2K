@@ -96,12 +96,13 @@ android {
             versionNameSuffix = "-d${getCommitCount()}"
         }
         getByName("release") {
-            applicationIdSuffix = ".j2k"
+            applicationIdSuffix = if (project.hasProperty("perfBuild")) ".perf" else ".j2k"
             isShrinkResources = true
             isMinifyEnabled = true
             proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
             // 8SIX -->
             signingConfigs.findByName("fork")?.let { signingConfig = it }
+            if (project.hasProperty("perfBuild")) signingConfig = signingConfigs.getByName("debug")
             // 8SIX <--
         }
         create("beta") {

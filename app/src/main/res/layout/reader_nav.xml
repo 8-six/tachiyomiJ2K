@@ -64,7 +64,7 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:textColor="?actionBarTintColor"
-            android:textSize="15sp"
+            android:textSize="14sp"
             tools:text="1-2" />
 
         <eu.kanade.tachiyomi.ui.reader.ReaderSlider
@@ -86,7 +86,7 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:textColor="?actionBarTintColor"
-            android:textSize="15sp"
+            android:textSize="14sp"
             tools:text="15" />
 
     </LinearLayout>

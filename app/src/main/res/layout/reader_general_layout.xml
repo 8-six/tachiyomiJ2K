@@ -23,7 +23,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             style="?textAppearanceTitleSmall"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:layout_width="match_parent"
             android:textColor="?attr/colorPrimary"
             android:layout_height="wrap_content"
@@ -48,7 +48,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             style="?textAppearanceTitleSmall"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:layout_width="match_parent"
             android:textColor="?attr/colorPrimary"
             android:layout_height="wrap_content"
@@ -127,7 +127,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/flash_duration_text"
                     style="?textAppearanceBodyMedium"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="@string/flash_duration" />
@@ -155,7 +155,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/flash_interval_text"
                     style="?textAppearanceBodyMedium"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="@string/flash_page_interval" />
@@ -183,7 +183,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             style="?textAppearanceTitleSmall"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:layout_width="match_parent"
             android:textColor="?attr/colorPrimary"
             android:layout_height="wrap_content"
@@ -226,7 +226,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/vertical_seekbar_height_text"
                     style="?textAppearanceBodyMedium"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="@string/vertical_seekbar_height" />
@@ -253,7 +253,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/place_vertical_seekbar_text"
                     style="?textAppearanceBodyMedium"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content"

@@ -12,5 +12,5 @@
     android:paddingEnd="0dp"
     android:paddingBottom="8dp"
     android:textAppearance="?textAppearanceTitleMedium"
-    android:textSize="15sp"
+    android:textSize="14sp"
     tools:text="@string/categories" />

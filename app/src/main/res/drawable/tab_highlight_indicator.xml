@@ -4,9 +4,9 @@
         android:end="4dp"
         android:start="4dp" >
         <shape>
-            <corners android:radius="14sp" />
+            <corners android:radius="14dp" />
             <solid android:color="?tabHighlightBackground" />
-            <size android:height="28sp"/>
+            <size android:height="28dp"/>
         </shape>
     </item>
 </layer-list>

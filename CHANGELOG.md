@@ -84,6 +84,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Material 3 scale: the cover selection highlight and the scroller bubble use 12dp corners, chip ripples use 16dp, the tab indicator radius no longer grows with font size, and text sizes of 15sp and 17sp moved to 14sp and 16sp (the nearest M3 label and title steps).
 - Material 3 consistency: the download button on Recents rows and the source-settings button in Browse settings now have 48dp touch targets (they were 32 to 45dp), and the layouts that still used Material 2 text styles (caption, subtitle 1, list item) use the matching Material 3 styles at the same sizes.
 - Browse opens faster with many extensions installed: they are now loaded in parallel (the loader's `runBlocking` had no dispatcher, so every extension loaded one after another on a single thread). Opening the Browse tab with 16 extensions dropped from about 630 ms to about 340 ms in the presenter constructor (debug build, profiler).
 - Faster start and series screen: the database, network, sources and download cache now load on a worker thread instead of the main thread, and the genre chips on the series screen are built once instead of on every refresh. Measured on a Galaxy A54 (debug build): jank when opening a series went from 31% to about 15% of frames, and the slowest frames from 250 ms to 150 ms.
@@ -244,6 +245,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- `-PperfBuild=1` makes `assembleDevRelease` install as `eu.kanade.tachiyomi.perf` with the debug key, so release (R8) timings can be measured without replacing the real app. Release cold start on a Galaxy A54: about 545 ms.
 - Dependency singletons in `AppModule` go through a synchronized `lazy`: Injekt 1.16.1 builds a singleton with `putIfAbsent`, so two threads asking for the same type could both construct it.
 - Added an Android test that times the reader's save queries on a 200,000-chapter database (worst case 1 ms on a Galaxy A54; the test fails above 100 ms).
 - Preserve legacy model, preference, tracker and extension API names while making their naming exceptions explicit to ktlint; fix remaining formatting errors.

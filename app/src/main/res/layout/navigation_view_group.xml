@@ -18,7 +18,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textAllCaps="true"
-        android:textSize="15sp"
+        android:textSize="14sp"
         android:textAppearance="?textAppearanceTitleMedium"
         android:textColor="?attr/colorOnBackground"
         tools:text="Header" />

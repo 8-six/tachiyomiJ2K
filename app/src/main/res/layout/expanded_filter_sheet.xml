@@ -46,7 +46,7 @@
             android:text="@string/filter"
             style="?textAppearanceTitleMedium"
             android:textColor="?actionBarTintColor"
-            android:textSize="17sp"
+            android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/reorder_filters_button"
             app:layout_constraintStart_toStartOf="parent"

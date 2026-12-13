@@ -789,7 +789,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         syncActivityViewWithController(router.backstack.lastOrNull()?.controller)
 
         val navIcon = if (router.backstackSize > 1) backDrawable else null
-        binding.toolbar.navigationIcon = navIcon
+        binding.toolbar.setNavigation(navIcon)
         (router.backstack.lastOrNull()?.controller as? BaseController<*>)?.setTitle()
         (router.backstack.lastOrNull()?.controller as? SettingsController)?.setTitle()
 
@@ -1017,9 +1017,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         }
         val onRoot = !this::router.isInitialized || router.backstackSize == 1
         if (!useLargeTB) {
-            binding.searchToolbar.navigationIcon = if (onRoot) searchDrawable else backDrawable
+            binding.searchToolbar.setNavigation(if (onRoot) searchDrawable else backDrawable)
         } else if (showSearchAnyway) {
-            binding.searchToolbar.navigationIcon = if (!show || onRoot) searchDrawable else backDrawable
+            binding.searchToolbar.setNavigation(if (!show || onRoot) searchDrawable else backDrawable)
         }
         binding.searchToolbar.title = searchTitle
     }
@@ -1336,6 +1336,17 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
             else -> return false
         }
         return true
+    }
+
+    /** Sets the navigation icon together with the label TalkBack reads for it. */
+    private fun androidx.appcompat.widget.Toolbar.setNavigation(icon: android.graphics.drawable.Drawable?) {
+        navigationIcon = icon
+        navigationContentDescription =
+            when {
+                icon == null -> null
+                icon === searchDrawable -> getString(R.string.search)
+                else -> getString(R.string.back)
+            }
     }
 
     private fun Intent.isAddExtensionRepoIntent(): Boolean =
@@ -1748,13 +1759,14 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         setFloatingToolbar(canShowFloatingToolbar(to))
         val onRoot = router.backstackSize == 1
         val navIcon = if (onRoot) searchDrawable else backDrawable
-        binding.toolbar.navigationIcon = if (onRoot) null else backDrawable
-        binding.searchToolbar.navigationIcon =
+        binding.toolbar.setNavigation(if (onRoot) null else backDrawable)
+        binding.searchToolbar.setNavigation(
             when {
                 to is SmallToolbarInterface && canShowFloatingToolbar(to) -> backDrawable
                 binding.appBar.useLargeToolbar -> searchDrawable
                 else -> navIcon
-            }
+            },
+        )
         binding.searchToolbar.subtitle = null
 
         nav.visibility = if (!hideBottomNav) View.VISIBLE else nav.visibility

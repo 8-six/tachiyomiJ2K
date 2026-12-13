@@ -165,6 +165,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- Screen readers: the toolbar back button and the search bar icon now announce "Back" and "Search" (they had no label).
 - Notification "mark as read": write only the read flag, so it no longer overwrites bookmark or progress changes made at the same time.
 - Statistics: ignore taps on outdated rows while search results are being updated, preventing crashes or opening the wrong item.
 - Reader: an older chapter-list reload can no longer replace the result of a newer reload.

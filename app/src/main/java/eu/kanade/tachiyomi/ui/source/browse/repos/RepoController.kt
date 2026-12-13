@@ -94,7 +94,9 @@ class RepoController(
         binding.recycler.setHasFixedSize(true)
         binding.recycler.adapter = adapter
         // 8SIX: the repos as one Material 3 grouped list, like Edit categories
-        binding.recycler.addItemDecoration(GroupedCardsDecoration(view.context))
+        binding.recycler.addItemDecoration(
+            GroupedCardsDecoration(view.context) { position -> adapter?.getItem(position) is InfoRepoMessage },
+        )
         adapter?.isPermanentDelete = false
 
         presenter.getRepos()

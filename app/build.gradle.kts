@@ -275,7 +275,12 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json-okio:${kotlinSerialization}")
 
     // JavaScript engine
-    implementation("com.github.zhanghai.quickjs-java:quickjs-android:547f5b1597")
+    // 8SIX: quickjs-kt runs the novel plugins (Promises, async host functions, bytecode, memory and time limits).
+    // app/cash/quickjs/QuickJs.kt keeps the former app.cash.quickjs API for extensions; both libraries ship
+    // libquickjs.so, so only this one is included
+    implementation("io.github.dokar3:quickjs-kt-android:1.1.3")
+    // JVM unit tests run JavaScript with the desktop build (it bundles linux/macos/windows natives)
+    testImplementation("io.github.dokar3:quickjs-kt-jvm:1.1.3")
 
     // Disk
     implementation("com.jakewharton:disklrucache:2.0.2")
@@ -413,4 +418,9 @@ tasks {
         if (System.getenv("CI") == null) dependsOn(formatKotlin)
         dependsOn(copyHebrewStrings)
     }
+}
+
+// 8SIX: unit tests use quickjs-kt-jvm; the Android build's classes would load a libquickjs.so that the JVM lacks
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "io.github.dokar3", module = "quickjs-kt-android")
 }

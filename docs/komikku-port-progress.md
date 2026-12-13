@@ -114,3 +114,25 @@ architecture are recorded as `skipped` with the reason.
 | Tracker details without login | done | Exact-title match on AniList, MangaUpdates, MAL, ComicK, MangaBaka; tracking setting, on by default |
 | Density setting | done | Spacious (default) / Comfortable / Compact for chapter, extension, Recents/Upcoming, library and browse rows/grids |
 | Tabbed sheets sized to the current tab | done | Animated height change on tab switch |
+
+## Novel support
+
+Plan and decisions: `docs/novel-support-plan.md`. LNReader plugins and Hyoukan's book reader are behavior
+references; nothing is copied.
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| 0. QuickJS compatibility layer | done | quickjs-kt 1.1.3 replaces the zhanghai quickjs-java; `app.cash.quickjs.QuickJs` shim keeps the extension API. JVM unit tests; Mangago (calls QuickJs directly) reads chapters on device |
+| 1. Data model (DB 30, backup) | todo | |
+| 2. LNReader runtime | todo | |
+| 3. Plugins as sources | todo | |
+| 4. Native text engine (scroll) | todo | |
+| 5. Paged mode | todo | |
+| 6. Appearance, fonts, settings tabs | todo | |
+| 7. Novels tab, categories by type, badges | todo | |
+| 8. Novel downloads, EPUB export | todo | |
+| 9. Local EPUB as a book | todo | |
+| 10. Search, contents, auto scroll, bionic | todo | |
+| 11. Highlights and notes | todo | |
+| 12. Ruby, tables, vertical writing | todo | |
+| 13. Trackers | todo | |

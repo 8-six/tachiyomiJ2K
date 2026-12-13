@@ -281,6 +281,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- JavaScript engine: replaced the zhanghai quickjs-java library with quickjs-kt 1.1.3, which supports Promises, asynchronous host functions, bytecode and memory and time limits (needed for novel plugins). A compatibility layer keeps the `app.cash.quickjs.QuickJs` API (create, evaluate, compile, execute, set, get, close) and its number conversion, so extensions that call it keep working; checked with Mangago on a device. Unit tests run the engine on the JVM with quickjs-kt-jvm.
 - Bundled the Nunito variable font (SIL Open Font License 1.1, license in `assets/licenses/nunito-OFL.txt`) for the Rounded font option. New preferences `ui_corner_style`, `ui_color_contrast`, `ui_app_font`, `ui_reduce_motion`, `ui_settings_icons` and `ui_nav_labels` are included in backups with the other app preferences. A ProGuard rule keeps androidx.preference's default value field, which the changed-setting mark reads. Unit tests for the default comparison.
 - Removed the unused `Theme.Widget.Button` style; the tab and chip text styles now derive from Material 3 instead of MaterialComponents.
 - Unit test for the rule that picks segmented buttons or a sheet for a settings choice.

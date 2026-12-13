@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.data.preference.PreferenceKeys
 import eu.kanade.tachiyomi.data.preference.PreferenceStore
 import eu.kanade.tachiyomi.extension.ExtensionUpdateJob
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlightRepository
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.online.all.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.source.sourcePreferences
@@ -42,6 +43,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.serialization.protobuf.ProtoBuf
 import okio.source
+import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
@@ -248,6 +250,12 @@ class BackupRestorer(
                     customManga,
                 )
             }
+            // 8SIX -->
+            if (backupManga.highlights.isNotEmpty()) {
+                runCatching { NovelHighlightRepository.get().restore(manga.id!!, backupManga.highlights) }
+                    .onFailure { Timber.w(it, "Could not restore highlights for %s", manga.title) }
+            }
+            // 8SIX <--
             if (manga.source == MERGED_SOURCE_ID) restoreMergedMembers(manga, backupManga.mergedMembers)
             // KMK -->
             if (backupManga.scanlatorPriority.isNotEmpty() || backupManga.smartMergeMode != 0 || backupManga.preferredTracker != 0) {

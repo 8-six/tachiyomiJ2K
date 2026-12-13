@@ -1,11 +1,15 @@
 package eu.kanade.tachiyomi.ui.reader.novel
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.Choreographer
 import android.view.GestureDetector
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.MotionEvent
@@ -36,9 +40,13 @@ import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.databinding.NovelReaderActivityBinding
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlight
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlightMarkdown
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlightRepository
 import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
+import eu.kanade.tachiyomi.novel.text.NovelSelection
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
@@ -131,6 +139,13 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
             setOnMenuItemClickListener {
                 openContents()
+                true
+            }
+        }
+        binding.toolbar.menu.add(R.string.novel_highlights).apply {
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            setOnMenuItemClickListener {
+                openHighlights()
                 true
             }
         }
@@ -356,6 +371,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 if (index >= 0) layoutManager.scrollToPositionWithOffset(index, anchor.second)
             }
             if (!paged) layoutAhead(state.chapters)
+            state.chapters.forEach { if (it.content != null) loadHighlights(it.id) }
             // After the scroll above is laid out
             binding.recycler.post { updateProgress() }
         }
@@ -706,7 +722,16 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             GestureDetector(
                 this,
                 object : GestureDetector.SimpleOnGestureListener() {
+                    override fun onLongPress(e: MotionEvent) = startSelection(e)
+
                     override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                        // A tap on a saved highlight opens it
+                        val (chapterId, offset) = offsetAt(e) ?: (null to null)
+                        val tapped = chapterId?.let { id -> highlights[id]?.lastOrNull { offset!! in it.start until it.end } }
+                        if (tapped != null) {
+                            editHighlight(tapped)
+                            return true
+                        }
                         val child = binding.recycler.findChildViewUnder(e.x, e.y)
                         val type = child?.let { binding.recycler.getChildViewHolder(it).itemViewType }
                         if (paged && (type == NovelReaderAdapter.TYPE_PAGE || type == NovelReaderAdapter.TYPE_PAGE_IMAGE)) {
@@ -739,7 +764,17 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     // Touching the text stops auto scroll; the tap then shows the bars as usual
                     if (e.actionMasked == MotionEvent.ACTION_DOWN) stopAutoScroll()
                     detector.onTouchEvent(e)
-                    return false
+                    // After a long press the drag selects text instead of scrolling
+                    if (selecting) onSelectionTouch(e)
+                    return selecting
+                }
+
+                override fun onTouchEvent(
+                    rv: RecyclerView,
+                    e: MotionEvent,
+                ) {
+                    detector.onTouchEvent(e)
+                    onSelectionTouch(e)
                 }
             },
         )
@@ -787,6 +822,185 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             insetsController.hide(WindowInsetsCompat.Type.systemBars())
         }
     }
+
+    // Highlights and notes
+
+    private val highlightRepository by lazy { NovelHighlightRepository.get() }
+
+    /** Saved highlights of the loaded chapters. */
+    private val highlights = mutableMapOf<Long, List<NovelHighlight>>()
+    private val loadingHighlights = mutableSetOf<Long>()
+    private var selecting = false
+    private var selectionAnchor: Pair<Int, Int>? = null
+
+    private fun loadHighlights(
+        chapterId: Long,
+        force: Boolean = false,
+    ) {
+        if (!force && (chapterId in highlights || chapterId in loadingHighlights)) return
+        loadingHighlights += chapterId
+        lifecycleScope.launch {
+            val list = withContext(Dispatchers.IO) { runCatching { highlightRepository.forChapter(chapterId) }.getOrDefault(emptyList()) }
+            loadingHighlights -= chapterId
+            val changed = list != highlights[chapterId].orEmpty()
+            highlights[chapterId] = list
+            if (changed) refreshMarks()
+        }
+    }
+
+    private fun refreshMarks() {
+        adapter.saved = highlights.toMap()
+        adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    }
+
+    /** The chapter and character under a touch, or null away from the text. */
+    private fun offsetAt(e: MotionEvent): Pair<Long, Int>? {
+        val child = binding.recycler.findChildViewUnder(e.x, e.y) ?: return null
+        val item = adapter.currentList.getOrNull(binding.recycler.getChildAdapterPosition(child)) ?: return null
+        val x = e.x - child.left
+        val y = e.y - child.top
+        val offset =
+            when (child) {
+                is NovelTextBlockView -> child.offsetAt(x, y)
+                is NovelPageView -> child.offsetAt(x, y)
+                else -> null
+            } ?: return null
+        return item.chapterId to offset
+    }
+
+    /** A long press selects the word under the finger; dragging then extends the selection. */
+    private fun startSelection(e: MotionEvent) {
+        val (chapterId, offset) = offsetAt(e) ?: return
+        val text = contentOf(chapterId)?.text ?: return
+        val word = NovelSelection.trim(text, NovelSelection.wordAt(text, offset).first, NovelSelection.wordAt(text, offset).second)
+        if (word.first >= word.second) return
+        selecting = true
+        selectionAnchor = word
+        binding.recycler.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        adapter.selectionColor = ColorUtils.setAlphaComponent(style.linkColor, HIGHLIGHT_ALPHA)
+        adapter.selection = NovelReaderAdapter.Highlight(chapterId, word.first, word.second)
+        adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    }
+
+    private fun onSelectionTouch(e: MotionEvent) {
+        if (!selecting) return
+        when (e.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                val current = adapter.selection ?: return
+                val anchor = selectionAnchor ?: return
+                val (chapterId, offset) = offsetAt(e) ?: return
+                // The selection stays in one chapter
+                if (chapterId != current.chapterId) return
+                val text = contentOf(chapterId)?.text ?: return
+                val (start, end) = NovelSelection.extend(text, anchor, offset)
+                if (start == current.start && end == current.end) return
+                adapter.selection = current.copy(start = start, end = end)
+                adapter.notifyItemRangeChanged(0, adapter.itemCount)
+            }
+            MotionEvent.ACTION_UP -> {
+                selecting = false
+                val selection = adapter.selection ?: return
+                val text = contentOf(selection.chapterId)?.text ?: return clearSelection()
+                val mangaId = viewModel.manga?.id ?: return clearSelection()
+                editHighlight(
+                    NovelHighlight(
+                        mangaId = mangaId,
+                        chapterId = selection.chapterId,
+                        start = selection.start,
+                        end = selection.end,
+                        text = text.substring(selection.start, selection.end),
+                    ),
+                )
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                selecting = false
+                clearSelection()
+            }
+        }
+    }
+
+    private fun clearSelection() {
+        if (adapter.selection == null) return
+        adapter.selection = null
+        adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    }
+
+    /** Opens the sheet to save a new highlight, or to recolor, annotate or delete a saved one. */
+    private fun editHighlight(highlight: NovelHighlight) {
+        NovelHighlightSheet(
+            this,
+            highlight,
+            onSave = { changed ->
+                lifecycleScope.launch {
+                    withContext(Dispatchers.IO) {
+                        if (changed.id == null) highlightRepository.insert(changed) else highlightRepository.update(changed)
+                    }
+                    loadHighlights(changed.chapterId, force = true)
+                }
+            },
+            onDelete =
+                highlight.id?.let { id ->
+                    { _: NovelHighlight ->
+                        lifecycleScope.launch {
+                            withContext(Dispatchers.IO) { highlightRepository.delete(id) }
+                            loadHighlights(highlight.chapterId, force = true)
+                        }
+                        Unit
+                    }
+                },
+            onCopy = { text ->
+                val clipboard = getSystemService(ClipboardManager::class.java)
+                clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
+                // Android 13 and later show their own confirmation
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.novel_copied)
+            },
+            onDismissed = ::clearSelection,
+        ).show()
+    }
+
+    /** The series' highlights, in reading order. */
+    private fun openHighlights() {
+        val mangaId = viewModel.manga?.id ?: return
+        lifecycleScope.launch {
+            val entries = withContext(Dispatchers.IO) { runCatching { highlightRepository.forManga(mangaId) }.getOrDefault(emptyList()) }
+            NovelHighlightsListSheet(
+                this@NovelReaderActivity,
+                entries,
+                onOpen = ::openHighlight,
+                onExport = {
+                    val title = viewModel.manga?.title ?: "highlights"
+                    exportHighlights.launch("$title.md")
+                },
+            ).show()
+        }
+    }
+
+    private fun openHighlight(highlight: NovelHighlight) {
+        if (contentOf(highlight.chapterId) != null) {
+            showHighlighted(highlight.chapterId, highlight.start, highlight.end)
+            return
+        }
+        val chapter = viewModel.chapterList.find { it.id == highlight.chapterId } ?: return
+        viewModel.open(chapter, highlight.start)
+    }
+
+    private val exportHighlights =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+            uri ?: return@registerForActivityResult
+            val manga = viewModel.manga ?: return@registerForActivityResult
+            lifecycleScope.launch {
+                val result =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            val markdown = NovelHighlightMarkdown.export(manga.title, highlightRepository.forManga(manga.id!!))
+                            contentResolver.openOutputStream(uri, "wt")!!.use { it.write(markdown.toByteArray()) }
+                        }
+                    }
+                result
+                    .onSuccess { toast(R.string.novel_highlights_exported) }
+                    .onFailure { toast(it.message ?: getString(R.string.unknown_error)) }
+            }
+        }
 
     // Search, contents and auto scroll
 

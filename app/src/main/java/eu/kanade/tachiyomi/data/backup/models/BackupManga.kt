@@ -60,6 +60,7 @@ data class BackupManga(
     // 8SIX: novel support. Older backups and other apps leave them out: the entry is manga
     @ProtoNumber(900) var contentType: Int = 0,
     @ProtoNumber(901) var contentTypeLocked: Boolean = false,
+    @ProtoNumber(902) var highlights: List<BackupHighlight> = emptyList(),
     @ProtoNumber(810) var mergedMembers: List<BackupMergedMember> = emptyList(),
 ) {
     fun getMangaImpl(): MangaImpl =

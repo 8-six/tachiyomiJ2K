@@ -25,6 +25,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlight
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlightColors
 import eu.kanade.tachiyomi.novel.text.NovelBlock
 import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
@@ -103,10 +105,13 @@ class NovelTextBlockView(
         private set
     var spaceAfter = 0
         private set
-    private var highlightStart = -1
-    private var highlightEnd = -1
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val highlightPath = Path()
+
+    /** Offset of the block in the chapter text. */
+    var blockStart = 0
+        private set
+    private var marks: List<NovelReaderAdapter.Mark> = emptyList()
+    private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val markPath = Path()
 
     fun set(
         layout: Layout,
@@ -122,21 +127,25 @@ class NovelTextBlockView(
         invalidate()
     }
 
-    /** Temporary highlight over [start] until [end] of the block's text; an empty or reversed range clears it. */
-    fun setHighlight(
-        start: Int,
-        end: Int,
-        color: Int,
+    /** Colored ranges drawn behind the text, in chapter offsets; the block starts at [blockStart]. */
+    fun setMarks(
+        blockStart: Int,
+        marks: List<NovelReaderAdapter.Mark>,
     ) {
-        if (start >= end) {
-            highlightStart = -1
-            highlightEnd = -1
-        } else {
-            highlightStart = start
-            highlightEnd = end
-            highlightPaint.color = color
-        }
+        if (blockStart == this.blockStart && marks == this.marks) return
+        this.blockStart = blockStart
+        this.marks = marks
         invalidate()
+    }
+
+    /** The chapter offset of the character at [x], [y] of this view. */
+    fun offsetAt(
+        x: Float,
+        y: Float,
+    ): Int? {
+        val layout = textLayout ?: return null
+        val line = layout.getLineForVertical(y.toInt().coerceIn(0, layout.height))
+        return blockStart + layout.getOffsetForHorizontal(line, x - horizontalMargin)
     }
 
     override fun onMeasure(
@@ -150,12 +159,7 @@ class NovelTextBlockView(
         val layout = textLayout ?: return
         canvas.save()
         canvas.translate(horizontalMargin.toFloat(), 0f)
-        val start = highlightStart.coerceIn(0, layout.text.length)
-        val end = highlightEnd.coerceIn(0, layout.text.length)
-        if (start < end) {
-            layout.getSelectionPath(start, end, highlightPath)
-            canvas.drawPath(highlightPath, highlightPaint)
-        }
+        NovelReaderAdapter.drawMarks(canvas, layout, blockStart, marks, markPath, markPaint)
         layout.draw(canvas)
         canvas.restore()
     }
@@ -173,10 +177,9 @@ class NovelPageView(
     private var insetBottom = 0
     private val footerPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
     private val rulePaint = android.graphics.Paint()
-    private var highlight: NovelReaderAdapter.Highlight? = null
-    private var highlightColor = 0
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val highlightPath = Path()
+    private var marks: List<NovelReaderAdapter.Mark> = emptyList()
+    private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val markPath = Path()
 
     fun set(
         item: NovelReaderItem.Page,
@@ -184,16 +187,14 @@ class NovelPageView(
         textWidth: Int,
         insetTop: Int,
         insetBottom: Int,
-        highlight: NovelReaderAdapter.Highlight? = null,
-        highlightColor: Int = 0,
+        marks: List<NovelReaderAdapter.Mark> = emptyList(),
     ) {
         this.item = item
         this.style = style
         this.textWidth = textWidth
         this.insetTop = insetTop
         this.insetBottom = insetBottom
-        this.highlight = highlight
-        this.highlightColor = highlightColor
+        this.marks = marks
         footerPaint.textSize = style.footerTextSize
         footerPaint.color = style.secondaryColor
         rulePaint.color = ColorUtils.setAlphaComponent(style.textColor, RULE_ALPHA)
@@ -210,6 +211,41 @@ class NovelPageView(
         invalidate()
     }
 
+    /** The chapter offset of the text at [x], [y] of the page, or null when the page has no text. */
+    fun offsetAt(
+        x: Float,
+        y: Float,
+    ): Int? {
+        val item = item ?: return null
+        val style = style ?: return null
+        var bestDistance = Float.MAX_VALUE
+        var best: Int? = null
+        item.page.slices.forEach { slice ->
+            if (slice !is NovelPaginator.TextSlice) return@forEach
+            val block = item.content.blocks[slice.blockIndex] as? NovelTextBlock ?: return@forEach
+            val layout = renderer.layout(item.chapterId, slice.blockIndex, block, textWidth, style)
+            val top = layout.getLineTop(slice.firstLine)
+            val sliceTop = (insetTop + slice.y).toFloat()
+            val sliceBottom = sliceTop + layout.getLineTop(slice.endLine) - top
+            val distance =
+                if (y < sliceTop) {
+                    sliceTop - y
+                } else if (y > sliceBottom) {
+                    y - sliceBottom
+                } else {
+                    0f
+                }
+            if (distance >= bestDistance) return@forEach
+            bestDistance = distance
+            val line =
+                layout
+                    .getLineForVertical((y - sliceTop + top).toInt())
+                    .coerceIn(slice.firstLine, slice.endLine - 1)
+            best = block.start + layout.getOffsetForHorizontal(line, x - style.horizontalMargin)
+        }
+        return best
+    }
+
     override fun onDraw(canvas: Canvas) {
         val item = item ?: return
         val style = style ?: return
@@ -223,25 +259,7 @@ class NovelPageView(
                     canvas.save()
                     canvas.translate(left, (insetTop + slice.y - top).toFloat())
                     canvas.clipRect(0, top, layout.width, layout.getLineTop(slice.endLine))
-                    val highlight = highlight
-                    timber.log.Timber.d(
-                        "HL page %s slice %d block %d..%d hl %s",
-                        item.index,
-                        slice.blockIndex,
-                        block.start,
-                        block.end,
-                        highlight,
-                    )
-                    if (highlight != null && highlight.chapterId == item.chapterId) {
-                        val limit = minOf(block.length, layout.text.length)
-                        val start = (highlight.start - block.start).coerceIn(0, limit)
-                        val end = (highlight.end - block.start).coerceIn(0, limit)
-                        if (start < end) {
-                            highlightPaint.color = highlightColor
-                            layout.getSelectionPath(start, end, highlightPath)
-                            canvas.drawPath(highlightPath, highlightPaint)
-                        }
-                    }
+                    NovelReaderAdapter.drawMarks(canvas, layout, block.start, marks, markPath, markPaint)
                     layout.draw(canvas)
                     canvas.restore()
                 }
@@ -287,15 +305,50 @@ class NovelReaderAdapter(
     var style: NovelReaderStyle? = null
     var headers: Headers? = null
 
-    /** A temporary search highlight: offsets into the chapter's text, drawn until it is cleared. */
+    /** A range of a chapter's text. */
     data class Highlight(
         val chapterId: Long,
         val start: Int,
         val end: Int,
     )
 
+    /** A colored range in chapter offsets. */
+    data class Mark(
+        val start: Int,
+        val end: Int,
+        val color: Int,
+    )
+
+    /** A search result shown for a moment. */
     var highlight: Highlight? = null
     var highlightColor: Int = 0
+
+    /** The passage being selected to highlight. */
+    var selection: Highlight? = null
+    var selectionColor: Int = 0
+
+    /** Saved highlights by chapter. */
+    var saved: Map<Long, List<NovelHighlight>> = emptyMap()
+
+    /** What to draw over [chapterId]'s text from [start] until [end]: saved highlights, then the selection and search. */
+    fun marksFor(
+        chapterId: Long,
+        start: Int = 0,
+        end: Int = Int.MAX_VALUE,
+    ): List<Mark> {
+        val marks = mutableListOf<Mark>()
+        saved[chapterId]?.forEach {
+            if (it.end > start && it.start < end) {
+                marks += Mark(it.start, it.end, ColorUtils.setAlphaComponent(NovelHighlightColors.of(it.color).argb, SAVED_ALPHA))
+            }
+        }
+        listOf(selection to selectionColor, highlight to highlightColor).forEach { (range, color) ->
+            if (range != null && range.chapterId == chapterId && range.end > start && range.start < end) {
+                marks += Mark(range.start, range.end, color)
+            }
+        }
+        return marks
+    }
 
     /** Text width: the list width without the side margins. */
     var textWidth = 0
@@ -418,18 +471,7 @@ class NovelReaderAdapter(
                             }
                         val textView = view as NovelTextBlockView
                         textView.set(layout, style.horizontalMargin, after)
-                        val highlight = highlight?.takeIf { it.chapterId == item.chapterId }
-                        if (highlight == null) {
-                            textView.setHighlight(0, 0, highlightColor)
-                        } else {
-                            val start = maxOf(highlight.start, block.start)
-                            val end = minOf(highlight.end, block.end)
-                            textView.setHighlight(
-                                (start - block.start).coerceIn(0, block.length),
-                                (end - block.start).coerceIn(0, block.length),
-                                highlightColor,
-                            )
-                        }
+                        textView.setMarks(block.start, marksFor(item.chapterId, block.start, block.end))
                     }
                     is NovelImageBlock -> {
                         view as ImageView
@@ -452,7 +494,7 @@ class NovelReaderAdapter(
                     view.contentDescription = block.alt
                     view.load(block.url) { headers?.let(::headers) }
                 } else {
-                    (view as NovelPageView).set(item, style, textWidth, pageInsetTop, pageInsetBottom, highlight, highlightColor)
+                    (view as NovelPageView).set(item, style, textWidth, pageInsetTop, pageInsetBottom, marksFor(item.chapterId))
                 }
             }
             is NovelReaderItem.Loading -> Unit
@@ -510,6 +552,26 @@ class NovelReaderAdapter(
         const val TYPE_END = 7
         const val TYPE_PAGE = 8
         const val TYPE_PAGE_IMAGE = 9
+        private const val SAVED_ALPHA = 0x66
+
+        /** Draws [marks] (chapter offsets) behind [layout], which holds the block starting at [blockStart]. */
+        fun drawMarks(
+            canvas: Canvas,
+            layout: Layout,
+            blockStart: Int,
+            marks: List<Mark>,
+            path: Path,
+            paint: Paint,
+        ) {
+            marks.forEach { mark ->
+                val start = (mark.start - blockStart).coerceIn(0, layout.text.length)
+                val end = (mark.end - blockStart).coerceIn(0, layout.text.length)
+                if (start >= end) return@forEach
+                paint.color = mark.color
+                layout.getSelectionPath(start, end, path)
+                canvas.drawPath(path, paint)
+            }
+        }
 
         fun dp(
             context: Context,

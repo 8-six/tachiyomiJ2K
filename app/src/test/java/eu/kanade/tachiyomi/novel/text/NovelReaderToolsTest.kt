@@ -73,4 +73,17 @@ class NovelReaderToolsTest {
         assertEquals(NovelAutoScroll.MAX_SPEED, NovelAutoScroll(99).speed)
         assertEquals(NovelAutoScroll.MIN_SPEED, NovelAutoScroll(0).speed)
     }
+
+    @Test
+    fun `selection picks words and extends both ways`() {
+        val text = "Bai Xiaochun olhou, pensativo. Fim"
+        assertEquals(4 to 12, NovelSelection.wordAt(text, 6))
+        assertEquals(4 to 29, NovelSelection.extend(text, 4 to 12, 22))
+        assertEquals(0 to 12, NovelSelection.extend(text, 4 to 12, 1))
+        // A space or punctuation alone stays one character
+        assertEquals(3 to 4, NovelSelection.wordAt(text, 3))
+        assertEquals(4 to 12, NovelSelection.trim(text, 3, 13))
+        assertEquals(0 to 0, NovelSelection.wordAt("", 5))
+        assertEquals(31 to 34, NovelSelection.wordAt(text, 99))
+    }
 }

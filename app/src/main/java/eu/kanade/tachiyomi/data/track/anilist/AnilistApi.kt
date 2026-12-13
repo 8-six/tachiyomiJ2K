@@ -158,11 +158,14 @@ class AnilistApi(
         }
     // 8SIX <--
 
-    suspend fun search(search: String): List<TrackSearch> =
+    suspend fun search(
+        search: String,
+        novel: Boolean = false,
+    ): List<TrackSearch> =
         withIOContext {
             val payload =
                 buildJsonObject {
-                    put("query", searchQuery())
+                    put("query", searchQuery(novel))
                     putJsonObject("variables") {
                         put("query", search)
                     }
@@ -583,11 +586,12 @@ class AnilistApi(
             |
             """.trimMargin()
 
-        fun searchQuery() =
+        // 8SIX: novels are AniList manga with the NOVEL format
+        fun searchQuery(novel: Boolean = false) =
             """
             |query Search(${'$'}query: String) {
                 |Page (perPage: 50) {
-                    |media(search: ${'$'}query, type: MANGA, format_not_in: [NOVEL]) {
+                    |media(search: ${'$'}query, type: MANGA, ${if (novel) "format_in" else "format_not_in"}: [NOVEL]) {
                         |id
                         |title {
                             |userPreferred

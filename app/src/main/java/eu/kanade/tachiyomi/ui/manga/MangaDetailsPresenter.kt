@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -116,7 +117,10 @@ class MangaDetailsPresenter(
     var isLoading = false
     var scrollType = 0
 
-    private val loggedServices by lazy { Injekt.get<TrackManager>().services.filter { it.isLogged } }
+    private val allLoggedServices by lazy { Injekt.get<TrackManager>().services.filter { it.isLogged } }
+
+    // 8SIX: a novel is offered only the services that track novels
+    private val loggedServices get() = allLoggedServices.filter { !manga.isNovel || it.supportsNovels }
     private var tracks = emptyList<Track>()
 
     var trackList: List<TrackItem> = emptyList()
@@ -1310,7 +1314,7 @@ class MangaDetailsPresenter(
             presenterScope.launch(Dispatchers.IO) {
                 val results =
                     try {
-                        service.search(query)
+                        service.search(query, manga.isNovel)
                     } catch (e: Exception) {
                         withContext(Dispatchers.Main) { view?.trackSearchError(e) }
                         return@launch

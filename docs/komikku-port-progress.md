@@ -135,4 +135,4 @@ references; nothing is copied.
 | 10. Search, contents, auto scroll, bionic | done | Search ignores case and accents, with snippets and a temporary highlight; contents sheet of chapters; auto scroll (frame-driven in continuous modes, timed turns in paged mode, stops on touch); bionic reading as layout spans. Nested EPUB contents are shown flat |
 | 11. Highlights and notes | done | Long-press and drag to select, 4 colors and notes, edit and delete by tap, per-series list in the reader with Markdown export, backup field 902. Not accessible to TalkBack yet |
 | 12. Ruby, tables, vertical writing | done | Ruby, table grids, vertical writing in paged mode (horizontal in the scrolling modes), EPUB CSS subset and embedded fonts (IDPF and Adobe obfuscation) |
-| 13. Trackers | todo | |
+| 13. Trackers | done | AniList, MAL, Kitsu and MangaUpdates search novel entries for novels; other trackers hidden for novels. Not checked logged in on a device |

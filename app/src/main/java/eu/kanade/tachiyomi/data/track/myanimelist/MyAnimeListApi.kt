@@ -77,7 +77,10 @@ class MyAnimeListApi(
             }
         }
 
-    suspend fun search(query: String): List<TrackSearch> =
+    suspend fun search(
+        query: String,
+        novel: Boolean = false,
+    ): List<TrackSearch> =
         withIOContext {
             val url =
                 "$baseApiUrl/manga"
@@ -100,7 +103,7 @@ class MyAnimeListApi(
                                 val id = node["id"]!!.jsonPrimitive.int
                                 async { getMangaDetails(id) }
                             }.awaitAll()
-                            .filter { trackSearch -> !trackSearch.publishing_type.contains("novel") }
+                            .filter { trackSearch -> isWantedType(trackSearch.publishing_type, novel) }
                     }
             }
         }
@@ -396,6 +399,12 @@ class MyAnimeListApi(
         }
 
     companion object {
+        // 8SIX: MyAnimeList lists light novels and novels with manga, told apart by their media type
+        fun isWantedType(
+            mediaType: String,
+            novel: Boolean,
+        ) = mediaType.contains("novel") == novel
+
         // Registered under jay's MAL account
         @Suppress("ktlint:standard:property-naming")
         private const val clientId = "8d3821c90edb495432a5ecb61de59200"

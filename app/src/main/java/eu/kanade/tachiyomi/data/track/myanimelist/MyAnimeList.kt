@@ -132,6 +132,19 @@ class MyAnimeList(
 
     override suspend fun removeFromService(track: Track): Boolean = api.remove(track)
 
+    // 8SIX -->
+    override val supportsNovels = true
+
+    override suspend fun search(
+        query: String,
+        novel: Boolean,
+    ): List<TrackSearch> {
+        // Searches by id or in the user's list find any type
+        val plain = !query.startsWith(SEARCH_ID_PREFIX) && !query.startsWith(SEARCH_LIST_PREFIX)
+        return if (novel && plain) api.search(query, novel = true) else search(query)
+    }
+    // 8SIX <--
+
     override suspend fun search(query: String): List<TrackSearch> {
         if (query.startsWith(SEARCH_ID_PREFIX)) {
             query.substringAfter(SEARCH_ID_PREFIX).toIntOrNull()?.let { id ->

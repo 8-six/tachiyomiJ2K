@@ -9,6 +9,8 @@ import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -26,10 +28,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.databinding.NovelReaderActivityBinding
 import eu.kanade.tachiyomi.novel.text.NovelChapterContent
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
@@ -38,12 +41,15 @@ import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
-import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderViewModel.Companion.MODE_CHAPTER
-import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderViewModel.Companion.MODE_CONTINUOUS
-import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderViewModel.Companion.MODE_PAGED
 import eu.kanade.tachiyomi.util.system.openInBrowser
+import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -109,10 +115,11 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         binding.recycler.setItemViewCacheSize(4)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
-        binding.toolbar.menu.add(R.string.reading_mode).apply {
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        binding.toolbar.menu.add(R.string.novel_text_settings).apply {
+            setIcon(R.drawable.ic_format_size_24dp)
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
             setOnMenuItemClickListener {
-                showModeDialog()
+                settingsSheet = NovelReaderSettingsSheet(this@NovelReaderActivity) { importFont.launch(arrayOf("*/*")) }.also { it.show() }
                 true
             }
         }
@@ -140,6 +147,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         setupScrolling()
         setupTaps()
         applyMode()
+        observePreferences()
 
         val mangaId = intent.getLongExtra(MANGA, -1)
         val chapterId = intent.getLongExtra(CHAPTER, -1)
@@ -181,7 +189,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     /** Sets the list up for the reading mode: vertical rows, or horizontal pages that snap. */
-    private fun applyMode() {
+    private fun applyMode(force: Boolean = false) {
         val paged = viewModel.paged
         val changed = paged != this.paged
         this.paged = paged
@@ -195,7 +203,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         } else {
             binding.recycler.updatePadding(top = barInsets.top + style.verticalMargin, bottom = barInsets.bottom + style.verticalMargin)
         }
-        if (changed || pageHeight() != pagedHeight) {
+        if (force || changed || pageHeight() != pagedHeight) {
             // A new row size needs new views
             binding.recycler.recycledViewPool.clear()
             relayout()
@@ -213,28 +221,82 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     /** The height text can fill on a page. */
     private fun pageHeight() = binding.recycler.height - adapter.pageInsetTop - adapter.pageInsetBottom
 
-    private fun showModeDialog() {
-        val modes = intArrayOf(MODE_CONTINUOUS, MODE_CHAPTER, MODE_PAGED)
-        val names = arrayOf(getString(R.string.novel_mode_continuous), getString(R.string.novel_mode_chapter), getString(R.string.paged))
-        val current = modes.indexOf(preferences.novelReadingMode().get()).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.reading_mode)
-            .setSingleChoiceItems(names, current) { dialog, which ->
-                dialog.dismiss()
-                if (which != current) setMode(modes[which])
-            }.show()
-    }
-
-    private fun setMode(mode: Int) {
-        val (chapterId, offset) = topPosition() ?: return
+    /** The reading mode changed: reopen the chapter on screen, alone, at the same character. */
+    private fun onModeChanged() {
+        val position = pinned?.takeIf { paged } ?: topPosition()
+        applyMode()
+        val (chapterId, offset) = position ?: return
         val chapter =
             viewModel.state.value.chapters
                 .find { it.id == chapterId }
                 ?.chapter ?: return
-        preferences.novelReadingMode().set(mode)
-        applyMode()
         viewModel.open(chapter, offset)
     }
+
+    /** A text setting changed: new colors and sizes, then the text is laid out again in place. */
+    private fun applyStyle() {
+        val style = NovelReaderStyle.from(this, preferences)
+        if (style == this.style) return
+        this.style = style
+        adapter.style = style
+        binding.root.setBackgroundColor(style.backgroundColor)
+        binding.errorText.setTextColor(style.textColor)
+        applyMode(force = true)
+    }
+
+    private fun observePreferences() {
+        preferences
+            .novelReadingMode()
+            .asFlow()
+            .drop(1)
+            .onEach { onModeChanged() }
+            .launchIn(lifecycleScope)
+        merge(
+            preferences.novelFont().asFlow().drop(1),
+            preferences.novelTextSize().asFlow().drop(1),
+            preferences.novelLineHeight().asFlow().drop(1),
+            preferences.novelLetterSpacing().asFlow().drop(1),
+            preferences.novelParagraphSpacing().asFlow().drop(1),
+            preferences.novelParagraphIndent().asFlow().drop(1),
+            preferences.novelHorizontalMargin().asFlow().drop(1),
+            preferences.novelVerticalMargin().asFlow().drop(1),
+            preferences.novelJustify().asFlow().drop(1),
+            preferences.novelHyphenation().asFlow().drop(1),
+            preferences.novelTheme().asFlow().drop(1),
+            preferences.novelCustomBackground().asFlow().drop(1),
+            preferences.novelCustomText().asFlow().drop(1),
+        ).debounce(STYLE_DEBOUNCE_MILLIS)
+            .onEach { applyStyle() }
+            .launchIn(lifecycleScope)
+        preferences
+            .novelKeepScreenOn()
+            .asImmediateFlowIn(lifecycleScope) { keep ->
+                if (keep) {
+                    window.addFlags(
+                        WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                    )
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+    }
+
+    private var settingsSheet: NovelReaderSettingsSheet? = null
+
+    private val importFont =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri ?: return@registerForActivityResult
+            lifecycleScope.launch {
+                val name = UniFile.fromUri(this@NovelReaderActivity, uri)?.name ?: "font.ttf"
+                val result = withContext(Dispatchers.IO) { runCatching { NovelFonts.import(this@NovelReaderActivity, uri, name) } }
+                result
+                    .onSuccess { choice ->
+                        preferences.novelFont().set(choice)
+                        toast(R.string.novel_font_imported)
+                        settingsSheet?.setupFonts()
+                    }.onFailure { toast(getString(R.string.novel_font_invalid, it.message.orEmpty())) }
+            }
+        }
 
     private fun render(state: NovelReaderViewModel.State) {
         binding.errorText.isVisible = state.error != null
@@ -603,9 +665,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val volume = event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || event.keyCode == KeyEvent.KEYCODE_VOLUME_UP
-        if (!volume || !preferences.readWithVolumeKeys().get()) return super.dispatchKeyEvent(event)
+        if (!volume || !preferences.novelVolumeKeys().get()) return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN) {
-            val forward = (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) != preferences.readWithVolumeKeysInverted().get()
+            val forward = (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) != preferences.novelVolumeKeysInverted().get()
             turn(if (forward) 1 else -1)
         }
         return true
@@ -732,6 +794,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         private const val PADDING = 4
         private const val ANIMATION_MILLIS = 200L
         private const val SCROLL_FRACTION = 0.85f
+        private const val STYLE_DEBOUNCE_MILLIS = 60L
 
         fun newIntent(
             context: Context,

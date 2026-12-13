@@ -35,6 +35,8 @@ import kotlin.math.roundToInt
 data class NovelReaderStyle(
     val textSize: Float,
     val lineHeight: Float,
+    /** In ems. */
+    val letterSpacing: Float,
     val paragraphSpacing: Int,
     val paragraphIndent: Int,
     val horizontalMargin: Int,
@@ -60,21 +62,42 @@ data class NovelReaderStyle(
         ): NovelReaderStyle {
             val metrics = context.resources.displayMetrics
             val textSize = preferences.novelTextSize().get() * metrics.scaledDensity
-            val textColor = context.getResourceColor(R.attr.colorOnBackground)
+            val theme = NovelReaderTheme.fromPreference(preferences.novelTheme().get())
+            val background =
+                when (theme) {
+                    NovelReaderTheme.APP -> context.getResourceColor(android.R.attr.colorBackground)
+                    NovelReaderTheme.CUSTOM -> preferences.novelCustomBackground().get()
+                    else -> theme.background
+                }
+            val textColor =
+                when (theme) {
+                    NovelReaderTheme.APP -> context.getResourceColor(R.attr.colorOnBackground)
+                    NovelReaderTheme.CUSTOM ->
+                        preferences.novelCustomText().get().takeIf { it != 0 } ?: NovelReaderTheme.textFor(background)
+                    else -> theme.text
+                }
+            val linkColor =
+                if (theme == NovelReaderTheme.APP) {
+                    context.getResourceColor(R.attr.colorPrimary)
+                } else {
+                    // Blue that reads on the page's background
+                    if (NovelReaderTheme.isLight(background)) 0xFF1A5FB4.toInt() else 0xFF8AB4F8.toInt()
+                }
             return NovelReaderStyle(
                 textSize = textSize,
-                lineHeight = preferences.novelLineHeight().get(),
-                paragraphSpacing = (preferences.novelParagraphSpacing().get() * textSize).roundToInt(),
-                paragraphIndent = (preferences.novelParagraphIndent().get() * textSize).roundToInt(),
+                lineHeight = preferences.novelLineHeight().get() / 10f,
+                letterSpacing = preferences.novelLetterSpacing().get() / 100f,
+                paragraphSpacing = (preferences.novelParagraphSpacing().get() / 10f * textSize).roundToInt(),
+                paragraphIndent = (preferences.novelParagraphIndent().get() / 10f * textSize).roundToInt(),
                 horizontalMargin = (preferences.novelHorizontalMargin().get() * metrics.density).roundToInt(),
                 verticalMargin = (preferences.novelVerticalMargin().get() * metrics.density).roundToInt(),
                 justify = preferences.novelJustify().get(),
                 hyphenation = preferences.novelHyphenation().get(),
-                typeface = Typeface.DEFAULT,
+                typeface = NovelFonts.typeface(context, preferences.novelFont().get()),
                 textColor = textColor,
                 secondaryColor = ColorUtils.setAlphaComponent(textColor, 0xA0),
-                linkColor = context.getResourceColor(R.attr.colorPrimary),
-                backgroundColor = context.getResourceColor(android.R.attr.colorBackground),
+                linkColor = linkColor,
+                backgroundColor = background,
                 footerTextSize = FOOTER_TEXT_SP * metrics.scaledDensity,
                 footerHeight = (FOOTER_HEIGHT_DP * metrics.density).roundToInt(),
             )
@@ -127,6 +150,7 @@ class NovelTextRenderer {
             TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
                 textSize = style.textSize
                 typeface = style.typeface
+                letterSpacing = style.letterSpacing
                 color = style.textColor
                 linkColor = style.linkColor
             }

@@ -406,13 +406,22 @@ class PreferencesHelper(
     // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time, 2 paged)
     fun novelReadingMode() = flowPrefs.getInt("novel_reading_mode", 0)
 
-    fun novelTextSize() = flowPrefs.getFloat("novel_text_size", 18f)
+    fun novelFont() = flowPrefs.getString("novel_font", "default")
 
-    fun novelLineHeight() = flowPrefs.getFloat("novel_line_height", 1.5f)
+    /** Text size in sp. */
+    fun novelTextSize() = flowPrefs.getInt("novel_text_size_sp", 18)
 
-    fun novelParagraphSpacing() = flowPrefs.getFloat("novel_paragraph_spacing", 0.8f)
+    /** Line height in tenths of the text size. */
+    fun novelLineHeight() = flowPrefs.getInt("novel_line_height_tenths", 15)
 
-    fun novelParagraphIndent() = flowPrefs.getFloat("novel_paragraph_indent", 0f)
+    /** Letter spacing in hundredths of an em. */
+    fun novelLetterSpacing() = flowPrefs.getInt("novel_letter_spacing", 0)
+
+    /** Space after a paragraph, in tenths of the text size. */
+    fun novelParagraphSpacing() = flowPrefs.getInt("novel_paragraph_spacing_tenths", 8)
+
+    /** First-line indent, in tenths of the text size. */
+    fun novelParagraphIndent() = flowPrefs.getInt("novel_paragraph_indent_tenths", 0)
 
     fun novelHorizontalMargin() = flowPrefs.getInt("novel_margin_horizontal", 20)
 
@@ -421,6 +430,19 @@ class PreferencesHelper(
     fun novelJustify() = flowPrefs.getBoolean("novel_justify", false)
 
     fun novelHyphenation() = flowPrefs.getBoolean("novel_hyphenation", true)
+
+    fun novelTheme() = flowPrefs.getInt("novel_theme", 0)
+
+    fun novelCustomBackground() = flowPrefs.getInt("novel_custom_background", 0xFFF4ECD8.toInt())
+
+    /** 0: chosen by contrast with the background. */
+    fun novelCustomText() = flowPrefs.getInt("novel_custom_text", 0)
+
+    fun novelVolumeKeys() = flowPrefs.getBoolean("novel_volume_keys", false)
+
+    fun novelVolumeKeysInverted() = flowPrefs.getBoolean("novel_volume_keys_inverted", false)
+
+    fun novelKeepScreenOn() = flowPrefs.getBoolean("novel_keep_screen_on", true)
 
     fun novelPageAnimation() = flowPrefs.getBoolean("novel_page_animation", true)
 

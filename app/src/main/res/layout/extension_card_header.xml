@@ -11,9 +11,8 @@
 
         <TextView
             android:id="@+id/title"
-            style="?textAppearanceHeadlineMedium"
-            android:textColor="?android:textColorPrimary"
-            android:textSize="16sp"
+            style="?textAppearanceTitleSmall"
+            android:textColor="?attr/colorPrimary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toTopOf="parent"
@@ -27,7 +26,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ext_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.Material3Expressive.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:layout_marginEnd="16dp"
@@ -62,7 +61,6 @@
             android:textAlignment="textEnd"
             style="?textAppearanceBodyMedium"
             android:textColor="?android:attr/textColorPrimary"
-            android:textSize="14sp"
             android:textStyle="normal"
             app:layout_constraintBaseline_toBaselineOf="@id/title"
             app:layout_constraintBottom_toBottomOf="@id/title"

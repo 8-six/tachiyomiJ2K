@@ -149,7 +149,6 @@
             android:textAlignment="textEnd"
             style="?textAppearanceLabelLarge"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="14sp"
             app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toBottomOf="@id/category_title"
             app:layout_constraintEnd_toStartOf="@id/update_button"

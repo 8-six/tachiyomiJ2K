@@ -57,7 +57,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="16sp"
+            android:textAppearance="?textAppearanceBodyLarge"
             app:layout_constraintEnd_toEndOf="@id/title"
             app:layout_constraintTop_toTopOf="@id/title"
             app:layout_constraintBottom_toBottomOf="@id/title"
@@ -73,7 +73,7 @@
             android:layout_marginStart="3dp"
             android:maxLines="1"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="16sp"
+            android:textAppearance="?textAppearanceBodyLarge"
             app:layout_constraintEnd_toStartOf="@id/edit_button"
             app:layout_constraintStart_toEndOf="@id/image"
             tools:text="Title" />

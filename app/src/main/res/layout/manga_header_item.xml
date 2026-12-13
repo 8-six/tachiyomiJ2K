@@ -213,12 +213,11 @@
     <!-- 8SIX: no heading above the description, as in Komikku. Kept (gone) because the section rows borrow its text style -->
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/manga_summary_label"
-        style="?textAppearanceTitleSmall"
+        style="?textAppearanceTitleMedium"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/description"
         android:textIsSelectable="false"
-        android:textSize="16sp"
         android:visibility="gone" />
 
     <TextView
@@ -398,7 +397,7 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/chapters_title"
-            style="?textAppearanceTitleSmall"
+            style="?textAppearanceTitleMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
@@ -406,7 +405,6 @@
             android:layout_marginBottom="12dp"
             android:maxLines="1"
             android:text="@string/chapters"
-            android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/filters_text"
             app:layout_constraintStart_toStartOf="parent"

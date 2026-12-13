@@ -87,7 +87,7 @@
             android:maxLines="1"
             android:singleLine="true"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="16sp"
+            android:textAppearance="?textAppearanceBodyLarge"
             app:layout_constraintEnd_toEndOf="@id/title"
             app:layout_constraintTop_toTopOf="@id/title"
             app:layout_constraintBottom_toBottomOf="@id/title"
@@ -104,7 +104,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="?attr/colorOnBackground"
-            android:textSize="16sp"
+            android:textAppearance="?textAppearanceBodyLarge"
             app:layout_constraintEnd_toStartOf="@id/toggle_button"
             app:layout_constraintStart_toEndOf="@id/discord_button"
             tools:text="Title" />

@@ -88,6 +88,7 @@ from upstream TachiyomiJ2K are not repeated here.
 ### Changed
 - Settings look like Android's own Settings (Material 3): each section is one rounded block with 2dp gaps between rows, compact rows, section headers in the accent color and no divider lines. The main page groups its entries, says what each one holds and shows its icons in tonal circles.
 - Settings choices: two or three short options are segmented buttons under the title (for example Density or the side navigation icon alignment); longer lists open a bottom sheet with radio rows instead of a dialog. Settings where several options can be picked keep their dialog.
+- Consistent type and section headers: the Browse source list (and the migration source list) and the Extensions list label their sections like Settings does (title small, primary color) instead of plain body text or a large headline. Text that set a size on top of a Material 3 text style now uses the matching style (tracker search results, chapter count header, category and repo rows, extension rows, library category header, filter tags). Text fields in the category, saved search and tracking dialogs use the Material 3 outlined style, and the extension "Update all" button and tab labels use Material 3 styles.
 - Manga page header closer to Mihon: the actions (library, tracking, WebView, share) are one row split in equal parts, each an icon above a short label, in the accent color when on and dimmed otherwise, instead of outlined buttons with an overflow menu. The author and status lines start with a small icon (person; clock, double check, pause and so on for the status), and the author line uses body text.
 - Settings choices with two or three options use the Material 3 Expressive connected button group: the buttons sit 2dp apart with small inner corners, and the picked one turns into a full pill filled with the primary color (no check icon). The previous segmented buttons drew broken corners between options. The same group is used for the reader's vertical seekbar side and the saved search "show on" choice.
 - Every switch in the app shows a check on its thumb when on.
@@ -271,6 +272,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Leaving the extension repositories screen refreshes the available extensions when the set of enabled repos changed, so adding, removing, enabling or disabling a repo shows up without a manual refresh or restart. Matches Komikku's behavior.
 
 ### Technical
+- Removed the unused `Theme.Widget.Button` style; the tab and chip text styles now derive from Material 3 instead of MaterialComponents.
 - Unit test for the rule that picks segmented buttons or a sheet for a settings choice.
 - `-PperfBuild=<suffix>` release builds are profileable from the shell and keep class names (no obfuscation), so simpleperf traces are readable. `-PperfBuild=debugJ2K` installs over the dev debug app and keeps its test data.
 - `-PperfBuild=1` makes `assembleDevRelease` install as `eu.kanade.tachiyomi.perf` with the debug key, so release (R8) timings can be measured without replacing the real app. Release cold start on a Galaxy A54: about 545 ms.

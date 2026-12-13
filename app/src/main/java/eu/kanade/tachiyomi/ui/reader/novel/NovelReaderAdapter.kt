@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.text.Layout
 import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
@@ -33,6 +32,7 @@ import eu.kanade.tachiyomi.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
+import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
 import okhttp3.Headers
 import kotlin.math.roundToInt
 
@@ -99,7 +99,7 @@ sealed interface NovelReaderItem {
 class NovelTextBlockView(
     context: Context,
 ) : View(context) {
-    var textLayout: Layout? = null
+    var textLayout: NovelBlockLayout? = null
         private set
     var horizontalMargin = 0
         private set
@@ -114,7 +114,7 @@ class NovelTextBlockView(
     private val markPath = Path()
 
     fun set(
-        layout: Layout,
+        layout: NovelBlockLayout,
         horizontalMargin: Int,
         spaceAfter: Int,
     ) {
@@ -144,8 +144,7 @@ class NovelTextBlockView(
         y: Float,
     ): Int? {
         val layout = textLayout ?: return null
-        val line = layout.getLineForVertical(y.toInt().coerceIn(0, layout.height))
-        return blockStart + layout.getOffsetForHorizontal(line, x - horizontalMargin)
+        return blockStart + layout.offsetAt(x - horizontalMargin, y.coerceIn(0f, layout.height.toFloat()))
     }
 
     override fun onMeasure(
@@ -159,7 +158,7 @@ class NovelTextBlockView(
         val layout = textLayout ?: return
         canvas.save()
         canvas.translate(horizontalMargin.toFloat(), 0f)
-        NovelReaderAdapter.drawMarks(canvas, layout, blockStart, marks, markPath, markPaint)
+        layout.drawMarks(canvas, blockStart, marks, markPath, markPaint)
         layout.draw(canvas)
         canvas.restore()
     }
@@ -181,6 +180,18 @@ class NovelPageView(
     private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val markPath = Path()
 
+    /** Vertical writing: the page is drawn turned 90° clockwise, so lines run down and follow one another to the left. */
+    private var vertical = false
+
+    private fun layoutOf(
+        item: NovelReaderItem.Page,
+        blockIndex: Int,
+        style: NovelReaderStyle,
+    ): NovelBlockLayout? {
+        val block = item.content.blocks[blockIndex] as? NovelTextualBlock ?: return null
+        return renderer.layout(item.chapterId, blockIndex, block, textWidth, style, vertical)
+    }
+
     fun set(
         item: NovelReaderItem.Page,
         style: NovelReaderStyle,
@@ -195,6 +206,7 @@ class NovelPageView(
         this.insetTop = insetTop
         this.insetBottom = insetBottom
         this.marks = marks
+        vertical = item.content.vertical
         footerPaint.textSize = style.footerTextSize
         footerPaint.color = style.secondaryColor
         rulePaint.color = ColorUtils.setAlphaComponent(style.textColor, RULE_ALPHA)
@@ -203,10 +215,9 @@ class NovelPageView(
             item.page.slices
                 .filterIsInstance<NovelPaginator.TextSlice>()
                 .joinToString(" ") { slice ->
-                    val block = item.content.blocks[slice.blockIndex] as NovelTextBlock
-                    renderer.layout(item.chapterId, slice.blockIndex, block, textWidth, style).let {
-                        it.text.subSequence(it.getLineStart(slice.firstLine), it.getLineStart(slice.endLine))
-                    }
+                    layoutOf(item, slice.blockIndex, style)?.let {
+                        it.text.subSequence(it.lineStart(slice.firstLine), it.lineStart(slice.endLine))
+                    } ?: ""
                 }
         invalidate()
     }
@@ -218,30 +229,29 @@ class NovelPageView(
     ): Int? {
         val item = item ?: return null
         val style = style ?: return null
+        // Into the coordinates of the text area, along and across the lines
+        val along = if (vertical) y - insetTop else x - style.horizontalMargin
+        val across = if (vertical) width - style.horizontalMargin - x else y - insetTop
         var bestDistance = Float.MAX_VALUE
         var best: Int? = null
         item.page.slices.forEach { slice ->
             if (slice !is NovelPaginator.TextSlice) return@forEach
-            val block = item.content.blocks[slice.blockIndex] as? NovelTextBlock ?: return@forEach
-            val layout = renderer.layout(item.chapterId, slice.blockIndex, block, textWidth, style)
-            val top = layout.getLineTop(slice.firstLine)
-            val sliceTop = (insetTop + slice.y).toFloat()
-            val sliceBottom = sliceTop + layout.getLineTop(slice.endLine) - top
+            val block = item.content.blocks[slice.blockIndex]
+            val layout = layoutOf(item, slice.blockIndex, style) ?: return@forEach
+            val top = layout.lineTop(slice.firstLine)
+            val sliceTop = slice.y.toFloat()
+            val sliceBottom = sliceTop + layout.lineTop(slice.endLine) - top
             val distance =
-                if (y < sliceTop) {
-                    sliceTop - y
-                } else if (y > sliceBottom) {
-                    y - sliceBottom
+                if (across < sliceTop) {
+                    sliceTop - across
+                } else if (across > sliceBottom) {
+                    across - sliceBottom
                 } else {
                     0f
                 }
             if (distance >= bestDistance) return@forEach
             bestDistance = distance
-            val line =
-                layout
-                    .getLineForVertical((y - sliceTop + top).toInt())
-                    .coerceIn(slice.firstLine, slice.endLine - 1)
-            best = block.start + layout.getOffsetForHorizontal(line, x - style.horizontalMargin)
+            best = block.start + layout.offsetAt(along, across - sliceTop + top, slice.firstLine, slice.endLine)
         }
         return best
     }
@@ -250,26 +260,34 @@ class NovelPageView(
         val item = item ?: return
         val style = style ?: return
         val left = style.horizontalMargin.toFloat()
+        canvas.save()
+        if (vertical) {
+            canvas.translate(width - left, insetTop.toFloat())
+            canvas.rotate(90f)
+        } else {
+            canvas.translate(left, insetTop.toFloat())
+        }
         item.page.slices.forEach { slice ->
             when (slice) {
                 is NovelPaginator.TextSlice -> {
-                    val block = item.content.blocks[slice.blockIndex] as? NovelTextBlock ?: return@forEach
-                    val layout = renderer.layout(item.chapterId, slice.blockIndex, block, textWidth, style)
-                    val top = layout.getLineTop(slice.firstLine)
+                    val block = item.content.blocks[slice.blockIndex]
+                    val layout = layoutOf(item, slice.blockIndex, style) ?: return@forEach
+                    val top = layout.lineTop(slice.firstLine)
                     canvas.save()
-                    canvas.translate(left, (insetTop + slice.y - top).toFloat())
-                    canvas.clipRect(0, top, layout.width, layout.getLineTop(slice.endLine))
-                    NovelReaderAdapter.drawMarks(canvas, layout, block.start, marks, markPath, markPaint)
+                    canvas.translate(0f, (slice.y - top).toFloat())
+                    canvas.clipRect(0, top, layout.width, layout.lineTop(slice.endLine))
+                    layout.drawMarks(canvas, block.start, marks, markPath, markPaint)
                     layout.draw(canvas)
                     canvas.restore()
                 }
                 is NovelPaginator.RuleSlice -> {
-                    val y = insetTop + slice.y + slice.height / 2f
+                    val y = slice.y + slice.height / 2f
                     val half = RULE_WIDTH * resources.displayMetrics.density / 2
-                    canvas.drawLine(width / 2f - half, y, width / 2f + half, y, rulePaint)
+                    canvas.drawLine(textWidth / 2f - half, y, textWidth / 2f + half, y, rulePaint)
                 }
             }
         }
+        canvas.restore()
         val baseline = height - insetBottom + style.footerHeight - footerPaint.descent()
         val number = "${item.index + 1} / ${item.total}"
         val numberWidth = footerPaint.measureText(number)
@@ -353,6 +371,9 @@ class NovelReaderAdapter(
     /** Text width: the list width without the side margins. */
     var textWidth = 0
 
+    /** Paged mode, vertical writing: the length of a column, the height text can fill on a page. */
+    var verticalTextWidth = 0
+
     /** Paged mode: every row fills the screen, and pages leave room for the system bars. */
     var paged = false
     var pageInsetTop = 0
@@ -363,7 +384,7 @@ class NovelReaderAdapter(
             is NovelReaderItem.Header -> TYPE_HEADER
             is NovelReaderItem.Block ->
                 when (item.block) {
-                    is NovelTextBlock -> TYPE_TEXT
+                    is NovelTextualBlock -> TYPE_TEXT
                     is NovelImageBlock -> TYPE_IMAGE
                     is NovelRuleBlock -> TYPE_RULE
                 }
@@ -461,12 +482,12 @@ class NovelReaderAdapter(
             }
             is NovelReaderItem.Block ->
                 when (val block = item.block) {
-                    is NovelTextBlock -> {
+                    is NovelTextualBlock -> {
                         val layout = renderer.layout(item.chapterId, item.index, block, textWidth, style)
                         val after =
                             when {
                                 item.last -> style.verticalMargin * 2
-                                block.kind == NovelTextKind.HEADING -> style.paragraphSpacing * 2
+                                (block as? NovelTextBlock)?.kind == NovelTextKind.HEADING -> style.paragraphSpacing * 2
                                 else -> style.paragraphSpacing
                             }
                         val textView = view as NovelTextBlockView
@@ -494,7 +515,8 @@ class NovelReaderAdapter(
                     view.contentDescription = block.alt
                     view.load(block.url) { headers?.let(::headers) }
                 } else {
-                    (view as NovelPageView).set(item, style, textWidth, pageInsetTop, pageInsetBottom, marksFor(item.chapterId))
+                    val width = if (item.content.vertical) verticalTextWidth else textWidth
+                    (view as NovelPageView).set(item, style, width, pageInsetTop, pageInsetBottom, marksFor(item.chapterId))
                 }
             }
             is NovelReaderItem.Loading -> Unit
@@ -553,25 +575,6 @@ class NovelReaderAdapter(
         const val TYPE_PAGE = 8
         const val TYPE_PAGE_IMAGE = 9
         private const val SAVED_ALPHA = 0x66
-
-        /** Draws [marks] (chapter offsets) behind [layout], which holds the block starting at [blockStart]. */
-        fun drawMarks(
-            canvas: Canvas,
-            layout: Layout,
-            blockStart: Int,
-            marks: List<Mark>,
-            path: Path,
-            paint: Paint,
-        ) {
-            marks.forEach { mark ->
-                val start = (mark.start - blockStart).coerceIn(0, layout.text.length)
-                val end = (mark.end - blockStart).coerceIn(0, layout.text.length)
-                if (start >= end) return@forEach
-                paint.color = mark.color
-                layout.getSelectionPath(start, end, path)
-                canvas.drawPath(path, paint)
-            }
-        }
 
         fun dp(
             context: Context,

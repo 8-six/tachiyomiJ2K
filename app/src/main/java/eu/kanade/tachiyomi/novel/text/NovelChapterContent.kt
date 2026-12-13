@@ -10,6 +10,8 @@ package eu.kanade.tachiyomi.novel.text
 data class NovelChapterContent(
     val text: String,
     val blocks: List<NovelBlock>,
+    /** The chapter asks for vertical writing (CSS `writing-mode: vertical-rl`). */
+    val vertical: Boolean = false,
 ) {
     val length: Int get() = text.length
 
@@ -36,6 +38,9 @@ sealed interface NovelBlock {
     val end: Int get() = start + length
 }
 
+/** A block drawn as text: a [NovelTextBlock] or a [NovelTableBlock]. */
+sealed interface NovelTextualBlock : NovelBlock
+
 enum class NovelTextKind { PARAGRAPH, HEADING, QUOTE, PREFORMATTED }
 
 enum class NovelAlign { START, CENTER, END, JUSTIFY }
@@ -49,9 +54,28 @@ data class NovelTextBlock(
     /** 1 to 6 for headings. */
     val level: Int = 0,
     val align: NovelAlign = NovelAlign.START,
-) : NovelBlock {
+) : NovelTextualBlock {
     override val length: Int get() = text.length
 }
+
+/**
+ * A table. Its text is the cells' text, cells separated by a tab and rows by a line break; each cell's [NovelTableCell.block]
+ * starts at its offset in [text].
+ */
+data class NovelTableBlock(
+    override val start: Int,
+    val text: String,
+    val rows: List<List<NovelTableCell>>,
+) : NovelTextualBlock {
+    override val length: Int get() = text.length
+    val columnCount: Int get() = rows.maxOfOrNull { it.size } ?: 0
+}
+
+/** A table cell: its text as a paragraph whose start is the offset in the table's text. */
+data class NovelTableCell(
+    val block: NovelTextBlock,
+    val header: Boolean = false,
+)
 
 /** An image. It stands for one character ([OBJECT]) in the chapter text. */
 data class NovelImageBlock(
@@ -73,9 +97,10 @@ data class NovelRuleBlock(
     override val length: Int get() = 1
 }
 
-enum class NovelStyle { BOLD, ITALIC, UNDERLINE, STRIKE, SUBSCRIPT, SUPERSCRIPT, MONOSPACE, SMALL, BIG, LINK, RUBY }
+/** [FONT] is a font file (its URI in the value) and [SIZE] a relative size (the ratio in the value). */
+enum class NovelStyle { BOLD, ITALIC, UNDERLINE, STRIKE, SUBSCRIPT, SUPERSCRIPT, MONOSPACE, SMALL, BIG, LINK, RUBY, FONT, SIZE }
 
-/** Inline style over [start] until [end] of a block's text. [value] is the link target or the ruby annotation. */
+/** Inline style over [start] until [end] of a block's text. [value] is the link target, ruby annotation, font or size. */
 data class NovelSpan(
     val start: Int,
     val end: Int,

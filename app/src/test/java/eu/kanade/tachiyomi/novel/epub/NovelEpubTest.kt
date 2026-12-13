@@ -99,12 +99,12 @@ class NovelEpubTest {
     @Test
     fun `sections read with their charset and local images`() {
         NovelEpub(epub2()).use { book ->
-            val first = book.readSection(book.sections[0].path) { path -> if (book.readBytes(path) != null) "file:///x/$path" else null }
+            val first = book.readSection(book.sections[0].path, { path -> if (book.readBytes(path) != null) "file:///x/$path" else null })
             assertTrue(first.contains("""src="file:///x/OPS/images/capa 1.jpg""""))
             assertFalse(first.contains("missing"))
             assertFalse(first.contains("script"))
-            assertTrue(book.readSection(book.sections[1].path) { null }.contains("日本語の本文です。"))
-            assertTrue(book.readSection(book.sections[2].path) { "file:///$it" }.contains("""<img src="file:///OPS/images/capa 1.jpg">"""))
+            assertTrue(book.readSection(book.sections[1].path, { null }).contains("日本語の本文です。"))
+            assertTrue(book.readSection(book.sections[2].path, { "file:///$it" }).contains("""<img src="file:///OPS/images/capa 1.jpg">"""))
         }
     }
 

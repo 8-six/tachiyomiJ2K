@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.reader.novel
 
 import android.content.Context
 import android.graphics.Typeface
+import android.net.Uri
 import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -25,8 +26,11 @@ import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.novel.text.NovelAlign
 import eu.kanade.tachiyomi.novel.text.NovelBionic
 import eu.kanade.tachiyomi.novel.text.NovelStyle
+import eu.kanade.tachiyomi.novel.text.NovelTableBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
+import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
+import eu.kanade.tachiyomi.novel.text.NovelVerticalText
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import kotlin.math.roundToInt
 
@@ -119,57 +123,108 @@ class NovelTextRenderer {
         val blockIndex: Int,
         val width: Int,
         val style: NovelReaderStyle,
+        val vertical: Boolean,
     )
 
-    private val layouts = LruCache<Key, StaticLayout>(CACHE_SIZE)
+    private val layouts = LruCache<Key, NovelBlockLayout>(CACHE_SIZE)
+
+    /** Embedded fonts by URI; null for a file that could not be read. */
+    private val fonts = mutableMapOf<String, Typeface?>()
 
     fun cached(
         chapterId: Long,
         blockIndex: Int,
         width: Int,
         style: NovelReaderStyle,
-    ): StaticLayout? = layouts.get(Key(chapterId, blockIndex, width, style))
+        vertical: Boolean = false,
+    ): NovelBlockLayout? = layouts.get(Key(chapterId, blockIndex, width, style, vertical))
 
+    /** The layout of [block] in [width]; [vertical] lays it out for vertical writing, to be drawn turned 90° clockwise. */
     fun layout(
         chapterId: Long,
         blockIndex: Int,
-        block: NovelTextBlock,
+        block: NovelTextualBlock,
         width: Int,
         style: NovelReaderStyle,
-    ): StaticLayout {
-        val key = Key(chapterId, blockIndex, width, style)
+        vertical: Boolean = false,
+    ): NovelBlockLayout {
+        val key = Key(chapterId, blockIndex, width, style, vertical)
         layouts.get(key)?.let { return it }
-        return build(block, width, style).also { layouts.put(key, it) }
+        val layout =
+            when (block) {
+                is NovelTextBlock -> NovelTextLayout(build(block, spanned(block, style, vertical), width, style))
+                is NovelTableBlock -> buildTable(block, width, style, vertical)
+            }
+        layouts.put(key, layout)
+        return layout
     }
 
     fun clear() = layouts.evictAll()
 
+    private fun paint(style: NovelReaderStyle) =
+        TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
+            textSize = style.textSize
+            typeface = style.typeface
+            letterSpacing = style.letterSpacing
+            color = style.textColor
+            linkColor = style.linkColor
+        }
+
     private fun build(
         block: NovelTextBlock,
+        text: CharSequence,
         width: Int,
         style: NovelReaderStyle,
+        inTable: Boolean = false,
     ): StaticLayout {
-        val paint =
-            TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
-                textSize = style.textSize
-                typeface = style.typeface
-                letterSpacing = style.letterSpacing
-                color = style.textColor
-                linkColor = style.linkColor
-            }
-        val text = spanned(block, style)
         val justify =
-            block.align == NovelAlign.JUSTIFY || (style.justify && block.align == NovelAlign.START && block.kind == NovelTextKind.PARAGRAPH)
+            !inTable &&
+                (
+                    block.align == NovelAlign.JUSTIFY ||
+                        (style.justify && block.align == NovelAlign.START && block.kind == NovelTextKind.PARAGRAPH)
+                )
         return StaticLayout.Builder
-            .obtain(text, 0, text.length, paint, width.coerceAtLeast(1))
+            .obtain(text, 0, text.length, paint(style), width.coerceAtLeast(1))
             .setAlignment(alignmentOf(block.align))
-            .setLineSpacing(0f, if (block.kind == NovelTextKind.HEADING) 1.2f else style.lineHeight)
+            .setLineSpacing(0f, if (block.kind == NovelTextKind.HEADING || inTable) TABLE_LINE_HEIGHT else style.lineHeight)
             .setIncludePad(false)
             .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
             .setHyphenationFrequency(if (style.hyphenation) Layout.HYPHENATION_FREQUENCY_NORMAL else Layout.HYPHENATION_FREQUENCY_NONE)
             .setJustificationMode(if (justify) Layout.JUSTIFICATION_MODE_INTER_WORD else Layout.JUSTIFICATION_MODE_NONE)
             .build()
     }
+
+    private fun buildTable(
+        block: NovelTableBlock,
+        width: Int,
+        style: NovelReaderStyle,
+        vertical: Boolean,
+    ): NovelTableLayout {
+        val cells =
+            block.rows.map { row ->
+                row.map { Triple(spanned(it.block, style, vertical, inTable = true), it.block.start, it.header) }
+            }
+        val flat = block.rows.flatten()
+        return NovelTableLayout.build(
+            text = block.text,
+            cells = cells,
+            columnCount = block.columnCount,
+            width = width,
+            paint = paint(style),
+            padding = (style.textSize * TABLE_PADDING).roundToInt(),
+            border = (style.textSize / TABLE_BORDER).coerceAtLeast(1f),
+            borderColor = ColorUtils.setAlphaComponent(style.textColor, TABLE_BORDER_ALPHA),
+            headerColor = ColorUtils.setAlphaComponent(style.textColor, TABLE_HEADER_ALPHA),
+        ) { text, index, cellWidth -> build(flat[index].block, text, cellWidth, style, inTable = true) }
+    }
+
+    private fun font(uri: String): Typeface? =
+        synchronized(fonts) {
+            fonts.getOrPut(uri) {
+                val path = Uri.parse(uri).path ?: return@getOrPut null
+                runCatching { Typeface.createFromFile(path) }.getOrNull()
+            }
+        }
 
     private fun alignmentOf(align: NovelAlign) =
         when (align) {
@@ -181,6 +236,8 @@ class NovelTextRenderer {
     fun spanned(
         block: NovelTextBlock,
         style: NovelReaderStyle,
+        vertical: Boolean = false,
+        inTable: Boolean = false,
     ): CharSequence {
         val text = SpannableStringBuilder(block.text)
         val all = Spanned.SPAN_INCLUSIVE_EXCLUSIVE
@@ -195,7 +252,7 @@ class NovelTextRenderer {
                 text.setSpan(RelativeSizeSpan(0.9f), 0, text.length, all)
             }
             NovelTextKind.PARAGRAPH ->
-                if (style.paragraphIndent > 0 && (block.align == NovelAlign.START || block.align == NovelAlign.JUSTIFY)) {
+                if (!inTable && style.paragraphIndent > 0 && (block.align == NovelAlign.START || block.align == NovelAlign.JUSTIFY)) {
                     text.setSpan(LeadingMarginSpan.Standard(style.paragraphIndent, 0), 0, text.length, Spanned.SPAN_PARAGRAPH)
                 }
         }
@@ -221,8 +278,24 @@ class NovelTextRenderer {
                 NovelStyle.SMALL -> text.setSpan(RelativeSizeSpan(SMALL_SIZE), start, end, flags)
                 NovelStyle.BIG -> text.setSpan(RelativeSizeSpan(BIG_SIZE), start, end, flags)
                 NovelStyle.LINK -> text.setSpan(ForegroundColorSpan(style.linkColor), start, end, flags)
-                // Ruby annotations get their own layout with vertical writing (plan phase 12)
-                NovelStyle.RUBY -> Unit
+                NovelStyle.RUBY -> span.value?.let { text.setSpan(NovelRubySpan(it, vertical), start, end, flags) }
+                NovelStyle.FONT -> span.value?.let(::font)?.let { text.setSpan(NovelFontSpan(it), start, end, flags) }
+                NovelStyle.SIZE ->
+                    span.value?.toFloatOrNull()?.let { text.setSpan(RelativeSizeSpan(it.coerceIn(MIN_SIZE, MAX_SIZE)), start, end, flags) }
+            }
+        }
+        if (vertical) {
+            // Kanji, kana and fullwidth punctuation stand upright; other text stays turned, as in vertical writing
+            val ruby = block.spans.filter { it.style == NovelStyle.RUBY }
+            NovelVerticalText.uprightRuns(block.text).forEach { run ->
+                var index = run.first
+                while (index <= run.last) {
+                    val next = index + Character.charCount(Character.codePointAt(block.text, index))
+                    if (ruby.none { index < it.end && next > it.start }) {
+                        text.setSpan(NovelUprightSpan(), index, next, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                    index = next
+                }
             }
         }
         if (style.bionic && (block.kind == NovelTextKind.PARAGRAPH || block.kind == NovelTextKind.QUOTE)) {
@@ -239,6 +312,13 @@ class NovelTextRenderer {
 
     private companion object {
         const val CACHE_SIZE = 600
+        const val TABLE_LINE_HEIGHT = 1.2f
+        const val TABLE_PADDING = 0.4f
+        const val TABLE_BORDER = 16f
+        const val TABLE_BORDER_ALPHA = 0x40
+        const val TABLE_HEADER_ALPHA = 0x14
+        const val MIN_SIZE = 0.5f
+        const val MAX_SIZE = 2.5f
         const val SCRIPT_SIZE = 0.75f
         const val SMALL_SIZE = 0.85f
         const val BIG_SIZE = 1.2f

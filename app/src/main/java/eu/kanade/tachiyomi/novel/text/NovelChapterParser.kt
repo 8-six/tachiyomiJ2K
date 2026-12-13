@@ -36,15 +36,22 @@ object NovelChapterParser {
         return builder.build()
     }
 
-    /** What applies to the text being read: the enclosing block's kind and alignment, and whether whitespace counts. */
+    /**
+     * What applies to the text being read: the enclosing block's kind and alignment, whether whitespace counts, and the
+     * styles the enclosing blocks set on all their text (from their `style` attribute, as an EPUB's CSS ends up).
+     */
     private data class Context(
         val kind: NovelTextKind = NovelTextKind.PARAGRAPH,
         val level: Int = 0,
         val align: NovelAlign = NovelAlign.START,
         val preformatted: Boolean = false,
+        val styles: List<Pair<NovelStyle, String?>> = emptyList(),
     )
 
-    private class Builder {
+    /** [nested] builders read a table cell: a table inside it is read row by row. */
+    private class Builder(
+        private val nested: Boolean = false,
+    ) {
         private val text = StringBuilder()
         private val blocks = mutableListOf<NovelBlock>()
 
@@ -54,8 +61,9 @@ object NovelChapterParser {
         private var generation = 0
         private val spans = mutableListOf<NovelSpan>()
         private var context = Context()
+        private var vertical = false
 
-        fun build() = NovelChapterContent(text.toString(), blocks.toList())
+        fun build() = NovelChapterContent(text.toString(), blocks.toList(), vertical)
 
         fun walkChildren(
             element: Element,
@@ -80,7 +88,9 @@ object NovelChapterParser {
         ) {
             val tag = element.normalName()
             if (tag in SKIPPED || isHidden(element) || isAd(element)) return
-            val context = parent.copy(align = alignOf(element) ?: parent.align)
+            if (VERTICAL.containsMatchIn(element.attr("style"))) vertical = true
+            val blockStyles = if (tag in BLOCKS || tag in HEADINGS || tag in OTHER_BLOCKS) cssStylesOf(element) else emptyList()
+            val context = parent.copy(align = alignOf(element) ?: parent.align, styles = parent.styles + blockStyles)
             when (tag) {
                 "br" -> lineBreak(context)
                 "hr" -> {
@@ -101,8 +111,9 @@ object NovelChapterParser {
                     walkChildren(element, context)
                     flush()
                 }
+                "table" -> table(element, context)
                 "tr" -> {
-                    // Tables are read row by row until they get their own layout
+                    // A table inside a table cell, or of one column, is read row by row
                     flush()
                     element.children().filter { it.normalName() == "td" || it.normalName() == "th" }.forEachIndexed { index, cell ->
                         if (index > 0) appendText(" │ ", context)
@@ -135,6 +146,71 @@ object NovelChapterParser {
             walkChildren(element, context)
             val from = if (generation == startGeneration) start else 0
             stylesOf(element).forEach { (style, value) -> addSpan(from, style, value) }
+        }
+
+        private fun table(
+            element: Element,
+            context: Context,
+        ) {
+            val rows =
+                element.children().flatMap { child ->
+                    when (child.normalName()) {
+                        "tr" -> listOf(child)
+                        "thead", "tbody", "tfoot" -> child.children().filter { it.normalName() == "tr" }
+                        else -> emptyList()
+                    }
+                }
+            val cells = rows.map { row -> row.children().filter { it.normalName() == "td" || it.normalName() == "th" } }
+            if (nested || cells.maxOfOrNull { it.size }.let { it == null || it < 2 }) {
+                block(element, context)
+                return
+            }
+            flush()
+            element.children().find { it.normalName() == "caption" }?.let { block(it, context.copy(align = NovelAlign.CENTER)) }
+            val text = StringBuilder()
+            val parsed = mutableListOf<List<NovelTableCell>>()
+            cells.forEach { row ->
+                val parsedRow =
+                    row.map { cell ->
+                        val content =
+                            Builder(nested = true)
+                                .apply {
+                                    walkChildren(cell, Context(align = alignOf(cell) ?: context.align, styles = context.styles))
+                                    flush()
+                                }.build()
+                        val cellText = StringBuilder()
+                        val cellSpans = mutableListOf<NovelSpan>()
+                        content.blocks.filterIsInstance<NovelTextBlock>().forEach { block ->
+                            if (cellText.isNotEmpty()) cellText.append('\n')
+                            val shift = cellText.length
+                            cellText.append(block.text.replace('\t', ' '))
+                            block.spans.forEach { cellSpans += it.copy(start = it.start + shift, end = it.end + shift) }
+                        }
+                        val header = cell.normalName() == "th"
+                        if (header && cellText.isNotEmpty()) cellSpans += NovelSpan(0, cellText.length, NovelStyle.BOLD)
+                        val align =
+                            alignOf(cell)
+                                ?: content.blocks
+                                    .filterIsInstance<NovelTextBlock>()
+                                    .firstOrNull()
+                                    ?.align
+                                    ?.takeIf { it != NovelAlign.START }
+                                ?: if (header) NovelAlign.CENTER else NovelAlign.START
+                        cellText.toString() to NovelTableCell(NovelTextBlock(0, cellText.toString(), cellSpans, align = align), header)
+                    }
+                // Rows without text are left out
+                if (parsedRow.all { it.first.isEmpty() }) return@forEach
+                if (text.isNotEmpty()) text.append('\n')
+                parsed +=
+                    parsedRow.mapIndexed { index, (cellText, cell) ->
+                        if (index > 0) text.append('\t')
+                        val start = text.length
+                        text.append(cellText)
+                        cell.copy(block = cell.block.copy(start = start))
+                    }
+            }
+            if (parsed.isEmpty()) return
+            addBlock(NovelTableBlock(nextStart(), text.toString(), parsed))
         }
 
         private fun ruby(
@@ -179,19 +255,21 @@ object NovelChapterParser {
             raw: String,
             context: Context,
         ) {
+            val from = paragraph.length
             if (context.preformatted) {
                 if (paragraph.isEmpty()) this.context = context
                 paragraph.append(raw.replace(' ', ' '))
-                return
-            }
-            for (char in raw) {
-                if (char.isWhitespace() || char == ' ') {
-                    if (paragraph.isNotEmpty() && !paragraph.last().isWhitespace()) paragraph.append(' ')
-                } else {
-                    if (paragraph.isEmpty() || paragraph.all(Char::isWhitespace)) this.context = context
-                    paragraph.append(char)
+            } else {
+                for (char in raw) {
+                    if (char.isWhitespace() || char == ' ') {
+                        if (paragraph.isNotEmpty() && !paragraph.last().isWhitespace()) paragraph.append(' ')
+                    } else {
+                        if (paragraph.isEmpty() || paragraph.all(Char::isWhitespace)) this.context = context
+                        paragraph.append(char)
+                    }
                 }
             }
+            context.styles.forEach { (style, value) -> addSpan(from, style, value) }
         }
 
         private fun addSpan(
@@ -241,6 +319,7 @@ object NovelChapterParser {
             if (blocks.isNotEmpty()) text.append('\n')
             when (block) {
                 is NovelTextBlock -> text.append(block.text)
+                is NovelTableBlock -> text.append(block.text)
                 is NovelImageBlock, is NovelRuleBlock -> text.append(NovelImageBlock.OBJECT)
             }
             blocks += block
@@ -263,7 +342,6 @@ object NovelChapterParser {
             "dl",
             "dt",
             "dd",
-            "table",
             "thead",
             "tbody",
             "tfoot",
@@ -299,6 +377,11 @@ object NovelChapterParser {
             "head",
             "title",
         )
+
+    /** Block elements besides [BLOCKS]; blocks pass their CSS styles on to all the text inside them. */
+    private val OTHER_BLOCKS = setOf("blockquote", "pre", "li", "table", "caption", "tr", "td", "th")
+    private val VERTICAL = Regex("""writing-mode\s*:\s*(vertical-rl|tb-rl|tb)\b""", RegexOption.IGNORE_CASE)
+    private val FONT_SIZE = Regex("""font-size:([0-9.]+)em""")
     private val IMAGE_ATTRIBUTES = listOf("data-src", "data-lazy-src", "data-original", "src")
     private val AD = Regex("""(^|[\s_-])(ads?|adsbygoogle|advert\w*|sponsor\w*)([\s_-]|$)""", RegexOption.IGNORE_CASE)
     private val NAVIGATION =
@@ -355,13 +438,30 @@ object NovelChapterParser {
                 }
             }
         }
+        return styles + cssStylesOf(element)
+    }
+
+    /** Styles from the element's `style` attribute, and its embedded font (`data-novel-font`, set for EPUB fonts). */
+    private fun cssStylesOf(element: Element): List<Pair<NovelStyle, String?>> {
+        val styles = mutableListOf<Pair<NovelStyle, String?>>()
         val css = element.attr("style").lowercase().replace(" ", "")
         if (css.isNotEmpty()) {
             if (Regex("""font-weight:(bold|bolder|[6-9]00)""").containsMatchIn(css)) styles += NovelStyle.BOLD to null
             if ("font-style:italic" in css || "font-style:oblique" in css) styles += NovelStyle.ITALIC to null
             if ("underline" in css) styles += NovelStyle.UNDERLINE to null
             if ("line-through" in css) styles += NovelStyle.STRIKE to null
+            if ("vertical-align:super" in css) styles += NovelStyle.SUPERSCRIPT to null
+            if ("vertical-align:sub" in css) styles += NovelStyle.SUBSCRIPT to null
+            if ("font-family:monospace" in css) styles += NovelStyle.MONOSPACE to null
+            FONT_SIZE.find(css)?.groupValues?.get(1)?.toFloatOrNull()?.let { ratio ->
+                if (ratio in 0.5f..2.5f && ratio != 1f) styles += NovelStyle.SIZE to ratio.toString()
+            }
         }
+        element
+            .attr("data-novel-font")
+            .trim()
+            .takeIf { it.isNotEmpty() }
+            ?.let { styles += NovelStyle.FONT to it }
         return styles
     }
 

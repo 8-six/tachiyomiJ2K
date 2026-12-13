@@ -49,6 +49,7 @@ import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
 import eu.kanade.tachiyomi.novel.text.NovelSelection
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
+import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
@@ -351,6 +352,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             currentChapterId = state.restore.first
             viewModel.consumeRestore()
         }
+        // Vertical writing reads from right to left: the next page is on the left
+        val rightToLeft = paged && state.chapters.any { it.content?.vertical == true }
+        if (layoutManager.reverseLayout != rightToLeft) layoutManager.reverseLayout = rightToLeft
         val items = itemsOf(state.chapters)
         // Only a chapter added before the current one moves the text; keep the current row in place then
         val prepended = adapter.currentList.isNotEmpty() && items.firstOrNull()?.key != adapter.currentList.firstOrNull()?.key
@@ -437,10 +441,13 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         content: NovelChapterContent,
     ) {
         if (paging[chapterId]?.isActive == true) return
-        val width = adapter.textWidth
-        val height = pageHeight()
+        // Vertical writing is laid out along the page's height and paged across its width
+        val vertical = content.vertical
+        val width = if (vertical) pageHeight() else adapter.textWidth
+        val height = if (vertical) adapter.textWidth else pageHeight()
         if (width <= 0 || height <= 0) return
-        pagedHeight = height
+        pagedHeight = pageHeight()
+        if (vertical) adapter.verticalTextWidth = width
         val style = style
         paging[chapterId] =
             lifecycleScope.launch {
@@ -450,13 +457,14 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                         val measured =
                             content.blocks.mapIndexed { index, block ->
                                 when (block) {
-                                    is NovelTextBlock -> {
-                                        val layout = renderer.layout(chapterId, index, block, width, style)
+                                    is NovelTextualBlock -> {
+                                        val layout = renderer.layout(chapterId, index, block, width, style, vertical)
+                                        val heading = (block as? NovelTextBlock)?.kind == NovelTextKind.HEADING
                                         NovelPaginator.MeasuredText(
                                             block.start,
-                                            IntArray(layout.lineCount + 1) { layout.getLineTop(it) },
-                                            IntArray(layout.lineCount + 1) { layout.getLineStart(it) },
-                                            if (block.kind == NovelTextKind.HEADING) style.paragraphSpacing * 2 else style.paragraphSpacing,
+                                            IntArray(layout.lineCount + 1) { layout.lineTop(it) },
+                                            IntArray(layout.lineCount + 1) { layout.lineStart(it) },
+                                            if (heading) style.paragraphSpacing * 2 else style.paragraphSpacing,
                                         )
                                     }
                                     is NovelImageBlock -> NovelPaginator.MeasuredImage(block.start)
@@ -485,7 +493,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             lifecycleScope.launch(Dispatchers.Default) {
                 chapters.forEach { loaded ->
                     loaded.content?.blocks?.forEachIndexed { index, block ->
-                        if (block is NovelTextBlock) renderer.layout(loaded.id, index, block, width, style)
+                        if (block is NovelTextualBlock) renderer.layout(loaded.id, index, block, width, style)
                         yield()
                     }
                 }
@@ -523,9 +531,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         if (position < 0) return
         val block = content.blocks[blockIndex]
         val y =
-            if (block is NovelTextBlock) {
+            if (block is NovelTextualBlock) {
                 val layout = renderer.layout(chapterId, blockIndex, block, adapter.textWidth, style)
-                layout.getLineTop(layout.getLineForOffset((offset - block.start).coerceIn(0, block.length)))
+                layout.lineTop(layout.lineForOffset((offset - block.start).coerceIn(0, block.length)))
             } else {
                 0
             }
@@ -574,15 +582,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         when (item) {
             is NovelReaderItem.Block ->
                 when (val block = item.block) {
-                    is NovelTextBlock -> {
+                    is NovelTextualBlock -> {
                         val layout = (view as? NovelTextBlockView)?.textLayout
-                        if (layout ==
-                            null
-                        ) {
-                            block.start
-                        } else {
-                            block.start + layout.getLineStart(layout.getLineForVertical(dy.coerceAtLeast(0)))
-                        }
+                        if (layout == null) block.start else block.start + layout.lineStart(layout.lineForVertical(dy.coerceAtLeast(0)))
                     }
                     is NovelImageBlock, is NovelRuleBlock -> block.start
                 }
@@ -736,9 +738,10 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                         val type = child?.let { binding.recycler.getChildViewHolder(it).itemViewType }
                         if (paged && (type == NovelReaderAdapter.TYPE_PAGE || type == NovelReaderAdapter.TYPE_PAGE_IMAGE)) {
                             val third = binding.recycler.width / 3f
+                            val forward = if (layoutManager.reverseLayout) -1 else 1
                             when {
-                                e.x < third -> turn(-1)
-                                e.x > 2 * third -> turn(1)
+                                e.x < third -> turn(-forward)
+                                e.x > 2 * third -> turn(forward)
                                 else -> setMenuVisible(!menuVisible)
                             }
                             return true
@@ -908,7 +911,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                         chapterId = selection.chapterId,
                         start = selection.start,
                         end = selection.end,
-                        text = text.substring(selection.start, selection.end),
+                        // Table cells are separated by tabs in the text
+                        text = text.substring(selection.start, selection.end).replace('\t', ' '),
                     ),
                 )
             }

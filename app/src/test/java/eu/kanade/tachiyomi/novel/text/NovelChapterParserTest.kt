@@ -107,11 +107,74 @@ class NovelChapterParserTest {
     }
 
     @Test
-    fun `table rows are read as lines`() {
+    fun `tables keep their cells, with offsets into the chapter text`() {
+        val content =
+            NovelChapterParser.parse(
+                "<p>Intro</p><table><caption>Stats</caption><thead><tr><th>Name</th><th>Age</th></tr></thead>" +
+                    "<tbody><tr><td>Ana <b>B</b></td><td align=\"right\">3</td></tr><tr><td></td><td></td></tr></tbody></table><p>End</p>",
+            )
         assertEquals(
-            listOf("Name │ Age", "Ana │ 3"),
-            texts("<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ana</td><td>3</td></tr></table>"),
+            listOf("Intro", "Stats", "NovelTableBlock", "End"),
+            content.blocks.map {
+                (it as? NovelTextBlock)?.text
+                    ?: it.javaClass.simpleName
+            },
         )
+        val table = content.blocks[2] as NovelTableBlock
+        // The empty row is left out
+        assertEquals("Name\tAge\nAna B\t3", table.text)
+        assertEquals(table.text, content.text.substring(table.start, table.end))
+        assertEquals(2, table.columnCount)
+        val (name, age) = table.rows[0]
+        assertTrue(name.header && age.header)
+        assertEquals(NovelSpan(0, 4, NovelStyle.BOLD), name.block.spans.single())
+        val ana = table.rows[1][0].block
+        val three = table.rows[1][1].block
+        assertEquals(9, ana.start)
+        assertEquals("Ana B", table.text.substring(ana.start, ana.start + ana.length))
+        assertEquals(NovelSpan(4, 5, NovelStyle.BOLD), ana.spans.single())
+        assertEquals(NovelAlign.END, three.align)
+        assertEquals("3", table.text.substring(three.start, three.end))
+    }
+
+    @Test
+    fun `one column and nested tables are read as lines`() {
+        assertEquals(listOf("Only", "cell"), texts("<table><tr><td>Only</td></tr><tr><td>cell</td></tr></table>"))
+        val outer =
+            NovelChapterParser
+                .parse(
+                    "<table><tr><td><table><tr><td>a</td><td>b</td></tr></table></td><td>c</td></tr></table>",
+                ).blocks
+                .single() as NovelTableBlock
+        assertEquals("a │ b\tc", outer.text)
+    }
+
+    @Test
+    fun `block styles from CSS reach all their text`() {
+        val content =
+            NovelChapterParser.parse(
+                "<div style=\"font-weight:bold;\"><p>One <i>two</i></p></div>" +
+                    "<p style=\"font-size:0.8em;font-family:monospace;\" data-novel-font=\"file:///f.ttf\">Small</p>" +
+                    "<p><span style=\"vertical-align:super\">2</span></p>",
+            )
+        val (first, second, third) = content.blocks.map { it as NovelTextBlock }
+        assertTrue(first.spans.any { it.style == NovelStyle.BOLD && it.start == 0 && it.end >= 3 })
+        assertTrue(first.spans.any { it.style == NovelStyle.BOLD && it.start == 4 && it.end == 7 })
+        assertTrue(first.spans.any { it.style == NovelStyle.ITALIC && it.start == 4 && it.end == 7 })
+        assertEquals(
+            setOf(NovelStyle.SIZE to "0.8", NovelStyle.MONOSPACE to null, NovelStyle.FONT to "file:///f.ttf"),
+            second.spans.map { it.style to it.value }.toSet(),
+        )
+        assertEquals(NovelStyle.SUPERSCRIPT, third.spans.single().style)
+        // A style on an inline element applies once
+        val inline = NovelChapterParser.parse("<p><span style=\"font-size:1.5em\">x</span></p>").blocks.single() as NovelTextBlock
+        assertEquals(1, inline.spans.size)
+    }
+
+    @Test
+    fun `vertical writing is detected from the CSS`() {
+        assertTrue(NovelChapterParser.parse("<div style=\"writing-mode:vertical-rl;\"><p>縦書き</p></div>").vertical)
+        assertTrue(!NovelChapterParser.parse("<p>横書き</p>").vertical)
     }
 
     @Test

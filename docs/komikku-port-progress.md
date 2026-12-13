@@ -134,5 +134,5 @@ references; nothing is copied.
 | 9. Local EPUB as a book | done | `NovelEpub` + `LocalEpubBooks`: sections as chapters (lazy), nav/NCX titles, metadata and declared cover, charsets, percent-encoded names, DRM refused, book/comic detection with a kept manual choice. Book CSS and embedded fonts move to phase 12 with ruby, tables and vertical writing |
 | 10. Search, contents, auto scroll, bionic | done | Search ignores case and accents, with snippets and a temporary highlight; contents sheet of chapters; auto scroll (frame-driven in continuous modes, timed turns in paged mode, stops on touch); bionic reading as layout spans. Nested EPUB contents are shown flat |
 | 11. Highlights and notes | done | Long-press and drag to select, 4 colors and notes, edit and delete by tap, per-series list in the reader with Markdown export, backup field 902. Not accessible to TalkBack yet |
-| 12. Ruby, tables, vertical writing | todo | |
+| 12. Ruby, tables, vertical writing | done | Ruby, table grids, vertical writing in paged mode (horizontal in the scrolling modes), EPUB CSS subset and embedded fonts (IDPF and Adobe obfuscation) |
 | 13. Trackers | todo | |

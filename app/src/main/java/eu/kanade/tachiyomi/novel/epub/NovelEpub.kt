@@ -63,6 +63,42 @@ class NovelEpub(
 
     private val packageDocument: Document = readXml(entry(packagePath)!!)
 
+    // Parsed stylesheets by archive path, so a book's CSS is parsed once for every section
+    private val cssCache = mutableMapOf<String, NovelCss>()
+
+    /** The book's unique identifier (the one the package's `unique-identifier` attribute names), or "" when it declares none. */
+    val uniqueIdentifier: String by lazy {
+
+        val identifiers = packageDocument.getElementsByTag("dc:identifier")
+        val wantedId = packageDocument.selectFirst("package")?.attr("unique-identifier").orEmpty()
+        val match = identifiers.firstOrNull { wantedId.isNotEmpty() && it.attr("id") == wantedId }
+        (match ?: identifiers.firstOrNull())?.text()?.trim().orEmpty()
+    }
+
+    // Font obfuscation algorithm by archive path, from META-INF/encryption.xml
+    private val fontAlgorithms: Map<String, String> by lazy {
+        val encryption = entry("META-INF/encryption.xml")?.let { readXml(it) } ?: return@lazy emptyMap()
+        val encrypted =
+            encryption.getElementsByTag("enc:EncryptedData").ifEmpty { encryption.getElementsByTag("EncryptedData") }
+        val algorithms = mutableMapOf<String, String>()
+        encrypted.forEach { data ->
+            val method =
+                data
+                    .getElementsByTag("enc:EncryptionMethod")
+                    .ifEmpty { data.getElementsByTag("EncryptionMethod") }
+                    .firstOrNull() ?: return@forEach
+            val algorithm = method.attr("Algorithm").takeIf { it.isNotEmpty() } ?: return@forEach
+            val reference =
+                data
+                    .getElementsByTag("enc:CipherReference")
+                    .ifEmpty { data.getElementsByTag("CipherReference") }
+                    .firstOrNull() ?: return@forEach
+            val uri = reference.attr("URI").takeIf { it.isNotEmpty() } ?: return@forEach
+            algorithms[resolve("", uri)] = algorithm
+        }
+        algorithms
+    }
+
     private val manifest: Map<String, Item> =
         packageDocument
             .select("manifest > item")
@@ -133,15 +169,25 @@ class NovelEpub(
         return text / checked.size >= MIN_TEXT_PER_SECTION
     }
 
+    /** The font obfuscation algorithm declared for the file at [path], or null when the file is stored plain. */
+
+    fun fontAlgorithm(path: String): String? = fontAlgorithms[resolve("", path)] ?: fontAlgorithms[path]
+
     /**
      * The body HTML of the section at [path]. Images are pointed at [imageUri] of their path in the archive; an image it
-     * returns null for is dropped.
+     * returns null for is dropped. The stylesheets the section links or embeds are applied, and the embedded fonts they
+     * declare are pointed at [fontUri] of their path in the archive. When the body carries a writing mode, the result is
+     * wrapped in a `div` with that mode, as the body HTML alone would lose it.
      */
     fun readSection(
         path: String,
         imageUri: (String) -> String?,
+        fontUri: (String) -> String? = { null },
     ): String {
         val document = readDocument(path)
+        // Apply the section's CSS before removing the style and link elements that carry it
+        val (css, fonts) = collectCss(document, path, fontUri)
+        css.apply(document, fonts)
         document.select("script, style, link").remove()
         document.select("img[src]").forEach { image ->
             val uri = imageUri(resolve(path, image.attr("src")))
@@ -153,7 +199,57 @@ class NovelEpub(
             val uri = href?.takeIf { it.isNotEmpty() }?.let { imageUri(resolve(path, it)) }
             if (uri == null) svg.remove() else svg.replaceWith(Element("img").attr("src", uri))
         }
-        return document.body().html()
+        val bodyHtml = document.body().html()
+        // A writing mode on body needs a wrapper, the body HTML loses the body's own attributes
+        val bodyStyle = document.body().attr("style")
+        val writingMode = listOf("vertical-rl", "vertical-lr").firstOrNull { mode -> "writing-mode:$mode" in bodyStyle }
+        return if (writingMode == null) bodyHtml else """<div style="writing-mode:$writingMode">$bodyHtml</div>"""
+    }
+
+    // The CSS of a section in document order, and the embedded fonts it declares as lowercase family to URI
+    private fun collectCss(
+        document: Document,
+        path: String,
+        fontUri: (String) -> String?,
+    ): Pair<NovelCss, Map<String, String>> {
+        var css = NovelCss.parse("")
+        val fonts = mutableMapOf<String, String>()
+        document.allElements.forEach { element ->
+            val tag = element.tagName().lowercase()
+            if (tag == "link" && element.attr("rel").split(Regex("\\s+")).any { it.equals("stylesheet", true) }) {
+                val href = element.attr("href").trim()
+                if (href.isEmpty() || href.contains("://") || href.startsWith("//") || href.startsWith("data:")) return@forEach
+                val stylesheetPath = resolve(path, href)
+                val sheet = cssForPath(stylesheetPath) ?: return@forEach
+                css = css.plus(sheet)
+                sheet.fontFaces.forEach { face -> addFont(fonts, face, resolve(stylesheetPath, face.src), fontUri) }
+            } else if (tag == "style") {
+                val sheet = NovelCss.parse(element.data().ifEmpty { element.html() })
+                css = css.plus(sheet)
+                sheet.fontFaces.forEach { face -> addFont(fonts, face, resolve(path, face.src), fontUri) }
+            }
+        }
+        return css to fonts
+    }
+
+    private fun addFont(
+        fonts: MutableMap<String, String>,
+        face: NovelCss.FontFace,
+        resolvedPath: String,
+        fontUri: (String) -> String?,
+    ) {
+        if (face.src.contains("://") || face.src.startsWith("//") || face.src.startsWith("data:")) return
+        val uri = fontUri(resolvedPath) ?: return
+        fonts[face.family.trim().lowercase()] = uri
+    }
+
+    // A linked stylesheet is parsed once per NovelEpub instance
+    private fun cssForPath(path: String): NovelCss? {
+        cssCache[path]?.let { return it }
+        val bytes = readBytes(path) ?: return null
+        val sheet = NovelCss.parse(String(bytes, charsetOf(bytes)))
+        cssCache[path] = sheet
+        return sheet
     }
 
     /** The bytes of the file at [path] in the archive, or null. */

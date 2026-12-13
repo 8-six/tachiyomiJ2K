@@ -17,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -34,8 +35,6 @@ import androidx.core.widget.TextViewCompat
 import androidx.transition.TransitionSet
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import coil.request.CachePolicy
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.carousel.CarouselLayoutManager
 import com.google.android.material.chip.Chip
 import eu.kanade.tachiyomi.R
@@ -57,7 +56,6 @@ import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.hueShiftedTo
 import eu.kanade.tachiyomi.util.system.isInNightMode
 import eu.kanade.tachiyomi.util.view.Motion
-import eu.kanade.tachiyomi.util.view.backgroundColor
 import kotlin.FloatArray
 import kotlin.math.abs
 
@@ -91,14 +89,11 @@ class MangaHeaderHolder(
     private val baseSummaryColor = binding?.mangaSummary?.currentTextColor
     private val baseChaptersTitleColor = (binding?.chaptersTitle ?: chapterBinding?.chaptersTitle)?.currentTextColor
     private val baseFiltersTextColor = (binding?.filtersText ?: chapterBinding?.filtersText)?.currentTextColor
-    private val baseWebviewIconColor = binding?.webviewButton?.iconTint?.defaultColor
-    private val baseShareIconColor = binding?.shareButton?.iconTint?.defaultColor
 
     private var showReadingButton = true
     private var showMoreButton = true
     var hadSelection = false
     private var canCollapse = true
-    private var forceFavoriteButtonResize = false
 
     init {
 
@@ -456,12 +451,6 @@ class MangaHeaderHolder(
                 )
             isChecked = !item.isLocked && manga.favorite
             adapter.delegate.setFavButtonPopup(this)
-            // MaterialButtonGroup locks the button's width on first pass, so resetting the width
-            // forces a readjustment
-            if (forceFavoriteButtonResize) {
-                forceFavoriteButtonResize = false
-                updateLayoutParams<ViewGroup.LayoutParams> { width = ViewGroup.LayoutParams.WRAP_CONTENT }
-            }
         }
         binding.trueBackdrop.setBackgroundColor(
             adapter.delegate.themeColors().cover
@@ -540,6 +529,19 @@ class MangaHeaderHolder(
             height = adapter.delegate.topCoverHeight()
         }
 
+        // 8SIX: Mihon-style leading icons on the author and status lines
+        binding.mangaAuthor.setLeadingIcon(R.drawable.ic_person_outline_24dp)
+        binding.mangaStatus.setLeadingIcon(
+            when (manga.status) {
+                SManga.ONGOING -> R.drawable.ic_schedule_24dp
+                SManga.COMPLETED -> R.drawable.ic_done_all_24dp
+                SManga.LICENSED -> R.drawable.ic_attach_money_24dp
+                SManga.PUBLISHING_FINISHED -> R.drawable.ic_check_24dp
+                SManga.CANCELLED -> R.drawable.ic_close_24dp
+                SManga.ON_HIATUS -> R.drawable.ic_pause_24dp
+                else -> R.drawable.ic_block_24dp
+            },
+        )
         binding.mangaStatus.isVisible = manga.status != 0
         binding.mangaStatus.text = (
             itemView.context.getString(
@@ -718,11 +720,6 @@ class MangaHeaderHolder(
     }
     // 8SIX <--
 
-    /** Marks that the next bind() should force the favorite button to re-measure its width */
-    fun requestFavoriteButtonResize() {
-        forceFavoriteButtonResize = true
-    }
-
     fun clearDescFocus() {
         binding ?: return
         binding.mangaSummary.setTextIsSelectable(false)
@@ -743,6 +740,16 @@ class MangaHeaderHolder(
         binding.trueBackdrop.setBackgroundColor(color)
     }
 
+    /** A small icon before the text that follows the text color, including the cover-based tint */
+    private fun TextView.setLeadingIcon(
+        @DrawableRes res: Int,
+    ) {
+        val size = (textSize * 1.15f).toInt()
+        val icon = ContextCompat.getDrawable(context, res)?.mutate()?.apply { setBounds(0, 0, size, size) }
+        setCompoundDrawablesRelative(icon, null, null, null)
+        TextViewCompat.setCompoundDrawableTintList(this, textColors)
+    }
+
     /** Shifts the header/chapter-list text colors' hue to match the accent color, keeping their own saturation/lightness */
     private fun applyTextColorTint() {
         val accent = adapter.delegate.themeColors().accent
@@ -755,6 +762,8 @@ class MangaHeaderHolder(
             baseSummaryColor?.let { c -> it.mangaSummary.setTextColor(c.hueShiftedTo(accent)) }
             baseChaptersTitleColor?.let { c -> it.chaptersTitle.setTextColor(c.hueShiftedTo(accent)) }
             baseFiltersTextColor?.let { c -> it.filtersText.setTextColor(c.hueShiftedTo(accent)) }
+            TextViewCompat.setCompoundDrawableTintList(it.mangaAuthor, it.mangaAuthor.textColors)
+            TextViewCompat.setCompoundDrawableTintList(it.mangaStatus, it.mangaStatus.textColors)
         }
         chapterBinding?.let {
             baseChaptersTitleColor?.let { c -> it.chaptersTitle.setTextColor(c.hueShiftedTo(accent)) }
@@ -824,90 +833,24 @@ class MangaHeaderHolder(
                     ),
                     contrastingTextColor(accentColor),
                 )
-            val overflowButton =
-                buttonLayout
-                    .children
-                    .first { it.tag == MaterialButtonGroup.OVERFLOW_BUTTON_TAG } as? MaterialButton
-            overflowButton ?.iconTint = ColorStateList.valueOf(accentColor)
             startReadingButton.setTextColor(ColorStateList(states, textColors))
             adapter.delegate.tintReadingFab(ColorStateList(states, colors), ColorStateList(states, textColors))
-            baseWebviewIconColor?.let { webviewButton.iconTint = ColorStateList.valueOf(it.hueShiftedTo(accentColor)) }
-            baseShareIconColor?.let { shareButton.iconTint = ColorStateList.valueOf(it.hueShiftedTo(accentColor)) }
 
-            val checkedStates =
-                arrayOf(
-                    intArrayOf(android.R.attr.state_checked),
-                    intArrayOf(),
-                )
-            val buttonOutlineColor =
-                contrastSafeOutlineColor(
-                    root.context.getResourceColor(R.attr.colorOutlineVariant).hueShiftedTo(accentColor),
-                    binding.backdropFill.backgroundColor ?: root.context.getResourceColor(R.attr.background),
-                )
-            // Checked favorite/track buttons already get a filled background, so the outline
-            // would be redundant there - only the icon-only buttons keep it in every state.
-            val checkableOutline = ColorStateList(checkedStates, intArrayOf(Color.TRANSPARENT, buttonOutlineColor))
-            val outlineColorList = ColorStateList.valueOf(buttonOutlineColor)
-            favoriteButton.strokeColor = checkableOutline
-            trackButton.strokeColor = checkableOutline
-            webviewButton.strokeColor = outlineColorList
-            shareButton.strokeColor = outlineColorList
-
-            val onBGHsl = FloatArray(3)
-            val accentHsl = FloatArray(3)
-            ColorUtils.colorToHSL(root.context.getResourceColor(R.attr.colorOnBackground), onBGHsl)
-            ColorUtils.colorToHSL(accentColor, accentHsl)
-
-            var checkedIconColor =
-                ColorUtils.HSLToColor(
-                    floatArrayOf(
-                        accentHsl[0],
-                        onBGHsl[1],
-                        onBGHsl[2],
-                    ),
-                )
-            val bgCheckedColor =
+            // 8SIX: Mihon-style actions: the accent when on, a dimmed on-surface color otherwise
+            val offColor =
                 ColorUtils.setAlphaComponent(
-                    ColorUtils.blendARGB(
-                        accentColor,
-                        binding.backdropFill.backgroundColor ?: root.context.getResourceColor(R.attr.background),
-                        0.706f,
-                    ),
-                    255,
+                    root.context.getResourceColor(R.attr.colorOnSurface).hueShiftedTo(accentColor),
+                    97,
                 )
-            val bgCheckedColors =
-                intArrayOf(
-                    bgCheckedColor,
-                    Color.TRANSPARENT,
+            val actionColors =
+                ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                    intArrayOf(accentColor, offColor),
                 )
-            val checkedTextColors =
-                intArrayOf(
-                    contrastingTextColor(bgCheckedColor),
-                    root.context.getResourceColor(R.attr.colorOnBackground).hueShiftedTo(accentColor),
-                )
-            // Some themes have colorful text/icons by default with not good contrast
-            if (ColorUtils.calculateContrast(checkedIconColor, bgCheckedColor) < 5) {
-                val dark = root.context.isInNightMode()
-                checkedIconColor =
-                    ColorUtils.HSLToColor(
-                        floatArrayOf(
-                            accentHsl[0],
-                            onBGHsl[1],
-                            onBGHsl[2] + (0.25f * if (dark) 1 else -1),
-                        ),
-                    )
+            listOf(favoriteButton, trackButton, webviewButton, shareButton).forEach {
+                it.setTextColor(actionColors)
+                it.iconTint = actionColors
             }
-            val checkedColors =
-                intArrayOf(
-                    checkedIconColor,
-                    root.context.getResourceColor(R.attr.colorOnSurfaceVariant).hueShiftedTo(accentColor),
-                )
-            trackButton.setTextColor(ColorStateList(checkedStates, checkedTextColors))
-            favoriteButton.setTextColor(ColorStateList(checkedStates, checkedTextColors))
-            trackButton.iconTint = ColorStateList(checkedStates, checkedColors)
-            favoriteButton.iconTint = ColorStateList(checkedStates, checkedColors)
-            trackButton.backgroundTintList = ColorStateList(checkedStates, bgCheckedColors)
-            favoriteButton.backgroundTintList = ColorStateList(checkedStates, bgCheckedColors)
             if (updateAll) {
                 setGenreTags(this, manga)
             }

@@ -116,7 +116,9 @@
         android:ellipsize="end"
         android:maxLines="2"
         android:text="@string/author"
-        style="?textAppearanceLabelLarge"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
+        style="?textAppearanceBodyMedium"
         android:textColor="?android:attr/textColorSecondary"
         android:textIsSelectable="false"
         app:layout_constraintEnd_toEndOf="parent"
@@ -126,6 +128,8 @@
     <TextView
         android:id="@+id/manga_status"
         style="?textAppearanceBodySecondary"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
         android:layout_height="wrap_content"
         android:layout_width="wrap_content"
         app:layout_constraintHorizontal_bias="0.0"
@@ -164,19 +168,15 @@
         app:layout_constraintTop_toTopOf="@id/button_layout"
         app:constraint_referenced_ids="manga_source,cover_card" />
 
-    <com.google.android.material.button.MaterialButtonGroup
+    <!-- 8SIX: Mihon-style action row: equal parts, icon above the label, primary when on -->
+    <LinearLayout
         android:id="@+id/button_layout"
-        style="@style/Widget.Tachiyomi.MaterialButtonGroup"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:overflowMode="menu"
-        android:spacing="4dp"
+        android:layout_marginStart="8dp"
         android:layout_marginTop="4dp"
-        android:orientation="horizontal"
-        android:layout_marginStart="16dp"
         android:layout_marginEnd="8dp"
-        app:layout_constrainedWidth="true"
-        app:layout_constraintHorizontal_bias="0.0"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toTopOf="@id/start_reading_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -184,41 +184,32 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/favorite_button"
-            style="@style/Widget.Tachiyomi.Button.OutlinedButton.Icon"
-            android:layout_marginEnd="4dp"
-            tools:checked="true"
+            style="@style/Widget.Tachiyomi.Button.MangaAction"
             android:text="@string/add_to_library"
-            app:icon="@drawable/ic_heart_outline_24dp" />
+            app:icon="@drawable/ic_heart_outline_24dp"
+            tools:checked="true" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/track_button"
-            style="@style/Widget.Tachiyomi.Button.OutlinedButton.Icon"
-            android:layout_marginEnd="4dp"
+            style="@style/Widget.Tachiyomi.Button.MangaAction"
             android:text="@string/tracking"
             app:icon="@drawable/ic_sync_24dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/webview_button"
-            style="@style/Widget.Tachiyomi.Button.IconButton.Outlined.Connected"
-            android:layout_width="wrap_content"
-            app:iconGravity="textStart"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/open_in_webview"
-            app:icon="@drawable/ic_open_in_webview_24dp"
-            android:tooltipText="@string/open_in_webview" />
+            style="@style/Widget.Tachiyomi.Button.MangaAction"
+            android:checkable="false"
+            android:text="@string/webview"
+            android:tooltipText="@string/open_in_webview"
+            app:icon="@drawable/ic_open_in_webview_24dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/share_button"
-            style="@style/Widget.Tachiyomi.Button.IconButton.Outlined.Connected"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:contentDescription="@string/share"
-            app:icon="@drawable/ic_share_24dp"
-            android:tooltipText="@string/share" />
-    </com.google.android.material.button.MaterialButtonGroup>
+            style="@style/Widget.Tachiyomi.Button.MangaAction"
+            android:checkable="false"
+            android:text="@string/share"
+            app:icon="@drawable/ic_share_24dp" />
+    </LinearLayout>
 
     <!-- 8SIX: no heading above the description, as in the portrait layout. Kept (gone) because the section rows
          borrow its text style, and so the chips and the start button keep their anchor -->

@@ -134,6 +134,7 @@ import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.ComposeAnchoredDialog
 import eu.kanade.tachiyomi.widget.EmptyView
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
@@ -141,6 +142,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Locale
@@ -1629,6 +1631,8 @@ open class LibraryController(
         filterJob?.cancel()
         filterJob =
             viewScope.launchUI {
+                // Typing cancels this job, so only the last keystroke of a burst filters
+                if (!query.isNullOrBlank()) delay(120)
                 adapter.performFilterAsync()
             }
     }
@@ -1703,18 +1707,20 @@ open class LibraryController(
         }
         val manga = (adapter.getItem(position) as? LibraryItem)?.manga ?: return
         val activity = activity ?: return
-        val chapter = presenter.getFirstUnread(manga) ?: return
-        activity.apply {
-            if (view != null) {
-                val (intent, bundle) =
-                    ReaderActivity
-                        .newIntentWithTransitionOptions(activity, manga, chapter, view)
-                startActivity(intent, bundle)
-            } else {
-                startActivity(ReaderActivity.newIntent(activity, manga, chapter))
+        viewScope.launchUI {
+            val chapter = withContext(Dispatchers.IO) { presenter.getFirstUnread(manga) } ?: return@launchUI
+            activity.apply {
+                if (view != null) {
+                    val (intent, bundle) =
+                        ReaderActivity
+                            .newIntentWithTransitionOptions(activity, manga, chapter, view)
+                    startActivity(intent, bundle)
+                } else {
+                    startActivity(ReaderActivity.newIntent(activity, manga, chapter))
+                }
             }
+            destroyActionModeIfNeeded()
         }
-        destroyActionModeIfNeeded()
     }
 
     private fun toggleSelection(position: Int) {

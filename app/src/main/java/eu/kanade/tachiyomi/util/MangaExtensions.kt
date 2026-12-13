@@ -6,6 +6,7 @@ import android.content.DialogInterface
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
 import com.bluelinelabs.conductor.Controller
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
@@ -36,6 +37,9 @@ import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
 import eu.kanade.tachiyomi.widget.TriStateCheckBox
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -88,21 +92,30 @@ fun Manga.moveCategories(
     addingToLibrary: Boolean,
     onMangaMoved: () -> Unit,
 ) {
-    val categories = db.getCategories().executeAsBlocking()
-    val categoriesForManga = db.getCategoriesForManga(this).executeAsBlocking()
-    val ids = categoriesForManga.mapNotNull { it.id }.toTypedArray()
-    SetCategoriesSheet(
-        activity,
-        this,
-        categories.toMutableList(),
-        ids,
-        addingToLibrary,
-    ) {
-        onMangaMoved()
-        if (addingToLibrary) {
-            autoAddTrack(db, onMangaMoved)
-        }
-    }.show()
+    val manga = this
+    (activity as androidx.lifecycle.LifecycleOwner).lifecycleScope.launch {
+        val (categories, ids) =
+            withContext(Dispatchers.IO) {
+                db.getCategories().executeAsBlocking() to
+                    db
+                        .getCategoriesForManga(manga)
+                        .executeAsBlocking()
+                        .mapNotNull { it.id }
+                        .toTypedArray()
+            }
+        SetCategoriesSheet(
+            activity,
+            manga,
+            categories.toMutableList(),
+            ids,
+            addingToLibrary,
+        ) {
+            onMangaMoved()
+            if (addingToLibrary) {
+                manga.autoAddTrack(db, onMangaMoved)
+            }
+        }.show()
+    }
 }
 
 fun List<Manga>.moveCategories(

@@ -25,7 +25,7 @@ class AndroidBenchmarkConventionPlugin : Plugin<Project> {
             }
 
             configureQuality()
-            registerLifecycleTasks(lint = null, unitTest = null)
+            registerLifecycleTasks(detekt = listOf("detektMain"), lint = null, unitTest = null)
         }
     }
 }

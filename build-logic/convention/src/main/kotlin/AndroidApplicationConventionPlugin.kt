@@ -19,7 +19,11 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
             configureQuality()
             registerApkSizeCheck()
-            registerLifecycleTasks(lint = "lintDebug", unitTest = "testDebugUnitTest")
+            registerLifecycleTasks(
+                detekt = ANDROID_DETEKT_TASKS,
+                lint = "lintDebug",
+                unitTest = "testDebugUnitTest",
+            )
         }
     }
 

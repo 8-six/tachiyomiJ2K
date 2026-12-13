@@ -407,7 +407,10 @@ export ANDROID_HOME=<Android SDK>   # also sdk.dir in local.properties, which is
 | Every hook on every file                             | `prek run --all-files`           |
 
 `quality` and `unitTest` are lifecycle tasks in every module. They avoid the slow all-variant
-`check`.
+`check`. `quality` runs detekt with type resolution (`detektDebug` and `detektDebugUnitTest` in
+Android modules, `detektMain` and `detektTest` in JVM modules). Do not replace it with the plain
+`detekt` task: that task skips every rule that needs types, such as `InjectDispatcher` and
+`SuspendFunSwallowedCancellation`.
 
 Build speed rules:
 

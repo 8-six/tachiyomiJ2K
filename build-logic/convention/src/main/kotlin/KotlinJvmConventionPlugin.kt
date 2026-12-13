@@ -9,7 +9,7 @@ class KotlinJvmConventionPlugin : Plugin<Project> {
             configureJvmRelease()
             configureJUnitPlatform()
             configureQuality()
-            registerLifecycleTasks(lint = null, unitTest = "test")
+            registerLifecycleTasks(detekt = listOf("detektMain", "detektTest"), lint = null, unitTest = "test")
         }
     }
 }

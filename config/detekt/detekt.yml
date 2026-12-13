@@ -19,6 +19,8 @@ naming:
     excludes: ["**/test/**", "**/androidTest/**"]
 
 style:
+  UnusedPrivateFunction:
+    ignoreAnnotated: ["Preview"]
   MagicNumber:
     ignoreAnnotated: ["Preview"]
     ignorePropertyDeclaration: true

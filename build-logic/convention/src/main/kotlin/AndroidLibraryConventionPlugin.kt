@@ -13,7 +13,11 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             }
 
             configureQuality()
-            registerLifecycleTasks(lint = "lintDebug", unitTest = "testDebugUnitTest")
+            registerLifecycleTasks(
+                detekt = ANDROID_DETEKT_TASKS,
+                lint = "lintDebug",
+                unitTest = "testDebugUnitTest",
+            )
         }
     }
 }

@@ -1,0 +1,72 @@
+[
+    {
+        "method": "GET",
+        "url": "https://www.wuxiaworld.com/api/novels",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://www.wuxiaworld.com/api/novels",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=utf-8"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://www.wuxiaworld.com/api/novels/search?query=Child",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://www.wuxiaworld.com/api/novels/search?query=Child",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=utf-8"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api2.wuxiaworld.com/wuxiaworld.api.v2.Novels/GetNovel",
+        "bodySha": "d826b98566402d0da82b27733a4d0dd6617c62d4",
+        "finalUrl": "https://api2.wuxiaworld.com/wuxiaworld.api.v2.Novels/GetNovel",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/grpc-web"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api2.wuxiaworld.com/wuxiaworld.api.v2.Chapters/GetChapterList",
+        "bodySha": "9e16c5ff23041ea4543350d42500a867264fe496",
+        "finalUrl": "https://api2.wuxiaworld.com/wuxiaworld.api.v2.Chapters/GetChapterList",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/grpc-web"
+            ]
+        ],
+        "file": "003.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api2.wuxiaworld.com/wuxiaworld.api.v2.Chapters/GetChapter",
+        "bodySha": "2036394ee442e88828d647e3b377a4b8331b2f24",
+        "finalUrl": "https://api2.wuxiaworld.com/wuxiaworld.api.v2.Chapters/GetChapter",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/grpc-web"
+            ]
+        ],
+        "file": "004.gz"
+    }
+]

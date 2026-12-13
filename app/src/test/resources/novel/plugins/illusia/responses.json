@@ -1,0 +1,58 @@
+[
+    {
+        "method": "GET",
+        "url": "https://illusia.com.br/historias/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://illusia.com.br/historias/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://illusia.com.br/?s=Abel%2C&post_type=fcn_story",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://illusia.com.br/?s=Abel%2C&post_type=fcn_story",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://illusia.com.br/story/abe-o-mago/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://illusia.com.br/story/abe-o-mago/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://illusia.com.br/story/abe-o-mago/abe-o-mago-vol-2-capitulo-1/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://illusia.com.br/story/abe-o-mago/abe-o-mago-vol-2-capitulo-1/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "003.gz"
+    }
+]

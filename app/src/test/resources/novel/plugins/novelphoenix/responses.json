@@ -1,0 +1,112 @@
+[
+    {
+        "method": "GET",
+        "url": "https://novelphoenix.com/search-adv?content_rating=-1&latest_release_date=-1&ctgcon=and&ratcon=min&rating=0&status=-1&sort=rank-top&tagcon=and&page=1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelphoenix.com/search-adv?content_rating=-1&latest_release_date=-1&ctgcon=and&ratcon=min&rating=0&status=-1&sort=rank-top&tagcon=and&page=1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ],
+            [
+                "set-cookie",
+                "XSRF-TOKEN=eyJpdiI6Ik9MVlNqNHpMWDFwWXZqT290NzludWc9PSIsInZhbHVlIjoiZkVoY1NVNDVReGNYcHJJRVZIc0FpVFVwdnJ4RlB2WWQ5c204azhGSGxQV293S0xWRUpnNzNCTWFJR2dpdDRJc0wxcHJjaXpTaVo1QlhFcVY5dGNWbkZpNjRVbW9kT2JSU2tIMEZtelBLQ3FRNmhueW5Zd0p0azg5YlBhOEcyTTkiLCJtYWMiOiI0NGE3YmMxZDg1OTEzNjBmOWFkMzQyNjI3YTYxZDE0MDQzZTJmMDY5YjAzYTc0YTU5MzIyMzlmZmY3NWY1MTE1IiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:36 GMT; Max-Age=7200; path=/; samesite=lax"
+            ],
+            [
+                "set-cookie",
+                "novelphoenixcom_session=eyJpdiI6ImZrYnBBanJ1U0lCLzh2ZGFTVUd6bEE9PSIsInZhbHVlIjoiaWFIdFBZZzN0TytmdHNLQkF5Wnd1WGhTeTR4eGEvWHBwU2o0NDRTNWRFckxoZm1VK1ExbGdRaUIwYTBuajRiU2NIWTVXMmdoc1pzbjdOQmN3RUN1Q0czbEJZZVFYOU9qWjNDWllWdm1iajlGR0dOYjcya0EwcllZeWVWMytQUUYiLCJtYWMiOiI0ZGZjOWRhZjZhMTE1OTQ1MTFhYjZmYWFmMWQwNWNjZjQ3MmE1NTEwYzQ2YWI4NDA5OTYyZTlmNzQ0YzgzNjRkIiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:36 GMT; Max-Age=7200; path=/; httponly; samesite=lax"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelphoenix.com/search?keyword=Shadow&page=1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelphoenix.com/search?keyword=Shadow&page=1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ],
+            [
+                "set-cookie",
+                "XSRF-TOKEN=eyJpdiI6IlFtL1QyVE9TeXNrUzZyNG12T3VHbEE9PSIsInZhbHVlIjoia0s3bThzV0N6UCtOKzhsOG9SRml2UXA5OHRMTi9vaTF6N1VtbVBEUmJlbGRjVDJ3WWc5aHkrSmtHWmlsTVJMSFd4THdiVndLUlBndWF0NituYnZReXhPRmdBSXozQ3Q0VS9oOWtGTDJLUEg5ZU5WeGhFRWJRdU1mK1FscGtVOUoiLCJtYWMiOiJjMTRkYWE4OTAwMGQzZjk1ZWVhZjNlYTFlYzFjODJhZTlmZWZkM2VhMjViM2FlMjVkYTI5ZmI5YjMxYzlkYTI2IiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:37 GMT; Max-Age=7200; path=/; samesite=lax"
+            ],
+            [
+                "set-cookie",
+                "novelphoenixcom_session=eyJpdiI6IjFKL3ZkK0Zhc05ROGJqKzZWc3hyaWc9PSIsInZhbHVlIjoiRUw0MkU5L2V4L0RGQXVKMnRrUEcxZlpJdzFuU0gzbWUxVjZDSTVQL1F4RlUzVTJhdHVXWWcyZGpid3F2MWYwYStTZWlmbVZJejdyZkxoNDI4enoxYWpxT2x5U0x3OElXcWo3aXU1R3NjNEtwMHJiZy9mdzNiZVhTakprRjljdDkiLCJtYWMiOiJlMWM4Y2NhYzI3YTlhMDNlZGZjYzYzZDc5NDhkZjQ5MDA2ZDIxOTIzZDk3MzlhOGUzOGY1YmNhOGNiZjU1MzY5IiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:37 GMT; Max-Age=7200; path=/; httponly; samesite=lax"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelphoenix.com/novel/shadow-slave",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelphoenix.com/novel/shadow-slave",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ],
+            [
+                "set-cookie",
+                "XSRF-TOKEN=eyJpdiI6ImRGMTNJZCtlYkEyZDBCU3AxY3NPNkE9PSIsInZhbHVlIjoiTE9kSVdPMy9PS2ZoT0NxTjBLQ2U4S1dKR2N6b2xDSm5yYnVwQ0xFM2lVMi92Q1hjL2xuVFlvUzkvNjNhbEVOUXU3bHd3L0hzL1Qwa1Nxay94dVRDOFVGZFovL05oL1grVXRYNkMwRWorb0tXYTVSNm43Qm9PS1BQR0Q2U3RBYnAiLCJtYWMiOiJkYTgxYmMwYTRkYzIxN2Q0MTI4OThmZGY4NDM3OTlhZjhmMDM0ODZjOWRkMjM2MTA5MGQzNGMwODljNDJiYjBiIiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:38 GMT; Max-Age=7200; path=/; samesite=lax"
+            ],
+            [
+                "set-cookie",
+                "novelphoenixcom_session=eyJpdiI6IlRBc3JiMTFKTytQbFQ4b1ZhVGJPVXc9PSIsInZhbHVlIjoiMC8vc09oTUxMWjZkV1ozYXdFTGcvRTBwRGJxcDA3YUQ5alYyV1BmKzR2NUd1ejQwRzkvdS9lOStabC9BYjRsYVVtc2VtQnJVNzVpOU5EdE1mQWJ6azc5eFhBcFRvcDBhRzI4L3V2RWtMVFdxcVdJV29kMG1XUDlURkRvM3FsNGIiLCJtYWMiOiJiOGY2YzYyMDE0YzczZWY1MTNiMDMzN2ZiNTgzNGUzNDc4Zjg3OGU4YTgwOTg1N2UwZmRkODk1OGUxNWYyZmM0IiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:38 GMT; Max-Age=7200; path=/; httponly; samesite=lax"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelphoenix.com/ajax/listChapterDataAjax?draw=1&columns%5B0%5D%5Bdata%5D=n_sort&columns%5B0%5D%5Bname%5D=cmm_posts_detail.n_sort&columns%5B0%5D%5Bsearchable%5D=true&columns%5B0%5D%5Borderable%5D=true&columns%5B0%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B0%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B1%5D%5Bdata%5D=bookmark_created_at&columns%5B1%5D%5Bname%5D=bookmark_chapters.created_at&columns%5B1%5D%5Bsearchable%5D=false&columns%5B1%5D%5Borderable%5D=true&columns%5B1%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B1%5D%5Bsearch%5D%5Bregex%5D=false&order%5B0%5D%5Bcolumn%5D=0&order%5B0%5D%5Bdir%5D=asc&order%5B0%5D%5Bname%5D=cmm_posts_detail.n_sort&start=0&length=-1&search%5Bvalue%5D=&search%5Bregex%5D=false&post_id=2196&only_bookmark=false&_=1797161378429",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelphoenix.com/ajax/listChapterDataAjax?draw=1&columns%5B0%5D%5Bdata%5D=n_sort&columns%5B0%5D%5Bname%5D=cmm_posts_detail.n_sort&columns%5B0%5D%5Bsearchable%5D=true&columns%5B0%5D%5Borderable%5D=true&columns%5B0%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B0%5D%5Bsearch%5D%5Bregex%5D=false&columns%5B1%5D%5Bdata%5D=bookmark_created_at&columns%5B1%5D%5Bname%5D=bookmark_chapters.created_at&columns%5B1%5D%5Bsearchable%5D=false&columns%5B1%5D%5Borderable%5D=true&columns%5B1%5D%5Bsearch%5D%5Bvalue%5D=&columns%5B1%5D%5Bsearch%5D%5Bregex%5D=false&order%5B0%5D%5Bcolumn%5D=0&order%5B0%5D%5Bdir%5D=asc&order%5B0%5D%5Bname%5D=cmm_posts_detail.n_sort&start=0&length=-1&search%5Bvalue%5D=&search%5Bregex%5D=false&post_id=2196&only_bookmark=false&_=1797161378429",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json"
+            ],
+            [
+                "set-cookie",
+                "XSRF-TOKEN=eyJpdiI6IitURWVSc3FSeGhnMURCb0cwdFU5NWc9PSIsInZhbHVlIjoia29qNmNGbDFuSlcrRkhzRXcrRlRpMW5jWFZmOHRtMjExeENkaUNlYUhjOGpkNUE1RGtIc25Kd3JLMnE1Q1paTVZiZndCU2hmYmRwT21UaEo5Y1hEMDVSWkJDK0w4OHBySW5iZ3RIeGVVNnB1d0tKaG8xczI2M2p6a3hQUDBMbTMiLCJtYWMiOiI0NDQ1YWU5OGEzMGY2ZDlkZmVlZmIzNjQzODlhNjBlZTE5YTYyMTVkN2ViNjQ1YmZlMDRkN2ZkMDEwZjYwZDY0IiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:38 GMT; Max-Age=7200; path=/; samesite=lax"
+            ],
+            [
+                "set-cookie",
+                "novelphoenixcom_session=eyJpdiI6ImNnVW9CMXZybkZPV2NRZi8yTzRrWHc9PSIsInZhbHVlIjoiR1NIQlJMWDM3Q1ZucE83a2J0L1dHOVZpWlpueXFERDZJMHFRQ2ZVYWtvb2VERUozTXFZdkVqRmJQK0xka2V6bWhORWVoTC81STJkcS9veEc5OWYxQzQvdUlZR3Y2N0hkdU9YZitscGJWMy85QU1QVEt0YnJhWTZDZ2pEbW5ZZVciLCJtYWMiOiI2YTE5ZjVhMzdjMzgzMmZlZTU0NThiZTcyZTNmMjVjZjhlZTY4ZTA2ZDgxNWM5ZmRjZjM3OWFjZjQxOTdjM2UwIiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:38 GMT; Max-Age=7200; path=/; httponly; samesite=lax"
+            ]
+        ],
+        "file": "003.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelphoenix.com/novel/shadow-slave/chapter-1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelphoenix.com/novel/shadow-slave/chapter-1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ],
+            [
+                "set-cookie",
+                "XSRF-TOKEN=eyJpdiI6IkdnaGQ2RmpGVE5TTDV6MzFnamZncUE9PSIsInZhbHVlIjoic2tNbStjK0VlQytNYVpCeTdoMGRZYkVPcFdReG1UZEF1MjhkQVdVNmtiY0IyeXovZEZMYys0c3czRElXNHRXK2Q2RWhvNW9iYkNjVW1mbHAwbnJRdDdhNUloN1JQSk0yZXZPcXdqeHQrNDhoaFJUNUEwNDR1MzV6eGVEMk5SVEYiLCJtYWMiOiJiNGNkODNkZDRjYWNiNWEwYjgwODg0Y2E5MWVkY2ExMGQ5YjE3MmNhOGFmYzFkZTJmZDE3N2E5M2JlMTM1MjkxIiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:39 GMT; Max-Age=7200; path=/; samesite=lax"
+            ],
+            [
+                "set-cookie",
+                "novelphoenixcom_session=eyJpdiI6Ik84a3RHY3A0cCtzUDZMRGxhVkxMS3c9PSIsInZhbHVlIjoiM0dSTUpBMFN3MzArQWtJSTBOQ2FVRFpvdGpWeTJVQkhhb1JYUUh2UzhWUWsyTGpYU3owWnBTV2VvcmhwUWl1U1Y5T21rUzZjQjZVYlVaY1dUUjMzME9ycytta1ZMcTF1dUh6eDhSeFJnU2RsL3o2Zmd3RVhPMnhHcHpnRFBOd0UiLCJtYWMiOiI5OGRmYmU2MzYzNTE1NjJhMzgyYTNhOGM1NmQ1ZmFiNzg1ODI0ZDU3NjY4M2ExMTU4Mzk3ODU2NzgwODkwNjcyIiwidGFnIjoiIn0%3D; expires=Sun, 13-Dec-2026 13:29:39 GMT; Max-Age=7200; path=/; httponly; samesite=lax"
+            ]
+        ],
+        "file": "004.gz"
+    }
+]

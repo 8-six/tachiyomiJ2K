@@ -1,0 +1,76 @@
+[
+    {
+        "method": "POST",
+        "url": "https://api.novelcool.com/elite/hot",
+        "bodySha": "1936618992352224c359d8ec2cb35cee61e019e4",
+        "finalUrl": "https://api.novelcool.com/elite/hot",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=UTF-8"
+            ],
+            [
+                "set-cookie",
+                "PHPSESSID=htmarke83l7sqifgikfug20g11; path=/"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api.novelcool.com/book/search/",
+        "bodySha": "884d0b5278d7143ad1b6e48dd7b0c30f21f3e39e",
+        "finalUrl": "https://api.novelcool.com/book/search/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=UTF-8"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api.novelcool.com/book/info/",
+        "bodySha": "e1101559bbb7ddeb4b38b6d48022fab6df6a4c0a",
+        "finalUrl": "https://api.novelcool.com/book/info/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=UTF-8"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api.novelcool.com/chapter/book_list/",
+        "bodySha": "e1101559bbb7ddeb4b38b6d48022fab6df6a4c0a",
+        "finalUrl": "https://api.novelcool.com/chapter/book_list/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=UTF-8"
+            ]
+        ],
+        "file": "003.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://api.novelcool.com/chapter/info/",
+        "bodySha": "9b3e59cbc18643e6f7b995307568a3417f7408d3",
+        "finalUrl": "https://api.novelcool.com/chapter/info/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=UTF-8"
+            ]
+        ],
+        "file": "004.gz"
+    }
+]

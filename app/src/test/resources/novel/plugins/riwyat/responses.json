@@ -1,0 +1,84 @@
+[
+    {
+        "method": "GET",
+        "url": "https://cenele.com/page/1/?s=&post_type=wp-manga",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://cenele.com/page/1/?s=&post_type=wp-manga",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://cenele.com/page/1/?s=%D8%A7%D9%84%D8%B9%D8%A8%D9%82%D8%B1%D9%8A&post_type=wp-manga",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://cenele.com/page/1/?s=%D8%A7%D9%84%D8%B9%D8%A8%D9%82%D8%B1%D9%8A&post_type=wp-manga",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "POST",
+        "url": "https://cenele.com/cont/genius-martial-artist/ajax/chapters/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://cenele.com/cont/genius-martial-artist/ajax/chapters/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://cenele.com/cont/genius-martial-artist/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://cenele.com/cont/genius-martial-artist/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "003.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://cenele.com/cont/genius-martial-artist/%d8%a7%d9%84%d9%81%d8%b5%d9%84-1/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://cenele.com/cont/genius-martial-artist/%d8%a7%d9%84%d9%81%d8%b5%d9%84-1/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ],
+            [
+                "set-cookie",
+                "wpmanga-reading-history=W3siaWQiOjE0NzQ5MywiYyI6IjExMzQ2NiIsInAiOjEsImkiOiIiLCJ0IjoxNzk3MTY0OTkxfV0%3D; expires=Tue, 12 Jan 2027 11:29:51 GMT; Max-Age=2592000; path=/"
+            ],
+            [
+                "set-cookie",
+                "nhv_ts_last=id%3A113466; expires=Sun, 20 Dec 2026 11:29:51 GMT; Max-Age=604800; path=/; secure; HttpOnly; SameSite=Lax"
+            ],
+            [
+                "set-cookie",
+                "nhv_ts_speed=1797161391; expires=Mon, 14 Dec 2026 11:29:51 GMT; Max-Age=86400; path=/; secure; HttpOnly; SameSite=Lax"
+            ]
+        ],
+        "file": "004.gz"
+    }
+]

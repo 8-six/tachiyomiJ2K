@@ -124,7 +124,7 @@ references; nothing is copied.
 |-------|--------|-------|
 | 0. QuickJS compatibility layer | done | quickjs-kt 1.1.3 replaces the zhanghai quickjs-java; `app.cash.quickjs.QuickJs` shim keeps the extension API. JVM unit tests; Mangago (calls QuickJs directly) reads chapters on device |
 | 1. Data model (DB 30, backup) | done | content types on entries and categories, highlights and plugin storage tables; backup fields; migration checked with sqlite3 and on device |
-| 2. LNReader runtime | todo | |
+| 2. LNReader runtime | done | quickjs-kt contexts with limits, bytecode cache, pool; esbuild bundle with polyfills and `@libs/*`; OkHttp bridge, persistent storage, timers; 14 runtime tests + 13 real plugins on recorded responses (JVM). Not wired into the app until phase 3 |
 | 3. Plugins as sources | todo | |
 | 4. Native text engine (scroll) | todo | |
 | 5. Paged mode | todo | |

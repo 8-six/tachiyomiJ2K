@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.data.backup.BackupRestoreJob
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.tables.ChapterTable
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
@@ -222,7 +223,9 @@ class NotificationReceiver : BroadcastReceiver() {
             chapterUrls.map {
                 val chapter = db.getChapter(it, mangaId).executeAsBlocking() ?: return
                 chapter.read = true
-                db.updateChapterProgress(chapter).executeAsBlocking()
+                db
+                    .updateReaderChapter(chapter, mapOf(ChapterTable.COL_READ to true))
+                    .executeAsBlocking()
                 if (preferences.removeAfterMarkedAsRead()) {
                     val sourceManager: SourceManager = Injekt.get()
                     val source = sourceManager.get(manga.source) ?: return

@@ -68,7 +68,7 @@ cmd_start() {
 
 cmd_install() {
   local apk
-  apk="$(ls -t app/build/outputs/apk/dev/debug/*universal*.apk app/build/outputs/apk/dev/debug/*.apk 2> /dev/null | head -n 1 || true)"
+  apk="$(ls app/build/outputs/apk/dev/debug/*universal*.apk app/build/outputs/apk/dev/debug/*x86_64*.apk 2> /dev/null | head -n 1 || true)"
   [[ -n "$apk" ]] || { echo "build it first: ./gradlew :app:assembleDevDebug" >&2; return 1; }
   adb install -r "$apk"
 }

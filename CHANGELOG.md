@@ -165,6 +165,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Library category header: the category name and the sort label share one text style and size, and the collapse arrow is the same size as the other header icons. Not device-tested.
 
 ### Fixed
+- Notification "mark as read": write only the read flag, so it no longer overwrites bookmark or progress changes made at the same time.
 - Statistics: ignore taps on outdated rows while search results are being updated, preventing crashes or opening the wrong item.
 - Reader: an older chapter-list reload can no longer replace the result of a newer reload.
 - Reader: saving progress no longer overwrites bookmark colors or hidden chapter state, and bookmark changes no longer overwrite progress.

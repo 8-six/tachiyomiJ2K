@@ -29,6 +29,9 @@ sealed interface NovelBlockLayout {
     /** The block's text, for accessibility. */
     val text: CharSequence
 
+    /** About how much memory the layout holds, for the layout cache. */
+    val estimatedBytes: Int
+
     /** Top of [line]; [lineCount] gives the bottom of the last line. */
     fun lineTop(line: Int): Int
 
@@ -67,6 +70,7 @@ class NovelTextLayout(
     override val height get() = layout.height
     override val lineCount get() = layout.lineCount
     override val text: CharSequence get() = layout.text
+    override val estimatedBytes get() = estimate(layout)
 
     override fun lineTop(line: Int) = layout.getLineTop(line)
 
@@ -97,6 +101,13 @@ class NovelTextLayout(
     ) = drawLayoutMarks(canvas, layout, blockStart, marks, path, paint)
 
     companion object {
+        /** Text and spans (two bytes a character, plus span objects) and the per-line arrays of a layout. */
+        fun estimate(layout: Layout): Int = OVERHEAD + layout.text.length * BYTES_PER_CHARACTER + layout.lineCount * BYTES_PER_LINE
+
+        private const val OVERHEAD = 512
+        private const val BYTES_PER_CHARACTER = 4
+        private const val BYTES_PER_LINE = 64
+
         /** Draws [marks] (chapter offsets) behind [layout], which holds the text starting at [blockStart]. */
         fun drawLayoutMarks(
             canvas: Canvas,
@@ -151,6 +162,7 @@ class NovelTableLayout(
 
     override val width get() = columnX.last()
     override val height get() = rowTops.last()
+    override val estimatedBytes get() = rows.sumOf { row -> row.sumOf { NovelTextLayout.estimate(it.layout) } }
     override val lineCount get() = rows.size
 
     override fun lineTop(line: Int) = rowTops[line.coerceIn(0, rows.size)]

@@ -114,7 +114,7 @@ data class NovelReaderStyle(
 
 /**
  * Lays out novel text blocks with [StaticLayout]: inline styles become spans, the block's kind and alignment its
- * paragraph format. Layouts are kept in an LRU cache by chapter, block, width and style, so scrolling back and the
+ * paragraph format. Layouts are kept in an LRU cache (by bytes) keyed by chapter, block, width and style, so scrolling back and the
  * background pass that lays out a whole chapter in advance do not repeat the work.
  */
 class NovelTextRenderer {
@@ -126,7 +126,14 @@ class NovelTextRenderer {
         val vertical: Boolean,
     )
 
-    private val layouts = LruCache<Key, NovelBlockLayout>(CACHE_SIZE)
+    /** Limited by the memory the layouts hold, so long paragraphs and tables do not crowd the cache past [CACHE_BYTES]. */
+    private val layouts =
+        object : LruCache<Key, NovelBlockLayout>(CACHE_BYTES) {
+            override fun sizeOf(
+                key: Key,
+                value: NovelBlockLayout,
+            ) = value.estimatedBytes
+        }
 
     /** Embedded fonts by URI; null for a file that could not be read. */
     private val fonts = mutableMapOf<String, Typeface?>()
@@ -311,7 +318,7 @@ class NovelTextRenderer {
     }
 
     private companion object {
-        const val CACHE_SIZE = 600
+        const val CACHE_BYTES = 8 shl 20
         const val TABLE_LINE_HEIGHT = 1.2f
         const val TABLE_PADDING = 0.4f
         const val TABLE_BORDER = 16f

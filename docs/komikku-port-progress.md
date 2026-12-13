@@ -136,3 +136,4 @@ references; nothing is copied.
 | 11. Highlights and notes | done | Long-press and drag to select, 4 colors and notes, edit and delete by tap, per-series list in the reader with Markdown export, backup field 902. Not accessible to TalkBack yet |
 | 12. Ruby, tables, vertical writing | done | Ruby, table grids, vertical writing in paged mode (horizontal in the scrolling modes), EPUB CSS subset and embedded fonts (IDPF and Adobe obfuscation) |
 | 13. Trackers | done | AniList, MAL, Kitsu and MangaUpdates search novel entries for novels; other trackers hidden for novels. Not checked logged in on a device |
+| Performance targets (plan §4) | measured | Plugin context 177 ms cold (target 300 ms); 30k-character chapter HTML to first frame 96–121 ms paged, about 64 ms continuous (target 150 ms); scrolling 0.23% janky frames, p99 7 ms at 60 Hz; layout cache bounded by bytes (8 MB); JS heap 48 MB per context, 4 contexts (configured, heap use not measured) |

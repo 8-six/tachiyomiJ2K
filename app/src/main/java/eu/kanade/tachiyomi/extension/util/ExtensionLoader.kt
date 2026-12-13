@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.source.SourceFactory
 import eu.kanade.tachiyomi.util.lang.Hash
 import eu.kanade.tachiyomi.util.system.ChildFirstPathClassLoader
 import eu.kanade.tachiyomi.util.system.withIOContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
@@ -159,8 +160,9 @@ internal object ExtensionLoader {
      */
     fun loadExtensions(context: Context): List<LoadResult> {
         val extPkgs = getExtensionsPackages(context)
-        // Load each extension concurrently and wait for completion
-        return runBlocking {
+        // Load each extension concurrently and wait for completion. Without a dispatcher the async blocks
+        // below would all run on this thread, one after the other.
+        return runBlocking(Dispatchers.IO) {
             val trustSigs =
                 extPkgs.mapNotNull { extInfo ->
                     val pkgManager = context.packageManager

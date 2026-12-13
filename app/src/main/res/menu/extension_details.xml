@@ -10,17 +10,22 @@
 
     <item
         android:id="@+id/action_enable_all"
+        android:icon="@drawable/ic_check_box_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/enable_all"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_disable_all"
+        android:icon="@drawable/ic_check_box_outline_blank_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/disable_all"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_clear_cookies"
         android:icon="@drawable/ic_delete_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/clear_cookies"
         app:showAsAction="never" />
 

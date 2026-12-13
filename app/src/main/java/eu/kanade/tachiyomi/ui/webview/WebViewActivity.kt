@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.setUserAgent
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.view.showOverflowIcons
 import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
 
@@ -151,6 +152,7 @@ open class WebViewActivity : BaseWebViewActivity() {
      */
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.webview, menu)
+        menu.showOverflowIcons()
         return true
     }
 

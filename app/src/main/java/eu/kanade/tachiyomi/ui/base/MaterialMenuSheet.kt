@@ -113,8 +113,9 @@ class MaterialMenuSheet(
             elevationAnimator?.cancel()
             isElevated = elevate
             elevationAnimator?.cancel()
-            val nonElevateColor = activity.getResourceColor(R.attr.colorSurface)
-            val elevateColor = activity.getResourceColor(R.attr.colorSurfaceContainer)
+            // 8SIX: the sheet's own color at rest, one step up once the list scrolls under the title
+            val nonElevateColor = context.getResourceColor(R.attr.colorSurfaceContainerLow)
+            val elevateColor = context.getResourceColor(R.attr.colorSurfaceContainer)
 
             elevationAnimator =
                 ValueAnimator.ofArgb(

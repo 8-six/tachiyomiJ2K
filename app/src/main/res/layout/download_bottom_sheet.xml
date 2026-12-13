@@ -7,7 +7,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bottom_sheet_rounded_background"
-    android:backgroundTint="?colorSurfaceContainer"
     android:orientation="vertical"
     app:behavior_peekHeight="48sp"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
@@ -17,7 +16,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bottom_sheet_rounded_background"
-        android:backgroundTint="?attr/colorSurfaceContainer"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -30,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="5dp"
-            android:alpha="0.25"
+            android:alpha="0.4"
             android:contentDescription="@string/drag_handle"
             android:src="@drawable/draggable_pill"
             app:layout_constraintEnd_toEndOf="parent"
@@ -91,7 +89,7 @@
         android:id="@+id/recycler_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/background">
+        android:background="?attr/colorSurfaceContainerLow">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dl_recycler"

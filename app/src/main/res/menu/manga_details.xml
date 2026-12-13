@@ -41,6 +41,8 @@
 
     <item
         android:id="@+id/action_mark_all_as_unread"
+        android:icon="@drawable/ic_eye_off_outline_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/mark_all_as_unread"
         app:showAsAction="never" />
 
@@ -48,6 +50,8 @@
     <!-- 8SIX: chapter options, merge and migrate moved to the sort and filter sheet -->
     <item
         android:id="@+id/action_tracking_options"
+        android:icon="@drawable/ic_sync_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/tracking"
         app:showAsAction="never">
         <menu>
@@ -69,11 +73,14 @@
     <item
         android:id="@+id/action_refresh_tracking"
         android:icon="@drawable/ic_refresh_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/refresh_tracking"
 
         app:showAsAction="never" />
     <item
         android:id="@+id/action_remove_downloads"
+        android:icon="@drawable/ic_download_off_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/remove_downloads"
         app:showAsAction="never">
         <menu>
@@ -94,6 +101,7 @@
     <item
         android:id="@+id/action_edit"
         android:icon="@drawable/ic_edit_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/edit"
         app:showAsAction="never" />
 </menu>

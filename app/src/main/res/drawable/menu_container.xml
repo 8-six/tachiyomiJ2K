@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: Material 3 menu container, shared by every popup menu and the main overflow card -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="@dimen/menu_corner_radius" />
+    <solid android:color="?attr/colorSurfaceContainer" />
+    <padding
+        android:bottom="8dp"
+        android:top="8dp" />
+</shape>

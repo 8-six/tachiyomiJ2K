@@ -103,7 +103,7 @@ class ReaderChapterSheet
                         progress: Float,
                     ) {
                         binding.root.isVisible = true
-                        binding.pill.alpha = (1 - max(0f, progress)) * 0.25f
+                        binding.pill.alpha = (1 - max(0f, progress)) * 0.4f
                         val trueProgress = max(progress, 0f)
                         activity.binding.readerNav.root.alpha = (1 - abs(progress)).coerceIn(0f, 1f)
                         backgroundTintList =

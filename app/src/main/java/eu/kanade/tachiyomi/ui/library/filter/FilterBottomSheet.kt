@@ -141,7 +141,7 @@ class FilterBottomSheet
                         progress: Float,
                     ) {
                         this@FilterBottomSheet.controller?.updateFilterSheetY()
-                        binding.pill.alpha = (1 - max(0f, progress)) * 0.25f
+                        binding.pill.alpha = (1 - max(0f, progress)) * 0.4f
                         updateRootPadding(progress)
                     }
 

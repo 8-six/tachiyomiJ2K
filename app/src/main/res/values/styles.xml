@@ -168,12 +168,38 @@
         <item name="paddingRightSystemWindowInsets">false</item>
     </style>
 
-    <!-- 8SIX: the card animates itself; scaling this whole full-screen window made the compositor redo the blur behind it every frame -->
+    <!-- 8SIX: the card animates itself. A Material 3 menu has no scrim or blur behind it, like the toolbar's own overflow menu -->
     <style name="OverflowDialogTheme" parent="BottomSheetDialogTheme">
         <item name="android:windowAnimationStyle">@style/Theme.Widget.Animation.Static</item>
         <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBlurBehindEnabled" tools:targetApi="31">true</item>
-        <item name="android:windowBlurBehindRadius" tools:targetApi="31">10dp</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
+    <!-- 8SIX: a section header inside a sheet (Material 3 list subheader) -->
+    <style name="Widget.Tachiyomi.SheetSectionTitle" parent="">
+        <item name="android:textAppearance">?attr/textAppearanceTitleSmall</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+    </style>
+
+    <!-- 8SIX: every menu (toolbar overflow, popups, the main overflow card) shares one Material 3 container -->
+    <style name="Widget.Tachiyomi.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/menu_container</item>
+        <item name="android:popupElevation">3dp</item>
+    </style>
+
+    <style name="Widget.Tachiyomi.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/menu_container</item>
+        <item name="android:popupElevation">3dp</item>
+    </style>
+
+    <style name="Widget.Tachiyomi.PopupMenu.ListPopupWindow" parent="Widget.Material3.PopupMenu.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/menu_container</item>
+        <item name="android:popupElevation">3dp</item>
     </style>
 
     <style name="SearchDialogTheme" parent="BottomSheetDialogTheme">

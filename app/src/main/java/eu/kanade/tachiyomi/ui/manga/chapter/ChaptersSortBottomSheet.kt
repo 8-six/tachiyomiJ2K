@@ -20,11 +20,9 @@ import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.system.coverAlertDialog
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.setNegativeStateItems
-import eu.kanade.tachiyomi.util.view.checkHeightThen
 import eu.kanade.tachiyomi.util.view.setBottomEdge
 import eu.kanade.tachiyomi.widget.E2EBottomSheetDialog
 import eu.kanade.tachiyomi.widget.SortTextView
-import kotlin.math.max
 
 class ChaptersSortBottomSheet(
     private val controller: MangaDetailsController,
@@ -44,13 +42,7 @@ class ChaptersSortBottomSheet(
                 override fun onSlide(
                     bottomSheet: View,
                     progress: Float,
-                ) {
-                    if (progress.isNaN()) {
-                        binding.pill.alpha = 0f
-                    } else {
-                        binding.pill.alpha = (1 - max(0f, progress)) * 0.25f
-                    }
-                }
+                ) = Unit
 
                 override fun onStateChanged(
                     p0: View,
@@ -78,13 +70,6 @@ class ChaptersSortBottomSheet(
         // 8SIX
         initMoreOptions()
         setBottomEdge(binding.bottomSpace, activity)
-        binding.settingsScrollView.checkHeightThen {
-            val isScrollable =
-                binding.settingsScrollView.height < binding.sortLayout.height +
-                    binding.settingsScrollView.paddingTop + binding.settingsScrollView.paddingBottom
-            // making the view gone somehow breaks the layout so lets make it invisible
-            binding.pill.isInvisible = isScrollable
-        }
     }
 
     private fun initGeneralPreferences() {

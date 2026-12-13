@@ -11,6 +11,8 @@
     <!-- KMK -->
     <item
         android:id="@+id/action_source_category"
+        android:icon="@drawable/ic_label_outline_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/global_search_source_category"
         android:visible="false"
         app:showAsAction="never" />

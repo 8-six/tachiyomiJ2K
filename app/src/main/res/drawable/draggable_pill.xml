@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: Material 3 drag handle (32 x 4dp); views tint it colorOnSurfaceVariant at 40% -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <size
         android:height="4dp"
-        android:width="50dp"/>
-    <corners android:radius="20dp" />
-    <solid android:color="?attr/actionBarTintColor"/>
+        android:width="32dp"/>
+    <corners android:radius="2dp" />
+    <solid android:color="?attr/colorOnSurfaceVariant"/>
 </shape>

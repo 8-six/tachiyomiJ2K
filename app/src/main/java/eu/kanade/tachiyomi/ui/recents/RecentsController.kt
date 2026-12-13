@@ -358,7 +358,7 @@ class RecentsController(
                     val cap = height * (1 / 12600f) + 479f / 700
                     binding.downloadBottomSheet.titleText.alpha = 1 - max(0f, progress / cap)
                     binding.downloadBottomSheet.sheetToolbar.alpha = max(0f, progress / cap)
-                    binding.downloadBottomSheet.pill.alpha = binding.downloadBottomSheet.titleText.alpha * 0.25f
+                    binding.downloadBottomSheet.pill.alpha = binding.downloadBottomSheet.titleText.alpha * 0.4f
                     binding.downloadBottomSheet.dlRecycler.alpha = progress * 10
                     val oldShow = showingDownloads
                     showingDownloads = progress > 0.92f

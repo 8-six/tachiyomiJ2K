@@ -23,27 +23,36 @@
 
     <item
         android:id="@+id/action_edit_manga"
+        android:icon="@drawable/ic_edit_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/edit"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_download_unread"
+        android:icon="@drawable/ic_file_download_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/download_unread"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_mark_as_read"
+        android:icon="@drawable/ic_done_all_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/mark_as_read"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_mark_as_unread"
+        android:icon="@drawable/ic_eye_off_outline_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/mark_as_unread"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_share"
         android:icon="@drawable/ic_share_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/share"
         app:showAsAction="never" />
 </menu>

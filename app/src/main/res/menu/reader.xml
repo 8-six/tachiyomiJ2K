@@ -12,10 +12,13 @@
     <item
         android:id="@+id/action_automation"
         android:icon="@drawable/ic_play_arrow_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/reader_automation_start"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_automation_settings"
+        android:icon="@drawable/ic_tune_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/reader_automation_settings"
         app:showAsAction="never" />
 </menu>

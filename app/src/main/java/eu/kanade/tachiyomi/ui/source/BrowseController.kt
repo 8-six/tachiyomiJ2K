@@ -458,7 +458,7 @@ class BrowseController :
                     ) * halfStepProgress
                 ).toInt()
         }
-        binding.bottomSheet.pill.alpha = (1 - progress) * 0.25f
+        binding.bottomSheet.pill.alpha = (1 - progress) * 0.4f
         binding.bottomSheet.sheetToolbar.alpha = progress
         if (isControllerVisible) {
             activityBinding?.appBar?.alpha = (1 - progress * 3) + 0.5f

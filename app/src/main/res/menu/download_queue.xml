@@ -4,6 +4,8 @@
 
     <item
         android:id="@+id/reorder"
+        android:icon="@drawable/ic_swap_vert_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:title="@string/reorder"
         android:visible="false"
         app:showAsAction="never">
@@ -40,6 +42,8 @@
 
     <item android:title="@string/cancel_all"
         android:id="@+id/clear_queue"
+        android:icon="@drawable/ic_close_24dp"
+        app:iconTint="?attr/colorOnSurfaceVariant"
         android:visible="false"
         app:showAsAction="never"/>
 

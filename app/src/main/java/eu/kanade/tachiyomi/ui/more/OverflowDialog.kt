@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.ui.more
 
 import android.app.Dialog
-import android.content.res.ColorStateList
 import android.view.ViewGroup
-import androidx.core.graphics.ColorUtils
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import androidx.core.view.WindowCompat
@@ -37,14 +35,6 @@ class OverflowDialog(
     init {
         setContentView(binding.root)
 
-        binding.overflowCardView.backgroundTintList =
-            ColorStateList.valueOf(
-                ColorUtils.blendARGB(
-                    activity.getResourceColor(R.attr.background),
-                    activity.getResourceColor(R.attr.colorPrimary),
-                    0.075f,
-                ),
-            )
         binding.touchOutside.setOnClickListener {
             cancel()
         }
@@ -165,41 +155,6 @@ class OverflowDialog(
                 .withLayer()
                 .start()
         }
-        animateBackdrop(show = true)
-    }
-
-    private val targetDim by lazy { window?.attributes?.dimAmount ?: 0.45f }
-    private val targetBlur by lazy { 10.dpToPx }
-    private var backdropAnimator: android.animation.ValueAnimator? = null
-
-    /**
-     * Fades the dim and the blur behind the window in step with the card, instead of the blur snapping on (or off) in
-     * one frame, which read as a flicker. Only the window's attributes change; nothing is redrawn but the backdrop.
-     */
-    private fun animateBackdrop(show: Boolean) {
-        val window = window ?: return
-        val dim = targetDim
-        val blur = targetBlur
-        val crossWindowBlur =
-            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-                window.windowManager.isCrossWindowBlurEnabled
-        backdropAnimator?.cancel()
-        val from = if (show) 0f else (backdropAnimator?.animatedValue as? Float ?: 1f)
-        backdropAnimator =
-            android.animation.ValueAnimator.ofFloat(from, if (show) 1f else 0f).apply {
-                duration = if (show) Motion.SHORT4 else Motion.SHORT3
-                interpolator = if (show) Motion.emphasizedDecelerate else Motion.emphasizedAccelerate
-                addUpdateListener {
-                    val progress = it.animatedValue as Float
-                    val attributes = window.attributes
-                    attributes.dimAmount = dim * progress
-                    if (crossWindowBlur && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                        attributes.blurBehindRadius = (blur * progress).toInt()
-                    }
-                    window.attributes = attributes
-                }
-                start()
-            }
     }
 
     /** Fades the card out on the GPU layer it is drawn on, then closes the window. */
@@ -217,13 +172,11 @@ class OverflowDialog(
             .withLayer()
             .withEndAction { dismissNow() }
             .start()
-        animateBackdrop(show = false)
     }
 
     /** For when the activity goes away and the window has to close right away. */
     fun dismissNow() {
         binding.overflowCardView.animate().cancel()
-        backdropAnimator?.cancel()
         closing = true
         super.dismiss()
     }

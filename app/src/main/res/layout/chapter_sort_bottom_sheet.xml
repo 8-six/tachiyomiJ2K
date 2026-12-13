@@ -17,7 +17,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="12dp"
             app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -27,15 +26,12 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/sort_title"
-                    style="?textAppearanceHeadlineSmall"
+                    style="@style/Widget.Tachiyomi.SheetSectionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="12dp"
                     android:text="@string/sort" />
 
                 <com.google.android.material.button.MaterialButton
@@ -88,17 +84,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/filter_groups_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginEnd="16dp"
-                android:text="@string/filter_groups"
-                android:textAlignment="center"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/hide_titles"
@@ -109,16 +94,20 @@
                 android:layout_marginEnd="12dp"
                 android:text="@string/hide_chapter_titles" />
 
+            <eu.kanade.tachiyomi.widget.MenuSheetItemView
+                android:id="@+id/filter_groups_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_groups"
+                app:icon="@drawable/ic_filter_list_24dp" />
+
             <!-- 8SIX: chapter and source options that used to be in the manga page's overflow menu -->
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/more_title"
-                style="?textAppearanceHeadlineSmall"
+                style="@style/Widget.Tachiyomi.SheetSectionTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="4dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/more_options" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -185,14 +174,4 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <ImageView
-        android:id="@+id/pill"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center|top"
-        android:layout_marginTop="5dp"
-        android:alpha="0.25"
-        android:contentDescription="@string/drag_handle"
-        android:src="@drawable/draggable_pill"
-        app:tint="?attr/colorOnBackground" />
 </FrameLayout>

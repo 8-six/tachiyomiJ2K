@@ -5,12 +5,7 @@ package eu.kanade.tachiyomi.util.view
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.Dialog
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.DialogInterface
-import android.content.Intent
-import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.graphics.Color
@@ -23,14 +18,13 @@ import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.os.PowerManager
 import android.view.Gravity
+import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
-import android.view.Window
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.FrameLayout
@@ -370,6 +364,12 @@ fun MaterialButton.applyStyle(
     }
 }
 
+// 8SIX: Material 3 menus show a leading icon on every item, the toolbar overflow included
+@SuppressLint("RestrictedApi")
+fun Menu.showOverflowIcons() {
+    (this as? MenuBuilder)?.setOptionalIconsVisible(true)
+}
+
 @SuppressLint("RestrictedApi")
 fun NavigationBarView.getItemView(
     @IdRes id: Int,
@@ -587,29 +587,14 @@ var View.backgroundColor: Int?
         if (value != null) setBackgroundColor(value) else background = null
     }
 
+// 8SIX: a solid color (the status bar scrim). Content that scrolls under the status bar used to show through a
+// fading gradient and collide with the clock; Material 3 keeps a solid surface there
 var View.gradientBackgroundColor: Int?
-    get() = (background as? GradientDrawable)?.colors?.firstOrNull()
+    get() = (background as? ColorDrawable)?.color
     set(value) {
         background =
             if (value != null) {
-                val topColor = if (Color.alpha(value) > 0) ColorUtils.setAlphaComponent(value, 255) else value
-                GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(
-                        topColor,
-                        ColorUtils.setAlphaComponent(
-                            topColor,
-                            if (Color.alpha(value) >
-                                0
-                            ) {
-                                204
-                            } else {
-                                0
-                            },
-                        ),
-                        ColorUtils.setAlphaComponent(topColor, 0),
-                    ),
-                )
+                ColorDrawable(if (Color.alpha(value) > 0) ColorUtils.setAlphaComponent(value, 255) else value)
             } else {
                 null
             }
@@ -624,72 +609,6 @@ inline fun <reified T> ViewGroup.findChild(): T? = children.find { it is T } as?
  * Returns this ViewGroup's first descendant of specified class
  */
 inline fun <reified T> ViewGroup.findDescendant(): T? = descendants.find { it is T } as? T
-
-fun Dialog.blurBehindWindow(
-    window: Window?,
-    blurAmount: Float = 20f,
-    onShow: DialogInterface.OnShowListener? = null,
-    onDismiss: DialogInterface.OnDismissListener? = null,
-    onCancel: DialogInterface.OnCancelListener? = null,
-) {
-    var supportsBlur = false
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && window?.windowManager?.isCrossWindowBlurEnabled == true) {
-        supportsBlur = true
-    }
-    var registered = true
-    val powerSaverChangeReceiver: BroadcastReceiver =
-        object : BroadcastReceiver() {
-            override fun onReceive(
-                context: Context?,
-                intent: Intent?,
-            ) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && window?.windowManager?.isCrossWindowBlurEnabled == true) {
-                    return
-                }
-                val canBlur =
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        !this@blurBehindWindow.context.powerManager.isPowerSaveMode
-                window?.setDimAmount(if (canBlur) 0.45f else 0.77f)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-                if (canBlur) {
-                    window?.decorView?.setRenderEffect(
-                        RenderEffect.createBlurEffect(20f, 20f, Shader.TileMode.CLAMP),
-                    )
-                } else {
-                    window?.decorView?.setRenderEffect(null)
-                }
-            }
-        }
-    val filter = IntentFilter()
-    filter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-    ContextCompat.registerReceiver(context, powerSaverChangeReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-    val unregister: () -> Unit = {
-        if (registered) {
-            context.unregisterReceiver(powerSaverChangeReceiver)
-            registered = false
-        }
-    }
-    setOnShowListener {
-        onShow?.onShow(it)
-        if (!supportsBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.decorView?.animateBlur(1f, blurAmount, 200)?.start()
-        }
-    }
-    setOnDismissListener {
-        onDismiss?.onDismiss(it)
-        unregister()
-        if (!supportsBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.decorView?.animateBlur(blurAmount, 1f, 120, true)?.start()
-        }
-    }
-    setOnCancelListener {
-        onCancel?.onCancel(it)
-        unregister()
-        if (!supportsBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.decorView?.animateBlur(blurAmount, 1f, 120, true)?.start()
-        }
-    }
-}
 
 fun TextView.setTextColorAlpha(alpha: Int) {
     setTextColor(ColorUtils.setAlphaComponent(currentTextColor, alpha))

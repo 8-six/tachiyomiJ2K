@@ -86,6 +86,9 @@
         <item name="actionBarTheme">@style/Theme.ActionBar.DayNight</item>
         <item name="preferenceTheme">@style/Tachiyomi.PreferenceTheme</item>
         <item name="materialIconButtonStyle">@style/Widget.Tachiyomi.Button.IconButton.Standard</item>
+        <item name="popupMenuStyle">@style/Widget.Tachiyomi.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Tachiyomi.PopupMenu.Overflow</item>
+        <item name="listPopupWindowStyle">@style/Widget.Tachiyomi.PopupMenu.ListPopupWindow</item>
 
         <!-- Custom Attributes-->
         <item name="actionBarTintColor">?attr/colorOnBackground</item>

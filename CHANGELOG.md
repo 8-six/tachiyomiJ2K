@@ -79,12 +79,18 @@ from upstream TachiyomiJ2K are not repeated here.
 - Edit panel cover picker: 2-column grid with the outline of the library covers, and MangaBaka covers show the kind (volume or season and its number), the language as a badge and the uploader's note (like "Cover from Naver Webtoon").
 
 ### Removed
+- The blur behind the main ⋮ menu, and the cross-fade page change handlers it replaced.
 - Unused navigation drawer widgets (`SimpleNavigationView`, `DrawerSwipeCloseListener`); nothing referenced them.
 - Source feeds (Browse › Feeds): the sheet, its toolbar icon, the `source_feeds` preference and the strings are gone. A leftover `source_feeds` value in an old backup is ignored.
 - Upcoming / next releases: the Upcoming section and screen in Recents, the "next around <date>" estimate, the release-interval prediction, and the library-update restriction "Not expected to release yet" (a saved selection that still lists it is ignored). Their unit tests (`SourceFeedsTest`, `UpcomingEntriesTest`, `ReleasePredictionTest`) were deleted with them, since the code they test no longer exists; no other test was touched.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Page transitions follow Material 3: opening and closing a page uses the shared axis (a short 30dp slide with a fade-through) and switching bottom tabs uses fade-through. The app bar moves with the page, so a page such as Settings changes as a whole instead of only its content swapping under a fixed bar.
+- Menus: every menu (the main ⋮, toolbar overflows, popups) is one Material 3 menu: surface container color, 16dp corners, an icon on each item, no blur or dim behind it.
+- Sheets: every bottom sheet uses the Material 3 container (surface container low, 28dp top corners) and the Material 3 drag handle; modal sheets get a handle that can be tapped to expand or collapse and is read by TalkBack.
+- Chapter sort and filter sheet: section headers in Material 3 style (title small, primary color), taller sort rows, and "Filter scanlators" is a row with an icon instead of a full-width button. Same options as before.
+- The status bar area is a solid surface instead of a fading gradient, so content scrolling under it no longer runs into the clock.
 - Manga page: the suggestions and related rows have a fixed height, so new cards don't re-measure the whole header, and genre chips are recolored instead of rebuilt when the cover colors arrive.
 - Browse opens with less work: the extensions and migration lists behind the collapsed bottom sheet are only laid out once the sheet starts to open (main-thread CPU while switching tabs fell by about a third in a 9-switch trace).
 - Faster cold start (measured on a Galaxy A54 with 15 extensions, release build: first frame 609 ms → 487 ms median over 6–8 launches). The Library, the download badge, the extension update check and the download-queue tip no longer wait on the main thread for every extension to load: the source and download managers are fetched lazily or off the main thread. The widget picker preview is built once a day, 15 s after start, instead of at every start, and the database recovery notice is read off the main thread.

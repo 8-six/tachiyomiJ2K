@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.main
 
 import android.Manifest
+import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -14,6 +15,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -28,6 +30,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
@@ -38,6 +41,7 @@ import androidx.appcompat.view.menu.ActionMenuItemView
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.animation.doOnCancel
 import androidx.core.animation.doOnEnd
 import androidx.core.app.ActivityCompat
 import androidx.core.content.getSystemService
@@ -52,6 +56,7 @@ import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.WindowInsetsCompat.Type.tappableElement
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.children
+import androidx.core.view.drawToBitmap
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -102,6 +107,8 @@ import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
 import eu.kanade.tachiyomi.ui.base.controller.DialogController
+import eu.kanade.tachiyomi.ui.base.controller.PageChangeHandler
+import eu.kanade.tachiyomi.ui.base.controller.SharedAxisChangeHandler
 import eu.kanade.tachiyomi.ui.base.controller.currentIncognitoSourceId
 import eu.kanade.tachiyomi.ui.library.LibraryController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
@@ -137,7 +144,6 @@ import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.BackHandlerControllerInterface
 import eu.kanade.tachiyomi.util.view.Motion
 import eu.kanade.tachiyomi.util.view.backgroundColor
-import eu.kanade.tachiyomi.util.view.blurBehindWindow
 import eu.kanade.tachiyomi.util.view.canStillGoBack
 import eu.kanade.tachiyomi.util.view.doOnApplyWindowInsetsCompat
 import eu.kanade.tachiyomi.util.view.findChild
@@ -145,6 +151,7 @@ import eu.kanade.tachiyomi.util.view.getItemView
 import eu.kanade.tachiyomi.util.view.gradientBackgroundColor
 import eu.kanade.tachiyomi.util.view.isControllerVisible
 import eu.kanade.tachiyomi.util.view.mainRecyclerView
+import eu.kanade.tachiyomi.util.view.showOverflowIcons
 import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.withFadeInTransaction
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
@@ -162,6 +169,7 @@ import java.util.Date
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.seconds
 
@@ -185,6 +193,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     private var canDismissSnackBar = false
 
     private var animationSet: AnimatorSet? = null
+
+    // 8SIX: moves the app bar with the page during a page change
+    private var appBarPageAnimator: Animator? = null
+
+    // 8SIX: puts the app bar back when a page change ends without running its animation
+    private var finishAppBarPage: (() -> Unit)? = null
     private val downloadManager: DownloadManager by injectLazy()
     private val mangaShortcutManager: MangaShortcutManager by injectLazy()
     private val extensionManager: ExtensionManager by injectLazy()
@@ -728,11 +742,17 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                     container: ViewGroup,
                     handler: ControllerChangeHandler,
                 ) {
-                    to?.view?.alpha = 1f
+                    // 8SIX: page handlers fade the pages themselves; forcing the incoming one opaque here made
+                    // both pages show at once when going back
+                    val pageHandler = handler as? PageChangeHandler
+                    if (pageHandler == null) to?.view?.alpha = 1f
+                    // Drawn before the controllers change the app bar, so the old bar can leave with the old page
+                    val oldAppBar = if (pageHandler != null) snapshotAppBar(from, to) else null
                     syncActivityViewWithController(to, from, isPush)
                     updateIncognitoBadge()
                     binding.appBar.isVisible = true
                     binding.appBar.alpha = 1f
+                    if (pageHandler != null) animateAppBarWithPage(pageHandler, oldAppBar, from, isPush)
                     if (binding.backShadow.isVisible && !isPush) {
                         val bA = ObjectAnimator.ofFloat(binding.backShadow, View.ALPHA, 0f)
                         from?.view?.let { view ->
@@ -769,6 +789,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 ) {
                     to?.view?.x = 0f
                     nav.translationY = 0f
+                    // 8SIX: the app bar motion never started when the change completed at once
+                    finishAppBarPage?.invoke()
                     backVelocity = 0f
                     showDLQueueTutorial()
                     if (!(from is DialogController || to is DialogController) && from != null) {
@@ -1473,6 +1495,86 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         nav.selectedItemId = startingTab()
     }
 
+    // 8SIX -->
+
+    /**
+     * The app bar belongs to the activity, not to the page, so a page change would swap its title and search
+     * bar in one frame while only the content below animates. [snapshotAppBar] keeps a picture of the old bar,
+     * and [animateAppBarWithPage] moves it out with the old page while the real bar comes in with the new one.
+     */
+    private fun snapshotAppBar(
+        from: Controller?,
+        to: Controller?,
+    ): BitmapDrawable? {
+        appBarPageAnimator?.cancel()
+        finishAppBarPage?.invoke()
+        if (from == null || to == null || from is DialogController || to is DialogController) return null
+        val appBar = binding.appBar
+        if (!appBar.isVisible || appBar.alpha == 0f || !appBar.isLaidOut || appBar.width == 0 || appBar.height == 0) {
+            return null
+        }
+        val bitmap = runCatching { appBar.drawToBitmap() }.getOrNull() ?: return null
+        return BitmapDrawable(resources, bitmap).apply {
+            val left = appBar.x.roundToInt()
+            val top = appBar.y.roundToInt()
+            setBounds(left, top, left + appBar.width, top + appBar.height)
+        }
+    }
+
+    private fun animateAppBarWithPage(
+        handler: PageChangeHandler,
+        oldAppBar: BitmapDrawable?,
+        from: Controller?,
+        isPush: Boolean,
+    ) {
+        if (oldAppBar == null) return
+        val appBar = binding.appBar
+        val overlay = binding.root.overlay
+        val oldBounds = Rect(oldAppBar.bounds)
+        val gesture = !isPush && (from?.view?.translationX ?: 0f) != 0f
+        val slide = if (handler is SharedAxisChangeHandler) PageChangeHandler.slideDistance() else 0f
+        val direction = if (isPush) 1f else -1f
+        // A controller may dim the bar in its onChangeStarted (Browse and Recents with their sheet open)
+        var targetAlpha = -1f
+        overlay.add(oldAppBar)
+        appBar.alpha = 0f
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+        animator.addUpdateListener {
+            if (targetAlpha < 0f) targetAlpha = appBar.alpha.takeIf { alpha -> alpha > 0f } ?: 1f
+            val t = it.animatedValue as Float
+            if (gesture) {
+                oldAppBar.alpha = ((1f - t) * 255).roundToInt()
+                appBar.alpha = targetAlpha * t
+            } else {
+                val travel = Motion.emphasizedDecelerate.getInterpolation(t)
+                oldAppBar.alpha = (PageChangeHandler.outgoingAlpha(t) * 255).roundToInt()
+                oldAppBar.bounds = Rect(oldBounds).apply { offset((-direction * slide * travel).roundToInt(), 0) }
+                appBar.alpha = targetAlpha * PageChangeHandler.incomingAlpha(t)
+                appBar.translationX = direction * slide * (1f - travel)
+            }
+        }
+        val finish = {
+            overlay.remove(oldAppBar)
+            appBar.alpha = if (targetAlpha >= 0f) targetAlpha else 1f
+            appBar.translationX = 0f
+            finishAppBarPage = null
+        }
+        finishAppBarPage = finish
+        animator.doOnEnd { finish() }
+        animator.doOnCancel { finish() }
+        if (gesture) {
+            animator.duration = PageChangeHandler.BACK_DURATION
+            animator.interpolator = DecelerateInterpolator(backVelocity.takeIf { it != 0f } ?: 1f)
+        } else {
+            animator.duration = PageChangeHandler.DURATION
+            animator.interpolator = LinearInterpolator()
+        }
+        appBarPageAnimator = animator
+        // Started by the handler together with the pages, once the new page is laid out
+        handler.companion = animator
+    }
+    // 8SIX <--
+
     private fun setRoot(
         controller: Controller,
         id: Int,
@@ -1486,6 +1588,9 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         menu: Menu,
     ): Boolean {
         val prepare = super.onPreparePanel(featureId, view, menu)
+        // 8SIX
+        menu.showOverflowIcons()
+        binding.searchToolbar.menu.showOverflowIcons()
         if (canShowFloatingToolbar(router.backstack.lastOrNull()?.controller)) {
             val searchItem = menu.findItem(R.id.action_search)
             searchItem?.isVisible = false
@@ -1641,12 +1746,8 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 if (overflowDialog != null) return false
                 val overflowDialog = OverflowDialog(this)
                 this.overflowDialog = overflowDialog
-                overflowDialog.blurBehindWindow(
-                    window,
-                    onDismiss = {
-                        this.overflowDialog = null
-                    },
-                )
+                // 8SIX: a Material 3 menu, no blur or scrim behind it
+                overflowDialog.setOnDismissListener { this.overflowDialog = null }
                 overflowDialog.show()
             }
             else -> return super.onOptionsItemSelected(item)

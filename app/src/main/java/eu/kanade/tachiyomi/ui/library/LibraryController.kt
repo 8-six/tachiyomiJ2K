@@ -129,6 +129,7 @@ import eu.kanade.tachiyomi.util.view.isSettling
 import eu.kanade.tachiyomi.util.view.scrollViewWith
 import eu.kanade.tachiyomi.util.view.setOnQueryTextChangeListener
 import eu.kanade.tachiyomi.util.view.setStyle
+import eu.kanade.tachiyomi.util.view.showOverflowIcons
 import eu.kanade.tachiyomi.util.view.smoothScrollToTop
 import eu.kanade.tachiyomi.util.view.snack
 import eu.kanade.tachiyomi.util.view.withFadeTransaction
@@ -2449,6 +2450,7 @@ open class LibraryController(
         menu: Menu,
     ): Boolean {
         mode.menuInflater.inflate(R.menu.library_selection, menu)
+        menu.showOverflowIcons()
         return true
     }
 

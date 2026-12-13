@@ -10,16 +10,13 @@
         android:layout_height="wrap_content">
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/filter_title"
-            style="?textAppearanceHeadlineSmall"
+            style="@style/Widget.Tachiyomi.SheetSectionTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:paddingStart="16dp"
-            android:layout_gravity="center_vertical"
+            android:layout_marginTop="8dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            android:paddingEnd="12dp"
             android:text="@string/filter" />
 
         <com.google.android.material.button.MaterialButton

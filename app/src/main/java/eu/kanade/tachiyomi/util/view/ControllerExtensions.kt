@@ -57,10 +57,9 @@ import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.MainActivityBinding
 import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
-import eu.kanade.tachiyomi.ui.base.controller.CrossFadeChangeHandler
 import eu.kanade.tachiyomi.ui.base.controller.DialogController
-import eu.kanade.tachiyomi.ui.base.controller.FadeChangeHandler
-import eu.kanade.tachiyomi.ui.base.controller.OneWayFadeChangeHandler
+import eu.kanade.tachiyomi.ui.base.controller.FadeThroughChangeHandler
+import eu.kanade.tachiyomi.ui.base.controller.SharedAxisChangeHandler
 import eu.kanade.tachiyomi.ui.main.FloatingSearchInterface
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.main.TabbedInterface
@@ -904,20 +903,18 @@ fun Controller.withFadeTransaction(): RouterTransaction =
         .pushChangeHandler(fadeTransactionHandler())
         .popChangeHandler(fadeTransactionHandler())
 
+// 8SIX: Material 3 shared axis X. Low-RAM devices drop the page underneath instead of keeping it for the back gesture.
 fun Controller.fadeTransactionHandler(): ControllerChangeHandler {
     val isLowRam = activity?.getSystemService<ActivityManager>()?.isLowRamDevice == true
-    return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || isLowRam) {
-        FadeChangeHandler(isLowRam)
-    } else {
-        CrossFadeChangeHandler(false)
-    }
+    return SharedAxisChangeHandler(removesFromViewOnPush = isLowRam)
 }
 
+// 8SIX: Material 3 fade through, for the top-level destinations of the navigation bar
 fun Controller.withFadeInTransaction(): RouterTransaction =
     RouterTransaction
         .with(this)
-        .pushChangeHandler(FadeChangeHandler())
-        .popChangeHandler(OneWayFadeChangeHandler())
+        .pushChangeHandler(FadeThroughChangeHandler())
+        .popChangeHandler(FadeThroughChangeHandler())
 
 fun Controller.openInBrowser(url: String) {
     try {

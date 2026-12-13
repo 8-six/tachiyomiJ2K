@@ -6,11 +6,15 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import uy.kohesive.injekt.injectLazy
 
 class ChapterFilter(
     val preferences: PreferencesHelper = Injekt.get(),
-    val downloadManager: DownloadManager = Injekt.get(),
 ) {
+    // Lazy: the download manager needs the source manager, which waits for every extension to load.
+    // Only the downloaded filter uses it, so screens that build this at start don't wait on that.
+    val downloadManager: DownloadManager by injectLazy()
+
     /** filters chapters based on the manga values */
     fun <T : Chapter> filterChapters(
         chapters: List<T>,

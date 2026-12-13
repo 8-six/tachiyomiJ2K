@@ -21,10 +21,14 @@ import eu.kanade.tachiyomi.util.system.isConnectedToWifi
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.tryToSetForeground
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import kotlin.time.Duration.Companion.milliseconds
@@ -126,12 +130,23 @@ class DownloadJob(
             WorkManager.getInstance(context).cancelUniqueWork(TAG)
         }
 
+        private val listenerScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
         fun callListeners(
             downloading: Boolean? = null,
             downloadManager: DownloadManager? = null,
         ) {
-            val dManager by lazy { downloadManager ?: Injekt.get() }
-            downloadChannel.tryEmit(downloading ?: !dManager.isPaused())
+            if (downloading != null) {
+                downloadChannel.tryEmit(downloading)
+                return
+            }
+            if (downloadManager != null) {
+                downloadChannel.tryEmit(!downloadManager.isPaused())
+                return
+            }
+            // 8SIX: screens call this as they open, and right after start the download manager can
+            // still be waiting for the extensions to load. Asked off the main thread so they don't wait.
+            listenerScope.launch { downloadChannel.tryEmit(!Injekt.get<DownloadManager>().isPaused()) }
         }
 
         fun isRunning(context: Context): Boolean =

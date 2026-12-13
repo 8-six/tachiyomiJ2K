@@ -1123,27 +1123,26 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         checkForAppUpdates()
         getExtensionUpdates(false)
         setExtensionsBadge()
-        DownloadJob.callListeners(downloadManager = downloadManager)
+        DownloadJob.callListeners()
         showDLQueueTutorial()
         reEnableBackPressedCallBack()
     }
 
     private fun showDLQueueTutorial() {
-        if (router.backstackSize == 1 &&
-            this !is SearchActivity &&
-            downloadManager.hasQueue() &&
-            !preferences.shownDownloadQueueTutorial().get()
-        ) {
-            if (!isBindingInitialized) return
+        if (router.backstackSize != 1 || this is SearchActivity || preferences.shownDownloadQueueTutorial().get()) return
+        // The download manager can still be waiting for the extensions right after start
+        lifecycleScope.launch {
+            if (!withContext(Dispatchers.IO) { downloadManager.hasQueue() }) return@launch
+            if (!isBindingInitialized) return@launch
             val recentsItem =
                 if (isTablet() && binding.sideNav != null) {
                     nav.getItemView(R.id.nav_summary)
                 } else {
                     nav.getItemView(R.id.nav_recents)
-                } ?: return
+                } ?: return@launch
             preferences.shownDownloadQueueTutorial().set(true)
             TapTargetView.showFor(
-                this,
+                this@MainActivity,
                 TapTarget
                     .forView(
                         recentsItem,
@@ -1208,10 +1207,12 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
     }
 
     fun getExtensionUpdates(force: Boolean) {
-        if ((force && extensionManager.availableExtensionsFlow.value.isEmpty()) ||
-            Date().time >= preferences.lastExtCheck().get() + TimeUnit.HOURS.toMillis(6)
-        ) {
-            lifecycleScope.launch(Dispatchers.IO) {
+        // The check is in the coroutine too: the extension manager is still loading every extension
+        // when the activity starts, and asking it here made the first screen wait for that
+        lifecycleScope.launch(Dispatchers.IO) {
+            if ((force && extensionManager.availableExtensionsFlow.value.isEmpty()) ||
+                Date().time >= preferences.lastExtCheck().get() + TimeUnit.HOURS.toMillis(6)
+            ) {
                 try {
                     extensionManager.findAvailableExtensions()
                     val pendingUpdates =
@@ -1669,16 +1670,21 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
 
     /** Once, after a damaged database was replaced by its last daily copy. */
     private fun showDatabaseRecoveryNotice() {
-        val snapshotTime = DatabaseSnapshots.consumeRecoveryNotice(this) ?: return
-        val date =
-            java.text.DateFormat
-                .getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
-                .format(java.util.Date(snapshotTime))
-        materialAlertDialog()
-            .setTitle(R.string.database_restored)
-            .setMessage(getString(R.string.database_restored_message, date))
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        // Its preferences file is read from disk on first use, so not on the main thread at start
+        lifecycleScope.launch {
+            val snapshotTime =
+                withContext(Dispatchers.IO) { DatabaseSnapshots.consumeRecoveryNotice(this@MainActivity) }
+                    ?: return@launch
+            val date =
+                java.text.DateFormat
+                    .getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                    .format(java.util.Date(snapshotTime))
+            materialAlertDialog()
+                .setTitle(R.string.database_restored)
+                .setMessage(getString(R.string.database_restored_message, date))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
     }
 
     // 8SIX <--

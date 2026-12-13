@@ -57,6 +57,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import uy.kohesive.injekt.injectLazy
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -83,14 +84,18 @@ data class BulkSharedTag(
 class LibraryPresenter(
     val db: DatabaseHelper = Injekt.get(),
     private val preferences: PreferencesHelper = Injekt.get(),
-    private val coverCache: CoverCache = Injekt.get(),
-    val sourceManager: SourceManager = Injekt.get(),
-    private val downloadManager: DownloadManager = Injekt.get(),
-    private val chapterFilter: ChapterFilter = Injekt.get(),
     private val trackManager: TrackManager = Injekt.get(),
     private val customMangaManager: CustomMangaManager = Injekt.get(),
 ) : BaseCoroutinePresenter<LibraryController>() {
     private val context = preferences.context
+
+    // Lazy: the source manager waits for every installed extension to load, and the download
+    // manager and cover cache need it or the disk. Built here, the main thread would wait for all
+    // of that before the Library could show at all.
+    private val coverCache: CoverCache by injectLazy()
+    val sourceManager: SourceManager by injectLazy()
+    private val downloadManager: DownloadManager by injectLazy()
+    private val chapterFilter: ChapterFilter by injectLazy()
     private val viewContext
         get() = view?.view?.context
 
@@ -203,34 +208,33 @@ class LibraryPresenter(
             lastAllLibraryItems = null
         }
         getLibrary()
-        if (!downloadManager.isCacheInitialized) {
-            view?.setDownloadCacheScanning(true)
-            downloadBadgeJob =
-                presenterScope.launch {
-                    try {
-                        downloadManager.awaitDownloadCacheReady()
-                        // The scan can finish before the initial load does - a warm disk snapshot
-                        // makes awaitDownloadCacheReady() return almost immediately - and reading
-                        // allLibraryItems early would recompute from a stale or empty list.
-                        // Looped because a refresh landing while we wait swaps the job out.
-                        while (libraryJob?.isActive == true) {
-                            libraryJob?.join()
-                        }
-                        setDownloadCount(allLibraryItems)
-                        setDownloadCount(hiddenLibraryItems)
-                        var mangaMap = allLibraryItems
-                        mangaMap = applyFilters(mangaMap)
-                        mangaMap = applySort(mangaMap)
-                        sectionLibrary(mangaMap)
-                    } finally {
-                        // NonCancellable so the subtitle can't stay stuck mid-scan if this job is
-                        // superseded or the presenter goes away while it's still waiting.
-                        withContext(NonCancellable + Dispatchers.Main) {
-                            view?.setDownloadCacheScanning(false)
-                        }
+        downloadBadgeJob =
+            presenterScope.launch {
+                if (withContext(Dispatchers.IO) { downloadManager.isCacheInitialized }) return@launch
+                withContext(Dispatchers.Main) { view?.setDownloadCacheScanning(true) }
+                try {
+                    downloadManager.awaitDownloadCacheReady()
+                    // The scan can finish before the initial load does - a warm disk snapshot
+                    // makes awaitDownloadCacheReady() return almost immediately - and reading
+                    // allLibraryItems early would recompute from a stale or empty list.
+                    // Looped because a refresh landing while we wait swaps the job out.
+                    while (libraryJob?.isActive == true) {
+                        libraryJob?.join()
+                    }
+                    setDownloadCount(allLibraryItems)
+                    setDownloadCount(hiddenLibraryItems)
+                    var mangaMap = allLibraryItems
+                    mangaMap = applyFilters(mangaMap)
+                    mangaMap = applySort(mangaMap)
+                    sectionLibrary(mangaMap)
+                } finally {
+                    // NonCancellable so the subtitle can't stay stuck mid-scan if this job is
+                    // superseded or the presenter goes away while it's still waiting.
+                    withContext(NonCancellable + Dispatchers.Main) {
+                        view?.setDownloadCacheScanning(false)
                     }
                 }
-        }
+            }
         if (preferences.showLibrarySearchSuggestions().isNotSet()) {
             DelayedLibrarySuggestionsJob.setupTask(context, true)
         } else if (preferences.showLibrarySearchSuggestions().get() &&
@@ -255,24 +259,33 @@ class LibraryPresenter(
 
     /** Get favorited manga for library and sort and filter it */
     fun getLibrary() {
-        if (categories.isEmpty()) {
-            val dbCategories = db.getCategories().executeAsBlocking()
-            if ((dbCategories + Category.createDefault(context)).distinctBy { it.order }.size != dbCategories.size + 1) {
-                reorderCategories(dbCategories)
-            }
-            categories = lastCategories ?: db.getCategories().executeAsBlocking().toMutableList()
-        }
         libraryJob?.cancel()
         sortFilterJob?.cancel()
-        // Only supersede the pending badge refresh once the cache is actually ready - this load
-        // then already computes correct counts. While it's still cold that job is the only thing
-        // that will fix the badges, so it has to outlive the refresh.
-        if (downloadManager.isCacheInitialized) {
-            downloadBadgeJob?.cancel()
-        }
         libraryJob =
             presenterScope.launch {
-                val (library, hiddenItems) = withContext(Dispatchers.IO) { getLibraryFromDB() }
+                if (categories.isEmpty()) {
+                    val loaded =
+                        withContext(Dispatchers.IO) {
+                            val dbCategories = db.getCategories().executeAsBlocking()
+                            if ((dbCategories + Category.createDefault(context)).distinctBy { it.order }.size !=
+                                dbCategories.size + 1
+                            ) {
+                                reorderCategories(dbCategories)
+                            }
+                            lastCategories ?: db.getCategories().executeAsBlocking().toMutableList()
+                        }
+                    withContext(Dispatchers.Main) { if (categories.isEmpty()) categories = loaded }
+                }
+                val (library, hiddenItems) =
+                    withContext(Dispatchers.IO) {
+                        // Only supersede the pending badge refresh once the cache is actually ready - this
+                        // load then already computes correct counts. While it's still cold that job is the
+                        // only thing that will fix the badges, so it has to outlive the refresh.
+                        if (downloadManager.isCacheInitialized) {
+                            downloadBadgeJob?.cancel()
+                        }
+                        getLibraryFromDB()
+                    }
                 setDownloadCount(library)
                 setUnreadBadge(library)
                 setSourceLanguage(library)

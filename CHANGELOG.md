@@ -86,6 +86,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Library selection: a selected cover shrinks into a soft frame with a check (as in Google Photos) instead of the whole tile turning blue, and pressing a cover shows a light neutral layer on the cover only.
 - Page transitions follow Material 3: opening and closing a page uses the shared axis (a short 30dp slide with a fade-through) and switching bottom tabs uses fade-through. The app bar moves with the page, so a page such as Settings changes as a whole instead of only its content swapping under a fixed bar.
 - Menus: every menu (the main ⋮, toolbar overflows, popups) is one Material 3 menu: surface container color, 16dp corners, an icon on each item, no blur or dim behind it.
 - Sheets: every bottom sheet uses the Material 3 container (surface container low, 28dp top corners) and the Material 3 drag handle; modal sheets get a handle that can be tapped to expand or collapse and is read by TalkBack.

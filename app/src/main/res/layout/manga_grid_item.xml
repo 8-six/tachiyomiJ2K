@@ -13,12 +13,14 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@drawable/library_grid_selector"
-        android:foreground="@drawable/library_grid_selector_overlay"
+        android:duplicateParentState="true"
         android:orientation="vertical">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card"
             android:layout_width="match_parent"
+            android:duplicateParentState="true"
+            app:cardForegroundColor="@color/library_cover_state"
             app:strokeColor="@color/library_stroke_selector"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"

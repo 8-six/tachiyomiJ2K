@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item  android:alpha=".54" android:color="?attr/colorOnPrimary" android:state_selected="true"/>
+    <!-- 8SIX: readable on the soft selection frame -->
+    <item android:alpha=".72" android:color="?attr/colorOnSecondaryContainer" android:state_selected="true"/>
     <item android:color="?android:textColorSecondary"/>
 </selector>

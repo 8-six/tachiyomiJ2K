@@ -244,17 +244,29 @@ class LibraryGridHolder(
 
     override fun toggleActivation() {
         super.toggleActivation()
-        setSelected(adapter.isSelected(flexibleAdapterPosition))
+        setSelected(adapter.isSelected(flexibleAdapterPosition), animate = true)
     }
 
-    fun setSelected(isSelected: Boolean) {
+    fun setSelected(
+        isSelected: Boolean,
+        animate: Boolean = false,
+    ) {
         with(binding) {
-            val strokeWidth =
-                when {
-                    isSelected -> 3.dpToPx
-                    adapter.showOutline -> 1.dpToPx
-                    else -> 0
-                }
+            // 8SIX: Photos style: the selected cover shrinks into its soft frame; no thick outline
+            val scale = if (isSelected) SELECTED_SCALE else 1f
+            card.animate().cancel()
+            if (animate) {
+                card
+                    .animate()
+                    .scaleX(scale)
+                    .scaleY(scale)
+                    .setDuration(SELECT_DURATION)
+                    .start()
+            } else {
+                card.scaleX = scale
+                card.scaleY = scale
+            }
+            val strokeWidth = if (adapter.showOutline) 1.dpToPx else 0
             if (card.strokeWidth != strokeWidth) {
                 card.strokeWidth = strokeWidth
             }
@@ -320,6 +332,11 @@ class LibraryGridHolder(
         super.onItemReleased(position)
         binding.card.isDragged = false
         binding.unreadDownloadBadge.badgeView.isDragged = false
+    }
+
+    private companion object {
+        const val SELECTED_SCALE = 0.88f
+        const val SELECT_DURATION = 150L
     }
 }
 

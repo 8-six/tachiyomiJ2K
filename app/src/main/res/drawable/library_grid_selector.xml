@@ -1,33 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 8SIX: a selected tile sits in a soft secondary container frame (Photos style). Pressing it is a neutral state
+     layer on the cover (library_cover_state), so the ripple here is transparent; it stays a ripple because
+     setBGAndFG insets its layer per library layout -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="?colorControlHighlight">
-    <item android:id="@android:id/mask"
-        android:top="4dp"
-        android:bottom="0dp"
-        android:left="4dp"
-        android:right="4dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="12dp" />
-            <solid android:color="?colorPrimary" />
-        </shape>
-    </item>
-    <item
-        android:top="4dp"
-        android:bottom="0dp"
-        android:left="4dp"
-        android:right="4dp">
+    android:color="@android:color/transparent">
+    <item>
         <selector>
             <item android:state_selected="true">
                 <shape android:shape="rectangle">
-                    <corners android:radius="12dp" />
-                    <solid android:color="?colorPrimary" />
+                    <corners android:radius="16dp" />
+                    <solid android:color="?attr/colorSecondaryContainer" />
                 </shape>
             </item>
-
             <item android:state_activated="true">
                 <shape android:shape="rectangle">
-                    <corners android:radius="12dp" />
-                    <solid android:color="?colorPrimary" />
+                    <corners android:radius="16dp" />
+                    <solid android:color="?attr/colorSecondaryContainer" />
                 </shape>
             </item>
         </selector>

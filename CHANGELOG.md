@@ -24,6 +24,12 @@ All notable changes to Tachi are recorded here. The format follows
 - `:source-api`: host side of the extension ABI, from the J2K sources plus the tachiyomix 1.7
   additions. `ExtensionAbiContractTest` checks 237 member references taken from 15 real Keiyoushi
   APKs. Not run against a real extension on a device.
+- Extension host classpath and release keep rules: `:source-api` now provides
+  kotlinx-serialization-json-okio and okio directly, and `source-api/consumer-rules.pro` with
+  `app/proguard-rules.pro` keeps the host API and the libraries all 15 sampled Keiyoushi APKs
+  resolve from the host (Kotlin stdlib, coroutines, serialization, OkHttp/Brotli/Zstd, Okio, jsoup,
+  RxJava, androidx.preference, Injekt, quickjs). `ExtensionClasspathContractTest` fails when one of
+  those libraries leaves the host classpath. Not run on a device.
 - `:core:network`: OkHttp client with DNS-over-HTTPS (8 providers), a cookie jar, Cloudflare
   handling through a `ChallengeSolver` interface, an optional FlareSolverr interceptor and rate
   limiting, ported from J2K. Verified with MockWebServer and Robolectric; no real DNS, Cloudflare,
@@ -55,6 +61,15 @@ All notable changes to Tachi are recorded here. The format follows
   Manifest adds `REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` and
   `POST_NOTIFICATIONS`. Verified by JVM tests and `assembleDebug`; not run on a device. No runtime
   prompt for the notification permission yet, so Android 13 and later shows none.
+- Install confirmation: when the app is in the background, `SystemExtensionInstaller` posts a
+  notification that opens the system confirmation, and an install that nobody confirms ends after 5
+  minutes (`ConfirmationTimeout`). A blocked unknown-sources install maps to
+  `UnknownSourcesNotAllowed`. Checked on a Samsung SM-A546E (Android 16) with a real Keiyoushi
+  extension: confirmation from the notification, install and reload worked. The app has no screen
+  yet that sends the user to the unknown-sources setting.
+- Debug builds ship `DebugExtensionReceiver`, driven by `adb shell am broadcast`, to run refresh,
+  trust, install and a popular-titles call without a UI. On the same device the Keiyoushi index
+  (1728 extensions) loaded, MangaDex (62 sources) loaded and returned 20 popular titles.
 - `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits. RAR
   and CBR read through junrar 8.0.0, as in J2K. Verified with generated fixtures and an `unrar`
   check of the RAR fixture; no device or SAF run.

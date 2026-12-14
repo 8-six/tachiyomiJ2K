@@ -395,6 +395,23 @@ and no device run.
 - **J2K**: no limit, not re-checked. **Tachi**: exponential backoff from 30 minutes, 3 retries, then
   the next period.
 
+### D-43 An unconfirmed install ends after 5 minutes and shows a notification
+
+- **J2K**: not re-checked.
+- **Tachi**: `SystemExtensionInstaller` posts a notification with the confirmation intent and
+  abandons the session after 5 minutes (`ConfirmationTimeout`). Device run, 2026-12-14: with the app
+  in the background no dialog opened and the install stayed at Installing; with the notification the
+  install finished.
+- **Why**: Android blocks activity starts from the background.
+
+### D-44 The host provides kotlinx-serialization-json-okio and Okio
+
+- **J2K**: `app/build.gradle.kts` lists `kotlinx-serialization-json-okio` and `okio`. Tachi lacked
+  them: MangaDex failed on a device with `NoClassDefFoundError:
+  kotlinx/serialization/json/okio/OkioStreamsKt`. This is a parity fix.
+- **Evidence**: device run after the fix, MangaDex returned 20 popular titles. A dex scan of the 15
+  real APKs found 0 external classes missing in the debug and nightly APKs (423 classes).
+
 Not wired to a UI: the notification permission prompt, the settings to turn the check off. Not wired
 yet: the Metro bindings, the `App` registration of the receiver, WorkManager, notifications and
 storage of the notified set. `LibCompatibility` has no 1.3 or 1.5 entries because the 1.7.0-pr1

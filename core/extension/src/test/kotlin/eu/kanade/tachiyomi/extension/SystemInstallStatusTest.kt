@@ -21,6 +21,13 @@ class SystemInstallStatusTest {
     }
 
     @Test
+    fun `a blocked status reports that unknown sources are not allowed`() {
+        val failure = SystemInstallStatus.failureOf(PackageInstaller.STATUS_FAILURE_BLOCKED, "blocked")
+
+        assertEquals(InstallFailure.UnknownSourcesNotAllowed("blocked"), failure)
+    }
+
+    @Test
     fun `only the pending user action status keeps the install open`() {
         assertTrue(SystemInstallStatus.isPendingUserAction(PackageInstaller.STATUS_PENDING_USER_ACTION))
         assertFalse(SystemInstallStatus.isPendingUserAction(PackageInstaller.STATUS_FAILURE))

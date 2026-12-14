@@ -35,4 +35,15 @@ sealed interface InstallFailure {
         val status: Int,
         val message: String?,
     ) : InstallFailure
+
+    /**
+     * The system blocked the install, usually because the app may not install unknown apps. The user must allow it in
+     * the app's install unknown apps setting. [message] is the text the system gave, if any.
+     */
+    data class UnknownSourcesNotAllowed(
+        val message: String?,
+    ) : InstallFailure
+
+    /** The user did not confirm the system install before the confirmation timeout elapsed. */
+    data object ConfirmationTimeout : InstallFailure
 }

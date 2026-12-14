@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -15,6 +16,8 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import kotlin.coroutines.resume
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Installs through a [PackageInstaller] session, so the system installs the extension for the whole device and the
@@ -26,6 +29,8 @@ import kotlin.coroutines.resume
 class SystemExtensionInstaller(
     private val context: Context,
     private val ioDispatcher: CoroutineDispatcher,
+    private val notifier: InstallConfirmationNotifier,
+    private val confirmationTimeout: Duration = 5.minutes,
 ) : ExtensionInstaller {
     override suspend fun install(
         apk: File,
@@ -45,6 +50,8 @@ class SystemExtensionInstaller(
         } catch (e: IOException) {
             InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message)
         } finally {
+            notifier.cancel()
+
             // Abandoning a committed session is a no-op, so this only matters when the install did not finish.
             abandon(installer, sessionId)
         }
@@ -105,42 +112,44 @@ class SystemExtensionInstaller(
         installer: PackageInstaller,
         sessionId: Int,
     ): InstallFailure? =
-        suspendCancellableCoroutine { continuation ->
-            val action = "${context.packageName}.EXTENSION_INSTALL.${UUID.randomUUID()}"
+        awaitConfirmationOrTimeout(confirmationTimeout) {
+            suspendCancellableCoroutine { continuation ->
+                val action = "${context.packageName}.EXTENSION_INSTALL.${UUID.randomUUID()}"
 
-            val receiver =
-                object : BroadcastReceiver() {
-                    override fun onReceive(
-                        context: Context,
-                        intent: Intent,
-                    ) {
-                        onStatus(intent) { failure ->
-                            unregister(this)
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(
+                            context: Context,
+                            intent: Intent,
+                        ) {
+                            onStatus(intent) { failure ->
+                                unregister(this)
 
-                            // A second broadcast that was already queued must not resume twice.
-                            if (continuation.isActive) {
-                                continuation.resume(failure)
+                                // A second broadcast that was already queued must not resume twice.
+                                if (continuation.isActive) {
+                                    continuation.resume(failure)
+                                }
                             }
                         }
                     }
+
+                register(receiver, action)
+                continuation.invokeOnCancellation { unregister(receiver) }
+
+                val callback =
+                    PendingIntent.getBroadcast(
+                        context,
+                        sessionId,
+                        Intent(action).setPackage(context.packageName),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                    )
+
+                try {
+                    installer.openSession(sessionId).use { it.commit(callback.intentSender) }
+                } catch (e: SecurityException) {
+                    unregister(receiver)
+                    continuation.resume(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
                 }
-
-            register(receiver, action)
-            continuation.invokeOnCancellation { unregister(receiver) }
-
-            val callback =
-                PendingIntent.getBroadcast(
-                    context,
-                    sessionId,
-                    Intent(action).setPackage(context.packageName),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
-                )
-
-            try {
-                installer.openSession(sessionId).use { it.commit(callback.intentSender) }
-            } catch (e: SecurityException) {
-                unregister(receiver)
-                continuation.resume(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
             }
         }
 
@@ -152,23 +161,33 @@ class SystemExtensionInstaller(
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
 
         if (SystemInstallStatus.isPendingUserAction(status)) {
-            confirmationIntent(intent)?.let { confirm -> startConfirmation(confirm, onFinal) }
+            val confirm = confirmationIntent(intent)
+
+            if (confirm == null) {
+                onFinal(
+                    InstallFailure.SystemRefused(
+                        status = PackageInstaller.STATUS_FAILURE,
+                        message = "The system sent a pending install without a confirmation intent",
+                    ),
+                )
+            } else {
+                // A background activity start is dropped without an error, so the notification is the only path.
+                notifier.show(confirm)
+                startConfirmation(confirm)
+            }
         } else {
             onFinal(SystemInstallStatus.failureOf(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)))
         }
     }
 
-    // The system can refuse a start from the background. That must end the install, not crash the receiver.
-    private fun startConfirmation(
-        confirm: Intent,
-        onFinal: (InstallFailure?) -> Unit,
-    ) {
+    // The system can refuse a start from the background. The notification still lets the user confirm.
+    private fun startConfirmation(confirm: Intent) {
         try {
             context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
-            onFinal(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
+            Log.w(TAG, "The system install confirmation activity is missing", e)
         } catch (e: SecurityException) {
-            onFinal(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
+            Log.w(TAG, "Starting the system install confirmation was refused", e)
         }
     }
 
@@ -192,5 +211,9 @@ class SystemExtensionInstaller(
             @Suppress("DEPRECATION", "UnspecifiedRegisterReceiverFlag") // The flag needs API 33.
             context.registerReceiver(receiver, filter)
         }
+    }
+
+    private companion object {
+        const val TAG = "SystemExtensionInstaller"
     }
 }

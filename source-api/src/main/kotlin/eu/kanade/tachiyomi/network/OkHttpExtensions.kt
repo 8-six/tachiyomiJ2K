@@ -176,7 +176,7 @@ fun OkHttpClient.newCachelessCallWithProgress(
 context(json: Json)
 inline fun <reified T> Response.parseAs(): T = decodeFromJsonResponse(serializer(), this)
 
-// Streaming decode avoids buffering the whole response; json-okio is not a dependency.
+// Streaming decode avoids buffering the whole response.
 @OptIn(ExperimentalSerializationApi::class)
 context(json: Json)
 fun <T> decodeFromJsonResponse(

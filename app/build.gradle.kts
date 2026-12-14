@@ -77,7 +77,6 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.extension)
     implementation(projects.core.network)
-    implementation(projects.core.extension)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

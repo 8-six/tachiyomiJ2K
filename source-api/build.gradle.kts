@@ -8,6 +8,10 @@ plugins {
 android {
     namespace = "eu.kanade.tachiyomi.source.api"
 
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
+
     lint {
         // The transitive androidx.preference dependency ships an obsolete lifecycle lint check.
         disable += "ObsoleteLintCustomCheck"
@@ -27,7 +31,9 @@ dependencies {
     api(libs.jsoup)
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.serialization.json)
+    api(libs.kotlinx.serialization.json.okio)
     api(libs.okhttp)
+    api(libs.okio)
     api(libs.rxjava)
 
     implementation(libs.quickjs.kt.android)

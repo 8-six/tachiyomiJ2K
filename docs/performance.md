@@ -16,9 +16,17 @@ Machine: Linux x86_64, 16 GB RAM, `--max-workers=2`, Gradle heap 2 GB. Task set:
 
 Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkReleaseApkSize`.
 
-| Date       | Commit    | Universal | arm64-v8a | Budget   | Notes                                               |
-| ---------- | --------- | --------- | --------- | -------- | --------------------------------------------------- |
-| 2026-12-13 | bootstrap | 2473 KiB  | 2424 KiB  | 3072 KiB | Release, R8 full mode, resource shrinking, unsigned |
+| Date       | Commit    | Universal | arm64-v8a | Budget    | Notes                                               |
+| ---------- | --------- | --------- | --------- | --------- | --------------------------------------------------- |
+| 2026-12-14 | next      | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |
+| 2026-12-13 | bootstrap | 2473 KiB  | 2424 KiB  | 3072 KiB  | Release, R8 full mode, resource shrinking, unsigned |
+
+Why the budget rose from 3072 KiB to 17408 KiB: extensions load against the app's own classes, so
+the keep rules in `app/proguard-rules.pro` and `source-api/consumer-rules.pro` stop R8 from removing
+Kotlin, coroutines, serialization, OkHttp, Okio, Jsoup, Injekt and RxJava. The arm64-v8a APK
+(unzipped sizes, 2026-12-14): `classes.dex` 7.4 MiB, `libquickjs.so` 0.95 MiB, `libzstd-kmp.so` 0.70
+MiB, `assets/novel/runtime.js` 0.61 MiB (0.19 MiB compressed). Measured with `unzip -lv`; not
+compared with the J2K release APK.
 
 ## Microbenchmarks
 

@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.extension.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionPackages
 import eu.kanade.tachiyomi.extension.ExtensionTrust
+import eu.kanade.tachiyomi.extension.InstallConfirmationNotifier
 import eu.kanade.tachiyomi.extension.InstallerApkVerifier
 import eu.kanade.tachiyomi.extension.InstallerDownloader
 import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
@@ -43,8 +44,14 @@ object ExtensionInstallBindings {
     @Provides
     fun provideSystemInstaller(
         application: Application,
+        notifier: InstallConfirmationNotifier,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): SystemExtensionInstaller = SystemExtensionInstaller(application, ioDispatcher)
+    ): SystemExtensionInstaller =
+        SystemExtensionInstaller(
+            context = application,
+            ioDispatcher = ioDispatcher,
+            notifier = notifier,
+        )
 
     @Provides
     fun providePrivateInstaller(

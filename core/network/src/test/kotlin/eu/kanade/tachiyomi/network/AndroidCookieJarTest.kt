@@ -1,0 +1,101 @@
+package eu.kanade.tachiyomi.network
+
+import okhttp3.Cookie
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class AndroidCookieJarTest {
+    private val jar = AndroidCookieJar()
+    private val httpsUrl = "https://example.com/page".toHttpUrl()
+
+    @Before
+    fun setUp() {
+        jar.removeAll()
+    }
+
+    @Test
+    fun `saved cookies are returned for the same host only`() {
+        val cookie =
+            Cookie
+                .Builder()
+                .name("session")
+                .value("s1")
+                .domain("example.com")
+                .path("/")
+                .build()
+
+        jar.saveFromResponse(httpsUrl, listOf(cookie))
+        val sameHost = jar.loadForRequest(httpsUrl)
+        val otherHost = jar.loadForRequest("https://other.example/page".toHttpUrl())
+
+        assertEquals(listOf("s1"), sameHost.map { it.value })
+        assertTrue(otherHost.isEmpty())
+    }
+
+    @Test
+    fun `a cookie for another domain is not saved`() {
+        val foreign =
+            Cookie
+                .Builder()
+                .name("session")
+                .value("secret")
+                .domain("other.example")
+                .path("/")
+                .build()
+
+        jar.saveFromResponse(httpsUrl, listOf(foreign))
+
+        assertTrue(jar.get(httpsUrl).isEmpty())
+    }
+
+    @Test
+    fun `a secure cookie is not saved for a plain http url`() {
+        val secure =
+            Cookie
+                .Builder()
+                .name("session")
+                .value("secret")
+                .domain("example.com")
+                .path("/")
+                .secure()
+                .build()
+        val httpUrl = "http://example.com/".toHttpUrl()
+
+        jar.saveFromResponse(httpUrl, listOf(secure))
+
+        assertTrue(jar.get(httpUrl).isEmpty())
+    }
+
+    @Test
+    fun `remove counts only the selected cookie names`() {
+        val dish =
+            Cookie
+                .Builder()
+                .name("a")
+                .value("1")
+                .domain("example.com")
+                .path("/")
+                .build()
+        val second =
+            Cookie
+                .Builder()
+                .name("b")
+                .value("2")
+                .domain("example.com")
+                .path("/")
+                .build()
+
+        jar.saveFromResponse(httpsUrl, listOf(dish, second))
+        val removed = jar.remove(httpsUrl, listOf("a"), 0)
+        val removedAll = jar.remove(httpsUrl)
+
+        assertEquals(1, removed)
+        assertEquals(2, removedAll)
+    }
+}

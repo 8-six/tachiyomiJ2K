@@ -4,6 +4,15 @@ plugins {
 
 android {
     namespace = "eu.kanade.tachiyomi.core.network"
+
+    lint {
+        // The transitive androidx.preference dependency ships an obsolete lifecycle lint check.
+        disable += "ObsoleteLintCustomCheck"
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -12,5 +21,8 @@ dependencies {
     implementation(libs.okhttp.brotli)
     implementation(libs.okhttp.dnsoverhttps)
     implementation(libs.okhttp.zstd)
+    testImplementation(libs.junit4)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }

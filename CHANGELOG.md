@@ -24,6 +24,10 @@ All notable changes to Tachi are recorded here. The format follows
 - `:source-api`: host side of the extension ABI, from the J2K sources plus the tachiyomix 1.7
   additions. `ExtensionAbiContractTest` checks 237 member references taken from 15 real Keiyoushi
   APKs. Not run against a real extension on a device.
+- `:core:network`: OkHttp client with DNS-over-HTTPS (8 providers), a cookie jar, Cloudflare
+  handling through a `ChallengeSolver` interface, an optional FlareSolverr interceptor and rate
+  limiting, ported from J2K. Verified with MockWebServer and Robolectric; no real DNS, Cloudflare,
+  FlareSolverr or device run.
 - `:source-novel-plugins`: LNReader plugin runtime ported from J2K, with per-plugin cookies, a
   public-only network policy and size and time limits on the JS bridge. Verified offline with 13
   recorded plugin fixtures; not run in a WebView or on a device.

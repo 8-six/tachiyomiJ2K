@@ -1,2 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<full-backup-content />
+<full-backup-content>
+    <!-- Trust is decided on the device that holds the extension. -->
+    <exclude domain="sharedpref" path="trusted_extensions.xml" />
+</full-backup-content>

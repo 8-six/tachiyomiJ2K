@@ -378,9 +378,27 @@ and no device run.
 - **Tachi**: also skips untrusted packages and offers whose lib version is outside 1.3 to 1.7 or NaN
   (see D-05).
 
-Not wired yet: the Metro bindings, the `App` registration of the receiver, WorkManager,
-notifications and storage of the notified set. `LibCompatibility` has no 1.3 or 1.5 entries because
-the 1.7.0-pr1 stubs carry no `@since` for them.
+### D-40 A private install keeps the previous copy for rollback
+
+- **J2K**: keeps one copy, no rollback.
+- **Tachi**: `PrivateExtensionStore` copies the current file to `<pkg>.prev` before it replaces it;
+  `rollback` restores it. Nothing calls `rollback` yet. `PrivateExtensionStoreTest`.
+
+### D-41 Extension trust decisions are excluded from backup
+
+- **J2K**: not re-checked.
+- **Tachi**: `trusted_extensions.xml` is excluded from backup and device transfer rules.
+- **Why**: a restored trust decision would apply to an extension that the new device never reviewed.
+
+### D-42 The update worker retries three times at most
+
+- **J2K**: no limit, not re-checked. **Tachi**: exponential backoff from 30 minutes, 3 retries, then
+  the next period.
+
+Not wired to a UI: the notification permission prompt, the settings to turn the check off. Not wired
+yet: the Metro bindings, the `App` registration of the receiver, WorkManager, notifications and
+storage of the notified set. `LibCompatibility` has no 1.3 or 1.5 entries because the 1.7.0-pr1
+stubs carry no `@since` for them.
 
 ## Platform
 

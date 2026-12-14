@@ -81,6 +81,48 @@ class PrivateExtensionStoreTest {
     }
 
     @Test
+    fun `keeps the replaced file as the previous copy`() {
+        val store = store()
+
+        installed[TEST_PACKAGE] = extensionPackage(versionCode = 1)
+        store.install(apk("one", extensionPackage(versionCode = 1)), packages)
+        store.install(apk("two", extensionPackage(versionCode = 2)), packages)
+
+        assertTrue(store.hasPrevious(TEST_PACKAGE))
+        assertEquals(listOf(store.file(TEST_PACKAGE)), store.files())
+    }
+
+    @Test
+    fun `a first install and a replacement of a shared package keep no previous copy`() {
+        val store = store()
+
+        installed[TEST_PACKAGE] = extensionPackage(versionCode = 1)
+        store.install(apk("one", extensionPackage(versionCode = 2)), packages)
+
+        assertFalse(store.hasPrevious(TEST_PACKAGE))
+    }
+
+    @Test
+    fun `rollback restores the previous copy and keeps the failed one aside`() {
+        val store = store()
+
+        installed[TEST_PACKAGE] = extensionPackage(versionCode = 1)
+        store.install(apk("one", extensionPackage(versionCode = 1)), packages)
+        store.install(apk("two", extensionPackage(versionCode = 2)), packages)
+
+        assertTrue(store.rollback(TEST_PACKAGE))
+        assertEquals("one", store.file(TEST_PACKAGE).readText())
+        assertEquals("two", File(File(directory, "exts"), "$TEST_PACKAGE.failed").readText())
+        assertFalse(store.hasPrevious(TEST_PACKAGE))
+        assertFalse(store.rollback(TEST_PACKAGE))
+    }
+
+    @Test
+    fun `a package name that could leave the directory has no rollback`() {
+        assertTrue(runCatching { store().rollback("../x") }.isFailure)
+    }
+
+    @Test
     fun `rejects a downgrade and keeps the installed file`() {
         val store = store()
 
@@ -200,8 +242,13 @@ class PrivateExtensionStoreTest {
 
         store.install(apk("one", extensionPackage()), packages)
 
+        store.install(apk("two", extensionPackage(versionCode = 2)), packages)
+        installed[TEST_PACKAGE] = extensionPackage(versionCode = 1)
+        store.install(apk("three", extensionPackage(versionCode = 3)), packages)
+
         assertTrue(store.uninstall(TEST_PACKAGE))
         assertTrue(store.files().isEmpty())
+        assertFalse(store.hasPrevious(TEST_PACKAGE))
     }
 
     @Test

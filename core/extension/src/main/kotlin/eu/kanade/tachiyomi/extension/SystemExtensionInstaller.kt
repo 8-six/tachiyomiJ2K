@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension
 
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -31,7 +32,12 @@ class SystemExtensionInstaller(
         extension: ExtensionPackage,
     ): InstallFailure? {
         val installer = context.packageManager.packageInstaller
-        val sessionId = createSession(installer, extension.pkgName)
+        val sessionId =
+            try {
+                createSession(installer, extension.pkgName)
+            } catch (e: IOException) {
+                return InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message)
+            }
 
         return try {
             withContext(ioDispatcher) { write(installer, sessionId, apk) }
@@ -110,7 +116,11 @@ class SystemExtensionInstaller(
                     ) {
                         onStatus(intent) { failure ->
                             unregister(this)
-                            continuation.resume(failure)
+
+                            // A second broadcast that was already queued must not resume twice.
+                            if (continuation.isActive) {
+                                continuation.resume(failure)
+                            }
                         }
                     }
                 }
@@ -142,11 +152,23 @@ class SystemExtensionInstaller(
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
 
         if (SystemInstallStatus.isPendingUserAction(status)) {
-            confirmationIntent(intent)?.let { confirm ->
-                context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
+            confirmationIntent(intent)?.let { confirm -> startConfirmation(confirm, onFinal) }
         } else {
             onFinal(SystemInstallStatus.failureOf(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)))
+        }
+    }
+
+    // The system can refuse a start from the background. That must end the install, not crash the receiver.
+    private fun startConfirmation(
+        confirm: Intent,
+        onFinal: (InstallFailure?) -> Unit,
+    ) {
+        try {
+            context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: ActivityNotFoundException) {
+            onFinal(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
+        } catch (e: SecurityException) {
+            onFinal(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
         }
     }
 

@@ -1,10 +1,46 @@
 package eu.kanade.tachiyomi.di
 
+import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import eu.kanade.tachiyomi.data.extension.ExtensionStartup
+import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
+import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
+import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.extension.ExtensionRepoClient
+import eu.kanade.tachiyomi.extension.ExtensionTrust
+import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
+import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
 import eu.kanade.tachiyomi.ui.start.StartViewModel
 
 @DependencyGraph(AppScope::class)
 interface AppGraph {
     val startViewModel: StartViewModel
+
+    val extensionStartup: ExtensionStartup
+
+    val extensionManager: ExtensionManager
+
+    val extensionUpdateWorkerFactory: ExtensionUpdateWorkerFactory
+
+    val extensionRepoClient: ExtensionRepoClient
+
+    val extensionRepoStore: PreferencesExtensionRepoStore
+
+    val extensionInstallCoordinator: ExtensionInstallCoordinator
+
+    val privateExtensionInstaller: PrivateExtensionInstaller
+
+    val extensionTrust: ExtensionTrust
+
+    val sourceRegistry: SourceRegistry
+
+    @DependencyGraph.Factory
+    fun interface Factory {
+        fun create(
+            @Provides application: Application,
+        ): AppGraph
+    }
 }

@@ -11,6 +11,10 @@ import java.io.File
 /**
  * Runs one extension install: download, verify, install, then trust the signers of what the app installed.
  *
+ * [onInstalled] runs with the package name after the signers are trusted and before [InstallState.Installed]. The host
+ * reloads the package there, because the package broadcast of a system install can arrive first and load the package
+ * as untrusted, and a private install sends no broadcast at all.
+ *
  * The downloaded file is deleted on every exit. The last state is [InstallState.Installed] or [InstallState.Error],
  * except when the collector is cancelled, which stops the install without a final state.
  */
@@ -20,6 +24,7 @@ class ExtensionInstallCoordinator(
     private val installer: ExtensionInstaller,
     private val trust: ExtensionTrust,
     private val ioDispatcher: CoroutineDispatcher,
+    private val onInstalled: suspend (pkgName: String) -> Unit,
 ) {
     fun install(extension: AvailableExtension): Flow<InstallState> =
         flow {
@@ -80,6 +85,7 @@ class ExtensionInstallCoordinator(
 
         return if (failure == null) {
             trust.isTrusted(extension, isInstalledByApp = true)
+            onInstalled(extension.pkgName)
             InstallState.Installed
         } else {
             InstallState.Error(failure)

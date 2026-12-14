@@ -247,6 +247,61 @@ class ExtensionManagerTest {
         }
 
     @Test
+    fun `a legacy repository that fails keeps the entries it gave under its base URL`() =
+        runTest {
+            val manager = manager()
+
+            fetch =
+                {
+                    RepoFetchResult(listOf(offered(pkgName = "a.one", repoUrl = LEGACY_BASE)), emptyList())
+                }
+
+            manager.refreshAvailable()
+            fetch = {
+                RepoFetchResult(emptyList(), listOf(RepoFailure(LEGACY_BASE + LEGACY_INDEX, IOException("offline"))))
+            }
+
+            manager.refreshAvailable()
+
+            assertEquals(listOf("a.one"), manager.available.value.map { it.pkgName })
+        }
+
+    @Test
+    fun `a repository that answers replaces its entries while a failed legacy one keeps them`() =
+        runTest {
+            val manager = manager()
+
+            fetch =
+                {
+                    RepoFetchResult(
+                        extensions =
+                            listOf(
+                                offered(pkgName = "a.old", repoUrl = REPO_A),
+                                offered(pkgName = "b.old", repoUrl = LEGACY_BASE),
+                            ),
+                        failures = emptyList(),
+                    )
+                }
+
+            manager.refreshAvailable()
+            fetch = {
+                RepoFetchResult(
+                    extensions = listOf(offered(pkgName = "a.new", repoUrl = REPO_A)),
+                    failures = listOf(RepoFailure(LEGACY_BASE + LEGACY_INDEX, IOException("offline"))),
+                )
+            }
+
+            manager.refreshAvailable()
+
+            assertEquals(
+                setOf("a.new", "b.old"),
+                manager.available.value
+                    .map { it.pkgName }
+                    .toSet(),
+            )
+        }
+
+    @Test
     fun `a package that the repositories no longer offer becomes obsolete`() =
         runTest {
             val manager = manager()
@@ -311,6 +366,8 @@ class ExtensionManagerTest {
         const val CATALOGUE = "eu.kanade.tachiyomi.extension.TestExtensionSources\$Catalogue"
         const val SPANISH = "eu.kanade.tachiyomi.extension.TestExtensionSources\$Spanish"
         const val REPO_A = "https://a.example/index.min.json"
+        const val LEGACY_BASE = "https://legacy.example/repo"
+        const val LEGACY_INDEX = "/index.min.json"
         const val REPO_B = "https://b.example/index.min.json"
     }
 }

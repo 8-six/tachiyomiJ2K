@@ -48,6 +48,13 @@ All notable changes to Tachi are recorded here. The format follows
   receiver, library compatibility classes, update notification rules and load-failure recovery. Unit
   tests only: the system installer and the receiver have no test and no device run, and nothing is
   wired into the app yet.
+- Extensions wired into `:app`: Metro bindings, repository list and trust decisions in
+  SharedPreferences (default repository: Keiyoushi), package change receiver and background load at
+  start, WorkManager check every 12 h with a notification once per package and version. Private
+  installs keep the previous copy for rollback, and the installer reloads the package after trust.
+  Manifest adds `REQUEST_INSTALL_PACKAGES`, `UPDATE_PACKAGES_WITHOUT_USER_ACTION` and
+  `POST_NOTIFICATIONS`. Verified by JVM tests and `assembleDebug`; not run on a device. No runtime
+  prompt for the notification permission yet, so Android 13 and later shows none.
 - `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits. RAR
   and CBR read through junrar 8.0.0, as in J2K. Verified with generated fixtures and an `unrar`
   check of the RAR fixture; no device or SAF run.

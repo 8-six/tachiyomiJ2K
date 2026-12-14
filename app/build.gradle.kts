@@ -75,6 +75,9 @@ baselineProfile {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.extension)
+    implementation(projects.core.network)
+    implementation(projects.core.extension)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
@@ -84,9 +87,13 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
 
     baselineProfile(projects.benchmark)
 
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }

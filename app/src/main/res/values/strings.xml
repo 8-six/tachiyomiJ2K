@@ -9,4 +9,11 @@
     <string name="start_section_browse">Browse</string>
     <string name="start_section_more">More</string>
     <string name="start_section_selected">Selected</string>
+    <string name="extension_update_channel_name">Extension updates</string>
+    <string name="extension_update_notification_title">Extension updates available</string>
+    <string name="extension_update_notification_single">%1$s has an update</string>
+    <plurals name="extension_update_notification_summary">
+        <item quantity="one">%1$d extension has an update</item>
+        <item quantity="other">%1$d extensions have updates</item>
+    </plurals>
 </resources>

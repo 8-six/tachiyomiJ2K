@@ -29,6 +29,8 @@ class ExtensionInstallCoordinatorTest {
 
     private var archived: ExtensionPackage = extensionPackage(versionCode = 3)
     private var installFailure: InstallFailure? = null
+    private var onInstallerRan: suspend () -> Unit = {}
+    private var onInstalled: suspend (String) -> Unit = {}
 
     private val packages =
         object : ExtensionPackages {
@@ -46,6 +48,7 @@ class ExtensionInstallCoordinatorTest {
                 extension: ExtensionPackage,
             ): InstallFailure? {
                 installed += apk.readText()
+                onInstallerRan()
 
                 return installFailure
             }
@@ -85,6 +88,7 @@ class ExtensionInstallCoordinatorTest {
             installer = installer,
             trust = trust,
             ioDispatcher = pool,
+            onInstalled = { pkgName -> onInstalled(pkgName) },
         ).install(extension).toList()
 
     private fun downloaded() = File(root, "dl").list().orEmpty().toList()
@@ -99,6 +103,66 @@ class ExtensionInstallCoordinatorTest {
             assertEquals(listOf("apk-bytes"), installed)
             assertEquals(emptyList<String>(), downloaded())
             assertTrue(trust.isTrusted(extensionPackage(versionCode = 99), isInstalledByApp = false))
+        }
+
+    @Test
+    fun `reports the installed package after it trusted the signers`() =
+        runTest {
+            val calls = mutableListOf<Pair<String, Boolean>>()
+
+            onInstalled = { pkgName ->
+                calls += pkgName to trust.isTrusted(extensionPackage(versionCode = 99), isInstalledByApp = false)
+            }
+
+            run()
+
+            assertEquals(listOf(TEST_PACKAGE to true), calls)
+        }
+
+    @Test
+    fun `does not report a package that failed to install`() =
+        runTest {
+            val calls = mutableListOf<String>()
+
+            installFailure = InstallFailure.SystemRefused(status = 1, message = "blocked")
+            onInstalled = { calls += it }
+
+            run()
+
+            assertTrue(calls.isEmpty())
+        }
+
+    @Test
+    fun `a package that the broadcast loaded as untrusted is loaded again after the install`() =
+        runTest {
+            val fakePackages = FakeExtensionPackages()
+            val manager =
+                ExtensionManager(
+                    packages = fakePackages,
+                    loader =
+                        ExtensionLoader(
+                            trust = trust,
+                            classLoaderFactory = { requireNotNull(javaClass.classLoader) },
+                            isNsfwAllowed = { false },
+                        ),
+                    extensionTrust = trust,
+                    registry = SourceRegistry(),
+                    fetchAvailable = { RepoFetchResult(emptyList(), emptyList()) },
+                    isInstalledByApp = { false },
+                    ioDispatcher = pool,
+                )
+
+            // The package broadcast of a system install reaches the manager before the coordinator trusts the signer.
+            onInstallerRan = {
+                fakePackages.install(archived)
+                manager.onPackageAdded(TEST_PACKAGE)
+            }
+
+            onInstalled = { manager.onPackageAdded(it) }
+
+            assertEquals(InstallState.Installed, run().last())
+            assertEquals(listOf(TEST_PACKAGE), manager.installed.value.map { it.pkgName })
+            assertTrue(manager.untrusted.value.isEmpty())
         }
 
     @Test

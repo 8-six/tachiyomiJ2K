@@ -75,6 +75,7 @@ baselineProfile {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.download)
     implementation(projects.core.extension)
     implementation(projects.core.network)
 

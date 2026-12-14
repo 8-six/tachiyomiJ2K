@@ -7,6 +7,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- `SafDownloadStorage` stores downloads in a folder picked through the Storage Access Framework,
+  with no new dependency (J2K uses UniFile). It refuses a name the provider changed ("name (1)" or
+  an added extension), because the download layout depends on exact names, and reports no free
+  space, so the pre-download space check is skipped. Checked on a Samsung SM-A546E on 2026-12-14
+  with the debug `DebugSafActivity`: write and read of 300 KB, truncating overwrite, rename, move
+  across folders, list and recursive delete passed, again after a restart with the persisted grant.
+  Not wired to downloads yet; no JVM test covers it.
+
 - Cloudflare challenges are solved in a hidden WebView (`WebViewChallengeSolver`), replacing the
   solver that always gave up. It follows J2K: 30 s limit, success only with a new `cf_clearance`
   cookie, and an early stop when the WebView gets the page without a challenge. Checked on a Samsung

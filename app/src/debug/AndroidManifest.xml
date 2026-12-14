@@ -8,6 +8,10 @@
             android:name="eu.kanade.tachiyomi.debug.DebugExtensionReceiver"
             android:exported="true"
             tools:ignore="ExportedReceiver" />
+
+        <activity
+            android:name="eu.kanade.tachiyomi.debug.DebugSafActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

@@ -490,6 +490,17 @@ and no device run.
 - **Evidence**: 24 domain tests and 6 data tests with injected failure. Not compared with J2K on a
   device.
 
+### D-59 SAF storage without UniFile, and strict names
+
+- **J2K**: downloads go through `com.github.tachiyomiorg:unifile` (`UniFile`), which accepts the
+  name the provider returns.
+- **Tachi**: `SafDownloadStorage` calls `DocumentsContract` directly. When the provider stores a
+  different name ("name (1)", an added extension), it deletes the new document and fails, because
+  the download index and layout match exact names. `availableBytes` returns null, so the free-space
+  check is skipped on SAF.
+- **Evidence**: `DebugSafActivity` on a Samsung SM-A546E, 2026-12-14: write, overwrite, rename, move
+  across folders, list and delete passed. Not compared with J2K on a device.
+
 Not wired to a UI: the notification permission prompt and a switch for `automatic_ext_updates`; the
 preference itself is stored and enforced by the scheduler and worker. Metro bindings, the receiver,
 WorkManager, notifications and the notified set are wired.

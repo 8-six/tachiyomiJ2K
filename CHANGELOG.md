@@ -48,6 +48,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Debug builds include `:source-novel-plugins` and a `QUICKJS` receiver action (`DebugNovelProbe`).
+  On a Samsung SM-A546E (Android 16, arm64) on 2026-12-14 it loaded `libquickjs.so`, the bundled
+  `runtime.js`, ran a plugin that parsed HTML with Cheerio and fetched `https://example.com/` over
+  HTTPS (title "Example Domain", 577 chars).
+
 - `RealLegacyBackupTest` restores a backup that the J2K debug app wrote on a Samsung SM-A546E (set
   `TACHI_J2K_BACKUP`; skipped without it). Result on 2026-12-14: 33 entries, 1 category, 3419
   chapters, 27 history rows and 34 tracks restored with 0 ignored items, and an export followed by

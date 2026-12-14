@@ -7,6 +7,7 @@ import android.util.Log
 import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.extension.InstallState
+import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,11 +35,14 @@ class DebugExtensionReceiver : BroadcastReceiver() {
                     "${context.packageName}.TRUST" -> pkg?.let { graph.extensionManager.trust(it) }
                     "${context.packageName}.POPULAR" -> pkg?.let { popular(graph, it) }
                     "${context.packageName}.INSTALL" -> pkg?.let { install(graph, it) }
+                    "${context.packageName}.QUICKJS" -> DebugNovelProbe.run(context, pkg ?: "https://example.com/")
                 }
             } catch (e: IOException) {
-                Log.e(TAG, "failed", e)
+                Log.e(TAG, FAILED, e)
             } catch (e: IllegalStateException) {
-                Log.e(TAG, "failed", e)
+                Log.e(TAG, FAILED, e)
+            } catch (e: NovelPluginException) {
+                Log.e(TAG, FAILED, e)
             }
         }
     }
@@ -121,6 +125,7 @@ class DebugExtensionReceiver : BroadcastReceiver() {
     private companion object {
         const val TAG = "TachiDebug"
         const val EXTRA_PKG = "pkg"
+        const val FAILED = "failed"
 
         @Suppress("InjectDispatcher") // Debug-only receiver created outside the app graph.
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

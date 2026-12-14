@@ -48,6 +48,7 @@ include(
     ":core:database",
     ":core:designsystem",
     ":core:domain",
+    ":core:extension",
     ":core:network",
     ":microbenchmark",
     ":source-api",

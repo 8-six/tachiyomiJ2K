@@ -1,0 +1,31 @@
+plugins {
+    alias(libs.plugins.tachi.android.library)
+}
+
+android {
+    namespace = "eu.kanade.tachiyomi.core.extension"
+
+    lint {
+        // The transitive androidx.preference dependency ships an obsolete lifecycle lint check.
+        disable += "ObsoleteLintCustomCheck"
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    api(projects.sourceApi)
+    api(projects.sourceNovelPlugins)
+    testImplementation(libs.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.quickjs.kt.jvm)
+    testImplementation(libs.robolectric)
+    testRuntimeOnly(libs.junit.vintage.engine)
+}
+
+// Unit tests use quickjs-kt-jvm; the Android artifact would try to load libquickjs.so on the JVM.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "io.github.dokar3", module = "quickjs-kt-android")
+}

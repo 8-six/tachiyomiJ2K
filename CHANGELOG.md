@@ -28,6 +28,10 @@ All notable changes to Tachi are recorded here. The format follows
   handling through a `ChallengeSolver` interface, an optional FlareSolverr interceptor and rate
   limiting, ported from J2K. Verified with MockWebServer and Robolectric; no real DNS, Cloudflare,
   FlareSolverr or device run.
+- `:core:extension`: extension loader (ext-lib 1.3 to 1.7), trust check that needs every signer
+  trusted, private install, and a source registry that serves APK extensions and LNReader plugins
+  through one `Source` interface. Verified with unit tests and Robolectric; no dex load, install or
+  run on a device.
 - `:source-novel-plugins`: LNReader plugin runtime ported from J2K, with per-plugin cookies, a
   public-only network policy and size and time limits on the JS bridge. Verified offline with 13
   recorded plugin fixtures; not run in a WebView or on a device.

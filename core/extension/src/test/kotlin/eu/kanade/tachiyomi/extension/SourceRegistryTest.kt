@@ -54,6 +54,20 @@ class SourceRegistryTest {
         }
 
     @Test
+    fun `the first owner wins a duplicate id and keeps its place when it is replaced`() {
+        val registry = SourceRegistry()
+        val sources = extensionSources()
+        val first = sources.first()
+
+        registry.replace("one", listOf(first))
+        registry.replace("two", sources)
+        registry.replace("one", listOf(first))
+
+        assertSame(first, registry.get(first.id))
+        assertEquals(1 + sources.size, registry.sources.size)
+    }
+
+    @Test
     fun `an owner replaces and removes only its own sources`() {
         val registry = SourceRegistry()
         val first = extensionSources()

@@ -8,20 +8,28 @@ import java.util.concurrent.atomic.AtomicReference
  * [Source]. Each owner (a package name, or `lnreader:<id>`) replaces its own sources and no other's.
  */
 class SourceRegistry {
-    private val owners = AtomicReference<Map<String, List<Source>>>(emptyMap())
+    private val snapshot = AtomicReference(Snapshot(emptyMap()))
 
-    val sources: List<Source> get() = owners.get().values.flatten()
+    val sources: List<Source> get() = snapshot.get().sources
 
-    fun get(id: Long): Source? = sources.firstOrNull { it.id == id }
+    fun get(id: Long): Source? = snapshot.get().byId[id]
 
     fun replace(
         owner: String,
         sources: List<Source>,
     ) {
-        owners.updateAndGet { current -> current + (owner to sources) }
+        snapshot.updateAndGet { current -> Snapshot(current.owners + (owner to sources)) }
     }
 
     fun remove(owner: String) {
-        owners.updateAndGet { current -> current - owner }
+        snapshot.updateAndGet { current -> Snapshot(current.owners - owner) }
+    }
+
+    // The index is built once per change: a lookup runs for every library entry, a change only on install.
+    private data class Snapshot(
+        val owners: Map<String, List<Source>>,
+    ) {
+        val sources: List<Source> = owners.values.flatten()
+        val byId: Map<Long, Source> = buildMap { sources.forEach { source -> putIfAbsent(source.id, source) } }
     }
 }

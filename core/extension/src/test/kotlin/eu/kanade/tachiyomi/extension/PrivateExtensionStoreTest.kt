@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 
 class PrivateExtensionStoreTest {
     @TempDir
@@ -99,6 +103,67 @@ class PrivateExtensionStoreTest {
     }
 
     @Test
+    fun `rejects an update that gains a signer`() {
+        installed[TEST_PACKAGE] = extensionPackage(signers = listOf("aa"))
+
+        val gained = extensionPackage(versionCode = 2, signers = listOf("aa", "bb"))
+        val result = store().install(apk("gained", gained), packages)
+
+        assertEquals(PrivateInstallRejection.SignerMismatch, rejection(result))
+    }
+
+    @Test
+    fun `rejects an older certificate of the same lineage`() {
+        installed[TEST_PACKAGE] = extensionPackage(signers = listOf("bb")).copy(signerHistory = listOf("aa", "bb"))
+
+        val older = extensionPackage(versionCode = 2, signers = listOf("aa"))
+        val result = store().install(apk("older", older), packages)
+
+        assertEquals(PrivateInstallRejection.SignerMismatch, rejection(result))
+    }
+
+    @Test
+    fun `concurrent installs cannot leave an older version over a newer one`() {
+        val store = store()
+        val firstInFind = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val findCalls = AtomicInteger()
+        val racing =
+            object : ExtensionPackages {
+                override fun archive(file: File): ExtensionPackage? = archives[file.readText()]
+
+                override fun find(pkgName: String): ExtensionPackage? {
+                    val current = store.files().firstOrNull()?.let { file -> archives[file.readText()] }
+
+                    if (findCalls.getAndIncrement() == 0) {
+                        firstInFind.countDown()
+                        release.await(PAUSE_SECONDS, TimeUnit.SECONDS)
+                    }
+
+                    return current
+                }
+
+                override fun all(): List<ExtensionPackage> = emptyList()
+            }
+
+        val older = apk("old", extensionPackage(versionCode = 4))
+        val newer = apk("new", extensionPackage(versionCode = 5))
+
+        val first = thread { store.install(older, racing) }
+
+        firstInFind.await()
+
+        val second = thread { store.install(newer, racing) }
+
+        second.join(BLOCKED_MILLIS)
+        release.countDown()
+        first.join()
+        second.join()
+
+        assertEquals("new", store.file(TEST_PACKAGE).readText())
+    }
+
+    @Test
     fun `rejects an unsigned APK`() {
         val result = store().install(apk("unsigned", extensionPackage(signers = emptyList())), packages)
 
@@ -154,5 +219,10 @@ class PrivateExtensionStoreTest {
         assertEquals(newerPrivate, selectExtensionPackage(shared, newerPrivate))
         assertEquals(shared, selectExtensionPackage(shared, null))
         assertEquals(private, selectExtensionPackage(null, private))
+    }
+
+    private companion object {
+        const val PAUSE_SECONDS = 5L
+        const val BLOCKED_MILLIS = 300L
     }
 }

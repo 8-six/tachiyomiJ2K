@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.io.IOException
 
 class ExtensionLoaderTest {
     private val store = FakeTrustedExtensionStore()
@@ -74,7 +75,7 @@ class ExtensionLoaderTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["1.2.9", "1.8.0", "2.0.1", "abc", "1"])
+    @ValueSource(strings = ["1.2.9", "1.8.0", "2.0.1", "abc", "1", "NaN.1"])
     fun `rejects library versions outside the supported range`(versionName: String) {
         val extension = trusted(extensionPackage(versionName = versionName))
 
@@ -177,6 +178,34 @@ class ExtensionLoaderTest {
         assertEquals(
             "factory failed",
             assertInstanceOf(LoadFailure.SourceClassFailed::class.java, failure).cause.message,
+        )
+    }
+
+    @Test
+    fun `reports a checked exception thrown by an extension factory`() {
+        val extension =
+            trusted(extensionPackage(metadata = extensionMetadata(sourceClasses = ".TestExtensionSources\$IoFactory")))
+
+        val failure = failureOf(loader.load(extension, false))
+
+        assertInstanceOf(
+            IOException::class.java,
+            assertInstanceOf(LoadFailure.SourceClassFailed::class.java, failure).cause,
+        )
+    }
+
+    @Test
+    fun `reports a source whose language cannot be read`() {
+        val extension =
+            trusted(
+                extensionPackage(metadata = extensionMetadata(sourceClasses = ".TestExtensionSources\$BrokenLanguage")),
+            )
+
+        val failure = failureOf(loader.load(extension, false))
+
+        assertEquals(
+            "$TEST_PACKAGE.TestExtensionSources\$BrokenLanguage",
+            assertInstanceOf(LoadFailure.SourceClassFailed::class.java, failure).className,
         )
     }
 

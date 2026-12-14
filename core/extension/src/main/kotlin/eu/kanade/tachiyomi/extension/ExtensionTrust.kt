@@ -6,8 +6,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Decides whether an extension may run code in the app.
  *
  * An extension is trusted only when it has at least one signer and every signer is trusted. A signer is trusted when
- * the user trusted a package with it, or when the app installed a package with it. A package signed by a trusted
- * signer and an unknown one stays untrusted.
+ * the user trusted a package that only it signed, or when the app installed such a package. A package signed by a
+ * trusted signer and an unknown one stays untrusted. A multi-signer package is trusted as a set and teaches no signer.
  */
 class ExtensionTrust(
     private val store: TrustedExtensionStore,
@@ -26,7 +26,7 @@ class ExtensionTrust(
             }
 
             isInstalledByApp || store.isTrusted(extension.pkgName, extension.versionCode, signers) -> {
-                trustedSigners.addAll(signers)
+                learn(signers)
                 true
             }
 
@@ -40,11 +40,16 @@ class ExtensionTrust(
         if (extension.signers.isEmpty()) return
 
         store.trust(extension.pkgName, extension.versionCode, extension.signers)
-        trustedSigners.addAll(extension.signers)
+        learn(extension.signers)
     }
 
     fun revokeAll() {
         store.revokeAll()
         trustedSigners.clear()
+    }
+
+    // A multi-signer package was trusted as a set. One of its signers alone must not gain trust from it.
+    private fun learn(signers: List<String>) {
+        if (signers.size == 1) trustedSigners.add(signers.single())
     }
 }

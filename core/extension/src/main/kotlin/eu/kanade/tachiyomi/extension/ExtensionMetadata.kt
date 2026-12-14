@@ -23,15 +23,19 @@ data class ExtensionMetadata(
 
         private const val FLAG_SET = 1
 
+        // tachiyomix.contentWarning: 0 safe, 1 mixed, 2 NSFW.
+        private const val CONTENT_WARNING_NSFW = 2
+
         fun from(bundle: Bundle?): ExtensionMetadata {
             val declaredLib = bundle?.getFloat(EXTENSION_LIB, Float.NaN)
+            val contentWarning = bundle?.getInt(CONTENT_WARNING) ?: 0
 
             return ExtensionMetadata(
                 sourceClasses = bundle?.getString(SOURCE_CLASS),
                 factoryClass = bundle?.getString(SOURCE_FACTORY),
-                isNsfw = bundle?.getInt(NSFW) == FLAG_SET,
+                isNsfw = bundle?.getInt(NSFW) == FLAG_SET || contentWarning == CONTENT_WARNING_NSFW,
                 displayName = bundle?.getString(NAME),
-                hasContentWarning = bundle?.getInt(CONTENT_WARNING) == FLAG_SET,
+                hasContentWarning = contentWarning > 0,
                 declaredLibVersion = declaredLib?.takeUnless { it.isNaN() },
                 migratorClass = bundle?.getString(MIGRATOR_CLASS),
             )

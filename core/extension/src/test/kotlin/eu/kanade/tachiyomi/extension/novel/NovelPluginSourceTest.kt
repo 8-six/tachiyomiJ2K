@@ -48,6 +48,13 @@ class NovelPluginSourceTest {
     }
 
     @Test
+    fun `the pages a plugin asks for are bounded`() {
+        assertTrue(NovelPluginSource.extraPageNumbers(totalPages = 0, firstExtraPage = 2).isEmpty())
+        assertEquals(2..5, NovelPluginSource.extraPageNumbers(totalPages = 5, firstExtraPage = 2))
+        assertEquals(2..1_000, NovelPluginSource.extraPageNumbers(totalPages = Int.MAX_VALUE, firstExtraPage = 2))
+    }
+
+    @Test
     fun `statuses follow LNReader names`() {
         assertEquals(eu.kanade.tachiyomi.source.model.SManga.COMPLETED, NovelPluginSource.statusOf(" Completed "))
         assertEquals(eu.kanade.tachiyomi.source.model.SManga.UNKNOWN, NovelPluginSource.statusOf(null))

@@ -9,6 +9,8 @@ import java.nio.file.StandardCopyOption
 class PrivateExtensionStore(
     private val directory: File,
 ) {
+    private val installLock = Any()
+
     fun file(pkgName: String): File {
         require(PACKAGE_NAME.matches(pkgName)) { "Invalid package name: $pkgName" }
 
@@ -25,7 +27,8 @@ class PrivateExtensionStore(
 
     /**
      * Copies [source] into the directory and keeps the copy only when [packages] reads it as a signed extension that
-     * may replace the installed one. The checks run on the copy, so changing [source] meanwhile has no effect.
+     * may replace the installed one. The checks run on the copy, so changing [source] meanwhile has no effect. Installs
+     * run one at a time.
      */
     fun install(
         source: File,
@@ -39,7 +42,9 @@ class PrivateExtensionStore(
             try {
                 source.copyTo(staged, overwrite = true)
                 staged.setReadOnly()
-                replaceFromStaged(staged, packages)
+
+                // The version check and the move must be one step, or a slower older install replaces a newer one.
+                synchronized(installLock) { replaceFromStaged(staged, packages) }
             } finally {
                 staged.delete()
             }
@@ -69,11 +74,20 @@ class PrivateExtensionStore(
     ): PrivateInstallRejection? =
         when {
             candidate == null -> PrivateInstallRejection.NotAnExtension
+
             !PACKAGE_NAME.matches(candidate.pkgName) -> PrivateInstallRejection.InvalidPackageName
+
             candidate.signers.isEmpty() -> PrivateInstallRejection.NotSigned
+
             current == null -> null
+
             candidate.versionCode < current.versionCode -> PrivateInstallRejection.Downgrade
+
+            // Android refuses an update that changes the number of signers, so this does too.
+            candidate.signers.size != current.signers.size -> PrivateInstallRejection.SignerMismatch
+
             !candidate.signerHistory.containsAll(current.signerHistory) -> PrivateInstallRejection.SignerMismatch
+
             else -> null
         }
 

@@ -60,6 +60,17 @@ class ExtensionTrustTest {
     }
 
     @Test
+    fun `trusting a multi-signer package does not trust one of its signers alone`() {
+        val multi = extensionPackage(pkgName = "a.multi", signers = listOf("aa", "bb"))
+        val single = extensionPackage(pkgName = "b.single", signers = listOf("aa"))
+
+        trust.trust(multi)
+
+        assertTrue(trust.isTrusted(multi, isInstalledByApp = false))
+        assertFalse(trust.isTrusted(single, isInstalledByApp = false))
+    }
+
+    @Test
     fun `an unsigned extension is never trusted`() {
         val unsigned = extensionPackage(signers = emptyList())
 

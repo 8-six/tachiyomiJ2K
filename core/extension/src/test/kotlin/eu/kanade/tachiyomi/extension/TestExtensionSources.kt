@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
+import java.io.IOException
 
 /** Stand-ins for the classes an extension APK declares in its manifest. Public, with public constructors. */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION") // lang is how extensions declare their language.
@@ -65,5 +66,27 @@ object TestExtensionSources {
 
     class Broken : SourceFactory {
         override fun createSources(): List<Source> = error("factory failed")
+    }
+
+    // Kotlin does not declare checked exceptions, so an extension factory can throw one.
+    class IoFactory : SourceFactory {
+        override fun createSources(): List<Source> = throw IOException("io failed")
+    }
+
+    class BrokenLanguage : HttpSource() {
+        override val name = "BrokenLanguage"
+        override val lang: String get() = error("language failed")
+        override val supportsLatest = false
+        override val baseUrl = "https://example.org"
+
+        override suspend fun getPopularManga(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage = MangasPage(emptyList(), false)
     }
 }

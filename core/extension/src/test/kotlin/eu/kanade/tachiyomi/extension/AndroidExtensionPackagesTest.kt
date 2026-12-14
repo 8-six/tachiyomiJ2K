@@ -5,6 +5,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.content.pm.SigningInfo
+import android.os.Bundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -84,6 +85,18 @@ class AndroidExtensionPackagesTest {
 
         assertTrue(metadata.isNsfw)
         assertTrue(metadata.hasContentWarning)
+    }
+
+    @Test
+    fun `content warning levels above safe set the flag and NSFW sets the NSFW flag`() {
+        fun metadata(level: Int) =
+            ExtensionMetadata.from(Bundle().apply { putInt(ExtensionMetadata.CONTENT_WARNING, level) })
+
+        assertFalse(metadata(0).hasContentWarning)
+        assertTrue(metadata(1).hasContentWarning)
+        assertTrue(metadata(2).hasContentWarning)
+        assertFalse(metadata(1).isNsfw)
+        assertTrue(metadata(2).isNsfw)
     }
 
     @Test

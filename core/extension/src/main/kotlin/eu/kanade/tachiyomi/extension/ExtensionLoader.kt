@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import java.lang.reflect.InvocationTargetException
 
 /**
@@ -38,7 +39,8 @@ class ExtensionLoader(
 
         val libVersion = libVersionOf(versionName)
 
-        if (libVersion == null || libVersion < LIB_VERSION_MIN || libVersion > LIB_VERSION_MAX) {
+        // A range test, because NaN passes both comparisons of a bounds check.
+        if (libVersion == null || libVersion !in LIB_VERSION_MIN..LIB_VERSION_MAX) {
             return ExtensionLoadResult.Failed(pkgName, LoadFailure.UnsupportedLibVersion(libVersion))
         }
 
@@ -76,13 +78,13 @@ class ExtensionLoader(
         isInstalledByApp: (ExtensionPackage) -> Boolean,
         dispatcher: CoroutineDispatcher,
     ): List<ExtensionLoadResult> {
-        for (extension in extensions) {
-            trust.isTrusted(extension, isInstalledByApp(extension))
-        }
+        val installedByApp = withContext(dispatcher) { extensions.map(isInstalledByApp) }
+
+        extensions.forEachIndexed { index, extension -> trust.isTrusted(extension, installedByApp[index]) }
 
         return coroutineScope {
             extensions
-                .map { extension -> async(dispatcher) { load(extension, isInstalledByApp(extension)) } }
+                .mapIndexed { index, extension -> async(dispatcher) { load(extension, installedByApp[index]) } }
                 .awaitAll()
         }
     }
@@ -101,11 +103,18 @@ class ExtensionLoader(
 
         val classLoader = classLoaderFactory(extension)
         val sources = mutableListOf<Source>()
+        val languages = mutableSetOf<String>()
 
         for (className in classNames) {
             when (val loaded = instantiate(classLoader, className)) {
-                is SourceLoad.Loaded -> sources += loaded.sources
-                is SourceLoad.Rejected -> return ExtensionLoadResult.Failed(pkgName, loaded.failure)
+                is SourceLoad.Loaded -> {
+                    sources += loaded.sources
+                    languages += loaded.languages
+                }
+
+                is SourceLoad.Rejected -> {
+                    return ExtensionLoadResult.Failed(pkgName, loaded.failure)
+                }
             }
         }
 
@@ -116,7 +125,7 @@ class ExtensionLoader(
                 versionName = versionName,
                 versionCode = extension.versionCode,
                 libVersion = libVersion,
-                lang = languageOf(sources),
+                lang = languageOf(languages),
                 isNsfw = extension.metadata.isNsfw,
                 sources = sources,
                 factoryClass = extension.metadata.factoryClass,
@@ -136,17 +145,23 @@ class ExtensionLoader(
             val instance = Class.forName(className, false, classLoader).getDeclaredConstructor().newInstance()
 
             when (instance) {
-                is Source -> SourceLoad.Loaded(listOf(instance))
-                is SourceFactory -> SourceLoad.Loaded(instance.createSources())
+                is Source -> loaded(listOf(instance))
+                is SourceFactory -> loaded(instance.createSources())
                 else -> SourceLoad.Rejected(LoadFailure.UnknownSourceType(className, instance.javaClass.name))
             }
-        } catch (e: ReflectiveOperationException) {
-            SourceLoad.Rejected(LoadFailure.SourceClassFailed(className, e.unwrapped()))
         } catch (e: LinkageError) {
             SourceLoad.Rejected(LoadFailure.SourceClassFailed(className, e))
-        } catch (e: RuntimeException) {
-            SourceLoad.Rejected(LoadFailure.SourceClassFailed(className, e))
+        } catch (e: Exception) {
+            // Kotlin has no checked exceptions: a factory can throw an IOException that no signature declares.
+            SourceLoad.Rejected(LoadFailure.SourceClassFailed(className, e.unwrapped()))
         }
+
+    // The language getter is extension code too, so it is read inside the same guard as the constructor.
+    private fun loaded(sources: List<Source>): SourceLoad.Loaded =
+        SourceLoad.Loaded(
+            sources = sources,
+            languages = sources.filterIsInstance<CatalogueSource>().mapTo(mutableSetOf()) { source -> source.lang },
+        )
 
     private fun Throwable.unwrapped(): Throwable = (this as? InvocationTargetException)?.cause ?: this
 
@@ -155,23 +170,17 @@ class ExtensionLoader(
         className: String,
     ): String = if (className.startsWith('.')) "$pkgName$className" else className
 
-    private fun languageOf(sources: List<Source>): String {
-        val languages =
-            sources
-                .filterIsInstance<CatalogueSource>()
-                .map { source -> source.lang }
-                .toSet()
-
-        return when (languages.size) {
+    private fun languageOf(languages: Set<String>): String =
+        when (languages.size) {
             0 -> ""
             1 -> languages.first()
             else -> "all"
         }
-    }
 
     private sealed interface SourceLoad {
         data class Loaded(
             val sources: List<Source>,
+            val languages: Set<String>,
         ) : SourceLoad
 
         data class Rejected(

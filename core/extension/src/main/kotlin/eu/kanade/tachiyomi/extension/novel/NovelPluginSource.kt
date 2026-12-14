@@ -99,11 +99,11 @@ class NovelPluginSource(
         path: String,
         novel: SourceNovel,
     ): List<SChapter> {
-        val pages = novel.totalPages ?: 0
         val firstExtraPage = if (novel.chapters.isEmpty()) 1 else 2
+        val pageNumbers = extraPageNumbers(novel.totalPages ?: 0, firstExtraPage)
         val chapters =
-            if (pages >= firstExtraPage && meta.has("parsePage")) {
-                novel.chapters + extraPages(path, firstExtraPage..pages)
+            if (!pageNumbers.isEmpty() && meta.has("parsePage")) {
+                novel.chapters + extraPages(path, pageNumbers)
             } else {
                 novel.chapters
             }
@@ -191,10 +191,17 @@ class NovelPluginSource(
 
     companion object {
         private const val PAGE_PARALLELISM = 3
+        private const val MAX_PAGES = 1_000
         private const val UNKNOWN_CHAPTER_NUMBER = -1f
         private const val ID_BYTES = 8
         private const val BYTE_BITS = 8
         private const val BYTE_MASK = 0xff
+
+        /** The plugin states [totalPages], so it is bounded: a plugin must not queue billions of calls. */
+        internal fun extraPageNumbers(
+            totalPages: Int,
+            firstExtraPage: Int,
+        ): IntRange = firstExtraPage..minOf(a = totalPages, b = MAX_PAGES)
 
         /** Same value as the J2K app: the first 8 bytes of the MD5 of `lnreader/<plugin id>`, sign bit cleared. */
         fun sourceIdOf(pluginId: String): Long {

@@ -1,0 +1,152 @@
+@file:Suppress("MissingUseCall") // MockWebServer owns the dispatcher and the response buffers.
+
+package eu.kanade.tachiyomi.extension
+
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
+import okio.Buffer
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+
+class ExtensionInstallCoordinatorTest {
+    @TempDir
+    lateinit var root: File
+
+    private val server = MockWebServer()
+    private val store = FakeTrustedExtensionStore()
+    private val trust = ExtensionTrust(store)
+    private val installed = mutableListOf<String>()
+    private val pool = realThreadDispatcher()
+
+    private var archived: ExtensionPackage = extensionPackage(versionCode = 3)
+    private var installFailure: InstallFailure? = null
+
+    private val packages =
+        object : ExtensionPackages {
+            override fun archive(file: File): ExtensionPackage? = archived
+
+            override fun find(pkgName: String): ExtensionPackage? = null
+
+            override fun all(): List<ExtensionPackage> = emptyList()
+        }
+
+    private val installer =
+        object : ExtensionInstaller {
+            override suspend fun install(
+                apk: File,
+                extension: ExtensionPackage,
+            ): InstallFailure? {
+                installed += apk.readText()
+
+                return installFailure
+            }
+        }
+
+    @BeforeEach
+    fun setUp() {
+        server.start()
+        server.enqueue(MockResponse.Builder().body(Buffer().writeUtf8("apk-bytes")).build())
+    }
+
+    @AfterEach
+    fun tearDown() {
+        server.close()
+        pool.close()
+    }
+
+    private fun extension(pkgName: String = TEST_PACKAGE) =
+        AvailableExtension(
+            name = "Test",
+            pkgName = pkgName,
+            versionName = "1.6.3",
+            versionCode = 3,
+            libVersion = 1.6,
+            lang = "en",
+            isNsfw = false,
+            apkName = server.url("/apk/test.apk").toString(),
+            iconUrl = "",
+            sources = emptyList(),
+            repoUrl = "",
+        )
+
+    private suspend fun run(extension: AvailableExtension = extension()): List<InstallState> =
+        ExtensionInstallCoordinator(
+            downloader = InstallerDownloader({ OkHttpClient() }, File(root, "dl"), pool),
+            verifier = InstallerApkVerifier(packages),
+            installer = installer,
+            trust = trust,
+            ioDispatcher = pool,
+        ).install(extension).toList()
+
+    private fun downloaded() = File(root, "dl").list().orEmpty().toList()
+
+    @Test
+    fun `installs and learns the signer of an extension the app installed`() =
+        runTest {
+            val states = run()
+
+            assertEquals(InstallState.Pending, states.first())
+            assertEquals(listOf(InstallState.Installing, InstallState.Installed), states.takeLast(2))
+            assertEquals(listOf("apk-bytes"), installed)
+            assertEquals(emptyList<String>(), downloaded())
+            assertTrue(trust.isTrusted(extensionPackage(versionCode = 99), isInstalledByApp = false))
+        }
+
+    @Test
+    fun `does not install a package with another name and deletes the download`() =
+        runTest {
+            archived = extensionPackage(pkgName = "eu.evil.app", versionCode = 3)
+
+            val last = run().last()
+
+            assertEquals(
+                InstallState.Error(InstallFailure.PackageMismatch(expected = TEST_PACKAGE, actual = "eu.evil.app")),
+                last,
+            )
+            assertTrue(installed.isEmpty())
+            assertEquals(emptyList<String>(), downloaded())
+            assertFalse(trust.isTrusted(extensionPackage(versionCode = 99), isInstalledByApp = false))
+        }
+
+    @Test
+    fun `does not install a version below the announced one`() =
+        runTest {
+            archived = extensionPackage(versionCode = 2)
+
+            assertEquals(
+                InstallState.Error(InstallFailure.VersionTooOld(expectedAtLeast = 3, actual = 2)),
+                run().last(),
+            )
+            assertTrue(installed.isEmpty())
+        }
+
+    @Test
+    fun `reports an installer failure, deletes the download and trusts no signer`() =
+        runTest {
+            val refusal = InstallFailure.SystemRefused(status = 1, message = "blocked")
+
+            installFailure = refusal
+
+            assertEquals(InstallState.Error(refusal), run().last())
+            assertEquals(emptyList<String>(), downloaded())
+            assertFalse(trust.isTrusted(extensionPackage(versionCode = 99), isInstalledByApp = false))
+        }
+
+    @Test
+    fun `rejects a package name that is a path without a request`() =
+        runTest {
+            val last = run(extension(pkgName = "../evil")).last()
+
+            assertEquals(InstallState.Error(InstallFailure.InvalidPackageName), last)
+            assertEquals(0, server.requestCount)
+        }
+}

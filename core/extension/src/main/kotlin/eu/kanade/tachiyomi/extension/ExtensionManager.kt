@@ -1,0 +1,170 @@
+package eu.kanade.tachiyomi.extension
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * The state of installed, untrusted and available extensions, and the sources of the installed ones in [registry].
+ *
+ * One mutex serializes every change, so two package broadcasts or a broadcast and a refresh never interleave. A
+ * package is read when its change runs, so the last change always sees the final state of the device.
+ *
+ * [fetchAvailable] reads the repositories ([ExtensionRepoClient.findExtensions] in the app). [isInstalledByApp] tells
+ * whether the app installed the package, which makes its signer known. [ioDispatcher] runs package reads and
+ * extension loading.
+ */
+@Suppress("LongParameterList") // Each one is a collaborator that a test replaces; a holder class would add nothing.
+class ExtensionManager(
+    private val packages: ExtensionPackages,
+    private val loader: ExtensionLoader,
+    private val extensionTrust: ExtensionTrust,
+    private val registry: SourceRegistry,
+    private val fetchAvailable: suspend () -> RepoFetchResult,
+    private val isInstalledByApp: (ExtensionPackage) -> Boolean,
+    private val ioDispatcher: CoroutineDispatcher,
+) : PackageChangeListener {
+    private val lock = Mutex()
+
+    // Only read or written while holding [lock].
+    private val installedByPackage = mutableMapOf<String, LoadedExtension>()
+    private val untrustedByPackage = mutableMapOf<String, UntrustedExtension>()
+    private var availableExtensions = emptyList<AvailableExtension>()
+
+    private val _installed = MutableStateFlow(emptyList<LoadedExtension>())
+    private val _untrusted = MutableStateFlow(emptyList<UntrustedExtension>())
+    private val _available = MutableStateFlow(emptyList<AvailableExtension>())
+    private val _statuses = MutableStateFlow(emptyMap<String, ExtensionStatus>())
+
+    val installed: StateFlow<List<LoadedExtension>> = _installed.asStateFlow()
+    val untrusted: StateFlow<List<UntrustedExtension>> = _untrusted.asStateFlow()
+    val available: StateFlow<List<AvailableExtension>> = _available.asStateFlow()
+    val statuses: StateFlow<Map<String, ExtensionStatus>> = _statuses.asStateFlow()
+
+    /** Loads every installed extension again. Extensions that are gone leave the state and the registry. */
+    suspend fun reloadInstalled() {
+        lock.withLock {
+            val results =
+                withContext(ioDispatcher) {
+                    loader.loadAll(packages.all(), isInstalledByApp, ioDispatcher)
+                }
+
+            val present = results.mapTo(mutableSetOf()) { it.pkgName }
+
+            for (gone in installedByPackage.keys + untrustedByPackage.keys - present) {
+                apply(gone, result = null)
+            }
+
+            for (result in results) {
+                apply(result.pkgName, result)
+            }
+
+            publish()
+        }
+    }
+
+    /**
+     * Reads the repositories and returns the ones that failed. A repository that fails keeps the entries it gave last
+     * time, and when every repository fails the old list stays, so a lost connection does not mark every extension
+     * obsolete.
+     */
+    suspend fun refreshAvailable(): List<RepoFailure> {
+        // Outside the lock: the network is slow and must not hold back package changes.
+        val fetched = fetchAvailable()
+        val failedUrls = fetched.failures.mapTo(mutableSetOf()) { it.indexUrl }
+
+        lock.withLock {
+            val kept = availableExtensions.filter { entry -> failedUrls.any { entry.isFrom(it) } }
+
+            availableExtensions = fetched.extensions + kept
+
+            publish()
+        }
+
+        return fetched.failures
+    }
+
+    /** Trusts the signers of the installed [pkgName] and loads it. Does nothing when the package is gone. */
+    suspend fun trust(pkgName: String) {
+        lock.withLock {
+            val extension = withContext(ioDispatcher) { packages.find(pkgName) }
+
+            if (extension != null) {
+                extensionTrust.trust(extension)
+            }
+
+            reloadLocked(pkgName)
+        }
+    }
+
+    override suspend fun onPackageAdded(pkgName: String) {
+        reload(pkgName)
+    }
+
+    override suspend fun onPackageReplaced(pkgName: String) {
+        reload(pkgName)
+    }
+
+    // A shared package can leave while a private copy of the same name stays, so a removal is also a reload.
+    override suspend fun onPackageRemoved(pkgName: String) {
+        reload(pkgName)
+    }
+
+    private suspend fun reload(pkgName: String) {
+        lock.withLock { reloadLocked(pkgName) }
+    }
+
+    private suspend fun reloadLocked(pkgName: String) {
+        val result =
+            withContext(ioDispatcher) {
+                packages.find(pkgName)?.let { extension ->
+                    loader.load(extension, isInstalledByApp = isInstalledByApp(extension))
+                }
+            }
+
+        apply(pkgName, result)
+        publish()
+    }
+
+    // A null result is a package that is gone or is not an extension. A failed load leaves nothing runnable either.
+    private fun apply(
+        pkgName: String,
+        result: ExtensionLoadResult?,
+    ) {
+        val loaded = (result as? ExtensionLoadResult.Loaded)?.extension
+        val untrusted = (result as? ExtensionLoadResult.Untrusted)?.extension
+
+        installedByPackage.putOrRemove(pkgName, loaded)
+        untrustedByPackage.putOrRemove(pkgName, untrusted)
+
+        if (loaded == null) {
+            registry.remove(pkgName)
+        } else {
+            registry.replace(pkgName, loaded.sources)
+        }
+    }
+
+    private fun <T> MutableMap<String, T>.putOrRemove(
+        key: String,
+        value: T?,
+    ) {
+        if (value == null) remove(key) else put(key, value)
+    }
+
+    private fun publish() {
+        val loaded = installedByPackage.values.sortedBy { it.name.lowercase() }
+
+        _installed.value = loaded
+        _untrusted.value = untrustedByPackage.values.sortedBy { it.name.lowercase() }
+        _available.value = availableExtensions
+        _statuses.value = statusesOf(loaded, availableExtensions)
+    }
+}
+
+// A legacy entry keeps the base URL of its repository, while the failure names the index file.
+private fun AvailableExtension.isFrom(failedUrl: String): Boolean =
+    repoUrl == failedUrl || failedUrl.removeSuffix(ExtensionIndexParser.LEGACY_INDEX_FILENAME) == repoUrl

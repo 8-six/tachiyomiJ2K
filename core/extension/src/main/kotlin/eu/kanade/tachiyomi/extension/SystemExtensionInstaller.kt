@@ -1,0 +1,174 @@
+package eu.kanade.tachiyomi.extension
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInstaller
+import android.os.Build
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import kotlin.coroutines.resume
+
+/**
+ * Installs through a [PackageInstaller] session, so the system installs the extension for the whole device and the
+ * user confirms when the system asks. [context] must be the application context.
+ *
+ * The result arrives as a broadcast to a receiver that lives only for one install. Its action holds a random token and
+ * the intent is limited to this app.
+ */
+class SystemExtensionInstaller(
+    private val context: Context,
+    private val ioDispatcher: CoroutineDispatcher,
+) : ExtensionInstaller {
+    override suspend fun install(
+        apk: File,
+        extension: ExtensionPackage,
+    ): InstallFailure? {
+        val installer = context.packageManager.packageInstaller
+        val sessionId = createSession(installer, extension.pkgName)
+
+        return try {
+            withContext(ioDispatcher) { write(installer, sessionId, apk) }
+            commitAndAwait(installer, sessionId)
+        } catch (e: IOException) {
+            InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message)
+        } finally {
+            // Abandoning a committed session is a no-op, so this only matters when the install did not finish.
+            abandon(installer, sessionId)
+        }
+    }
+
+    // The session is gone once the install finished, and the system then throws. There is nothing left to clean.
+    private fun abandon(
+        installer: PackageInstaller,
+        sessionId: Int,
+    ) {
+        try {
+            installer.abandonSession(sessionId)
+        } catch (_: SecurityException) {
+            return
+        }
+    }
+
+    // A receiver that was already removed makes the system throw, which is the state this wants.
+    private fun unregister(receiver: BroadcastReceiver) {
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+            return
+        }
+    }
+
+    private fun createSession(
+        installer: PackageInstaller,
+        pkgName: String,
+    ): Int {
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+
+        params.setAppPackageName(pkgName)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
+
+        return installer.createSession(params)
+    }
+
+    private fun write(
+        installer: PackageInstaller,
+        sessionId: Int,
+        apk: File,
+    ) {
+        installer.openSession(sessionId).use { session ->
+            apk.inputStream().use { input ->
+                session.openWrite(apk.name, 0, apk.length()).use { output ->
+                    input.copyTo(output)
+                    session.fsync(output)
+                }
+            }
+        }
+    }
+
+    private suspend fun commitAndAwait(
+        installer: PackageInstaller,
+        sessionId: Int,
+    ): InstallFailure? =
+        suspendCancellableCoroutine { continuation ->
+            val action = "${context.packageName}.EXTENSION_INSTALL.${UUID.randomUUID()}"
+
+            val receiver =
+                object : BroadcastReceiver() {
+                    override fun onReceive(
+                        context: Context,
+                        intent: Intent,
+                    ) {
+                        onStatus(intent) { failure ->
+                            unregister(this)
+                            continuation.resume(failure)
+                        }
+                    }
+                }
+
+            register(receiver, action)
+            continuation.invokeOnCancellation { unregister(receiver) }
+
+            val callback =
+                PendingIntent.getBroadcast(
+                    context,
+                    sessionId,
+                    Intent(action).setPackage(context.packageName),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                )
+
+            try {
+                installer.openSession(sessionId).use { it.commit(callback.intentSender) }
+            } catch (e: SecurityException) {
+                unregister(receiver)
+                continuation.resume(InstallFailure.SystemRefused(PackageInstaller.STATUS_FAILURE, e.message))
+            }
+        }
+
+    // A pending user action is not final: the session reports again after the user answers.
+    private fun onStatus(
+        intent: Intent,
+        onFinal: (InstallFailure?) -> Unit,
+    ) {
+        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+
+        if (SystemInstallStatus.isPendingUserAction(status)) {
+            confirmationIntent(intent)?.let { confirm ->
+                context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        } else {
+            onFinal(SystemInstallStatus.failureOf(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)))
+        }
+    }
+
+    private fun confirmationIntent(intent: Intent): Intent? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+        } else {
+            @Suppress("DEPRECATION") // The typed overload needs API 33.
+            intent.getParcelableExtra(Intent.EXTRA_INTENT)
+        }
+
+    private fun register(
+        receiver: BroadcastReceiver,
+        action: String,
+    ) {
+        val filter = IntentFilter(action)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION", "UnspecifiedRegisterReceiverFlag") // The flag needs API 33.
+            context.registerReceiver(receiver, filter)
+        }
+    }
+}

@@ -43,6 +43,11 @@ All notable changes to Tachi are recorded here. The format follows
   a bare base URL at `/repo.json`, follows `repo.json` and legacy pointers (at most 4 in a row) and
   caps each body at 32 MiB. A failing repository is reported and does not stop the others. Verified
   against MockWebServer; not run against a real repository from a device.
+- `:core:extension`: APK installer (OkHttp download with size cap, APK verification, system
+  `PackageInstaller` and private install), `ExtensionManager` state flows with a package change
+  receiver, library compatibility classes, update notification rules and load-failure recovery. Unit
+  tests only: the system installer and the receiver have no test and no device run, and nothing is
+  wired into the app yet.
 - `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits. RAR
   and CBR read through junrar 8.0.0, as in J2K. Verified with generated fixtures and an `unrar`
   check of the RAR fixture; no device or SAF run.

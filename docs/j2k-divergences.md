@@ -318,6 +318,70 @@ Keiyoushi `index.pb` (1728 extensions, lib 1.6) in a one-off run on 2026-12-14.
   extensions. Cancellation is never swallowed.
 - **Evidence**: `ExtensionRepoClientTest`.
 
+## Install, manager state and update check (core:extension)
+
+Evidence for D-32 to D-39: unit tests of the same module. J2K comparisons marked "not re-checked"
+were not read in the J2K source. `SystemExtensionInstaller` and `PackageChangeReceiver` have no test
+and no device run.
+
+### D-32 APK downloads have a size cap and a validated file name
+
+- **J2K**: the system `DownloadManager` downloads the APK. Not re-checked.
+- **Tachi**: OkHttp download, 200 MiB cap (header and stream), file name `<pkg>.apk` only when the
+  package name matches a dotted identifier, partial file removed on any exit.
+  `InstallerDownloaderTest`.
+- **Why**: a repository index must not choose a path or fill the disk.
+- **Risk**: an APK above 200 MiB fails.
+
+### D-33 A downloaded APK is verified against the announced package and version
+
+- **J2K**: not re-checked.
+- **Tachi**: package name must equal the announced one, the APK must be signed, versionCode must be
+  at least the announced. `InstallerApkVerifierTest`.
+- **Why**: a repository must not deliver another package or an older build.
+- **Risk**: a repository whose index lists a higher versionCode than its APK fails to install.
+
+### D-34 Signers join the trust set only after a successful install
+
+- **Tachi**: `ExtensionTrust.isTrusted(isInstalledByApp = true)` runs after the installer reports
+  success. `ExtensionInstallCoordinatorTest`.
+- **Why**: a failed install must not teach signers.
+
+### D-35 A package removal reloads the package, so a private copy stays
+
+- **J2K**: a removal drops the extension from the list.
+- **Tachi**: `ExtensionManager.onPackageRemoved` re-reads the package; `find` picks the newer of the
+  shared and private copy. `ExtensionManagerTest`.
+
+### D-36 A package whose reload fails leaves state and registry
+
+- **J2K**: not re-checked.
+- **Tachi**: an unsupported or untrusted replacement removes the old runnable version from
+  `installed` and `SourceRegistry`.
+- **Why**: no code of an older version runs under a package that no longer passes the checks.
+
+### D-37 A failed repository keeps its previous entries
+
+- **J2K**: a failed fetch throws and shows a toast (see D-24).
+- **Tachi**: entries from a failed repository stay, matched by index URL or legacy base URL. When
+  all fail, the list stays. `ExtensionManagerTest`.
+
+### D-38 An update is notified once per package and version code
+
+- **J2K**: `ExtensionUpdateJob` notifies on every run for pending updates.
+- **Tachi**: `ExtensionUpdateCheck` keeps the notified keys; a new version code notifies again.
+  `ExtensionUpdateCheckTest`.
+
+### D-39 Updates for untrusted packages or unloadable lib versions are not offered
+
+- **J2K**: `checkForUpdates` only skips packages missing from the index.
+- **Tachi**: also skips untrusted packages and offers whose lib version is outside 1.3 to 1.7 or NaN
+  (see D-05).
+
+Not wired yet: the Metro bindings, the `App` registration of the receiver, WorkManager,
+notifications and storage of the notified set. `LibCompatibility` has no 1.3 or 1.5 entries because
+the 1.7.0-pr1 stubs carry no `@since` for them.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

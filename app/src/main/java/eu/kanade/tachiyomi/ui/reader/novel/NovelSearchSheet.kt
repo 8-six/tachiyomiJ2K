@@ -79,10 +79,13 @@ class NovelSearchSheet(
         val sheet = binding.root.parent as View
         val coordinator = sheet.parent as View
         sheet.updateLayoutParams { height = activity.window.decorView.height - statusBar }
-        coordinator.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-            val height = bottom - top - statusBar
-            if (sheet.layoutParams.height != height) sheet.post { sheet.updateLayoutParams { this.height = height } }
-        }
+        val fitBelowStatusBar =
+            View.OnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                val height = bottom - top - statusBar
+                if (sheet.layoutParams.height != height) sheet.post { sheet.updateLayoutParams { this.height = height } }
+            }
+        coordinator.addOnLayoutChangeListener(fitBelowStatusBar)
+        setOnDismissListener { coordinator.removeOnLayoutChangeListener(fitBelowStatusBar) }
         sheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheetBehavior.skipCollapsed = true
         window?.setSoftInputMode(

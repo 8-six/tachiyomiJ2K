@@ -26,6 +26,12 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        // Injekt is published only on JitPack. Extensions resolve it at runtime from the host.
+        maven("https://jitpack.io") {
+            content {
+                includeGroup("com.github.mihonapp")
+            }
+        }
     }
 }
 
@@ -42,5 +48,8 @@ include(
     ":core:database",
     ":core:designsystem",
     ":core:domain",
+    ":core:network",
     ":microbenchmark",
+    ":source-api",
+    ":source-novel-plugins",
 )

@@ -17,6 +17,9 @@ All notable changes to Tachi are recorded here. The format follows
 - Shared library core: SQLDelight schema for works and chapters, `LibraryRepository`, and import and
   export of the J2K backup envelope. Manga and novel positions are separate types over one table.
   Verified by `:core:backup:test`; not yet compared with a backup written by the J2K app.
+- Modules `:source-api`, `:core:network` and `:source-novel-plugins` registered, with the OkHttp,
+  jsoup, Injekt, RxJava 1, androidx.preference and quickjs-kt dependencies the extension ABI needs.
+  Injekt resolves from JitPack, limited to `com.github.mihonapp`.
 - detekt skips generated sources under `build/generated`.
 
 - New project on an orphan `next` branch: Kotlin 2.5, AGP 9.5, Gradle 9.9, minSdk 29, targetSdk 37.

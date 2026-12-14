@@ -32,8 +32,9 @@ All notable changes to Tachi are recorded here. The format follows
   trusted, private install, and a source registry that serves APK extensions and LNReader plugins
   through one `Source` interface. Verified with unit tests and Robolectric; no dex load, install or
   run on a device.
-- `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits.
-  RAR/CBR is not supported yet. Verified with generated fixtures; no device or SAF run.
+- `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits. RAR
+  and CBR read through junrar 8.0.0, as in J2K. Verified with generated fixtures and an `unrar`
+  check of the RAR fixture; no device or SAF run.
 - `:source-novel-plugins`: LNReader plugin runtime ported from J2K, with per-plugin cookies, a
   public-only network policy and size and time limits on the JS bridge. Verified offline with 13
   recorded plugin fixtures; not run in a WebView or on a device.

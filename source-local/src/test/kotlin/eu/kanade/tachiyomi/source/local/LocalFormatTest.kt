@@ -37,7 +37,8 @@ class LocalFormatTest {
         assertTrue(LocalFormat.detect(File(directory, "a.zip")) is LocalFormat.Zip)
         assertTrue(LocalFormat.detect(File(directory, "a.Epub")) is LocalFormat.Epub)
         assertNull(LocalFormat.detect(File(directory, "a.txt")))
-        assertNull(LocalFormat.detect(File(directory, "a.rar")))
+        assertTrue(LocalFormat.detect(File(directory, "a.rar")) is LocalFormat.Rar)
+        assertTrue(LocalFormat.detect(File(directory, "a.CBR")) is LocalFormat.Rar)
     }
 
     @Test
@@ -59,6 +60,48 @@ class LocalFormatTest {
         val names = LocalFormat.Zip(file).openPages()?.use { it.names }
 
         assertEquals(listOf("1.png", "2.png", "10.png"), names)
+    }
+
+    @Test
+    fun `rar pages are the images in natural order`(
+        @TempDir directory: File,
+    ) {
+        val file =
+            writeRar(
+                File(directory, "a.cbr"),
+                mapOf(
+                    "10.png" to PNG_BYTES,
+                    "2.png" to PNG_BYTES,
+                    "1.png" to PNG_BYTES,
+                    "notes.txt" to "hello".toByteArray(),
+                ),
+            )
+
+        LocalFormat.Rar(file).openPages()?.use { pages ->
+            assertEquals(listOf("1.png", "2.png", "10.png"), pages.names)
+            assertEquals(PNG_BYTES.toList(), pages.open("2.png")?.use { it.readBytes() }?.toList())
+            assertEquals("hello", pages.openMetadata("NOTES.txt")?.use { String(it.readBytes()) })
+        } ?: error("The archive did not open")
+    }
+
+    @Test
+    fun `rar entries with parent segments and encrypted entries are not pages`(
+        @TempDir directory: File,
+    ) {
+        val unsafe = writeRar(File(directory, "a.rar"), "1.png", "../evil.png")
+        val locked = writeRar(File(directory, "b.rar"), mapOf("1.png" to PNG_BYTES), encrypted = true)
+
+        assertEquals(listOf("1.png"), LocalFormat.Rar(unsafe).openPages()?.use { it.names })
+        assertEquals(emptyList<String>(), LocalFormat.Rar(locked).openPages()?.use { it.names })
+    }
+
+    @Test
+    fun `a corrupt rar is not readable`(
+        @TempDir directory: File,
+    ) {
+        val file = File(directory, "a.rar").apply { writeText("not a rar") }
+
+        assertNull(LocalFormat.Rar(file).openPages())
     }
 
     @Test

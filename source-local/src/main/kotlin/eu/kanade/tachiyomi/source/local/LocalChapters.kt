@@ -67,13 +67,17 @@ internal class LocalChapters(
 
         when (val format = LocalFormat.detect(file)) {
             is LocalFormat.Epub -> chapter.fillFromEpub(format.file)
-            is LocalFormat.Directory, is LocalFormat.Zip -> readComicInfo(format)?.let { chapter.applyComicInfo(it) }
+            is LocalFormat.Directory, is LocalFormat.Zip, is LocalFormat.Rar -> chapter.fillFromComicInfo(format)
             null -> Unit
         }
 
         ChapterNumbers.parse(chapter, manga)
 
         return chapter
+    }
+
+    private fun SChapter.fillFromComicInfo(format: LocalFormat) {
+        readComicInfo(format)?.let { applyComicInfo(it) }
     }
 
     private fun SChapter.fillFromEpub(file: File) {

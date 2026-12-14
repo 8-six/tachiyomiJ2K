@@ -226,12 +226,12 @@ class LocalSourceTest {
         writeZip(File(root, "T/Chapter 1.cbz"), "1.png")
         writeZip(File(root, "T/Chapter 3.zip"), "1.png")
         File(root, "T/notes.txt").writeText("x")
-        File(root, "T/book.rar").writeText("x")
+        writeRar(File(root, "T/Chapter 4.cbr"), "1.png")
 
         val chapters = source(root).getChapterList(manga("T"))
 
-        assertEquals(listOf("Chapter 10", "Chapter 3", "Chapter 2", "Chapter 1"), chapters.map { it.name })
-        assertEquals(listOf(10f, 3f, 2f, 1f), chapters.map { it.chapter_number })
+        assertEquals(listOf("Chapter 10", "Chapter 4", "Chapter 3", "Chapter 2", "Chapter 1"), chapters.map { it.name })
+        assertEquals(listOf(10f, 4f, 3f, 2f, 1f), chapters.map { it.chapter_number })
         assertEquals("T/Chapter 10", chapters.first().url)
         assertEquals("T/Chapter 1.cbz", chapters.last().url)
     }

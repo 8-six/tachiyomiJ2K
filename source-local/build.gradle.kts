@@ -15,5 +15,7 @@ android {
 dependencies {
     api(projects.sourceApi)
 
+    implementation(libs.junrar)
+
     testImplementation(libs.kotlinx.coroutines.test)
 }

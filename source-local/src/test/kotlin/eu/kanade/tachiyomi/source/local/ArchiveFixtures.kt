@@ -14,7 +14,9 @@
 
 package eu.kanade.tachiyomi.source.local
 
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -195,3 +197,86 @@ fun comicEpub(
         sections = (1..pages).map { EpubSection("Page $it", "<img src=\"images/p$it.png\"/>") },
         extra = (1..pages).associate { "OEBPS/images/p$it.png" to PNG_BYTES },
     )
+
+private val RAR_MARKER = byteArrayOf(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00)
+
+private const val RAR_BLOCK_PREFIX = 7
+private const val RAR_MAIN_RESERVED = 6
+private const val RAR_TYPE_MAIN = 0x73
+private const val RAR_TYPE_FILE = 0x74
+private const val RAR_FLAG_HAS_DATA = 0x8000
+private const val RAR_FLAG_ENCRYPTED = 0x04
+private const val RAR_HOST_OS_UNIX = 3
+private const val RAR_UNPACK_VERSION = 20
+private const val RAR_METHOD_STORE = 0x30
+
+/** A RAR 4 archive that stores the entries uncompressed; no RAR writer is available on the JVM. */
+fun writeRar(
+    file: File,
+    entries: Map<String, ByteArray>,
+    encrypted: Boolean = false,
+): File {
+    val out = ByteArrayOutputStream()
+
+    out.write(RAR_MARKER)
+    out.writeBlock(RAR_TYPE_MAIN, 0, ByteArray(RAR_MAIN_RESERVED))
+
+    for ((name, bytes) in entries) {
+        val nameBytes = name.toByteArray()
+        val crc = CRC32().apply { update(bytes) }.value
+        val body = ByteArrayOutputStream()
+
+        body.writeLe(bytes.size.toLong(), 4)
+        body.writeLe(bytes.size.toLong(), 4)
+        body.write(RAR_HOST_OS_UNIX)
+        body.writeLe(crc, 4)
+        body.writeLe(0, 4)
+        body.write(RAR_UNPACK_VERSION)
+        body.write(RAR_METHOD_STORE)
+        body.writeLe(nameBytes.size.toLong(), 2)
+        body.writeLe(0, 4)
+        body.write(nameBytes)
+
+        val flags = RAR_FLAG_HAS_DATA or if (encrypted) RAR_FLAG_ENCRYPTED else 0
+
+        out.writeBlock(RAR_TYPE_FILE, flags, body.toByteArray())
+        out.write(bytes)
+    }
+
+    file.parentFile?.mkdirs()
+    file.writeBytes(out.toByteArray())
+
+    return file
+}
+
+fun writeRar(
+    file: File,
+    vararg names: String,
+): File = writeRar(file, names.associateWith { PNG_BYTES })
+
+private fun ByteArrayOutputStream.writeBlock(
+    type: Int,
+    flags: Int,
+    body: ByteArray,
+) {
+    val header = ByteArrayOutputStream()
+
+    header.write(type)
+    header.writeLe(flags.toLong(), 2)
+    header.writeLe((RAR_BLOCK_PREFIX + body.size).toLong(), 2)
+    header.write(body)
+
+    val crc = CRC32().apply { update(header.toByteArray()) }.value and 0xFFFF
+
+    writeLe(crc, 2)
+    write(header.toByteArray())
+}
+
+private fun ByteArrayOutputStream.writeLe(
+    value: Long,
+    bytes: Int,
+) {
+    for (i in 0 until bytes) {
+        write((value shr 8 * i and 0xFF).toInt())
+    }
+}

@@ -15,7 +15,11 @@
 -keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }
 
 # kotlinx.serialization looks up serializers by reflection on generated companions.
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, Signature, EnclosingMethod
+
+# Injekt reads the generic type of an anonymous TypeReference subclass at runtime. Without the Signature attribute
+# App.onCreate fails with "TypeReference constructed without actual type information" (measured on a device, nightly build).
+-keep class * extends uy.kohesive.injekt.api.TypeReference
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;

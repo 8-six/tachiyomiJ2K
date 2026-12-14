@@ -51,3 +51,20 @@ Android version.
 `app/src/main/generated/baselineProfiles/baseline-prof.txt` and `startup-prof.txt` are empty until
 the first run of `./gradlew :app:generateBaselineProfile` on a real device. Commit the generated
 files.
+
+## Cold start on a device
+
+Device: Samsung SM-A546E (A54), Android 16, arm64-v8a, 2026-12-14, charging state not controlled,
+animations 1.0. Command per run: `am force-stop <pkg>; input keyevent KEYCODE_HOME; sleep 2; am
+start -W -n <pkg>/eu.kanade.tachiyomi.ui.main.MainActivity`, field `TotalTime`. 11 runs, the first
+dropped, median of the other 10.
+
+| Build                                                                        | Package                     | Median | Min    | Max    |
+| ---------------------------------------------------------------------------- | --------------------------- | ------ | ------ | ------ |
+| Tachi nightly (R8, debug key), commit 0b1deb923 plus the Signature keep rule | eu.kanade.tachiyomi.nightly | 291 ms | 282 ms | 350 ms |
+| J2K 1.8.1 release                                                            | eu.kanade.tachiyomi.j2k     | 670 ms | 647 ms | 719 ms |
+
+Tachi shows only the start screen and no library; J2K opens its full UI with its own data. The
+numbers are not a parity result for the finished app. Frame timing, memory and reader measurements
+are not taken. The first nightly run crashed at `App.onCreate` (Injekt `TypeReference` lost its
+generic signature under R8); the keep rule in `app/proguard-rules.pro` fixes it.

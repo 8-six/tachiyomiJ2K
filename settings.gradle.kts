@@ -51,6 +51,7 @@ include(
     ":core:download",
     ":core:extension",
     ":core:network",
+    ":feature:library",
     ":microbenchmark",
     ":source-api",
     ":source-local",

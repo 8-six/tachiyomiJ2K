@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Library</string>
+    <string name="library_import_backup">Import backup</string>
+    <string name="library_empty">Your library is empty. Import a backup to add entries.</string>
+    <string name="library_dismiss">Dismiss</string>
+    <string name="library_kind_manga">Manga</string>
+    <string name="library_kind_novel">Novel</string>
+    <!-- %1$s: "Manga" or "Novel". %2$s: reading progress, for example "3 of 60 chapters read". -->
+    <string name="library_row_supporting">%1$s · %2$s</string>
+    <!-- %1$s: number of entries. %2$s: number of chapters. %3$d: number of skipped items. -->
+    <string name="library_import_done">Restored %1$s and %2$s. Skipped items: %3$d.</string>
+    <!-- %1$s: the reason the import failed. -->
+    <string name="library_import_failed">Could not import the backup: %1$s. Pick a .tachibk file made by Tachi or J2K.</string>
+    <plurals name="library_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="library_chapters">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
+    <plurals name="library_progress">
+        <item quantity="one">%1$d of %2$d chapter read</item>
+        <item quantity="other">%1$d of %2$d chapters read</item>
+    </plurals>
+</resources>

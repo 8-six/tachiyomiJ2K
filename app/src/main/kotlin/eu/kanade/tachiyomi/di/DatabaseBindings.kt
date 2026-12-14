@@ -1,0 +1,39 @@
+package eu.kanade.tachiyomi.di
+
+import android.app.Application
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.backup.LibraryBackup
+import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.database.TachiDatabase
+import kotlinx.coroutines.CoroutineDispatcher
+
+@BindingContainer
+@ContributesTo(AppScope::class)
+object DatabaseBindings {
+    private const val DATABASE_NAME = "tachi.db"
+
+    // The driver lives as long as the process; Android closes the database when the process dies.
+    @Suppress("MissingUseCall")
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDatabase(application: Application): TachiDatabase =
+        TachiDatabase(AndroidSqliteDriver(TachiDatabase.Schema, application, DATABASE_NAME))
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLibraryRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LibraryRepository = LibraryRepository(database, ioDispatcher)
+
+    @Provides
+    fun provideLibraryBackup(
+        library: LibraryRepository,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LibraryBackup = LibraryBackup(library, ioDispatcher)
+}

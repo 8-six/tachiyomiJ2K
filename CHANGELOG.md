@@ -7,6 +7,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library screen (`:feature:library`), opened from Library on the start screen: a list of the
+  entries in the app database with kind and read progress, and Import backup, which restores a
+  `.tachibk` file picked in the system file picker. The app now opens the real SQLite database
+  (`tachi.db`, SQLDelight Android driver). Checked on a Samsung SM-A546E on 2026-12-14 with a backup
+  from the J2K debug app: 33 entries and 3419 chapters restored, 0 skipped; the list survived a
+  process restart; read counts of 4 entries matched the J2K database. This is a plain list, not the
+  J2K grid with categories, covers, filters and badges.
+
 - `SafDownloadStorage` stores downloads in a folder picked through the Storage Access Framework,
   with no new dependency (J2K uses UniFile). It refuses a name the provider changed ("name (1)" or
   an added extension), because the download layout depends on exact names, and reports no free

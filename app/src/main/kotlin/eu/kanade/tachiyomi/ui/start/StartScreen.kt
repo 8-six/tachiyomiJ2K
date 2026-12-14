@@ -28,11 +28,19 @@ const val START_LIST_TAG = "start_list"
 @Composable
 fun StartScreen(
     viewModel: StartViewModel,
+    onOpenLibrary: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    StartContent(state = state, onEvent = viewModel::onEvent, modifier = modifier)
+    StartContent(
+        state = state,
+        onEvent = { event ->
+            // Library is the only section with a screen; the others still only toggle their selection.
+            if (event == StartEvent.SectionClicked(StartSection.Library)) onOpenLibrary() else viewModel.onEvent(event)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable

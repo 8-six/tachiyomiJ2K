@@ -9,6 +9,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.library.LibraryGraph
+import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.ui.start.StartScreen
 
 @Composable
@@ -30,7 +32,14 @@ fun TachiNavDisplay(
         entryProvider =
             entryProvider {
                 entry<StartRoute> {
-                    StartScreen(viewModel = viewModel { graph.startViewModel })
+                    StartScreen(
+                        viewModel = viewModel { graph.startViewModel },
+                        onOpenLibrary = { backStack.add(LibraryRoute) },
+                    )
+                }
+
+                entry<LibraryRoute> {
+                    LibraryScreen(viewModel = viewModel { (graph as LibraryGraph).libraryViewModel })
                 }
             },
     )

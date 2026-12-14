@@ -78,6 +78,9 @@ dependencies {
     implementation(projects.core.download)
     implementation(projects.core.extension)
     implementation(projects.core.network)
+    implementation(projects.feature.library)
+
+    implementation(libs.sqldelight.android.driver)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

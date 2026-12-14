@@ -1,0 +1,27 @@
+package eu.kanade.tachiyomi.feature.library.state
+
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class LibraryUiStateTest {
+    private val row = LibraryRow(id = "1:/a", title = "A", kind = MediaKind.MANGA, readCount = 1, totalCount = 2)
+
+    @Test
+    fun `loaded entries end the loading state`() {
+        val state = LibraryUiState().reduce(LibraryEvent.EntriesLoaded(listOf(row)))
+
+        assertEquals(LibraryUiState(isLoading = false, rows = listOf(row)), state)
+    }
+
+    @Test
+    fun `an import runs until it finishes and the result stays until dismissed`() {
+        val done = LibraryImportStatus.Done(works = 1, chapters = 2, skipped = 0)
+        val running = LibraryUiState().reduce(LibraryEvent.ImportPicked("content://x"))
+        val finished = running.reduce(LibraryEvent.ImportFinished(done))
+
+        assertEquals(LibraryImportStatus.Running, running.importStatus)
+        assertEquals(done, finished.importStatus)
+        assertEquals(LibraryImportStatus.Idle, finished.reduce(LibraryEvent.ImportStatusDismissed).importStatus)
+    }
+}

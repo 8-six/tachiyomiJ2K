@@ -1,0 +1,103 @@
+package eu.kanade.tachiyomi.feature.library.screens
+
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
+import eu.kanade.tachiyomi.feature.library.state.LibraryRow
+import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class LibraryContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val loaded =
+        LibraryUiState(
+            isLoading = false,
+            rows =
+                listOf(
+                    LibraryRow(
+                        id = "1:/a",
+                        title = "Blue Period",
+                        kind = MediaKind.MANGA,
+                        readCount = 3,
+                        totalCount = 60,
+                    ),
+                    LibraryRow(
+                        id = "2:/b",
+                        title = "A Will Eternal",
+                        kind = MediaKind.NOVEL,
+                        readCount = 1,
+                        totalCount = 1,
+                    ),
+                ),
+            importStatus = LibraryImportStatus.Done(works = 2, chapters = 61, skipped = 0),
+        )
+
+    @Test
+    fun rowsShowKindAndProgressAndTheImportResult() {
+        show(loaded)
+
+        composeRule.onNodeWithText("Manga · 3 of 60 chapters read").assertExists()
+        composeRule.onNodeWithText("Novel · 1 of 1 chapter read").assertExists()
+        composeRule.onNodeWithText("Restored 2 entries and 61 chapters. Skipped items: 0.").assertExists()
+    }
+
+    @Test
+    fun dismissingTheResultSendsAnEvent() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithText("Dismiss").performClick()
+
+        assertEquals(listOf(LibraryEvent.ImportStatusDismissed), events)
+    }
+
+    @Test
+    fun importIsDisabledWhileAnImportRuns() {
+        show(LibraryUiState(isLoading = false, importStatus = LibraryImportStatus.Running))
+
+        composeRule.onNodeWithText("Import backup").assertIsNotEnabled()
+    }
+
+    @Test
+    fun libraryLight() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun libraryDark() {
+        show(loaded, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        state: LibraryUiState,
+        darkTheme: Boolean = false,
+        onEvent: (LibraryEvent) -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                LibraryContent(state = state, onEvent = onEvent, onImportClick = {})
+            }
+        }
+    }
+}

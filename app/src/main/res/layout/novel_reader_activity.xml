@@ -56,7 +56,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:orientation="vertical">
+        android:background="@drawable/bottom_sheet_rounded_background"
+        android:orientation="vertical"
+        android:paddingTop="6dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -64,7 +66,6 @@
             android:id="@+id/chapter_nav"
             android:layout_marginStart="6dp"
             android:layout_marginEnd="6dp"
-            android:layout_marginBottom="6dp"
             android:background="@drawable/chapter_nav"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -120,7 +121,6 @@
             android:id="@+id/reader_actions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bottom_sheet_rounded_background"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton

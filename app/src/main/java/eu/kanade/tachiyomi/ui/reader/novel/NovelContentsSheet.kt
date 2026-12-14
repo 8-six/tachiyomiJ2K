@@ -76,6 +76,7 @@ class NovelContentsSheet(
             binding.root.minHeight = 60.dpToPx
             binding.chapterTitle.maxLines = 2
             binding.bookmarkButton.isClickable = false
+            binding.bookmarkButton.isFocusable = false
             binding.bookmarkButton.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             return ChapterViewHolder(binding)
         }

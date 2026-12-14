@@ -154,11 +154,10 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         binding.recycler.itemAnimator = null
         binding.recycler.setItemViewCacheSize(4)
 
-        // Top bar, chapter bar and bottom bar share one opaque surface, as the manga reader's bars do;
-        // its translucency only works over pictures, so text behind it would show through here
-        val barColor = getResourceColor(R.attr.colorSurfaceContainerLow)
-        binding.appBar.setBackgroundColor(barColor)
-        binding.chapterNav.backgroundTintList = ColorStateList.valueOf(barColor)
+        // Opaque bars: the manga reader's translucency only works over pictures, text would show through.
+        // The chapter bar sits inside the bottom bar, one tone up, so no text shows between the two
+        binding.appBar.setBackgroundColor(getResourceColor(R.attr.colorSurfaceContainerLow))
+        binding.chapterNav.backgroundTintList = ColorStateList.valueOf(getResourceColor(R.attr.colorSurfaceContainerHighest))
         binding.toolbar.navigationIcon?.setTint(getResourceColor(R.attr.actionBarTintColor))
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.setOnClickListener {

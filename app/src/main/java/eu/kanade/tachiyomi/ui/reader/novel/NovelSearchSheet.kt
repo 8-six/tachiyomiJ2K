@@ -9,6 +9,7 @@ import android.text.TextUtils
 import android.text.style.BackgroundColorSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -68,8 +69,20 @@ class NovelSearchSheet(
                 ?.bottom ?: 0
         binding.results.updatePadding(bottom = binding.results.paddingBottom + navigationBar)
         binding.results.adapter = resultsAdapter
-        // A full-height sheet that keeps its size while results come and go; the keyboard resizes it
-        (binding.root.parent as View).updateLayoutParams { height = ViewGroup.LayoutParams.MATCH_PARENT }
+        // A full-height sheet that keeps its size while results come and go; the keyboard resizes it.
+        // It stops below the status bar, so the drag handle and the field never sit under the clock
+        val statusBar =
+            ViewCompat
+                .getRootWindowInsets(activity.window.decorView)
+                ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars())
+                ?.top ?: 0
+        val sheet = binding.root.parent as View
+        val coordinator = sheet.parent as View
+        sheet.updateLayoutParams { height = activity.window.decorView.height - statusBar }
+        coordinator.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            val height = bottom - top - statusBar
+            if (sheet.layoutParams.height != height) sheet.post { sheet.updateLayoutParams { this.height = height } }
+        }
         sheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheetBehavior.skipCollapsed = true
         window?.setSoftInputMode(
@@ -146,6 +159,8 @@ class NovelSearchSheet(
                             ViewGroup.LayoutParams.WRAP_CONTENT,
                         )
                     minimumHeight = NovelReaderAdapter.dp(context, 56)
+                    // One-line and two-line results line up in rows of the same height
+                    gravity = Gravity.CENTER_VERTICAL
                     setPaddingRelative(
                         NovelReaderAdapter.dp(context, 24),
                         NovelReaderAdapter.dp(context, 12),

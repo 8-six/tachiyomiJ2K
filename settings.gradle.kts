@@ -52,6 +52,7 @@ include(
     ":core:network",
     ":microbenchmark",
     ":source-api",
+    ":source-local",
     ":source-novel-plugins",
     ":tools:ktlint-rules",
 )

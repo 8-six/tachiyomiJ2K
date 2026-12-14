@@ -1,0 +1,151 @@
+@file:Suppress(
+    "DEPRECATION",
+    "MissingUseCall",
+) // chapter_number and scanlator are deprecated in the ABI but still read by the host. Pages are closed by use.
+
+package eu.kanade.tachiyomi.source.local
+
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import java.io.File
+
+internal const val SECTION_SEPARATOR = '#'
+
+/**
+ * Chapters of a title. A title whose files are all EPUB books with text is a novel: one chapter per section, numbered
+ * across the books. Any other title has one chapter per folder, ZIP, CBZ or EPUB file.
+ *
+ * [novelOverride] lets the host keep a content type the user chose: it returns null to detect the type.
+ */
+internal class LocalChapters(
+    private val roots: LocalRoots,
+    private val strings: LocalSourceStrings,
+    private val novelOverride: (SManga) -> Boolean?,
+) {
+    /** Newest first: highest number first, then name in natural order. */
+    fun list(manga: SManga): List<SChapter> {
+        val files = roots.children(manga.url).filter { LocalFormat.detect(it) != null }.distinctBy { it.name }
+
+        return if (isNovel(manga, files)) {
+            novelChapters(manga, files).asReversed()
+        } else {
+            val order =
+                compareByDescending<SChapter> { it.chapter_number }
+                    .then(compareByDescending(NaturalIgnoreCase) { it.name })
+
+            files.map { comicChapter(manga, it) }.sortedWith(order)
+        }
+    }
+
+    private fun isNovel(
+        manga: SManga,
+        files: List<File>,
+    ): Boolean = novelOverride(manga) ?: detectNovel(files)
+
+    private fun detectNovel(files: List<File>): Boolean {
+        val hasOnlyBooks =
+            files.isNotEmpty() && files.all { !it.isDirectory && it.extension.equals("epub", ignoreCase = true) }
+
+        val first = if (hasOnlyBooks) files.minBy { it.name.lowercase() } else null
+
+        return first != null && EpubBook.open(first)?.use { it.isProtected || it.isBook() } == true
+    }
+
+    private fun comicChapter(
+        manga: SManga,
+        file: File,
+    ): SChapter {
+        val chapter = SChapter.create()
+
+        chapter.url = "${manga.url}/${file.name}"
+        chapter.name = if (file.isDirectory) file.name else file.nameWithoutExtension
+        chapter.date_upload = file.lastModified()
+
+        when (val format = LocalFormat.detect(file)) {
+            is LocalFormat.Epub -> chapter.fillFromEpub(format.file)
+            is LocalFormat.Directory, is LocalFormat.Zip -> readComicInfo(format)?.let { chapter.applyComicInfo(it) }
+            null -> Unit
+        }
+
+        ChapterNumbers.parse(chapter, manga)
+
+        return chapter
+    }
+
+    private fun SChapter.fillFromEpub(file: File) {
+        val meta = EpubBook.open(file)?.use { it.metadata } ?: return
+
+        meta.title?.let { name = it }
+        (meta.publisher ?: meta.authors.firstOrNull())?.let { scanlator = it }
+        meta.date?.let { parseEpubDate(it) }?.let { date_upload = it }
+    }
+
+    private fun readComicInfo(format: LocalFormat): ComicInfo? =
+        format.openPages()?.use { pages ->
+            pages.openMetadata(COMIC_INFO_FILE)?.use { input ->
+                orNullOnBadFile { input.readAtMost(LocalLimits.METADATA_BYTES) }?.let { ComicInfoParser.parse(it) }
+            }
+        }
+
+    private fun novelChapters(
+        manga: SManga,
+        files: List<File>,
+    ): List<SChapter> {
+        var number = 0
+        val chapters = mutableListOf<SChapter>()
+
+        for (file in files.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })) {
+            val url = "${manga.url}/${file.name}"
+            val book = EpubBook.open(file)
+            val title = book?.run { metadata.title } ?: file.nameWithoutExtension
+            val volume = title.takeIf { files.size > 1 }
+            val sections = if (book == null || book.isProtected) emptyList() else book.sections
+
+            if (sections.isEmpty()) {
+                chapters +=
+                    novelChapter(
+                        url = "$url$SECTION_SEPARATOR",
+                        name = title,
+                        volume = null,
+                        number = ++number,
+                        file = file,
+                    )
+            }
+
+            sections.forEachIndexed { index, section ->
+                val name = section.title ?: strings.novelSection(index + 1)
+
+                chapters +=
+                    novelChapter(
+                        url = "$url$SECTION_SEPARATOR${section.path}",
+                        name = name,
+                        volume = volume,
+                        number = ++number,
+                        file = file,
+                    )
+            }
+
+            book?.close()
+        }
+
+        return chapters
+    }
+
+    private fun novelChapter(
+        url: String,
+        name: String,
+        volume: String?,
+        number: Int,
+        file: File,
+    ): SChapter {
+        val chapter = SChapter.create()
+
+        chapter.url = url
+        chapter.name = name
+        chapter.scanlator = volume
+        chapter.chapter_number = number.toFloat()
+        chapter.date_upload = file.lastModified()
+
+        return chapter
+    }
+}

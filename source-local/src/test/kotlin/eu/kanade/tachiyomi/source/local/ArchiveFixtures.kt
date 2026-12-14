@@ -1,0 +1,147 @@
+@file:Suppress(
+    "BooleanPropertyNaming",
+    "CascadingCallWrapping",
+    "LongParameterList",
+    "MissingUseCall",
+    "NamedArguments",
+    "ReplaceSafeCallChainWithRun",
+    "StringShouldBeRawString",
+    "TrimMultilineRawString",
+    "UnnamedParameterUse",
+    "UseDataClass",
+    "MaxLineLength",
+) // Fixtures favor short positional calls and literal archive text over detekt style rules; streams are test-local.
+
+package eu.kanade.tachiyomi.source.local
+
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+val PNG_BYTES = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3)
+
+fun writeZip(
+    file: File,
+    entries: Map<String, ByteArray>,
+): File {
+    file.parentFile?.mkdirs()
+
+    ZipOutputStream(file.outputStream()).use { zip ->
+        for ((name, bytes) in entries) {
+            zip.putNextEntry(ZipEntry(name))
+            zip.write(bytes)
+            zip.closeEntry()
+        }
+    }
+
+    return file
+}
+
+fun writeZip(
+    file: File,
+    vararg names: String,
+): File = writeZip(file, names.associateWith { PNG_BYTES })
+
+class EpubSection(
+    val title: String,
+    val body: String,
+)
+
+fun text(length: Int = 300): String = "word ".repeat(length / 5)
+
+fun writeEpub(
+    file: File,
+    title: String? = "Book",
+    creators: List<String> = listOf("Author One"),
+    description: String? = null,
+    publisher: String? = null,
+    date: String? = null,
+    sections: List<EpubSection> = listOf(EpubSection("Chapter One", "<p>${text()}</p>")),
+    cover: ByteArray? = null,
+    ncx: Boolean = false,
+    extra: Map<String, ByteArray> = emptyMap(),
+    separator: Char = '/',
+): File {
+    val metadata =
+        buildString {
+            title?.let { append("<dc:title>$it</dc:title>") }
+            creators.forEach { append("<dc:creator>$it</dc:creator>") }
+            description?.let { append("<dc:description>$it</dc:description>") }
+            publisher?.let { append("<dc:publisher>$it</dc:publisher>") }
+            date?.let { append("<dc:date>$it</dc:date>") }
+            append("<dc:language>en</dc:language>")
+
+            if (cover != null) append("<meta name=\"cover\" content=\"cover-img\"/>")
+        }
+
+    val manifest =
+        buildString {
+            if (ncx) {
+                append("<item id=\"ncx\" href=\"toc.ncx\" media-type=\"application/x-dtbncx+xml\"/>")
+            } else {
+                append("<item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>")
+            }
+
+            sections.indices.forEach {
+                append("<item id=\"s$it\" href=\"s$it.xhtml\" media-type=\"application/xhtml+xml\"/>")
+            }
+
+            if (cover != null) append("<item id=\"cover-img\" href=\"images/cover.png\" media-type=\"image/png\"/>")
+        }
+
+    val spine = sections.indices.joinToString("") { "<itemref idref=\"s$it\"/>" }
+    val opf =
+        """<?xml version="1.0" encoding="UTF-8"?>
+        <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">$metadata</metadata>
+        <manifest>$manifest</manifest>
+        <spine${if (ncx) " toc=\"ncx\"" else ""}>$spine</spine>
+        </package>"""
+    val container =
+        """<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+        <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+        </container>"""
+    val entries = linkedMapOf<String, ByteArray>()
+
+    entries["META-INF/container.xml"] = container.toByteArray()
+    entries["OEBPS/content.opf"] = opf.toByteArray()
+
+    if (ncx) {
+        val points =
+            sections
+                .mapIndexed { i, section ->
+                    "<navPoint id=\"p$i\"><navLabel><text>${section.title}</text></navLabel><content src=\"s$i.xhtml\"/></navPoint>"
+                }.joinToString("")
+
+        entries["OEBPS/toc.ncx"] = "<ncx><navMap>$points</navMap></ncx>".toByteArray()
+    } else {
+        val items =
+            sections.mapIndexed { i, section -> "<li><a href=\"s$i.xhtml\">${section.title}</a></li>" }.joinToString("")
+
+        entries["OEBPS/nav.xhtml"] =
+            "<html><body><nav epub:type=\"toc\"><ol>$items</ol></nav></body></html>".toByteArray()
+    }
+
+    sections.forEachIndexed { i, section ->
+        entries["OEBPS/s$i.xhtml"] = "<html><body>${section.body}</body></html>".toByteArray()
+    }
+
+    cover?.let { entries["OEBPS/images/cover.png"] = it }
+    entries += extra
+
+    return writeZip(file, entries.mapKeys { it.key.replace('/', separator) })
+}
+
+fun comicEpub(
+    file: File,
+    pages: Int,
+    title: String? = null,
+    publisher: String? = null,
+): File =
+    writeEpub(
+        file = file,
+        title = title,
+        publisher = publisher,
+        sections = (1..pages).map { EpubSection("Page $it", "<img src=\"images/p$it.png\"/>") },
+        extra = (1..pages).associate { "OEBPS/images/p$it.png" to PNG_BYTES },
+    )

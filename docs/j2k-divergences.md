@@ -382,7 +382,8 @@ and no device run.
 
 - **J2K**: keeps one copy, no rollback.
 - **Tachi**: `PrivateExtensionStore` copies the current file to `<pkg>.prev` before it replaces it;
-  `rollback` restores it. Nothing calls `rollback` yet. `PrivateExtensionStoreTest`.
+  `rollback` restores it, and `ExtensionManager` calls it when a failed private update maps to
+  `KeepPreviousVersion` (D-45). `PrivateExtensionStoreTest`.
 
 ### D-41 Extension trust decisions are excluded from backup
 
@@ -412,10 +413,192 @@ and no device run.
 - **Evidence**: device run after the fix, MangaDex returned 20 popular titles. A dex scan of the 15
   real APKs found 0 external classes missing in the debug and nightly APKs (423 classes).
 
-Not wired to a UI: the notification permission prompt, the settings to turn the check off. Not wired
-yet: the Metro bindings, the `App` registration of the receiver, WorkManager, notifications and
-storage of the notified set. `LibCompatibility` has no 1.3 or 1.5 entries because the 1.7.0-pr1
-stubs carry no `@since` for them.
+### D-45 A failed private update rolls back, and a crash during rollback recovers on the next load
+
+- **J2K**: keeps one copy of a private extension; no rollback (D-40).
+- **Tachi**: `ExtensionManager` asks `ExtensionLoadRecovery` on a failed load and calls
+  `PrivateExtensionStore.rollback` for `KeepPreviousVersion`, then loads the restored copy once. If
+  the process dies between moving the failed file to `.failed` and moving `.prev` to `.ext`, the
+  next `reloadInstalled` or package reload restores `.prev` when `.ext` is missing. Uninstall
+  deletes `.prev` and `.failed` before the installed file, so a crash cannot resurrect a removed
+  package.
+- **Why**: a bad private update must not leave the extension unloaded, and a crash inside rollback
+  must not leave no installed file.
+- **Evidence**: `ExtensionManagerRecoveryTest`, `PrivateExtensionStoreTest`; no device run.
+- **Risk**: a restored copy that also fails stays an error without another rollback loop.
+
+### D-46 The update worker and scheduler honor the extension update setting
+
+- **J2K**: `ExtensionUpdateJob.setupTask` reads `automaticExtUpdates` (default true,
+  `PreferencesHelper.kt:396`) and cancels the periodic work when off; `doWork` does not read the
+  setting.
+- **Tachi**: `ExtensionUpdateSettings` in `:core:extension` is read through
+  `PreferencesExtensionUpdateSettings` with the same `automatic_ext_updates` key in the default
+  preferences. `scheduleExtensionUpdateCheck` cancels the work when off, and `ExtensionUpdateWorker`
+  returns success without loading when off.
+- **Why**: a periodic request that was already queued can still start after the user turns checks
+  off; it must not fetch.
+- **Evidence**: `PreferencesExtensionUpdateSettingsTest`, `ExtensionUpdateWorkerTest`. The settings
+  screen to flip it does not exist yet.
+- **Risk**: none.
+
+### D-47 The compatibility matrix lists AppInfo from ext-lib 1.3
+
+- **J2K**: not a matrix. The official extensions-lib 1.7.0-pr1 stub marks `AppInfo.getVersionCode`
+  and `AppInfo.getVersionName` with `@since extension-lib 1.3`.
+- **Tachi**: `LibCompatFeature.AppInfo` has `since = 1.3`, so `LibCompatibility.featuresOf(1.3)` is
+  not empty. No 1.5 feature exists because the stubs carry no `@since` 1.5 marker.
+- **Why**: the matrix must reflect the official API versions, not guess.
+- **Evidence**: `/tmp/opencode/extlib/library/src/main/java/eu/kanade/tachiyomi/AppInfo.kt:11,19`;
+  `LibCompatibilityTest`.
+- **Risk**: none.
+
+### D-48 Startup logs any exception from extension loading, except cancellation
+
+- **J2K**: not re-checked.
+- **Tachi**: `ExtensionStartup` rethrows `CancellationException` and logs any other `Exception` from
+  the background load instead of crashing the app or stopping at only IO and security errors.
+- **Why**: package reads and extension code can fail with runtime exceptions as well; cancellation
+  must still propagate.
+- **Evidence**: code only; no JVM test for `ExtensionStartup` and no device run.
+- **Risk**: none.
+
+Not wired to a UI: the notification permission prompt and a switch for `automatic_ext_updates`; the
+preference itself is stored and enforced by the scheduler and worker. Metro bindings, the receiver,
+WorkManager, notifications and the notified set are wired.
+
+## core:download
+
+### D-49 Download chapters finalize atomically and clean temporary files on failure
+
+- **J2K**: `Downloader` writes pages through `.tmp` then renames them and leaves the chapter's
+  `_tmp` directory on disk when a page fails so a later attempt can resume from the files already
+  written (`Downloader.kt:428,560-600,771-821`).
+- **Tachi**: each file in `_tmp` is written through `AtomicFileWriter` (`<name>.tmp` then `move`),
+  and the chapter is renamed or archived only after every file succeeds. Any `IOException` (load,
+  write, full disk, final move) deletes the chapter `_tmp` directory and `.cbz_tmp` archive, creates
+  no final artifact, leaves the index unchanged and marks the task `ERROR`. Pausing mid-download
+  also discards the temporary files and returns the task to `QUEUED`.
+- **Why**: a partial failure must never appear as a downloaded chapter, and a failed move must leave
+  no temporary files behind.
+- **Evidence**: `DownloaderTest` (partial failure, disk full, final move failure, pause/resume),
+  `AtomicFileWriterTest`, `CbzArchiveTest`; no device run.
+- **Risk**: a paused or failed chapter restarts from its first page; J2K could resume pages from
+  `_tmp`.
+
+### D-50 The download queue keeps finished and failed tasks until removed or retried
+
+- **J2K**: `Downloader.completeDownload` removes a `DOWNLOADED` chapter from the queue
+  (`Downloader.kt:884-894`), `start` returns every non-downloaded task (including `ERROR`) to
+  `QUEUE`, and `DownloadStore` persists active tasks across restarts (`DownloadStore.kt`). Downloads
+  run per source up to a concurrency preference.
+- **Tachi**: `DownloadQueue` is a pure ordered list of `DownloadTask` keeping `QUEUED`,
+  `DOWNLOADING`, `DOWNLOADED` and `ERROR` tasks until `remove`/`clear`; `resume` does not requeue
+  `ERROR`, `retry(key)` does it explicitly. `Downloader` processes one chapter at a time serially
+  and exposes its queue; persistence, notifiers and parallel source scheduling are left to the
+  caller.
+- **Why**: deterministic JVM state machine with explicit status transitions and no Android
+  scheduler.
+- **Evidence**: `DownloadQueueTest`, `DownloaderTest`; no device run.
+- **Risk**: the future app layer must persist the queue and add concurrency and notifications.
+
+### D-51 Storage is Android-free and source directories, novel documents and CBZ reading are broader
+
+- **J2K**: `DownloadProvider` uses `Context`, `UniFile` and SAF preferences; the source directory is
+  `source.toString()` unsanitized while work and chapter names use `DiskUtil.buildValidFilename`
+  (`DownloadProvider.kt:50-223`). Novel chapters store `content.html` and images; manga page listing
+  reads a directory (`DownloadManager.kt:213-238`, `NovelChapterFiles.kt:1-143`).
+- **Tachi**: `DownloadStorage` is a synchronous interface with `FileDownloadStorage` built on
+  `java.io.File`/`java.nio.file` (`ATOMIC_MOVE` with `REPLACE_EXISTING`, fallback move).
+  `DownloadLayout` sanitizes all three segments with `validFilename`, renames `_tmp` and `.cbz_tmp`
+  like J2K, and `OfflineChapterReader` reads manga pages from directories or `.cbz` archives (with
+  optional expected page count) and novel documents named `content.html`, `content.txt` or
+  `content.epub` plus resources. `CbzArchive` rejects non-zip input.
+- **Why**: the core must be testable on the JVM without SAF and must expose one contract for manga
+  and novel offline reading, including text/EPUB novel files.
+- **Evidence**: `DownloadLayoutTest`, `ValidFilenameTest`, `DownloadPathTest`,
+  `FileDownloadStorageTest`, `OfflineChapterReaderTest`; no device run.
+- **Risk**: a source name with forbidden characters lands in a different folder than J2K; existing
+  downloads under an unsanitized source directory would not be found. Normal source names are
+  unchanged.
+
+### D-52 The download index is a versioned text snapshot, not a protobuf cache file
+
+- **J2K**: `DownloadCache` keeps a lowercase name set per manga, scans the tree in a background
+  scope, refreshes after one hour, and persists a `DiskCacheSnapshot` protobuf in
+  `context.cacheDir/dl_index_cache` (`DownloadCache.kt:60-285`).
+- **Tachi**: `DownloadIndex` holds the same lowercase name set keyed by `DownloadWorkKey(sourceId,
+  workPath)`; `refresh(works, storage, layout)` scans on demand and sets `isInitialized`;
+  `snapshot`/`restore` use `DownloadIndexCodec` (versioned Base64 URL text, deterministic order,
+  malformed lines skipped) and `FileDownloadIndexPersistence` writes it atomically. There is no
+  timer or background renewal.
+- **Why**: no Android cache directory or serialization dependency in the JVM module; a corrupt line
+  loses only that entry.
+- **Evidence**: `DownloadIndexTest`, `DownloadIndexCodecTest`, `FileDownloadIndexPersistenceTest`;
+  no device run.
+- **Risk**: callers must call `refresh` after external file changes; invalid snapshot lines are
+  ignored until the next scan.
+
+## core:backup
+
+### D-53 Backup restore validates first, writes in one transaction and reports skipped items
+
+- **J2K**: `BackupRestorer.performRestore` decodes the file and restores categories, then imports
+  manga in batches of 100, each in its own transaction (`BackupRestorer.kt:75-147`). A bad entry
+  fails or is logged after earlier batches and categories are already committed; no separate list of
+  skipped items is returned.
+- **Tachi**: the whole gzip/protobuf payload is decoded and every item validated in memory before
+  any write; a structural error leaves the database untouched. All writes run in one SQLDelight
+  transaction and any exception rolls it back. Items that can be isolated (empty url, unknown
+  content type, duplicate key, negative progress, unknown category order) are skipped and returned
+  in `BackupRestoreReport.ignored` with location and reason. Input is capped at 32 MiB.
+- **Why**: the exit criterion requires no loss on partial failure: a failed restore must leave the
+  previous library identical and invalid entries must not discard valid ones.
+- **Evidence**: `LibraryBackupAtomicityTest` (fails every write of the sample restore and checks an
+  empty or seeded database stays unchanged; corrupt payload writes zero times),
+  `LibraryBackupValidationTest`. JVM only; no device run.
+- **Risk**: a payload with a single invalid entry now succeeds partially and shows the skipped list,
+  where J2K might have failed the batch; backup size above 32 MiB is rejected.
+
+### D-54 Repeating a restore keeps local progress, memberships and an existing kind
+
+- **J2K**: `restoreChapters` keeps a read chapter page only when the stored chapter is read and the
+  backup is not, otherwise a non-zero backup page replaces the stored one; it keeps local bookmark
+  and bookmark color. `restoreCategories(manga, ...)` deletes all of the manga's categories and
+  re-inserts only those in the backup (`BackupRestorer.kt:354-444`). A manga found by source and url
+  is updated as the stored kind.
+- **Tachi**: chapter progress is `max(stored, backup)`, read and bookmark are OR; history and
+  tracking keep `max` values as J2K does. Category memberships are insert-only and category rows by
+  `(name, kind)` are kept, so local memberships missing from the backup survive. A work whose stored
+  kind differs from `contentType` in the backup is skipped and reported instead of being updated.
+  Repeating the same backup leaves the snapshot unchanged.
+- **Why**: a restore must never move the reader backwards or remove categories the user added after
+  the backup; a kind mismatch means the same source url now identifies a different media type.
+- **Evidence**: `LibraryBackupRoundTripTest` (idempotent repeat keeps newer local progress),
+  `LibraryBackupTest`, `LibraryBackupValidationTest` (kind conflict). JVM only; no device run.
+- **Risk**: local progress always wins over the backup; to rewind progress the user clears it before
+  restoring. Category memberships removed in the backup stay in Tachi.
+
+### D-55 Backup covers the library core but omits J2K preferences and extra fields
+
+- **J2K**: the envelope also carries sources, broken sources, app preferences and source
+  preferences, and each manga carries custom metadata, highlights, merged members, memo, scanlator
+  filters and priority, smart merge mode, preferred tracker, update strategy, and chapter extras
+  (scanlator, dates, number, memo, pages left, bookmark color, blacklisted); category hierarchy is
+  restored from `parentName` (`BackupRestorer.kt:149-197,254-285,532-562`, `BackupCreator.kt`).
+- **Tachi**: imports and exports works (manga and novel), chapter read/bookmark/position and order,
+  work metadata (artist, author, description, genres, status, cover, date added, chapter/viewer
+  flags), categories including their stored metadata and parent name, work-category memberships,
+  history (including broken history) and tracking. Unknown J2K fields decode to defaults and are
+  omitted on export; preferences, sources, merged entries and extra chapter/work fields are not
+  stored in schema 2, so a J2K backup restores their core data only. Export writes the effective
+  tracking `mediaId` in field 100 and leaves `mediaIdInt` zero.
+- **Why**: schema 2 and `:core:backup` implement the library core needed by objectives 04 and 05;
+  preferences, sources, custom metadata and extra chapter fields have no tables yet.
+- **Evidence**: `LibraryBackupRoundTripTest` covers every exported field, `LibraryMigrationTest`
+  covers schema 1 to 2. JVM only; no real J2K backup file was read and no device run.
+- **Risk**: restoring a J2K backup loses preferences, custom metadata, merged members and chapter
+  extras; exporting from Tachi gives J2K those fields at default values.
 
 ## Platform
 

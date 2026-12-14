@@ -7,8 +7,25 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Download core for manga and novel in `:core:download`: J2K-compatible source/work/chapter layout
+  with sanitized names, `_tmp` and CBZ suffixes, a downloadable-chapter index with versioned text
+  snapshot, an ordered queue with pause, resume, reorder and retry, an atomic downloader that cleans
+  temporary files on failure, and offline reading (manga pages from folders or CBZ; novel text, HTML
+  or EPUB plus resources). 82 JVM tests; not wired to the app yet.
+
+- Library backup and restore in `:core:backup` now import and export categories, reading history,
+  tracking, chapter progress/flags and manga/novel metadata in the J2K protobuf+gzip envelope.
+  Restore validates the payload before one transaction, rolls back on failure, reports skipped
+  invalid items and preserves local progress on repeat. No app screen yet; verified by JVM tests,
+  not against a backup written by the J2K app or on a device.
+
 - Library rules in `:core:domain` (`domain.library`): filters, natural-order sorting, search,
   grouping and badges, one suite for manga and novel. No UI or storage yet; 67 JVM tests.
+
+- Extension update setting: `ExtensionUpdateSettings` in `:core:extension`, stored by
+  `PreferencesExtensionUpdateSettings` under J2K's `automatic_ext_updates` key (default on). The
+  periodic scheduler cancels when it is off, and `ExtensionUpdateWorker` returns without a fetch. No
+  settings UI yet.
 
 - Start screen with the planned sections, built with Compose, Material 3 and Navigation 3.
 - Tachi theme with dynamic color on Android 12 and later.
@@ -17,9 +34,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Module `:core:download` registered with `tachi.kotlin.jvm` and no external dependencies; stores
+  files behind `DownloadStorage` with a `java.io.File` implementation.
 - Shared library core: SQLDelight schema for works and chapters, `LibraryRepository`, and import and
   export of the J2K backup envelope. Manga and novel positions are separate types over one table.
-  Verified by `:core:backup:test`; not yet compared with a backup written by the J2K app.
+  Schema 2 migration (`1.sqm`, v1 snapshot `1.db`) adds work metadata, genres, categories,
+  memberships, history and tracking; `LibraryMigrationTest` restores a v1 database. Roundtrip,
+  validation, idempotency and injected Nth-write failure tests cover the restore; 11 JVM tests. Not
+  yet compared with a backup written by the J2K app or run on a device.
 - Modules `:source-api`, `:core:network` and `:source-novel-plugins` registered, with the OkHttp,
   jsoup, Injekt, RxJava 1, androidx.preference and quickjs-kt dependencies the extension ABI needs.
   Injekt resolves from JitPack, limited to `com.github.mihonapp`.
@@ -57,6 +79,11 @@ All notable changes to Tachi are recorded here. The format follows
   receiver, library compatibility classes, update notification rules and load-failure recovery. Unit
   tests only: the system installer and the receiver have no test and no device run, and nothing is
   wired into the app yet.
+- Extension recovery closed: `ExtensionManager` applies `ExtensionLoadRecovery` and calls
+  `PrivateExtensionStore.rollback` after a failed private update; a rollback interrupted between its
+  two moves restores `.prev` on the next load. `ExtensionStartup` logs any exception from extension
+  loading without swallowing cancellation. `LibCompatFeature.AppInfo` records the ext-lib 1.3
+  `AppInfo` API from the official stub. Verified by JVM tests; no device run.
 - Extensions wired into `:app`: Metro bindings, repository list and trust decisions in
   SharedPreferences (default repository: Keiyoushi), package change receiver and background load at
   start, WorkManager check every 12 h with a notification once per package and version. Private

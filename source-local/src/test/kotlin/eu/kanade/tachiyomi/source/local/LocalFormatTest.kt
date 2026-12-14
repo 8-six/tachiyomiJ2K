@@ -16,10 +16,13 @@ package eu.kanade.tachiyomi.source.local
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
 import java.nio.file.Files
 
 class LocalFormatTest {
@@ -92,6 +95,19 @@ class LocalFormatTest {
         val names = LocalFormat.Zip(file).openPages()?.use { it.names }
 
         assertEquals(listOf("page-1"), names)
+    }
+
+    @Test
+    fun `an entry that inflates past the limit fails while it is read`(
+        @TempDir directory: File,
+    ) {
+        val file = writeBombZip(File(directory, "bomb.cbz"), "1.png", LocalLimits.IMAGE_BYTES + 1)
+
+        LocalFormat.Zip(file).openPages()?.use { pages ->
+            val stream = pages.open("1.png")
+
+            assertThrows(IOException::class.java) { stream?.use { it.copyTo(OutputStream.nullOutputStream()) } }
+        }
     }
 
     @Test

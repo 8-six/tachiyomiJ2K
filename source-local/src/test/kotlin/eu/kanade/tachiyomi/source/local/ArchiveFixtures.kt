@@ -42,6 +42,56 @@ fun writeZip(
     vararg names: String,
 ): File = writeZip(file, names.associateWith { PNG_BYTES })
 
+private const val CENTRAL_SIZE_OFFSET = 24
+private const val DECLARED_SIZE = 4096
+
+/** A one-entry ZIP that inflates to [size] zero bytes while its central directory declares only a few KiB. */
+fun writeBombZip(
+    file: File,
+    entry: String,
+    size: Long,
+): File {
+    val chunk = ByteArray(1 shl 20)
+
+    ZipOutputStream(file.outputStream()).use { zip ->
+        zip.putNextEntry(ZipEntry(entry))
+        var written = 0L
+
+        while (written < size) {
+            val length = minOf(chunk.size.toLong(), size - written).toInt()
+
+            zip.write(chunk, 0, length)
+            written += length
+        }
+
+        zip.closeEntry()
+    }
+
+    return declareSmallSizes(file)
+}
+
+/** Rewrites the uncompressed size of every central directory entry to a few KiB, as a hostile archive would. */
+fun declareSmallSizes(file: File): File {
+    val bytes = file.readBytes()
+
+    for (i in 0..bytes.size - 4) {
+        if (bytes.startsCentralEntryAt(i)) {
+            bytes[i + CENTRAL_SIZE_OFFSET] = (DECLARED_SIZE and 0xFF).toByte()
+            bytes[i + CENTRAL_SIZE_OFFSET + 1] = (DECLARED_SIZE shr 8).toByte()
+            bytes[i + CENTRAL_SIZE_OFFSET + 2] = 0
+            bytes[i + CENTRAL_SIZE_OFFSET + 3] = 0
+        }
+    }
+
+    file.writeBytes(bytes)
+
+    return file
+}
+
+private fun ByteArray.startsCentralEntryAt(index: Int): Boolean =
+    this[index] == 0x50.toByte() && this[index + 1] == 0x4B.toByte() &&
+        this[index + 2] == 1.toByte() && this[index + 3] == 2.toByte()
+
 class EpubSection(
     val title: String,
     val body: String,

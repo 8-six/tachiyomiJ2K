@@ -22,12 +22,17 @@ internal class LocalChapters(
     private val strings: LocalSourceStrings,
     private val novelOverride: (SManga) -> Boolean?,
 ) {
-    /** Newest first: highest number first, then name in natural order. */
-    fun list(manga: SManga): List<SChapter> {
-        val files = roots.children(manga.url).filter { LocalFormat.detect(it) != null }.distinctBy { it.name }
+    /** The chapter files of a title: the first root that holds a name wins. */
+    fun files(manga: SManga): List<File> =
+        roots.children(manga.url).filter { LocalFormat.detect(it) != null }.distinctBy { it.name }
 
-        return if (isNovel(manga, files)) {
-            novelChapters(manga, files).asReversed()
+    /** Newest first: highest number first, then name in natural order. */
+    fun list(
+        manga: SManga,
+        files: List<File> = files(manga),
+    ): List<SChapter> =
+        if (isNovel(manga, files)) {
+            novelChapters(manga, files.filter { it.extension.equals("epub", ignoreCase = true) }).asReversed()
         } else {
             val order =
                 compareByDescending<SChapter> { it.chapter_number }
@@ -35,7 +40,6 @@ internal class LocalChapters(
 
             files.map { comicChapter(manga, it) }.sortedWith(order)
         }
-    }
 
     private fun isNovel(
         manga: SManga,

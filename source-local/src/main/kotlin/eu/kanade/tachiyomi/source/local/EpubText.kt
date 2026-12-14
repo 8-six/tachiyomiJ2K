@@ -11,7 +11,7 @@ private val META_CHARSET = Regex("""<meta[^>]*charset\s*=\s*["']?([A-Za-z0-9._-]
 private const val CHARSET_SCAN_BYTES = 1024
 private const val HEX_RADIX = 16
 private const val ESCAPE_LENGTH = 3
-private const val HEX_DIGITS = 2
+private const val LETTER_DIGIT_OFFSET = 10
 
 /** The charset from the BOM, the XML declaration or a meta tag. UTF-8 when none is declared or the name is unknown. */
 internal fun charsetOf(bytes: ByteArray): Charset {
@@ -79,8 +79,21 @@ internal fun percentDecode(text: String): String {
 
 private fun Regex.firstGroup(text: String): String? = find(text)?.run { groupValues[1] }
 
-private fun String.hexByteAt(index: Int): Int? =
-    substring(startIndex = index, endIndex = index + HEX_DIGITS).toIntOrNull(HEX_RADIX)
+private fun String.hexByteAt(index: Int): Int? {
+    val high = hexValue(this[index])
+    val low = hexValue(this[index + 1])
+
+    return if (high >= 0 && low >= 0) high * HEX_RADIX + low else null
+}
+
+// Only ASCII hex digits: toIntOrNull(16) also accepts a sign and non-ASCII digits.
+private fun hexValue(char: Char): Int =
+    when (char) {
+        in '0'..'9' -> char - '0'
+        in 'a'..'f' -> char - 'a' + LETTER_DIGIT_OFFSET
+        in 'A'..'F' -> char - 'A' + LETTER_DIGIT_OFFSET
+        else -> -1
+    }
 
 private fun ByteArray.startsWith(prefix: ByteArray): Boolean =
     size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }

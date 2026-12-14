@@ -101,6 +101,41 @@ class EpubBookTest {
     }
 
     @Test
+    fun `images of a non linear spine item are listed but its section is not`(
+        @TempDir directory: File,
+    ) {
+        val opf =
+            """<package xmlns="http://www.idpf.org/2007/opf" version="3.0">
+            <metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>T</dc:title></metadata>
+            <manifest>
+            <item id="s0" href="s0.xhtml" media-type="application/xhtml+xml"/>
+            <item id="s1" href="s1.xhtml" media-type="application/xhtml+xml"/>
+            </manifest>
+            <spine><itemref idref="s0" linear="no"/><itemref idref="s1"/></spine>
+            </package>"""
+        val file =
+            writeEpub(
+                File(directory, "c.epub"),
+                sections =
+                    listOf(
+                        EpubSection("Cover", "<img src=\"images/p0.png\"/>"),
+                        EpubSection("Two", "<img src=\"images/p1.png\"/>"),
+                    ),
+                extra =
+                    mapOf(
+                        "OEBPS/content.opf" to opf.toByteArray(),
+                        "OEBPS/images/p0.png" to PNG_BYTES,
+                        "OEBPS/images/p1.png" to PNG_BYTES,
+                    ),
+            )
+
+        val book = EpubBook.open(file)
+
+        assertEquals(listOf("OEBPS/images/p0.png", "OEBPS/images/p1.png"), book?.use { it.imagePaths() })
+        assertEquals(listOf("OEBPS/s1.xhtml"), EpubBook.open(file)?.use { b -> b.sections.map { it.path } })
+    }
+
+    @Test
     fun `an SVG cover image is listed`(
         @TempDir directory: File,
     ) {
@@ -189,6 +224,17 @@ class EpubBookTest {
         val title = EpubBook.open(file)?.use { it.metadata.title }
 
         assertFalse(title.orEmpty().contains("TOPSECRET"))
+    }
+
+    @Test
+    fun `an entry that inflates past the limit is not read`(
+        @TempDir directory: File,
+    ) {
+        val file = writeEpub(File(directory, "a.epub"), extra = mapOf("OEBPS/big.bin" to ByteArray(64 * 1024)))
+        val book = EpubBook.open(declareSmallSizes(file))
+
+        assertNull(book?.readBytes("OEBPS/big.bin", limit = 1024))
+        book?.close()
     }
 
     @Test

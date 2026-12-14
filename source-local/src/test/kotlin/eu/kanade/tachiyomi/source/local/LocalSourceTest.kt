@@ -384,6 +384,89 @@ class LocalSourceTest {
     }
 
     @Test
+    fun `a section path that holds a hash still resolves to its book`(
+        @TempDir root: File,
+    ) {
+        writeEpub(File(root, "N/b.epub"))
+
+        val ref = LocalRoots { listOf(root) }.resolveChapter("N/b.epub#OEBPS/a#1.xhtml")
+
+        assertEquals(LocalChapterRef(LocalFormat.Epub(File(root, "N/b.epub")), "OEBPS/a#1.xhtml"), ref)
+    }
+
+    @Test
+    fun `a novel chapter list ignores files that are not EPUB books`(
+        @TempDir root: File,
+    ) = runTest {
+        writeEpub(File(root, "N/b.epub"), title = "Book")
+        writeZip(File(root, "N/extra.cbz"), "1.png")
+        root.chapterDir("N", "Folder", "1.png")
+
+        val chapters = source(root, novelOverride = { true }).getChapterList(manga("N"))
+
+        assertEquals(listOf("N/b.epub#OEBPS/s0.xhtml"), chapters.map { it.url })
+        assertNull(chapters.single().scanlator)
+    }
+
+    @Test
+    fun `books with a hash in their names do not make the title a single book`(
+        @TempDir root: File,
+    ) = runTest {
+        writeEpub(File(root, "N/Vol #1.epub"), title = "Book 1")
+        writeEpub(File(root, "N/Vol #2.epub"), title = "Book 2")
+
+        val listed = source(root, novelOverride = { false }).getPopularManga(1).mangas.single()
+
+        assertEquals("N", listed.title)
+    }
+
+    @Test
+    fun `latest keeps a title when only a later root has a recent copy`(
+        @TempDir first: File,
+        @TempDir second: File,
+    ) = runTest {
+        first.title("Same").setLastModified(NOW - TimeUnit.DAYS.toMillis(30))
+        second.title("Same").setLastModified(NOW - 1000)
+
+        val page = source(first, second).getLatestUpdates(1)
+
+        assertEquals(listOf("Same"), page.mangas.map { it.title })
+    }
+
+    @Test
+    fun `a title with a cover and no EPUB is listed without reading its chapters`(
+        @TempDir root: File,
+    ) = runTest {
+        File(root.title("T"), "cover.jpg").writeBytes(PNG_BYTES)
+        writeZip(File(root, "T/Ch 1.cbz"), "1.png")
+        var reads = 0
+
+        val page =
+            source(
+                root,
+                novelOverride = {
+                    reads++
+                    null
+                },
+            ).getPopularManga(1)
+
+        assertEquals(File(root, "T/cover.jpg").absolutePath, page.mangas.single().thumbnail_url)
+        assertEquals(0, reads)
+    }
+
+    @Test
+    fun `an invalid EPUB date does not break the chapter list`(
+        @TempDir root: File,
+    ) = runTest {
+        comicEpub(File(root, "T/Vol 1.epub"), pages = 1, title = "One")
+        writeEpub(File(root, "T/Vol 2.epub"), date = "+999999999-12-31T00:00:00Z")
+
+        val names = source(root, novelOverride = { false }).getChapterList(manga("T")).map { it.name }
+
+        assertEquals(listOf("Book", "One"), names.sorted())
+    }
+
+    @Test
     fun `a chapter url that leaves the root does not resolve`(
         @TempDir root: File,
         @TempDir outside: File,

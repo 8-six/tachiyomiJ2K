@@ -46,6 +46,13 @@ class NaturalOrderTest {
     }
 
     @Test
+    fun `a digit sorts before punctuation like the J2K comparator`() {
+        assertTrue(compareNaturalIgnoreCase("Ch1", "Ch.1") < 0)
+        assertTrue(compareNaturalIgnoreCase("Ch.1", "Ch1") > 0)
+        assertTrue(compareNaturalIgnoreCase("1", " ") < 0)
+    }
+
+    @Test
     fun `huge digit runs do not overflow`() {
         assertTrue(compareNaturalIgnoreCase("p99999999999999999999999", "p100000000000000000000000") < 0)
     }

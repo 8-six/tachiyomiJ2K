@@ -24,7 +24,7 @@ internal fun compareNaturalIgnoreCase(
             i = endFirst
             j = endSecond
         } else {
-            result = first[i].lowercaseChar().compareTo(second[j].lowercaseChar())
+            result = compareChars(first = first[i], second = second[j])
             i++
             j++
         }
@@ -32,6 +32,17 @@ internal fun compareNaturalIgnoreCase(
 
     return if (result != 0) result else (first.length - i).compareTo(second.length - j)
 }
+
+// A digit sorts before any other character, as in the comparator of the J2K local source.
+private fun compareChars(
+    first: Char,
+    second: Char,
+): Int =
+    when {
+        first.isAsciiDigit() -> -1
+        second.isAsciiDigit() -> 1
+        else -> first.lowercaseChar().compareTo(second.lowercaseChar())
+    }
 
 private fun Char.isAsciiDigit(): Boolean = this in '0'..'9'
 

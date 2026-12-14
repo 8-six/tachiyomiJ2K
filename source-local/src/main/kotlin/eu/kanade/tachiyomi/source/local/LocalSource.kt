@@ -121,13 +121,13 @@ class LocalSource(
         since: Long?,
     ): MangasPage =
         withContext(ioDispatcher) {
-            val folders =
-                roots
-                    .titleDirectories()
-                    .distinctBy { it.name }
-                    .filter {
-                        if (since == null) it.name.contains(query, ignoreCase = true) else it.lastModified() >= since
-                    }
+            val matching =
+                roots.titleDirectories().filter {
+                    if (since == null) it.name.contains(query, ignoreCase = true) else it.lastModified() >= since
+                }
+
+            // The name is unique only after the filter: a later root can hold the recent copy of a title.
+            val folders = matching.distinctBy { it.name }
 
             val mangas =
                 sorted(folders, order).map { folder ->
@@ -160,23 +160,37 @@ class LocalSource(
                 thumbnail_url = covers.find(folder.name)?.absolutePath
             }
 
-        val chapterList = chapters.list(manga)
-        val oldest = chapterList.lastOrNull() ?: return manga
+        val files = chapters.files(manga)
+
+        // The chapter list is only needed to find the oldest chapter, for its book details and its cover.
+        if (manga.thumbnail_url == null || files.any { LocalFormat.detect(it) is LocalFormat.Epub }) {
+            fillFromOldestChapter(manga, files)
+        }
+
+        return manga
+    }
+
+    private fun fillFromOldestChapter(
+        manga: SManga,
+        files: List<File>,
+    ) {
+        val chapterList = chapters.list(manga, files)
+        val oldest = chapterList.lastOrNull() ?: return
         val format = resolve(oldest)?.format
 
         if (format is LocalFormat.Epub) {
+            val book = "${manga.url}/${format.file.name}"
+
             fillFromBook(
                 manga,
                 format.file,
-                singleBook = chapterList.distinctBy { it.url.substringBeforeLast(SECTION_SEPARATOR) }.size == 1,
+                singleBook = chapterList.all { it.url == book || it.url.startsWith("$book$SECTION_SEPARATOR") },
             )
         }
 
         if (manga.thumbnail_url == null && format != null) {
             manga.thumbnail_url = covers.extract(format, manga.url)?.absolutePath
         }
-
-        return manga
     }
 
     private fun fillFromBook(

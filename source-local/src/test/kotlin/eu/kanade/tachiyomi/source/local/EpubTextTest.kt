@@ -42,6 +42,8 @@ class EpubTextTest {
         assertEquals("a b+c é", percentDecode("a%20b+c%20%C3%A9"))
         assertEquals("100%", percentDecode("100%"))
         assertEquals("%zz", percentDecode("%zz"))
+        assertEquals("a%-1", percentDecode("a%-1"))
+        assertEquals("a%+f", percentDecode("a%+f"))
     }
 
     @Test

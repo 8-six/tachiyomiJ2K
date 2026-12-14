@@ -87,9 +87,12 @@ class EpubBook private constructor(
         return !metadata.isFixedLayout && checked.isNotEmpty() && textLength / checked.size >= MIN_TEXT_PER_SECTION
     }
 
-    /** Image paths in reading order: every img and SVG image of every XHTML page of the spine. */
+    /**
+     * Image paths in reading order: every img and SVG image of every XHTML page of the spine. Pages marked non-linear
+     * (often the cover) are included, as in the J2K comic reader.
+     */
     fun imagePaths(): List<String> {
-        val pages = spine().filter { it.mediaType == XHTML }
+        val pages = spine(includeNonLinear = true).filter { it.mediaType == XHTML }
         val paths = pages.flatMap { page -> imagesOf(page.path) }
 
         return paths.filter { entryName(it) != null }
@@ -119,8 +122,9 @@ class EpubBook private constructor(
         zip.close()
     }
 
-    private fun spine(): List<ManifestItem> {
-        val references = packageDocument.select("spine > itemref").filter { it.attr("linear") != "no" }
+    private fun spine(includeNonLinear: Boolean = false): List<ManifestItem> {
+        val references =
+            packageDocument.select("spine > itemref").filter { includeNonLinear || it.attr("linear") != "no" }
 
         return references.mapNotNull { manifest[it.attr("idref")] }
     }

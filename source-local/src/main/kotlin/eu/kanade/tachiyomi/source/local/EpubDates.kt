@@ -25,4 +25,7 @@ private fun millisOf(parse: () -> Instant): Long? =
         parse().toEpochMilli()
     } catch (_: DateTimeParseException) {
         null
+    } catch (_: ArithmeticException) {
+        // A parsable year such as +999999999 does not fit in epoch milliseconds.
+        null
     }

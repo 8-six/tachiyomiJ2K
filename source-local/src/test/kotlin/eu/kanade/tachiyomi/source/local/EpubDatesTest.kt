@@ -37,6 +37,12 @@ class EpubDatesTest {
     }
 
     @Test
+    fun `a year beyond the range of epoch milliseconds is null`() {
+        assertNull(parseEpubDate("+999999999-12-31T00:00:00Z"))
+        assertNull(parseEpubDate("+999999999-12-31"))
+    }
+
+    @Test
     fun `text that is not a date is null`() {
         assertNull(parseEpubDate("last tuesday"))
         assertNull(parseEpubDate(""))

@@ -67,6 +67,16 @@ class LocalPathsTest {
     }
 
     @Test
+    fun `a very long name resolves to nothing without throwing`(
+        @TempDir root: File,
+    ) {
+        val name = "a".repeat(5000)
+
+        assertNull(LocalRoots { listOf(root) }.resolveChapter("T/$name.cbz"))
+        assertEquals(emptyList<File>(), LocalRoots { listOf(root) }.mangaDirectories(name))
+    }
+
+    @Test
     fun `a symlink inside the root is kept`(
         @TempDir root: File,
     ) {

@@ -139,6 +139,7 @@ class ExtensionInstallCoordinatorTest {
             val manager =
                 ExtensionManager(
                     packages = fakePackages,
+                    privateStore = PrivateExtensionStore(File(root, "exts")),
                     loader =
                         ExtensionLoader(
                             trust = trust,

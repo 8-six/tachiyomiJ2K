@@ -9,10 +9,15 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExtensionManagerTest {
+    @TempDir
+    lateinit var directory: File
+
     private val packages = FakeExtensionPackages()
     private val trust = ExtensionTrust(FakeTrustedExtensionStore())
     private val registry = SourceRegistry()
@@ -30,6 +35,7 @@ class ExtensionManagerTest {
 
         return ExtensionManager(
             packages = packages,
+            privateStore = PrivateExtensionStore(File(directory, "exts")),
             loader = loader,
             extensionTrust = trust,
             registry = registry,

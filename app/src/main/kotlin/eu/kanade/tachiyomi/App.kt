@@ -2,10 +2,8 @@ package eu.kanade.tachiyomi
 
 import android.app.Application
 import androidx.work.Configuration
-import androidx.work.WorkManager
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.tachiyomi.di.AppGraph
-import eu.kanade.tachiyomi.extension.update.scheduleExtensionUpdateCheck
 
 class App :
     Application(),
@@ -20,7 +18,5 @@ class App :
         super.onCreate()
 
         graph.extensionStartup.start()
-
-        scheduleExtensionUpdateCheck(WorkManager.getInstance(this))
     }
 }

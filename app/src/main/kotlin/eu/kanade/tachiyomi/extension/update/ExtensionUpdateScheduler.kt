@@ -8,16 +8,24 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import eu.kanade.tachiyomi.extension.ExtensionUpdateCheckNetwork
 import eu.kanade.tachiyomi.extension.ExtensionUpdateCheckSchedule
+import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import java.util.concurrent.TimeUnit
 import kotlin.time.toJavaDuration
 
 private const val BACKOFF_MINUTES = 30L
 
-/** Replaces the queued request, so a changed [schedule] applies at once. */
+/** Replaces the queued request, so a changed [schedule] applies at once. Cancels it when the user turned checks off. */
 fun scheduleExtensionUpdateCheck(
     workManager: WorkManager,
+    settings: ExtensionUpdateSettings,
     schedule: ExtensionUpdateCheckSchedule = ExtensionUpdateCheckSchedule(),
 ) {
+    if (!settings.isUpdateCheckEnabled) {
+        cancelExtensionUpdateCheck(workManager)
+
+        return
+    }
+
     val network =
         when (schedule.network) {
             ExtensionUpdateCheckNetwork.Connected -> NetworkType.CONNECTED

@@ -5,12 +5,14 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import java.io.File
 
 /** Set it on the WorkManager configuration. The worker needs the graph, which the default factory cannot give. */
 @Inject
 class ExtensionUpdateWorkerFactory(
     private val source: ExtensionUpdateSource,
+    private val settings: ExtensionUpdateSettings,
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
@@ -18,7 +20,12 @@ class ExtensionUpdateWorkerFactory(
         workerParameters: WorkerParameters,
     ): ListenableWorker? =
         if (workerClassName == ExtensionUpdateWorker::class.java.name) {
-            ExtensionUpdateWorker(appContext, workerParameters, checkerFor(appContext))
+            ExtensionUpdateWorker(
+                context = appContext,
+                params = workerParameters,
+                checker = checkerFor(appContext),
+                settings = settings,
+            )
         } else {
             null
         }

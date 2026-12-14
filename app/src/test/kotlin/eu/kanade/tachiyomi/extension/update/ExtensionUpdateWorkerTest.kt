@@ -7,6 +7,7 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import eu.kanade.tachiyomi.extension.ExtensionUpdateCheckKey
+import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -26,6 +27,11 @@ class ExtensionUpdateWorkerTest {
             isFetchFailed = true,
         )
 
+    private val enabledSettings =
+        object : ExtensionUpdateSettings {
+            override val isUpdateCheckEnabled: Boolean = true
+        }
+
     private fun updateAvailable() =
         ExtensionUpdateInput(
             installed = listOf(installedExtension("a")),
@@ -38,6 +44,7 @@ class ExtensionUpdateWorkerTest {
         input: ExtensionUpdateInput,
         store: NotifiedUpdatesStore = FakeNotifiedUpdatesStore(),
         attempt: Int = 0,
+        settings: ExtensionUpdateSettings = enabledSettings,
     ): ExtensionUpdateWorker {
         val checker = ExtensionUpdateChecker(FakeExtensionUpdateSource(input), store, FakeExtensionUpdateNotifier())
         val factory =
@@ -46,7 +53,13 @@ class ExtensionUpdateWorkerTest {
                     appContext: Context,
                     workerClassName: String,
                     workerParameters: WorkerParameters,
-                ): ListenableWorker = ExtensionUpdateWorker(appContext, workerParameters, checker)
+                ): ListenableWorker =
+                    ExtensionUpdateWorker(
+                        context = appContext,
+                        params = workerParameters,
+                        checker = checker,
+                        settings = settings,
+                    )
             }
 
         return TestListenableWorkerBuilder<ExtensionUpdateWorker>(context)
@@ -93,5 +106,20 @@ class ExtensionUpdateWorkerTest {
                 updateAvailable()
 
             assertEquals(ListenableWorker.Result.failure(), worker(input, store).doWork())
+        }
+
+    @Test
+    fun `a disabled update check succeeds without running the check`() =
+        runTest {
+            val store = FakeNotifiedUpdatesStore()
+            val disabled =
+                object : ExtensionUpdateSettings {
+                    override val isUpdateCheckEnabled: Boolean = false
+                }
+
+            val result = worker(updateAvailable(), store, settings = disabled).doWork()
+
+            assertEquals(ListenableWorker.Result.success(), result)
+            assertEquals(0, store.writes)
         }
 }

@@ -3,14 +3,23 @@ package eu.kanade.tachiyomi.extension.update
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import java.io.IOException
 
 class ExtensionUpdateWorker(
     context: Context,
     params: WorkerParameters,
     private val checker: ExtensionUpdateChecker,
+    private val settings: ExtensionUpdateSettings,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result =
+        if (!settings.isUpdateCheckEnabled) {
+            Result.success()
+        } else {
+            runCheck()
+        }
+
+    private suspend fun runCheck(): Result =
         try {
             when (checker.run()) {
                 ExtensionUpdateRunResult.Done -> {

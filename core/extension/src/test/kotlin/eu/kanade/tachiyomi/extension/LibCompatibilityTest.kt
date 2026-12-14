@@ -52,13 +52,13 @@ class LibCompatibilityTest {
     }
 
     @Test
-    fun `the first version has no feature and each later version adds to the earlier one`() {
+    fun `each version adds to the earlier one and lib 1_3 has only AppInfo`() {
         val v13 = LibCompatibility.featuresOf(1.3)
         val v14 = LibCompatibility.featuresOf(1.4)
         val v16 = LibCompatibility.featuresOf(1.6)
         val v17 = LibCompatibility.featuresOf(1.7)
 
-        assertTrue(v13.isEmpty())
+        assertEquals(setOf(LibCompatFeature.AppInfo), v13)
         assertTrue(v16.containsAll(v14))
         assertTrue(v17.containsAll(v16))
         assertEquals(LibCompatFeature.entries.toSet(), v17)
@@ -70,7 +70,12 @@ class LibCompatibilityTest {
         val v16 = LibCompatibility.featuresOf(1.6)
 
         assertEquals(
-            setOf(LibCompatFeature.JavaScriptEngine, LibCompatFeature.RequestHelpers, LibCompatFeature.WebUrls),
+            setOf(
+                LibCompatFeature.AppInfo,
+                LibCompatFeature.JavaScriptEngine,
+                LibCompatFeature.RequestHelpers,
+                LibCompatFeature.WebUrls,
+            ),
             v14,
         )
         assertTrue(LibCompatFeature.SuspendSourceApi in v16)

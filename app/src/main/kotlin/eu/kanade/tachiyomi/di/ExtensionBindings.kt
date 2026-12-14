@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.extension.ExtensionRepoStore
 import eu.kanade.tachiyomi.extension.ExtensionTrust
 import eu.kanade.tachiyomi.extension.PackageChangeHandler
 import eu.kanade.tachiyomi.extension.PackageChangeReceiver
+import eu.kanade.tachiyomi.extension.PrivateExtensionStore
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.network.NetworkHelper
 import kotlinx.coroutines.CoroutineDispatcher
@@ -64,6 +65,7 @@ object ExtensionBindings {
     fun provideExtensionManager(
         application: Application,
         packages: AndroidExtensionPackages,
+        privateStore: PrivateExtensionStore,
         loader: ExtensionLoader,
         trust: ExtensionTrust,
         registry: SourceRegistry,
@@ -72,6 +74,7 @@ object ExtensionBindings {
     ): ExtensionManager =
         ExtensionManager(
             packages = packages,
+            privateStore = privateStore,
             loader = loader,
             extensionTrust = trust,
             registry = registry,

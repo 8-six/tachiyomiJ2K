@@ -9,6 +9,7 @@ import java.nio.file.StandardCopyOption
  * Extension APKs the app keeps in its own directory, one `<package>.ext` file each. A replaced file stays as
  * `<package>.prev` until the next replacement, so [rollback] can bring it back when the new one does not load.
  */
+@Suppress("TooManyFunctions") // Install, rollback and crash recovery share one lock and directory layout.
 class PrivateExtensionStore(
     private val directory: File,
 ) {
@@ -22,17 +23,49 @@ class PrivateExtensionStore(
             .orEmpty()
             .filter { it.isFile && it.extension == FILE_EXTENSION }
 
-    fun uninstall(pkgName: String): Boolean {
-        val isDeleted = file(pkgName).delete()
+    fun uninstall(pkgName: String): Boolean =
+        synchronized(installLock) {
+            // Side files go first, so a crash never leaves a .prev that a later recovery restores after an uninstall.
+            named(pkgName, PREVIOUS_EXTENSION).delete()
+            named(pkgName, FAILED_EXTENSION).delete()
 
-        named(pkgName, PREVIOUS_EXTENSION).delete()
-        named(pkgName, FAILED_EXTENSION).delete()
-
-        return isDeleted
-    }
+            file(pkgName).delete()
+        }
 
     /** True when a previous copy of [pkgName] is kept, so [rollback] can restore it. */
     fun hasPrevious(pkgName: String): Boolean = named(pkgName, PREVIOUS_EXTENSION).isFile
+
+    /**
+     * Finishes a rollback that stopped after moving the failed file aside: a package without an installed file but with
+     * a `<package>.prev` gets the previous copy back. Returns the restored package names.
+     */
+    fun recoverInterruptedRollbacks(): List<String> =
+        synchronized(installLock) {
+            directory
+                .listFiles()
+                .orEmpty()
+                .asSequence()
+                .filter { it.isFile && it.name.endsWith(".$PREVIOUS_EXTENSION") }
+                .mapNotNull(::restoreInterruptedRollback)
+                .toList()
+        }
+
+    private fun restoreInterruptedRollback(previous: File): String? {
+        val pkgName = previous.name.removeSuffix(".$PREVIOUS_EXTENSION")
+
+        return if (!PACKAGE_NAME.matches(pkgName) || file(pkgName).isFile) {
+            null
+        } else {
+            try {
+                atomicMove(source = previous, target = file(pkgName))
+
+                pkgName
+            } catch (_: IOException) {
+                // Keep the .prev file for the next start.
+                null
+            }
+        }
+    }
 
     /**
      * Makes the previous copy of [pkgName] the installed one and keeps the copy that failed as `<package>.failed` for

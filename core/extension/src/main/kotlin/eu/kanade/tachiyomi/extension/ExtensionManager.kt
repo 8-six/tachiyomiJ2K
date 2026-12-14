@@ -18,9 +18,10 @@ import kotlinx.coroutines.withContext
  * whether the app installed the package, which makes its signer known. [ioDispatcher] runs package reads and
  * extension loading.
  */
-@Suppress("LongParameterList") // Each one is a collaborator that a test replaces; a holder class would add nothing.
+@Suppress("LongParameterList", "TooManyFunctions") // Collaborators replace in tests; state and recovery share the lock.
 class ExtensionManager(
     private val packages: ExtensionPackages,
+    private val privateStore: PrivateExtensionStore,
     private val loader: ExtensionLoader,
     private val extensionTrust: ExtensionTrust,
     private val registry: SourceRegistry,
@@ -50,7 +51,11 @@ class ExtensionManager(
         lock.withLock {
             val results =
                 withContext(ioDispatcher) {
-                    loader.loadAll(packages.all(), isInstalledByApp, ioDispatcher)
+                    privateStore.recoverInterruptedRollbacks()
+
+                    loader.loadAll(packages.all(), isInstalledByApp, ioDispatcher).map { result ->
+                        if (result is ExtensionLoadResult.Failed) recoverFailedLoad(result) else result
+                    }
                 }
 
             val present = results.mapTo(mutableSetOf()) { it.pkgName }
@@ -121,14 +126,34 @@ class ExtensionManager(
     private suspend fun reloadLocked(pkgName: String) {
         val result =
             withContext(ioDispatcher) {
-                packages.find(pkgName)?.let { extension ->
-                    loader.load(extension, isInstalledByApp = isInstalledByApp(extension))
-                }
+                privateStore.recoverInterruptedRollbacks()
+
+                packages.find(pkgName)?.let { extension -> loadWithRecovery(extension) }
             }
 
         apply(pkgName, result)
         publish()
     }
+
+    private fun loadWithRecovery(extension: ExtensionPackage): ExtensionLoadResult {
+        val result = loader.load(extension, isInstalledByApp = isInstalledByApp(extension))
+
+        return if (result is ExtensionLoadResult.Failed) recoverFailedLoad(result) else result
+    }
+
+    // A private update keeps the previous copy as .prev, so a failed load can restore it and try once more.
+    private fun recoverFailedLoad(failed: ExtensionLoadResult.Failed): ExtensionLoadResult =
+        if (ExtensionLoadRecovery.decide(failed.failure, privateStore.hasPrevious(failed.pkgName)) !=
+            ExtensionRecoveryAction.KeepPreviousVersion ||
+            !privateStore.rollback(failed.pkgName)
+        ) {
+            failed
+        } else {
+            packages
+                .find(failed.pkgName)
+                ?.let { restored -> loader.load(restored, isInstalledByApp = isInstalledByApp(restored)) }
+                ?: failed
+        }
 
     // A null result is a package that is gone or is not an extension. A failed load leaves nothing runnable either.
     private fun apply(

@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -120,6 +122,39 @@ class PrivateExtensionStoreTest {
     @Test
     fun `a package name that could leave the directory has no rollback`() {
         assertTrue(runCatching { store().rollback("../x") }.isFailure)
+    }
+
+    @Test
+    fun `a rollback interrupted between its two moves recovers from the previous copy on the next start`() {
+        val store = store()
+
+        installed[TEST_PACKAGE] = extensionPackage(versionCode = 1)
+        store.install(apk("one", extensionPackage(versionCode = 1)), packages)
+        store.install(apk("two", extensionPackage(versionCode = 2)), packages)
+
+        val failed = File(File(directory, "exts"), "$TEST_PACKAGE.failed")
+
+        Files.move(store.file(TEST_PACKAGE).toPath(), failed.toPath(), StandardCopyOption.ATOMIC_MOVE)
+
+        val next = PrivateExtensionStore(File(directory, "exts"))
+
+        assertEquals(listOf(TEST_PACKAGE), next.recoverInterruptedRollbacks())
+        assertEquals("one", next.file(TEST_PACKAGE).readText())
+        assertEquals("two", failed.readText())
+        assertFalse(next.hasPrevious(TEST_PACKAGE))
+    }
+
+    @Test
+    fun `recovery leaves a completed replacement and the kept previous copy alone`() {
+        val store = store()
+
+        installed[TEST_PACKAGE] = extensionPackage(versionCode = 1)
+        store.install(apk("one", extensionPackage(versionCode = 1)), packages)
+        store.install(apk("two", extensionPackage(versionCode = 2)), packages)
+
+        assertTrue(store.recoverInterruptedRollbacks().isEmpty())
+        assertEquals("two", store.file(TEST_PACKAGE).readText())
+        assertTrue(store.hasPrevious(TEST_PACKAGE))
     }
 
     @Test

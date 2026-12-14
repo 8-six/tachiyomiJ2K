@@ -2,17 +2,20 @@ package eu.kanade.tachiyomi.di
 
 import android.app.Application
 import android.content.Context
+import androidx.preference.PreferenceManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
+import eu.kanade.tachiyomi.data.extension.PreferencesExtensionUpdateSettings
 import eu.kanade.tachiyomi.data.extension.PreferencesTrustedExtensionStore
 import eu.kanade.tachiyomi.extension.AndroidExtensionPackages
 import eu.kanade.tachiyomi.extension.ExtensionPackages
 import eu.kanade.tachiyomi.extension.ExtensionRepoStore
 import eu.kanade.tachiyomi.extension.ExtensionTrust
+import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.PrivateExtensionStore
 import eu.kanade.tachiyomi.extension.TrustedExtensionStore
 import kotlinx.serialization.json.Json
@@ -38,6 +41,14 @@ object ExtensionStorageBindings {
 
     @Provides
     fun bindExtensionRepoStore(store: PreferencesExtensionRepoStore): ExtensionRepoStore = store
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideExtensionUpdateSettings(application: Application): PreferencesExtensionUpdateSettings =
+        PreferencesExtensionUpdateSettings(PreferenceManager.getDefaultSharedPreferences(application))
+
+    @Provides
+    fun bindExtensionUpdateSettings(settings: PreferencesExtensionUpdateSettings): ExtensionUpdateSettings = settings
 
     @Provides
     @SingleIn(AppScope::class)

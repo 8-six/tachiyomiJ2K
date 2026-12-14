@@ -5,6 +5,7 @@ package eu.kanade.tachiyomi.network.interceptor
 import eu.kanade.tachiyomi.network.AndroidCookieJar
 import eu.kanade.tachiyomi.network.CLOUDFLARE_COOKIE_NAME
 import eu.kanade.tachiyomi.network.isCloudflareChallenge
+import eu.kanade.tachiyomi.network.isHeaderValueChar
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -235,7 +236,10 @@ class FlareSolverrInterceptor(
             targetUrl: String,
         ): Solution? {
             val solution = root["solution"] as? JsonObject
-            val userAgent = (solution?.get("userAgent") as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+            val userAgent =
+                (solution?.get("userAgent") as? JsonPrimitive)?.contentOrNull?.takeIf { value ->
+                    value.isNotBlank() && value.all { it.isHeaderValueChar() }
+                }
 
             return if (solution == null || userAgent == null) {
                 null

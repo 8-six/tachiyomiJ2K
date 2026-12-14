@@ -24,8 +24,8 @@ class AndroidNetworkHelper(
     override val defaultUserAgent: String
         get() =
             config.defaultUserAgent
-                .replace(oldValue = "\r", newValue = " ")
-                .replace(oldValue = "\n", newValue = " ")
+                .map { if (it.isHeaderValueChar()) it else ' ' }
+                .joinToString(separator = "")
                 .trim()
 
     private val userAgentInterceptor by lazy { UserAgentInterceptor(::defaultUserAgent) }

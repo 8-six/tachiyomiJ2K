@@ -101,6 +101,74 @@ class AndroidNetworkHelperTest {
     }
 
     @Test
+    fun `default user agent drops control and non ascii characters that OkHttp rejects`() {
+        config.defaultUserAgent = "Tachi\u0000Agent\u00e9\u007f/1.0"
+        val helper = AndroidNetworkHelper(context, config, noChallenge)
+
+        assertEquals("Tachi Agent  /1.0", helper.defaultUserAgent)
+
+        target.enqueue(MockResponse.Builder().body("ok").build())
+        helper.client.newCall(Request.Builder().url(target.url("/")).build()).execute().use { response ->
+            assertEquals(200, response.code)
+        }
+
+        assertEquals("Tachi Agent  /1.0", target.takeRequest().headers["User-Agent"])
+        helper.client.cache?.close()
+    }
+
+    @Test
+    fun `a flare solverr user agent that is not a valid header value falls back to the built-in solver`() {
+        config.isFlareSolverrEnabled = true
+        config.flareSolverrUrl = flare.url("/").toString()
+        val jar = AndroidCookieJar()
+        val solver =
+            ChallengeSolver { request, _ ->
+                jar.saveFromResponse(
+                    request.url,
+                    listOf(
+                        Cookie
+                            .Builder()
+                            .name("cf_clearance")
+                            .value("builtin")
+                            .domain(request.url.host)
+                            .path("/")
+                            .build(),
+                    ),
+                )
+                true
+            }
+
+        val helper = AndroidNetworkHelper(context, config, solver)
+        val targetHost = target.url("/").host
+        val challenge =
+            MockResponse
+                .Builder()
+                .code(403)
+                .setHeader(name = "Server", value = "cloudflare")
+                .body("""<div id="challenge-error-title">challenge</div>""")
+                .build()
+
+        target.enqueue(challenge)
+        target.enqueue(MockResponse.Builder().body("ok").build())
+        target.enqueue(MockResponse.Builder().body("again").build())
+        val solution =
+            """
+            {"status":"ok","solution":{"userAgent":"Bad\u0000Agent","cookies":[
+              {"name":"cf_clearance","value":"fresh","domain":"$targetHost","path":"/"}]}}
+            """.trimIndent()
+
+        flare.enqueue(MockResponse.Builder().body(solution).build())
+
+        repeat(2) { index ->
+            helper.client.newCall(Request.Builder().url(target.url("/page$index")).build()).execute().use { response ->
+                assertEquals(200, response.code)
+            }
+        }
+
+        helper.client.cache?.close()
+    }
+
+    @Test
     fun `user agent changes are read per request and explicit ones are kept`() {
         config.defaultUserAgent = "TachiTest/1.0"
         val helper = AndroidNetworkHelper(context, config, noChallenge)

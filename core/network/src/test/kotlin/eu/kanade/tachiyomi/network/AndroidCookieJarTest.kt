@@ -55,6 +55,22 @@ class AndroidCookieJarTest {
     }
 
     @Test
+    fun `a cookie whose path differs from the response path is kept`() {
+        val scoped =
+            Cookie
+                .Builder()
+                .name("session")
+                .value("s1")
+                .domain("example.com")
+                .path("/app")
+                .build()
+
+        jar.saveFromResponse("https://example.com/login".toHttpUrl(), listOf(scoped))
+
+        assertEquals(listOf("s1"), jar.get("https://example.com/app/home".toHttpUrl()).map { it.value })
+    }
+
+    @Test
     fun `a secure cookie is not saved for a plain http url`() {
         val secure =
             Cookie

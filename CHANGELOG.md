@@ -48,6 +48,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `RealLegacyBackupTest` restores a backup that the J2K debug app wrote on a Samsung SM-A546E (set
+  `TACHI_J2K_BACKUP`; skipped without it). Result on 2026-12-14: 33 entries, 1 category, 3419
+  chapters, 27 history rows and 34 tracks restored with 0 ignored items, and an export followed by
+  an import gave the same counts. The file is not in the repository.
+
 - Module `:core:download` registered with `tachi.kotlin.jvm` and no external dependencies; stores
   files behind `DownloadStorage` with a `java.io.File` implementation.
 - Shared library core: SQLDelight schema for works and chapters, `LibraryRepository`, and import and

@@ -470,8 +470,8 @@ and no device run.
 - **Tachi**: `LibraryEntryReader` gives one `LibraryEntry` per work-category link; preferences use a
   file key-value store with atomic writes; edits are SQLDelight transactions that roll back on
   failure. Fields the schema lacks (source, series type, update timestamps, downloads) use defaults.
-- **Evidence**: 33 JVM tests in `:core:data`, including a failure injected at every write. Not run
-  on a device.
+- **Evidence**: a real J2K backup (33 entries, 3419 chapters) restored with 0 ignored items; 33 JVM
+  tests in `:core:data`, including a failure injected at every write. Not run on a device.
 
 ### D-57 Reading session rules are shared by manga and novel and never regress progress
 

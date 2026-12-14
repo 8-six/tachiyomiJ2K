@@ -37,6 +37,10 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 include(
     ":app",
     ":benchmark",
+    ":core:backup",
+    ":core:data",
+    ":core:database",
     ":core:designsystem",
+    ":core:domain",
     ":microbenchmark",
 )

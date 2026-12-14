@@ -1,0 +1,50 @@
+CREATE TABLE work (
+    id INTEGER NOT NULL PRIMARY KEY,
+    source_id INTEGER NOT NULL,
+    path TEXT NOT NULL CHECK(length(path) > 0),
+    title TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('MANGA', 'NOVEL')),
+    favorite INTEGER AS kotlin.Boolean NOT NULL,
+    UNIQUE(source_id, path)
+);
+
+CREATE INDEX work_library_order ON work(title COLLATE NOCASE, id) WHERE favorite = 1;
+
+CREATE TABLE chapter (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    path TEXT NOT NULL CHECK(length(path) > 0),
+    title TEXT NOT NULL,
+    source_order INTEGER NOT NULL,
+    position INTEGER NOT NULL CHECK(position >= 0),
+    read INTEGER AS kotlin.Boolean NOT NULL,
+    bookmarked INTEGER AS kotlin.Boolean NOT NULL,
+    PRIMARY KEY(work_id, path)
+);
+
+CREATE INDEX chapter_order ON chapter(work_id, source_order, path);
+
+library:
+SELECT source_id, path, title, kind, favorite FROM work
+WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
+
+works:
+SELECT * FROM work ORDER BY id;
+
+workByKey:
+SELECT * FROM work WHERE source_id = ? AND path = ?;
+
+chapters:
+SELECT * FROM chapter WHERE work_id = ? ORDER BY source_order, path;
+
+chapterByKey:
+SELECT * FROM chapter WHERE work_id = ? AND path = ?;
+
+insertWork:
+INSERT OR IGNORE INTO work(source_id, path, title, kind, favorite) VALUES (?, ?, ?, ?, ?);
+
+insertChapter:
+INSERT OR IGNORE INTO chapter(work_id, path, title, source_order, position, read, bookmarked)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+saveProgress:
+UPDATE chapter SET position = ?, read = ? WHERE work_id = ? AND path = ?;

@@ -14,6 +14,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Shared library core: SQLDelight schema for works and chapters, `LibraryRepository`, and import and
+  export of the J2K backup envelope. Manga and novel positions are separate types over one table.
+  Verified by `:core:backup:test`; not yet compared with a backup written by the J2K app.
+- detekt skips generated sources under `build/generated`.
+
 - New project on an orphan `next` branch: Kotlin 2.5, AGP 9.5, Gradle 9.9, minSdk 29, targetSdk 37.
 - Convention plugins in `build-logic` and a version catalog. Metro for dependency injection, without
   KSP or kapt.

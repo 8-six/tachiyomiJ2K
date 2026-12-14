@@ -136,7 +136,7 @@ class NovelPluginSource(
 
         entry.url = path
         entry.title = name
-        entry.thumbnail_url = cover?.let(::absolute)
+        entry.thumbnail_url = cover?.let { coverUrl(url = it, site = meta.site) }
 
         return entry
     }
@@ -151,7 +151,7 @@ class NovelPluginSource(
         entry.description = description()
         entry.genre = genreList()
         entry.status = statusOf(status)
-        entry.thumbnail_url = cover?.let(::absolute)
+        entry.thumbnail_url = cover?.let { coverUrl(url = it, site = meta.site) }
         entry.initialized = true
 
         return entry
@@ -186,11 +186,9 @@ class NovelPluginSource(
         return chapter
     }
 
-    private fun absolute(url: String): String =
-        if (isAbsolute(url) || url.startsWith("data:")) url else join(base = meta.site, path = url)
-
     companion object {
         private const val PAGE_PARALLELISM = 3
+        private val SAFE_COVER_SCHEMES = listOf("http://", "https://", "data:")
         private const val MAX_PAGES = 1_000
         private const val UNKNOWN_CHAPTER_NUMBER = -1f
         private const val ID_BYTES = 8
@@ -222,6 +220,24 @@ class NovelPluginSource(
                 "on hiatus" -> SManga.ON_HIATUS
                 else -> SManga.UNKNOWN
             }
+
+        /**
+         * A cover the image loader may fetch: only http, https and data URLs. A plugin controls this value, and
+         * `file://` or `content://` would let it make the app read local files or other apps' providers.
+         */
+        internal fun coverUrl(
+            url: String,
+            site: String,
+        ): String? {
+            val resolved =
+                when {
+                    url.startsWith("data:", ignoreCase = true) -> url
+                    isAbsolute(url) -> if (url.startsWith("//")) "https:$url" else url
+                    else -> join(base = site, path = url)
+                }
+
+            return resolved.takeIf { SAFE_COVER_SCHEMES.any { scheme -> it.startsWith(scheme, ignoreCase = true) } }
+        }
 
         /** LNReader's isUrlAbsolute. */
         fun isAbsolute(url: String): Boolean {

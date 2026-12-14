@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -68,6 +69,18 @@ class NovelPluginSourceTest {
         assertTrue(NovelPluginSource.isAbsolute("https://a.org/x"))
         assertTrue(!NovelPluginSource.isAbsolute("/x/y.html"))
         assertEquals(FilterList().size, 0)
+    }
+
+    @Test
+    fun `a cover is fetched only over http, https or as a data url`() {
+        val site = "https://site.example"
+
+        assertEquals("https://site.example/a.jpg", NovelPluginSource.coverUrl("/a.jpg", site))
+        assertEquals("https://cdn.example/a.jpg", NovelPluginSource.coverUrl("//cdn.example/a.jpg", site))
+        assertEquals("http://cdn.example/a.jpg", NovelPluginSource.coverUrl("http://cdn.example/a.jpg", site))
+        assertEquals("data:image/png;base64,AAAA", NovelPluginSource.coverUrl("data:image/png;base64,AAAA", site))
+        assertNull(NovelPluginSource.coverUrl("file://localhost/data/data/app/databases/x.db", site))
+        assertNull(NovelPluginSource.coverUrl("content://com.other.provider/secret.png", site))
     }
 
     private companion object {

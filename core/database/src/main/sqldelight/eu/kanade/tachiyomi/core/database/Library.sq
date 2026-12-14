@@ -5,10 +5,75 @@ CREATE TABLE work (
     title TEXT NOT NULL,
     kind TEXT NOT NULL CHECK(kind IN ('MANGA', 'NOVEL')),
     favorite INTEGER AS kotlin.Boolean NOT NULL,
+    artist TEXT,
+    author TEXT,
+    description TEXT,
+    status INTEGER NOT NULL DEFAULT 0,
+    thumbnail_url TEXT,
+    date_added INTEGER NOT NULL DEFAULT 0,
+    chapter_flags INTEGER NOT NULL DEFAULT 0,
+    viewer_flags INTEGER NOT NULL DEFAULT 0,
     UNIQUE(source_id, path)
 );
 
 CREATE INDEX work_library_order ON work(title COLLATE NOCASE, id) WHERE favorite = 1;
+
+CREATE TABLE work_genre (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    PRIMARY KEY(work_id, position)
+);
+
+CREATE TABLE category (
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL CHECK(length(name) > 0),
+    kind TEXT NOT NULL CHECK(kind IN ('MANGA', 'NOVEL')),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    flags INTEGER NOT NULL DEFAULT 0,
+    manga_sort TEXT,
+    parent_name TEXT,
+    tracker_status INTEGER NOT NULL DEFAULT 0,
+    update_interval INTEGER NOT NULL DEFAULT 0,
+    date_added INTEGER NOT NULL DEFAULT 0,
+    date_modified INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(name, kind)
+);
+
+CREATE INDEX category_order ON category(kind, sort_order, name);
+
+CREATE TABLE work_category (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    category_id INTEGER NOT NULL REFERENCES category(id) ON DELETE CASCADE,
+    PRIMARY KEY(work_id, category_id)
+);
+
+CREATE INDEX work_category_category ON work_category(category_id);
+
+CREATE TABLE history (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    chapter_path TEXT NOT NULL CHECK(length(chapter_path) > 0),
+    last_read INTEGER NOT NULL DEFAULT 0,
+    read_duration INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(work_id, chapter_path)
+);
+
+CREATE TABLE tracking (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    sync_id INTEGER NOT NULL,
+    library_id INTEGER NOT NULL,
+    media_id INTEGER NOT NULL,
+    tracking_url TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    last_chapter_read REAL NOT NULL DEFAULT 0,
+    total_chapters INTEGER NOT NULL DEFAULT 0,
+    score REAL NOT NULL DEFAULT 0,
+    status INTEGER NOT NULL DEFAULT 0,
+    started_reading_date INTEGER NOT NULL DEFAULT 0,
+    finished_reading_date INTEGER NOT NULL DEFAULT 0,
+    is_private INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(work_id, sync_id)
+);
 
 CREATE TABLE chapter (
     work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
@@ -28,10 +93,69 @@ SELECT source_id, path, title, kind, favorite FROM work
 WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 
 works:
-SELECT * FROM work ORDER BY id;
+SELECT * FROM work ORDER BY source_id, path;
 
 workByKey:
 SELECT * FROM work WHERE source_id = ? AND path = ?;
+
+genresByWork:
+SELECT name FROM work_genre WHERE work_id = ? ORDER BY position;
+
+deleteWorkGenres:
+DELETE FROM work_genre WHERE work_id = ?;
+
+insertWorkGenre:
+INSERT INTO work_genre(work_id, position, name) VALUES (?, ?, ?);
+
+categories:
+SELECT * FROM category ORDER BY kind, sort_order, name;
+
+categoryByNameKind:
+SELECT * FROM category WHERE name = ? AND kind = ?;
+
+insertCategory:
+INSERT OR IGNORE INTO category(
+    name, kind, sort_order, flags, manga_sort, parent_name,
+    tracker_status, update_interval, date_added, date_modified
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+categoriesByWork:
+SELECT category.* FROM category
+JOIN work_category ON work_category.category_id = category.id
+WHERE work_category.work_id = ?
+ORDER BY category.kind, category.sort_order, category.name;
+
+insertWorkCategory:
+INSERT OR IGNORE INTO work_category(work_id, category_id) VALUES (?, ?);
+
+historyByWork:
+SELECT * FROM history WHERE work_id = ? ORDER BY chapter_path;
+
+historyByKey:
+SELECT * FROM history WHERE work_id = ? AND chapter_path = ?;
+
+insertHistory:
+INSERT INTO history(work_id, chapter_path, last_read, read_duration) VALUES (?, ?, ?, ?);
+
+updateHistory:
+UPDATE history SET last_read = ?, read_duration = ? WHERE work_id = ? AND chapter_path = ?;
+
+trackingByWork:
+SELECT * FROM tracking WHERE work_id = ? ORDER BY sync_id;
+
+trackingByKey:
+SELECT * FROM tracking WHERE work_id = ? AND sync_id = ?;
+
+insertTracking:
+INSERT INTO tracking(
+    work_id, sync_id, library_id, media_id, tracking_url, title,
+    last_chapter_read, total_chapters, score, status,
+    started_reading_date, finished_reading_date, is_private
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateTrackingIdentity:
+UPDATE tracking SET library_id = ?, media_id = ?, last_chapter_read = ?
+WHERE work_id = ? AND sync_id = ?;
 
 chapters:
 SELECT * FROM chapter WHERE work_id = ? ORDER BY source_order, path;
@@ -40,11 +164,26 @@ chapterByKey:
 SELECT * FROM chapter WHERE work_id = ? AND path = ?;
 
 insertWork:
-INSERT OR IGNORE INTO work(source_id, path, title, kind, favorite) VALUES (?, ?, ?, ?, ?);
+INSERT OR IGNORE INTO work(
+    source_id, path, title, kind, favorite,
+    artist, author, description, status, thumbnail_url,
+    date_added, chapter_flags, viewer_flags
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateWork:
+UPDATE work SET
+    title = ?, favorite = ?, artist = ?, author = ?, description = ?,
+    status = ?, thumbnail_url = ?, date_added = ?, chapter_flags = ?, viewer_flags = ?
+WHERE id = ?;
 
 insertChapter:
 INSERT OR IGNORE INTO chapter(work_id, path, title, source_order, position, read, bookmarked)
 VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateChapter:
+UPDATE chapter SET
+    title = ?, source_order = ?, position = ?, read = ?, bookmarked = ?
+WHERE work_id = ? AND path = ?;
 
 saveProgress:
 UPDATE chapter SET position = ?, read = ? WHERE work_id = ? AND path = ?;

@@ -1,0 +1,45 @@
+package eu.kanade.tachiyomi.core.backup
+
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlPreparedStatement
+import java.sql.SQLException
+
+internal class FailingDriver(
+    private val delegate: SqlDriver,
+) : SqlDriver by delegate {
+    var writes: Int = 0
+        private set
+
+    private var failOnWrite: Int = Int.MAX_VALUE
+
+    fun failAt(writeNumber: Int) {
+        writes = 0
+        failOnWrite = writeNumber
+    }
+
+    fun disableFailure() {
+        writes = 0
+        failOnWrite = Int.MAX_VALUE
+    }
+
+    override fun execute(
+        identifier: Int?,
+        sql: String,
+        parameters: Int,
+        binders: (SqlPreparedStatement.() -> Unit)?,
+    ): QueryResult<Long> {
+        writes += 1
+
+        if (writes == failOnWrite) {
+            throw SQLException("Injected failure on write $writes")
+        }
+
+        return delegate.execute(
+            identifier = identifier,
+            sql = sql,
+            parameters = parameters,
+            binders = binders,
+        )
+    }
+}

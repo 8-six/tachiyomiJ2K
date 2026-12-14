@@ -1,0 +1,65 @@
+ALTER TABLE work ADD COLUMN artist TEXT;
+ALTER TABLE work ADD COLUMN author TEXT;
+ALTER TABLE work ADD COLUMN description TEXT;
+ALTER TABLE work ADD COLUMN status INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN thumbnail_url TEXT;
+ALTER TABLE work ADD COLUMN date_added INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN chapter_flags INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN viewer_flags INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE work_genre (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    PRIMARY KEY(work_id, position)
+);
+
+CREATE TABLE category (
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL CHECK(length(name) > 0),
+    kind TEXT NOT NULL CHECK(kind IN ('MANGA', 'NOVEL')),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    flags INTEGER NOT NULL DEFAULT 0,
+    manga_sort TEXT,
+    parent_name TEXT,
+    tracker_status INTEGER NOT NULL DEFAULT 0,
+    update_interval INTEGER NOT NULL DEFAULT 0,
+    date_added INTEGER NOT NULL DEFAULT 0,
+    date_modified INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(name, kind)
+);
+
+CREATE INDEX category_order ON category(kind, sort_order, name);
+
+CREATE TABLE work_category (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    category_id INTEGER NOT NULL REFERENCES category(id) ON DELETE CASCADE,
+    PRIMARY KEY(work_id, category_id)
+);
+
+CREATE INDEX work_category_category ON work_category(category_id);
+
+CREATE TABLE history (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    chapter_path TEXT NOT NULL CHECK(length(chapter_path) > 0),
+    last_read INTEGER NOT NULL DEFAULT 0,
+    read_duration INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(work_id, chapter_path)
+);
+
+CREATE TABLE tracking (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    sync_id INTEGER NOT NULL,
+    library_id INTEGER NOT NULL,
+    media_id INTEGER NOT NULL,
+    tracking_url TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    last_chapter_read REAL NOT NULL DEFAULT 0,
+    total_chapters INTEGER NOT NULL DEFAULT 0,
+    score REAL NOT NULL DEFAULT 0,
+    status INTEGER NOT NULL DEFAULT 0,
+    started_reading_date INTEGER NOT NULL DEFAULT 0,
+    finished_reading_date INTEGER NOT NULL DEFAULT 0,
+    is_private INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    PRIMARY KEY(work_id, sync_id)
+);

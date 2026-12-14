@@ -4,7 +4,6 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
-import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
@@ -13,61 +12,40 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
-import eu.kanade.tachiyomi.core.database.Work as WorkRow
 
 class LibraryRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val queries: LibraryQueries = database.libraryQueries
+    private val snapshotReader = LibrarySnapshotReader(queries)
+    private val restoreWriter = LibraryRestoreWriter(queries)
 
     fun getLibraryStream(): Flow<List<Work>> = queries.library(::mapWork).asFlow().mapToList(ioDispatcher)
 
     suspend fun getWork(key: WorkKey): WorkChapters? =
         withContext(ioDispatcher) {
-            queries.transactionWithResult {
-                queries.workByKey(key.sourceId, key.path).executeAsOneOrNull()?.let(::getWorkChapters)
-            }
+            snapshotReader.getWork(key)
         }
 
     suspend fun snapshot(): List<WorkChapters> =
         withContext(ioDispatcher) {
-            queries.transactionWithResult { queries.works().executeAsList().map(::getWorkChapters) }
+            snapshotReader.snapshot()
+        }
+
+    suspend fun fullSnapshot(): LibraryState =
+        withContext(ioDispatcher) {
+            snapshotReader.read()
         }
 
     suspend fun restoreMissing(entries: List<WorkChapters>): Unit =
         withContext(ioDispatcher) {
-            queries.transaction {
-                for (entry in entries) {
-                    val (work, chapters) = entry
-                    val (sourceId, path) = work.key
+            restoreWriter.restoreMissing(entries)
+        }
 
-                    queries.insertWork(
-                        source_id = sourceId,
-                        path = path,
-                        title = work.title,
-                        kind = work.kind.name,
-                        favorite = work.isFavorite,
-                    )
-
-                    val stored = queries.workByKey(sourceId, path).executeAsOne()
-
-                    if (stored.kind != work.kind.name) continue
-
-                    for (chapter in chapters) {
-                        queries.insertChapter(
-                            work_id = stored.id,
-                            path = chapter.path,
-                            title = chapter.title,
-                            source_order = chapter.sourceOrder,
-                            position = chapter.position.index,
-                            read = chapter.isRead,
-                            bookmarked = chapter.isBookmarked,
-                        )
-                    }
-                }
-            }
+    suspend fun restore(state: LibraryState): RestoreSummary =
+        withContext(ioDispatcher) {
+            restoreWriter.restore(state)
         }
 
     suspend fun saveProgress(
@@ -96,20 +74,6 @@ class LibraryRepository(
             }
         }
 
-    private fun getWorkChapters(row: WorkRow): WorkChapters {
-        val work =
-            mapWork(
-                sourceId = row.source_id,
-                path = row.path,
-                title = row.title,
-                kind = row.kind,
-                favorite = row.favorite,
-            )
-        val chapters = queries.chapters(row.id).executeAsList().map { chapter -> mapChapter(chapter, work.kind) }
-
-        return WorkChapters(work, chapters)
-    }
-
     private fun mapWork(
         sourceId: Long,
         path: String,
@@ -123,24 +87,4 @@ class LibraryRepository(
             kind = MediaKind.valueOf(kind),
             isFavorite = favorite,
         )
-
-    private fun mapChapter(
-        row: ChapterRow,
-        kind: MediaKind,
-    ): Chapter {
-        val position =
-            when (kind) {
-                MediaKind.MANGA -> ReadingPosition.Page(row.position)
-                MediaKind.NOVEL -> ReadingPosition.Text(row.position)
-            }
-
-        return Chapter(
-            path = row.path,
-            title = row.title,
-            sourceOrder = row.source_order,
-            position = position,
-            isRead = row.read,
-            isBookmarked = row.bookmarked,
-        )
-    }
 }

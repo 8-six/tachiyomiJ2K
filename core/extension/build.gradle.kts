@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.tachi.android.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -18,6 +19,7 @@ android {
 dependencies {
     api(projects.sourceApi)
     api(projects.sourceNovelPlugins)
+    implementation(libs.kotlinx.serialization.protobuf)
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.quickjs.kt.jvm)

@@ -31,7 +31,14 @@ All notable changes to Tachi are recorded here. The format follows
 - `:core:extension`: extension loader (ext-lib 1.3 to 1.7), trust check that needs every signer
   trusted, private install, and a source registry that serves APK extensions and LNReader plugins
   through one `Source` interface. Verified with unit tests and Robolectric; no dex load, install or
-  run on a device.
+  run on a device. A harness run on a Samsung SM-A546E (Android 16) read the signatures of 15 real
+  Keiyoushi APKs and loaded 10 of them with their sources; the other 5 need `Application` and
+  `NetworkHelper` in Injekt, and the network run was not possible outside an app process.
+- `:core:extension`: parser for the three repository index formats (legacy JSON, `repo.json`
+  pointer, protobuf, with optional gzip capped at 32 MiB), newest-copy and update/obsolete rules. A
+  real Keiyoushi `index.pb` gave 1728 extensions in a one-off run; the fetch, install and package
+  receiver are not written yet. An empty repository list yields no statuses, so a failed fetch no
+  longer marks installed extensions obsolete.
 - `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits. RAR
   and CBR read through junrar 8.0.0, as in J2K. Verified with generated fixtures and an `unrar`
   check of the RAR fixture; no device or SAF run.

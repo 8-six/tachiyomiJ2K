@@ -39,6 +39,10 @@ All notable changes to Tachi are recorded here. The format follows
   real Keiyoushi `index.pb` gave 1728 extensions in a one-off run; the fetch, install and package
   receiver are not written yet. An empty repository list yields no statuses, so a failed fetch no
   longer marks installed extensions obsolete.
+- `:core:extension`: `ExtensionRepoClient` fetches the repository indexes at the same time, retries
+  a bare base URL at `/repo.json`, follows `repo.json` and legacy pointers (at most 4 in a row) and
+  caps each body at 32 MiB. A failing repository is reported and does not stop the others. Verified
+  against MockWebServer; not run against a real repository from a device.
 - `:source-local`: local source for folders, CBZ, ZIP and EPUB with path, size and XML limits. RAR
   and CBR read through junrar 8.0.0, as in J2K. Verified with generated fixtures and an `unrar`
   check of the RAR fixture; no device or SAF run.

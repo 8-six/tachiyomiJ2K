@@ -297,6 +297,27 @@ Keiyoushi `index.pb` (1728 extensions, lib 1.6) in a one-off run on 2026-12-14.
   `InputStream.readNBytes` needs API 33.
 - **Why**: a decompression bomb must not fill memory.
 
+### D-29 Repository pointers are followed at most 4 times
+
+- **J2K**: follows `repo.json` pointers without a limit. Not re-checked in the source.
+- **Tachi**: `ExtensionRepoClient` stops after 4 pointers in a row with `ExtensionIndexException`.
+- **Why**: two files that point at each other never end.
+- **Evidence**: `ExtensionRepoClientTest`.
+
+### D-30 An index body is capped at 32 MiB
+
+- **J2K**: reads the whole body. Not re-checked.
+- **Tachi**: the download stops above 32 MiB; gzip output has the same cap (D-27).
+- **Why**: a hostile repository must not fill memory. Real indexes are about 130 KiB.
+- **Evidence**: `ExtensionRepoClientTest`.
+
+### D-31 A failing repository is reported and the others still load
+
+- **J2K**: not re-checked in detail; a failure shows a toast.
+- **Tachi**: `RepoFetchResult.failures` lists each failed repository; the others return their
+  extensions. Cancellation is never swallowed.
+- **Evidence**: `ExtensionRepoClientTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

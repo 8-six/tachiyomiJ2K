@@ -43,6 +43,23 @@ class ExtensionIndexParser {
         }
     }
 
+    /** Reads a `repo.json`, which may carry metadata only. */
+    fun parseRepoJson(
+        bytes: ByteArray,
+        sourceUrl: String,
+    ): RepoJsonContent {
+        requireContent(bytes, sourceUrl)
+
+        return try {
+            val repoJson = LENIENT_JSON.decodeFromString<RepoJson>(bytes.decodeToString())
+            val metadata = metadataOf(name = repoJson.meta?.name, website = repoJson.meta?.website, discordUrl = null)
+
+            RepoJsonContent(repoJson.indexV2, metadata)
+        } catch (e: IllegalArgumentException) {
+            throw ExtensionIndexException("$sourceUrl is not a recognized repo.json", e)
+        }
+    }
+
     private fun requireContent(
         content: ByteArray,
         indexUrl: String,
@@ -63,7 +80,8 @@ class ExtensionIndexParser {
         val repoBaseUrl = indexUrl.removeSuffix(LEGACY_INDEX_FILENAME)
         val entries = LENIENT_JSON.decodeFromString<List<LegacyExtension>>(content.decodeToString())
 
-        return ExtensionIndex.Entries(entries.mapNotNull { it.toAvailable(repoBaseUrl) }, metadata = null)
+        return ExtensionIndex
+            .Entries(entries.mapNotNull { it.toAvailable(repoBaseUrl) }, metadata = null, isLegacy = true)
     }
 
     private fun parsePointer(
@@ -204,7 +222,7 @@ class ExtensionIndexParser {
         )
     }
 
-    private companion object {
+    companion object {
         // Lenient because the legacy index writes source ids as strings.
         val LENIENT_JSON =
             Json {
@@ -212,7 +230,7 @@ class ExtensionIndexParser {
                 isLenient = true
             }
 
-        const val LEGACY_INDEX_FILENAME = "/index.min.json"
+        internal const val LEGACY_INDEX_FILENAME = "/index.min.json"
 
         // Real indexes are about 130 KiB. The limit stops a decompression bomb.
         const val MAX_INDEX_BYTES = 32 * 1024 * 1024

@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.protobuf)
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.quickjs.kt.jvm)
     testImplementation(libs.robolectric)
     testRuntimeOnly(libs.junit.vintage.engine)

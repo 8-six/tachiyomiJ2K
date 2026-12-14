@@ -20,6 +20,8 @@ import okhttp3.Response
 import okhttp3.ResponseBody
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resumeWithException
 
 @OptIn(ExperimentalUnsignedTypes::class)
@@ -38,7 +40,14 @@ internal class NovelPluginHttp(
             networkPolicy = networkPolicy,
         )
 
+    private val inFlight = ConcurrentHashMap.newKeySet<AtomicReference<Call?>>()
+
     suspend fun fetch(args: Array<Any?>): JsObject = fetchSemaphore.withPermit { fetchPermitted(args) }
+
+    /** Reads block their thread, so a timeout or a close has to cancel the calls from outside. */
+    fun cancelInFlight() {
+        inFlight.forEach { active -> active.get()?.cancel() }
+    }
 
     private suspend fun fetchPermitted(args: Array<Any?>): JsObject {
         val url = parseRequestUrl(args, networkPolicy)
@@ -53,26 +62,40 @@ internal class NovelPluginHttp(
                 headers = headers,
                 body = body,
             )
-        val (response, isRedirected) = execute(request, isManualRedirect)
+        val activeCall = AtomicReference<Call?>()
 
-        response.use { result ->
-            val bytes = readLimited(result.body)
-            val meta = responseMeta(result, isRedirected)
+        inFlight += activeCall
 
-            return mapOf("meta" to meta.toString(), "body" to bytes.asUByteArray()).toJsObject()
+        try {
+            val (response, isRedirected) = execute(request, isManualRedirect, activeCall)
+
+            response.use { result ->
+                val bytes = readLimited(result.body)
+                val meta = responseMeta(result, isRedirected)
+
+                return mapOf("meta" to meta.toString(), "body" to bytes.asUByteArray()).toJsObject()
+            }
+        } finally {
+            inFlight -= activeCall
         }
     }
 
+    // The caller closes the returned response.
+    @Suppress("MissingUseCall")
     private suspend fun execute(
         initial: Request,
         isManualRedirect: Boolean,
+        activeCall: AtomicReference<Call?>,
     ): Pair<Response, Boolean> {
         var request = initial
         var redirects = 0
         var isRedirected = false
 
         while (true) {
-            val response = httpClient.newCall(request).await()
+            val call = httpClient.newCall(request)
+
+            activeCall.set(call)
+            val response = call.await()
             val code = response.code
             val location = response.header("Location")
 

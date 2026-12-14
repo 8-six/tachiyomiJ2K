@@ -177,30 +177,36 @@ class NovelRuntimePool(
             scope.launch {
                 while (isActive) {
                     delay(idleMillis / 2)
-                    val isEmpty =
-                        mutex.withLock {
-                            val now = System.currentTimeMillis()
-                            val idle =
-                                entries.entries.filter { (_, entry) ->
-                                    val deferred = entry.context
 
-                                    entry.users == 0 &&
-                                        deferred.isCompleted &&
-                                        !deferred.isCancelled &&
-                                        deferred.getCompletionExceptionOrNull() == null &&
-                                        now - deferred.getCompleted().lastUsedMillis > idleMillis
-                                }
-
-                            for ((id, entry) in idle) {
-                                entries.remove(id)
-                                entry.closeContext()
-                            }
-
-                            entries.isEmpty()
-                        }
-
-                    if (isEmpty) break
+                    if (mutex.withLock { sweepLocked() }) break
                 }
             }
+    }
+
+    // Returns true when the pool is empty. The sweeper is cleared under the same lock, so a use() that adds an entry
+    // next sees no sweeper and starts one.
+    private fun sweepLocked(): Boolean {
+        val now = System.currentTimeMillis()
+        val idle =
+            entries.entries.filter { (_, entry) ->
+                val deferred = entry.context
+
+                entry.users == 0 &&
+                    deferred.isCompleted &&
+                    !deferred.isCancelled &&
+                    deferred.getCompletionExceptionOrNull() == null &&
+                    now - deferred.getCompleted().lastUsedMillis > idleMillis
+            }
+
+        for ((id, entry) in idle) {
+            entries.remove(id)
+            entry.closeContext()
+        }
+
+        val isEmpty = entries.isEmpty()
+
+        if (isEmpty) sweeper = null
+
+        return isEmpty
     }
 }

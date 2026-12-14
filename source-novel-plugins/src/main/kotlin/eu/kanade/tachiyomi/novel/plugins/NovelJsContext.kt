@@ -5,9 +5,14 @@ import com.dokar.quickjs.QuickJsException
 import com.dokar.quickjs.binding.define
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -154,18 +159,40 @@ class NovelJsContext private constructor(
             lastUsedMillis = System.currentTimeMillis()
 
             try {
-                withTimeout(timeoutMillis) {
-                    withContext(dispatcher) { js.evaluate<Any?>(script) }
-                }
+                withTimeout(timeoutMillis) { evaluateCancellingFetches(script) }
             } finally {
                 lastUsedMillis = System.currentTimeMillis()
             }
         }
     }
 
+    // withTimeout cannot end a call that blocks the context thread in a socket read, so the timeout cancels the HTTP
+    // calls itself. The watcher is unconfined: its thread is the timer's, not the blocked one.
+    @Suppress("InjectDispatcher")
+    private suspend fun evaluateCancellingFetches(script: String): Any? =
+        coroutineScope {
+            val isDone = AtomicBoolean(false)
+            val watcher =
+                launch(Dispatchers.Unconfined, CoroutineStart.UNDISPATCHED) {
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        if (!isDone.get()) host.cancelFetches()
+                    }
+                }
+
+            try {
+                withContext(dispatcher) { js.evaluate<Any?>(script) }
+            } finally {
+                isDone.set(true)
+                watcher.cancel()
+            }
+        }
+
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
         host.cancelAllSleeps()
+        host.cancelFetches()
         executor.execute {
             try {
                 js.close()

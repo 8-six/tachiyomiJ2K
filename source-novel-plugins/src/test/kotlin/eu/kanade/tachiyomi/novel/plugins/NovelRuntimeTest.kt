@@ -536,6 +536,27 @@ class NovelRuntimeTest {
         }
 
     @Test
+    fun `a plugin id that starts with another id keeps its own bytecode`() =
+        runTest {
+            real {
+                val dir = Files.createTempDirectory("novel-bytecode").toFile()
+
+                try {
+                    val code = plugin("Plugin.prototype.parseChapter = function () { return Promise.resolve('ok'); };")
+                    val cache = NovelBytecodeCache(dir) { runtimeSource }
+
+                    open(code = code, id = "novel", cache = cache)
+                    open(code = code, id = "novel-two", cache = cache)
+                    assertEquals(3, qjscCount(dir))
+                    cache.remove("novel")
+                    assertEquals(2, qjscCount(dir))
+                } finally {
+                    dir.deleteRecursively()
+                }
+            }
+        }
+
+    @Test
     fun `the pool keeps the most recently used contexts`() =
         runTest {
             real {

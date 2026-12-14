@@ -4,6 +4,7 @@ import com.dokar.quickjs.QuickJs
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Compiles the runtime and each plugin once and keeps the QuickJS bytecode, in memory and in [dir] when given, so a
@@ -16,13 +17,19 @@ class NovelBytecodeCache(
 ) {
     private val cacheLock = Any()
     private val runtimeSourceText by lazy(runtimeSource)
+    private val runtimeKeys = ConcurrentHashMap<String, String>()
 
     @Volatile
     private var runtimeBytecode: Pair<String, ByteArray>? = null
 
     fun runtime(js: QuickJs): ByteArray {
         val source = runtimeSourceText
-        val key = RUNTIME_PREFIX + sha256(js.version + "\n" + source).take(KEY_LENGTH)
+        // Hashing the 600 KB runtime source on every call would cost more than reading the cached bytecode.
+        val key =
+            runtimeKeys.getOrPut(js.version) {
+                RUNTIME_PREFIX + sha256(js.version + "\n" + source).take(KEY_LENGTH)
+            }
+
         val cached = runtimeBytecode?.takeIf { it.first == key }
 
         if (cached != null) return cached.second
@@ -57,7 +64,7 @@ class NovelBytecodeCache(
         val prefix = PLUGIN_PREFIX + safeName(pluginId) + "-"
 
         synchronized(cacheLock) {
-            dir?.listFiles { file -> file.name.startsWith(prefix) }?.forEach(File::delete)
+            dir?.listFiles { file -> isCacheFileOf(prefix, file.name) }?.forEach(File::delete)
         }
     }
 
@@ -84,7 +91,7 @@ class NovelBytecodeCache(
         try {
             directory.mkdirs()
             directory
-                .listFiles { file -> file.name.startsWith(prefix) && file.name != cacheFileName(key) }
+                .listFiles { file -> isCacheFileOf(prefix, file.name) && file.name != cacheFileName(key) }
                 ?.forEach(File::delete)
             val target = File(directory, cacheFileName(key))
             val tmp = File(directory, cacheFileName(key) + CACHE_TEMP_SUFFIX)
@@ -113,6 +120,19 @@ class NovelBytecodeCache(
         val NON_ID_CHAR = Regex("[^A-Za-z0-9._-]")
 
         fun cacheFileName(key: String): String = key + CACHE_SUFFIX
+
+        // A prefix alone also matches the files of a plugin whose id starts with this id plus a dash.
+        fun isCacheFileOf(
+            prefix: String,
+            name: String,
+        ): Boolean {
+            if (!name.startsWith(prefix)) return false
+            val rest = name.substring(prefix.length).removeSuffix(CACHE_TEMP_SUFFIX)
+
+            return rest.length == KEY_LENGTH + CACHE_SUFFIX.length &&
+                rest.endsWith(CACHE_SUFFIX) &&
+                rest.take(KEY_LENGTH).all { it in HEX_DIGITS }
+        }
 
         fun safeName(id: String): String {
             val cleaned = id.replace(NON_ID_CHAR, "_").take(MAX_NAME_CHARS)

@@ -6,6 +6,8 @@ package eu.kanade.tachiyomi.novel.plugins
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Cookie
@@ -20,6 +22,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.net.InetAddress
+import java.util.concurrent.TimeUnit
+
+private const val SLOW_BODY_BYTES = 60
+private const val SLOW_BODY_PERIOD_MILLIS = 250L
+private const val SLOW_CALL_TIMEOUT_MILLIS = 1_000L
+private const val NANOS_PER_MILLI = 1_000_000L
 
 class NovelPluginSecurityTest {
     private val servers = mutableListOf<MockWebServer>()
@@ -300,6 +308,49 @@ class NovelPluginSecurityTest {
         }
 
     @Test
+    fun `a slow response body stops at the call timeout`() =
+        runTest {
+            real {
+                val server = server()
+
+                val response = MockResponse.Builder().body("x".repeat(SLOW_BODY_BYTES))
+
+                response.throttleBody(
+                    bytesPerPeriod = 1,
+                    period = SLOW_BODY_PERIOD_MILLIS,
+                    unit = TimeUnit.MILLISECONDS,
+                )
+                server.enqueue(response.build())
+                val host =
+                    NovelJsHost(
+                        pluginId = "test",
+                        client = OkHttpClient(),
+                        storage = InMemoryNovelPluginStorage(),
+                        networkPolicy = NovelNetworkPolicy.AllowAll,
+                    )
+                val js =
+                    open(
+                        code = plugin(site = server.url("/").toString(), body = fetchPluginBody),
+                        host = host,
+                    )
+                val start = System.nanoTime()
+                val error =
+                    failureOf {
+                        js.call(
+                            method = "parseChapter",
+                            args = JsonArray(listOf(JsonPrimitive("slow"))),
+                            timeoutMillis = SLOW_CALL_TIMEOUT_MILLIS,
+                        )
+                    }
+
+                val elapsedMillis = (System.nanoTime() - start) / NANOS_PER_MILLI
+
+                assertTrue(error is NovelPluginException, "got ${describe(error)}")
+                assertTrue(elapsedMillis < SLOW_BODY_BYTES * SLOW_BODY_PERIOD_MILLIS / 2, "took $elapsedMillis ms")
+            }
+        }
+
+    @Test
     fun `cookies stay isolated between plugins`() =
         runTest {
             real {
@@ -388,6 +439,38 @@ class NovelPluginSecurityTest {
 
                 assertTrue(allowed.contains("ok"))
                 assertEquals(listOf("https://example.org/chapter/1"), fetched)
+            }
+        }
+
+    @Test
+    fun `hidden webview fetches obey the network policy`() =
+        runTest {
+            real {
+                val fetched = mutableListOf<String>()
+                val host =
+                    NovelJsHost(
+                        pluginId = "test",
+                        client = OkHttpClient(),
+                        storage = InMemoryNovelPluginStorage(),
+                        webview =
+                            NovelWebviewFetcher { url, _, _ ->
+                                fetched += url
+                                """{"ok":true,"html":"<p>ok</p>"}"""
+                            },
+                    )
+                val js =
+                    open(
+                        code =
+                            plugin(
+                                site = "http://192.168.1.10:8080/",
+                                body = "return __host.webviewFetch(path, '{}');",
+                            ),
+                        host = host,
+                    )
+                val denied = NovelPluginApi { m, a -> js.call(m, a) }.parseChapter("http://192.168.1.10:8080/admin")
+
+                assertEquals("""{"ok":false,"html":""}""", denied)
+                assertTrue(fetched.isEmpty())
             }
         }
 

@@ -22,7 +22,7 @@ class NovelJsHost(
     storage: NovelPluginStorage,
     private val webview: NovelWebviewFetcher = NovelWebviewFetcher.Unavailable,
     cookies: NovelPluginCookies = NovelPluginCookies.None,
-    networkPolicy: NovelNetworkPolicy = NovelNetworkPolicy.PublicOnly,
+    private val networkPolicy: NovelNetworkPolicy = NovelNetworkPolicy.PublicOnly,
     private val logger: NovelLogger = NovelLogger { _, _, _ -> },
 ) {
     /** The plugin's site, known once the plugin is loaded: hidden WebViews start on it. */
@@ -152,6 +152,11 @@ class NovelJsHost(
         }
     }
 
+    /** Cancels the running HTTP calls: the JavaScript call timed out or the context is closing. */
+    fun cancelFetches() {
+        http.cancelInFlight()
+    }
+
     /** Cancels every pending timer: the context is closing. */
     fun cancelAllSleeps() {
         sleeps.values.forEach { it.complete(false) }
@@ -163,7 +168,12 @@ class NovelJsHost(
         val url = stringArg(args, 0, "URL")
         val options = stringArg(args, 1, "options")
 
-        if (options.length > MAX_WEBVIEW_OPTIONS_CHARS || !isSameOrigin(url, site)) return WEBVIEW_FAILURE
+        val isAllowed =
+            options.length <= MAX_WEBVIEW_OPTIONS_CHARS &&
+                isSameOrigin(url, site) &&
+                url.toHttpUrlOrNull()?.let(networkPolicy::allows) == true
+
+        if (!isAllowed) return WEBVIEW_FAILURE
         return webview.fetch(url, site, options)
     }
 

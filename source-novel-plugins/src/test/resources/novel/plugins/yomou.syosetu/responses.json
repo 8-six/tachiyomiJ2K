@@ -1,0 +1,208 @@
+[
+  {
+    "method": "GET",
+    "url": "https://yomou.syosetu.com/rank/list/type/total_total/?p=1",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://yomou.syosetu.com/rank/list/type/total_total/?p=1",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:24 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "000.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://yomou.syosetu.com/search.php?order=hyoka&p=1&word=%E3%81%A8%E3%82%93%E3%81%A7%E3%82%82%E3%82%B9%E3%82%AD%E3%83%AB%E3%81%A7%E7%95%B0%E4%B8%96%E7%95%8C%E6%94%BE%E6%B5%AA%E3%83%A1%E3%82%B7",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://yomou.syosetu.com/search.php?order=hyoka&p=1&word=%E3%81%A8%E3%82%93%E3%81%A7%E3%82%82%E3%82%B9%E3%82%AD%E3%83%AB%E3%81%A7%E7%95%B0%E4%B8%96%E7%95%8C%E6%94%BE%E6%B5%AA%E3%83%A1%E3%82%B7",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:27 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "001.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:28 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "002.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=1",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=1",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:30 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "003.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=5",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=5",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:32 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "004.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=4",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=4",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:34 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "005.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=3",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=3",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:36 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "006.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=2",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=2",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:37 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "007.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=7",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=7",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:39 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "008.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/?p=6",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/?p=6",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:41 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "009.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://ncode.syosetu.com/n2710db/1/",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://ncode.syosetu.com/n2710db/1/",
+    "status": 200,
+    "headers": [
+      [
+        "Set-Cookie",
+        "ks2=redacted; expires=Mon, 13 Dec 2027 11:31:43 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Set-Cookie",
+        "nlist1=redacted; expires=Mon, 13 Dec 2027 11:31:43 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure"
+      ],
+      [
+        "Set-Cookie",
+        "adviewcount=redacted; expires=Mon, 13 Dec 2027 11:31:43 GMT; Max-Age=31536000; path=/; domain=syosetu.com; secure; HttpOnly"
+      ],
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "010.gz"
+  }
+]

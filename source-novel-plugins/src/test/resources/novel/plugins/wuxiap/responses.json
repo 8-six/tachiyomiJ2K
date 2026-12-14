@@ -1,0 +1,62 @@
+[
+  {
+    "method": "GET",
+    "url": "https://www.wuxiabox.com/list/all/all-onclick-0.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.wuxiabox.com/list/all/all-onclick-0.html",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=utf-8"
+      ],
+      [
+        "set-cookie",
+        "server_name_session=redacted; Max-Age=86400; httponly; path=/"
+      ]
+    ],
+    "file": "000.gz"
+  },
+  {
+    "method": "POST",
+    "url": "https://www.wuxiabox.com/e/search/index.php",
+    "bodySha": "8d045a768a1b62650416708bd82539ce21c37bc6",
+    "finalUrl": "https://www.wuxiabox.com/e/search/result/?searchid=29259",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=utf-8"
+      ]
+    ],
+    "file": "001.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.wuxiabox.com/novel/scoring-the-sacred-body-of-the-ancients-from-the-get-go.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.wuxiabox.com/novel/scoring-the-sacred-body-of-the-ancients-from-the-get-go.html",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=utf-8"
+      ]
+    ],
+    "file": "002.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.wuxiabox.com/novel/scoring-the-sacred-body-of-the-ancients-from-the-get-go_1.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.wuxiabox.com/novel/scoring-the-sacred-body-of-the-ancients-from-the-get-go_1.html",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=utf-8"
+      ]
+    ],
+    "file": "003.gz"
+  }
+]

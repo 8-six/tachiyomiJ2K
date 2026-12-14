@@ -1,0 +1,72 @@
+[
+  {
+    "method": "GET",
+    "url": "https://novelfull.com/most-popular?page=1",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://novelfull.com/most-popular?page=1",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "000.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://novelfull.com/search?keyword=Reincarnation&page=1",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://novelfull.com/search?keyword=Reincarnation&page=1",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "001.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://novelfull.com/reincarnation-of-the-strongest-sword-god.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://novelfull.com/reincarnation-of-the-strongest-sword-god.html",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "002.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://novelfull.com/ajax-chapter-option?novelId=237",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://novelfull.com/ajax-chapter-option?novelId=237",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "003.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://novelfull.com/reincarnation-of-the-strongest-sword-god/chapter-1-starting-over.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://novelfull.com/reincarnation-of-the-strongest-sword-god/chapter-1-starting-over.html",
+    "status": 200,
+    "headers": [
+      [
+        "content-type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "004.gz"
+  }
+]

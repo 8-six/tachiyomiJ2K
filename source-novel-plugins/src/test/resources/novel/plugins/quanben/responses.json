@@ -1,0 +1,72 @@
+[
+  {
+    "method": "GET",
+    "url": "https://www.quanben.io/",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.quanben.io/",
+    "status": 200,
+    "headers": [
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "000.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.quanben.io/index.php?c=book&a=search&keywords=%E5%82%B2%E4%B8%96%E4%B8%B9%E7%A5%9E",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.quanben.io/index.php?c=book&a=search&keywords=%E5%82%B2%E4%B8%96%E4%B8%B9%E7%A5%9E",
+    "status": 200,
+    "headers": [
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "001.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.quanben.io/n/aoshidanshen/",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.quanben.io/n/aoshidanshen/",
+    "status": 200,
+    "headers": [
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "002.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://quanben5.com/n/aoshidanshen/xiaoshuo.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://quanben5.com/n/aoshidanshen/xiaoshuo.html",
+    "status": 200,
+    "headers": [
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "003.gz"
+  },
+  {
+    "method": "GET",
+    "url": "https://www.quanben.io/n/aoshidanshen/1.html",
+    "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "finalUrl": "https://www.quanben.io/n/aoshidanshen/1.html",
+    "status": 200,
+    "headers": [
+      [
+        "Content-Type",
+        "text/html; charset=UTF-8"
+      ]
+    ],
+    "file": "004.gz"
+  }
+]

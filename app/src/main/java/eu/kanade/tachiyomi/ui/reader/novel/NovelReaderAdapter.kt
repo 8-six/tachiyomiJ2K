@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -17,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -608,7 +610,7 @@ internal class NovelReaderAdapter(
                     view.contentDescription = block.alt
                     val resource = item.resources[block.resource]
                     view.load(resource?.uri, novelImageLoader(context)) { resource?.headers?.let(::headers) }
-                    view.bindImageAction(resource, block.alt)
+                    view.bindImageAction(resource, block.alt, pagedImage = true)
                 } else {
                     val width = if (item.content.vertical) verticalTextWidth else textWidth
                     view as NovelPageView
@@ -658,11 +660,26 @@ internal class NovelReaderAdapter(
     private fun ImageView.bindImageAction(
         resource: NovelResourceResult.Reference?,
         alt: String?,
+        pagedImage: Boolean = false,
     ) {
         contentDescription = alt?.takeIf(String::isNotBlank) ?: context.getString(R.string.novel_open_image)
         setOnClickListener(resource?.let { image -> View.OnClickListener { listener.onImageClick(image, alt) } })
-        isClickable = resource != null
+        isClickable = resource != null && !pagedImage
         isFocusable = resource != null
+        if (pagedImage) {
+            val click = AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK
+            if (resource == null) {
+                ViewCompat.removeAccessibilityAction(this, click.id)
+                setOnKeyListener(null)
+            } else {
+                ViewCompat.replaceAccessibilityAction(this, click, context.getString(R.string.novel_open_image)) { _, _ -> performClick() }
+                setOnKeyListener { _, key, event ->
+                    if (key != KeyEvent.KEYCODE_DPAD_CENTER && key != KeyEvent.KEYCODE_ENTER) return@setOnKeyListener false
+                    if (event.action == KeyEvent.ACTION_UP) performClick()
+                    true
+                }
+            }
+        }
     }
 
     private object Diff : DiffUtil.ItemCallback<NovelReaderItem>() {

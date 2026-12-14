@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
@@ -18,6 +20,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.graphics.ColorUtils
@@ -1104,7 +1107,18 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                         }
                         val child = binding.recycler.findChildViewUnder(e.x, e.y)
                         val type = child?.let { binding.recycler.getChildViewHolder(it).itemViewType }
-                        if (child?.isClickable == true && type == NovelReaderAdapter.TYPE_PAGE_IMAGE) return false
+                        if (type == NovelReaderAdapter.TYPE_PAGE_IMAGE && child is ImageView) {
+                            val image = child.drawable
+                            if (image != null) {
+                                val bounds = RectF(image.bounds)
+                                child.imageMatrix.mapRect(bounds)
+                                if (bounds.contains(e.x - child.left - child.paddingLeft, e.y - child.top - child.paddingTop) &&
+                                    child.performClick()
+                                ) {
+                                    return true
+                                }
+                            }
+                        }
                         if (paged && (type == NovelReaderAdapter.TYPE_PAGE || type == NovelReaderAdapter.TYPE_PAGE_IMAGE)) {
                             val third = binding.recycler.width / 3f
                             val forward = if (layoutManager.reverseLayout) -1 else 1
@@ -1363,8 +1377,6 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         val shareButton = dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)
         saveButton.isEnabled = false
         shareButton.isEnabled = false
-        saveButton.setOnClickListener { exportIllustration(image.drawable as? BitmapDrawable, share = false) }
-        shareButton.setOnClickListener { exportIllustration(image.drawable as? BitmapDrawable, share = true) }
         val request =
             image.load(resource.uri, novelImageLoader(applicationContext)) {
                 resource.headers?.let(::headers)
@@ -1372,9 +1384,13 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 allowHardware(false)
                 listener(
                     onSuccess = { _, result ->
-                        val canExport = result.drawable is BitmapDrawable
-                        saveButton.isEnabled = canExport
-                        shareButton.isEnabled = canExport
+                        val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
+                        if (bitmap != null) {
+                            saveButton.setOnClickListener { exportIllustration(bitmap, share = false) }
+                            shareButton.setOnClickListener { exportIllustration(bitmap, share = true) }
+                            saveButton.isEnabled = true
+                            shareButton.isEnabled = true
+                        }
                     },
                     onError = { _, _ ->
                         dialog.setTitle(R.string.novel_image_failed)
@@ -1385,10 +1401,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     private fun exportIllustration(
-        drawable: BitmapDrawable?,
+        bitmap: Bitmap,
         share: Boolean,
     ) {
-        val bitmap = drawable?.bitmap ?: return
         lifecycleScope.launch {
             try {
                 val uri =

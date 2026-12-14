@@ -145,9 +145,9 @@ class NovelReaderSettingsSheet(
     private fun setupMode() {
         val modes =
             listOf(
-                NovelReaderViewModel.MODE_DEFAULT to R.string.default_reading_mode,
-                NovelReaderViewModel.MODE_CONTINUOUS to R.string.novel_mode_continuous,
-                NovelReaderViewModel.MODE_CHAPTER to R.string.novel_mode_chapter,
+                NovelReaderViewModel.MODE_DEFAULT to R.string.use_default,
+                NovelReaderViewModel.MODE_CONTINUOUS to R.string.novel_mode_continuous_short,
+                NovelReaderViewModel.MODE_CHAPTER to R.string.novel_mode_chapter_short,
                 NovelReaderViewModel.MODE_PAGED to R.string.paged,
             )
         general.readingMode.apply {

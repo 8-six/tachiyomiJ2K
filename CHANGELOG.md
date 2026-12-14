@@ -7,6 +7,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Cloudflare challenges are solved in a hidden WebView (`WebViewChallengeSolver`), replacing the
+  solver that always gave up. It follows J2K: 30 s limit, success only with a new `cf_clearance`
+  cookie, and an early stop when the WebView gets the page without a challenge. Checked on a Samsung
+  SM-A546E on 2026-12-14: novelupdates.com stopped after 2.5 s (only OkHttp was challenged),
+  sushiscan.net failed after 30 s (WebView challenged, not solved), example.com returned 200. No
+  site was solved; a manual WebView screen does not exist yet. The tests ran with the screen kept
+  on: in light Doze the phone blocks app network and every host fails with `UnknownHostException`.
+
 - Library data in `:core:data`: `getLibraryEntries()` builds `LibraryEntry` rows (one per
   work-category link, same path for manga and novel), library preferences persisted to a file store,
   and transactional category and membership edits that roll back on any failed write.
@@ -47,6 +55,9 @@ All notable changes to Tachi are recorded here. The format follows
   have tinted launcher icons.
 
 ### Technical
+
+- Debug `FETCH` receiver action fetches a URL with the app client and logs the status, length, title
+  and whether a `cf_clearance` cookie exists.
 
 - Debug builds include `:source-novel-plugins` and a `QUICKJS` receiver action (`DebugNovelProbe`).
   On a Samsung SM-A546E (Android 16, arm64) on 2026-12-14 it loaded `libquickjs.so`, the bundled

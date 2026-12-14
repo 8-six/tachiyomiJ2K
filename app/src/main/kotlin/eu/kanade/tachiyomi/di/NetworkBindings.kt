@@ -11,7 +11,7 @@ import eu.kanade.tachiyomi.network.ChallengeSolver
 import eu.kanade.tachiyomi.network.DefaultNetworkConfig
 import eu.kanade.tachiyomi.network.NetworkConfig
 import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.NoChallengeSolver
+import eu.kanade.tachiyomi.network.WebViewChallengeSolver
 import kotlinx.serialization.json.Json
 
 @BindingContainer
@@ -21,7 +21,7 @@ object NetworkBindings {
     fun provideNetworkConfig(): NetworkConfig = DefaultNetworkConfig
 
     @Provides
-    fun provideChallengeSolver(): ChallengeSolver = NoChallengeSolver
+    fun provideChallengeSolver(application: Application): ChallengeSolver = WebViewChallengeSolver(application)
 
     @Provides
     @SingleIn(AppScope::class)

@@ -7,16 +7,19 @@ import android.util.Log
 import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.extension.InstallState
+import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import java.io.IOException
 
 /**
- * Prints the extension state to logcat under [TAG]. Actions: `dump`, `refresh`, `trust --es pkg <name>`, `install
- * --es pkg <name>`. Debug builds only.
+ * Debug-only hooks driven by adb broadcasts; results go to logcat under [TAG]. Actions (suffix of the package name):
+ * DUMP, REFRESH, TRUST, POPULAR, INSTALL (`--es pkg <package>`), FETCH and QUICKJS (`--es pkg <url>`).
  */
 class DebugExtensionReceiver : BroadcastReceiver() {
     @Suppress("SuspendFunSwallowedCancellation") // Only extension failures are logged; cancellation is not caught.
@@ -25,18 +28,12 @@ class DebugExtensionReceiver : BroadcastReceiver() {
         intent: Intent,
     ) {
         val graph = (context.applicationContext as App).graph
-        val pkg = intent.getStringExtra(EXTRA_PKG)
+        val action = intent.action.orEmpty().removePrefix("${context.packageName}.")
+        val argument = intent.getStringExtra(EXTRA_PKG).orEmpty()
 
         scope.launch {
             try {
-                when (intent.action) {
-                    "${context.packageName}.DUMP" -> dump(graph)
-                    "${context.packageName}.REFRESH" -> refresh(graph)
-                    "${context.packageName}.TRUST" -> pkg?.let { graph.extensionManager.trust(it) }
-                    "${context.packageName}.POPULAR" -> pkg?.let { popular(graph, it) }
-                    "${context.packageName}.INSTALL" -> pkg?.let { install(graph, it) }
-                    "${context.packageName}.QUICKJS" -> DebugNovelProbe.run(context, pkg ?: "https://example.com/")
-                }
+                handle(context = context, graph = graph, action = action, argument = argument)
             } catch (e: IOException) {
                 Log.e(TAG, FAILED, e)
             } catch (e: IllegalStateException) {
@@ -44,6 +41,32 @@ class DebugExtensionReceiver : BroadcastReceiver() {
             } catch (e: NovelPluginException) {
                 Log.e(TAG, FAILED, e)
             }
+        }
+    }
+
+    private suspend fun handle(
+        context: Context,
+        graph: AppGraph,
+        action: String,
+        argument: String,
+    ) {
+        when (action) {
+            "DUMP" -> dump(graph)
+
+            "REFRESH" -> refresh(graph)
+
+            "TRUST" -> graph.extensionManager.trust(argument)
+
+            "POPULAR" -> popular(graph, argument)
+
+            "INSTALL" -> install(graph, argument)
+
+            // Extensions already read NetworkHelper from Injekt; the debug receiver uses the same instance.
+            "FETCH" -> DebugFetchProbe.run(Injekt.get<NetworkHelper>().client, argument.ifEmpty { EXAMPLE_URL })
+
+            "QUICKJS" -> DebugNovelProbe.run(context, argument.ifEmpty { EXAMPLE_URL })
+
+            else -> Log.w(TAG, "unknown action $action")
         }
     }
 
@@ -126,6 +149,7 @@ class DebugExtensionReceiver : BroadcastReceiver() {
         const val TAG = "TachiDebug"
         const val EXTRA_PKG = "pkg"
         const val FAILED = "failed"
+        const val EXAMPLE_URL = "https://example.com/"
 
         @Suppress("InjectDispatcher") // Debug-only receiver created outside the app graph.
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

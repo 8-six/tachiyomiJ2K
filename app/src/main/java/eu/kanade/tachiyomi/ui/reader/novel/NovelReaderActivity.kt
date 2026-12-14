@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.view.Choreographer
@@ -53,10 +54,13 @@ import eu.kanade.tachiyomi.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.SearchActivity
 import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderViewModel.Restore
+import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.view.popupMenu
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -150,9 +154,16 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         binding.recycler.itemAnimator = null
         binding.recycler.setItemViewCacheSize(4)
 
-        binding.appBar.setBackgroundColor(getResourceColor(R.attr.colorSurface))
+        // Top bar, chapter bar and bottom bar share one opaque surface, as the manga reader's bars do;
+        // its translucency only works over pictures, so text behind it would show through here
+        val barColor = getResourceColor(R.attr.colorSurfaceContainerLow)
+        binding.appBar.setBackgroundColor(barColor)
+        binding.chapterNav.backgroundTintList = ColorStateList.valueOf(barColor)
         binding.toolbar.navigationIcon?.setTint(getResourceColor(R.attr.actionBarTintColor))
         binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setOnClickListener {
+            viewModel.manga?.id?.let { startActivity(SearchActivity.openMangaIntent(this, it)) }
+        }
         binding.toolbar.menu.add(R.string.novel_search_chapter).apply {
             setIcon(R.drawable.ic_search_24dp)
             setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
@@ -178,6 +189,13 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 }
             }
         binding.chaptersButton.setOnClickListener { openContents() }
+        binding.webviewButton.setOnClickListener { openChapterInWebView() }
+        binding.readingMode.setOnClickListener { button ->
+            val mode = preferences.novelReadingMode()
+            button.popupMenu(items = READING_MODES.map { it.first to it.second }, selectedItemId = mode.get()) {
+                mode.set(itemId)
+            }
+        }
         binding.displayOptions.setOnClickListener {
             settingsSheet = NovelReaderSettingsSheet(this) { importFont.launch(arrayOf("*/*")) }.also { it.show() }
         }
@@ -340,6 +358,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         preferences
             .novelReadingMode()
             .asFlow()
+            .onEach(::updateReadingModeButton)
             .drop(1)
             .onEach { onModeChanged() }
             .launchIn(lifecycleScope)
@@ -403,6 +422,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         binding.errorText.text = state.error?.let(::getString)
         binding.progress.isVisible = state.error == null && state.chapters.all { it.content == null && it.error == null }
         state.manga?.let { binding.toolbar.title = it.title }
+        binding.webviewButton.isVisible = viewModel.webSourceId != null
         if (state.reloadFailed) {
             Snackbar.make(binding.root, R.string.novel_reload_failed, Snackbar.LENGTH_LONG).show()
             viewModel.consumeReloadWarning()
@@ -1034,6 +1054,17 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         super.onSaveInstanceState(outState)
     }
 
+    private fun openChapterInWebView() {
+        val sourceId = viewModel.webSourceId ?: return
+        val url = currentChapterId?.let(viewModel::chapterUrl) ?: return
+        startActivity(WebViewActivity.newIntent(applicationContext, url, sourceId, viewModel.manga?.title))
+    }
+
+    private fun updateReadingModeButton(mode: Int) {
+        val entry = READING_MODES.find { it.first == mode } ?: READING_MODES.first()
+        binding.readingMode.setIconResource(entry.third)
+    }
+
     private fun setMenuVisible(
         visible: Boolean,
         animate: Boolean = true,
@@ -1414,6 +1445,14 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         private const val STYLE_DEBOUNCE_MILLIS = 60L
         private const val HIGHLIGHT_MILLIS = 2500L
         private const val HIGHLIGHT_ALPHA = 0x66
+
+        /** Reading modes as the bottom bar offers them: preference value, label and icon. */
+        private val READING_MODES =
+            listOf(
+                Triple(NovelReaderViewModel.MODE_CONTINUOUS, R.string.novel_mode_continuous, R.drawable.ic_reader_continuous_vertical_24dp),
+                Triple(NovelReaderViewModel.MODE_CHAPTER, R.string.novel_mode_chapter, R.drawable.ic_reader_vertical_24dp),
+                Triple(NovelReaderViewModel.MODE_PAGED, R.string.paged, R.drawable.ic_reader_ltr_24dp),
+            )
 
         fun newIntent(
             context: Context,

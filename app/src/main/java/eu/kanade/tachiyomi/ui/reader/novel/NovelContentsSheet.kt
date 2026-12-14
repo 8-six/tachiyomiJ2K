@@ -1,28 +1,25 @@
 package eu.kanade.tachiyomi.ui.reader.novel
 
 import android.app.Activity
-import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
-import android.graphics.drawable.RippleDrawable
-import android.text.TextUtils
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.databinding.NovelReaderContentsSheetBinding
+import eu.kanade.tachiyomi.databinding.ReaderChapterItemBinding
+import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.system.dpToPx
-import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.widget.E2EBottomSheetDialog
 
 // 8SIX -->
@@ -67,43 +64,20 @@ class NovelContentsSheet(
         }
     }
 
+    /** Rows in the manga reader's chapter list style: name, date and scanlator, read state as color. */
     private inner class ChaptersAdapter : RecyclerView.Adapter<ChapterViewHolder>() {
         override fun onCreateViewHolder(
             parent: ViewGroup,
             viewType: Int,
         ): ChapterViewHolder {
-            val rowContext = parent.context
-            val typedValue = TypedValue()
-            val selectableBackground =
-                if (
-                    rowContext.theme.resolveAttribute(
-                        android.R.attr.selectableItemBackground,
-                        typedValue,
-                        true,
-                    ) &&
-                    typedValue.resourceId != 0
-                ) {
-                    rowContext.getDrawable(typedValue.resourceId)
-                } else {
-                    null
-                }
-            val row =
-                TextView(rowContext).apply {
-                    layoutParams =
-                        RecyclerView.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                        )
-                    minHeight = 56.dpToPx
-                    setPadding(24.dpToPx, 12.dpToPx, 24.dpToPx, 12.dpToPx)
-                    gravity = Gravity.CENTER_VERTICAL
-                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
-                    maxLines = 2
-                    ellipsize = TextUtils.TruncateAt.END
-                    background = selectableBackground
-                    isClickable = true
-                }
-            return ChapterViewHolder(row, selectableBackground)
+            val binding = ReaderChapterItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            // Novel chapter names are long: let the row grow instead of cutting the name at one line
+            binding.root.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+            binding.root.minHeight = 60.dpToPx
+            binding.chapterTitle.maxLines = 2
+            binding.bookmarkButton.isClickable = false
+            binding.bookmarkButton.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            return ChapterViewHolder(binding)
         }
 
         override fun onBindViewHolder(
@@ -112,39 +86,25 @@ class NovelContentsSheet(
         ) {
             val chapter = chapters[position]
             val isCurrent = chapter.id != null && chapter.id == currentChapterId
-            holder.textView.apply {
-                text = chapter.name
-                isSelected = isCurrent
-                if (isCurrent) {
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(context.getResourceColor(R.attr.colorOnSecondaryContainer))
-                    // An inset pill, as the active indicator of a navigation drawer, with a ripple on it
-                    val pill =
-                        GradientDrawable().apply {
-                            cornerRadius = 28.dpToPx.toFloat()
-                            setColor(context.getResourceColor(R.attr.colorSecondaryContainer))
-                        }
-                    val inset = InsetDrawable(pill, 12.dpToPx, 0, 12.dpToPx, 0)
-                    background =
-                        RippleDrawable(
-                            ColorStateList.valueOf(context.getResourceColor(R.attr.colorControlHighlight)),
-                            inset,
-                            inset,
-                        )
-                    contentDescription = "${chapter.name}, ${context.getString(R.string.novel_current_chapter)}"
-                } else {
-                    typeface = Typeface.DEFAULT
-                    setTextColor(
-                        context.getResourceColor(
-                            if (chapter.read) R.attr.colorOnSurfaceVariant else R.attr.colorOnSurface,
-                        ),
-                    )
-                    background = holder.selectableBackground
-                    contentDescription = null
-                }
-                // A background with insets replaces the padding: set it again
-                setPadding(24.dpToPx, 12.dpToPx, 24.dpToPx, 12.dpToPx)
-                setOnClickListener {
+            val color = ChapterUtil.chapterColor(context, chapter)
+            val style = if (isCurrent) Typeface.BOLD_ITALIC else Typeface.NORMAL
+            val subtitle = listOfNotNull(ChapterUtil.relativeDate(chapter), chapter.scanlator?.takeIf { it.isNotBlank() })
+
+            with(holder.binding) {
+                chapterTitle.text = chapter.name
+                chapterTitle.setTypeface(null, style)
+                chapterTitle.setTextColor(color)
+                chapterSubtitle.text = subtitle.joinToString(" • ")
+                chapterSubtitle.isVisible = subtitle.isNotEmpty()
+                chapterSubtitle.setTypeface(null, style)
+                chapterSubtitle.setTextColor(color)
+                bookmarkButton.isInvisible = !chapter.bookmark
+                bookmarkImage.setImageResource(R.drawable.ic_bookmark_24dp)
+                DrawableCompat.setTint(bookmarkImage.drawable.mutate(), ChapterUtil.bookmarkColor(context, chapter))
+                root.isActivated = isCurrent
+                root.contentDescription =
+                    if (isCurrent) "${chapter.name}, ${context.getString(R.string.novel_current_chapter)}" else null
+                root.setOnClickListener {
                     this@NovelContentsSheet.dismiss()
                     onChapterClick(chapter)
                 }
@@ -155,10 +115,7 @@ class NovelContentsSheet(
     }
 
     private class ChapterViewHolder(
-        view: TextView,
-        val selectableBackground: Drawable?,
-    ) : RecyclerView.ViewHolder(view) {
-        val textView: TextView = view
-    }
+        val binding: ReaderChapterItemBinding,
+    ) : RecyclerView.ViewHolder(binding.root)
 }
 // 8SIX <--

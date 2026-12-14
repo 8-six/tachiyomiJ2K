@@ -2,14 +2,17 @@ package eu.kanade.tachiyomi.ui.reader.novel
 
 import android.app.Activity
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
@@ -20,6 +23,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.NovelReaderGeneralSheetBinding
 import eu.kanade.tachiyomi.databinding.NovelReaderSettingsSheetBinding
+import eu.kanade.tachiyomi.ui.main.SearchActivity
 import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.widget.TabbedBottomSheetDialog
 import uy.kohesive.injekt.injectLazy
@@ -47,7 +51,15 @@ class NovelReaderSettingsSheet(
     init {
         pages = listOf(general.root, appearance.root)
         binding.pager.adapter?.notifyDataSetChanged()
-        binding.menu.isGone = true
+        // The same shortcut to the full reader settings as the manga reader's sheet
+        binding.menu.isVisible = true
+        binding.menu.contentDescription = context.getString(R.string.reader_settings)
+        binding.menu.tooltipText = context.getString(R.string.reader_settings)
+        binding.menu.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_outline_settings_24dp))
+        binding.menu.setOnClickListener {
+            activity.startActivity(SearchActivity.openReaderSettings(activity))
+            dismiss()
+        }
         // Room for the navigation bar under the last row
         val navigationBar =
             ViewCompat
@@ -161,6 +173,9 @@ class NovelReaderSettingsSheet(
                     contentDescription = context.getString(theme.stringRes)
                     isCheckable = true
                     isChecked = theme == selected
+                    // The primary ring marks the choice; a check mark would cover the sample text.
+                    // Not null: the card animates the icon's alpha
+                    checkedIcon = ColorDrawable(Color.TRANSPARENT)
                     addView(
                         TextView(context).apply {
                             this.text = context.getString(R.string.novel_theme_sample)

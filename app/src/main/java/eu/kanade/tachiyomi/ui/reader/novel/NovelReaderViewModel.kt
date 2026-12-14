@@ -122,6 +122,19 @@ internal class NovelReaderViewModel(
     val continuous: Boolean get() = preferences.novelReadingMode().get() != MODE_CHAPTER
     val paged: Boolean get() = preferences.novelReadingMode().get() == MODE_PAGED
 
+    /** The id of an online source, which can open its chapters in the WebView; null for local books. */
+    val webSourceId: Long? get() = (source as? HttpSource)?.id
+
+    /** The web address of a chapter, as the manga reader's WebView button opens it. */
+    fun chapterUrl(chapterId: Long): String? {
+        val source = source as? HttpSource ?: return null
+        val manga = manga ?: return null
+        val chapter = readingOrder.find { it.id == chapterId } ?: return null
+        val url = runCatching { source.getChapterUrl(chapter) }.getOrNull()
+
+        return url?.takeIf { it.isNotBlank() } ?: runCatching { source.getChapterUrl(manga, chapter) }.getOrNull()
+    }
+
     fun init(
         mangaId: Long,
         chapterId: Long,

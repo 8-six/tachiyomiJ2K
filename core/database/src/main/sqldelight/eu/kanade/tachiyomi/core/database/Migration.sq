@@ -1,0 +1,5 @@
+favoriteWork:
+UPDATE work SET favorite = ? WHERE source_id = ? AND path = ?;
+
+deleteTrackingByKey:
+DELETE FROM tracking WHERE work_id = ? AND sync_id = ?;

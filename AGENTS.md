@@ -328,7 +328,7 @@ it on sight, in your own changes and in the code you touch.
 
 ### Commits and pull requests
 
-- The subject says what changed. The body says why. No "various fixes", "update files" or "WIP".
+- The subject says what changed. No body. No "various fixes", "update files" or "WIP".
 - No generated summaries that list every touched file. Reviewers read the diff.
 
 ### Review
@@ -476,7 +476,8 @@ Scopes (optional, one per module or area): `app`, `designsystem`, `ui`, `common`
 `.pre-commit-config.yaml` when you add a module.
 
 - Subject: imperative mood, lower case first letter, no final period, at most 72 characters.
-- Body: explain why the change is needed. Wrap at 72 characters.
+- No body: the commit message is the subject line only. Put the why in the pull request description
+  or the changelog.
 - One coherent change per commit. Never mix formatting with logic in one commit.
 - Commit when the change builds and its checks pass.
 - Author and committer: `Mauricio Braz <165234226+8-six@users.noreply.github.com>` (the 8-six

@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library rules in `:core:domain` (`domain.library`): filters, natural-order sorting, search,
+  grouping and badges, one suite for manga and novel. No UI or storage yet; 67 JVM tests.
+
 - Start screen with the planned sections, built with Compose, Material 3 and Navigation 3.
 - Tachi theme with dynamic color on Android 12 and later.
 - Debug ("Tachi Debug") and nightly ("Tachi Nightly") builds install beside the release build and

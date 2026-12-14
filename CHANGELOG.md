@@ -21,6 +21,9 @@ All notable changes to Tachi are recorded here. The format follows
   jsoup, Injekt, RxJava 1, androidx.preference and quickjs-kt dependencies the extension ABI needs.
   Injekt resolves from JitPack, limited to `com.github.mihonapp`.
 - detekt skips generated sources under `build/generated`.
+- Custom ktlint ruleset `tachi` in `:tools:ktlint-rules`. `ktlintFormat` now inserts the blank lines
+  from AGENTS.md "Readability" rules 1 to 3. `ktlintCheck` also reports class members out of order
+  and overloads that are not adjacent. Verified by 13 rule tests and a probe file in `:core:domain`.
 
 - New project on an orphan `next` branch: Kotlin 2.5, AGP 9.5, Gradle 9.9, minSdk 29, targetSdk 37.
 - Convention plugins in `build-logic` and a version catalog. Metro for dependency injection, without

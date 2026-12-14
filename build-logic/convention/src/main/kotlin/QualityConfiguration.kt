@@ -43,6 +43,8 @@ internal fun Project.configureQuality(composeRules: Boolean = false) {
     }
 
     dependencies {
+        add("ktlintRuleset", project(":tools:ktlint-rules"))
+
         if (composeRules) {
             add("detektPlugins", libs.library("compose-rules-detekt"))
         }

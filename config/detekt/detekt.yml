@@ -18,6 +18,16 @@ naming:
     # Test names are sentences in backticks.
     excludes: ["**/test/**", "**/androidTest/**"]
 
+potential-bugs:
+  UnnamedParameterUse:
+    # Rule tests pass a line, a column and a message to the ktlint assertions.
+    excludes: ["**/ktlint-rules/src/test/**"]
+
+standard-library:
+  MultilineRawStringIndentation:
+    # The raw strings are Kotlin sources that the rules under test read; ktlint owns their layout.
+    excludes: ["**/ktlint-rules/src/test/**"]
+
 style:
   UnusedPrivateFunction:
     ignoreAnnotated: ["Preview"]

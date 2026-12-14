@@ -1,12 +1,12 @@
 ---
-name: Kotlin Style
+name: Kotlin
 description: >-
   Sets the Kotlin rules for Tachi: naming, file layout, idioms, null safety, preconditions and
   exceptions, on top of what ktlint and detekt enforce. Use whenever you write, edit or review a
   `.kt` or `.kts` file in this repository.
 ---
 
-# Kotlin Style
+# Kotlin
 
 ## Status and terminology
 
@@ -28,8 +28,9 @@ Sources: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventi
 - A `@Suppress` MUST name one detekt rule or compiler warning and MUST have a comment with the reason.
 - Authors MUST NOT add a rule to `config/detekt/detekt.yml` to silence one finding. Fix the code, or
   suppress at the declaration.
-- The blank-line rules in `AGENTS.md`, section "Readability", apply to every Kotlin file. No tool
-  enforces them.
+- The ruleset `tachi` (`tools/ktlint-rules`) enforces the blank-line rules of `AGENTS.md`, section
+  "Readability". `ktlintFormat` fixes them. It also reports class members out of order and overloads
+  that are not next to each other. Fix those by hand: moving members can change behavior.
 
 ## Files and declarations
 
@@ -38,8 +39,12 @@ Sources: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventi
   `ChapterSorting.kt`. It MUST NOT be named `Utils.kt`, `Helpers.kt` or `Extensions.kt`.
 - A file SHOULD have 400 lines or fewer. Split it by responsibility when it grows past that.
 - Class members MUST be in this order: properties and `init` blocks, secondary constructors, functions,
-  `companion object`.
+  `companion object` (`tachi:class-member-order`). Nested classes may sit anywhere.
+- Overloads of one function MUST be next to each other (`tachi:overloads-adjacent`).
 - Related functions MUST stay next to each other. Do not sort functions by name or visibility.
+- An implementation of an interface SHOULD keep the member order of the interface.
+- Several related declarations MAY share a file. A file SHOULD still read top to bottom: the main
+  declaration first, then what it uses.
 - An extension function used by one class MUST be `private` in that class's file.
 - Declarations MUST have the smallest visibility that works: `private`, then `internal`, then public.
 

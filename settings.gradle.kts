@@ -52,4 +52,5 @@ include(
     ":microbenchmark",
     ":source-api",
     ":source-novel-plugins",
+    ":tools:ktlint-rules",
 )

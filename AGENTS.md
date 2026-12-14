@@ -28,6 +28,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `app`                                                                                                         | `:app`                  | `App` (Application), `MainActivity`, Metro graph, Navigation 3 display, start screen |
 | `core/designsystem`                                                                                           | `:core:designsystem`    | `TachiTheme`: dynamic color, typography, shapes                                      |
 | `benchmark`                                                                                                   | `:benchmark`            | Macrobenchmarks and the baseline profile generator (device only)                     |
+| `tools/ktlint-rules`                                                                                          | `:tools:ktlint-rules`   | Custom ktlint ruleset `tachi`: blank-line, class-member-order and overload rules     |
 | `microbenchmark`                                                                                              | `:microbenchmark`       | JVM microbenchmark sample (kotlinx-benchmark)                                        |
 | `build-logic`                                                                                                 | included build          | Convention plugins                                                                   |
 | `core/network`                                                                                                | `:core:network`         | OkHttp client, DNS-over-HTTPS, cookies, Cloudflare handling                          |
@@ -187,19 +188,24 @@ Code must not be cramped. Add the blank lines that a human reader would add to s
 
 ### Enforced by tools
 
-| Rule                                                                          | Tool                                                                              |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Maximum line length 120                                                       | ktlint, `.editorconfig`                                                           |
-| At most one consecutive blank line                                            | ktlint `no-consecutive-blank-lines`                                               |
-| No blank line before `}`                                                      | ktlint `no-blank-line-before-rbrace`                                              |
-| No blank line after `{` of a function or class body                           | ktlint `no-empty-first-line-in-method-block`, `no-empty-first-line-in-class-body` |
-| JSON, YAML, TOML, Markdown layout, 2-space indent, no trailing commas in JSON | dprint                                                                            |
+| Rule                                                                                          | Tool                                                                              |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Maximum line length 120                                                                       | ktlint, `.editorconfig`                                                           |
+| At most one consecutive blank line                                                            | ktlint `no-consecutive-blank-lines`                                               |
+| No blank line before `}`                                                                      | ktlint `no-blank-line-before-rbrace`                                              |
+| No blank line after `{` of a function or class body                                           | ktlint `no-empty-first-line-in-method-block`, `no-empty-first-line-in-class-body` |
+| Blank line before `if`, `when`, `for`, `while`, `do`, `try`, `return`, `throw` (rule 1 below) | `tachi:blank-line-before-statement` (autocorrects)                                |
+| Blank line after a multi-line block (rule 2 below)                                            | `tachi:blank-line-after-block` (autocorrects)                                     |
+| Blank line between declarations and the code after them (rule 3 below)                        | `tachi:blank-line-after-declarations` (autocorrects)                              |
+| Class members in order: properties and `init`, secondary constructors, functions, companion   | `tachi:class-member-order` (reports only)                                         |
+| Overloads of a function next to each other                                                    | `tachi:overloads-adjacent` (reports only)                                         |
+| JSON, YAML, TOML, Markdown layout, 2-space indent, no trailing commas in JSON                 | dprint                                                                            |
 
-### Written rules (not enforced by tools)
+### Blank line rules
 
-**No tool enforces rules 1 to 3, or the parts of rule 4 that ktlint does not cover (for example a
-blank line after `{` of a lambda).** Authors and reviewers, human or agent, must apply them on every
-change.
+The custom ktlint ruleset `tachi` (`tools/ktlint-rules`) enforces rules 1 to 3, and `ktlintFormat`
+fixes them. Run `./gradlew ktlintFormat` instead of spacing code by hand. Rule 4 comes from the
+standard ktlint rules, except a blank line after `{` of a lambda, which reviewers check.
 
 1. A blank line before `if`, `when`, `for`, `while`, `do`, `try`, `return` and `throw` when the
    statement is not the first statement in its block.
@@ -542,7 +548,7 @@ that matches the task before you write or review code.
 
 | Skill                 | Load before you                                                                           |
 | --------------------- | ----------------------------------------------------------------------------------------- |
-| `kotlin-style`        | write or review any `.kt` or `.kts` file                                                  |
+| `kotlin`              | write or review any `.kt` or `.kts` file                                                  |
 | `kotlin-coroutines`   | use `suspend`, `Flow`, `StateFlow`, `Channel` or a `CoroutineScope`                       |
 | `tachi-architecture`  | add a screen, ViewModel, repository, use case, module or Metro binding                    |
 | `compose-performance` | write a composable, a lazy list or a state-reading modifier                               |

@@ -35,6 +35,8 @@ import kotlin.math.roundToInt
 /** Display options for the novel reader. Changes apply to the current chapter immediately. */
 class NovelReaderSettingsSheet(
     private val activity: Activity,
+    private val readingMode: Int,
+    private val onReadingMode: (Int) -> Unit,
     private val onImportFont: () -> Unit,
 ) : TabbedBottomSheetDialog(activity) {
     private val preferences: PreferencesHelper by injectLazy()
@@ -71,13 +73,20 @@ class NovelReaderSettingsSheet(
         }
         setupMode()
         setupThemes()
+        appearance.savedThemes.setOnClickListener { openSavedThemes() }
         setupFonts()
         slider(appearance.textSize, appearance.textSizeValue, 12..36, 1, preferences.novelTextSize()) { "$it" }
         slider(appearance.lineHeight, appearance.lineHeightValue, 10..25, 1, preferences.novelLineHeight()) { tenths(it) }
         slider(appearance.paragraphSpacing, appearance.paragraphSpacingValue, 0..20, 1, preferences.novelParagraphSpacing()) { tenths(it) }
         slider(appearance.sideMargins, appearance.sideMarginsValue, 0..64, 4, preferences.novelHorizontalMargin()) { "$it dp" }
-        appearance.justify.isChecked = preferences.novelJustify().get()
-        appearance.justify.setOnCheckedChangeListener { _, checked -> preferences.novelJustify().set(checked) }
+        val alignments = listOf(R.string.novel_align_start, R.string.novel_align_center, R.string.novel_align_end, R.string.novel_justify)
+        appearance.alignment.apply {
+            setEntries(alignments.map(context::getString))
+            setSelection(
+                preferences.novelAlignment().get().takeIf { it in alignments.indices } ?: if (preferences.novelJustify().get()) 3 else 0,
+            )
+            onItemSelectedListener = { preferences.novelAlignment().set(it) }
+        }
         appearance.hyphenation.isChecked = preferences.novelHyphenation().get()
         appearance.hyphenation.setOnCheckedChangeListener { _, checked -> preferences.novelHyphenation().set(checked) }
         appearance.bionic.isChecked = preferences.novelBionicReading().get()
@@ -91,23 +100,60 @@ class NovelReaderSettingsSheet(
         ) { "$it" }
     }
 
+    private fun openSavedThemes() {
+        val preference = preferences.novelSavedThemes()
+        val saved = preference.get()
+        val palettes =
+            saved.sorted().mapNotNull { entry ->
+                val colors = entry.split(':', limit = 2)
+                val background = colors.firstOrNull()?.let(NovelReaderTheme::parseHex) ?: return@mapNotNull null
+                val text = colors.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+                Triple(entry, background, text)
+            }
+        val dialog =
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.novel_saved_themes)
+                .setNegativeButton(R.string.close, null)
+        if (palettes.isEmpty()) {
+            dialog.setMessage(R.string.novel_no_saved_themes)
+        } else {
+            dialog.setItems(palettes.map { (_, background, _) -> NovelReaderTheme.hex(background) }.toTypedArray()) { _, index ->
+                val (entry, background, text) = palettes[index]
+                MaterialAlertDialogBuilder(activity)
+                    .setTitle(NovelReaderTheme.hex(background))
+                    .setPositiveButton(R.string.apply) { _, _ ->
+                        preferences.novelCustomBackground().set(background)
+                        preferences.novelCustomText().set(text)
+                        preferences.novelTheme().set(NovelReaderTheme.CUSTOM.prefValue)
+                        setupThemes()
+                    }.setNeutralButton(R.string.delete) { _, _ -> preference.set(preference.get() - entry) }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
+        if (preferences.novelTheme().get() == NovelReaderTheme.CUSTOM.prefValue && saved.size < 24) {
+            dialog.setPositiveButton(R.string.novel_save_theme) { _, _ ->
+                val background = NovelReaderTheme.hex(preferences.novelCustomBackground().get())
+                preference.set(preference.get() + "$background:${preferences.novelCustomText().get()}")
+            }
+        }
+        dialog.show()
+    }
+
     private fun tenths(value: Int) = String.format(Locale.getDefault(), "%.1f", value / 10f)
 
     private fun setupMode() {
         val modes =
             listOf(
+                NovelReaderViewModel.MODE_DEFAULT to R.string.default_reading_mode,
                 NovelReaderViewModel.MODE_CONTINUOUS to R.string.novel_mode_continuous,
                 NovelReaderViewModel.MODE_CHAPTER to R.string.novel_mode_chapter,
                 NovelReaderViewModel.MODE_PAGED to R.string.paged,
             )
-        val preference = preferences.novelReadingMode()
         general.readingMode.apply {
             setEntries(modes.map { activity.getString(it.second) })
-            setSelection(modes.indexOfFirst { it.first == preference.get() }.coerceAtLeast(0))
-            onItemSelectedListener = { position ->
-                val mode = modes[position].first
-                if (mode != preference.get()) preference.set(mode)
-            }
+            setSelection(modes.indexOfFirst { it.first == readingMode }.coerceAtLeast(0))
+            onItemSelectedListener = { position -> onReadingMode(modes[position].first) }
         }
     }
 
@@ -228,6 +274,7 @@ class NovelReaderSettingsSheet(
                 NovelFonts.DEFAULT to context.getString(R.string.font_system),
                 NovelFonts.SERIF to context.getString(R.string.font_serif),
                 NovelFonts.MONOSPACE to context.getString(R.string.font_monospace),
+                NovelFonts.NUNITO to context.getString(R.string.novel_font_nunito),
             ) + NovelFonts.imported(context).map { NovelFonts.FILE_PREFIX + it.name to NovelFonts.displayName(it) }
         choices.forEach { (value, name) ->
             val chip =

@@ -40,6 +40,15 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/saved_themes"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:minHeight="48dp"
+            android:text="@string/novel_saved_themes" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -209,16 +218,14 @@
             android:layout_width="match_parent"
             android:layout_height="8dp" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
-            android:id="@+id/justify"
+        <eu.kanade.tachiyomi.widget.MaterialSpinnerView
+            android:id="@+id/alignment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="56dp"
             android:layout_marginStart="24dp"
             android:layout_marginEnd="24dp"
-            android:text="@string/novel_justify"
-            android:textAppearance="?textAppearanceBodyMedium" />
+            app:title="@string/novel_text_alignment" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
             style="@style/Widget.Tachiyomi.SwitchRow.Flush"

@@ -157,7 +157,7 @@ class NovelJsContext private constructor(
                 }
                 val meta = novelJson.decodeFromString(NovelPluginMeta.serializer(), context.evaluate("__lnr.meta()") as String)
                 context.meta = meta
-                host.site = meta.site
+                if (meta.site.isNotBlank()) host.site = meta.site
                 return context
             } catch (e: Throwable) {
                 context.close()

@@ -6,6 +6,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Choreographer
@@ -35,6 +37,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import com.github.chrisbanes.photoview.PhotoView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.R
@@ -42,7 +47,9 @@ import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.databinding.NovelReaderActivityBinding
+import eu.kanade.tachiyomi.novel.document.LinkTarget
 import eu.kanade.tachiyomi.novel.document.NovelChapterDocument
+import eu.kanade.tachiyomi.novel.document.NovelResourceResult
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlight
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlightMarkdown
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlightRepository
@@ -73,6 +80,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import timber.log.Timber
 import kotlin.math.roundToInt
 
@@ -113,6 +121,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     private val paging = mutableMapOf<Long, Job>()
     private val pageRevisions = mutableMapOf<Long, String>()
     private lateinit var reloadMenuItem: MenuItem
+    private lateinit var bookmarkMenuItem: MenuItem
+    private var bookmarkJob: Job? = null
 
     private data class ShownPosition(
         val chapter: Chapter,
@@ -142,9 +152,48 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 object : NovelReaderAdapter.Listener {
                     override fun onRetry(chapterId: Long) = viewModel.reload(chapterId)
 
+                    override fun onRecover(chapterId: Long) = openChapterInWebView(chapterId, recover = true)
+
                     override fun onOpenChapter(chapter: Chapter) = openChapter(chapter, forward = true)
 
-                    override fun onImageClick(url: String) = openInBrowser(url)
+                    override fun onImageClick(
+                        resource: NovelResourceResult.Reference,
+                        alt: String?,
+                    ) = openImage(resource, alt)
+
+                    override fun onPassageAction(
+                        action: Int,
+                        chapterId: Long,
+                        start: Int,
+                        end: Int,
+                    ) {
+                        val document = contentOf(chapterId) ?: return
+                        if (start < 0 || end > document.length || start >= end) return
+                        val passage = document.text.substring(start, end)
+                        when (action) {
+                            NovelAccessibleTextView.HIGHLIGHT -> {
+                                val id = viewModel.manga?.id ?: return
+                                val existing = highlights[chapterId]?.lastOrNull { it.start < end && it.end > start }
+                                editHighlight(
+                                    existing
+                                        ?: NovelHighlight(mangaId = id, chapterId = chapterId, start = start, end = end, text = passage),
+                                )
+                            }
+                            NovelAccessibleTextView.LINKS -> {
+                                val links = document.linksIn(start, end).distinct()
+                                if (links.isEmpty()) return
+                                MaterialAlertDialogBuilder(this@NovelReaderActivity)
+                                    .setTitle(R.string.novel_passage_links)
+                                    .setItems(
+                                        links.map { it.first }.toTypedArray(),
+                                    ) { _, index -> openLink(chapterId, links[index].second) }
+                                    .setNegativeButton(R.string.cancel, null)
+                                    .show()
+                            }
+                            NovelAccessibleTextView.COPY -> copyPassage(passage)
+                            NovelAccessibleTextView.CONTROLS -> setMenuVisible(true)
+                        }
+                    }
                 },
             ).also { it.style = style }
         layoutManager = LinearLayoutManager(this)
@@ -187,16 +236,47 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     true
                 }
             }
+        bookmarkMenuItem =
+            binding.toolbar.menu.add(R.string.bookmark_chapter).apply {
+                setOnMenuItemClickListener {
+                    val id = currentChapterId
+                    if (id != null && bookmarkJob?.isActive != true) {
+                        bookmarkJob =
+                            lifecycleScope.launch {
+                                try {
+                                    viewModel.toggleBookmark(id)
+                                    updateBookmarkMenu()
+                                } catch (error: kotlinx.coroutines.CancellationException) {
+                                    throw error
+                                } catch (_: Exception) {
+                                    Snackbar.make(binding.root, R.string.novel_bookmark_failed, Snackbar.LENGTH_LONG).show()
+                                }
+                            }
+                    }
+                    true
+                }
+            }
+        binding.toolbar.menu.add(R.string.novel_chapter_start).setOnMenuItemClickListener {
+            currentChapterId?.let { id ->
+                setMenuVisible(false)
+                seekTo(id, 0)
+            }
+            true
+        }
         binding.chaptersButton.setOnClickListener { openContents() }
         binding.webviewButton.setOnClickListener { openChapterInWebView() }
         binding.readingMode.setOnClickListener { button ->
-            val mode = preferences.novelReadingMode()
-            button.popupMenu(items = READING_MODES.map { it.first to it.second }, selectedItemId = mode.get()) {
-                mode.set(itemId)
+            val modes =
+                listOf(NovelReaderViewModel.MODE_DEFAULT to R.string.default_reading_mode) + READING_MODES.map { it.first to it.second }
+            button.popupMenu(items = modes, selectedItemId = viewModel.selectedMode) {
+                viewModel.setReadingMode(itemId)
             }
         }
         binding.displayOptions.setOnClickListener {
-            settingsSheet = NovelReaderSettingsSheet(this) { importFont.launch(arrayOf("*/*")) }.also { it.show() }
+            settingsSheet =
+                NovelReaderSettingsSheet(this, viewModel.selectedMode, viewModel::setReadingMode) {
+                    importFont.launch(arrayOf("*/*"))
+                }.also { it.show() }
         }
         binding.previousChapter.setOnClickListener {
             currentChapterId?.let(viewModel::previousChapter)?.let { openChapter(it) }
@@ -354,9 +434,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     private fun observePreferences() {
-        preferences
-            .novelReadingMode()
-            .asFlow()
+        viewModel.readingMode
             .onEach(::updateReadingModeButton)
             .drop(1)
             .onEach { onModeChanged() }
@@ -371,6 +449,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             preferences.novelHorizontalMargin().asFlow().drop(1),
             preferences.novelVerticalMargin().asFlow().drop(1),
             preferences.novelJustify().asFlow().drop(1),
+            preferences.novelAlignment().asFlow().drop(1),
             preferences.novelHyphenation().asFlow().drop(1),
             preferences.novelBionicReading().asFlow().drop(1),
             preferences.novelTheme().asFlow().drop(1),
@@ -426,6 +505,10 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             Snackbar.make(binding.root, R.string.novel_reload_failed, Snackbar.LENGTH_LONG).show()
             viewModel.consumeReloadWarning()
         }
+        if (state.scriptFailed) {
+            Snackbar.make(binding.root, R.string.novel_plugin_script_failed, Snackbar.LENGTH_LONG).show()
+            viewModel.consumeScriptWarning()
+        }
 
         val request = state.restore
         if (request != null && request !== activeRestore) {
@@ -462,6 +545,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             }
         }
         reloadMenuItem.isEnabled = current != null
+        updateBookmarkMenu()
         val currentRow = state.chapters.find { it.id == current }
         if (currentRow != null && (restoring != null || currentRow.error != null)) {
             updateChrome(currentRow.chapter, 0, currentRow.content?.length ?: 0)
@@ -530,7 +614,15 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                 val content = loaded.content
                 if (!paged) add(NovelReaderItem.Header(loaded.chapter))
                 when {
-                    loaded.error != null -> add(NovelReaderItem.Error(loaded.id, loaded.error.messageFor(this@NovelReaderActivity)))
+                    loaded.error != null ->
+                        add(
+                            NovelReaderItem.Error(
+                                loaded.id,
+                                loaded.error.messageFor(this@NovelReaderActivity),
+                                loaded.error.kind,
+                                viewModel.webSourceId != null,
+                            ),
+                        )
                     content == null -> add(NovelReaderItem.Loading(loaded.id))
                     paged -> {
                         val chapterPages = pages[loaded.id]
@@ -867,6 +959,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         length: Int,
     ) {
         binding.toolbar.subtitle = chapter.name
+        updateBookmarkMenu()
         binding.previousChapter.isEnabled = viewModel.previousChapter(chapter.id!!) != null
         binding.nextChapter.isEnabled = viewModel.nextChapter(chapter.id!!) != null
         val percent = if (length == 0) 0 else (offset * 100f / length).roundToInt().coerceIn(0, 100)
@@ -959,7 +1052,10 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         }
         pinned = null
         pageAdvance = delta > 0
-        if (preferences.novelPageAnimation().get() && !preferences.reduceMotion().get()) {
+        if (preferences.novelPageAnimation().get() &&
+            !preferences.reduceMotion().get() &&
+            preferences.novelTheme().get() != NovelReaderTheme.E_INK.prefValue
+        ) {
             binding.recycler.smoothScrollToPosition(target)
         } else {
             layoutManager.scrollToPositionWithOffset(target, 0)
@@ -968,6 +1064,10 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_PAGE_DOWN || event.keyCode == KeyEvent.KEYCODE_PAGE_UP) {
+            if (event.action == KeyEvent.ACTION_DOWN) turn(if (event.keyCode == KeyEvent.KEYCODE_PAGE_DOWN) 1 else -1)
+            return true
+        }
         val volume = event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || event.keyCode == KeyEvent.KEYCODE_VOLUME_UP
         if (!volume || !preferences.novelVolumeKeys().get()) return super.dispatchKeyEvent(event)
         if (event.action == KeyEvent.ACTION_DOWN) {
@@ -986,6 +1086,15 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     override fun onLongPress(e: MotionEvent) = startSelection(e)
 
                     override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                        val link = offsetAt(e, strict = true)
+                        if (link != null) {
+                            val (id, character) = link
+                            val target = contentOf(id)?.linkAt(character)
+                            if (target != null) {
+                                openLink(id, target)
+                                return true
+                            }
+                        }
                         // A tap on a saved highlight opens it
                         val (chapterId, offset) = offsetAt(e) ?: (null to null)
                         val tapped = chapterId?.let { id -> highlights[id]?.lastOrNull { offset!! in it.start until it.end } }
@@ -995,6 +1104,7 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                         }
                         val child = binding.recycler.findChildViewUnder(e.x, e.y)
                         val type = child?.let { binding.recycler.getChildViewHolder(it).itemViewType }
+                        if (child?.isClickable == true && type == NovelReaderAdapter.TYPE_PAGE_IMAGE) return false
                         if (paged && (type == NovelReaderAdapter.TYPE_PAGE || type == NovelReaderAdapter.TYPE_PAGE_IMAGE)) {
                             val third = binding.recycler.width / 3f
                             val forward = if (layoutManager.reverseLayout) -1 else 1
@@ -1053,15 +1163,43 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         super.onSaveInstanceState(outState)
     }
 
-    private fun openChapterInWebView() {
+    private val recoveryWebView =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val id = result.data?.getLongExtra(WebViewActivity.RETRY_CHAPTER_KEY, -1L) ?: return@registerForActivityResult
+            if (id != -1L) viewModel.reload(id)
+        }
+
+    private fun openChapterInWebView(
+        chapterId: Long? = currentChapterId,
+        recover: Boolean = false,
+    ) {
+        if (chapterId == null) return
         val sourceId = viewModel.webSourceId ?: return
-        val url = currentChapterId?.let(viewModel::chapterUrl) ?: return
-        startActivity(WebViewActivity.newIntent(applicationContext, url, sourceId, viewModel.manga?.title))
+        lifecycleScope.launch {
+            val url = viewModel.chapterUrl(chapterId)?.toHttpUrlOrNull()
+            if (url == null) {
+                Snackbar.make(binding.root, R.string.novel_chapter_unavailable, Snackbar.LENGTH_LONG).show()
+                return@launch
+            }
+            val intent = WebViewActivity.newIntent(applicationContext, url.toString(), sourceId, viewModel.manga?.title)
+            if (recover) {
+                intent.removeFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                intent.putExtra(WebViewActivity.RETRY_CHAPTER_KEY, chapterId)
+                recoveryWebView.launch(intent)
+            } else {
+                startActivity(intent)
+            }
+        }
     }
 
     private fun updateReadingModeButton(mode: Int) {
         val entry = READING_MODES.find { it.first == mode } ?: READING_MODES.first()
         binding.readingMode.setIconResource(entry.third)
+    }
+
+    private fun updateBookmarkMenu() {
+        bookmarkMenuItem.isEnabled = currentChapterId != null
+        bookmarkMenuItem.setTitle(if (viewModel.bookmarked(currentChapterId)) R.string.remove_bookmark else R.string.bookmark_chapter)
     }
 
     private fun setMenuVisible(
@@ -1145,18 +1283,141 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
     }
 
     /** The chapter and character under a touch, or null away from the text. */
-    private fun offsetAt(e: MotionEvent): Pair<Long, Int>? {
+    private fun offsetAt(
+        e: MotionEvent,
+        strict: Boolean = false,
+    ): Pair<Long, Int>? {
         val child = binding.recycler.findChildViewUnder(e.x, e.y) ?: return null
         val item = adapter.currentList.getOrNull(binding.recycler.getChildAdapterPosition(child)) ?: return null
         val x = e.x - child.left
         val y = e.y - child.top
         val offset =
             when (child) {
-                is NovelTextBlockView -> child.offsetAt(x, y)
-                is NovelPageView -> child.offsetAt(x, y)
+                is NovelTextBlockView -> child.offsetAt(x, y, strict)
+                is NovelPageView -> child.offsetAt(x, y, strict)
                 else -> null
             } ?: return null
         return item.chapterId to offset
+    }
+
+    private fun openLink(
+        chapterId: Long,
+        target: LinkTarget,
+    ) {
+        when (target) {
+            is LinkTarget.Anchor -> {
+                val document = contentOf(chapterId) ?: return
+                val key = Uri.decode(target.id)
+                val note = document.footnotes[key]
+                if (!note.isNullOrBlank()) {
+                    MaterialAlertDialogBuilder(this).setMessage(note).setPositiveButton(R.string.close, null).show()
+                    return
+                }
+                val offset = document.anchors[key] ?: return
+                val from = sessionPosition()
+                setMenuVisible(false)
+                seekTo(chapterId, offset)
+                if (from != null && from.chapterId == chapterId) {
+                    Snackbar
+                        .make(binding.root, R.string.novel_anchor_opened, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.undo) { seekTo(chapterId, from.offset) }
+                        .show()
+                }
+            }
+            is LinkTarget.External -> {
+                val url = target.url.toHttpUrlOrNull() ?: return
+                val destination = viewModel.linkedChapter(url)
+                if (destination != null) {
+                    val id = destination.id ?: return
+                    if (id == chapterId && url.fragment != null) {
+                        openLink(chapterId, LinkTarget.Anchor(url.encodedFragment.orEmpty()))
+                    } else {
+                        setMenuVisible(false)
+                        openChapter(destination, position = Restore(id, 0, anchor = url.fragment))
+                    }
+                } else {
+                    openInBrowser(url.toString())
+                }
+            }
+        }
+    }
+
+    private fun openImage(
+        resource: NovelResourceResult.Reference,
+        alt: String?,
+    ) {
+        val image =
+            PhotoView(this).apply {
+                contentDescription = alt?.takeIf(String::isNotBlank) ?: getString(R.string.novel_open_image)
+            }
+        val dialog =
+            MaterialAlertDialogBuilder(this)
+                .setView(image)
+                .setPositiveButton(R.string.close, null)
+                .setNegativeButton(R.string.save, null)
+                .setNeutralButton(R.string.share, null)
+                .create()
+        dialog.show()
+        image.minimumHeight = binding.root.height / 2
+        val saveButton = dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE)
+        val shareButton = dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)
+        saveButton.isEnabled = false
+        shareButton.isEnabled = false
+        saveButton.setOnClickListener { exportIllustration(image.drawable as? BitmapDrawable, share = false) }
+        shareButton.setOnClickListener { exportIllustration(image.drawable as? BitmapDrawable, share = true) }
+        val request =
+            image.load(resource.uri, novelImageLoader(applicationContext)) {
+                resource.headers?.let(::headers)
+                size(2048)
+                allowHardware(false)
+                listener(
+                    onSuccess = { _, result ->
+                        val canExport = result.drawable is BitmapDrawable
+                        saveButton.isEnabled = canExport
+                        shareButton.isEnabled = canExport
+                    },
+                    onError = { _, _ ->
+                        dialog.setTitle(R.string.novel_image_failed)
+                    },
+                )
+            }
+        dialog.setOnDismissListener { request.dispose() }
+    }
+
+    private fun exportIllustration(
+        drawable: BitmapDrawable?,
+        share: Boolean,
+    ) {
+        val bitmap = drawable?.bitmap ?: return
+        lifecycleScope.launch {
+            try {
+                val uri =
+                    withContext(Dispatchers.IO) {
+                        if (share) {
+                            NovelIllustrationExport.share(applicationContext, bitmap)
+                        } else {
+                            NovelIllustrationExport.save(applicationContext, bitmap)
+                            null
+                        }
+                    }
+                if (uri == null) {
+                    toast(R.string.novel_image_saved)
+                } else {
+                    val intent =
+                        Intent(Intent.ACTION_SEND).apply {
+                            type = "image/png"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            clipData = ClipData.newRawUri(null, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                    startActivity(Intent.createChooser(intent, getString(R.string.share)))
+                }
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                toast(R.string.novel_image_export_failed)
+            }
+        }
     }
 
     /** A long press selects the word under the finger; dragging then extends the selection. */
@@ -1240,14 +1501,15 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                         Unit
                     }
                 },
-            onCopy = { text ->
-                val clipboard = getSystemService(ClipboardManager::class.java)
-                clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
-                // Android 13 and later show their own confirmation
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.novel_copied)
-            },
+            onCopy = ::copyPassage,
             onDismissed = ::clearSelection,
         ).show()
+    }
+
+    private fun copyPassage(text: String) {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText(text, text))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.novel_copied)
     }
 
     /** The series' highlights, in reading order. */

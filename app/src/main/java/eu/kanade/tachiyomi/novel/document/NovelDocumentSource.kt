@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.novel.document
 
+import eu.kanade.tachiyomi.novel.epub.NovelCss
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginException
 import eu.kanade.tachiyomi.novel.text.NovelChapterParser
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
@@ -46,7 +47,7 @@ internal class InvalidChapterResponse : Exception()
 
 internal class ProtectedChapter : Exception()
 
-internal enum class ChapterWarning { RELOAD_FAILED }
+internal enum class ChapterWarning { RELOAD_FAILED, SCRIPT_FAILED }
 
 internal sealed interface NovelChapterResult {
     data class Ready(
@@ -89,6 +90,8 @@ internal data class ChapterHtml(
 internal class HtmlDocumentSource(
     private val key: ChapterKey,
     private val imageHeaders: Headers? = null,
+    private val pluginCss: NovelCss? = null,
+    private val transform: (suspend (String) -> String)? = null,
     private val read: suspend (SChapter) -> ChapterHtml?,
 ) : NovelDocumentSource {
     private var references: Map<ResourceKey, NovelResourceResult.Reference> = emptyMap()
@@ -103,7 +106,30 @@ internal class HtmlDocumentSource(
             val granted = mutableMapOf<ResourceKey, NovelResourceResult.Reference>()
             val result =
                 withContext(Dispatchers.Default) {
-                    validate(raw, options, granted)
+                    if (transform == null || raw.html.isBlank() || knownError(raw.html) != null) {
+                        return@withContext validate(raw, options, granted)
+                    }
+                    val transformed =
+                        try {
+                            validate(raw.copy(html = transform.invoke(raw.html)), options, granted)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            null
+                        }
+                    if (transformed is NovelChapterResult.Ready) {
+                        transformed.copy(snapshot = raw)
+                    } else {
+                        granted.clear()
+                        val original = validate(raw, options, granted)
+                        if (original is NovelChapterResult.Ready) {
+                            original.copy(
+                                warnings = listOf(ChapterWarning.SCRIPT_FAILED),
+                            )
+                        } else {
+                            original
+                        }
+                    }
                 }
             if (result is NovelChapterResult.Ready) references = granted.toMap()
             result
@@ -125,7 +151,7 @@ internal class HtmlDocumentSource(
         knownError(raw.html)?.let { return failed(it) }
         val base = raw.baseUrl?.toHttpUrlOrNull()
         val document =
-            NovelChapterParser.parse(raw.html, raw.baseUrl, key, raw.localResources, options.inputRevision) { resource, uri ->
+            NovelChapterParser.parse(raw.html, raw.baseUrl, key, raw.localResources, options.inputRevision, pluginCss) { resource, uri ->
                 val target = uri.toHttpUrlOrNull()
                 val headers =
                     if (base != null &&

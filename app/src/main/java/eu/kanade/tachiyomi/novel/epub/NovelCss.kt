@@ -44,20 +44,27 @@ class NovelCss private constructor(
         val classes: Int,
         val tags: Int,
     ) {
-        fun matches(element: Element): Boolean = matchesFrom(compounds.lastIndex, element)
-
-        private fun matchesFrom(
-            index: Int,
-            element: Element,
-        ): Boolean {
-            if (!compounds[index].matches(element)) return false
-            if (index == 0) return true
-            val ancestors = element.parents()
-            if (combinators[index - 1] == '>') {
-                val parent = ancestors.firstOrNull() ?: return false
-                return matchesFrom(index - 1, parent)
+        fun matches(element: Element): Boolean {
+            if (!compounds.last().matches(element)) return false
+            if (compounds.size == 1) return true
+            val ancestors = element.parents().asReversed()
+            val matched = BooleanArray(compounds.size)
+            val parentMatched = BooleanArray(compounds.size)
+            for (ancestor in ancestors) {
+                for (index in compounds.indices.reversed()) {
+                    val previous =
+                        index == 0 ||
+                            if (combinators[index - 1] == '>') {
+                                parentMatched[index - 1]
+                            } else {
+                                matched[index - 1]
+                            }
+                    parentMatched[index] = previous && compounds[index].matches(ancestor)
+                    matched[index] = matched[index] || parentMatched[index]
+                }
             }
-            return ancestors.any { ancestor -> matchesFrom(index - 1, ancestor) }
+            val previous = compounds.lastIndex - 1
+            return if (combinators.last() == '>') parentMatched[previous] else matched[previous]
         }
     }
 
@@ -87,37 +94,42 @@ class NovelCss private constructor(
     fun apply(
         document: Document,
         fonts: Map<String, String>,
+        maxElements: Int = Int.MAX_VALUE,
+        readerColors: Boolean = false,
     ) {
         val fontMap = fonts.entries.associate { (family, uri) -> unquote(family.trim()).lowercase() to uri }
         var htmlWritingMode: String? = null
         var bodyElement: Element? = null
         var bodyWritingMode: String? = null
-        document.allElements.forEach { element ->
+        val rulesInOrder = rules.sortedWith(compareBy({ it.selector.ids }, { it.selector.classes }, { it.selector.tags }, { it.order }))
+        document.allElements.asSequence().take(maxElements).forEach { element ->
             val cascaded = linkedMapOf<String, String>()
+            val important = mutableSetOf<String>()
             val lastSet = mutableMapOf<String, Int>()
             var sequence = 0
-            rules
-                .filter { it.selector.matches(element) }
-                .sortedWith(
-                    compareBy<Rule>(
-                        { it.selector.ids },
-                        { it.selector.classes },
-                        { it.selector.tags },
-                        { it.order },
-                    ),
-                ).forEach { rule ->
-                    rule.declarations.forEach { (property, value) ->
-                        cascaded[property] = value
-                        lastSet[property] = sequence++
-                    }
-                }
-            parseDeclarations(element.attr("style")).forEach { (property, value) ->
-                cascaded[property] = value
+
+            fun applyDeclaration(
+                property: String,
+                value: String,
+            ) {
+                val priority = IMPORTANT.containsMatchIn(value)
+                if (!priority && property in important) return
+                if (priority) important.add(property)
+                cascaded[property] = if (priority) IMPORTANT.replace(value, "") else value
                 lastSet[property] = sequence++
             }
+            rulesInOrder.forEach { rule ->
+                if (rule.selector.matches(element)) rule.declarations.forEach(::applyDeclaration)
+            }
+            parseDeclarations(element.attr("style")).forEach(::applyDeclaration)
 
             element.removeAttr("data-novel-font")
             val emitted = mutableListOf<Pair<String, String>>()
+            if (readerColors) {
+                val background = cascaded["background-color"] ?: cascaded["background"]
+                background?.let(::opaqueColor)?.let { emitted += "background-color" to it }
+                cascaded["color"]?.let(::opaqueColor)?.let { emitted += "color" to it }
+            }
 
             if (isBoldWeight(cascaded["font-weight"].orEmpty())) emitted += "font-weight" to "bold"
 
@@ -214,10 +226,37 @@ class NovelCss private constructor(
         private val COMMENT = Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL)
         private val UNTERMINATED_COMMENT = Regex("/\\*.*", RegexOption.DOT_MATCHES_ALL)
         private val IMPORTANT = Regex("\\s*!\\s*important\\s*$", RegexOption.IGNORE_CASE)
+        private val RGB = Regex("""rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)""", RegexOption.IGNORE_CASE)
         private val FONT_SRC = Regex("""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*\)""", RegexOption.IGNORE_CASE)
         private val MEDIA_KEPT = Regex("\\b(screen|all)\\b")
         private val FONT_SIZE_VALUE = Regex("(\\d+(?:\\.\\d+)?|\\.\\d+)(em|rem|%|px|pt)")
         private val WHITESPACE = Regex("\\s+")
+
+        private fun opaqueColor(value: String): String? {
+            val token = value.trim().lowercase()
+            if (token.startsWith('#')) {
+                val hex = token.drop(1)
+                if (hex.length !in setOf(3, 6) || hex.toIntOrNull(16) == null) return null
+                return if (hex.length == 6) token else "#" + hex.map { "$it$it" }.joinToString("")
+            }
+            val rgb =
+                RGB
+                    .matchEntire(token)
+                    ?.groupValues
+                    ?.drop(1)
+                    ?.map { it.toInt() }
+            if (rgb != null && rgb.all { it in 0..255 }) return "#" + rgb.joinToString("") { it.toString(16).padStart(2, '0') }
+            return when (token) {
+                "white" -> "#ffffff"
+                "black" -> "#000000"
+                "red" -> "#ff0000"
+                "blue" -> "#0000ff"
+                "yellow" -> "#ffff00"
+                "green" -> "#008000"
+                else -> null
+            }
+        }
+
         private val FONT_SIZE_KEYWORDS =
             mapOf(
                 "smaller" to 0.85,
@@ -231,7 +270,9 @@ class NovelCss private constructor(
                 "xx-large" to 2.0,
             )
 
-        private class Accumulator {
+        private class Accumulator(
+            val limit: Int,
+        ) {
             val rules = mutableListOf<Rule>()
             val fontFaces = mutableListOf<FontFace>()
             var order = 0
@@ -242,18 +283,22 @@ class NovelCss private constructor(
          * `screen` or `all` (or empty); `@font-face` blocks are collected in [fontFaces]. Selectors with
          * pseudo-classes or attribute selectors are skipped.
          */
-        fun parse(css: String): NovelCss {
-            val accumulator = Accumulator()
-            parseInto(stripComments(css), accumulator)
+        fun parse(
+            css: String,
+            limit: Int = 4_096,
+        ): NovelCss {
+            val accumulator = Accumulator(limit)
+            parseInto(stripComments(css), accumulator, depth = 0)
             return NovelCss(accumulator.rules.toList(), accumulator.fontFaces.toList())
         }
 
         private fun parseInto(
             css: String,
             accumulator: Accumulator,
+            depth: Int,
         ) {
             var i = 0
-            while (i < css.length) {
+            while (i < css.length && accumulator.rules.size < accumulator.limit) {
                 while (i < css.length && (css[i].isWhitespace() || css[i] == ';' || css[i] == '}')) i++
                 if (i >= css.length) break
                 if (css[i] == '@') {
@@ -272,7 +317,7 @@ class NovelCss private constructor(
                     val block = css.substring(preludeEnd + 1, close)
                     when (name) {
                         "font-face" -> parseFontFace(block)?.let { accumulator.fontFaces += it }
-                        "media" -> if (keepMedia(css.substring(nameEnd, preludeEnd))) parseInto(block, accumulator)
+                        "media" -> if (depth < 8 && keepMedia(css.substring(nameEnd, preludeEnd))) parseInto(block, accumulator, depth + 1)
                         else -> Unit
                     }
                     i = close + 1
@@ -288,7 +333,7 @@ class NovelCss private constructor(
                     val close = findMatchingBrace(css, brace)
                     if (close < 0) break
                     val declarations = parseDeclarations(css.substring(brace + 1, close))
-                    selectorText.split(',').forEach { part ->
+                    selectorText.split(',').asSequence().take(accumulator.limit - accumulator.rules.size).forEach { part ->
                         parseSelector(part.trim())?.let { selector ->
                             accumulator.rules += Rule(selector, accumulator.order++, declarations)
                         }
@@ -324,8 +369,13 @@ class NovelCss private constructor(
                 ) {
                     property = "writing-mode"
                 }
-                val value = IMPORTANT.replace(part.substring(colon + 1).trim(), "").trim()
-                if (property.isNotEmpty() && value.isNotEmpty()) result[property] = value
+                val value = part.substring(colon + 1).trim()
+                if (property.isNotEmpty() &&
+                    value.isNotEmpty() &&
+                    (IMPORTANT.containsMatchIn(value) || !IMPORTANT.containsMatchIn(result[property].orEmpty()))
+                ) {
+                    result[property] = value
+                }
             }
             return result
         }
@@ -379,7 +429,7 @@ class NovelCss private constructor(
                 return null
             }
             val tokens = text.replace(">", " > ").split(WHITESPACE).filter { it.isNotEmpty() }
-            if (tokens.isEmpty()) return null
+            if (tokens.isEmpty() || tokens.size > 16) return null
             val compounds = mutableListOf<Compound>()
             val combinators = mutableListOf<Char>()
             var childPending = false

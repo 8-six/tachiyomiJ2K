@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.novel.document
 
 import eu.kanade.tachiyomi.novel.text.NovelBlock
 import eu.kanade.tachiyomi.novel.text.NovelStyle
+import eu.kanade.tachiyomi.novel.text.NovelTableBlock
+import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import kotlinx.serialization.Serializable
 
 // 8SIX -->
@@ -56,6 +58,8 @@ internal data class StyleProperty(
 internal data class BoxStyle(
     val width: Int? = null,
     val height: Int? = null,
+    val background: Int? = null,
+    val foreground: Int? = null,
 )
 
 internal data class ComputedStyle(
@@ -121,8 +125,56 @@ internal data class NovelChapterDocument(
     val resources: Map<ResourceKey, ResourceDescriptor> = emptyMap(),
     val flow: DocumentFlow = DocumentFlow(),
     val offsets: NovelOffsetMap = NovelOffsetMap(text, text),
+    val footnotes: Map<String, String> = emptyMap(),
 ) {
     val length: Int get() = text.length
+
+    fun linkAt(offset: Int): LinkTarget? {
+        val block = blocks.getOrNull(blockIndexAt(offset)) ?: return null
+        val paragraph =
+            when (block) {
+                is NovelTextBlock -> block
+                is NovelTableBlock ->
+                    block.rows
+                        .asSequence()
+                        .flatten()
+                        .map { it.block }
+                        .firstOrNull { offset - block.start in it.start until it.end }
+                else -> null
+            } ?: return null
+        val local = offset - block.start - if (block is NovelTableBlock) paragraph.start else 0
+        return paragraph.spans.firstNotNullOfOrNull {
+            if (local in it.start until it.end) (it.payload as? InlinePayload.Link)?.target else null
+        }
+    }
+
+    fun linksIn(
+        start: Int,
+        end: Int,
+    ): List<Pair<String, LinkTarget>> =
+        buildList {
+            fun append(
+                paragraph: NovelTextBlock,
+                offset: Int,
+            ) {
+                paragraph.spans.forEach { span ->
+                    val target = (span.payload as? InlinePayload.Link)?.target ?: return@forEach
+                    if (offset + span.start < end && offset + span.end > start) {
+                        add(paragraph.text.substring(span.start, span.end) to target)
+                    }
+                }
+            }
+            val first = blockIndexAt(start).coerceAtLeast(0)
+            for (index in first until blocks.size) {
+                val block = blocks[index]
+                if (block.start >= end) break
+                when (block) {
+                    is NovelTextBlock -> append(block, block.start)
+                    is NovelTableBlock -> block.rows.forEach { row -> row.forEach { append(it.block, block.start + it.block.start) } }
+                    else -> Unit
+                }
+            }
+        }
 
     // Keep the vertical-rl layout while vertical-lr is still a horizontal fallback.
     val vertical: Boolean get() = flow.writingMode == WritingMode.VERTICAL_RL

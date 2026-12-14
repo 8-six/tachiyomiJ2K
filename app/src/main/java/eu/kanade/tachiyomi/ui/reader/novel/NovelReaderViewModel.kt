@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.tables.ChapterTable
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.novel.NovelChapterFiles
@@ -27,6 +28,7 @@ import eu.kanade.tachiyomi.novel.document.NovelLocation
 import eu.kanade.tachiyomi.novel.document.NovelResourceResult
 import eu.kanade.tachiyomi.novel.document.ResourceKey
 import eu.kanade.tachiyomi.novel.plugin.NovelPluginSource
+import eu.kanade.tachiyomi.novel.text.NovelChapterParser
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.SourceManager
@@ -44,10 +46,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -78,9 +87,12 @@ internal class NovelReaderViewModel(
         val location: NovelLocation? = null,
         val quote: String? = null,
         val seek: Boolean = false,
+        val anchor: String? = null,
     ) {
         fun resolve(document: NovelChapterDocument): Int =
-            if (quote != null) {
+            if (anchor != null) {
+                document.anchors[anchor] ?: offset.coerceIn(0, document.length)
+            } else if (quote != null) {
                 document.highlightRange(offset, offset + quote.length, quote)?.start ?: document.offsets.fromLegacy(offset)
             } else {
                 location?.let(document::resolve) ?: offset.coerceIn(0, document.length)
@@ -93,6 +105,7 @@ internal class NovelReaderViewModel(
         val restore: Restore? = null,
         val error: Int? = null,
         val reloadFailed: Boolean = false,
+        val scriptFailed: Boolean = false,
     )
 
     private data class Entry(
@@ -119,20 +132,65 @@ internal class NovelReaderViewModel(
 
     val anonymous: Boolean get() = manga?.let { isIncognitoModeForSource(it.source, preferences) } ?: preferences.incognitoMode().get()
 
-    val continuous: Boolean get() = preferences.novelReadingMode().get() != MODE_CHAPTER
-    val paged: Boolean get() = preferences.novelReadingMode().get() == MODE_PAGED
+    private fun seriesMode(manga: Manga) = preferences.novelSeriesReadingMode(NovelChapterParser.digest("${manga.source}:${manga.url}"))
+
+    val selectedMode: Int get() = manga?.let { seriesMode(it).get() } ?: MODE_DEFAULT
+    private val effectiveMode get() = selectedMode.takeUnless { it == MODE_DEFAULT } ?: preferences.novelReadingMode().get()
+    val continuous: Boolean get() = effectiveMode != MODE_CHAPTER
+    val paged: Boolean get() = effectiveMode == MODE_PAGED
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val readingMode =
+        state
+            .map { it.manga }
+            .distinctUntilChanged()
+            .flatMapLatest { manga ->
+                val mode = manga?.let { seriesMode(it).asFlow() } ?: flowOf(MODE_DEFAULT)
+                combine(mode, preferences.novelReadingMode().asFlow()) { selected, default ->
+                    selected.takeUnless { it == MODE_DEFAULT } ?: default
+                }
+            }.distinctUntilChanged()
+
+    fun setReadingMode(mode: Int) {
+        manga?.let { seriesMode(it).set(mode) }
+    }
+
+    fun bookmarked(chapterId: Long?) = readingOrder.firstOrNull { it.id == chapterId }?.bookmark == true
+
+    suspend fun toggleBookmark(chapterId: Long) {
+        val chapter = readingOrder.firstOrNull { it.id == chapterId } ?: return
+        val marked = !chapter.bookmark
+        withContext(Dispatchers.IO) {
+            db.updateReaderChapter(chapter, mapOf(ChapterTable.COL_BOOKMARK to marked)).executeAsBlocking()
+        }
+        chapter.bookmark = marked
+    }
 
     /** The id of an online source, which can open its chapters in the WebView; null for local books. */
     val webSourceId: Long? get() = (source as? HttpSource)?.id
 
     /** The web address of a chapter, as the manga reader's WebView button opens it. */
-    fun chapterUrl(chapterId: Long): String? {
+    suspend fun chapterUrl(chapterId: Long): String? {
         val source = source as? HttpSource ?: return null
         val manga = manga ?: return null
         val chapter = readingOrder.find { it.id == chapterId } ?: return null
-        val url = runCatching { source.getChapterUrl(chapter) }.getOrNull()
+        if (source is NovelPluginSource) return source.chapterBase(chapter)
+        return withContext(Dispatchers.IO) {
+            runCatching { source.getChapterUrl(chapter) }.getOrNull()?.takeIf(String::isNotBlank)
+                ?: runCatching { source.getChapterUrl(manga, chapter) }.getOrNull()
+        }
+    }
 
-        return url?.takeIf { it.isNotBlank() } ?: runCatching { source.getChapterUrl(manga, chapter) }.getOrNull()
+    fun linkedChapter(url: HttpUrl): Chapter? {
+        val base = (source as? HttpSource)?.baseUrl?.toHttpUrlOrNull() ?: return null
+        val target = url.newBuilder().fragment(null).build()
+        return readingOrder.singleOrNull { chapter ->
+            base
+                .resolve(chapter.url)
+                ?.newBuilder()
+                ?.fragment(null)
+                ?.build() == target
+        }
     }
 
     fun init(
@@ -187,6 +245,8 @@ internal class NovelReaderViewModel(
     fun consumeRestore(restore: Restore) = mutableState.update { if (it.restore == restore) it.copy(restore = null) else it }
 
     fun consumeReloadWarning() = mutableState.update { it.copy(reloadFailed = false) }
+
+    fun consumeScriptWarning() = mutableState.update { it.copy(scriptFailed = false) }
 
     fun previousChapter(of: Long): Chapter? = readingOrder.getOrNull(readingOrder.indexOfFirst { it.id == of } - 1)
 
@@ -269,7 +329,7 @@ internal class NovelReaderViewModel(
                         is NovelChapterResult.Ready -> {
                             val fallback = ChapterWarning.RELOAD_FAILED in result.warnings
                             val updated = current.copy(content = result.document, resources = report.resources, error = null)
-                            replace(updated, warning = fallback)
+                            replace(updated, warning = fallback, scriptFailed = ChapterWarning.SCRIPT_FAILED in result.warnings)
                         }
                         is NovelChapterResult.Failed -> {
                             if (current.content == null) {
@@ -313,7 +373,12 @@ internal class NovelReaderViewModel(
                     ) { model -> ChapterHtml(source.getChapterText(model), baseUrl(model)) }
                 else -> null
             }
-        val disk = if (source is LocalSource) null else HtmlDocumentSource(key, headers) { downloaded(chapter, manga, source, ::baseUrl) }
+        val disk =
+            when (source) {
+                is LocalSource -> null
+                is NovelPluginSource -> source.documentSource(key) { downloaded(chapter, manga, source, ::baseUrl) }
+                else -> HtmlDocumentSource(key, headers) { downloaded(chapter, manga, source, ::baseUrl) }
+            }
         val anonymous = isIncognitoModeForSource(manga.source, preferences)
         val repo =
             NovelDocumentRepository(
@@ -327,7 +392,9 @@ internal class NovelReaderViewModel(
                 invalidate = { if (!anonymous) chapterCache.removeNovelText(chapter, it) },
             )
         val options = ChapterLoadOptions(if (force) ChapterLoadPurpose.RELOAD else ChapterLoadPurpose.READ)
-        return repo.load(chapter, options) { raw -> HtmlDocumentSource(key, headers) { raw } }
+        return repo.load(chapter, options) { raw ->
+            if (source is NovelPluginSource) source.documentSource(key) { raw } else HtmlDocumentSource(key, headers) { raw }
+        }
     }
 
     private suspend fun downloaded(
@@ -351,11 +418,13 @@ internal class NovelReaderViewModel(
     private fun replace(
         chapter: LoadedChapter,
         warning: Boolean = false,
+        scriptFailed: Boolean = false,
     ) {
         mutableState.update { state ->
             state.copy(
                 chapters = state.chapters.map { if (it.id == chapter.id) chapter else it },
                 reloadFailed = warning || state.reloadFailed,
+                scriptFailed = scriptFailed || state.scriptFailed,
             )
         }
     }
@@ -448,6 +517,7 @@ internal class NovelReaderViewModel(
 
     companion object {
         const val MODE_CONTINUOUS = 0
+        const val MODE_DEFAULT = -1
         const val MODE_CHAPTER = 1
         const val MODE_PAGED = 2
         const val KEEP_AROUND = 2

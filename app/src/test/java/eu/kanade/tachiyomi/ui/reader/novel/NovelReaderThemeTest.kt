@@ -53,7 +53,7 @@ class NovelReaderThemeTest {
 
     @Test
     fun `theme preference values are stable`() {
-        assertEquals(listOf(0, 1, 2, 3, 4, 5), NovelReaderTheme.entries.map { it.prefValue })
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6), NovelReaderTheme.entries.map { it.prefValue })
         assertEquals(NovelReaderTheme.APP, NovelReaderTheme.fromPreference(99))
     }
 }

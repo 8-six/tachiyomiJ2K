@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.novel.document.ChapterHtml
 import eu.kanade.tachiyomi.novel.document.ChapterKey
 import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
 import eu.kanade.tachiyomi.novel.document.NovelDocumentSource
+import eu.kanade.tachiyomi.novel.epub.NovelCss
 import eu.kanade.tachiyomi.novel.runtime.NovelChapterItem
 import eu.kanade.tachiyomi.novel.runtime.NovelItem
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginApi
@@ -20,12 +21,14 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -42,6 +45,7 @@ import java.util.concurrent.ConcurrentHashMap
 open class NovelPluginSource(
     val plugin: InstalledNovelPlugin,
     private val pool: NovelRuntimePool,
+    private val runReaderScript: (suspend (String, String) -> String)? = null,
 ) : HttpSource(),
     NovelTextSource {
     val pluginId: String get() = plugin.id
@@ -92,19 +96,18 @@ open class NovelPluginSource(
     override suspend fun getChapterList(manga: SManga): List<SChapter> {
         val novel = novel(manga.url)
         val pages = novel.totalPages ?: 0
+        val firstExtra = if (novel.chapters.isEmpty()) 1 else 2
         val chapters =
-            if (pages > 1 && meta.has("parsePage")) {
+            if (pages >= firstExtra && meta.has("parsePage")) {
                 val limit = Semaphore(PAGE_PARALLELISM)
                 val rest =
                     coroutineScope {
-                        (2..pages)
+                        (firstExtra..pages)
                             .map { page ->
                                 async { limit.withPermit { withPlugin { it.parsePage(manga.url, page.toString()) }.chapters } }
                             }.awaitAll()
                     }
                 novel.chapters + rest.flatten()
-            } else if (novel.chapters.isEmpty() && pages > 0 && meta.has("parsePage")) {
-                withPlugin { it.parsePage(manga.url, "1") }.chapters
             } else {
                 novel.chapters
             }
@@ -119,11 +122,26 @@ open class NovelPluginSource(
 
     override suspend fun getChapterText(chapter: SChapter): String = withPlugin { it.parseChapter(chapter.url) }
 
-    internal fun documentSource(key: ChapterKey): NovelDocumentSource =
-        HtmlDocumentSource(key, headers) { chapter ->
+    private val readerCss by lazy { plugin.assets.css?.let { NovelCss.parse(it, 384) } }
+
+    internal suspend fun documentSource(
+        key: ChapterKey,
+        read: suspend (SChapter) -> ChapterHtml? = { chapter ->
             val html = getChapterText(chapter)
             ChapterHtml(html, chapterBase(chapter))
-        }
+        },
+    ): NovelDocumentSource {
+        val script = plugin.assets.js
+        val runner = runReaderScript
+        val transform: (suspend (String) -> String)? =
+            if (script != null && runner != null) {
+                { html -> runner(html, script) }
+            } else {
+                null
+            }
+        val css = withContext(Dispatchers.Default) { readerCss }
+        return HtmlDocumentSource(key, headers, css, transform, read)
+    }
 
     internal suspend fun chapterBase(chapter: SChapter): String {
         val path = chapter.url
@@ -230,9 +248,18 @@ open class NovelPluginSource(
             plugin: InstalledNovelPlugin,
             pool: NovelRuntimePool,
             storage: NovelPluginStorage,
+            runReaderScript: (suspend (String, String) -> String)? = null,
         ): NovelPluginSource {
             val settings = NovelPluginSettings(plugin.id, plugin.meta.pluginSettings, storage)
-            return if (settings.isEmpty) NovelPluginSource(plugin, pool) else Configurable(plugin, pool, settings)
+            return if (settings.isEmpty) {
+                NovelPluginSource(
+                    plugin,
+                    pool,
+                    runReaderScript,
+                )
+            } else {
+                Configurable(plugin, pool, settings, runReaderScript)
+            }
         }
 
         private const val PAGE_PARALLELISM = 3
@@ -275,7 +302,8 @@ open class NovelPluginSource(
         plugin: InstalledNovelPlugin,
         pool: NovelRuntimePool,
         val settings: NovelPluginSettings,
-    ) : NovelPluginSource(plugin, pool),
+        runReaderScript: (suspend (String, String) -> String)?,
+    ) : NovelPluginSource(plugin, pool, runReaderScript),
         ConfigurableSource {
         override fun setupPreferenceScreen(screen: PreferenceScreen) = settings.setupPreferenceScreen(screen)
     }

@@ -70,6 +70,27 @@
     </plurals>
     <string name="novel_reload_chapter">Reload chapter</string>
     <string name="novel_reload_failed">Could not reload the chapter. The previous version is still available.</string>
+    <string name="novel_plugin_script_failed">The plugin’s reader script failed. Showing the original chapter.</string>
+    <string name="novel_anchor_opened">Jumped to the linked passage</string>
+    <string name="novel_open_image">Open illustration</string>
+    <string name="novel_sign_in">Sign in</string>
+    <string name="novel_verify_site">Verify on website</string>
+    <string name="novel_chapter_start">Go to chapter start</string>
+    <string name="novel_bookmark_failed">Could not update the bookmark</string>
+    <string name="novel_text_alignment">Text alignment</string>
+    <string name="novel_align_start">Start</string>
+    <string name="novel_align_center">Center</string>
+    <string name="novel_align_end">End</string>
+    <string name="novel_highlight_passage">Highlight or edit passage</string>
+    <string name="novel_reader_controls">Show reading controls</string>
+    <string name="novel_passage_links">Links in passage</string>
+    <string name="novel_saved_themes">Saved themes</string>
+    <string name="novel_save_theme">Save custom theme</string>
+    <string name="novel_no_saved_themes">Select the custom theme to save its colors here.</string>
+    <string name="novel_font_nunito" translatable="false">Nunito</string>
+    <string name="novel_image_failed">Could not load the illustration</string>
+    <string name="novel_image_saved">Illustration saved</string>
+    <string name="novel_image_export_failed">Could not export the illustration</string>
     <string name="novel_chapter_empty">The source returned an empty chapter</string>
     <string name="novel_chapter_invalid">The response has no readable chapter content</string>
     <string name="novel_chapter_login_required">The site requires you to sign in</string>

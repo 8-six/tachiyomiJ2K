@@ -21,8 +21,10 @@ import eu.kanade.tachiyomi.novel.runtime.NovelJsHost
 import eu.kanade.tachiyomi.novel.runtime.NovelLogger
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginException
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginStorage
+import eu.kanade.tachiyomi.novel.runtime.NovelReaderScript
 import eu.kanade.tachiyomi.novel.runtime.NovelRuntimePool
 import eu.kanade.tachiyomi.novel.runtime.NovelWebviewFetcher
+import eu.kanade.tachiyomi.novel.runtime.webOrigin
 import eu.kanade.tachiyomi.util.system.withIOContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -32,6 +34,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okhttp3.CookieJar
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -58,6 +63,14 @@ class NovelPluginManager(
                 .use { it.readText() }
         }
     private val installMutex = Mutex()
+    private val readerScript = NovelReaderScript(bytecode)
+    private val assetClient by lazy {
+        network.client
+            .newBuilder()
+            .cookieJar(CookieJar.NO_COOKIES)
+            .followRedirects(false)
+            .build()
+    }
 
     /** Loads hidden-WebView pages for `fetchViaWebview`; tests run without one. */
     @Volatile
@@ -91,7 +104,9 @@ class NovelPluginManager(
     }
 
     fun host(id: String) =
-        NovelJsHost(id, network.client, storage, { url, site, options -> webviewFetcher.fetch(url, site, options) }, logger)
+        NovelJsHost(id, network.client, storage, { url, site, options -> webviewFetcher.fetch(url, site, options) }, logger).apply {
+            installedPlugin(id)?.let { site = it.meta.site.ifBlank { it.entry.site } }
+        }
 
     /** The sources of the installed plugins. A source keeps its instance while its plugin version stays the same. */
     @Synchronized
@@ -99,8 +114,8 @@ class NovelPluginManager(
         val ids = plugins.map { it.id }.toSet()
         sources.keys.retainAll(ids)
         return plugins.map { plugin ->
-            sources[plugin.id]?.takeIf { it.plugin.entry.version == plugin.entry.version && it.plugin.meta == plugin.meta }
-                ?: NovelPluginSource.create(plugin, pool, storage).also { sources[plugin.id] = it }
+            sources[plugin.id]?.takeIf { it.plugin.copy(update = null) == plugin.copy(update = null) }
+                ?: NovelPluginSource.create(plugin, pool, storage, readerScript::transform).also { sources[plugin.id] = it }
         }
     }
 
@@ -145,7 +160,7 @@ class NovelPluginManager(
                         .awaitSuccess()
                         .use { it.body.string() }
                 val meta =
-                    NovelJsContext.create(entry.id, code, host(entry.id), bytecode).use { context ->
+                    NovelJsContext.create(entry.id, code, host(entry.id).apply { site = entry.site }, bytecode).use { context ->
                         context.meta.also {
                             if (it.id !=
                                 entry.id
@@ -163,20 +178,62 @@ class NovelPluginManager(
                                 .use { it.body.bytes() }
                         }.getOrNull()
                     }
+                val assets = NovelPluginAssets(fetchReaderAsset(entry, entry.customCSS), fetchReaderAsset(entry, entry.customJS))
                 pool.invalidate(entry.id)
-                store.save(entry, meta, code)
+                store.save(entry, meta, code, assets)
                 icon?.let { store.iconFile(entry.id).writeBytes(it) }
                 reloadInstalled()
                 installedState.value.first { it.id == entry.id }
             }
         }
 
+    private suspend fun fetchReaderAsset(
+        entry: NovelPluginEntry,
+        path: String?,
+    ): String? {
+        if (path.isNullOrBlank()) return null
+        val code = entry.url.toHttpUrl()
+        val url = requireNotNull(code.resolve(path))
+        require(url.isHttps && url.host == code.host && url.port == code.port && url.username.isEmpty() && url.password.isEmpty()) {
+            "Plugin reader assets must use HTTPS on the plugin download origin"
+        }
+        return assetClient.newCall(GET(url.toString())).awaitSuccess().use { response ->
+            val source = response.body.source()
+            require(!source.request(262_145L)) { "Plugin reader asset exceeds 256 KiB" }
+            source.readUtf8()
+        }
+    }
+
     suspend fun uninstall(id: String) {
         installMutex.withLock {
             pool.invalidate(id)
+            NovelJsHost.clearSessionStorage(id)
             store.remove(id)
             bytecode.remove(id)
             reloadInstalled()
+        }
+    }
+
+    internal suspend fun saveWebSession(
+        pluginId: String,
+        origin: String,
+        local: String?,
+        session: String?,
+    ) {
+        installMutex.withLock {
+            val plugin = installedPlugin(pluginId) ?: return
+            if (!plugin.meta.webStorageUtilized ||
+                plugin.meta.site
+                    .ifBlank { plugin.entry.site }
+                    .toHttpUrlOrNull()
+                    ?.webOrigin() != origin
+            ) {
+                return
+            }
+            withIOContext {
+                local?.let { storage.set(pluginId, NovelPluginStorage.webStorageKey("local", origin), it, 0) }
+                session?.let { NovelJsHost.saveSessionStorage(pluginId, origin, it) }
+            }
         }
     }
 
@@ -268,7 +325,18 @@ class NovelPluginManager(
         val available = availableState.value.associateBy { it.id }
         installedState.value =
             installedState.value.map { plugin ->
-                val newer = available[plugin.id]?.takeIf { NovelPluginEntry.compareVersions(it.version, plugin.entry.version) > 0 }
+                val newer =
+                    available[plugin.id]?.takeIf {
+                        val version = NovelPluginEntry.compareVersions(it.version, plugin.entry.version)
+                        version > 0 ||
+                            version == 0 &&
+                            (
+                                !it.customCSS.isNullOrBlank() &&
+                                    plugin.assets.css == null ||
+                                    !it.customJS.isNullOrBlank() &&
+                                    plugin.assets.js == null
+                            )
+                    }
                 plugin.copy(update = newer)
             }
         // The badge on Browse counts extension and plugin updates together

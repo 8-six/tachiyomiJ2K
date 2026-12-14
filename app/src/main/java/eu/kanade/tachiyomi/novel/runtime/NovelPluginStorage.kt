@@ -33,11 +33,24 @@ interface NovelPluginStorage {
 
     companion object {
         /** Where the `localStorage`/`sessionStorage` captured from the site's WebView is kept for a plugin. */
-        fun webStorageKey(kind: String) = "\u0000$kind"
+        fun webStorageKey(
+            kind: String,
+            origin: String,
+        ) = "\u0000$kind:$origin"
 
         fun isReserved(key: String) = key.startsWith('\u0000')
     }
 }
+
+internal fun okhttp3.HttpUrl.webOrigin(): String =
+    newBuilder()
+        .encodedPath("/")
+        .query(null)
+        .fragment(null)
+        .username("")
+        .password("")
+        .build()
+        .toString()
 
 /** Storage kept in memory: unit tests, and plugins run without the app's database. */
 class InMemoryNovelPluginStorage : NovelPluginStorage {

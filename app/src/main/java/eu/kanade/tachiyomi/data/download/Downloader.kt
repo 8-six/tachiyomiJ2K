@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.novel.document.ChapterLoadOptions
 import eu.kanade.tachiyomi.novel.document.ChapterLoadPurpose
 import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
 import eu.kanade.tachiyomi.novel.document.NovelChapterResult
+import eu.kanade.tachiyomi.novel.document.NovelImageRequests
 import eu.kanade.tachiyomi.novel.plugin.NovelPluginSource
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.UnmeteredSource
@@ -64,6 +65,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Response
 import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
@@ -717,12 +719,29 @@ class Downloader(
         val content =
             NovelChapterFiles.localizeImages(html, baseUrl) { index, url ->
                 withIOContext {
-                    source.client.newCall(GET(url, source.headers)).awaitSuccess().use { response ->
+                    val target = url.toHttpUrlOrNull() ?: return@withIOContext null
+                    val headers = NovelImageRequests.sameOriginHeaders(baseUrl, target, source.headers)
+                    NovelImageRequests.client.newCall(GET(target, headers)).awaitSuccess().use { response ->
                         val extension = ImageUtil.getExtensionFromMimeType(response.body.contentType()?.toString())
                         val name = String.format(Locale.ENGLISH, "image_%03d.%s", index + 1, extension)
                         val file = tmpDir.createFile(name) ?: return@use null
-                        file.openOutputStream().use { response.body.byteStream().copyTo(it) }
-                        name
+                        try {
+                            val image = response.body.source()
+                            file.openOutputStream().use { output ->
+                                val bytes = ByteArray(8192)
+                                var remaining = 16 * 1024 * 1024
+                                while (!image.exhausted()) {
+                                    val count = image.read(bytes)
+                                    remaining -= count
+                                    require(remaining >= 0) { "Novel illustration exceeds 16 MiB" }
+                                    output.write(bytes, 0, count)
+                                }
+                            }
+                            name
+                        } catch (error: Exception) {
+                            file.delete()
+                            throw error
+                        }
                     }
                 }
             }

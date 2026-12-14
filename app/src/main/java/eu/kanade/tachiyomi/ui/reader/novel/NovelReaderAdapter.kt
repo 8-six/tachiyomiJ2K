@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.text.TextPaint
 import android.util.TypedValue
 import android.view.Gravity
@@ -20,6 +21,8 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.Coil
+import coil.ImageLoader
 import coil.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
@@ -27,7 +30,9 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.novel.document.ChapterFailure
 import eu.kanade.tachiyomi.novel.document.ChapterFailureKind
+import eu.kanade.tachiyomi.novel.document.InlinePayload
 import eu.kanade.tachiyomi.novel.document.NovelChapterDocument
+import eu.kanade.tachiyomi.novel.document.NovelImageRequests
 import eu.kanade.tachiyomi.novel.document.NovelResourceResult
 import eu.kanade.tachiyomi.novel.document.ResourceKey
 import eu.kanade.tachiyomi.novel.highlight.NovelHighlight
@@ -35,6 +40,7 @@ import eu.kanade.tachiyomi.novel.highlight.NovelHighlightColors
 import eu.kanade.tachiyomi.novel.text.NovelBlock
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
 import eu.kanade.tachiyomi.novel.text.NovelRuleBlock
+import eu.kanade.tachiyomi.novel.text.NovelTableBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
@@ -91,6 +97,8 @@ internal sealed interface NovelReaderItem {
     data class Error(
         override val chapterId: Long,
         val message: String,
+        val kind: ChapterFailureKind,
+        val canOpenWebView: Boolean,
     ) : NovelReaderItem {
         override val key get() = "e$chapterId"
     }
@@ -121,13 +129,14 @@ internal sealed interface NovelReaderItem {
 /** Draws a precomputed [Layout] with the reader's margins and the space after a paragraph. */
 internal class NovelTextBlockView(
     context: Context,
-) : View(context) {
+) : NovelAccessibleTextView(context) {
     var textLayout: NovelBlockLayout? = null
         private set
     var horizontalMargin = 0
         private set
     var spaceAfter = 0
         private set
+    private var backgroundColor: Int? = null
 
     /** Offset of the block in the chapter text. */
     var blockStart = 0
@@ -140,12 +149,13 @@ internal class NovelTextBlockView(
         layout: NovelBlockLayout,
         horizontalMargin: Int,
         spaceAfter: Int,
+        backgroundColor: Int?,
     ) {
         val resize = layout.height != textLayout?.height || spaceAfter != this.spaceAfter
         textLayout = layout
         this.horizontalMargin = horizontalMargin
         this.spaceAfter = spaceAfter
-        contentDescription = layout.text
+        this.backgroundColor = backgroundColor
         if (resize) requestLayout()
         invalidate()
     }
@@ -165,9 +175,12 @@ internal class NovelTextBlockView(
     fun offsetAt(
         x: Float,
         y: Float,
+        strict: Boolean = false,
     ): Int? {
         val layout = textLayout ?: return null
-        return blockStart + layout.offsetAt(x - horizontalMargin, y.coerceIn(0f, layout.height.toFloat()))
+        val along = x - horizontalMargin
+        if (strict && !layout.containsTextAt(along, y)) return null
+        return blockStart + layout.offsetAt(along, y.coerceIn(0f, layout.height.toFloat()))
     }
 
     override fun onMeasure(
@@ -181,6 +194,7 @@ internal class NovelTextBlockView(
         val layout = textLayout ?: return
         canvas.save()
         canvas.translate(horizontalMargin.toFloat(), 0f)
+        backgroundColor?.let { canvas.drawNovelBackground(layout, 0, layout.height, it, markPaint) }
         layout.drawMarks(canvas, blockStart, marks, markPath, markPaint)
         layout.draw(canvas)
         canvas.restore()
@@ -191,7 +205,7 @@ internal class NovelTextBlockView(
 internal class NovelPageView(
     context: Context,
     private val renderer: NovelTextRenderer,
-) : View(context) {
+) : NovelAccessibleTextView(context) {
     private var item: NovelReaderItem.Page? = null
     private var style: NovelReaderStyle? = null
     private var textWidth = 0
@@ -234,14 +248,32 @@ internal class NovelPageView(
         footerPaint.color = style.secondaryColor
         rulePaint.color = ColorUtils.setAlphaComponent(style.textColor, RULE_ALPHA)
         rulePaint.strokeWidth = resources.displayMetrics.density
-        contentDescription =
+        val passages =
             item.page.slices
                 .filterIsInstance<NovelPaginator.TextSlice>()
-                .joinToString(" ") { slice ->
-                    layoutOf(item, slice.blockIndex, style)?.let {
-                        it.text.subSequence(it.lineStart(slice.firstLine), it.lineStart(slice.endLine))
-                    } ?: ""
+                .mapNotNull { slice ->
+                    val layout = layoutOf(item, slice.blockIndex, style) ?: return@mapNotNull null
+                    val block = item.content.blocks[slice.blockIndex]
+                    val start = block.start + layout.lineStart(slice.firstLine)
+                    val end = block.start + layout.lineStart(slice.endLine)
+                    if (start >= end) return@mapNotNull null
+                    val bottom = slice.y + layout.lineTop(slice.endLine) - layout.lineTop(slice.firstLine)
+                    Passage(
+                        item.content.text.substring(start, end),
+                        start,
+                        end,
+                        (block as? NovelTextBlock)?.kind == NovelTextKind.HEADING,
+                        block.hasLinks(),
+                    ) {
+                        val margin = style.horizontalMargin
+                        if (vertical) {
+                            Rect(width - margin - bottom, insetTop, width - margin - slice.y, insetTop + textWidth)
+                        } else {
+                            Rect(margin, insetTop + slice.y, margin + textWidth, insetTop + bottom)
+                        }
+                    }
                 }
+        bindPassages(item.key to item.content.revision, passages)
         invalidate()
     }
 
@@ -249,6 +281,7 @@ internal class NovelPageView(
     fun offsetAt(
         x: Float,
         y: Float,
+        strict: Boolean = false,
     ): Int? {
         val item = item ?: return null
         val style = style ?: return null
@@ -264,6 +297,9 @@ internal class NovelPageView(
             val top = layout.lineTop(slice.firstLine)
             val sliceTop = slice.y.toFloat()
             val sliceBottom = sliceTop + layout.lineTop(slice.endLine) - top
+            if (strict && (across < sliceTop || across >= sliceBottom || !layout.containsTextAt(along, across - sliceTop + top))) {
+                return@forEach
+            }
             val distance =
                 if (across < sliceTop) {
                     sliceTop - across
@@ -299,6 +335,9 @@ internal class NovelPageView(
                     canvas.save()
                     canvas.translate(0f, (slice.y - top).toFloat())
                     canvas.clipRect(0, top, layout.width, layout.lineTop(slice.endLine))
+                    (block as? NovelTextBlock)?.style?.box?.background?.let {
+                        canvas.drawNovelBackground(layout, top, layout.lineTop(slice.endLine), it, markPaint)
+                    }
                     layout.drawMarks(canvas, block.start, marks, markPath, markPaint)
                     layout.draw(canvas)
                     canvas.restore()
@@ -338,9 +377,21 @@ internal class NovelReaderAdapter(
     interface Listener {
         fun onRetry(chapterId: Long)
 
+        fun onRecover(chapterId: Long)
+
         fun onOpenChapter(chapter: Chapter)
 
-        fun onImageClick(url: String)
+        fun onImageClick(
+            resource: NovelResourceResult.Reference,
+            alt: String?,
+        )
+
+        fun onPassageAction(
+            action: Int,
+            chapterId: Long,
+            start: Int,
+            end: Int,
+        )
     }
 
     var style: NovelReaderStyle? = null
@@ -505,6 +556,7 @@ internal class NovelReaderAdapter(
             is NovelReaderItem.Header -> {
                 view as TextView
                 view.text = item.chapter.name
+                ViewCompat.setAccessibilityHeading(view, true)
                 view.setTextColor(style.secondaryColor)
                 view.updatePadding(style.horizontalMargin, style.verticalMargin * 2, style.horizontalMargin, style.verticalMargin * 2)
             }
@@ -519,21 +571,28 @@ internal class NovelReaderAdapter(
                                 else -> style.paragraphSpacing
                             }
                         val textView = view as NovelTextBlockView
-                        textView.set(layout, style.horizontalMargin, after)
+                        textView.set(layout, style.horizontalMargin, after, (block as? NovelTextBlock)?.style?.box?.background)
                         textView.setMarks(block.start, marksFor(item.chapterId, block.start, block.end))
+                        textView.onPassageAction = { action, start, end -> listener.onPassageAction(action, item.chapterId, start, end) }
+                        val passage =
+                            NovelAccessibleTextView.Passage(
+                                layout.text.toString(),
+                                block.start,
+                                block.end,
+                                (block as? NovelTextBlock)?.kind == NovelTextKind.HEADING,
+                                block.hasLinks(),
+                            ) {
+                                Rect(style.horizontalMargin, 0, style.horizontalMargin + layout.width, layout.height)
+                            }
+                        textView.bindPassages(item.key to item.revision, listOf(passage))
                     }
                     is NovelImageBlock -> {
                         view as ImageView
                         view.updatePadding(style.horizontalMargin, 0, style.horizontalMargin, style.paragraphSpacing)
                         view.contentDescription = block.alt
                         val resource = item.resources[block.resource]
-                        view.load(resource?.uri) { resource?.headers?.let(::headers) }
-                        view.setOnClickListener(
-                            resource
-                                ?.uri
-                                ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
-                                ?.let { uri -> View.OnClickListener { listener.onImageClick(uri) } },
-                        )
+                        view.load(resource?.uri, novelImageLoader(context)) { resource?.headers?.let(::headers) }
+                        view.bindImageAction(resource, block.alt)
                     }
                     is NovelRuleBlock -> {
                         view.minimumHeight = style.paragraphSpacing * 3
@@ -548,10 +607,13 @@ internal class NovelReaderAdapter(
                     view.setPadding(style.horizontalMargin, pageInsetTop, style.horizontalMargin, pageInsetBottom)
                     view.contentDescription = block.alt
                     val resource = item.resources[block.resource]
-                    view.load(resource?.uri) { resource?.headers?.let(::headers) }
+                    view.load(resource?.uri, novelImageLoader(context)) { resource?.headers?.let(::headers) }
+                    view.bindImageAction(resource, block.alt)
                 } else {
                     val width = if (item.content.vertical) verticalTextWidth else textWidth
-                    (view as NovelPageView).set(item, style, width, pageInsetTop, pageInsetBottom, marksFor(item.chapterId))
+                    view as NovelPageView
+                    view.onPassageAction = { action, start, end -> listener.onPassageAction(action, item.chapterId, start, end) }
+                    view.set(item, style, width, pageInsetTop, pageInsetBottom, marksFor(item.chapterId))
                 }
             }
             is NovelReaderItem.Loading -> Unit
@@ -561,8 +623,19 @@ internal class NovelReaderAdapter(
                     setTextColor(style.textColor)
                 }
                 view.findViewById<MaterialButton>(R.id.button).apply {
-                    text = context.getString(R.string.novel_reload_chapter)
-                    setOnClickListener { listener.onRetry(item.chapterId) }
+                    visibility = if (item.kind == ChapterFailureKind.PROTECTED) View.GONE else View.VISIBLE
+                    val recovery =
+                        item.canOpenWebView && item.kind in setOf(ChapterFailureKind.AUTHENTICATION, ChapterFailureKind.CHALLENGE)
+                    setText(
+                        when {
+                            !recovery -> R.string.novel_reload_chapter
+                            item.kind == ChapterFailureKind.AUTHENTICATION -> R.string.novel_sign_in
+                            else -> R.string.novel_verify_site
+                        },
+                    )
+                    setOnClickListener {
+                        if (recovery) listener.onRecover(item.chapterId) else listener.onRetry(item.chapterId)
+                    }
                 }
             }
             is NovelReaderItem.End -> {
@@ -580,6 +653,16 @@ internal class NovelReaderAdapter(
                 }
             }
         }
+    }
+
+    private fun ImageView.bindImageAction(
+        resource: NovelResourceResult.Reference?,
+        alt: String?,
+    ) {
+        contentDescription = alt?.takeIf(String::isNotBlank) ?: context.getString(R.string.novel_open_image)
+        setOnClickListener(resource?.let { image -> View.OnClickListener { listener.onImageClick(image, alt) } })
+        isClickable = resource != null
+        isFocusable = resource != null
     }
 
     private object Diff : DiffUtil.ItemCallback<NovelReaderItem>() {
@@ -617,4 +700,33 @@ internal class NovelReaderAdapter(
         ) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), context.resources.displayMetrics).roundToInt()
     }
 }
+
+private fun Canvas.drawNovelBackground(
+    layout: NovelBlockLayout,
+    top: Int,
+    bottom: Int,
+    color: Int,
+    paint: Paint,
+) {
+    paint.color = color
+    drawRect(0f, top.toFloat(), layout.width.toFloat(), bottom.toFloat(), paint)
+}
+
+private var illustrationLoader: ImageLoader? = null
+
+@Synchronized
+internal fun novelImageLoader(context: Context): ImageLoader =
+    illustrationLoader ?: Coil
+        .imageLoader(context.applicationContext)
+        .newBuilder()
+        .callFactory { NovelImageRequests.client }
+        .build()
+        .also { illustrationLoader = it }
+
+private fun NovelBlock.hasLinks(): Boolean =
+    when (this) {
+        is NovelTextBlock -> spans.any { it.payload is InlinePayload.Link }
+        is NovelTableBlock -> rows.any { row -> row.any { it.block.hasLinks() } }
+        else -> false
+    }
 // 8SIX <--

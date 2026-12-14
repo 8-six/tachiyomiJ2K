@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.novel.document
 
+import eu.kanade.tachiyomi.novel.epub.NovelCss
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginApi
 import eu.kanade.tachiyomi.novel.runtime.NovelPluginException
 import eu.kanade.tachiyomi.novel.text.NovelImageBlock
@@ -22,6 +23,46 @@ class NovelDocumentSourceTest {
     private val chapter = SChapter.create().apply { url = key.chapterPath }
     private val options = ChapterLoadOptions()
     private val base = "https://test.invalid/book/chapter"
+
+    @Test
+    fun `plugin styles apply to transformed HTML without replacing raw cache`() =
+        runBlocking {
+            val raw = ChapterHtml("<main><section><p class='ad' style='display:block'>Ad</p><p>Before</p></section></main>", base)
+            val css = NovelCss.parse("main section > .ad { display: none !important } section { background-color: #123; color: white }")
+            val styled = HtmlDocumentSource(key, pluginCss = css, transform = { it.replace("Before", "After") }) { raw }
+            val result = styled.loadChapter(chapter, options) as NovelChapterResult.Ready
+            assertEquals("After", result.document.text.trim())
+            assertEquals(
+                0xFF112233.toInt(),
+                result.document.blocks
+                    .single()
+                    .style.box.background,
+            )
+            assertEquals(
+                0xFFFFFFFF.toInt(),
+                result.document.blocks
+                    .single()
+                    .style.box.foreground,
+            )
+            assertEquals(raw, result.snapshot)
+
+            val broken = HtmlDocumentSource(key, pluginCss = css, transform = { "" }) { raw }
+            val fallback = broken.loadChapter(chapter, options) as NovelChapterResult.Ready
+            assertEquals("Before", fallback.document.text.trim())
+            assertEquals(listOf(ChapterWarning.SCRIPT_FAILED), fallback.warnings)
+        }
+
+    @Test
+    fun `links and footnotes retain their chapter offsets`() =
+        runBlocking {
+            val provider = source("<p>Read <a href='#n'>note</a>.</p><p id='n' role='doc-footnote'>The note</p>")
+            val document = (provider.loadChapter(chapter, options) as NovelChapterResult.Ready).document
+            val start = document.text.indexOf("note")
+            assertEquals(LinkTarget.Anchor("n"), document.linkAt(start))
+            assertEquals(listOf("note" to LinkTarget.Anchor("n")), document.linksIn(start, start + 4))
+            assertEquals("The note", document.footnotes["n"])
+            assertEquals(document.text.indexOf("The note"), document.anchors["n"])
+        }
 
     private fun source(
         html: String,

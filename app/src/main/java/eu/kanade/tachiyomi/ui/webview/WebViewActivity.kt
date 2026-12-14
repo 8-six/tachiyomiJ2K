@@ -12,8 +12,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginSource
+import eu.kanade.tachiyomi.novel.runtime.webOrigin
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.WebViewClientCompat
@@ -23,12 +27,21 @@ import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.setUserAgent
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.showOverflowIcons
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import timber.log.Timber
 import uy.kohesive.injekt.injectLazy
 
 open class WebViewActivity : BaseWebViewActivity() {
     private val sourceManager by injectLazy<SourceManager>()
     private val network by injectLazy<NetworkHelper>()
+    private val novelPlugins by injectLazy<NovelPluginManager>()
+    private var novelSession: NovelWebSession? = null
+    private var sessionCapture: Job? = null
+    private var closing = false
     private var bundle: Bundle? = null
 
     private var backPressedCallback: OnBackPressedCallback? = null
@@ -41,6 +54,7 @@ open class WebViewActivity : BaseWebViewActivity() {
         const val SOURCE_KEY = "source_key"
         const val URL_KEY = "url_key"
         const val TITLE_KEY = "title_key"
+        const val RETRY_CHAPTER_KEY = "retry_chapter"
 
         fun newIntent(
             context: Context,
@@ -71,7 +85,13 @@ open class WebViewActivity : BaseWebViewActivity() {
         if (bundle == null) {
             val url = intent.extras!!.getString(URL_KEY) ?: return
             var headers = emptyMap<String, String>()
-            (sourceManager.get(intent.extras!!.getLong(SOURCE_KEY)) as? HttpSource)?.let { source ->
+            val source = sourceManager.get(intent.extras!!.getLong(SOURCE_KEY)) as? HttpSource
+            val novel = source as? NovelPluginSource
+            val origin = novel?.baseUrl?.toHttpUrlOrNull()?.webOrigin()
+            if (novel != null && origin != null && novel.plugin.meta.webStorageUtilized) {
+                novelSession = NovelWebSession(novelPlugins, novel.pluginId, origin)
+            }
+            source?.let {
                 try {
                     headers = source.headers.toMultimap().mapValues { it.value.getOrNull(0) ?: "" }
                 } catch (e: Exception) {
@@ -80,6 +100,16 @@ open class WebViewActivity : BaseWebViewActivity() {
             }
 
             binding.webview.setUserAgent(headers["user-agent"] ?: network.defaultUserAgent)
+            if (novel != null) {
+                // Chromium can carry extra navigation headers across redirects. Site cookies already use its cookie jar.
+                headers = emptyMap()
+                binding.webview.settings.allowFileAccess = false
+                binding.webview.settings.allowContentAccess = false
+                if (url.toHttpUrlOrNull() == null) {
+                    finish()
+                    return
+                }
+            }
 
             binding.webview.webViewClient =
                 object : WebViewClientCompat() {
@@ -90,6 +120,9 @@ open class WebViewActivity : BaseWebViewActivity() {
                         // Don't attempt to open blobs as webpages
                         if (url.startsWith("blob:http")) {
                             return false
+                        }
+                        if (novel != null && url.toHttpUrlOrNull()?.webOrigin() != origin) {
+                            return url.toHttpUrlOrNull() == null
                         }
 
                         // Continue with request, but with custom headers
@@ -105,6 +138,10 @@ open class WebViewActivity : BaseWebViewActivity() {
                         invalidateOptionsMenu()
                         binding.swipeRefresh.isEnabled = true
                         binding.swipeRefresh.isRefreshing = false
+                        if (novelSession != null && !closing) {
+                            sessionCapture?.cancel()
+                            sessionCapture = lifecycleScope.launch { captureNovelSession() }
+                        }
                     }
 
                     override fun onPageStarted(
@@ -138,7 +175,37 @@ open class WebViewActivity : BaseWebViewActivity() {
                     }
                 }
 
-            binding.webview.loadUrl(url, headers)
+            binding.webview.loadUrl(url, if (novel == null || url.toHttpUrlOrNull()?.webOrigin() == origin) headers else emptyMap())
+        }
+    }
+
+    override fun finish() {
+        if (intent.hasExtra(RETRY_CHAPTER_KEY)) {
+            setResult(RESULT_OK, Intent().putExtra(RETRY_CHAPTER_KEY, intent.getLongExtra(RETRY_CHAPTER_KEY, -1L)))
+        }
+        if (novelSession == null) {
+            super.finish()
+            return
+        }
+        if (closing) return
+        closing = true
+        sessionCapture?.cancel()
+        lifecycleScope.launch {
+            try {
+                captureNovelSession()
+            } finally {
+                super@WebViewActivity.finish()
+            }
+        }
+    }
+
+    private suspend fun captureNovelSession() {
+        try {
+            withTimeoutOrNull(1_000) { novelSession?.capture(binding.webview) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            Timber.w("Could not save the novel plugin WebView session")
         }
     }
 

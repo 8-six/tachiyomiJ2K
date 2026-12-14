@@ -24,7 +24,7 @@ internal class NovelDocumentRepository(
     suspend fun load(
         chapter: SChapter,
         options: ChapterLoadOptions = ChapterLoadOptions(),
-        cachedSource: (ChapterHtml) -> NovelDocumentSource,
+        cachedSource: suspend (ChapterHtml) -> NovelDocumentSource,
     ): Loaded =
         withContext(Dispatchers.IO) {
             suspend fun loadFrom(source: NovelDocumentSource): Loaded {

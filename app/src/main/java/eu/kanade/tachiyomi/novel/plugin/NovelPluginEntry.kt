@@ -23,6 +23,8 @@ data class NovelPluginEntry(
     val iconUrl: String? = null,
     /** Index URL of the repository the entry came from. Not in the index: the app sets it. */
     val repoUrl: String = "",
+    val customCSS: String? = null,
+    val customJS: String? = null,
 ) {
     val language: String get() = NovelPluginLanguages.isoCode(lang)
 

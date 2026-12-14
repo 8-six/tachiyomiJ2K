@@ -36,6 +36,19 @@ class NovelRuntimeTest {
     private val runtimeSource by lazy { File("src/main/assets/novel/runtime.js").readText() }
     private val opened = mutableListOf<NovelJsContext>()
 
+    @Test
+    fun `reader script has Cheerio without native host and stops looping`() =
+        runBlocking {
+            val reader = NovelReaderScript(NovelBytecodeCache(null) { runtimeSource })
+            val html =
+                reader.transform(
+                    "<p>Before</p>",
+                    "if (typeof __host !== 'undefined' || typeof __lnr !== 'undefined') throw new Error('host'); $('p').text('After');",
+                )
+            assertTrue(html.contains("<p>After</p>"))
+            assertTrue(runCatching { reader.transform("<p>Before</p>", "while (true) {}") }.isFailure)
+        }
+
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }

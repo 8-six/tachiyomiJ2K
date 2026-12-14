@@ -712,9 +712,11 @@ class SettingsReaderController :
                             context.getString(R.string.font_system),
                             context.getString(R.string.font_serif),
                             context.getString(R.string.font_monospace),
+                            context.getString(R.string.novel_font_nunito),
                         ) + fonts.map(NovelFonts::displayName)
                     entryValues =
-                        listOf(NovelFonts.DEFAULT, NovelFonts.SERIF, NovelFonts.MONOSPACE) + fonts.map { NovelFonts.FILE_PREFIX + it.name }
+                        listOf(NovelFonts.DEFAULT, NovelFonts.SERIF, NovelFonts.MONOSPACE, NovelFonts.NUNITO) +
+                        fonts.map { NovelFonts.FILE_PREFIX + it.name }
                     fontList = this
                 }
                 preference {
@@ -760,9 +762,12 @@ class SettingsReaderController :
                     entryValues = (0..40 step 5).toList()
                     valueFormatter = ::tenths
                 }
-                switchPreference {
-                    bindTo(preferences.novelJustify())
-                    titleRes = R.string.novel_justify
+                intListPreference(activity) {
+                    bindTo(preferences.novelAlignment())
+                    titleRes = R.string.novel_text_alignment
+                    entriesRes =
+                        arrayOf(R.string.novel_align_start, R.string.novel_align_center, R.string.novel_align_end, R.string.novel_justify)
+                    entryValues = (0..3).toList()
                 }
                 switchPreference {
                     bindTo(preferences.novelHyphenation())

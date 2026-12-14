@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.novel.document.ResourceType
 import eu.kanade.tachiyomi.novel.document.StyleOrigin
 import eu.kanade.tachiyomi.novel.document.TextDirection
 import eu.kanade.tachiyomi.novel.document.WritingMode
+import eu.kanade.tachiyomi.novel.epub.NovelCss
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -34,12 +35,25 @@ internal object NovelChapterParser {
         key: ChapterKey = ChapterKey(0, "", ""),
         localResources: Set<String> = emptySet(),
         inputRevision: String? = null,
+        pluginCss: NovelCss? = null,
         registerResource: (ResourceKey, String) -> Unit = { _, _ -> },
     ): NovelChapterDocument {
         val full = Jsoup.parse(html, baseUrl.orEmpty())
         // A chapter response cannot replace its provider's base with untrusted markup.
         full.setBaseUri(baseUrl.orEmpty())
-        val resources = Resources(key, localResources, registerResource)
+        if (pluginCss != null && '<' in html) {
+            val css =
+                NovelCss.parse(
+                    full
+                        .select("style")
+                        .asSequence()
+                        .take(16)
+                        .joinToString("\n") { it.data().take(16_384) },
+                    384,
+                )
+            css.plus(pluginCss).apply(full, emptyMap(), maxElements = 16_000, readerColors = true)
+        }
+        val resources = Resources(key, localResources, registerResource, readerColors = pluginCss != null)
         val builder = normalize(html, full, resources)
         val text = builder.text.toString()
         val revision =
@@ -48,7 +62,7 @@ internal object NovelChapterParser {
                 baseUrl.orEmpty(),
                 inputRevision.orEmpty(),
                 localResources.sorted().joinToString("\u0000"),
-                html,
+                if (pluginCss == null) html else full.outerHtml(),
             ).joinToString("\u0000")
         val legacy =
             if (builder.changedOffsets) {
@@ -65,6 +79,13 @@ internal object NovelChapterParser {
             resources.descriptors.toMap(),
             builder.documentFlow,
             NovelOffsetMap(legacy, text),
+            full
+                .select("[id]")
+                .asSequence()
+                .filter { it.attr("role") == "doc-footnote" || it.attr("epub:type") in setOf("footnote", "endnote") }
+                .filter { it.id() in builder.anchors }
+                .take(256)
+                .associate { it.id() to it.text().take(4_096) },
         )
     }
 
@@ -100,6 +121,7 @@ internal object NovelChapterParser {
         val chapter: ChapterKey,
         val local: Set<String> = emptySet(),
         val register: (ResourceKey, String) -> Unit = { _, _ -> },
+        val readerColors: Boolean = false,
     ) {
         val descriptors = mutableMapOf<ResourceKey, ResourceDescriptor>()
 
@@ -131,8 +153,10 @@ internal object NovelChapterParser {
         val styles: List<Property> = emptyList(),
         val flow: DocumentFlow = DocumentFlow(),
         val semantic: List<BlockSemantic> = emptyList(),
+        val background: Int? = null,
+        val foreground: Int? = null,
     ) {
-        fun computed(box: BoxStyle = BoxStyle()) = ComputedStyle(flow, box)
+        fun computed(box: BoxStyle = BoxStyle()) = ComputedStyle(flow, box.copy(background = background, foreground = foreground))
     }
 
     /** [nested] builders read a table cell: a table inside it is read row by row. */
@@ -781,12 +805,21 @@ internal object NovelChapterParser {
                 "normal", "nowrap" -> false
                 else -> parent.preformatted
             }
+
+        fun opaqueColor(property: String): Int? =
+            css[property]
+                ?.takeIf { it.startsWith("#") && it.length == 7 }
+                ?.substring(1)
+                ?.toIntOrNull(16)
+                ?.or(0xFF000000.toInt())
         return parent.copy(
             align = alignOf(element, css) ?: parent.align,
             styles = styles,
             flow = flow,
             semantic = semantic,
             preformatted = preformatted,
+            background = if (resources.readerColors) opaqueColor("background-color") ?: parent.background else null,
+            foreground = if (resources.readerColors) opaqueColor("color") ?: parent.foreground else null,
         )
     }
 

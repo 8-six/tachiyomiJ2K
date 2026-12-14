@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import androidx.annotation.ColorInt
 import androidx.annotation.StringRes
+import androidx.core.content.res.ResourcesCompat
 import eu.kanade.tachiyomi.R
 import java.io.File
 
@@ -23,6 +24,7 @@ enum class NovelReaderTheme(
     DARK(3, R.string.dark, 0xFF1E1E1E.toInt(), 0xFFDDDDDD.toInt()),
     BLACK(4, R.string.black, 0xFF000000.toInt(), 0xFFC4C4C4.toInt()),
     CUSTOM(5, R.string.novel_theme_custom, 0, 0),
+    E_INK(6, R.string.e_ink, 0xFFFFFFFF.toInt(), 0xFF000000.toInt()),
     ;
 
     companion object {
@@ -104,6 +106,7 @@ object NovelFonts {
     const val DEFAULT = "default"
     const val SERIF = "serif"
     const val MONOSPACE = "monospace"
+    const val NUNITO = "nunito"
     const val FILE_PREFIX = "file:"
     private val EXTENSIONS = setOf("ttf", "otf")
 
@@ -124,6 +127,7 @@ object NovelFonts {
         when {
             choice == SERIF -> Typeface.SERIF
             choice == MONOSPACE -> Typeface.MONOSPACE
+            choice == NUNITO -> ResourcesCompat.getFont(context, R.font.nunito_variable) ?: Typeface.DEFAULT
             choice.startsWith(FILE_PREFIX) -> {
                 val file = File(directory(context), choice.removePrefix(FILE_PREFIX))
                 if (file.exists()) runCatching { Typeface.createFromFile(file) }.getOrNull() ?: Typeface.DEFAULT else Typeface.DEFAULT

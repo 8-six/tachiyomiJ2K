@@ -62,6 +62,16 @@ internal sealed interface NovelBlockLayout {
     )
 }
 
+internal fun NovelBlockLayout.containsTextAt(
+    x: Float,
+    y: Float,
+): Boolean {
+    if (y < 0 || y >= height) return false
+    if (this !is NovelTextLayout) return x >= 0 && x < width
+    val line = layout.getLineForVertical(y.toInt())
+    return x >= layout.getLineLeft(line) && x < layout.getLineRight(line)
+}
+
 /** A paragraph, heading, quote or preformatted block. */
 internal class NovelTextLayout(
     val layout: StaticLayout,

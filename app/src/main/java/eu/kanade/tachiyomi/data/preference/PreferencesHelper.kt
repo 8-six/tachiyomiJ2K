@@ -418,6 +418,10 @@ class PreferencesHelper(
     // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time, 2 paged)
     fun novelReadingMode() = flowPrefs.getInt("novel_reading_mode", 0)
 
+    fun novelSeriesReadingMode(seriesKey: String) = flowPrefs.getInt("novel_reading_mode_$seriesKey", -1)
+
+    fun novelAlignment() = flowPrefs.getInt("novel_alignment", if (novelJustify().get()) 3 else 0)
+
     fun novelFont() = flowPrefs.getString("novel_font", "default")
 
     /** Text size in sp. */
@@ -446,6 +450,8 @@ class PreferencesHelper(
     fun novelTheme() = flowPrefs.getInt("novel_theme", 0)
 
     fun novelCustomBackground() = flowPrefs.getInt("novel_custom_background", 0xFFF4ECD8.toInt())
+
+    fun novelSavedThemes() = flowPrefs.getStringSet("novel_saved_themes", emptySet())
 
     /** 0: chosen by contrast with the background. */
     fun novelCustomText() = flowPrefs.getInt("novel_custom_text", 0)

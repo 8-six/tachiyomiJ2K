@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.novel
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.text.Layout
@@ -20,6 +21,7 @@ import android.text.style.SuperscriptSpan
 import android.text.style.TypefaceSpan
 import android.text.style.UnderlineSpan
 import android.util.LruCache
+import android.util.TypedValue
 import androidx.core.graphics.ColorUtils
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
@@ -38,6 +40,15 @@ import eu.kanade.tachiyomi.util.system.getResourceColor
 import kotlin.math.roundToInt
 
 // 8SIX -->
+
+private fun readableColor(
+    color: Int,
+    background: Int,
+): Int {
+    val opaque = ColorUtils.setAlphaComponent(background, 255)
+    if (ColorUtils.calculateContrast(color, opaque) >= 4.5) return color
+    return if (ColorUtils.calculateContrast(Color.BLACK, opaque) >= 4.5) Color.BLACK else Color.WHITE
+}
 
 /** How novel text looks, in pixels and colors for the current screen. Equal styles give equal layouts. */
 data class NovelReaderStyle(
@@ -60,6 +71,7 @@ data class NovelReaderStyle(
     /** Paged mode: size of the footer text and the height kept for it under the text. */
     val footerTextSize: Float,
     val footerHeight: Int,
+    val paragraphAlignment: Int = -1,
 ) {
     companion object {
         private const val FOOTER_TEXT_SP = 12f
@@ -70,7 +82,7 @@ data class NovelReaderStyle(
             preferences: PreferencesHelper,
         ): NovelReaderStyle {
             val metrics = context.resources.displayMetrics
-            val textSize = preferences.novelTextSize().get() * metrics.scaledDensity
+            val textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, preferences.novelTextSize().get().toFloat(), metrics)
             val theme = NovelReaderTheme.fromPreference(preferences.novelTheme().get())
             val background =
                 when (theme) {
@@ -78,13 +90,14 @@ data class NovelReaderStyle(
                     NovelReaderTheme.CUSTOM -> preferences.novelCustomBackground().get()
                     else -> theme.background
                 }
-            val textColor =
+            val preferredTextColor =
                 when (theme) {
                     NovelReaderTheme.APP -> context.getResourceColor(R.attr.colorOnBackground)
                     NovelReaderTheme.CUSTOM ->
                         preferences.novelCustomText().get().takeIf { it != 0 } ?: NovelReaderTheme.textFor(background)
                     else -> theme.text
                 }
+            val textColor = readableColor(preferredTextColor, background)
             val linkColor =
                 if (theme == NovelReaderTheme.APP) {
                     context.getResourceColor(R.attr.colorPrimary)
@@ -105,11 +118,16 @@ data class NovelReaderStyle(
                 bionic = preferences.novelBionicReading().get(),
                 typeface = NovelFonts.typeface(context, preferences.novelFont().get()),
                 textColor = textColor,
-                secondaryColor = ColorUtils.setAlphaComponent(textColor, 0xA0),
-                linkColor = linkColor,
+                secondaryColor = readableColor(ColorUtils.setAlphaComponent(textColor, 0xA0), background),
+                linkColor = readableColor(linkColor, background),
                 backgroundColor = background,
-                footerTextSize = FOOTER_TEXT_SP * metrics.scaledDensity,
-                footerHeight = (FOOTER_HEIGHT_DP * metrics.density).roundToInt(),
+                footerTextSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, FOOTER_TEXT_SP, metrics),
+                footerHeight =
+                    maxOf(
+                        FOOTER_HEIGHT_DP * metrics.density,
+                        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, metrics),
+                    ).roundToInt(),
+                paragraphAlignment = preferences.novelAlignment().get(),
             )
         }
     }
@@ -188,15 +206,28 @@ internal class NovelTextRenderer {
         style: NovelReaderStyle,
         inTable: Boolean = false,
     ): StaticLayout {
+        val alignment =
+            if (!inTable && block.align == NovelAlign.START && block.kind == NovelTextKind.PARAGRAPH) {
+                NovelAlign.entries.getOrNull(style.paragraphAlignment) ?: if (style.justify) NovelAlign.JUSTIFY else block.align
+            } else {
+                block.align
+            }
         val justify =
             !inTable &&
-                (
-                    block.align == NovelAlign.JUSTIFY ||
-                        (style.justify && block.align == NovelAlign.START && block.kind == NovelTextKind.PARAGRAPH)
-                )
+                alignment == NovelAlign.JUSTIFY
         return StaticLayout.Builder
-            .obtain(text, 0, text.length, paint(style), width.coerceAtLeast(1))
-            .setAlignment(alignmentOf(block.align))
+            .obtain(
+                text,
+                0,
+                text.length,
+                paint(style).apply {
+                    if (!inTable) {
+                        val box = block.style.box
+                        color = readableColor(box.foreground ?: style.textColor, box.background ?: style.backgroundColor)
+                    }
+                },
+                width.coerceAtLeast(1),
+            ).setAlignment(alignmentOf(alignment))
             .setLineSpacing(0f, if (block.kind == NovelTextKind.HEADING || inTable) TABLE_LINE_HEIGHT else style.lineHeight)
             .setIncludePad(false)
             .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
@@ -290,7 +321,11 @@ internal class NovelTextRenderer {
                 NovelStyle.MONOSPACE -> text.setSpan(TypefaceSpan("monospace"), start, end, flags)
                 NovelStyle.SMALL -> text.setSpan(RelativeSizeSpan(SMALL_SIZE), start, end, flags)
                 NovelStyle.BIG -> text.setSpan(RelativeSizeSpan(BIG_SIZE), start, end, flags)
-                NovelStyle.LINK -> text.setSpan(ForegroundColorSpan(style.linkColor), start, end, flags)
+                NovelStyle.LINK -> {
+                    val background = if (inTable) style.backgroundColor else block.style.box.background ?: style.backgroundColor
+                    text.setSpan(ForegroundColorSpan(readableColor(style.linkColor, background)), start, end, flags)
+                    text.setSpan(UnderlineSpan(), start, end, flags)
+                }
                 NovelStyle.RUBY -> span.value?.let { text.setSpan(NovelRubySpan(it, vertical), start, end, flags) }
                 NovelStyle.FONT ->
                     (span.payload as? InlinePayload.Font)

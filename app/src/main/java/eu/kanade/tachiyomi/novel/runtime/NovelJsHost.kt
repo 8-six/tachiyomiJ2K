@@ -16,6 +16,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -89,15 +90,33 @@ class NovelJsHost(
             function("randomBytes") { args -> ByteArray((args[0] as Number).toInt()).also(random::nextBytes).asUByteArray() }
             asyncFunction("sleep") { args -> sleep((args[0] as Number).toLong(), (args[1] as Number).toLong()) }
             function("cancelSleep") { args -> cancelSleep((args[0] as Number).toLong()) }
-            function("storageGet") { args -> storage.get(pluginId, args[0] as String) }
-            function("storageSet") { args ->
-                storage.set(pluginId, args[0] as String, args[1] as String, (args[2] as? Number)?.toLong() ?: 0L)
+            function("storageGet") { args ->
+                val key = args[0] as String
+                if (NovelPluginStorage.isReserved(key)) null else storage.get(pluginId, key)
             }
-            function("storageDelete") { args -> storage.delete(pluginId, args[0] as String) }
+            function("storageSet") { args ->
+                val key = args[0] as String
+                if (!NovelPluginStorage.isReserved(key)) {
+                    storage.set(pluginId, key, args[1] as String, (args[2] as? Number)?.toLong() ?: 0L)
+                }
+            }
+            function("storageDelete") { args ->
+                val key = args[0] as String
+                if (!NovelPluginStorage.isReserved(key)) storage.delete(pluginId, key)
+            }
             function("storageKeys") { _ ->
                 buildJsonArray { storage.keys(pluginId).forEach { add(it) } }.toString()
             }
-            function("webStorage") { args -> storage.get(pluginId, NovelPluginStorage.webStorageKey(args[0] as String)) }
+            function("webStorage") { args ->
+                val origin = site.toHttpUrlOrNull()?.webOrigin()
+                val kind = args[0] as String
+                when {
+                    origin == null -> null
+                    kind == "local" -> storage.get(pluginId, NovelPluginStorage.webStorageKey(kind, origin))
+                    kind == "session" -> sessionStorage[pluginId to origin]
+                    else -> null
+                }
+            }
             asyncFunction("webviewFetch") { args -> webview.fetch(args[0] as String, site, args[1] as String) }
             function("log") { args -> logger.log(pluginId, args[0] as String, args[1] as String) }
         }
@@ -197,6 +216,19 @@ class NovelJsHost(
 
     companion object {
         const val MAX_RESPONSE_BYTES = 16 shl 20
+        private val sessionStorage = ConcurrentHashMap<Pair<String, String>, String>()
+
+        internal fun saveSessionStorage(
+            pluginId: String,
+            origin: String,
+            value: String,
+        ) {
+            sessionStorage[pluginId to origin] = value
+        }
+
+        internal fun clearSessionStorage(pluginId: String) {
+            sessionStorage.keys.removeAll { it.first == pluginId }
+        }
 
         /** Bytes from JavaScript: a Uint8Array arrives as UByteArray, an Int8Array as ByteArray. */
         fun bytesOf(value: Any?): ByteArray =

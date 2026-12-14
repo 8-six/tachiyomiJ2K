@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.novel.text.NovelTextualBlock
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderViewModel.Restore
+import eu.kanade.tachiyomi.util.system.getResourceColor
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
@@ -149,20 +150,14 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         binding.recycler.itemAnimator = null
         binding.recycler.setItemViewCacheSize(4)
 
+        binding.appBar.setBackgroundColor(getResourceColor(R.attr.colorSurface))
+        binding.toolbar.navigationIcon?.setTint(getResourceColor(R.attr.actionBarTintColor))
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.menu.add(R.string.novel_search_chapter).apply {
             setIcon(R.drawable.ic_search_24dp)
             setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
             setOnMenuItemClickListener {
                 openSearch()
-                true
-            }
-        }
-        binding.toolbar.menu.add(R.string.novel_contents).apply {
-            setIcon(R.drawable.ic_format_list_numbered_24dp)
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-            setOnMenuItemClickListener {
-                openContents()
                 true
             }
         }
@@ -182,13 +177,9 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
                     true
                 }
             }
-        binding.toolbar.menu.add(R.string.novel_text_settings).apply {
-            setIcon(R.drawable.ic_format_size_24dp)
-            setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-            setOnMenuItemClickListener {
-                settingsSheet = NovelReaderSettingsSheet(this@NovelReaderActivity) { importFont.launch(arrayOf("*/*")) }.also { it.show() }
-                true
-            }
+        binding.chaptersButton.setOnClickListener { openContents() }
+        binding.displayOptions.setOnClickListener {
+            settingsSheet = NovelReaderSettingsSheet(this) { importFont.launch(arrayOf("*/*")) }.also { it.show() }
         }
         binding.previousChapter.setOnClickListener {
             currentChapterId?.let(viewModel::previousChapter)?.let { openChapter(it) }
@@ -209,7 +200,8 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
             // Ignoring visibility: hiding the bars must not move the text
             val bars = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             binding.appBar.updatePadding(top = bars.top, left = bars.left, right = bars.right)
-            binding.bottomBar.updatePadding(bottom = bars.bottom, left = bars.left + PADDING, right = bars.right + PADDING)
+            binding.bottomBar.updatePadding(left = bars.left, right = bars.right)
+            binding.readerActions.updatePadding(bottom = bars.bottom)
             if (bars != barInsets) {
                 barInsets = bars
                 applyMode()
@@ -1417,7 +1409,6 @@ class NovelReaderActivity : BaseActivity<NovelReaderActivityBinding>() {
         private const val CHAPTER = "chapter"
         private const val MENU_VISIBLE = "menu_visible"
         private const val READER_POSITION = "novel_position"
-        private const val PADDING = 4
         private const val ANIMATION_MILLIS = 200L
         private const val SCROLL_FRACTION = 0.85f
         private const val STYLE_DEBOUNCE_MILLIS = 60L

@@ -10,7 +10,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/search_layout"
-        style="?attr/textInputOutlinedStyle"
+        style="?attr/textInputStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
@@ -25,6 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:imeOptions="actionSearch"
+            android:minHeight="48dp"
             android:inputType="text"
             android:singleLine="true" />
 
@@ -35,7 +36,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="24dp"
-        android:paddingTop="12dp"
+        android:paddingTop="8dp"
+        android:accessibilityLiveRegion="polite"
         android:paddingEnd="24dp"
         android:paddingBottom="4dp"
         android:textAppearance="?textAppearanceLabelLarge"

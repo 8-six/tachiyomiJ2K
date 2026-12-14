@@ -7,17 +7,6 @@
     android:background="@drawable/bottom_sheet_rounded_background"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="28dp"
-        android:paddingEnd="28dp"
-        android:paddingBottom="8dp"
-        android:accessibilityHeading="true"
-        android:text="@string/novel_contents"
-        android:textAppearance="?textAppearanceTitleLarge"
-        android:textColor="?attr/colorOnSurface" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"

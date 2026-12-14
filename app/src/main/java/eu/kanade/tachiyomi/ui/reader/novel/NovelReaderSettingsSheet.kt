@@ -3,66 +3,76 @@ package eu.kanade.tachiyomi.ui.reader.novel
 import android.app.Activity
 import android.content.res.ColorStateList
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isGone
 import androidx.core.view.updatePadding
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.slider.Slider
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.databinding.NovelReaderGeneralSheetBinding
 import eu.kanade.tachiyomi.databinding.NovelReaderSettingsSheetBinding
 import eu.kanade.tachiyomi.util.system.getResourceColor
-import eu.kanade.tachiyomi.widget.E2EBottomSheetDialog
+import eu.kanade.tachiyomi.widget.TabbedBottomSheetDialog
 import uy.kohesive.injekt.injectLazy
 import java.util.Locale
 import kotlin.math.roundToInt
 
 // 8SIX -->
 
-/**
- * The novel reader's settings panel: only what changes how text reads (mode, theme, font, size, spacing, margins,
- * justification, hyphenation). Every change is saved at once and the reader lays the text out again in place. The
- * rest is in Settings → Reader → Novel.
- */
+/** Display options for the novel reader. Changes apply to the current chapter immediately. */
 class NovelReaderSettingsSheet(
     private val activity: Activity,
     private val onImportFont: () -> Unit,
-) : E2EBottomSheetDialog<NovelReaderSettingsSheetBinding>(activity) {
+) : TabbedBottomSheetDialog(activity) {
     private val preferences: PreferencesHelper by injectLazy()
+    private val general = NovelReaderGeneralSheetBinding.inflate(activity.layoutInflater)
+    private val appearance = NovelReaderSettingsSheetBinding.inflate(activity.layoutInflater)
 
-    override fun createBinding(inflater: LayoutInflater) = NovelReaderSettingsSheetBinding.inflate(inflater)
+    // The pager queries its adapter during the superclass constructor, before the tab views exist.
+    private var pages: List<View>? = null
+
+    override fun getTabViews() = pages.orEmpty()
+
+    override fun getTabTitles() = listOf(R.string.general, R.string.appearance)
 
     init {
+        pages = listOf(general.root, appearance.root)
+        binding.pager.adapter?.notifyDataSetChanged()
+        binding.menu.isGone = true
         // Room for the navigation bar under the last row
         val navigationBar =
             ViewCompat
                 .getRootWindowInsets(activity.window.decorView)
                 ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars())
                 ?.bottom ?: 0
-        binding.content.updatePadding(bottom = binding.content.paddingBottom + navigationBar)
+        listOf(general.content, appearance.content).forEach {
+            it.updatePadding(bottom = it.paddingBottom + navigationBar)
+        }
         setupMode()
         setupThemes()
         setupFonts()
-        slider(binding.textSize, binding.textSizeValue, 12..36, 1, preferences.novelTextSize()) { "$it" }
-        slider(binding.lineHeight, binding.lineHeightValue, 10..25, 1, preferences.novelLineHeight()) { tenths(it) }
-        slider(binding.paragraphSpacing, binding.paragraphSpacingValue, 0..20, 1, preferences.novelParagraphSpacing()) { tenths(it) }
-        slider(binding.sideMargins, binding.sideMarginsValue, 0..64, 4, preferences.novelHorizontalMargin()) { "$it dp" }
-        binding.justify.isChecked = preferences.novelJustify().get()
-        binding.justify.setOnCheckedChangeListener { _, checked -> preferences.novelJustify().set(checked) }
-        binding.hyphenation.isChecked = preferences.novelHyphenation().get()
-        binding.hyphenation.setOnCheckedChangeListener { _, checked -> preferences.novelHyphenation().set(checked) }
-        binding.bionic.isChecked = preferences.novelBionicReading().get()
-        binding.bionic.setOnCheckedChangeListener { _, checked -> preferences.novelBionicReading().set(checked) }
+        slider(appearance.textSize, appearance.textSizeValue, 12..36, 1, preferences.novelTextSize()) { "$it" }
+        slider(appearance.lineHeight, appearance.lineHeightValue, 10..25, 1, preferences.novelLineHeight()) { tenths(it) }
+        slider(appearance.paragraphSpacing, appearance.paragraphSpacingValue, 0..20, 1, preferences.novelParagraphSpacing()) { tenths(it) }
+        slider(appearance.sideMargins, appearance.sideMarginsValue, 0..64, 4, preferences.novelHorizontalMargin()) { "$it dp" }
+        appearance.justify.isChecked = preferences.novelJustify().get()
+        appearance.justify.setOnCheckedChangeListener { _, checked -> preferences.novelJustify().set(checked) }
+        appearance.hyphenation.isChecked = preferences.novelHyphenation().get()
+        appearance.hyphenation.setOnCheckedChangeListener { _, checked -> preferences.novelHyphenation().set(checked) }
+        appearance.bionic.isChecked = preferences.novelBionicReading().get()
+        appearance.bionic.setOnCheckedChangeListener { _, checked -> preferences.novelBionicReading().set(checked) }
         slider(
-            binding.autoScrollSpeed,
-            binding.autoScrollSpeedValue,
+            general.autoScrollSpeed,
+            general.autoScrollSpeedValue,
             NovelAutoScroll.MIN_SPEED..NovelAutoScroll.MAX_SPEED,
             1,
             preferences.novelAutoScrollSpeed(),
@@ -72,17 +82,20 @@ class NovelReaderSettingsSheet(
     private fun tenths(value: Int) = String.format(Locale.getDefault(), "%.1f", value / 10f)
 
     private fun setupMode() {
-        val buttons =
-            mapOf(
-                NovelReaderViewModel.MODE_CONTINUOUS to binding.modeContinuous.id,
-                NovelReaderViewModel.MODE_CHAPTER to binding.modeChapter.id,
-                NovelReaderViewModel.MODE_PAGED to binding.modePaged.id,
+        val modes =
+            listOf(
+                NovelReaderViewModel.MODE_CONTINUOUS to R.string.novel_mode_continuous,
+                NovelReaderViewModel.MODE_CHAPTER to R.string.novel_mode_chapter,
+                NovelReaderViewModel.MODE_PAGED to R.string.paged,
             )
-        binding.modeGroup.check(buttons[preferences.novelReadingMode().get()] ?: binding.modeContinuous.id)
-        binding.modeGroup.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            val mode = buttons.entries.find { it.value == id }?.key ?: return@addOnButtonCheckedListener
-            if (mode != preferences.novelReadingMode().get()) preferences.novelReadingMode().set(mode)
+        val preference = preferences.novelReadingMode()
+        general.readingMode.apply {
+            setEntries(modes.map { activity.getString(it.second) })
+            setSelection(modes.indexOfFirst { it.first == preference.get() }.coerceAtLeast(0))
+            onItemSelectedListener = { position ->
+                val mode = modes[position].first
+                if (mode != preference.get()) preference.set(mode)
+            }
         }
     }
 
@@ -107,7 +120,7 @@ class NovelReaderSettingsSheet(
     }
 
     private fun setupThemes() {
-        val row = binding.themeRow
+        val row = appearance.themeRow
         row.removeAllViews()
         val density = context.resources.displayMetrics.density
 
@@ -134,18 +147,25 @@ class NovelReaderSettingsSheet(
                 }
             val card =
                 MaterialCardView(context).apply {
-                    radius = dp(28).toFloat()
+                    shapeAppearanceModel =
+                        ShapeAppearanceModel
+                            .builder(
+                                context,
+                                com.google.android.material.R.style.ShapeAppearance_Material3_Corner_Full,
+                                0,
+                            ).build()
                     cardElevation = 0f
                     setCardBackgroundColor(ColorStateList.valueOf(background))
                     strokeWidth = dp(if (theme == selected) 3 else 1)
                     strokeColor = if (theme == selected) primary else outline
                     contentDescription = context.getString(theme.stringRes)
+                    isCheckable = true
                     isChecked = theme == selected
                     addView(
                         TextView(context).apply {
                             this.text = context.getString(R.string.novel_theme_sample)
+                            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
                             setTextColor(text)
-                            textSize = 18f
                             gravity = Gravity.CENTER
                             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                         },
@@ -177,7 +197,6 @@ class NovelReaderSettingsSheet(
                     setTextColor(context.getResourceColor(if (theme == selected) R.attr.colorPrimary else R.attr.colorOnSurfaceVariant))
                     gravity = Gravity.CENTER
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    maxLines = 1
                 },
                 LinearLayout.LayoutParams(dp(72), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) },
             )
@@ -186,7 +205,7 @@ class NovelReaderSettingsSheet(
     }
 
     fun setupFonts() {
-        val group = binding.fontGroup
+        val group = appearance.fontGroup
         group.removeAllViews()
         val current = preferences.novelFont().get()
         val choices =
@@ -199,6 +218,7 @@ class NovelReaderSettingsSheet(
             val chip =
                 Chip(context, null, com.google.android.material.R.attr.chipStyle).apply {
                     text = name
+                    setEnsureMinTouchTargetSize(true)
                     isCheckable = true
                     isChecked = value == current
                     typeface = NovelFonts.typeface(context, value)
@@ -226,6 +246,7 @@ class NovelReaderSettingsSheet(
         group.addView(
             Chip(context, null, com.google.android.material.R.attr.chipStyle).apply {
                 text = context.getString(R.string.novel_import_font)
+                setEnsureMinTouchTargetSize(true)
                 setChipIconResource(R.drawable.ic_add_24dp)
                 isChipIconVisible = true
                 isCheckable = false

@@ -42,6 +42,7 @@ class NovelHighlightSheet(
     override fun createBinding(inflater: LayoutInflater) = NovelHighlightSheetBinding.inflate(inflater)
 
     init {
+        ViewCompat.setAccessibilityPaneTitle(binding.root, context.getString(R.string.novel_highlight))
         // Room for the navigation bar under the button row
         val navigationBar =
             ViewCompat

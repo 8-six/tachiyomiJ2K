@@ -140,6 +140,11 @@ class NovelSearchSheet(
         ): ResultViewHolder {
             val textView =
                 TextView(parent.context).apply {
+                    layoutParams =
+                        RecyclerView.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                        )
                     minimumHeight = NovelReaderAdapter.dp(context, 56)
                     setPaddingRelative(
                         NovelReaderAdapter.dp(context, 24),

@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -443,7 +444,8 @@ internal class NovelReaderAdapter(
                     }
                 TYPE_HEADER ->
                     TextView(context).apply {
-                        setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
+                        setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
+                        ViewCompat.setAccessibilityHeading(this, true)
                         gravity = Gravity.CENTER
                     }
                 TYPE_LOADING ->
@@ -475,13 +477,18 @@ internal class NovelReaderAdapter(
                 TextView(context).apply {
                     id = R.id.title
                     gravity = Gravity.CENTER
-                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+                    setPadding(dp(context, 24), 0, dp(context, 24), 0)
+                    accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
                 },
             )
             addView(
-                MaterialButton(context).apply { id = R.id.button },
+                MaterialButton(context).apply {
+                    id = R.id.button
+                    minimumHeight = dp(context, 48)
+                },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    topMargin = dp(context, 12)
+                    topMargin = dp(context, 8)
                 },
             )
         }

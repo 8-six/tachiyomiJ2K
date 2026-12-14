@@ -100,6 +100,7 @@ from upstream TachiyomiJ2K are not repeated here.
 - Browse language headers no longer show a flag next to the language name.
 
 ### Changed
+- Novel reader: match the manga reader’s bottom controls and tabbed display options. Use consistent section labels, spacing, and accessible controls across the reader sheets.
 - Novel chapters from LNReader plugins, existing downloads and local EPUB books now use the same reader document.
 - Browse: a later page with no entries ends the list instead of showing "No results found" (LNReader plugins cannot tell the last page in advance).
 - Settings: moved the extension installer and "Revoke trusted unknown extensions" from Advanced to Browse → Extensions, and the nightly and beta update switches from Advanced to General → Auto-updates, so each topic has one place.

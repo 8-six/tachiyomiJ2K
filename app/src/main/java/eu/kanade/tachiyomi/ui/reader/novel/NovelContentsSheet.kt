@@ -40,6 +40,7 @@ class NovelContentsSheet(
     override fun createBinding(inflater: LayoutInflater) = NovelReaderContentsSheetBinding.inflate(inflater)
 
     init {
+        ViewCompat.setAccessibilityPaneTitle(binding.root, context.getString(R.string.view_chapters))
         recyclerView = binding.list
         binding.list.adapter = ChaptersAdapter()
 
@@ -94,9 +95,9 @@ class NovelContentsSheet(
                             ViewGroup.LayoutParams.WRAP_CONTENT,
                         )
                     minHeight = 56.dpToPx
-                    setPadding(28.dpToPx, 12.dpToPx, 28.dpToPx, 12.dpToPx)
+                    setPadding(24.dpToPx, 12.dpToPx, 24.dpToPx, 12.dpToPx)
                     gravity = Gravity.CENTER_VERTICAL
-                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
                     maxLines = 2
                     ellipsize = TextUtils.TruncateAt.END
                     background = selectableBackground
@@ -113,6 +114,7 @@ class NovelContentsSheet(
             val isCurrent = chapter.id != null && chapter.id == currentChapterId
             holder.textView.apply {
                 text = chapter.name
+                isSelected = isCurrent
                 if (isCurrent) {
                     typeface = Typeface.DEFAULT_BOLD
                     setTextColor(context.getResourceColor(R.attr.colorOnSecondaryContainer))
@@ -141,7 +143,7 @@ class NovelContentsSheet(
                     contentDescription = null
                 }
                 // A background with insets replaces the padding: set it again
-                setPadding(28.dpToPx, 12.dpToPx, 28.dpToPx, 12.dpToPx)
+                setPadding(24.dpToPx, 12.dpToPx, 24.dpToPx, 12.dpToPx)
                 setOnClickListener {
                     this@NovelContentsSheet.dismiss()
                     onChapterClick(chapter)

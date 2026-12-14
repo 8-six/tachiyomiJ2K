@@ -16,57 +16,11 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:text="@string/reading_mode"
-            android:textAppearance="?textAppearanceTitleSmall"
-            android:textColor="?attr/colorPrimary" />
-
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/mode_group"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="24dp"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mode_continuous"
-                android:contentDescription="@string/novel_mode_continuous"
-                style="?materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/novel_mode_continuous_short" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mode_chapter"
-                android:contentDescription="@string/novel_mode_chapter"
-                style="?materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/novel_mode_chapter_short" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/mode_paged"
-                style="?materialButtonOutlinedStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/paged" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
             android:text="@string/novel_theme"
+            android:accessibilityHeading="true"
             android:textAppearance="?textAppearanceTitleSmall"
             android:textColor="?attr/colorPrimary" />
 
@@ -93,6 +47,7 @@
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
             android:text="@string/app_font"
+            android:accessibilityHeading="true"
             android:textAppearance="?textAppearanceTitleSmall"
             android:textColor="?attr/colorPrimary" />
 
@@ -114,16 +69,6 @@
                 app:singleSelection="true" />
         </HorizontalScrollView>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:text="@string/novel_text"
-            android:textAppearance="?textAppearanceTitleSmall"
-            android:textColor="?attr/colorPrimary" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -137,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/novel_text_size"
-                android:textAppearance="?textAppearanceBodyLarge"
+                android:textAppearance="?textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface" />
 
             <TextView
@@ -150,11 +95,11 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/text_size"
+            android:contentDescription="@string/novel_text_size"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:contentDescription="@string/novel_text_size"
             app:labelBehavior="gone"
             app:tickVisible="false" />
 
@@ -171,7 +116,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/novel_line_height"
-                android:textAppearance="?textAppearanceBodyLarge"
+                android:textAppearance="?textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface" />
 
             <TextView
@@ -184,11 +129,11 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/line_height"
+            android:contentDescription="@string/novel_line_height"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:contentDescription="@string/novel_line_height"
             app:labelBehavior="gone"
             app:tickVisible="false" />
 
@@ -205,7 +150,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/novel_paragraph_spacing"
-                android:textAppearance="?textAppearanceBodyLarge"
+                android:textAppearance="?textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface" />
 
             <TextView
@@ -218,11 +163,11 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/paragraph_spacing"
+            android:contentDescription="@string/novel_paragraph_spacing"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:contentDescription="@string/novel_paragraph_spacing"
             app:labelBehavior="gone"
             app:tickVisible="false" />
 
@@ -239,7 +184,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/novel_side_margins"
-                android:textAppearance="?textAppearanceBodyLarge"
+                android:textAppearance="?textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurface" />
 
             <TextView
@@ -252,11 +197,11 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/side_margins"
+            android:contentDescription="@string/novel_side_margins"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:contentDescription="@string/novel_side_margins"
             app:labelBehavior="gone"
             app:tickVisible="false" />
 
@@ -265,78 +210,37 @@
             android:layout_height="8dp" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/justify"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="56dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
             android:text="@string/novel_justify"
-            android:textAppearance="?textAppearanceBodyLarge" />
+            android:textAppearance="?textAppearanceBodyMedium" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/hyphenation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="56dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
             android:text="@string/novel_hyphenation"
-            android:textAppearance="?textAppearanceBodyLarge" />
+            android:textAppearance="?textAppearanceBodyMedium" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            style="@style/Widget.Tachiyomi.SwitchRow.Flush"
             android:id="@+id/bionic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="56dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
             android:text="@string/novel_bionic_reading"
-            android:textAppearance="?textAppearanceBodyLarge" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:text="@string/novel_auto_scroll"
-            android:textAppearance="?textAppearanceTitleSmall"
-            android:textColor="?attr/colorPrimary" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/novel_speed"
-                android:textAppearance="?textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurface" />
-
-            <TextView
-                android:id="@+id/auto_scroll_speed_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?textAppearanceLabelLarge"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-        </LinearLayout>
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/auto_scroll_speed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="12dp"
-            android:contentDescription="@string/novel_auto_scroll_speed"
-            app:labelBehavior="gone"
-            app:tickVisible="false" />
+            android:textAppearance="?textAppearanceBodyMedium" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

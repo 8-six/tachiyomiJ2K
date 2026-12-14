@@ -42,6 +42,7 @@ class LibraryRepository(
                 for (entry in entries) {
                     val (work, chapters) = entry
                     val (sourceId, path) = work.key
+
                     queries.insertWork(
                         source_id = sourceId,
                         path = path,
@@ -51,6 +52,7 @@ class LibraryRepository(
                     )
 
                     val stored = queries.workByKey(sourceId, path).executeAsOne()
+
                     if (stored.kind != work.kind.name) continue
 
                     for (chapter in chapters) {

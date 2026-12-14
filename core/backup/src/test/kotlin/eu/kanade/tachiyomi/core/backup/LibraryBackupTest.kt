@@ -121,6 +121,7 @@ class LibraryBackupTest {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
                 val library = LibraryRepository(TachiDatabase(driver), dispatcher)
                 val backup = LibraryBackup(library, dispatcher)
+
                 assertTrue(backup.restore(fixture()).isSuccess)
 
                 val result = backup.restore(ByteArrayInputStream(byteArrayOf(0, 1, 2)))

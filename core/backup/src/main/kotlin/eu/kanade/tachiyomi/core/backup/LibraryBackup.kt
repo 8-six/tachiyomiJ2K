@@ -38,6 +38,7 @@ class LibraryBackup(
 
                             while (count != -1) {
                                 ensureActive()
+
                                 if (output.size() >
                                     MAX_BYTES - count
                                 ) {
@@ -51,6 +52,7 @@ class LibraryBackup(
                             output.toByteArray()
                         }
                     }
+
                 val entries = ProtoBuf.decodeFromByteArray(LegacyBackup.serializer(), bytes).entries.map(::toEntry)
 
                 library.restoreMissing(entries)
@@ -73,6 +75,7 @@ class LibraryBackup(
 
                     GZIPOutputStream(raw).use { compressed -> compressed.write(bytes) }
                 }
+
                 Result.success(Unit)
             } catch (error: IOException) {
                 Result.failure(error)

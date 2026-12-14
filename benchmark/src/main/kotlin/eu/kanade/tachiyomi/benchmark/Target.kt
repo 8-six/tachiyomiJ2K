@@ -15,6 +15,7 @@ internal fun MacrobenchmarkScope.scrollStartList() {
     device.wait(Until.hasObject(By.res(START_LIST)), WAIT_MS)
 
     val list = device.findObject(By.res(START_LIST)) ?: error("No view with resource id $START_LIST")
+
     list.setGestureMargin(device.displayWidth / GESTURE_MARGIN_DIVISOR)
     list.fling(Direction.DOWN)
     device.waitForIdle()

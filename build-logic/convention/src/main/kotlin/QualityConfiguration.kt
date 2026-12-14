@@ -1,8 +1,10 @@
+import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import dev.detekt.gradle.extensions.FailOnSeverity
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.withType
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
@@ -33,6 +35,11 @@ internal fun Project.configureQuality(composeRules: Boolean = false) {
         if (composeRules) {
             config.from(rootDir.file("config/detekt/compose.yml"))
         }
+    }
+
+    // SQLDelight generates sources under build/ that the source set includes, and the team cannot change them.
+    tasks.withType<Detekt>().configureEach {
+        exclude { it.file.path.contains("/build/generated/") }
     }
 
     dependencies {

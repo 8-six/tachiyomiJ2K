@@ -7,6 +7,20 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library data in `:core:data`: `getLibraryEntries()` builds `LibraryEntry` rows (one per
+  work-category link, same path for manga and novel), library preferences persisted to a file store,
+  and transactional category and membership edits that roll back on any failed write.
+- Catalog navigation state machine in `:core:domain` (`domain.catalog`): popular, latest and search
+  sections, pagination, per-page failure and retry, de-duplication by work key, in-library marks. No
+  UI or network yet.
+- Reading session rules in `:core:domain` (`domain.session`): ordered chapters, next and previous,
+  skip read, resume (page index for manga, UTF-16 offset for novel), progress save policy that never
+  regresses, history, preload decision, downloaded content preferred over network. Not wired to a
+  reader yet.
+- Migration rules in `:core:domain` (`domain.migration`) and `MigrationRepository.apply` in
+  `:core:data`: candidate ranking, chapter mapping, plan as a value, one transaction with full
+  rollback on failure. No UI or network search yet; downloads are returned for the file-index layer.
+
 - Download core for manga and novel in `:core:download`: J2K-compatible source/work/chapter layout
   with sanitized names, `_tmp` and CBZ suffixes, a downloadable-chapter index with versioned text
   snapshot, an ordered queue with pause, resume, reorder and retry, an atomic downloader that cleans

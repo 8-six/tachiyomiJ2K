@@ -463,6 +463,33 @@ and no device run.
 - **Evidence**: code only; no JVM test for `ExtensionStartup` and no device run.
 - **Risk**: none.
 
+### D-56 Library entries, preferences and edits live in a JVM-only data layer
+
+- **J2K**: library state is built in `LibraryPresenter` from storio queries; preferences are
+  SharedPreferences.
+- **Tachi**: `LibraryEntryReader` gives one `LibraryEntry` per work-category link; preferences use a
+  file key-value store with atomic writes; edits are SQLDelight transactions that roll back on
+  failure. Fields the schema lacks (source, series type, update timestamps, downloads) use defaults.
+- **Evidence**: 33 JVM tests in `:core:data`, including a failure injected at every write. Not run
+  on a device.
+
+### D-57 Reading session rules are shared by manga and novel and never regress progress
+
+- **J2K**: progress rules sit in `ReaderViewModel`, `NovelProgress` and `NovelPositionStore`.
+- **Tachi**: one pure `domain.session` package; a read chapter freezes, a saved position never moves
+  back, a downloaded chapter is preferred over the network without automatic fallback.
+- **Evidence**: 110 JVM tests, manga and novel parameterized. Resume, navigation and speed on a
+  device are pending.
+
+### D-58 Migration is a plan value applied in one transaction
+
+- **J2K**: `MigrationPresenter` copies data step by step; matching uses `SmartSearchEngine`.
+- **Tachi**: `MigrationPlanner` returns a plan with chapters, conflicts and unmatched items;
+  `MigrationRepository.apply` writes it in one transaction, merges (OR for read and bookmark,
+  maximum for progress) and refuses a different media kind. Downloaded files are not moved here.
+- **Evidence**: 24 domain tests and 6 data tests with injected failure. Not compared with J2K on a
+  device.
+
 Not wired to a UI: the notification permission prompt and a switch for `automatic_ext_updates`; the
 preference itself is stored and enforced by the scheduler and worker. Metro bindings, the receiver,
 WorkManager, notifications and the notified set are wired.

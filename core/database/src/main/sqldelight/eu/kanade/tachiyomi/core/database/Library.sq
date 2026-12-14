@@ -187,3 +187,30 @@ WHERE work_id = ? AND path = ?;
 
 saveProgress:
 UPDATE chapter SET position = ?, read = ? WHERE work_id = ? AND path = ?;
+
+favoriteWorks:
+SELECT * FROM work WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
+
+renameCategory:
+UPDATE category SET name = ? WHERE id = ?;
+
+updateCategoryOrder:
+UPDATE category SET sort_order = ? WHERE id = ?;
+
+deleteCategory:
+DELETE FROM category WHERE id = ?;
+
+deleteCategoryMemberships:
+DELETE FROM work_category WHERE category_id = ?;
+
+deleteWorkCategory:
+DELETE FROM work_category WHERE work_id = ? AND category_id = ?;
+
+deleteWorkMemberships:
+DELETE FROM work_category WHERE work_id = ?;
+
+workCategoryCount:
+SELECT COUNT(*) FROM work_category WHERE work_id = ? AND category_id = ?;
+
+updateWorkFavorite:
+UPDATE work SET favorite = ? WHERE id = ?;

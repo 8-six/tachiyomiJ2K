@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -20,8 +21,14 @@ class LibraryRepository(
     private val queries: LibraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(queries)
     private val restoreWriter = LibraryRestoreWriter(queries)
+    private val entryReader = LibraryEntryReader(queries)
 
     fun getLibraryStream(): Flow<List<Work>> = queries.library(::mapWork).asFlow().mapToList(ioDispatcher)
+
+    suspend fun getLibraryEntries(): List<LibraryEntry> =
+        withContext(ioDispatcher) {
+            entryReader.entries()
+        }
 
     suspend fun getWork(key: WorkKey): WorkChapters? =
         withContext(ioDispatcher) {
@@ -56,7 +63,7 @@ class LibraryRepository(
     ): Boolean =
         withContext(ioDispatcher) {
             queries.transactionWithResult {
-                val work = queries.workByKey(key.sourceId, key.path).executeAsOneOrNull()
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
                 val kind =
                     when (position) {
                         is ReadingPosition.Page -> MediaKind.MANGA
@@ -65,10 +72,15 @@ class LibraryRepository(
 
                 if (work == null || work.kind != kind.name || position.index < 0) {
                     false
-                } else if (queries.chapterByKey(work.id, chapterPath).executeAsOneOrNull() == null) {
+                } else if (queries.chapterByKey(work_id = work.id, path = chapterPath).executeAsOneOrNull() == null) {
                     false
                 } else {
-                    queries.saveProgress(position = position.index, read = read, work_id = work.id, path = chapterPath)
+                    queries.saveProgress(
+                        position = position.index,
+                        read = read,
+                        work_id = work.id,
+                        path = chapterPath,
+                    )
                     true
                 }
             }

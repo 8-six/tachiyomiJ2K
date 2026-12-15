@@ -428,6 +428,15 @@ Build speed rules:
 - Disable every unused Android build feature. Keep the R class non-transitive. No Jetifier.
 - Never add KSP or kapt.
 
+Process hygiene (irrevocable):
+
+- Always terminate manually every Gradle daemon, Kotlin daemon, test worker and background build
+  process that you started before ending a build or a turn. `./gradlew --stop` and similar commands
+  are not reliable in this environment and leave orphan processes holding RAM and CPU indefinitely.
+- Find the PIDs that belong to this checkout or build by command line and start time, stop them with
+  `kill`, verify they are gone with `ps`, and use `kill -9` if one ignores SIGTERM. Never kill
+  processes from other checkouts or sessions.
+
 ## Build types and signing
 
 | Build type | Application id                | Minify | Signing                                   |

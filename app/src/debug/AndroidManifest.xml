@@ -12,6 +12,10 @@
         <activity
             android:name="eu.kanade.tachiyomi.debug.DebugSafActivity"
             android:exported="true" />
+
+        <activity
+            android:name="eu.kanade.tachiyomi.debug.DebugWebViewActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

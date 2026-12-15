@@ -83,6 +83,7 @@ dependencies {
     implementation(projects.feature.migration)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
+    implementation(projects.feature.webview)
     implementation(projects.sourceLocal)
 
     implementation(libs.sqldelight.android.driver)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webview_title">Web page</string>
+    <string name="webview_close">Close</string>
+    <string name="webview_load_failed">Could not open this page. Check the connection and try again.</string>
+</resources>

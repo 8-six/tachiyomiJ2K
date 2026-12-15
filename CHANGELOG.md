@@ -109,6 +109,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Manual WebView screen in `:feature:webview` (`WebViewScreen`, `WebViewContent`,
+  `WebViewViewModel`): JavaScript and DOM storage enabled, shared app cookies, loading indicator,
+  title from the page, load-failure message and Close action. A debug-only `DebugWebViewActivity`
+  opens it for a URL; source login and challenge retry hooks are not connected yet. On a Samsung
+  SM-A546E (Android 16) on 2026-12-15 the debug activity loaded `https://example.com/` (title
+  "Example Domain", rendered page) and an unreachable host showed the load-failure message.
+
 - Device measurements on a Samsung SM-A546E (Android 16) on 2026-12-15 with the debug build
   `2ff3cc4e4`: startup median 1293.5 ms cold and 49.5 ms warm; PSS 134 MiB on the start screen, 194
   MiB on the library, 149–187 MiB in the readers; frame P99 34 ms scrolling the library, 11 ms

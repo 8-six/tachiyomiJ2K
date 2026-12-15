@@ -47,7 +47,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `feature/extensions`                                                                       | none yet                 | Extension list, install, update, trust UI                                            |
 | `feature/downloads`                                                                        | none yet                 | Download queue screen                                                                |
 | `feature/migration`                                                                        | `:feature:migration`     | Move entries between sources                                                         |
-| `feature/webview`                                                                          | none yet                 | WebView for source login and Cloudflare challenges                                   |
+| `feature/webview`                                                                          | `:feature:webview`       | WebView for source login and Cloudflare challenges                                   |
 | `source-api`                                                                               | `:source-api`            | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |
 | `source-local`                                                                             | `:source-local`          | Local source: folders, CBZ, ZIP, EPUB                                                |
 | `source-novel-plugins`                                                                     | `:source-novel-plugins`  | LNReader-compatible novel plugins (JavaScript runtime)                               |

@@ -89,7 +89,8 @@ class MigrationContentTest {
             writtenHistoryEntries = 1,
             linkedCategories = 1,
             writtenTracking = 0,
-            downloads = 0,
+            downloadsReassociated = 0,
+            downloadsFailed = 0,
         )
 
     @Test
@@ -196,6 +197,19 @@ class MigrationContentTest {
         composeRule.onNodeWithText("Back to library").performClick()
 
         assertEquals(1, done)
+    }
+
+    @Test
+    fun resultShowsReassociatedAndFailedDownloads() {
+        show(
+            MigrationUiState(
+                isLoading = false,
+                result = result.copy(downloadsReassociated = 2, downloadsFailed = 1),
+            ),
+        )
+
+        composeRule.onNodeWithText("2 downloaded chapters linked to the destination").assertIsDisplayed()
+        composeRule.onNodeWithText("1 downloaded chapter could not be reassociated").assertIsDisplayed()
     }
 
     @Test

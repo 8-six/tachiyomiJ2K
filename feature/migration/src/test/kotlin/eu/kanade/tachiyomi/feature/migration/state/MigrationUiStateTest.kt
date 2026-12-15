@@ -36,7 +36,8 @@ class MigrationUiStateTest {
             writtenHistoryEntries = 1,
             linkedCategories = 1,
             writtenTracking = 1,
-            downloads = 0,
+            downloadsReassociated = 0,
+            downloadsFailed = 0,
         )
 
     @Test

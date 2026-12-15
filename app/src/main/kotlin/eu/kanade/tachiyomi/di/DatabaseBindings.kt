@@ -9,6 +9,7 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -49,7 +50,14 @@ object DatabaseBindings {
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
         onlineSource: MigrationOnlineSource,
-    ): MigrationRepository = MigrationRepository(database, ioDispatcher, onlineSource)
+        downloadRelocator: MigrationDownloadRelocator,
+    ): MigrationRepository =
+        MigrationRepository(
+            database = database,
+            ioDispatcher = ioDispatcher,
+            onlineSource = onlineSource,
+            downloadRelocator = downloadRelocator,
+        )
 
     @Provides
     fun bindMigrationStore(repository: MigrationRepository): MigrationStore = repository

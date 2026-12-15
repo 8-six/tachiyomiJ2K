@@ -96,7 +96,11 @@
         <item quantity="other">%1$d tracking entries written</item>
     </plurals>
     <plurals name="migration_result_downloads">
-        <item quantity="one">%1$d downloaded chapter still needs its files moved. File reassociation is not connected yet.</item>
-        <item quantity="other">%1$d downloaded chapters still need their files moved. File reassociation is not connected yet.</item>
+        <item quantity="one">%1$d downloaded chapter linked to the destination</item>
+        <item quantity="other">%1$d downloaded chapters linked to the destination</item>
+    </plurals>
+    <plurals name="migration_result_downloads_failed">
+        <item quantity="one">%1$d downloaded chapter could not be reassociated</item>
+        <item quantity="other">%1$d downloaded chapters could not be reassociated</item>
     </plurals>
 </resources>

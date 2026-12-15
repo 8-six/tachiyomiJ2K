@@ -22,19 +22,43 @@ All notable changes to Tachi are recorded here. The format follows
   `ExtensionMigrationSourceTest` (own source excluded, manga and novel split, failing and timed-out
   sources, fetch mapping), `MigrationOnlineTest` (ranking and filters, prepare, plan and apply,
   failed fetch leaves the library unchanged, foreign kind not overwritten, format rejection), plus
-  new reducer, ViewModel and Compose cases in `:feature:migration`. Not run on a device.
+  new reducer, ViewModel and Compose cases in `:feature:migration`. On a Moto G53 (`moto_g53_5G`) on
+  2026-12-15, with the MangaDex extension installed and trusted and a real J2K backup imported,
+  Migrate on `Infinite Mage` listed `The Infinite Mage` (MangaDex) as the only candidate, the plan
+  previewed 1 chapter and 2 tracking entries with 196 unmatched source chapters, and Move
+  unfavorited the source, favorited the destination, wrote tracking rows 11 and 12 and marked the
+  merged chapter read.
+
+- Migration download reassociation: `DownloadRelocator` in `:core:download` finds the downloaded
+  directory or CBZ of each mapped source chapter on disk, moves it into the destination work folder
+  (MOVE) or copies it and keeps the source file (COPY), keeps an existing destination artifact,
+  updates `DownloadIndex` and returns counts for reassociated, existing, missing and failed chapters
+  without throwing on disk errors. `MigrationDownloadRelocator` in `:core:data` lets
+  `MigrationRepository.plan` include downloaded source chapters and `apply` run the relocation after
+  the database transaction, with the counts in `MigrationApplyReport`. `DownloadBindings` provides
+  `AppMigrationDownloadRelocator`, using an app-private `FileDownloadStorage` under
+  `filesDir/downloads`, `DownloadLayout`, `DownloadIndex` and a text index saved at
+  `filesDir/download-index`, resolving source names from `SourceRegistry` and the local source id 0.
+  The result screen shows linked and failed download counts. Tests: `DownloadRelocatorTest` (11),
+  `MigrationDownloadTest` (3), `AppMigrationDownloadRelocatorTest` (3), plus Compose and ViewModel
+  cases in `:feature:migration`. On a Moto G53 (`moto_g53_5G`) on 2026-12-15, with the debug build
+  and a seeded library, Migrate on `Moto Download Test` previewed `1 downloaded chapter to
+  reassociate`; Move to destination moved `files/downloads/Local source/Moto Download Test/Chapter
+  1/01.jpg` to `files/downloads/MangaDex/Moto Download Test 2/Chapter 1/01.jpg` with the same bytes,
+  saved `files/download-index` with the destination key and `chapter 1`, unfavorited the source work
+  and showed `1 downloaded chapter linked to the destination`.
 
 - Migration screen (`:feature:migration`) opened from Migrate on the entry top bar: ranks same-kind
   works already in the local library by title similarity, previews the merge counts (chapters,
   history, categories, tracking, unmatched chapters and conflicts), offers Move or Copy, applies
-  through `MigrationRepository` in one transaction and shows the result. Download file
-  reassociation, enhanced tracking and custom cover/info are not connected yet. JVM tests cover the
-  reducer, ViewModel and Compose screen, and the repository candidates, plan and apply paths.
-  Validated on a Samsung SM-A546E (Android 16) on 2026-12-15 with synthetic local works: Migrate
-  listed the destination copy, Move previewed 2 chapters and 2 history entries with 2 unmatched
-  source chapters and no conflicts, applied, removed the source from the library, wrote both chapter
-  positions (54 and 3814), kept Short chapter read and both history entries, and the destination
-  entry showed Short chapter Read and Long chapter In progress. The Moto G53 was not tested.
+  through `MigrationRepository` in one transaction and shows the result. Enhanced tracking and
+  custom cover/info are not connected yet. JVM tests cover the reducer, ViewModel and Compose
+  screen, and the repository candidates, plan and apply paths. Validated on a Samsung SM-A546E
+  (Android 16) on 2026-12-15 with synthetic local works: Migrate listed the destination copy, Move
+  previewed 2 chapters and 2 history entries with 2 unmatched source chapters and no conflicts,
+  applied, removed the source from the library, wrote both chapter positions (54 and 3814), kept
+  Short chapter read and both history entries, and the destination entry showed Short chapter Read
+  and Long chapter In progress. The Moto G53 was not tested.
 
 - Entry details screen (`:feature:manga`), opened from a library row: work title, chapter list with
   read, page or started labels, empty and missing states, and a click that opens the reader. The

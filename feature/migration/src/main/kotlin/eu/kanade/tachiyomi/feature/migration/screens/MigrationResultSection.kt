@@ -39,8 +39,12 @@ internal fun MigrationResult(
         Text(pluralCount(id = R.plurals.migration_result_categories, count = summary.linkedCategories))
         Text(pluralCount(id = R.plurals.migration_result_tracking, count = summary.writtenTracking))
 
-        if (summary.downloads > 0) {
-            Text(pluralCount(id = R.plurals.migration_result_downloads, count = summary.downloads))
+        if (summary.downloadsReassociated > 0) {
+            Text(pluralCount(id = R.plurals.migration_result_downloads, count = summary.downloadsReassociated))
+        }
+
+        if (summary.downloadsFailed > 0) {
+            Text(pluralCount(id = R.plurals.migration_result_downloads_failed, count = summary.downloadsFailed))
         }
 
         Spacer(modifier = Modifier.weight(1f))

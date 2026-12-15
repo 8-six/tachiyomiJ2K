@@ -26,6 +26,7 @@ class MigrationRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
     private val onlineSource: MigrationOnlineSource? = null,
+    private val downloadRelocator: MigrationDownloadRelocator? = null,
 ) : MigrationStore {
     private val libraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(libraryQueries)
@@ -170,10 +171,12 @@ class MigrationRepository(
             if (sourceRecord == null || destinationRecord == null) {
                 MigrationPlanOutcome.Missing
             } else {
+                val downloadedChapterPaths = downloadRelocator?.downloadedChapterPaths(source).orEmpty()
+
                 when (
                     val result =
                         MigrationPlanner.plan(
-                            source = sourceRecord.toMigrationSource(),
+                            source = sourceRecord.toMigrationSource(downloadedChapterPaths),
                             destination = destinationRecord.toMigrationDestination(),
                             mode = mode,
                             now = now,
@@ -194,8 +197,14 @@ class MigrationRepository(
         withContext(ioDispatcher) {
             try {
                 val report = libraryQueries.transactionWithResult { writer.apply(plan) }
+                val relocation =
+                    if (plan.downloads.isEmpty()) {
+                        MigrationDownloadRelocation()
+                    } else {
+                        downloadRelocator?.relocate(plan) ?: MigrationDownloadRelocation()
+                    }
 
-                Result.success(report)
+                Result.success(report.copy(downloadRelocation = relocation))
             } catch (error: SQLException) {
                 Result.failure(error)
             } catch (error: MigrationPlanRejectedException) {
@@ -203,7 +212,7 @@ class MigrationRepository(
             }
         }
 
-    private fun WorkRecord.toMigrationSource(): MigrationSource =
+    private fun WorkRecord.toMigrationSource(downloadedChapterPaths: Set<String>): MigrationSource =
         MigrationSource(
             work = work,
             author = metadata.author,
@@ -212,6 +221,7 @@ class MigrationRepository(
             categories = categoryKeys.filter { it.kind == work.kind }.map { it.name },
             history = history.map { it.toMigrationReadHistory() },
             tracking = tracking.map { it.toMigrationTracking() },
+            downloadedChapterPaths = downloadedChapterPaths,
         )
 
     private fun WorkRecord.toMigrationDestination(): MigrationDestination =

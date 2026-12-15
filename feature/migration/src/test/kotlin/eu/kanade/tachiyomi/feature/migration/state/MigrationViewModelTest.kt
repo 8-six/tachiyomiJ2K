@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.migration.state
 import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
 import eu.kanade.tachiyomi.core.data.migration.MigrationCandidates
 import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcome
+import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocation
 import eu.kanade.tachiyomi.core.data.migration.MigrationOnlineCandidates
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
@@ -122,6 +123,13 @@ class MigrationViewModelTest {
                                 linkedCategories = 1,
                                 writtenTracking = 0,
                                 downloads = emptyList(),
+                                downloadRelocation =
+                                    MigrationDownloadRelocation(
+                                        reassociated = 2,
+                                        existing = 1,
+                                        missing = 0,
+                                        failed = 1,
+                                    ),
                             ),
                         ),
                 )
@@ -142,7 +150,8 @@ class MigrationViewModelTest {
                     writtenHistoryEntries = 1,
                     linkedCategories = 1,
                     writtenTracking = 0,
-                    downloads = 0,
+                    downloadsReassociated = 3,
+                    downloadsFailed = 1,
                 ),
                 viewModel.state.value.result,
             )

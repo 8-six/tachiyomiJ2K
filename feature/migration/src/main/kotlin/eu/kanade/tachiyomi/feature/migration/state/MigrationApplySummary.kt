@@ -9,5 +9,6 @@ data class MigrationApplySummary(
     val writtenHistoryEntries: Int,
     val linkedCategories: Int,
     val writtenTracking: Int,
-    val downloads: Int,
+    val downloadsReassociated: Int,
+    val downloadsFailed: Int,
 )

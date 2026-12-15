@@ -484,7 +484,7 @@ and no device run.
 - **J2K**: progress rules sit in `ReaderViewModel`, `NovelProgress` and `NovelPositionStore`.
 - **Tachi**: one pure `domain.session` package; a read chapter freezes, a saved position never moves
   back, a downloaded chapter is preferred over the network without automatic fallback.
-- **Evidence**: 110 JVM tests, manga and novel parameterized. On a Samsung SM-A546E (Android 16) on
+- **Evidence**: 112 JVM tests, manga and novel parameterized. On a Samsung SM-A546E (Android 16) on
   2026-12-15, a synthetic EPUB novel reopened at the same visible line (offset 3814), moved chapters
   and showed the empty-chapter error, and a 3-page CBZ manga swiped to page 2, saved progress and
   reopened on page 2 of 3. Device frame and memory measurements are in `docs/performance.md`.
@@ -494,7 +494,8 @@ and no device run.
 - **J2K**: `MigrationPresenter` copies data step by step; matching uses `SmartSearchEngine`.
 - **Tachi**: `MigrationPlanner` returns a plan with chapters, conflicts and unmatched items;
   `MigrationRepository.apply` writes it in one transaction, merges (OR for read and bookmark,
-  maximum for progress) and refuses a different media kind. Downloaded files are not moved here.
+  maximum for progress) and refuses a different media kind. Downloaded files are reassociated after
+  the transaction by `DownloadRelocator` when `MigrationDownloadRelocator` is bound (D-63).
 - **Evidence**: 24 domain tests and 6 data tests with injected failure. Not compared with J2K on a
   device.
 
@@ -681,9 +682,8 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: `:feature:migration` lists same-kind works already in the local library ranked by
   `MigrationCandidateRanker`, previews chapter/history/category/tracking counts and conflict rows,
   lets the user choose Move or Copy, applies through `MigrationRepository` in one transaction and
-  shows the result and offers online search of the installed sources (D-62). Download file
-  reassociation, enhanced tracking and custom cover/info are not connected yet; downloads are empty
-  until the file index is wired.
+  shows the result and offers online search of the installed sources (D-62) and download
+  reassociation (D-63). Enhanced tracking and custom cover/info are not connected yet.
 - **Why**: objectives 06 and 07 bring the migration flow to the real database before source and
   download integration.
 - **Evidence**: `MigrationUiStateTest`, `MigrationViewModelTest`, `MigrationContentTest`,
@@ -694,8 +694,8 @@ WorkManager, notifications and the notified set are wired.
   chapters and no conflicts, applied, removed the source from the library, wrote positions 54 and
   3814, kept Short chapter read and both history entries, and the destination entry showed the
   updated state.
-- **Risk**: a destination that no installed source offers cannot be chosen; downloads keep their
-  files until file reassociation is connected; the Moto G53 was not tested.
+- **Risk**: a destination that no installed source offers cannot be chosen; enhanced tracking and
+  custom cover/info are not connected yet.
 
 ### D-62 Migration searches every installed source in parallel and imports the destination first
 
@@ -727,6 +727,33 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: a search over many sources can be slow even with the per-source limit, and rows after
   the 30th ranked candidate are not offered. An online destination enters the library unfavorited,
   so a failed migration leaves it there unfavorited.
+
+### D-63 Migration reassociates downloaded chapter files
+
+- **J2K**: migration copies chapter rows, history, categories and tracking, and has no step that
+  moves the downloaded folder of the source or updates `DownloadCache`; the files stay under the old
+  work folder.
+- **Tachi**: `DownloadRelocator` in `:core:download` reads which source chapters have a directory or
+  CBZ artifact on disk, then moves each artifact into the destination work folder (MOVE) or copies
+  it and keeps the source artifact (COPY), keeps an existing destination artifact, updates
+  `DownloadIndex` (dropping source entries only on MOVE) and reports reassociated, existing, missing
+  and failed counts without throwing on disk errors. `MigrationRepository.plan` fills
+  `downloadedChapterPaths` through `MigrationDownloadRelocator`, and `apply` relocates after the
+  database transaction. `AppMigrationDownloadRelocator` in `:app` uses an app-private
+  `FileDownloadStorage` under `filesDir/downloads`, `DownloadLayout`, `DownloadIndex` and a text
+  snapshot at `filesDir/download-index`; source names come from `SourceRegistry`, with "Local
+  source" for source id 0.
+- **Why**: a migrated work should keep its offline chapters without downloading them again, and a
+  file or index failure must not undo the database merge or crash the screen.
+- **Evidence**: `DownloadRelocatorTest` (11 cases), `MigrationDownloadTest` (3 cases),
+  `AppMigrationDownloadRelocatorTest` (3 cases) and the Compose/ViewModel cases in
+  `:feature:migration`. On a Moto G53 (`moto_g53_5G`) on 2026-12-15 the plan showed 1 downloaded
+  chapter to reassociate, Move moved `files/downloads/Local source/Moto Download Test/Chapter
+  1/01.jpg` to `files/downloads/MangaDex/Moto Download Test 2/Chapter 1/01.jpg` with the same bytes,
+  saved `files/download-index` with the destination key and `chapter 1`, and the result showed 1
+  downloaded chapter linked to the destination.
+- **Risk**: a source that is no longer installed has no directory name, so its downloads are not
+  found; an existing destination artifact is kept and the source copy is deleted only on MOVE.
 
 ## Platform
 

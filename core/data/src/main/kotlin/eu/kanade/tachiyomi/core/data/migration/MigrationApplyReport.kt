@@ -10,4 +10,5 @@ data class MigrationApplyReport(
     val linkedCategories: Int,
     val writtenTracking: Int,
     val downloads: List<MigrationDownload>,
+    val downloadRelocation: MigrationDownloadRelocation = MigrationDownloadRelocation(),
 )

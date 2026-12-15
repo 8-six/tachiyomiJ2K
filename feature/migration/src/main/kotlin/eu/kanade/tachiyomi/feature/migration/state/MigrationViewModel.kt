@@ -208,7 +208,8 @@ class MigrationViewModel(
             writtenHistoryEntries = writtenHistoryEntries,
             linkedCategories = linkedCategories,
             writtenTracking = writtenTracking,
-            downloads = downloads.size,
+            downloadsReassociated = downloadRelocation.reassociatedOrExisting,
+            downloadsFailed = downloadRelocation.failed,
         )
 
     private companion object {

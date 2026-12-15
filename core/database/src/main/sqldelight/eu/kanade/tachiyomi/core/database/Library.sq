@@ -205,6 +205,12 @@ SELECT * FROM chapter WHERE work_id = ? ORDER BY source_order, path;
 chapterByKey:
 SELECT * FROM chapter WHERE work_id = ? AND path = ?;
 
+chapterDownloadInfo:
+SELECT work.title AS work_title, chapter.title AS chapter_title, chapter.source_order
+FROM chapter
+JOIN work ON work.id = chapter.work_id
+WHERE work.source_id = :sourceId AND work.path = :workPath AND chapter.path = :chapterPath;
+
 insertWork:
 INSERT OR IGNORE INTO work(
     source_id, path, title, kind, favorite,

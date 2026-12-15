@@ -14,14 +14,21 @@
 
 package eu.kanade.tachiyomi.source.local
 
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
+import java.util.zip.CRC32
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class EpubBookTest {
     @Test
@@ -178,6 +185,22 @@ class EpubBookTest {
     }
 
     @Test
+    fun `a book written with backslash entry names opens from bytes`(
+        @TempDir directory: File,
+    ) {
+        val bytes = writeEpub(File(directory, "w.epub"), title = "Windows Bytes", separator = '\\').readBytes()
+
+        val title =
+            EpubBook.open(bytes)?.use { opened ->
+                assertTrue(opened.readBytes("OEBPS/s0.xhtml")?.isNotEmpty() == true)
+
+                opened.metadata.title
+            }
+
+        assertEquals("Windows Bytes", title)
+    }
+
+    @Test
     fun `DRM is detected and font obfuscation is not`(
         @TempDir directory: File,
     ) {
@@ -196,6 +219,119 @@ class EpubBookTest {
         assertTrue(EpubBook.open(drm)?.use { it.isProtected } == true)
         assertFalse(EpubBook.open(fonts)?.use { it.isProtected } == true)
         assertTrue(EpubBook.open(rights)?.use { it.isProtected } == true)
+    }
+
+    @Test
+    fun `an EPUB can be opened from bytes`(
+        @TempDir directory: File,
+    ) {
+        val file = writeEpub(File(directory, "a.epub"), title = "In Memory")
+
+        EpubBook.open(file.readBytes())?.use { opened ->
+            assertEquals("In Memory", opened.metadata.title)
+            assertEquals(
+                listOf("OEBPS/s0.xhtml"),
+                opened.sections.map { section -> section.path },
+            )
+            assertTrue(opened.readBytes("OEBPS/s0.xhtml")?.isNotEmpty() == true)
+        }
+    }
+
+    @Test
+    fun `a book with an empty spine opens with no sections`(
+        @TempDir directory: File,
+    ) {
+        val file = writeEpub(File(directory, "empty.epub"), sections = emptyList())
+
+        val sectionsFromFile = EpubBook.open(file)?.use { book -> book.sections }
+        val sectionsFromBytes = EpubBook.open(file.readBytes())?.use { book -> book.sections }
+
+        assertEquals(emptyList<EpubBook.Section>(), sectionsFromFile)
+        assertEquals(emptyList<EpubBook.Section>(), sectionsFromBytes)
+    }
+
+    @Test
+    fun `an EPUB with stored entries opens from bytes`() {
+        val section = "<html><body><p>Stored</p></body></html>".toByteArray()
+        val container =
+            """<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">""" +
+                """<rootfiles><rootfile full-path="OEBPS/content.opf" """ +
+                """media-type="application/oebps-package+xml"/></rootfiles></container>"""
+        val packageDocument =
+            """<package xmlns="http://www.idpf.org/2007/opf" version="3.0">""" +
+                """<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Stored</dc:title></metadata>""" +
+                """<manifest><item id="s0" href="s0.xhtml" media-type="application/xhtml+xml"/></manifest>""" +
+                """<spine><itemref idref="s0"/></spine></package>"""
+        val bytes =
+            storedZip(
+                mapOf(
+                    "META-INF/container.xml" to container.toByteArray(),
+                    "OEBPS/content.opf" to packageDocument.toByteArray(),
+                    "OEBPS/s0.xhtml" to section,
+                ),
+            )
+
+        val book = EpubBook.open(bytes) ?: error("Expected the stored EPUB to open")
+
+        book.use { opened ->
+            assertEquals("Stored", opened.metadata.title)
+            assertArrayEquals(section, opened.readBytes("OEBPS/s0.xhtml"))
+        }
+    }
+
+    @Test
+    fun `a bytes archive rejects encrypted entries`() {
+        val bytes =
+            storedZip(mapOf("file.txt" to "data".toByteArray())).apply {
+                markCentralEntryEncrypted()
+            }
+
+        val archive = BytesArchive.open(bytes)
+
+        assertThrows(IOException::class.java) { archive.open("file.txt") }
+    }
+
+    @Test
+    fun `a bytes archive rejects unsupported compression methods`() {
+        val bytes =
+            storedZip(mapOf("file.txt" to "data".toByteArray())).apply {
+                setCentralEntryMethod(99)
+            }
+
+        val archive = BytesArchive.open(bytes)
+
+        assertThrows(IOException::class.java) { archive.open("file.txt") }
+    }
+
+    @Test
+    fun `bytes that are not an EPUB open as null`() {
+        assertNull(EpubBook.open("not a zip".toByteArray()))
+        assertNull(EpubBook.open(ByteArray(0)))
+    }
+
+    @Test
+    fun `truncated zip bytes open as null`(
+        @TempDir directory: File,
+    ) {
+        val bytes = writeEpub(File(directory, "a.epub")).readBytes()
+
+        assertNull(EpubBook.open(bytes.copyOf(bytes.size / 2)))
+        assertNull(EpubBook.open(bytes.copyOf(bytes.size - 4)))
+    }
+
+    @Test
+    fun `bytes with a zip64 sentinel open as null`(
+        @TempDir directory: File,
+    ) {
+        val bytes = writeEpub(File(directory, "a.epub")).readBytes()
+        val eocd = bytes.size - 22
+
+        bytes[eocd + 8] = 0xFF.toByte()
+        bytes[eocd + 9] = 0xFF.toByte()
+        bytes[eocd + 10] = 0xFF.toByte()
+        bytes[eocd + 11] = 0xFF.toByte()
+
+        assertNull(EpubBook.open(bytes))
     }
 
     @Test
@@ -262,11 +398,93 @@ class EpubBookTest {
     }
 
     @Test
+    fun `a declared small entry read from bytes is bounded`(
+        @TempDir directory: File,
+    ) {
+        val file =
+            writeEpub(
+                File(directory, "a.epub"),
+                extra = mapOf("OEBPS/big.bin" to ByteArray(64 * 1024)),
+            )
+        val bytes = declareSmallSizes(file).readBytes()
+
+        val book = EpubBook.open(bytes)
+
+        assertNotNull(book)
+        assertNull(book?.readBytes("OEBPS/big.bin", limit = 1024))
+        assertNotNull(book?.readBytes("OEBPS/big.bin", limit = 64 * 1024))
+        book?.close()
+    }
+
+    @Test
     fun `an archive with too many entries is refused`(
         @TempDir directory: File,
     ) {
         val entries = (0..LocalLimits.ARCHIVE_ENTRIES).associate { "f$it" to ByteArray(0) }
+        val file = writeZip(File(directory, "many.epub"), entries)
 
-        assertNull(EpubBook.open(writeZip(File(directory, "many.epub"), entries)))
+        assertNull(EpubBook.open(file))
+        assertNull(EpubBook.open(file.readBytes()))
     }
+}
+
+private fun storedZip(entries: Map<String, ByteArray>): ByteArray {
+    val output = ByteArrayOutputStream()
+
+    ZipOutputStream(output).use { zip ->
+        for ((name, content) in entries) {
+            val checksum = CRC32()
+
+            checksum.update(content)
+
+            val entry =
+                ZipEntry(name).apply {
+                    method = ZipEntry.STORED
+                    size = content.size.toLong()
+                    compressedSize = content.size.toLong()
+                    crc = checksum.value
+                }
+
+            zip.putNextEntry(entry)
+            zip.write(content)
+            zip.closeEntry()
+        }
+    }
+
+    return output.toByteArray()
+}
+
+private const val CENTRAL_ENTRY_FLAGS_OFFSET = 8
+private const val CENTRAL_ENTRY_METHOD_OFFSET = 10
+private const val CENTRAL_ENTRY_SIGNATURE = 0x02014B50
+private const val BYTE_MASK = 0xFF
+private const val BITS_PER_BYTE = 8
+
+private fun ByteArray.markCentralEntryEncrypted() {
+    val offset = centralEntryOffset()
+
+    this[offset + CENTRAL_ENTRY_FLAGS_OFFSET] = 1
+}
+
+private fun ByteArray.setCentralEntryMethod(method: Int) {
+    val offset = centralEntryOffset()
+
+    this[offset + CENTRAL_ENTRY_METHOD_OFFSET] = (method and BYTE_MASK).toByte()
+    this[offset + CENTRAL_ENTRY_METHOD_OFFSET + 1] = (method shr BITS_PER_BYTE and BYTE_MASK).toByte()
+}
+
+private fun ByteArray.centralEntryOffset(): Int {
+    for (index in 0..<size - 3) {
+        val signature =
+            this[index].toInt() and BYTE_MASK or
+                (this[index + 1].toInt() and BYTE_MASK shl BITS_PER_BYTE) or
+                (this[index + 2].toInt() and BYTE_MASK shl 2 * BITS_PER_BYTE) or
+                (this[index + 3].toInt() and BYTE_MASK shl 3 * BITS_PER_BYTE)
+
+        if (signature == CENTRAL_ENTRY_SIGNATURE) {
+            return index
+        }
+    }
+
+    error("Central directory entry not found")
 }

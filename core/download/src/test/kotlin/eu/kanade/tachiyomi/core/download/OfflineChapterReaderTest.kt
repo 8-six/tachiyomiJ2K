@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.download
 
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -14,6 +15,18 @@ class OfflineChapterReaderTest {
     private val target = testTarget(work = work)
     private val chapterDir = layout.chapterDir(work = work, chapter = target.chapter)
     private val archive = layout.chapterArchive(work = work, chapter = target.chapter)
+
+    @Test
+    fun `hasChapter reports directory and archive artifacts`() {
+        assertFalse(reader.hasChapter(target))
+
+        storage.writeBytes(chapterDir.child("001.jpg"), byteArrayOf(1))
+        assertTrue(reader.hasChapter(target))
+
+        storage.delete(chapterDir)
+        storage.writeBytes(archive, CbzArchive.encode(mapOf("001.jpg" to byteArrayOf(1))))
+        assertTrue(reader.hasChapter(target))
+    }
 
     @Test
     fun `reads manga pages from a directory sorted by name`() {
@@ -53,6 +66,63 @@ class OfflineChapterReaderTest {
         assertEquals(listOf("001.jpg", "002.jpg"), chapter.pages.map { page -> page.name })
         assertEquals("001.jpg", chapter.pages[0].archiveEntry)
         assertArrayEquals(byteArrayOf(2), reader.readPageBytes(chapter.pages[1]))
+    }
+
+    @Test
+    fun `reads one manga page and its bytes from a directory`() {
+        storage.writeBytes(chapterDir.child("001.jpg"), byteArrayOf(1))
+        storage.writeBytes(chapterDir.child("002.png"), byteArrayOf(2))
+
+        val result = reader.readMangaPage(target = target, name = "002.png")
+
+        val page = (result as OfflineRead.Ready).value
+
+        assertEquals("002.png", page.page.name)
+        assertEquals(1, page.page.index)
+        assertArrayEquals(byteArrayOf(2), page.bytes)
+    }
+
+    @Test
+    fun `reads one manga page and its bytes from a cbz archive`() {
+        storage.writeBytes(
+            archive,
+            CbzArchive.encode(
+                mapOf(
+                    "002.jpg" to byteArrayOf(2),
+                    "001.jpg" to byteArrayOf(1),
+                    "readme.txt" to byteArrayOf(3),
+                ),
+            ),
+        )
+
+        val result = reader.readMangaPage(target = target, name = "001.jpg")
+
+        val page = (result as OfflineRead.Ready).value
+
+        assertEquals("001.jpg", page.page.name)
+        assertEquals("001.jpg", page.page.archiveEntry)
+        assertArrayEquals(byteArrayOf(1), page.bytes)
+    }
+
+    @Test
+    fun `single manga page read reports a missing page`() {
+        storage.writeBytes(chapterDir.child("001.jpg"), byteArrayOf(1))
+
+        val result = reader.readMangaPage(target = target, name = "002.jpg")
+
+        assertEquals(OfflineRead.Failed(OfflineReadFailure.PageMissing("002.jpg")), result)
+    }
+
+    @Test
+    fun `single manga page read reports not found and incomplete chapters`() {
+        val missing = reader.readMangaPage(target = target, name = "001.jpg")
+
+        assertEquals(OfflineRead.Failed(OfflineReadFailure.NotFound(target)), missing)
+
+        storage.writeBytes(archive, byteArrayOf(1, 2, 3))
+        val corrupt = reader.readMangaPage(target = target, name = "001.jpg")
+
+        assertTrue((corrupt as OfflineRead.Failed).failure is OfflineReadFailure.Incomplete)
     }
 
     @Test

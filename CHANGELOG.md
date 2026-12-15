@@ -7,6 +7,37 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Offline downloaded-chapter reading (`:app`, `:core:download`, `:core:data`, `:source-local`):
+  `AppReaderContentLoader` now prefers the downloaded artifact from `filesDir/downloads` before
+  local files or the remote source. `OfflineReaderContent` maps a library chapter to a
+  `DownloadTarget` through the new narrow `chapterDownloadInfo` SQLDelight query (work title,
+  chapter title, source order) and `LibraryRepository.chapterDownloadInfo`, then reads manga
+  directory/CBZ pages and novel HTML/TEXT/EPUB chapters with `OfflineChapterReader`. A missing
+  artifact, a missing library entry or an unresolvable source directory name falls back to
+  local/remote; an existing artifact that is corrupt, incomplete or unreadable returns
+  `ChapterContentFailure.UNREADABLE` (or `TOO_LARGE`, `EMPTY`, `PAGE_MISSING`) and never falls back.
+  Prefetch skips remote page loading when the chapter is downloaded.
+  `OfflineChapterReader.readMangaPage` resolves one manga page and its bytes with one artifact
+  lookup/archive decode, and `OfflineReaderContent` owns the IO dispatcher for storage reads after
+  the repository query so `withContext` is not nested on the same dispatcher. `EpubBook.open(bytes:
+  ByteArray)` opens a downloaded `content.epub` without a temporary file; `BytesArchive` parses the
+  central directory in memory (bounded EOCD scan and entry offsets, no inflation while indexing),
+  rejects ZIP64/multi-disk/encrypted/unsupported entries and archives over 50,000 entries, keeps
+  backslash names and path safety, and reads each entry through a bounded raw inflater. EPUB novel
+  text caps each section and the 16 MiB aggregate text budget. `DownloadBindings` provides one
+  shared `DownloadStorage`, `DownloadLayout` and `OfflineChapterReader` for the reader and migration
+  relocator. Tests: `OfflineReaderContentTest` (13), `AppReaderContentLoaderTest` (9),
+  `LibraryDownloadInfoTest` (1), `OfflineChapterReaderTest` (15), `EpubBookTest` (26); the full gate
+  passed on 2026-12-15 (BUILD SUCCESSFUL in 23s, log `/tmp/opencode/gate-offline-final2.log`; 1042
+  tests, 0 failures, 1 pre-existing skipped). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the
+  debug build and seeded local works with no local-source folders, all four offline artifacts
+  opened: `Offline Manga` (directory pages, Page 1 of 2 to Page 2 of 2), `Offline CBZ` (CBZ pages,
+  Page 1 of 2 to Page 2 of 2), `Offline Novel` (`content.html`, both paragraphs) and `Offline Epub`
+  (`content.epub`, both paragraphs); no fatal exception and the app/seed were removed. Finding a
+  downloaded artifact still needs a resolvable source directory name (the local source or an
+  installed extension/plugin), and next-chapter `PreloadPolicy` prefetch and download management UI
+  are not implemented yet.
+
 - LNReader plugin backend (`:core:extension`, `:source-novel-plugins`, `:app`): `NovelPluginEntry`
   parses an LNReader index (`plugins.min.json`), rejects extension repository indexes (`pkg`), maps
   native language names to ISO codes and compares dotted versions numerically. `NovelPluginStore`

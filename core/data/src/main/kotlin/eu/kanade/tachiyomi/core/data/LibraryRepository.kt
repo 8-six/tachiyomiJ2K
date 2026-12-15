@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 
+@Suppress("TooManyFunctions") // One query wrapper per library read and write operation.
 class LibraryRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
@@ -35,6 +36,29 @@ class LibraryRepository(
     suspend fun getWork(key: WorkKey): WorkChapters? =
         withContext(ioDispatcher) {
             snapshotReader.getWork(key)
+        }
+
+    /** Titles and chapter order for one chapter, or null when the work or chapter is not stored. */
+    suspend fun chapterDownloadInfo(
+        key: WorkKey,
+        chapterPath: String,
+    ): DownloadChapterInfo? =
+        withContext(ioDispatcher) {
+            val query =
+                queries.chapterDownloadInfo(
+                    sourceId = key.sourceId,
+                    workPath = key.path,
+                    chapterPath = chapterPath,
+                )
+            val row = query.executeAsOneOrNull()
+
+            row?.let { info ->
+                DownloadChapterInfo(
+                    workTitle = info.work_title,
+                    chapterTitle = info.chapter_title,
+                    sourceOrder = info.source_order,
+                )
+            }
         }
 
     suspend fun snapshot(): List<WorkChapters> =

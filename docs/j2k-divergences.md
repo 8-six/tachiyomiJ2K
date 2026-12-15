@@ -927,6 +927,35 @@ WorkManager, notifications and the notified set are wired.
   (observed with `libread` and `1stkissnovel`), which is plugin/site behavior rather than a manager
   failure. The temporary nightly validation receiver was removed before the commit.
 
+### D-69 Downloaded chapters are read before local or remote sources
+
+- **J2K**: the reader resolves local files or the extension source; the download manager and
+  download cache are separate from the reader content loader.
+- **Tachi**: `AppReaderContentLoader` asks `OfflineReaderContent` first. `OfflineReaderContent`
+  resolves the work/chapter metadata with the narrow `chapterDownloadInfo` query and the source
+  directory name from the local source or the `SourceRegistry`, reads the downloaded artifact
+  through `OfflineChapterReader` (manga directory/CBZ pages, novel HTML/TEXT/EPUB) and never falls
+  back when an existing artifact is corrupt, incomplete or unreadable. Missing artifacts, missing
+  library rows or unresolvable source directory names fall back to the existing local/remote path.
+  `OfflineChapterReader.readMangaPage` returns page metadata and bytes from one lookup/archive
+  decode; `OfflineReadFailure.PageMissing` maps to `PAGE_MISSING`. `EpubBook.open(bytes: ByteArray)`
+  and `BytesArchive` parse a downloaded `content.epub` in memory without inflating entries while
+  indexing, reject ZIP64, multi-disk, encrypted and unsupported entries and more than 50,000
+  entries, and bound every entry read; novel EPUB text also caps the aggregate at 16 MiB.
+- **Why**: downloaded chapters must work without the network, and downloaded EPUB bytes are
+  untrusted input that must not trigger unbounded ZIP inflation or memory growth.
+- **Evidence**: `OfflineReaderContentTest` (13), `AppReaderContentLoaderTest` (9),
+  `LibraryDownloadInfoTest` (1), `OfflineChapterReaderTest` (15), `EpubBookTest` (26); full gate
+  passed on 2026-12-15 (BUILD SUCCESSFUL in 23s, 1042 tests, 0 failures, 1 pre-existing skipped). On
+  a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug build and seeded source-id-0 works, no
+  local-source folders and downloaded artifacts in `files/downloads/Local source`, four works
+  opened: `Offline Manga` (Page 1 of 2 to Page 2 of 2), `Offline CBZ` (Page 1 of 2 to Page 2 of 2),
+  `Offline Novel` (`content.html` paragraphs) and `Offline Epub` (`content.epub` paragraphs), with
+  no fatal exception in logcat.
+- **Risk**: resolving the download directory still requires the source directory name from an
+  installed source/plugin, matching the migration relocator limitation; next-chapter `PreloadPolicy`
+  prefetch and the download management UI are still pending.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

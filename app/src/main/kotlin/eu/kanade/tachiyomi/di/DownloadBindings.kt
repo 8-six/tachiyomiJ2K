@@ -10,12 +10,13 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.download.DownloadIndex
 import eu.kanade.tachiyomi.core.download.DownloadLayout
+import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.FileDownloadIndexPersistence
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
+import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.data.download.downloadSourceName
 import eu.kanade.tachiyomi.data.migration.AppMigrationDownloadRelocator
 import eu.kanade.tachiyomi.extension.SourceRegistry
-import eu.kanade.tachiyomi.source.local.LocalSource
-import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
 import java.io.File
 
@@ -27,29 +28,38 @@ object DownloadBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    fun provideDownloadStorage(application: Application): DownloadStorage =
+        FileDownloadStorage(File(application.filesDir, DOWNLOADS_DIR))
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDownloadLayout(): DownloadLayout = DownloadLayout()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideOfflineChapterReader(
+        storage: DownloadStorage,
+        layout: DownloadLayout,
+    ): OfflineChapterReader = OfflineChapterReader(storage = storage, layout = layout)
+
+    @Suppress("LongParameterList") // Receives the download storage collaborators from the app graph.
+    @Provides
+    @SingleIn(AppScope::class)
     fun provideDownloadRelocator(
         application: Application,
         library: LibraryRepository,
+        storage: DownloadStorage,
+        layout: DownloadLayout,
         sourceRegistry: SourceRegistry,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): MigrationDownloadRelocator =
         AppMigrationDownloadRelocator(
             library = library,
-            storage = FileDownloadStorage(File(application.filesDir, DOWNLOADS_DIR)),
-            layout = DownloadLayout(),
+            storage = storage,
+            layout = layout,
             index = DownloadIndex(),
             indexPersistence = FileDownloadIndexPersistence(File(application.filesDir, DOWNLOAD_INDEX_FILE)),
-            sourceNames = { sourceId -> sourceName(registry = sourceRegistry, sourceId = sourceId) },
+            sourceNames = { sourceId -> downloadSourceName(registry = sourceRegistry, sourceId = sourceId) },
             ioDispatcher = ioDispatcher,
         )
-
-    private fun sourceName(
-        registry: SourceRegistry,
-        sourceId: Long,
-    ): String? =
-        if (sourceId == LocalSource.ID) {
-            LocalSourceStrings().sourceName
-        } else {
-            registry.get(sourceId)?.name
-        }
 }

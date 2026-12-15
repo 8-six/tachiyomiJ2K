@@ -4,7 +4,14 @@ package eu.kanade.tachiyomi.data.reader
 
 import android.app.Application
 import android.graphics.Bitmap
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.download.DownloadLayout
+import eu.kanade.tachiyomi.core.download.FileDownloadStorage
+import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
@@ -36,6 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -45,9 +53,15 @@ class AppReaderContentLoaderTest {
     private val requests = mutableListOf<RecordedRequest>()
     private lateinit var baseUrl: String
     private lateinit var client: OkHttpClient
+    private lateinit var driver: SqlDriver
+    private lateinit var library: LibraryRepository
 
     @Before
     fun setUp() {
+        val application = RuntimeEnvironment.getApplication() as Application
+
+        driver = AndroidSqliteDriver(TachiDatabase.Schema, application, null)
+        library = LibraryRepository(TachiDatabase(driver), UnconfinedTestDispatcher())
         server.dispatcher =
             object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
@@ -69,6 +83,7 @@ class AppReaderContentLoaderTest {
     @After
     fun tearDown() {
         server.close()
+        driver.close()
     }
 
     @Test
@@ -112,8 +127,7 @@ class AppReaderContentLoaderTest {
             val chapter = root.resolve("reader-test/chapter")
             val imageFile = chapter.resolve("page.png")
             val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
-            val loader: ReaderContentLoader =
-                AppReaderContentLoader(application, SourceRegistry(), UnconfinedTestDispatcher(testScheduler))
+            val loader: ReaderContentLoader = loader()
             val key = WorkKey(sourceId = 0L, path = "reader-test")
 
             check(chapter.mkdirs())
@@ -374,12 +388,21 @@ class AppReaderContentLoaderTest {
             is ChapterContentResult.Failed -> throw AssertionError("Expected ready content but got ${result.reason}")
         }
 
-    private fun loader(sources: SourceRegistry = SourceRegistry()): AppReaderContentLoader =
-        AppReaderContentLoader(
-            application = RuntimeEnvironment.getApplication() as Application,
+    private fun loader(sources: SourceRegistry = SourceRegistry()): AppReaderContentLoader {
+        val application = RuntimeEnvironment.getApplication() as Application
+
+        return AppReaderContentLoader(
+            application = application,
             sources = sources,
+            library = library,
+            offlineReader =
+                OfflineChapterReader(
+                    storage = FileDownloadStorage(File(application.filesDir, "downloads")),
+                    layout = DownloadLayout(),
+                ),
             ioDispatcher = UnconfinedTestDispatcher(),
         )
+    }
 
     private fun registry(vararg sources: Source): SourceRegistry =
         SourceRegistry().apply { replace("test", sources.toList()) }

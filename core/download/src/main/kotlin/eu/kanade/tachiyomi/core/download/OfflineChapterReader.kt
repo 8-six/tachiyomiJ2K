@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.download
 
 import java.io.IOException
 
+@Suppress("TooManyFunctions") // One public function per offline read operation, plus the archive and text helpers.
 class OfflineChapterReader(
     private val storage: DownloadStorage,
     private val layout: DownloadLayout,
@@ -16,10 +17,35 @@ class OfflineChapterReader(
 
         return try {
             val pages = readMangaPages(artifact)
+            val failure = validatePages(artifact = artifact, pages = pages, expectedPageCount = expectedPageCount)
 
-            validateManga(artifact, pages, expectedPageCount)
+            if (failure == null) {
+                OfflineRead.Ready(MangaOfflineChapter(pages = pages))
+            } else {
+                OfflineRead.Failed(failure)
+            }
         } catch (error: IOException) {
-            OfflineRead.Failed(OfflineReadFailure.Incomplete(error.message ?: "Cannot read chapter"))
+            OfflineRead.Failed(OfflineReadFailure.Incomplete(error.message ?: CANNOT_READ_CHAPTER))
+        }
+    }
+
+    fun readMangaPage(
+        target: DownloadTarget,
+        name: String,
+        expectedPageCount: Int? = null,
+    ): OfflineRead<OfflineMangaPage> {
+        val artifact =
+            layout.findChapterArtifact(target.work, target.chapter, storage)
+                ?: return OfflineRead.Failed(OfflineReadFailure.NotFound(target))
+
+        return try {
+            if (artifact.isArchive) {
+                readArchiveMangaPage(artifact = artifact, name = name, expectedPageCount = expectedPageCount)
+            } else {
+                readDirectoryMangaPage(artifact = artifact, name = name, expectedPageCount = expectedPageCount)
+            }
+        } catch (error: IOException) {
+            OfflineRead.Failed(OfflineReadFailure.Incomplete(error.message ?: CANNOT_READ_CHAPTER))
         }
     }
 
@@ -31,7 +57,7 @@ class OfflineChapterReader(
         return try {
             if (artifact.isArchive) readNovelArchive(artifact) else readNovelDirectory(artifact)
         } catch (error: IOException) {
-            OfflineRead.Failed(OfflineReadFailure.Incomplete(error.message ?: "Cannot read chapter"))
+            OfflineRead.Failed(OfflineReadFailure.Incomplete(error.message ?: CANNOT_READ_CHAPTER))
         }
     }
 
@@ -39,28 +65,73 @@ class OfflineChapterReader(
 
     fun readResourceBytes(resource: OfflineResource): ByteArray? = readEntry(resource.path, resource.archiveEntry)
 
-    private fun validateManga(
+    fun hasChapter(target: DownloadTarget): Boolean =
+        layout.findChapterArtifact(target.work, target.chapter, storage) != null
+
+    private fun readArchiveMangaPage(
+        artifact: ChapterArtifact,
+        name: String,
+        expectedPageCount: Int?,
+    ): OfflineRead<OfflineMangaPage> {
+        val entries = readArchive(artifact)
+        val pages = pagesFromNames(artifact = artifact, names = entries.keys.filter(::isImageName).sorted())
+        val failure = validatePages(artifact = artifact, pages = pages, expectedPageCount = expectedPageCount)
+        val page = pages.firstOrNull { candidate -> candidate.name == name }
+
+        return when {
+            failure != null -> OfflineRead.Failed(failure)
+            page == null -> OfflineRead.Failed(OfflineReadFailure.PageMissing(name))
+            else -> OfflineRead.Ready(OfflineMangaPage(page = page, bytes = entries.getValue(page.name)))
+        }
+    }
+
+    private fun readDirectoryMangaPage(
+        artifact: ChapterArtifact,
+        name: String,
+        expectedPageCount: Int?,
+    ): OfflineRead<OfflineMangaPage> {
+        val pages = readMangaPages(artifact)
+        val failure = validatePages(artifact = artifact, pages = pages, expectedPageCount = expectedPageCount)
+        val page = pages.firstOrNull { candidate -> candidate.name == name }
+
+        return when {
+            failure != null -> OfflineRead.Failed(failure)
+            page == null -> OfflineRead.Failed(OfflineReadFailure.PageMissing(name))
+            else -> readStoredMangaPage(artifact = artifact, page = page)
+        }
+    }
+
+    private fun readStoredMangaPage(
+        artifact: ChapterArtifact,
+        page: OfflinePage,
+    ): OfflineRead<OfflineMangaPage> {
+        val bytes =
+            storage.readBytes(page.path)
+                ?: return OfflineRead.Failed(
+                    OfflineReadFailure.Incomplete("Page is missing in ${artifact.path.value}: ${page.name}"),
+                )
+
+        return OfflineRead.Ready(OfflineMangaPage(page = page, bytes = bytes))
+    }
+
+    private fun validatePages(
         artifact: ChapterArtifact,
         pages: List<OfflinePage>,
         expectedPageCount: Int?,
-    ): OfflineRead<MangaOfflineChapter> =
+    ): OfflineReadFailure? =
         when {
             pages.isEmpty() -> {
-                OfflineRead.Failed(
-                    OfflineReadFailure.Incomplete("No pages found in ${artifact.path.value}"),
-                )
+                OfflineReadFailure.Incomplete("No pages found in ${artifact.path.value}")
             }
 
             expectedPageCount != null && pages.size != expectedPageCount -> {
-                OfflineRead.Failed(
-                    OfflineReadFailure.Incomplete(
-                        "Expected $expectedPageCount pages, found ${pages.size} in ${artifact.path.value}",
-                    ),
+                OfflineReadFailure.Incomplete(
+                    "Expected $expectedPageCount pages, found ${pages.size} in ${artifact.path.value}",
                 )
             }
 
             else -> {
-                OfflineRead.Ready(MangaOfflineChapter(pages = pages))
+                null
             }
         }
 
@@ -78,7 +149,14 @@ class OfflineChapterReader(
                     .toList()
             }
 
-        return names.mapIndexed { index, name ->
+        return pagesFromNames(artifact = artifact, names = names)
+    }
+
+    private fun pagesFromNames(
+        artifact: ChapterArtifact,
+        names: List<String>,
+    ): List<OfflinePage> =
+        names.mapIndexed { index, name ->
             OfflinePage(
                 index = index,
                 name = name,
@@ -86,7 +164,6 @@ class OfflineChapterReader(
                 archiveEntry = if (artifact.isArchive) name else null,
             )
         }
-    }
 
     private fun readNovelArchive(artifact: ChapterArtifact): OfflineRead<NovelOfflineChapter> {
         val entries = readArchive(artifact)
@@ -178,6 +255,8 @@ class OfflineChapterReader(
     }
 
     companion object {
+        private const val CANNOT_READ_CHAPTER = "Cannot read chapter"
+
         const val NOVEL_CONTENT_HTML = "content.html"
         const val NOVEL_CONTENT_TEXT = "content.txt"
         const val NOVEL_CONTENT_EPUB = "content.epub"

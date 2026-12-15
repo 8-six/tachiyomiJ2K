@@ -24,8 +24,7 @@ private val FONT_OBFUSCATION = setOf("http://www.idpf.org/2008/embedding", "http
  * entries are never written to disk, and a link cannot leave the archive.
  */
 class EpubBook private constructor(
-    private val zip: ZipFile,
-    private val entries: Map<String, ZipEntry>,
+    private val archive: EpubArchive,
     packagePath: String,
     private val packageDocument: Document,
 ) : Closeable {
@@ -48,7 +47,7 @@ class EpubBook private constructor(
         val isFixedLayout: Boolean,
     )
 
-    private val lowerCaseNames: Map<String, String> by lazy { entries.keys.associateBy { it.lowercase() } }
+    private val lowerCaseNames: Map<String, String> by lazy { archive.names.associateBy { it.lowercase() } }
 
     private val manifest: Map<String, ManifestItem> = parseManifest(packageDocument, packagePath)
 
@@ -113,13 +112,13 @@ class EpubBook private constructor(
         path: String,
         limit: Long = LocalLimits.IMAGE_BYTES,
     ): InputStream? {
-        val entry = entryName(path)?.let { entries[it] } ?: return null
+        val name = entryName(path) ?: return null
 
-        return orNullOnBadFile { BoundedInputStream(zip.getInputStream(entry), limit) }
+        return orNullOnBadFile { archive.open(name)?.let { input -> BoundedInputStream(input, limit) } }
     }
 
     override fun close() {
-        zip.close()
+        archive.close()
     }
 
     private fun spine(includeNonLinear: Boolean = false): List<ManifestItem> {
@@ -138,20 +137,25 @@ class EpubBook private constructor(
     private fun entryName(path: String): String? {
         val candidates = listOf(path, percentDecode(path))
 
-        return candidates.firstOrNull { it in entries }
+        return candidates.firstOrNull { it in archive.names }
             ?: candidates.firstNotNullOfOrNull { lowerCaseNames[it.lowercase()] }
     }
 
     private fun readDocument(path: String): Document? =
         readBytes(path)?.let { Jsoup.parse(String(it, charsetOf(it)), "") }
 
-    private fun readXml(path: String): Document? = entryName(path)?.let { parseXml(zip, entries.getValue(it)) }
+    private fun readXml(path: String): Document? =
+        entryName(path)?.let { name -> parseXml(archive = archive, name = name) }
 
     companion object {
         /** The book in [file], or null when the file is not a readable EPUB. */
         fun open(file: File): EpubBook? {
             val zip = orNullOnBadFile { ZipFile(file) } ?: return null
-            val book = orNullOnBadFile { build(zip) }
+            val entries = orNullOnBadFile { indexEntries(zip) }
+            val book =
+                entries?.let { indexed ->
+                    orNullOnBadFile { build(archive = ZipFileArchive(zip = zip, indexed = indexed)) }
+                }
 
             if (book == null) {
                 zip.close()
@@ -160,26 +164,35 @@ class EpubBook private constructor(
             return book
         }
 
-        private fun build(zip: ZipFile): EpubBook? {
-            val entries = indexEntries(zip) ?: return null
-            val packagePath = findPackagePath(zip, entries)
-            val document = packagePath?.let { parseXml(zip, entries.getValue(it)) }
+        /** The book in [bytes], or null when the bytes are not a readable EPUB. */
+        fun open(bytes: ByteArray): EpubBook? {
+            val archive = orNullOnBadFile { BytesArchive.open(bytes) } ?: return null
+            val book = orNullOnBadFile { build(archive = archive) }
 
-            return if (packagePath != null && document != null) {
-                EpubBook(zip = zip, entries = entries, packagePath = packagePath, packageDocument = document)
-            } else {
-                null
+            if (book == null) {
+                archive.close()
+            }
+
+            return book
+        }
+
+        private fun build(archive: EpubArchive): EpubBook? {
+            val packagePath = findPackagePath(archive) ?: return null
+
+            return parseXml(archive = archive, name = packagePath)?.let { document ->
+                EpubBook(
+                    archive = archive,
+                    packagePath = packagePath,
+                    packageDocument = document,
+                )
             }
         }
 
         // Windows tools write backslashes in entry names. Names that could escape a directory are dropped.
-        private fun indexEntries(zip: ZipFile): Map<String, ZipEntry>? {
-            val all =
-                zip
-                    .entries()
-                    .asSequence()
-                    .take(LocalLimits.ARCHIVE_ENTRIES + 1)
-                    .toList()
+        private fun indexEntries(zip: ZipFile): Map<String, ZipEntry>? = indexEntries(zip.entries().asSequence())
+
+        private fun indexEntries(entries: Sequence<ZipEntry>): Map<String, ZipEntry>? {
+            val all = entries.take(LocalLimits.ARCHIVE_ENTRIES + 1).toList()
 
             return if (all.size > LocalLimits.ARCHIVE_ENTRIES) {
                 null
@@ -191,22 +204,28 @@ class EpubBook private constructor(
             }
         }
 
-        private fun findPackagePath(
-            zip: ZipFile,
-            entries: Map<String, ZipEntry>,
-        ): String? {
-            val container = entries[CONTAINER]?.let { parseXml(zip, it) }
+        private fun findPackagePath(archive: EpubArchive): String? {
+            val container = if (CONTAINER in archive.names) parseXml(archive = archive, name = CONTAINER) else null
             val declared = container?.selectFirst("rootfile[full-path]")?.attr("full-path")
-            val path = declared?.let { listOf(it, percentDecode(it)).firstOrNull { candidate -> candidate in entries } }
+            val path =
+                declared?.let { value ->
+                    listOf(value, percentDecode(value)).firstOrNull { candidate -> candidate in archive.names }
+                }
 
-            return path ?: entries.keys.sorted().firstOrNull { it.endsWith(".opf", ignoreCase = true) }
+            return path ?: archive.names.sorted().firstOrNull { it.endsWith(".opf", ignoreCase = true) }
         }
 
         private fun parseXml(
-            zip: ZipFile,
-            entry: ZipEntry,
+            archive: EpubArchive,
+            name: String,
         ): Document? {
-            val bytes = orNullOnBadFile { zip.getInputStream(entry).use { it.readAtMost(LocalLimits.PACKAGE_BYTES) } }
+            val bytes =
+                orNullOnBadFile {
+                    archive.open(name)?.use { input ->
+                        BoundedInputStream(input, LocalLimits.PACKAGE_BYTES.toLong())
+                            .readAtMost(LocalLimits.PACKAGE_BYTES)
+                    }
+                }
 
             return bytes?.let { Jsoup.parse(String(it, charsetOf(it)), "", Parser.xmlParser()) }
         }

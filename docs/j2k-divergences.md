@@ -662,6 +662,28 @@ WorkManager, notifications and the notified set are wired.
   page until it settles; process death can cut a pending exit save; novel resume can start a few
   characters earlier on the same line; the Moto G53 was not tested.
 
+### D-61 Migration UI ranks local works and previews the merge before applying
+
+- **J2K**: migration opens a source search, fetches candidates from online sources and shows a
+  before/after chapter mapping (MigrateSourceScreen and migration screens in the manga UI).
+- **Tachi**: `:feature:migration` lists same-kind works already in the local library ranked by
+  `MigrationCandidateRanker`, previews chapter/history/category/tracking counts and conflict rows,
+  lets the user choose Move or Copy, applies through `MigrationRepository` in one transaction and
+  shows the result. Online source search, download file reassociation, enhanced tracking and custom
+  cover/info are not connected yet; downloads are empty until the file index is wired.
+- **Why**: objectives 06 and 07 bring the migration flow to the real database before source and
+  download integration.
+- **Evidence**: `MigrationUiStateTest`, `MigrationViewModelTest`, `MigrationContentTest`,
+  `MigrationRepositoryTest`, `:core:domain` migration tests; `ktlintFormat quality unitTest
+  :app:assembleDebug` passed on 2026-12-15; Roborazzi screenshots recorded and reviewed. On a
+  Samsung SM-A546E (Android 16) on 2026-12-15, Migrate from `Final Reader Check` listed `Final
+  Reader Check Copy`, Move previewed 2 chapters and 2 history entries with 2 unmatched source
+  chapters and no conflicts, applied, removed the source from the library, wrote positions 54 and
+  3814, kept Short chapter read and both history entries, and the destination entry showed the
+  updated state.
+- **Risk**: a destination not already in the local library cannot be chosen; downloads keep their
+  files until file reassociation is connected; the Moto G53 was not tested.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

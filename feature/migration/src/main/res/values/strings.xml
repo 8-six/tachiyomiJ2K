@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="migration_title">Migrate</string>
+    <string name="migration_missing">This entry is no longer in the library.</string>
+    <string name="migration_source_heading">Source</string>
+    <string name="migration_destination_heading">Destination</string>
+    <string name="migration_no_candidates">No similar work found in the library. Online source search is not connected yet.</string>
+    <string name="migration_select_destination">Choose a destination to see the merge plan.</string>
+    <string name="migration_mode_heading">Mode</string>
+    <string name="migration_mode_move">Move</string>
+    <string name="migration_mode_move_supporting">Removes the source from the library.</string>
+    <string name="migration_mode_copy">Copy</string>
+    <string name="migration_mode_copy_supporting">Keeps the source in the library.</string>
+    <string name="migration_plan_heading">Plan</string>
+    <string name="migration_planning">Building plan…</string>
+    <string name="migration_conflicts_heading">Conflicts</string>
+    <string name="migration_no_conflicts">No conflicts. The merge keeps the latest progress and state.</string>
+    <string name="migration_applying">Applying migration…</string>
+    <string name="migration_confirm_move">Move to destination</string>
+    <string name="migration_confirm_copy">Copy to destination</string>
+    <string name="migration_error_format_mismatch">Source and destination have different formats.</string>
+    <string name="migration_error_same_work">Source and destination are the same work.</string>
+    <string name="migration_error_entry_missing">The source or destination is no longer in the library.</string>
+    <string name="migration_error_apply_failed">Could not apply the migration. The library was not changed. Try again.</string>
+    <string name="migration_conflict_existing_chapter">Chapter %1$s has a different state in the destination. The merge keeps read, bookmark and the larger position.</string>
+    <string name="migration_conflict_existing_history">History for %1$s differs. The merge keeps the larger last-read time and duration.</string>
+    <string name="migration_result_title">Migration complete</string>
+    <string name="migration_result_destination">Destination: %1$s</string>
+    <string name="migration_back_to_library">Back to library</string>
+    <!-- %1$s: author. %2$s: chapter count, for example "3 chapters". -->
+    <string name="migration_candidate_supporting">%1$s · %2$s</string>
+    <plurals name="migration_conflict_destination_number">
+        <item quantity="one">Chapter number %1$s is duplicated in the destination (%2$d matching chapter).</item>
+        <item quantity="other">Chapter number %1$s is duplicated in the destination (%2$d matching chapters).</item>
+    </plurals>
+    <plurals name="migration_conflict_destination_title">
+        <item quantity="one">Chapter title "%1$s" is duplicated in the destination (%2$d matching chapter).</item>
+        <item quantity="other">Chapter title "%1$s" is duplicated in the destination (%2$d matching chapters).</item>
+    </plurals>
+    <plurals name="migration_conflict_source_number">
+        <item quantity="one">Chapter number %1$s appears more than once in the source (%2$d matching chapter).</item>
+        <item quantity="other">Chapter number %1$s appears more than once in the source (%2$d matching chapters).</item>
+    </plurals>
+    <plurals name="migration_candidate_chapters">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
+    <plurals name="migration_plan_chapters">
+        <item quantity="one">%1$d chapter to merge</item>
+        <item quantity="other">%1$d chapters to merge</item>
+    </plurals>
+    <plurals name="migration_plan_history">
+        <item quantity="one">%1$d history entry to merge</item>
+        <item quantity="other">%1$d history entries to merge</item>
+    </plurals>
+    <plurals name="migration_plan_categories">
+        <item quantity="one">%1$d category to link</item>
+        <item quantity="other">%1$d categories to link</item>
+    </plurals>
+    <plurals name="migration_plan_tracking">
+        <item quantity="one">%1$d tracking entry to merge</item>
+        <item quantity="other">%1$d tracking entries to merge</item>
+    </plurals>
+    <plurals name="migration_plan_downloads">
+        <item quantity="one">%1$d downloaded chapter to reassociate</item>
+        <item quantity="other">%1$d downloaded chapters to reassociate</item>
+    </plurals>
+    <plurals name="migration_plan_unmatched">
+        <item quantity="one">%1$d source chapter has no match</item>
+        <item quantity="other">%1$d source chapters have no match</item>
+    </plurals>
+    <plurals name="migration_result_chapters">
+        <item quantity="one">%1$d chapter written</item>
+        <item quantity="other">%1$d chapters written</item>
+    </plurals>
+    <plurals name="migration_result_history">
+        <item quantity="one">%1$d history entry written</item>
+        <item quantity="other">%1$d history entries written</item>
+    </plurals>
+    <plurals name="migration_result_categories">
+        <item quantity="one">%1$d category linked</item>
+        <item quantity="other">%1$d categories linked</item>
+    </plurals>
+    <plurals name="migration_result_tracking">
+        <item quantity="one">%1$d tracking entry written</item>
+        <item quantity="other">%1$d tracking entries written</item>
+    </plurals>
+    <plurals name="migration_result_downloads">
+        <item quantity="one">%1$d downloaded chapter still needs its files moved. File reassociation is not connected yet.</item>
+        <item quantity="other">%1$d downloaded chapters still need their files moved. File reassociation is not connected yet.</item>
+    </plurals>
+</resources>

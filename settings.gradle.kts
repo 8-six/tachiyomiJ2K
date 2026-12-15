@@ -54,6 +54,7 @@ include(
     ":core:testing",
     ":feature:library",
     ":feature:manga",
+    ":feature:migration",
     ":feature:reader:manga",
     ":feature:reader:novel",
     ":feature:reader:shared",

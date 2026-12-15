@@ -58,6 +58,16 @@ class EntryContentTest {
     }
 
     @Test
+    fun migrateActionReportsClick() {
+        var clicks = 0
+
+        show(loaded, onMigrate = { clicks += 1 })
+        composeRule.onNodeWithText("Migrate").performClick()
+
+        assertEquals(1, clicks)
+    }
+
+    @Test
     fun missingEntryShowsItsMessage() {
         show(EntryUiState(isLoading = false, isMissing = true))
 
@@ -99,10 +109,11 @@ class EntryContentTest {
         state: EntryUiState,
         darkTheme: Boolean = false,
         onChapterClick: (String) -> Unit = {},
+        onMigrate: () -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                EntryContent(state = state, onChapterClick = onChapterClick)
+                EntryContent(state = state, onChapterClick = onChapterClick, onMigrate = onMigrate)
             }
         }
     }

@@ -7,6 +7,19 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Migration screen (`:feature:migration`) opened from Migrate on the entry top bar: ranks same-kind
+  works already in the local library by title similarity, previews the merge counts (chapters,
+  history, categories, tracking, unmatched chapters and conflicts), offers Move or Copy, applies
+  through `MigrationRepository` in one transaction and shows the result. Online source search,
+  download file reassociation, enhanced tracking and custom cover/info are not connected yet. JVM
+  tests cover the reducer, ViewModel and Compose screen, and the repository candidates, plan and
+  apply paths. Validated on a Samsung SM-A546E (Android 16) on 2026-12-15 with synthetic local
+  works: Migrate listed the destination copy, Move previewed 2 chapters and 2 history entries with 2
+  unmatched source chapters and no conflicts, applied, removed the source from the library, wrote
+  both chapter positions (54 and 3814), kept Short chapter read and both history entries, and the
+  destination entry showed Short chapter Read and Long chapter In progress. The Moto G53 was not
+  tested.
+
 - Entry details screen (`:feature:manga`), opened from a library row: work title, chapter list with
   read, page or started labels, empty and missing states, and a click that opens the reader. The
   chapter list follows J2K reading order: source order descending, path ascending on ties.
@@ -25,7 +38,7 @@ All notable changes to Tachi are recorded here. The format follows
   page and reopened on page 2 of 3, and the malformed CBZ showed its error. The device run found the
   chapter bar under the system navigation bar, so taps hit Back; the bar now applies navigation bar
   insets and the taps work. Network sources, SAF local folders, page prefetch, large image limits,
-  process-death saves, the migration screen and the Moto G53 remain untested.
+  process-death saves and the Moto G53 remain untested.
 
 - Library screen (`:feature:library`), opened from Library on the start screen: a list of the
   entries in the app database with kind and read progress, and Import backup, which restores a
@@ -61,9 +74,10 @@ All notable changes to Tachi are recorded here. The format follows
   skip read, resume (page index for manga, UTF-16 offset for novel), progress save policy that never
   regresses, history, preload decision, downloaded content preferred over network. Not wired to a
   reader yet.
-- Migration rules in `:core:domain` (`domain.migration`) and `MigrationRepository.apply` in
-  `:core:data`: candidate ranking, chapter mapping, plan as a value, one transaction with full
-  rollback on failure. No UI or network search yet; downloads are returned for the file-index layer.
+- Migration rules in `:core:domain` (`domain.migration`) and `MigrationRepository`/`MigrationStore`
+  in `:core:data`: candidate ranking, chapter mapping, plan as a value, one transaction with full
+  rollback on failure. The UI reads candidates from the local database; network search and download
+  file reassociation remain pending.
 
 - Download core for manga and novel in `:core:download`: J2K-compatible source/work/chapter layout
   with sanitized names, `_tmp` and CBZ suffixes, a downloadable-chapter index with versioned text

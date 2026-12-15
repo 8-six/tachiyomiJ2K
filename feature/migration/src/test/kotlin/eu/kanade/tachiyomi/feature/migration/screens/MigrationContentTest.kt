@@ -1,0 +1,205 @@
+package eu.kanade.tachiyomi.feature.migration.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.migration.MigrationMode
+import eu.kanade.tachiyomi.feature.migration.state.MigrationApplySummary
+import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
+import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictKind
+import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictRow
+import eu.kanade.tachiyomi.feature.migration.state.MigrationError
+import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
+import eu.kanade.tachiyomi.feature.migration.state.MigrationPlanSummary
+import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class MigrationContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val destination = WorkKey(sourceId = 2L, path = "/dest")
+    private val candidate =
+        MigrationCandidateRow(
+            key = destination,
+            title = "Destination Title",
+            author = "Ana",
+            chapterCount = 3,
+        )
+    private val plan =
+        MigrationPlanSummary(
+            destinationTitle = "Destination Title",
+            chapters = 2,
+            history = 1,
+            categories = listOf("Lidos"),
+            tracking = 0,
+            downloads = 0,
+            unmatchedChapters = 0,
+            conflicts =
+                listOf(
+                    MigrationConflictRow(
+                        kind = MigrationConflictKind.EXISTING_HISTORY,
+                        target = "/dest/1",
+                    ),
+                ),
+        )
+    private val loaded =
+        MigrationUiState(
+            isLoading = false,
+            sourceTitle = "Source Title",
+            sourceKind = MediaKind.MANGA,
+            candidates = listOf(candidate),
+        )
+    private val planned =
+        loaded.copy(
+            selectedDestination = destination,
+            mode = MigrationMode.MOVE,
+            plan = plan,
+        )
+    private val result =
+        MigrationApplySummary(
+            destinationTitle = "Destination Title",
+            writtenChapters = 2,
+            writtenHistoryEntries = 1,
+            linkedCategories = 1,
+            writtenTracking = 0,
+            downloads = 0,
+        )
+
+    @Test
+    fun selectingCandidateSendsDestinationEvent() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithText("Destination Title").performClick()
+
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.DestinationSelected(destination)), events)
+    }
+
+    @Test
+    fun selectingCopySendsModeEvent() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithText("Copy").performClick()
+
+        assertEquals(
+            listOf<MigrationEvent>(MigrationEvent.ModeSelected(MigrationMode.COPY)),
+            events.filterIsInstance<MigrationEvent.ModeSelected>(),
+        )
+    }
+
+    @Test
+    fun confirmSendsApplyRequest() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(planned, onEvent = { events += it })
+        composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText("Move to destination"))
+        composeRule.onNodeWithText("Move to destination").performClick()
+
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.ApplyRequested), events)
+    }
+
+    @Test
+    fun planShowsCountsAndConflictDetails() {
+        show(planned)
+
+        composeRule.onNodeWithText("2 chapters to merge").assertIsDisplayed()
+        composeRule.onNodeWithText("1 history entry to merge").assertIsDisplayed()
+        composeRule.onNodeWithText("History for /dest/1 differs.", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun rejectedPlanShowsErrorAndDisablesConfirm() {
+        show(loaded.copy(selectedDestination = destination, error = MigrationError.FORMAT_MISMATCH))
+
+        composeRule.onNodeWithText("Source and destination have different formats.").assertIsDisplayed()
+    }
+
+    @Test
+    fun missingStateShowsMessage() {
+        show(MigrationUiState(isLoading = false, isMissing = true))
+
+        composeRule.onNodeWithText("This entry is no longer in the library.").assertIsDisplayed()
+    }
+
+    @Test
+    fun resultActionCallsDone() {
+        var done = 0
+
+        show(MigrationUiState(isLoading = false, result = result), onDone = { done += 1 })
+        composeRule.onNodeWithText("Back to library").performClick()
+
+        assertEquals(1, done)
+    }
+
+    @Test
+    fun migrationLoading() {
+        show(MigrationUiState())
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun migrationEmpty() {
+        show(MigrationUiState(isLoading = false, sourceTitle = "Source Title", candidates = emptyList()))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun migrationPlanLight() {
+        show(planned)
+        composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText("Move to destination"))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun migrationPlanDark() {
+        show(planned, darkTheme = true)
+        composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText("Move to destination"))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun migrationError() {
+        show(loaded.copy(selectedDestination = destination, error = MigrationError.FORMAT_MISMATCH))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun migrationResult() {
+        show(MigrationUiState(isLoading = false, result = result))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        state: MigrationUiState,
+        darkTheme: Boolean = false,
+        onEvent: (MigrationEvent) -> Unit = {},
+        onDone: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                MigrationContent(state = state, onEvent = onEvent, onDone = onDone)
+            }
+        }
+    }
+}

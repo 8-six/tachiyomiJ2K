@@ -12,6 +12,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +41,7 @@ private const val READ_ALPHA = 0.6f
 fun EntryScreen(
     viewModel: EntryViewModel,
     onChapterClick: (chapterPath: String, kind: MediaKind) -> Unit,
+    onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -52,6 +54,7 @@ fun EntryScreen(
     EntryContent(
         state = state,
         onChapterClick = { path -> onChapterClick(path, state.kind) },
+        onMigrate = onMigrate,
         modifier = modifier,
     )
 }
@@ -61,11 +64,21 @@ fun EntryScreen(
 fun EntryContent(
     state: EntryUiState,
     onChapterClick: (chapterPath: String) -> Unit,
+    onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                actions = {
+                    TextButton(onClick = onMigrate) {
+                        Text(stringResource(R.string.entry_migrate))
+                    }
+                },
+            )
+        },
     ) { padding ->
         when {
             state.isLoading -> {
@@ -145,6 +158,7 @@ private fun EntryContentPreview() {
                         ),
                 ),
             onChapterClick = {},
+            onMigrate = {},
         )
     }
 }

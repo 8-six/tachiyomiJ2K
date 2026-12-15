@@ -80,6 +80,7 @@ dependencies {
     implementation(projects.core.network)
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
+    implementation(projects.feature.migration)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
     implementation(projects.sourceLocal)

@@ -9,6 +9,8 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
+import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import kotlinx.coroutines.CoroutineDispatcher
 
@@ -30,6 +32,16 @@ object DatabaseBindings {
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryRepository = LibraryRepository(database, ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideMigrationRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): MigrationRepository = MigrationRepository(database, ioDispatcher)
+
+    @Provides
+    fun bindMigrationStore(repository: MigrationRepository): MigrationStore = repository
 
     @Provides
     fun provideLibraryBackup(

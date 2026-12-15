@@ -18,6 +18,8 @@ import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
+import eu.kanade.tachiyomi.feature.migration.MigrationGraph
+import eu.kanade.tachiyomi.feature.migration.screens.MigrationScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
@@ -70,6 +72,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
             onChapterClick = { chapterPath, kind ->
                 backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
             },
+            onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
         )
     }
 
@@ -85,6 +88,8 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         )
     }
 
+    migrationEntry(graph = graph, backStack = backStack)
+
     entry<NovelReaderRoute> { route ->
         NovelReaderScreen(
             viewModel =
@@ -94,6 +99,27 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
                         chapterPath = route.chapterPath,
                     )
                 },
+        )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.migrationEntry(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    entry<MigrationRoute> { route ->
+        MigrationScreen(
+            viewModel =
+                viewModel {
+                    (graph as MigrationGraph).migrationViewModelFactory.create(
+                        WorkKey(sourceId = route.sourceId, path = route.path),
+                    )
+                },
+            onDone = {
+                while (backStack.size > 1 && backStack.last() !is LibraryRoute) {
+                    backStack.removeLastOrNull()
+                }
+            },
         )
     }
 }

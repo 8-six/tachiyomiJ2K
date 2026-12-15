@@ -51,6 +51,44 @@ jobs:
 
       - run: ./gradlew ktlintCheck
 
+  shell:
+    name: Shell scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0
+        with:
+          bats-version: 1.14.0
+          support-install: false
+          assert-install: false
+          detik-install: false
+          file-install: false
+
+      - name: Install shellcheck and shfmt
+        env:
+          SHELLCHECK_VERSION: 0.11.0
+          SHFMT_VERSION: 3.15.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" \
+            | tar -xJ --strip-components=1 -C "$RUNNER_TEMP/bin" "shellcheck-v${SHELLCHECK_VERSION}/shellcheck"
+          curl -sSfL -o "$RUNNER_TEMP/bin/shfmt" "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64"
+          chmod +x "$RUNNER_TEMP/bin/shfmt"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: shellcheck, shfmt, bats
+        run: |
+          mapfile -t scripts < <(git ls-files '*.sh')
+          mapfile -t tests < <(git ls-files '*.bats')
+          shellcheck "${scripts[@]}" "${tests[@]}"
+          shfmt --diff --indent 4 "${scripts[@]}"
+          bats .github/scripts/test
+
   static:
     name: detekt, Android Lint, Compose stability
     runs-on: ubuntu-24.04
@@ -66,7 +104,7 @@ jobs:
           cache-read-only: ${{ env.CACHE_READ_ONLY }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      - run: ./gradlew quality checkComposeStability
+      - run: ./gradlew quality checkComposeStability -Ptachi.composeReports=true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

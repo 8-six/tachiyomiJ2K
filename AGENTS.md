@@ -528,11 +528,11 @@ Workflows in `.github/workflows`, in the style of `8-six/opencode-native`: actio
 SHA with a version comment, a composite setup action, least-privilege `permissions`,
 `timeout-minutes` and concurrency groups.
 
-| Workflow      | Trigger                         | Jobs                                                                                 |
-| ------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
-| `ci.yml`      | push and pull request to `next` | format and secrets, static (detekt, lint, stability), test, assemble (with APK size) |
-| `nightly.yml` | push to `next`                  | Signed nightly, rolling `nightly` prerelease                                         |
-| `release.yml` | tag `vX.Y.Z` on `next`          | Signed release, GitHub release, optional Maestro E2E                                 |
+| Workflow      | Trigger                         | Jobs                                                                                                                  |
+| ------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`      | push and pull request to `next` | format and secrets, shell (ShellCheck, shfmt, bats), static (detekt, lint, stability), test, assemble (with APK size) |
+| `nightly.yml` | push to `next`                  | Signed nightly, rolling `nightly` prerelease                                                                          |
+| `release.yml` | tag `vX.Y.Z` on `next`          | Signed release, GitHub release, optional Maestro E2E                                                                  |
 
 - The Gradle cache is read-only except on `next`. The configuration cache is stored encrypted with
   the secret `GRADLE_ENCRYPTION_KEY`.
@@ -544,7 +544,8 @@ SHA with a version comment, a composite setup action, least-privilege `permissio
   `SHA256SUMS`. The names let Obtainium and the future updater pick the right APK. Notes come from
   the Conventional Commits since the previous tag.
 - Signing secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
-  `ANDROID_KEY_PASSWORD`. `.github/scripts/decode-keystore.sh` fails when one is missing.
+  `ANDROID_KEY_PASSWORD`. `.github/scripts/decode-keystore.sh` fails when one is missing for a
+  release; nightly passes `--optional` and falls back to the debug key when none is set.
 
 ## Changelog
 

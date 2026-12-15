@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: nightly
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -40,8 +40,8 @@ jobs:
           echo "TACHI_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
           echo "TACHI_VERSION_NAME=nightly-$(date -u +%Y%m%d)-$sha" >> "$GITHUB_ENV"
 
-      - name: Decode keystore
-        run: .github/scripts/decode-keystore.sh
+      - name: Decode keystore (optional)
+        run: .github/scripts/decode-keystore.sh --optional
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}

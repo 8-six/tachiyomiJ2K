@@ -260,6 +260,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- CI and build hardening from `grafana-android`: Gradle resolves Maven Central artifacts from
+  Google's mirror first and keeps Central as fallback, and retries 429/5xx answers with a longer
+  exponential backoff; `checkComposeStability` now depends on every Kotlin compilation and CI passes
+  `-Ptachi.composeReports=true`; the new shell job runs ShellCheck, shfmt and bats on the CI scripts
+  and hooks; `.github/scripts` uses strict bash style with tests, `decode-keystore.sh --optional`
+  lets nightly fall back to the debug key, and nightly cancels an older run on a new push. APK size
+  budget is unchanged.
 - Schema 3 migration (`2.sqm`, v2 to v3) adds `work_custom_info` and `work_custom_genre`;
   `LibraryMigrationTest` migrates v1 to v3 and v2 to v3, and `verifyMainTachiDatabaseMigration`
   passes. Backup restore writes both tables and keeps the 4 MiB cover cap enforced by the schema

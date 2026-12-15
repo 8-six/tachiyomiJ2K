@@ -1,4 +1,15 @@
 #!/usr/bin/env bash
-set -euo pipefail
+#
+# pre-push.sh - Run the static checks and the JVM tests before a push.
+#
+# Usage: pre-push.sh
+#
 
-./gradlew --quiet quality unitTest
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    ./gradlew --quiet quality unitTest
+}
+
+main "$@"

@@ -9,6 +9,8 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Google's mirror of Maven Central: no 429 rate limit on CI runners. Central stays as the fallback.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -25,6 +27,8 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Google's mirror of Maven Central: no 429 rate limit on CI runners. Central stays as the fallback.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         // Injekt is published only on JitPack. Extensions resolve it at runtime from the host.
         maven("https://jitpack.io") {

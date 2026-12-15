@@ -51,7 +51,8 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             tasks.register<ComposeStabilityCheckTask>("checkComposeStability") {
                 group = "verification"
                 description = "Fails when a *Screen or *Content composable has an unstable parameter."
-                dependsOn("compileDebugKotlin")
+                // Every Kotlin compilation writes into the same reports folder, so wait for all of them.
+                dependsOn(tasks.withType<KotlinCompile>())
                 enabledByProperty.set(reportsEnabled)
                 reportDirectory.set(reports)
                 result.set(layout.buildDirectory.file("reports/compose-stability.txt"))

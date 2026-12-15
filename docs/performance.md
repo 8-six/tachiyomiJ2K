@@ -3,6 +3,46 @@
 Record every measurement here, newest first, with the commit, the date and the machine or device.
 See AGENTS.md, section Performance, for the layers and the regression procedure.
 
+## Device measurements on Moto G53 (debug build)
+
+Device: Motorola moto g53 5G (`penang`), Android 14 (SDK 34), arm64-v8a, 720x1600 at 280 dpi,
+2026-12-15. Build: `eu.kanade.tachiyomi.debug` version 0.1.0-debug, commit `ecc4b480c`, debug (no
+R8), animations 1.0. Measurements ran through `phone -s moto`; the timing logs were temporary
+debug-only instrumentation, removed before the documentation commit, and the device app and temp
+files were deleted at the end.
+
+Migration: repository `plan` and `apply` in `MOVE` mode on a seeded SQLite database (schema v2
+migrated to v3 on launch), driven by a temporary debug broadcast. Each kind had 5 fresh
+source/destination pairs: manga `197` chapters (from `Infinite Mage`), novel `1315` chapters (from
+`A Will Eternal`), 1 category, 1 tracking entry, and 4 novel history entries. Times are
+`System.nanoTime` around the repository calls; the UI frame that taps the button is not included.
+
+| Kind  | Chapters | Plan median | Plan min–max (ms) | Apply median | Apply min–max (ms) | Written |
+| ----- | -------: | ----------: | ----------------- | -----------: | ------------------ | ------: |
+| Manga |      197 |  240.929 ms | 235.485–511.169   |    47.004 ms | 45.583–71.588      |     197 |
+| Novel |     1315 |  519.779 ms | 518.721–652.024   |   240.657 ms | 228.703–267.983    |    1315 |
+
+The first pair of each kind ran cold: manga plan 511.169 ms and apply 71.588 ms; novel plan 652.024
+ms and apply 267.983 ms.
+
+Readers: local fixtures only. `Perf Manga` had 8 CBZ chapters with three 188 KiB JPEG pages each;
+`Perf Novel` had 8 EPUB chapters of 16,880 HTML characters (16,478 parsed characters, 479 lines).
+Open starts at the chapter tap in the entry screen; chapter switch starts at the chapter-bar tap.
+Both end after the content is laid out and one frame elapses. The fixture `sourceOrder` made
+`Previous chapter` the enabled forward button; both buttons call the same move path.
+
+| Interaction                    | Samples |  Median |     Min |     Max |
+| ------------------------------ | ------: | ------: | ------: | ------: |
+| Manga open (warm, Chapter 1)   |       5 | 254.878 | 236.914 | 271.899 |
+| Manga open (first, cold)       |       1 | 818.801 |         |         |
+| Manga chapter switch (7 moves) |       7 | 174.970 | 154.148 | 209.347 |
+| Novel open (warm, Chapter 1)   |       5 | 229.800 | 171.836 | 248.599 |
+| Novel open (first, cold)       |       1 | 362.994 |         |         |
+| Novel chapter switch (7 moves) |       7 | 156.000 | 139.488 | 171.132 |
+
+Remote/network reader latency and prefetch timing were not measured. The earlier A54 section below
+remains the only startup, memory and frame timing set.
+
 ## Device measurements on A54 (debug build)
 
 Device: Samsung SM-A546E (A54), Android 16, arm64-v8a, 2026-12-15. Build:
@@ -35,8 +75,8 @@ percentiles and janky frames.
 | Manga reader, `MangaUiFixture` page swipes (8 swipes) |    754 |  2.0% | 6 ms |  8 ms |  9 ms | 13 ms |
 
 The app used synthetic local fixtures for the readers. Reader open and chapter switch latency was
-not timed directly; only memory and frame stats were measured. The A54 library has imported J2K
-works plus synthetic fixtures.
+not timed directly on the A54; only memory and frame stats were measured. The A54 library has
+imported J2K works plus synthetic fixtures.
 
 ## Build times
 

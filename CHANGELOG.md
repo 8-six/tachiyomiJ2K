@@ -260,6 +260,12 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Device measurements on a Motorola moto g53 5G (Android 14, debug `ecc4b480c`) with synthetic local
+  fixtures: migration `MOVE` median plan/apply was 240.929/47.004 ms for 197 chapters and
+  519.779/240.657 ms for 1315 chapters. Warm reader open median was 254.878 ms (manga) and 229.800
+  ms (novel); chapter switch median was 174.970 ms (manga) and 156.000 ms (novel). Timing logs were
+  temporary debug instrumentation, removed before the commit; results and method are in
+  `docs/performance.md`.
 - CI and build hardening from `grafana-android`: Gradle resolves Maven Central artifacts from
   Google's mirror first and keeps Central as fallback, and retries 429/5xx answers with a longer
   exponential backoff; `checkComposeStability` now depends on every Kotlin compilation and CI passes

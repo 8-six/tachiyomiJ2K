@@ -1,0 +1,17 @@
+CREATE TABLE work_custom_info (
+    work_id INTEGER NOT NULL PRIMARY KEY REFERENCES work(id) ON DELETE CASCADE,
+    title TEXT,
+    artist TEXT,
+    author TEXT,
+    description TEXT,
+    status INTEGER,
+    genres_overridden INTEGER NOT NULL DEFAULT 0,
+    cover BLOB CHECK(cover IS NULL OR length(cover) <= 4194304)
+);
+
+CREATE TABLE work_custom_genre (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    PRIMARY KEY(work_id, position)
+);

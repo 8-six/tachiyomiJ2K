@@ -3,12 +3,15 @@ package eu.kanade.tachiyomi.core.data.migration
 import eu.kanade.tachiyomi.core.data.HistoryRecord
 import eu.kanade.tachiyomi.core.data.LibrarySnapshotReader
 import eu.kanade.tachiyomi.core.data.TrackingRecord
+import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationCandidateRanker
+import eu.kanade.tachiyomi.domain.migration.MigrationCustomInfo
 import eu.kanade.tachiyomi.domain.migration.MigrationDestination
+import eu.kanade.tachiyomi.domain.migration.MigrationEnhancedTracker
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
@@ -27,6 +30,7 @@ class MigrationRepository(
     private val ioDispatcher: CoroutineDispatcher,
     private val onlineSource: MigrationOnlineSource? = null,
     private val downloadRelocator: MigrationDownloadRelocator? = null,
+    private val enhancedTrackers: List<MigrationEnhancedTracker> = emptyList(),
 ) : MigrationStore {
     private val libraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(libraryQueries)
@@ -180,6 +184,7 @@ class MigrationRepository(
                             destination = destinationRecord.toMigrationDestination(),
                             mode = mode,
                             now = now,
+                            enhancedTrackers = enhancedTrackers,
                         )
                 ) {
                     is MigrationPlanningResult.Planned -> {
@@ -222,6 +227,8 @@ class MigrationRepository(
             history = history.map { it.toMigrationReadHistory() },
             tracking = tracking.map { it.toMigrationTracking() },
             downloadedChapterPaths = downloadedChapterPaths,
+            customInfo = customInfo?.takeIf { it.hasMetadataOverrides }?.toMigrationCustomInfo(),
+            hasCustomCover = customInfo?.hasCover == true,
         )
 
     private fun WorkRecord.toMigrationDestination(): MigrationDestination =
@@ -244,6 +251,16 @@ class MigrationRepository(
             chapterPath = chapterPath,
             lastRead = lastRead,
             readDuration = readDuration,
+        )
+
+    private fun WorkCustomInfo.toMigrationCustomInfo(): MigrationCustomInfo =
+        MigrationCustomInfo(
+            title = title,
+            author = author,
+            artist = artist,
+            description = description,
+            genres = genres,
+            status = status,
         )
 
     private fun TrackingRecord.toMigrationTracking(): MigrationTracking =

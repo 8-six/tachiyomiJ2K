@@ -44,6 +44,7 @@ internal class LegacyBackupEncoder {
     ): LegacyWork {
         val work = record.work
         val metadata = record.metadata
+        val custom = record.customInfo
 
         return LegacyWork(
             source = work.key.sourceId,
@@ -76,6 +77,14 @@ internal class LegacyBackupEncoder {
                     )
                 },
             contentType = contentTypeFor(work.kind),
+            customStatus = custom?.status,
+            customTitle = custom?.title,
+            customArtist = custom?.artist,
+            customAuthor = custom?.author,
+            customDescription = custom?.description,
+            customGenre = custom?.genres,
+            customCover = custom?.cover?.bytes,
+            customGenresOverridden = custom?.genres?.let { true },
         )
     }
 

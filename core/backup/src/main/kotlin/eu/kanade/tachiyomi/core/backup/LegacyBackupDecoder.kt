@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.core.data.CategoryRecord
 import eu.kanade.tachiyomi.core.data.HistoryRecord
 import eu.kanade.tachiyomi.core.data.LibraryState
 import eu.kanade.tachiyomi.core.data.TrackingRecord
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
+import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.data.WorkMetadata
 import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.domain.Chapter
@@ -130,6 +132,7 @@ internal class LegacyBackupDecoder {
             )
         val history = decodeHistory(entry, location, ignored)
         val tracking = decodeTracking(entry, location, ignored)
+        val customInfo = decodeCustomInfo(entry, location, ignored)
         val metadata =
             WorkMetadata(
                 author = entry.author,
@@ -156,6 +159,59 @@ internal class LegacyBackupDecoder {
             chapters = chapters,
             history = history,
             tracking = tracking,
+            customInfo = customInfo,
+        )
+    }
+
+    private fun decodeCustomInfo(
+        entry: LegacyWork,
+        location: String,
+        ignored: MutableList<BackupIgnoredItem>,
+    ): WorkCustomInfo? {
+        val rawCover = entry.customCover?.takeIf { it.isNotEmpty() }
+        val cover =
+            when {
+                rawCover == null -> {
+                    null
+                }
+
+                rawCover.size > WorkCustomCover.MAX_BYTES -> {
+                    ignored +=
+                        BackupIgnoredItem(
+                            location = "$location custom cover",
+                            reason = "custom cover exceeds ${WorkCustomCover.MAX_BYTES} bytes",
+                        )
+                    null
+                }
+
+                else -> {
+                    WorkCustomCover(rawCover)
+                }
+            }
+
+        val title = entry.customTitle?.takeIf { it.isNotBlank() }
+        val status = entry.customStatus?.takeIf { it > 0 }
+        val genres =
+            if (entry.customGenresOverridden == true) entry.customGenre.orEmpty() else entry.customGenre
+        val hasFields =
+            title != null ||
+                entry.customArtist != null ||
+                entry.customAuthor != null ||
+                entry.customDescription != null ||
+                genres != null ||
+                status != null
+
+        if (!hasFields && cover == null) return null
+
+        return WorkCustomInfo(
+            title = title,
+            author = entry.customAuthor,
+            artist = entry.customArtist,
+            description = entry.customDescription,
+            genres = genres,
+            status = status,
+            cover = cover,
+            hasCover = cover != null,
         )
     }
 

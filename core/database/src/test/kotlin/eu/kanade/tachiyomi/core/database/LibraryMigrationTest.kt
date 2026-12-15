@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 
 class LibraryMigrationTest {
     @Test
-    fun `migration 1 to 2 keeps old works and chapters and adds the backup tables`() {
+    fun `migration 1 to 3 keeps old works and chapters and adds the backup and custom tables`() {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             createVersionOneSchema(driver)
             driver.execute(null, INSERT_OLD_WORK, 0)
@@ -17,7 +17,7 @@ class LibraryMigrationTest {
             TachiDatabase.Schema.migrate(
                 driver = driver,
                 oldVersion = 1,
-                newVersion = 2,
+                newVersion = 3,
             )
 
             val queries = TachiDatabase(driver).libraryQueries
@@ -35,6 +35,35 @@ class LibraryMigrationTest {
             assertEquals(0, queries.categories().executeAsList().size)
             assertEquals(0, queries.historyByWork(work.id).executeAsList().size)
             assertEquals(0, queries.trackingByWork(work.id).executeAsList().size)
+            assertNull(queries.customInfoByWork(work.id).executeAsOneOrNull())
+            assertEquals(0, queries.customGenresByWork(work.id).executeAsList().size)
+        }
+    }
+
+    @Test
+    fun `migration 2 to 3 keeps works written before the custom tables`() {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+            createVersionOneSchema(driver)
+            TachiDatabase.Schema.migrate(
+                driver = driver,
+                oldVersion = 1,
+                newVersion = 2,
+            )
+            driver.execute(null, INSERT_OLD_WORK, 0)
+            driver.execute(null, INSERT_OLD_CHAPTER, 0)
+
+            TachiDatabase.Schema.migrate(
+                driver = driver,
+                oldVersion = 2,
+                newVersion = 3,
+            )
+
+            val queries = TachiDatabase(driver).libraryQueries
+            val work = queries.workByKey(1901, "/manga/old").executeAsOne()
+
+            assertEquals("Old work", work.title)
+            assertEquals("/manga/old/ch1", queries.chapterByKey(work.id, "/manga/old/ch1").executeAsOne().path)
+            assertNull(queries.customInfoByWork(work.id).executeAsOneOrNull())
         }
     }
 

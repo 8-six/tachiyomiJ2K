@@ -27,10 +27,10 @@ internal class LibrarySnapshotReader(
             queries.works().executeAsList().map(::workChapters)
         }
 
-    fun read(): LibraryState =
+    fun read(includeCovers: Boolean = false): LibraryState =
         queries.transactionWithResult {
             val categories = queries.categories().executeAsList().map(::mapCategory)
-            val works = queries.works().executeAsList().map(::mapWorkRecord)
+            val works = queries.works().executeAsList().map { row -> mapWorkRecord(row, includeCovers) }
 
             LibraryState(categories = categories, works = works)
         }
@@ -49,7 +49,10 @@ internal class LibrarySnapshotReader(
         return WorkChapters(work, chapters)
     }
 
-    private fun mapWorkRecord(row: WorkRow): WorkRecord {
+    private fun mapWorkRecord(
+        row: WorkRow,
+        includeCovers: Boolean,
+    ): WorkRecord {
         val kind = MediaKind.valueOf(row.kind)
         val work =
             mapWork(
@@ -59,18 +62,7 @@ internal class LibrarySnapshotReader(
                 kind = row.kind,
                 favorite = row.favorite,
             )
-        val metadata =
-            WorkMetadata(
-                author = row.author,
-                artist = row.artist,
-                description = row.description,
-                genres = queries.genresByWork(row.id).executeAsList(),
-                status = row.status.toInt(),
-                thumbnailUrl = row.thumbnail_url,
-                dateAdded = row.date_added,
-                chapterFlags = row.chapter_flags.toInt(),
-                viewerFlags = row.viewer_flags.toInt(),
-            )
+        val metadata = mapMetadata(queries, row)
         val categoryKeys =
             queries
                 .categoriesByWork(row.id)
@@ -91,6 +83,7 @@ internal class LibrarySnapshotReader(
                 }
 
         val tracking = queries.trackingByWork(row.id).executeAsList().map(::mapTracking)
+        val customInfo = mapCustomInfo(queries, row.id, includeCovers)
 
         return WorkRecord(
             work = work,
@@ -99,6 +92,7 @@ internal class LibrarySnapshotReader(
             chapters = chapters,
             history = history,
             tracking = tracking,
+            customInfo = customInfo,
         )
     }
 
@@ -166,3 +160,64 @@ internal class LibrarySnapshotReader(
         )
     }
 }
+
+private fun mapMetadata(
+    queries: LibraryQueries,
+    row: WorkRow,
+): WorkMetadata =
+    WorkMetadata(
+        author = row.author,
+        artist = row.artist,
+        description = row.description,
+        genres = queries.genresByWork(row.id).executeAsList(),
+        status = row.status.toInt(),
+        thumbnailUrl = row.thumbnail_url,
+        dateAdded = row.date_added,
+        chapterFlags = row.chapter_flags.toInt(),
+        viewerFlags = row.viewer_flags.toInt(),
+    )
+
+private fun mapCustomInfo(
+    queries: LibraryQueries,
+    workId: Long,
+    includeCovers: Boolean,
+): WorkCustomInfo? =
+    if (includeCovers) {
+        queries.customInfoWithCoverByWork(workId).executeAsOneOrNull()?.let { info ->
+            WorkCustomInfo(
+                title = info.title,
+                author = info.author,
+                artist = info.artist,
+                description = info.description,
+                genres = customGenres(queries, workId, info.genres_overridden != 0L),
+                status = info.status?.toInt(),
+                cover = toCustomCover(info.cover),
+                hasCover = info.has_cover != 0L,
+            )
+        }
+    } else {
+        queries.customInfoByWork(workId).executeAsOneOrNull()?.let { info ->
+            WorkCustomInfo(
+                title = info.title,
+                author = info.author,
+                artist = info.artist,
+                description = info.description,
+                genres = customGenres(queries, workId, info.genres_overridden != 0L),
+                status = info.status?.toInt(),
+                hasCover = info.has_cover != 0L,
+            )
+        }
+    }
+
+private fun toCustomCover(bytes: ByteArray?): WorkCustomCover? = bytes?.let(::WorkCustomCover)
+
+private fun customGenres(
+    queries: LibraryQueries,
+    workId: Long,
+    isOverridden: Boolean,
+): List<String>? =
+    if (isOverridden) {
+        queries.customGenresByWork(workId).executeAsList()
+    } else {
+        null
+    }

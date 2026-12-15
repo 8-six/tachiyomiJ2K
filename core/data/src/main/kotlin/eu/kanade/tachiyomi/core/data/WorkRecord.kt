@@ -10,4 +10,5 @@ data class WorkRecord(
     val chapters: List<Chapter> = emptyList(),
     val history: List<HistoryRecord> = emptyList(),
     val tracking: List<TrackingRecord> = emptyList(),
+    val customInfo: WorkCustomInfo? = null,
 )

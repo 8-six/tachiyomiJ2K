@@ -25,6 +25,24 @@ CREATE TABLE work_genre (
     PRIMARY KEY(work_id, position)
 );
 
+CREATE TABLE work_custom_info (
+    work_id INTEGER NOT NULL PRIMARY KEY REFERENCES work(id) ON DELETE CASCADE,
+    title TEXT,
+    artist TEXT,
+    author TEXT,
+    description TEXT,
+    status INTEGER,
+    genres_overridden INTEGER NOT NULL DEFAULT 0,
+    cover BLOB CHECK(cover IS NULL OR length(cover) <= 4194304)
+);
+
+CREATE TABLE work_custom_genre (
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    PRIMARY KEY(work_id, position)
+);
+
 CREATE TABLE category (
     id INTEGER NOT NULL PRIMARY KEY,
     name TEXT NOT NULL CHECK(length(name) > 0),
@@ -103,6 +121,30 @@ SELECT name FROM work_genre WHERE work_id = ? ORDER BY position;
 
 deleteWorkGenres:
 DELETE FROM work_genre WHERE work_id = ?;
+
+customInfoByWork:
+SELECT title, artist, author, description, status, genres_overridden,
+       CASE WHEN cover IS NULL THEN 0 ELSE 1 END AS has_cover
+FROM work_custom_info WHERE work_id = ?;
+
+customInfoWithCoverByWork:
+SELECT title, artist, author, description, status, genres_overridden, cover,
+       CASE WHEN cover IS NULL THEN 0 ELSE 1 END AS has_cover
+FROM work_custom_info WHERE work_id = ?;
+
+customGenresByWork:
+SELECT name FROM work_custom_genre WHERE work_id = ? ORDER BY position;
+
+insertWorkCustomInfo:
+INSERT OR REPLACE INTO work_custom_info(
+    work_id, title, artist, author, description, status, genres_overridden, cover
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteWorkCustomGenres:
+DELETE FROM work_custom_genre WHERE work_id = ?;
+
+insertWorkCustomGenre:
+INSERT INTO work_custom_genre(work_id, position, name) VALUES (?, ?, ?);
 
 insertWorkGenre:
 INSERT INTO work_genre(work_id, position, name) VALUES (?, ?, ?);

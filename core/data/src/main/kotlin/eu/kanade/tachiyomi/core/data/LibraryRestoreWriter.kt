@@ -152,6 +152,7 @@ internal class LibraryRestoreWriter(
 
         val workId = writeWork(record, existing)
 
+        record.customInfo?.let { customInfo -> restoreCustomInfo(workId = workId, customInfo = customInfo) }
         restoreMemberships(
             workId = workId,
             workKey = workKey,
@@ -256,6 +257,34 @@ internal class LibraryRestoreWriter(
         }
 
         return chapters.size
+    }
+
+    private fun restoreCustomInfo(
+        workId: Long,
+        customInfo: WorkCustomInfo,
+    ) {
+        val existingCover = queries.customInfoWithCoverByWork(workId).executeAsOneOrNull()?.cover
+        val cover = customInfo.cover?.bytes ?: existingCover
+
+        queries.insertWorkCustomInfo(
+            work_id = workId,
+            title = customInfo.title,
+            artist = customInfo.artist,
+            author = customInfo.author,
+            description = customInfo.description,
+            status = customInfo.status?.toLong(),
+            genres_overridden = if (customInfo.genres == null) 0L else 1L,
+            cover = cover,
+        )
+        queries.deleteWorkCustomGenres(workId)
+
+        for ((index, genre) in customInfo.genres.orEmpty().withIndex()) {
+            queries.insertWorkCustomGenre(
+                work_id = workId,
+                position = index.toLong(),
+                name = genre,
+            )
+        }
     }
 
     private fun restoreMemberships(

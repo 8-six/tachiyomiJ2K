@@ -7,6 +7,33 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Migration enhanced tracking and custom metadata (`:core/domain`, `:core/data`, `:core/database`,
+  `:core/backup`): `MigrationEnhancedTracker` mirrors the J2K acceptance check. In the planner, a
+  source-origin track whose `tracking_url` equals the source path is rewritten to the destination
+  path when a tracker accepts both source and destination, and is dropped when the tracker accepts
+  the source but not the destination; existing destination identity wins over an enhanced source
+  track, and tracks with another URL are copied unchanged. `MigrationRepository` accepts the tracker
+  list, though Tachi has no tracker service implementation yet so the app currently passes none.
+  Custom metadata is modelled by `WorkCustomInfo` and size-capped `WorkCustomCover` (4 MiB):
+  nullable title, author, artist, description and status, a nullable genre list (empty hides
+  genres), and optional cover bytes. Schema version 3 (`2.sqm`) adds `work_custom_info` and
+  `work_custom_genre`. Snapshots used by migration read only whether a cover exists; the full
+  snapshot loads bytes for backup. The J2K backup fields 602/800/801/802/804/805 are read and
+  written, plus Tachi-only fields 1000 (cover bytes) and 1001 (genres-overridden flag) so an empty
+  genre override survives a roundtrip; J2K ignores the extra fields. J2K no-override markers (blank
+  title, non-positive custom status) become absent overrides, an oversized cover is ignored and
+  reported, and restoring custom info without cover bytes keeps an existing cover. The migration
+  plan carries custom info and cover presence, and the writer copies metadata, genres and cover
+  bytes from the source row inside the same transaction, preserving destination metadata when the
+  source has only a cover. Tests: `MigrationPlannerTest` (11), `MigrationCustomInfoTest` (3),
+  `LibraryBackupCustomInfoTest` (5), `LibraryMigrationTest` (2); the full gate passed on 2026-12-15
+  (app 64, core:domain 218, core:data 59, core:backup 16 with 1 pre-existing skipped test,
+  core:database 2, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug build and
+  two seeded local works, Migrate -> Move copied title, artist, author, description, status, two
+  custom genres and the five cover bytes to the destination rows and unfavorited the source. Editing
+  and displaying custom info in the UI, real tracker services, and SAF backup validation of these
+  fields were not tested.
+
 - FlareSolverr preferences (`:app`, `:core:network`): `PreferencesNetworkConfig` reads
   `flaresolverr_enabled`, `flaresolverr_url` and `flaresolverr_timeout` from the default shared
   preferences using the J2K keys, so an existing J2K setting keeps its value and changes apply on
@@ -203,6 +230,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Schema 3 migration (`2.sqm`, v2 to v3) adds `work_custom_info` and `work_custom_genre`;
+  `LibraryMigrationTest` migrates v1 to v3 and v2 to v3, and `verifyMainTachiDatabaseMigration`
+  passes. Backup restore writes both tables and keeps the 4 MiB cover cap enforced by the schema
+  check.
 - Manual WebView screen in `:feature:webview` (`WebViewScreen`, `WebViewContent`,
   `WebViewViewModel`): JavaScript and DOM storage enabled, shared app cookies, loading indicator,
   title from the page, load-failure message and Close action. A debug-only `DebugWebViewActivity`

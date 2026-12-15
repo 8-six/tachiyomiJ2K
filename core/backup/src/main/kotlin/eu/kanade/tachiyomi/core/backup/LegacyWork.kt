@@ -30,5 +30,14 @@ internal data class LegacyWork(
     @ProtoNumber(102) val brokenHistory: List<LegacyBrokenHistory> = emptyList(),
     @ProtoNumber(103) val viewerFlags: Int? = null,
     @ProtoNumber(104) val history: List<LegacyHistory> = emptyList(),
+    @ProtoNumber(602) val customStatus: Int? = null,
+    @ProtoNumber(800) val customTitle: String? = null,
+    @ProtoNumber(801) val customArtist: String? = null,
+    @ProtoNumber(802) val customAuthor: String? = null,
+    @ProtoNumber(804) val customDescription: String? = null,
+    @ProtoNumber(805) val customGenre: List<String>? = null,
     @ProtoNumber(900) val contentType: Int = 0,
+    // Tachi-only fields; J2K ignores unknown protobuf fields.
+    @ProtoNumber(1000) val customCover: ByteArray? = null,
+    @ProtoNumber(1001) val customGenresOverridden: Boolean? = null,
 )

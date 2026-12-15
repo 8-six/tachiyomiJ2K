@@ -44,7 +44,7 @@ class LibraryRepository(
 
     suspend fun fullSnapshot(): LibraryState =
         withContext(ioDispatcher) {
-            snapshotReader.read()
+            snapshotReader.read(includeCovers = true)
         }
 
     suspend fun restoreMissing(entries: List<WorkChapters>): Unit =

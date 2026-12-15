@@ -231,6 +231,125 @@ class MigrationPlannerTest {
     }
 
     @Test
+    fun `enhanced tracking rewrites the url for an accepted destination and drops unsupported ones`() {
+        val source =
+            sourceWork(
+                chapters = listOf(chapter(path = "/s1", title = "Chapter 1", order = 1)),
+                tracking =
+                    listOf(
+                        MigrationTracking(syncId = 1, libraryId = 10, mediaId = 20, trackingUrl = "/source"),
+                        MigrationTracking(syncId = 2, libraryId = 10, mediaId = 21, trackingUrl = "/source"),
+                        MigrationTracking(syncId = 3, libraryId = 10, mediaId = 22, trackingUrl = "/elsewhere"),
+                    ),
+            )
+        val destination = candidateWork(chapters = listOf(chapter(path = "/d1", title = "Chapter 1", order = 1)))
+        val accepting =
+            MigrationEnhancedTracker { key -> key == WorkKey(1, "/source") || key == WorkKey(2, "/dest") }
+
+        val sourceOnly = MigrationEnhancedTracker { key -> key == WorkKey(1, "/source") }
+
+        val copied =
+            assertInstanceOf(
+                MigrationPlanningResult.Planned::class.java,
+                MigrationPlanner.plan(
+                    source = source,
+                    destination = destination,
+                    mode = MigrationMode.MOVE,
+                    now = 1000,
+                    enhancedTrackers = listOf(accepting),
+                ),
+            ).plan
+        val dropped =
+            assertInstanceOf(
+                MigrationPlanningResult.Planned::class.java,
+                MigrationPlanner.plan(
+                    source = source,
+                    destination = destination,
+                    mode = MigrationMode.MOVE,
+                    now = 1000,
+                    enhancedTrackers = listOf(sourceOnly),
+                ),
+            ).plan
+
+        assertEquals(
+            listOf(1 to "/dest", 2 to "/dest", 3 to "/elsewhere"),
+            copied.tracking.map { it.syncId to it.trackingUrl },
+        )
+        assertEquals(
+            listOf(3 to "/elsewhere"),
+            dropped.tracking.map { it.syncId to it.trackingUrl },
+        )
+    }
+
+    @Test
+    fun `destination tracking identity is kept over an enhanced source track`() {
+        val source =
+            sourceWork(
+                chapters = listOf(chapter(path = "/s1", title = "Chapter 1", order = 1)),
+                tracking =
+                    listOf(
+                        MigrationTracking(
+                            syncId = 1,
+                            libraryId = 10,
+                            mediaId = 20,
+                            trackingUrl = "/source",
+                            lastChapterRead = 9f,
+                        ),
+                    ),
+            )
+        val destination =
+            candidateWork(
+                chapters = listOf(chapter(path = "/d1", title = "Chapter 1", order = 1)),
+                tracking =
+                    listOf(
+                        MigrationTracking(
+                            syncId = 1,
+                            libraryId = 30,
+                            mediaId = 40,
+                            trackingUrl = "/dest-existing",
+                            lastChapterRead = 2f,
+                        ),
+                    ),
+            )
+        val sourceOnly = MigrationEnhancedTracker { key -> key == WorkKey(1, "/source") }
+
+        val plan =
+            assertInstanceOf(
+                MigrationPlanningResult.Planned::class.java,
+                MigrationPlanner.plan(
+                    source = source,
+                    destination = destination,
+                    mode = MigrationMode.MOVE,
+                    now = 1000,
+                    enhancedTrackers = listOf(sourceOnly),
+                ),
+            ).plan
+        val track = plan.tracking.single()
+
+        assertEquals(30L, track.libraryId)
+        assertEquals("/dest-existing", track.trackingUrl)
+        assertEquals(9f, track.lastChapterRead)
+    }
+
+    @Test
+    fun `custom info and cover flag are copied into the plan`() {
+        val custom = MigrationCustomInfo(title = "My title", genres = emptyList(), status = 2)
+        val source =
+            MigrationSource(
+                work = Work(key = WorkKey(1, "/source"), title = "Obra", kind = MediaKind.MANGA, isFavorite = true),
+                chapters = listOf(chapter(path = "/s1", title = "Chapter 1", order = 1)),
+                customInfo = custom,
+                hasCustomCover = true,
+            )
+        val destination = candidateWork(chapters = listOf(chapter(path = "/d1", title = "Chapter 1", order = 1)))
+
+        val plan = plan(source = source, destination = destination)
+
+        assertEquals(custom, plan.customInfo)
+        assertTrue(plan.hasCustomCover)
+    }
+
+    @Test
     fun `another format or the same work is rejected`() {
         val source =
             sourceWork(chapters = listOf(chapter(path = "/s1", title = "Chapter 1", order = 1)))

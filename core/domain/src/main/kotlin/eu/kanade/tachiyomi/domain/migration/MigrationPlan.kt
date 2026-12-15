@@ -15,6 +15,8 @@ data class MigrationPlan(
     val downloads: List<MigrationDownload>,
     val unmatched: MigrationUnmatched,
     val conflicts: List<MigrationConflict>,
+    val customInfo: MigrationCustomInfo? = null,
+    val hasCustomCover: Boolean = false,
 ) {
     init {
         require(source.kind == destination.kind) {

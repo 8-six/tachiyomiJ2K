@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.domain.migration
 
 import eu.kanade.tachiyomi.core.domain.Work
+import eu.kanade.tachiyomi.core.domain.WorkKey
 
 object MigrationPlanner {
     fun plan(
@@ -8,6 +9,7 @@ object MigrationPlanner {
         destination: MigrationDestination,
         mode: MigrationMode,
         now: Long,
+        enhancedTrackers: List<MigrationEnhancedTracker> = emptyList(),
     ): MigrationPlanningResult {
         val rejection = rejectionFor(source = source, destination = destination)
 
@@ -31,7 +33,14 @@ object MigrationPlanner {
                 conflicts = conflicts,
             )
         val downloads = mapDownloads(source = source, sourceToDestination = mapped.sourceToDestination)
-        val tracking = mergeTracking(source = source.tracking, destination = destination.tracking)
+        val tracking =
+            mergeTracking(
+                source = source.tracking,
+                destination = destination.tracking,
+                sourceKey = source.work.key,
+                destinationKey = destination.candidate.key,
+                enhancedTrackers = enhancedTrackers,
+            )
         val categories = source.categories.filter { it.isNotBlank() }.distinct()
         val unmatched =
             MigrationUnmatched(
@@ -43,13 +52,7 @@ object MigrationPlanner {
         return MigrationPlanningResult.Planned(
             MigrationPlan(
                 source = source.work,
-                destination =
-                    Work(
-                        key = destination.candidate.key,
-                        title = destination.candidate.title,
-                        kind = source.work.kind,
-                        isFavorite = true,
-                    ),
+                destination = destinationWork(source = source, destination = destination),
                 destinationAuthor = destination.candidate.author,
                 destinationDateAdded = if (mode == MigrationMode.MOVE) source.dateAdded else now,
                 mode = mode,
@@ -60,9 +63,22 @@ object MigrationPlanner {
                 downloads = downloads.entries,
                 unmatched = unmatched,
                 conflicts = conflicts,
+                customInfo = source.customInfo,
+                hasCustomCover = source.hasCustomCover,
             ),
         )
     }
+
+    private fun destinationWork(
+        source: MigrationSource,
+        destination: MigrationDestination,
+    ): Work =
+        Work(
+            key = destination.candidate.key,
+            title = destination.candidate.title,
+            kind = source.work.kind,
+            isFavorite = true,
+        )
 
     private fun rejectionFor(
         source: MigrationSource,
@@ -206,6 +222,9 @@ object MigrationPlanner {
     private fun mergeTracking(
         source: List<MigrationTracking>,
         destination: List<MigrationTracking>,
+        sourceKey: WorkKey,
+        destinationKey: WorkKey,
+        enhancedTrackers: List<MigrationEnhancedTracker>,
     ): List<MigrationTracking> {
         val bySync = linkedMapOf<Int, MigrationTracking>()
 
@@ -216,15 +235,41 @@ object MigrationPlanner {
         for (track in source) {
             val existing = bySync[track.syncId]
 
-            bySync[track.syncId] =
-                if (existing == null) {
-                    track
-                } else {
+            if (existing == null) {
+                val migrated =
+                    migrateEnhancedTracking(
+                        track = track,
+                        sourceKey = sourceKey,
+                        destinationKey = destinationKey,
+                        enhancedTrackers = enhancedTrackers,
+                    )
+
+                if (migrated != null) bySync[track.syncId] = migrated
+            } else {
+                bySync[track.syncId] =
                     existing.copy(lastChapterRead = maxOf(a = existing.lastChapterRead, b = track.lastChapterRead))
-                }
+            }
         }
 
         return bySync.values.sortedBy { it.syncId }
+    }
+
+    private fun migrateEnhancedTracking(
+        track: MigrationTracking,
+        sourceKey: WorkKey,
+        destinationKey: WorkKey,
+        enhancedTrackers: List<MigrationEnhancedTracker>,
+    ): MigrationTracking? {
+        val service =
+            enhancedTrackers.firstOrNull { tracker ->
+                track.trackingUrl == sourceKey.path && tracker.accepts(sourceKey)
+            } ?: return track
+
+        return if (service.accepts(destinationKey)) {
+            track.copy(trackingUrl = destinationKey.path)
+        } else {
+            null
+        }
     }
 
     private data class HistoryMerge(

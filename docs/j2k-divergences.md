@@ -837,6 +837,49 @@ WorkManager, notifications and the notified set are wired.
   enable it. The device test used a protocol-compatible local server over reverse tunnels, not a
   real FlareSolverr instance or a real Cloudflare challenge.
 
+### D-67 Migration supports enhanced tracking and custom work metadata
+
+- **J2K**: `EnhancedTrackService` exposes `isTrackFrom` (`tracking_url` equals the work URL and the
+  service accepts the source) and `migrateTrack`, which returns `track.copy(tracking_url =
+  newManga.url)` only when the service accepts the new source, so `MigrationProcessAdapter` uses
+  `mapNotNull` and drops an unsupported destination track. Custom metadata lives in
+  `CustomMangaManager` as `edits.json` keyed by work id (title, author, artist, description, genre,
+  status -1 for no override), with the custom cover as a separate cache file. Backup carries fields
+  602 (status), 800 (title), 801 (artist), 802 (author), 804 (description) and 805 (genre), and
+  migration copies the custom info and cover file when the custom-info flag is on while the original
+  metadata stays in the database.
+- **Tachi**: `MigrationPlanner` takes a list of `MigrationEnhancedTracker` instances (a `fun
+  interface` over `WorkKey`) and applies the same rule: a track bound to the source path is
+  rewritten to the destination path when one tracker accepts both keys, dropped when the tracker
+  accepts the source but not the destination, and left unchanged otherwise; a destination track with
+  the same `syncId` keeps its own identity and only takes the higher `lastChapterRead`. Tachi has no
+  tracker services yet, so `MigrationRepository` accepts an injectable list and the app passes an
+  empty list; the rule is covered in JVM tests. Custom metadata is stored in SQLite tables
+  `work_custom_info` (nullable text fields, status, genres-overridden flag, cover BLOB capped at 4
+  MiB) and `work_custom_genre` (ordered names) via schema 3 (`2.sqm`), instead of an external JSON
+  file and cache file. `WorkCustomInfo`/`WorkCustomCover` replace the J2K file keyed by database id,
+  so a restored or imported work keeps its overrides with its WorkKey. Migration copies custom
+  metadata, genres and cover bytes to the destination row in the same transaction; when the source
+  has only a cover, destination metadata stays. Backups read and write the J2K field numbers above;
+  an absent cover keeps an existing cover on restore, and J2K no-override markers (blank title,
+  status 0 or -1) become null. Tachi adds field 1000 for cover bytes and field 1001 for the
+  genres-overridden flag, because protobuf cannot distinguish an absent repeated field from an empty
+  genre override; J2K ignores unknown fields. An oversized cover is ignored with a report entry
+  instead of failing the restore.
+- **Why**: the migration plan needs the same tracking behavior and the custom metadata must survive
+  backup and migration for both manga and novel works without reading all cover blobs when only the
+  presence is needed.
+- **Evidence**: `MigrationPlannerTest` (11), `MigrationCustomInfoTest` (3),
+  `LibraryBackupCustomInfoTest` (5), `LibraryMigrationTest` (2); the full gate passed on 2026-12-15
+  (BUILD SUCCESSFUL in 1m; app 64, core:domain 218, core:data 59, core:backup 16 with 1 pre-existing
+  skipped test, core:database 2, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the
+  debug build and a seeded library, Migrate -> Move on `Moto Custom Source` copied title, artist,
+  author, description, status, two genres and hex `0102030405` cover bytes to `Moto Custom Source
+  Dest` and unfavorited the source.
+- **Risk**: no tracker service is implemented in the app, so enhanced tracking has no real-service
+  validation; custom metadata has no editing or display UI yet, and a real SAF backup roundtrip of
+  custom fields was not run on a device.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

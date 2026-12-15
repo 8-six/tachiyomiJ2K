@@ -21,6 +21,8 @@ internal class MigrationPlanWriter(
         val categoryCount = linkCategories(workId, plan)
         val trackCount = writeTracking(workId, plan.tracking)
 
+        copyCustomInfo(plan, workId)
+
         if (plan.mode == MigrationMode.MOVE) {
             migrationQueries.favoriteWork(
                 favorite = false,
@@ -230,6 +232,58 @@ internal class MigrationPlanWriter(
         }
 
         return plan.categories.size
+    }
+
+    private fun copyCustomInfo(
+        plan: MigrationPlan,
+        workId: Long,
+    ) {
+        val metadata = plan.customInfo
+        val sourceWork = queries.workByKey(plan.source.key.sourceId, plan.source.key.path).executeAsOneOrNull()
+        val sourceInfo = sourceWork?.let { queries.customInfoWithCoverByWork(it.id).executeAsOneOrNull() }
+        val destinationInfo = queries.customInfoWithCoverByWork(workId).executeAsOneOrNull()
+        val sourceCover = if (plan.hasCustomCover) sourceInfo?.cover else null
+
+        when {
+            metadata == null && sourceCover == null -> {
+                return
+            }
+
+            metadata == null -> {
+                queries.insertWorkCustomInfo(
+                    work_id = workId,
+                    title = destinationInfo?.title,
+                    artist = destinationInfo?.artist,
+                    author = destinationInfo?.author,
+                    description = destinationInfo?.description,
+                    status = destinationInfo?.status,
+                    genres_overridden = destinationInfo?.genres_overridden ?: 0L,
+                    cover = sourceCover,
+                )
+            }
+
+            else -> {
+                queries.insertWorkCustomInfo(
+                    work_id = workId,
+                    title = metadata.title,
+                    artist = metadata.artist,
+                    author = metadata.author,
+                    description = metadata.description,
+                    status = metadata.status?.toLong(),
+                    genres_overridden = if (metadata.genres == null) 0L else 1L,
+                    cover = sourceCover ?: destinationInfo?.cover,
+                )
+                queries.deleteWorkCustomGenres(workId)
+
+                for ((index, genre) in metadata.genres.orEmpty().withIndex()) {
+                    queries.insertWorkCustomGenre(
+                        work_id = workId,
+                        position = index.toLong(),
+                        name = genre,
+                    )
+                }
+            }
+        }
     }
 
     private fun writeTracking(

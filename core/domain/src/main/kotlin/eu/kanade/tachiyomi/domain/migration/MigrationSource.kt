@@ -12,4 +12,6 @@ data class MigrationSource(
     val history: List<MigrationReadHistory> = emptyList(),
     val tracking: List<MigrationTracking> = emptyList(),
     val downloadedChapterPaths: Set<String> = emptySet(),
+    val customInfo: MigrationCustomInfo? = null,
+    val hasCustomCover: Boolean = false,
 )

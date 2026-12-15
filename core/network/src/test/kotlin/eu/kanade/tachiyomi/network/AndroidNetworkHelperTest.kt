@@ -267,6 +267,85 @@ class AndroidNetworkHelperTest {
     }
 
     @Test
+    fun `flare solverr settings are read per request`() {
+        val helper = AndroidNetworkHelper(context, config, noChallenge)
+
+        target.enqueue(MockResponse.Builder().body("first").build())
+        helper.client.newCall(Request.Builder().url(target.url("/one")).build()).execute().use { response ->
+            assertEquals(200, response.code)
+        }
+
+        config.isFlareSolverrEnabled = true
+        config.flareSolverrUrl = flare.url("/").toString()
+        val targetHost = target.url("/").host
+
+        target.enqueue(
+            MockResponse
+                .Builder()
+                .code(403)
+                .setHeader(name = "Server", value = "cloudflare")
+                .body("""<div id="challenge-error-title">challenge</div>""")
+                .build(),
+        )
+        target.enqueue(MockResponse.Builder().body("second").build())
+        flare.enqueue(MockResponse.Builder().body(flareSolution(targetHost)).build())
+
+        helper.client.newCall(Request.Builder().url(target.url("/two")).build()).execute().use { response ->
+            assertEquals(200, response.code)
+            assertEquals("second", response.body.string())
+        }
+
+        assertEquals(1, flare.requestCount)
+        assertEquals(3, target.requestCount)
+        helper.client.cache?.close()
+    }
+
+    @Test
+    fun `a blank flare solverr URL falls back to the built-in solver`() {
+        config.isFlareSolverrEnabled = true
+        config.flareSolverrUrl = "   "
+        val solverCalls = mutableListOf<String>()
+        val jar = AndroidCookieJar()
+        val solver =
+            ChallengeSolver { request, _ ->
+                solverCalls += request.url.toString()
+                jar.saveFromResponse(
+                    request.url,
+                    listOf(
+                        Cookie
+                            .Builder()
+                            .name("cf_clearance")
+                            .value("builtin")
+                            .domain(request.url.host)
+                            .path("/")
+                            .build(),
+                    ),
+                )
+                true
+            }
+
+        val helper = AndroidNetworkHelper(context, config, solver)
+
+        target.enqueue(
+            MockResponse
+                .Builder()
+                .code(403)
+                .setHeader(name = "Server", value = "cloudflare")
+                .body("""<div id="challenge-error-title">challenge</div>""")
+                .build(),
+        )
+        target.enqueue(MockResponse.Builder().body("ok").build())
+
+        helper.client.newCall(Request.Builder().url(target.url("/page")).build()).execute().use { response ->
+            assertEquals(200, response.code)
+        }
+
+        assertEquals(listOf(target.url("/page").toString()), solverCalls)
+        assertEquals(0, flare.requestCount)
+        helper.client.cache?.close()
+    }
+
+    @Test
     fun `flare solverr failure leaves the response to the built-in solver`() {
         config.isFlareSolverrEnabled = true
         config.flareSolverrUrl = "not a url"

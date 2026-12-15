@@ -7,6 +7,23 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- FlareSolverr preferences (`:app`, `:core:network`): `PreferencesNetworkConfig` reads
+  `flaresolverr_enabled`, `flaresolverr_url` and `flaresolverr_timeout` from the default shared
+  preferences using the J2K keys, so an existing J2K setting keeps its value and changes apply on
+  the next request without rebuilding the client. `NetworkBindings` provides it as the app
+  `NetworkConfig`, replacing the static default, and a blank FlareSolverr URL disables the
+  interceptor instead of sending a request to an invalid endpoint. `AndroidNetworkHelperTest` now
+  covers live setting reads and a blank URL falling back to the built-in solver, and
+  `PreferencesNetworkConfigTest` covers defaults, saved values and a non-positive timeout fallback.
+  The manifest now points to `network_security_config.xml` with cleartext traffic permitted:
+  FlareSolverr defaults to `http://localhost:8191` and extension sources may use HTTP, as in J2K;
+  before this, a cleartext local FlareSolverr request failed with `UnknownServiceException`. The
+  full gate passed on 2026-12-15 (app 64 and core:network 38 tests, 0 failures). On a Moto G53 on
+  2026-12-15 with the debug build and the preferences above pointing to a local
+  FlareSolverr-compatible server, `FETCH` to a challenge-returning endpoint returned 200 `Flare
+  Device OK` after one `/v1` call with `maxTimeout` 30000, the clearance cookie and the solved user
+  agent. A real FlareSolverr instance and a real Cloudflare challenge were not tested.
+
 - Reader session control (`:feature:reader:manga`, `:feature:reader:novel`, `:app`): the manga pager
   now reports the target page during a swipe (`PagePrefetchRequested`) and
   `ReaderContentLoader.prefetchMangaPage` warms the next page's bytes in `ReaderCache` without

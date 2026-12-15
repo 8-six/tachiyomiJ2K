@@ -813,6 +813,30 @@ WorkManager, notifications and the notified set are wired.
   loses it; offline downloads, SAF local folders and a real LNReader plugin on a device remain
   disconnected. Prefetch speed was not measured on the device.
 
+### D-66 FlareSolverr preferences persist under J2K keys and cleartext local requests are allowed
+
+- **J2K**: `PreferencesHelper` reads `flaresolverr_enabled`, `flaresolverr_url` and
+  `flaresolverr_timeout` on each request, `NetworkHelper` enables the interceptor when the flag is
+  on and the URL is not blank, and the manifest allows cleartext traffic.
+- **Tachi**: `PreferencesNetworkConfig` implements `NetworkConfig` over the default shared
+  preferences with the same keys and defaults; `NetworkBindings` provides it to the app. A
+  non-positive timeout falls back to the 60 s default, and `AndroidNetworkHelper` requires a
+  non-blank URL to enable the interceptor. `app/src/main/res/xml/network_security_config.xml` sets
+  `cleartextTrafficPermitted="true"` for the base config: FlareSolverr commonly runs on
+  `http://localhost:8191` or a LAN address and extension sources may use HTTP, as in J2K.
+- **Why**: the default FlareSolverr endpoint is cleartext HTTP, and the app previously had no
+  network security config, so Android rejected the request with `UnknownServiceException` before it
+  reached the interceptor.
+- **Evidence**: `PreferencesNetworkConfigTest` (3 cases), added cases in `AndroidNetworkHelperTest`
+  (10 total); `ktlintFormat quality unitTest :app:assembleDebug` passed on 2026-12-15 (app 64,
+  core:network 38, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug build,
+  seeded preferences pointing to a local FlareSolverr-compatible server, and a challenge endpoint,
+  the debug `FETCH` probe logged a 200 response titled `Flare Device OK`; the server log showed one
+  `POST /v1` with `maxTimeout` 30000 and a retry carrying `cf_clearance` and the solved user agent.
+- **Risk**: cleartext is allowed for every host, as in J2K; a user who needs TLS pinning cannot
+  enable it. The device test used a protocol-compatible local server over reverse tunnels, not a
+  real FlareSolverr instance or a real Cloudflare challenge.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

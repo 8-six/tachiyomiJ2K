@@ -35,7 +35,7 @@ class AndroidNetworkHelper(
     private val flareSolverrInterceptor by lazy {
         FlareSolverrInterceptor(
             cookieManager = androidCookieJar,
-            enabled = { config.isFlareSolverrEnabled },
+            enabled = { config.isFlareSolverrEnabled && config.flareSolverrUrl.isNotBlank() },
             serverUrl = { config.flareSolverrUrl },
             timeoutSeconds = { config.flareSolverrTimeoutSeconds },
         )

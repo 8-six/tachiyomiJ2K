@@ -652,11 +652,15 @@ WorkManager, notifications and the notified set are wired.
   integration; starting at the visible line is closer to J2K than paragraph start.
 - **Evidence**: `:core:domain:test`, `:core:data:test`, `:feature:reader:shared`,
   `:feature:reader:manga`, `:feature:reader:novel`, `:feature:manga` tests and `quality`,
-  `unitTest`, `:app:assembleDebug` passed on 2026-12-15; screenshots recorded and reviewed. No
-  device run yet.
+  `unitTest`, `:app:assembleDebug` passed on 2026-12-15; screenshots recorded and reviewed. On a
+  Samsung SM-A546E (Android 16) on 2026-12-15, a synthetic EPUB novel reopened at the same visible
+  line (saved offset 3814), moved chapters and showed the empty-chapter error; a 3-page CBZ manga
+  swiped from page 1 to page 2, saved progress, reopened on page 2 of 3 and showed the malformed CBZ
+  error. The run found the chapter bar under the system navigation bar; it now applies navigation
+  bar insets and taps on both chapter buttons work.
 - **Risk**: remote sources and SAF local folders are not connected; a swipe shows a blank target
   page until it settles; process death can cut a pending exit save; novel resume can start a few
-  characters earlier on the same line.
+  characters earlier on the same line; the Moto G53 was not tested.
 
 ## Platform
 

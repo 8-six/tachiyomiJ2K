@@ -19,8 +19,13 @@ All notable changes to Tachi are recorded here. The format follows
   and restores the start of the visible line in UTF-16 units. Content comes from
   `LocalReaderContentLoader` (local folders, CBZ, ZIP and EPUB); other sources show an unsupported
   source error. Tested in the JVM gate of 2026-12-15 (quality, all unit tests, debug APK) and
-  Roborazzi screenshots reviewed; not yet validated on a device. Network sources, page prefetch,
-  large image limits, exact cancellation on the device and the migration screen are pending.
+  validated on a Samsung SM-A546E (Android 16) on 2026-12-15 with synthetic local files: a novel
+  chapter reopened at the same visible line (saved offset 3814 in UTF-16 units), next and previous
+  chapter moves, empty-chapter error; a 3-page CBZ manga opened page 1, swiped to page 2, saved the
+  page and reopened on page 2 of 3, and the malformed CBZ showed its error. The device run found the
+  chapter bar under the system navigation bar, so taps hit Back; the bar now applies navigation bar
+  insets and the taps work. Network sources, SAF local folders, page prefetch, large image limits,
+  process-death saves, the migration screen and the Moto G53 remain untested.
 
 - Library screen (`:feature:library`), opened from Library on the start screen: a list of the
   entries in the app database with kind and read progress, and Import backup, which restores a

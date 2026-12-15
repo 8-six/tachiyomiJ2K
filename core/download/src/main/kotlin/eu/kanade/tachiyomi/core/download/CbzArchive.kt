@@ -12,6 +12,54 @@ object CbzArchive {
     private const val ZIP_MAGIC_SIZE = 2
     private const val ZIP_FIRST = 0x50
     private const val ZIP_SECOND = 0x4B
+    private const val MIB = 1024L * 1024L
+    private const val MAX_ENTRY_BYTES = 64L * MIB
+    private const val MAX_TOTAL_BYTES = 256L * MIB
+    private const val MAX_ENTRIES = 50_000
+    private const val BUFFER_BYTES = 8192
+
+    internal data class Limits(
+        val maxEntryBytes: Long = MAX_ENTRY_BYTES,
+        val maxTotalBytes: Long = MAX_TOTAL_BYTES,
+        val maxEntries: Int = MAX_ENTRIES,
+    )
+
+    private data class DecodedEntry(
+        val name: String,
+        val bytes: ByteArray,
+    )
+
+    private class DecodeBudget(
+        private val limits: Limits,
+    ) {
+        private var totalBytes = 0L
+        private var entryBytes = 0L
+        private var entryCount = 0
+
+        @Throws(IOException::class)
+        fun startEntry() {
+            entryCount += 1
+            entryBytes = 0L
+
+            if (entryCount > limits.maxEntries) {
+                throw IOException("CBZ archive has more than ${limits.maxEntries} entries")
+            }
+        }
+
+        @Throws(IOException::class)
+        fun addBytes(count: Int) {
+            entryBytes += count
+            totalBytes += count
+
+            if (entryBytes > limits.maxEntryBytes) {
+                throw IOException("CBZ entry is larger than ${limits.maxEntryBytes} bytes")
+            }
+
+            if (totalBytes > limits.maxTotalBytes) {
+                throw IOException("CBZ archive is larger than ${limits.maxTotalBytes} bytes")
+            }
+        }
+    }
 
     @Throws(IOException::class)
     fun encode(entries: Map<String, ByteArray>): ByteArray {
@@ -38,25 +86,67 @@ object CbzArchive {
     }
 
     @Throws(IOException::class)
-    fun decode(archive: ByteArray): Map<String, ByteArray> {
-        if (archive.size < ZIP_MAGIC_SIZE || archive[0].toInt() != ZIP_FIRST || archive[1].toInt() != ZIP_SECOND) {
-            throw IOException("Not a zip archive")
-        }
+    fun decode(archive: ByteArray): Map<String, ByteArray> = decode(archive, Limits())
+
+    @Throws(IOException::class)
+    internal fun decode(
+        archive: ByteArray,
+        limits: Limits,
+    ): Map<String, ByteArray> {
+        requireZipHeader(archive)
 
         val entries = sortedMapOf<String, ByteArray>()
 
         ZipInputStream(ByteArrayInputStream(archive)).use { zip ->
-            generateSequence { zip.nextEntry }
-                .filterNot { entry -> entry.isDirectory }
-                .forEach { entry ->
-                    val name = entry.name.substringAfterLast('/').substringAfterLast('\\')
+            val budget = DecodeBudget(limits)
+            var entry = zip.nextEntry
 
-                    if (name.isNotEmpty() && name != "." && name != "..") {
-                        entries[name] = zip.readBytes()
-                    }
+            while (entry != null) {
+                budget.startEntry()
+
+                val decoded = readEntry(zip, entry, budget)
+
+                if (decoded != null) {
+                    entries[decoded.name] = decoded.bytes
                 }
+
+                entry = zip.nextEntry
+            }
         }
 
         return entries
     }
+
+    private fun requireZipHeader(archive: ByteArray) {
+        if (archive.size < ZIP_MAGIC_SIZE || archive[0].toInt() != ZIP_FIRST || archive[1].toInt() != ZIP_SECOND) {
+            throw IOException("Not a zip archive")
+        }
+    }
+
+    private fun readEntry(
+        zip: ZipInputStream,
+        entry: ZipEntry,
+        budget: DecodeBudget,
+    ): DecodedEntry? {
+        val name = entry.name.substringAfterLast('/').substringAfterLast('\\')
+        val output = if (shouldRetain(entry, name)) ByteArrayOutputStream() else null
+        val buffer = ByteArray(BUFFER_BYTES)
+        var read = zip.read(buffer)
+
+        while (read >= 0) {
+            if (read > 0) {
+                budget.addBytes(read)
+                output?.write(buffer, 0, read)
+            }
+
+            read = zip.read(buffer)
+        }
+
+        return output?.let { stream -> DecodedEntry(name, stream.toByteArray()) }
+    }
+
+    private fun shouldRetain(
+        entry: ZipEntry,
+        name: String,
+    ): Boolean = !entry.isDirectory && name.isNotEmpty() && name != "." && name != ".."
 }

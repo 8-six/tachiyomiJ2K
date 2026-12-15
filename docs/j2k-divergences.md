@@ -942,16 +942,20 @@ WorkManager, notifications and the notified set are wired.
   and `BytesArchive` parse a downloaded `content.epub` in memory without inflating entries while
   indexing, reject ZIP64, multi-disk, encrypted and unsupported entries and more than 50,000
   entries, and bound every entry read; novel EPUB text also caps the aggregate at 16 MiB.
+  `CbzArchive.decode` streams CBZ entries and rejects more than 64 MiB per entry, 256 MiB total
+  inflated bytes or 50,000 entries with `IOException` (mapped to `Incomplete`/`UNREADABLE`),
+  counting directory, invalid-name and duplicate entries toward the limits.
 - **Why**: downloaded chapters must work without the network, and downloaded EPUB bytes are
   untrusted input that must not trigger unbounded ZIP inflation or memory growth.
 - **Evidence**: `OfflineReaderContentTest` (13), `AppReaderContentLoaderTest` (9),
-  `LibraryDownloadInfoTest` (1), `OfflineChapterReaderTest` (15), `EpubBookTest` (26); full gate
-  passed on 2026-12-15 (BUILD SUCCESSFUL in 23s, 1042 tests, 0 failures, 1 pre-existing skipped). On
-  a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug build and seeded source-id-0 works, no
-  local-source folders and downloaded artifacts in `files/downloads/Local source`, four works
-  opened: `Offline Manga` (Page 1 of 2 to Page 2 of 2), `Offline CBZ` (Page 1 of 2 to Page 2 of 2),
-  `Offline Novel` (`content.html` paragraphs) and `Offline Epub` (`content.epub` paragraphs), with
-  no fatal exception in logcat.
+  `LibraryDownloadInfoTest` (1), `OfflineChapterReaderTest` (15), `EpubBookTest` (26) and
+  `CbzArchiveTest` (14); full gate passed on 2026-12-15 (BUILD SUCCESSFUL in 17s, log
+  `/tmp/opencode/gate-cbz-final.log`; 1052 tests, 0 failures, 1 pre-existing skipped). On a Moto G53
+  (`moto_g53_5G`) on 2026-12-15 with the debug build and seeded source-id-0 works, no local-source
+  folders and downloaded artifacts in `files/downloads/Local source`, four works opened: `Offline
+  Manga` (Page 1 of 2 to Page 2 of 2), `Offline CBZ` (Page 1 of 2 to Page 2 of 2), `Offline Novel`
+  (`content.html` paragraphs) and `Offline Epub` (`content.epub` paragraphs), with no fatal
+  exception in logcat.
 - **Risk**: resolving the download directory still requires the source directory name from an
   installed source/plugin, matching the migration relocator limitation; next-chapter `PreloadPolicy`
   prefetch and the download management UI are still pending.

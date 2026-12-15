@@ -289,6 +289,19 @@ All notable changes to Tachi are recorded here. The format follows
 - Debug ("Tachi Debug") and nightly ("Tachi Nightly") builds install beside the release build and
   have tinted launcher icons.
 
+### Fixed
+
+- Bounded CBZ archive decoding (`:core:download`): `CbzArchive.decode` now streams every entry
+  through a fixed buffer and rejects archives over 64 MiB per entry, 256 MiB total inflated bytes or
+  50,000 entries with `IOException`, counting directory, invalid-name and duplicate entries toward
+  the limits. Declared entry sizes are ignored, so a small deflated zip bomb fails as
+  `OfflineReadFailure.Incomplete`/`UNREADABLE` before unbounded allocation. `CbzArchiveTest` (14)
+  covers exact limits, a deflated bomb, total/entry limits, ignored and duplicate entries; the full
+  gate passed on 2026-12-15 (BUILD SUCCESSFUL in 17s, log `/tmp/opencode/gate-cbz-final.log`; 1052
+  tests, 0 failures, 1 pre-existing skipped). On a Moto G53 on 2026-12-15 the rebuilt debug APK
+  opened the downloaded CBZ chapter from `Page 1 of 2` to `Page 2 of 2` with pages `CBZ Page 1`/`CBZ
+  Page 2` and no fatal exception.
+
 ### Technical
 
 - Device measurements on a Motorola moto g53 5G (Android 14, debug `ecc4b480c`) with synthetic local

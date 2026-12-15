@@ -19,7 +19,9 @@ import java.io.IOException
 
 /**
  * Debug-only hooks driven by adb broadcasts; results go to logcat under [TAG]. Actions (suffix of the package name):
- * DUMP, REFRESH, TRUST, POPULAR, INSTALL (`--es pkg <package>`), FETCH and QUICKJS (`--es pkg <url>`).
+ * DUMP, REFRESH, TRUST, POPULAR, INSTALL (`--es pkg <package>`), FETCH and QUICKJS (`--es pkg <url>`), and
+ * NOVEL_INDEX (`--es pkg <index url>`), NOVEL_INSTALL (`--es pkg <index url> --es id <plugin id>`), NOVEL_UNINSTALL,
+ * NOVEL_BROWSE (`--es pkg <plugin id>`) and NOVEL_SOURCES for the LNReader plugin backend.
  */
 class DebugExtensionReceiver : BroadcastReceiver() {
     @Suppress("SuspendFunSwallowedCancellation") // Only extension failures are logged; cancellation is not caught.
@@ -30,10 +32,11 @@ class DebugExtensionReceiver : BroadcastReceiver() {
         val graph = (context.applicationContext as App).graph
         val action = intent.action.orEmpty().removePrefix("${context.packageName}.")
         val argument = intent.getStringExtra(EXTRA_PKG).orEmpty()
+        val id = intent.getStringExtra(EXTRA_ID).orEmpty()
 
         scope.launch {
             try {
-                handle(context = context, graph = graph, action = action, argument = argument)
+                handle(context = context, graph = graph, action = action, argument = argument, id = id)
             } catch (e: IOException) {
                 Log.e(TAG, FAILED, e)
             } catch (e: IllegalStateException) {
@@ -49,6 +52,7 @@ class DebugExtensionReceiver : BroadcastReceiver() {
         graph: AppGraph,
         action: String,
         argument: String,
+        id: String,
     ) {
         when (action) {
             "DUMP" -> dump(graph)
@@ -65,6 +69,16 @@ class DebugExtensionReceiver : BroadcastReceiver() {
             "FETCH" -> DebugFetchProbe.run(Injekt.get<NetworkHelper>().client, argument.ifEmpty { EXAMPLE_URL })
 
             "QUICKJS" -> DebugNovelProbe.run(context, argument.ifEmpty { EXAMPLE_URL })
+
+            "NOVEL_SOURCES" -> DebugNovelPlugins.dump(graph)
+
+            "NOVEL_INDEX" -> DebugNovelPlugins.index(graph = graph, url = argument)
+
+            "NOVEL_INSTALL" -> DebugNovelPlugins.install(graph = graph, url = argument, pluginId = id)
+
+            "NOVEL_UNINSTALL" -> DebugNovelPlugins.uninstall(graph = graph, pluginId = argument.ifEmpty { id })
+
+            "NOVEL_BROWSE" -> DebugNovelPlugins.browse(graph = graph, pluginId = argument)
 
             else -> Log.w(TAG, "unknown action $action")
         }
@@ -85,6 +99,7 @@ class DebugExtensionReceiver : BroadcastReceiver() {
                 .map { it.id }
 
         Log.i(TAG, "registry resolves=${ids.count { graph.sourceRegistry.get(it) != null }}/${ids.size}")
+        DebugNovelPlugins.dump(graph)
     }
 
     private suspend fun refresh(graph: AppGraph) {
@@ -148,6 +163,7 @@ class DebugExtensionReceiver : BroadcastReceiver() {
     private companion object {
         const val TAG = "TachiDebug"
         const val EXTRA_PKG = "pkg"
+        const val EXTRA_ID = "id"
         const val FAILED = "failed"
         const val EXAMPLE_URL = "https://example.com/"
 

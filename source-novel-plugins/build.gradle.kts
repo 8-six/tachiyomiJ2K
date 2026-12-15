@@ -5,6 +5,10 @@ plugins {
 
 android {
     namespace = "eu.kanade.tachiyomi.novel.plugins"
+
+    defaultConfig {
+        consumerProguardFiles("consumer-rules.pro")
+    }
 }
 
 dependencies {

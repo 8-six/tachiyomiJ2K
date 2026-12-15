@@ -43,6 +43,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-25 | core:extension       | An extension that returns to a repository is no longer obsolete                   | correctness |
 | D-26 | core:extension       | A malformed lib version skips one index entry                                     | robustness  |
 | D-27 | core:extension       | The index parser accepts string source ids and caps gzip output                   | robustness  |
+| D-68 | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager     | feature     |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -879,6 +880,52 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: no tracker service is implemented in the app, so enhanced tracking has no real-service
   validation; custom metadata has no editing or display UI yet, and a real SAF backup roundtrip of
   custom fields was not run on a device.
+
+### D-68 LNReader plugins are installed and loaded through a bounded store and manager
+
+- **J2K**: `NovelPluginManager` and `NovelPluginStore` in
+  `app/src/main/java/eu/kanade/tachiyomi/novel/plugin/` fetch an LNReader repository index, download
+  plugin code and an optional icon, validate `meta.id` against the entry, store
+  `<dir>/<sanitized-id>/plugin.js`, `entry.json`, `meta.json` and `icon.png` with atomic per-file
+  writes and `entry.json` last, register sources from installed plugins and fetch optional reader
+  CSS/JS assets from the plugin download origin.
+- **Tachi**: `NovelPluginManager` in `:core:extension/novel` implements `fetchIndex`, `install`,
+  `install(entry, code)`, `uninstall`, `reloadInstalled`, `installed: StateFlow` and lazy QuickJS
+  contexts through one `NovelRuntimePool`. It validates `meta.id`, caches bytecode, registers each
+  plugin as a `NovelPluginSource` in `SourceRegistry` under `lnreader:<id>` and removes its source,
+  pool context, session storage, bytecode and storage on uninstall. Installs and reloads share a
+  mutex. Index and code downloads cap at 8 MiB, reject URL credentials, and icons are limited to 1
+  MiB on a no-redirect client that follows `NovelNetworkPolicy.PublicOnly`; icon failures are logged
+  and skipped. `NovelPluginStore` uses hashed folder names (`pluginFileName`) so arbitrary or long
+  repository ids cannot collide or escape the plugin directory, caps code at 8 MiB raw / 4 Mi
+  characters and icons at 1 MiB, writes `entry.json` last and ignores incomplete or corrupt folders.
+  `FileNovelPluginStorage` adds per-plugin JSON storage with expiry, reserved web-storage key
+  rejection, key/value counts and caps, atomic writes and corrupt-file recovery. The app wires it in
+  `NovelPluginBindings` and reloads installed plugins separately at startup in `ExtensionStartup`.
+  Debug builds expose broadcast actions for index, install, uninstall, browse and dump.
+  `:source-novel-plugins` ships a consumer rule keeping `kotlin.UByteArray` fields so R8 does not
+  rename `storage`, which the QuickJS JNI bridge reads by name.
+- **Why**: LNReader repositories are user-supplied content. Unsafe ids need safe on-disk names,
+  downloads and storage need bounds, and an unloadable plugin must not crash extension loading or
+  the process; the QuickJS JNI field is package-private, so the generic Kotlin keep rules do not
+  protect it under R8.
+- **Evidence**: `NovelPluginEntryTest` (4), `NovelPluginStoreTest` (4), `FileNovelPluginStorageTest`
+  (4) and `NovelPluginManagerTest` (6, including the recorded real Riwyat plugin), 24 tests in the
+  `extension.novel` package including the existing `NovelPluginSourceTest` (6); full gate passed on
+  2026-12-15 (BUILD SUCCESSFUL in 1m4s, log `/tmp/opencode/gate-novel-final.log`; app 64,
+  core:extension 218, source-novel-plugins 44, 0 failures). On a Moto G53 (`moto_g53_5G`) on
+  2026-12-15 with the debug build, the real `plugins.min.json` returned 394 entries, `eternalune`
+  2.5.0 installed with its 1743-byte icon and registered, browse returned 12 popular titles, details
+  for `To the Lover Who Will Betray Me` with 50 chapters and Chapter 1 with 16696 characters,
+  uninstall removed it and a force-stop plus relaunch reloaded it from disk. On the signed nightly
+  R8 build (arm64), before the consumer rule browse aborted with `JNI DETECTED ERROR ... fid ==
+  null` in `QuickJs.invokeJsFunction` because `kotlin.UByteArray.storage` was renamed; after the
+  rule the same index, install and browse succeeded on 2026-12-15.
+- **Risk**: there is no plugin management UI, automatic plugin update check or repository list yet;
+  reader CSS/JS assets are not downloaded or stored until the novel reader uses them. Some real
+  sites reject requests with Cloudflare/captcha or reach the device with a broken certificate chain
+  (observed with `libread` and `1stkissnovel`), which is plugin/site behavior rather than a manager
+  failure. The temporary nightly validation receiver was removed before the commit.
 
 ## Platform
 

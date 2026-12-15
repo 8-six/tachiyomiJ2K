@@ -12,9 +12,11 @@ import eu.kanade.tachiyomi.extension.ExtensionRepoClient
 import eu.kanade.tachiyomi.extension.ExtensionTrust
 import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
 import eu.kanade.tachiyomi.ui.start.StartViewModel
 
+@Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
 @DependencyGraph(AppScope::class)
 interface AppGraph {
     val startViewModel: StartViewModel
@@ -22,6 +24,8 @@ interface AppGraph {
     val extensionStartup: ExtensionStartup
 
     val extensionManager: ExtensionManager
+
+    val novelPluginManager: NovelPluginManager
 
     val extensionUpdateWorkerFactory: ExtensionUpdateWorkerFactory
 

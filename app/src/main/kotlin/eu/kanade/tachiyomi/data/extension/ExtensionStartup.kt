@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.PackageChangeReceiver
+import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.scheduleExtensionUpdateCheck
 import eu.kanade.tachiyomi.network.NetworkHelper
 import kotlinx.coroutines.CancellationException
@@ -31,6 +32,7 @@ class ExtensionStartup(
     private val json: Json,
     private val receiver: PackageChangeReceiver,
     private val manager: ExtensionManager,
+    private val novelPlugins: NovelPluginManager,
     private val updateSettings: ExtensionUpdateSettings,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -45,19 +47,31 @@ class ExtensionStartup(
         scheduleExtensionUpdateCheck(WorkManager.getInstance(application), updateSettings)
 
         scope.launch {
-            reloadInstalled()
+            reloadExtensions()
+            reloadNovelPlugins()
         }
     }
 
     // Extension loading and package reads are third-party work: a failure must stay a log line, not crash the app.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun reloadInstalled() {
+    private suspend fun reloadExtensions() {
         try {
             manager.reloadInstalled()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Loading the installed extensions failed", e)
+        }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun reloadNovelPlugins() {
+        try {
+            novelPlugins.reloadInstalled()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Loading the installed novel plugins failed", e)
         }
     }
 

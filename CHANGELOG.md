@@ -7,6 +7,36 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- LNReader plugin backend (`:core:extension`, `:source-novel-plugins`, `:app`): `NovelPluginEntry`
+  parses an LNReader index (`plugins.min.json`), rejects extension repository indexes (`pkg`), maps
+  native language names to ISO codes and compares dotted versions numerically. `NovelPluginStore`
+  keeps each plugin under a safe, collision-free folder name (`pluginFileName`), writes `plugin.js`,
+  `meta.json` and the optional `icon` atomically and writes `entry.json` last, caps code at 8 MiB
+  raw / 4 Mi characters and the icon at 1 MiB, and ignores incomplete or corrupt folders.
+  `FileNovelPluginStorage` stores per-plugin JSON with expiry, rejects reserved web-storage keys,
+  caps keys/values and treats corrupt files as empty. `NovelPluginManager` exposes `installed:
+  StateFlow`, `fetchIndex`, `install`, `install(entry, code)`, `uninstall` and `reloadInstalled`; it
+  validates the plugin's `meta.id` against the repository entry, caches bytecode, creates QuickJS
+  contexts lazily through one `NovelRuntimePool`, registers each plugin as a `NovelPluginSource` in
+  `SourceRegistry` under `lnreader:<id>`, serializes installs and reloads with a mutex, limits
+  index/code downloads to 8 MiB, rejects URL credentials, downloads icons without redirects on
+  public hosts only and maps failures to `Result`. The app provides the backend in
+  `NovelPluginBindings` and reloads installed plugins at startup in `ExtensionStartup` without
+  failing extension loading. Debug builds expose `NOVEL_SOURCES`, `NOVEL_INDEX`, `NOVEL_INSTALL`,
+  `NOVEL_UNINSTALL` and `NOVEL_BROWSE` broadcasts. `:source-novel-plugins` ships a consumer ProGuard
+  rule that keeps `kotlin.UByteArray` fields: without it, R8 renames the package-private `storage`
+  field and the first Uint8Array crossing a host binding into JS aborts the process in
+  `QuickJs.invokeJsFunction` (`fid == null`). Tests: `NovelPluginEntryTest` (4),
+  `NovelPluginStoreTest` (4), `FileNovelPluginStorageTest` (4), `NovelPluginManagerTest` (6); the
+  full gate passed on 2026-12-15 (BUILD SUCCESSFUL in 1m4s, app 64, core:extension 218,
+  source-novel-plugins 44, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug
+  build, the real LNReader index returned 394 entries, `eternalune` 2.5.0 downloaded with its icon
+  and registered, browse returned 12 popular titles, 50 chapters and 16696 characters of Chapter 1,
+  and a force-stop/relaunch reloaded the plugin. The nightly R8 build (arm64, debug key) returned
+  the same index and browse results after the consumer rule; before the rule it crashed with JNI
+  `fid == null`. Plugin management UI, automatic plugin updates and reader CSS/JS assets are not
+  implemented yet; the device apps were uninstalled and the lease released.
+
 - Migration enhanced tracking and custom metadata (`:core/domain`, `:core/data`, `:core/database`,
   `:core/backup`): `MigrationEnhancedTracker` mirrors the J2K acceptance check. In the planner, a
   source-origin track whose `tracking_url` equals the source path is rewritten to the destination

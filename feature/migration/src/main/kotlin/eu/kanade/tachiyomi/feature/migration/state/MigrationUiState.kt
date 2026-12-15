@@ -12,6 +12,10 @@ data class MigrationUiState(
     val sourceTitle: String = "",
     val sourceKind: MediaKind = MediaKind.MANGA,
     val candidates: List<MigrationCandidateRow> = emptyList(),
+    val onlineCandidates: List<MigrationCandidateRow> = emptyList(),
+    val isSearchingOnline: Boolean = false,
+    val hasOnlineSearchFailed: Boolean = false,
+    val onlineFailedSources: Int = 0,
     val selectedDestination: WorkKey? = null,
     val mode: MigrationMode = MigrationMode.MOVE,
     val isPlanning: Boolean = false,
@@ -35,6 +39,10 @@ fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
 
         MigrationEvent.Missing -> {
             MigrationUiState(isLoading = false, isMissing = true)
+        }
+
+        is MigrationEvent.Online -> {
+            reduceOnline(event)
         }
 
         is MigrationEvent.DestinationSelected -> {
@@ -75,5 +83,35 @@ fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
 
         is MigrationEvent.ApplyFailed -> {
             copy(isApplying = false, error = event.error)
+        }
+    }
+
+private fun MigrationUiState.reduceOnline(event: MigrationEvent.Online): MigrationUiState =
+    when (event) {
+        is MigrationEvent.OnlineLoaded -> {
+            copy(
+                onlineCandidates = event.candidates,
+                isSearchingOnline = false,
+                hasOnlineSearchFailed = false,
+                onlineFailedSources = event.failedSources,
+            )
+        }
+
+        MigrationEvent.OnlineFailed -> {
+            copy(
+                onlineCandidates = emptyList(),
+                isSearchingOnline = false,
+                hasOnlineSearchFailed = true,
+                onlineFailedSources = 0,
+            )
+        }
+
+        MigrationEvent.OnlineSearchRequested -> {
+            copy(
+                onlineCandidates = emptyList(),
+                isSearchingOnline = true,
+                hasOnlineSearchFailed = false,
+                onlineFailedSources = 0,
+            )
         }
     }

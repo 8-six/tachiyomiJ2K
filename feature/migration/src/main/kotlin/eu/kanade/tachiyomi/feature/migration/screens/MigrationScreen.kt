@@ -2,19 +2,23 @@ package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -147,6 +151,9 @@ private fun MigrationForm(
             }
         }
 
+        item(key = "online_heading") { SectionTitle(stringResource(R.string.migration_online_heading)) }
+        item(key = "online") { OnlineDestinations(state = state, onEvent = onEvent) }
+
         item(key = "mode_heading") { SectionTitle(stringResource(R.string.migration_mode_heading)) }
         item(key = "mode_move") {
             ModeItem(
@@ -188,21 +195,91 @@ internal fun SectionTitle(
 }
 
 @Composable
+private fun OnlineDestinations(
+    state: MigrationUiState,
+    onEvent: (MigrationEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            state.isSearchingOnline -> {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Text(
+                    text = stringResource(R.string.migration_online_searching),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            state.hasOnlineSearchFailed -> {
+                Text(
+                    text = stringResource(R.string.migration_online_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+
+                TextButton(onClick = { onEvent(MigrationEvent.OnlineSearchRequested) }) {
+                    Text(stringResource(R.string.migration_online_retry))
+                }
+            }
+
+            state.onlineCandidates.isEmpty() -> {
+                Text(
+                    text = stringResource(R.string.migration_online_no_candidates),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            else -> {
+                for (row in state.onlineCandidates) {
+                    CandidateItem(
+                        row = row,
+                        selected = state.selectedDestination == row.key,
+                        onClick = { onEvent(MigrationEvent.DestinationSelected(row.key)) },
+                    )
+                }
+            }
+        }
+
+        if (state.onlineFailedSources > 0) {
+            Text(
+                text =
+                    pluralCount(
+                        id = R.plurals.migration_online_failed_sources,
+                        count = state.onlineFailedSources,
+                    ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
 private fun CandidateItem(
     row: MigrationCandidateRow,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val chapters =
-        pluralStringResource(
-            id = R.plurals.migration_candidate_chapters,
-            count = row.chapterCount,
-            formatArgs = arrayOf<Any>(row.chapterCount),
-        )
+    val sourceName = row.sourceName
+
     val supporting =
-        row.author?.let { author -> stringResource(R.string.migration_candidate_supporting, author, chapters) }
-            ?: chapters
+        if (sourceName == null) {
+            val chapters =
+                pluralStringResource(
+                    id = R.plurals.migration_candidate_chapters,
+                    count = row.chapterCount,
+                    formatArgs = arrayOf<Any>(row.chapterCount),
+                )
+
+            row.author?.let { author -> stringResource(R.string.migration_candidate_supporting, author, chapters) }
+                ?: chapters
+        } else {
+            row.author?.let { author ->
+                stringResource(R.string.migration_candidate_supporting, author, sourceName)
+            }
+                ?: sourceName
+        }
 
     ListItem(
         modifier = modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),

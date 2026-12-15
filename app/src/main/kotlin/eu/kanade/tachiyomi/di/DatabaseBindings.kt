@@ -12,6 +12,9 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
+import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
 import kotlinx.coroutines.CoroutineDispatcher
 
 @BindingContainer
@@ -35,10 +38,18 @@ object DatabaseBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    fun provideMigrationOnlineSource(
+        sourceRegistry: SourceRegistry,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): MigrationOnlineSource = ExtensionMigrationSource(registry = sourceRegistry, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
     fun provideMigrationRepository(
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): MigrationRepository = MigrationRepository(database, ioDispatcher)
+        onlineSource: MigrationOnlineSource,
+    ): MigrationRepository = MigrationRepository(database, ioDispatcher, onlineSource)
 
     @Provides
     fun bindMigrationStore(repository: MigrationRepository): MigrationStore = repository

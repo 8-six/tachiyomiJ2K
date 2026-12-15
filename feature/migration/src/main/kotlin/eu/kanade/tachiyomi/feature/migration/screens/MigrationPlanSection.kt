@@ -162,6 +162,7 @@ private fun migrationErrorMessage(error: MigrationError): String =
             MigrationError.FORMAT_MISMATCH -> R.string.migration_error_format_mismatch
             MigrationError.SAME_WORK -> R.string.migration_error_same_work
             MigrationError.ENTRY_MISSING -> R.string.migration_error_entry_missing
+            MigrationError.DESTINATION_FETCH_FAILED -> R.string.migration_error_destination_fetch_failed
             MigrationError.APPLY_FAILED -> R.string.migration_error_apply_failed
         },
     )

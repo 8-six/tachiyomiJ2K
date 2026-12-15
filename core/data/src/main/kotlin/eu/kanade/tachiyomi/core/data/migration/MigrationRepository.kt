@@ -10,6 +10,8 @@ import eu.kanade.tachiyomi.domain.migration.MigrationCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationCandidateRanker
 import eu.kanade.tachiyomi.domain.migration.MigrationDestination
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanner
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
@@ -23,6 +25,7 @@ import java.sql.SQLException
 class MigrationRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
+    private val onlineSource: MigrationOnlineSource? = null,
 ) : MigrationStore {
     private val libraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(libraryQueries)
@@ -31,6 +34,7 @@ class MigrationRepository(
             queries = libraryQueries,
             migrationQueries = database.migrationQueries,
         )
+    private val importer = MigrationDestinationImporter(libraryQueries)
 
     override suspend fun candidates(source: WorkKey): MigrationCandidates? =
         withContext(ioDispatcher) {
@@ -66,6 +70,91 @@ class MigrationRepository(
                 )
             }
         }
+
+    override suspend fun onlineCandidates(source: WorkKey): MigrationOnlineCandidates? {
+        val snapshot = withContext(ioDispatcher) { snapshotReader.read() }
+        val record = snapshot.works.firstOrNull { other -> other.work.key == source } ?: return null
+        val gateway = onlineSource
+
+        return if (gateway == null) {
+            MigrationOnlineCandidates(
+                sourceTitle = record.work.title,
+                sourceKind = record.work.kind,
+                candidates = emptyList(),
+                failedSources = 0,
+            )
+        } else {
+            val found =
+                gateway.search(
+                    title = record.work.title,
+                    author = record.metadata.author,
+                    kind = record.work.kind,
+                    excludedSourceId = source.sourceId,
+                )
+            val byKey = found.candidates.associateBy { candidate -> candidate.key }
+            val existingKeys = snapshot.works.mapTo(mutableSetOf()) { other -> other.work.key }
+            val pool =
+                found.candidates.map { candidate ->
+                    MigrationCandidate(
+                        key = candidate.key,
+                        title = candidate.title,
+                        author = candidate.author,
+                        kind = candidate.kind,
+                        chapterCount = 0,
+                    )
+                }
+
+            val matched = mutableListOf<ScoredMigrationOnlineCandidate>()
+            val scoredCandidates =
+                MigrationCandidateRanker.rank(
+                    queryTitle = record.work.title,
+                    queryAuthor = record.metadata.author,
+                    kind = record.work.kind,
+                    candidates = pool,
+                )
+
+            for (scored in scoredCandidates) {
+                val key = scored.candidate.key
+                val isAllowed = key != source && key !in existingKeys
+                val candidate = if (isAllowed) byKey[key] else null
+
+                if (candidate != null) {
+                    matched += ScoredMigrationOnlineCandidate(candidate = candidate, score = scored.score)
+                }
+            }
+
+            val ranked = matched.take(MAX_ONLINE_CANDIDATES)
+
+            MigrationOnlineCandidates(
+                sourceTitle = record.work.title,
+                sourceKind = record.work.kind,
+                candidates = ranked,
+                failedSources = found.failedSources,
+            )
+        }
+    }
+
+    override suspend fun prepareOnlineDestination(
+        candidate: MigrationOnlineCandidate,
+    ): MigrationDestinationPrepareOutcome {
+        val destination = onlineSource?.fetch(candidate)
+
+        if (destination == null) return MigrationDestinationPrepareOutcome.Failed
+
+        return try {
+            withContext(ioDispatcher) {
+                libraryQueries.transactionWithResult {
+                    if (importer.import(candidate = candidate, destination = destination)) {
+                        MigrationDestinationPrepareOutcome.Ready
+                    } else {
+                        MigrationDestinationPrepareOutcome.Failed
+                    }
+                }
+            }
+        } catch (_: SQLException) {
+            MigrationDestinationPrepareOutcome.Failed
+        }
+    }
 
     override suspend fun plan(
         source: WorkKey,
@@ -162,4 +251,8 @@ class MigrationRepository(
             finishedReadingDate = finishedReadingDate,
             isPrivate = isPrivate,
         )
+
+    private companion object {
+        const val MAX_ONLINE_CANDIDATES = 30
+    }
 }

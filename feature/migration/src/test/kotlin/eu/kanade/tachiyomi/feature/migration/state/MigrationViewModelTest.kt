@@ -2,8 +2,11 @@ package eu.kanade.tachiyomi.feature.migration.state
 
 import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
 import eu.kanade.tachiyomi.core.data.migration.MigrationCandidates
+import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcome
+import eu.kanade.tachiyomi.core.data.migration.MigrationOnlineCandidates
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
+import eu.kanade.tachiyomi.core.data.migration.ScoredMigrationOnlineCandidate
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
@@ -12,6 +15,7 @@ import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.migration.MigrationCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationChapterWrite
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
 import eu.kanade.tachiyomi.domain.migration.MigrationReadHistory
@@ -188,6 +192,122 @@ class MigrationViewModelTest {
             assertNull(viewModel.state.value.result)
         }
 
+    @Test
+    fun `selecting an online candidate prepares it before building the plan`() =
+        runTest(main.testDispatcher) {
+            val online = onlineCandidate()
+            val store =
+                FakeMigrationStore(
+                    candidatesResult = candidates(),
+                    planOutcome = MigrationPlanOutcome.Planned(plan),
+                    onlineResult =
+                        MigrationOnlineCandidates(
+                            sourceTitle = "Obra",
+                            sourceKind = MediaKind.MANGA,
+                            candidates = listOf(ScoredMigrationOnlineCandidate(candidate = online, score = 0.9)),
+                            failedSources = 1,
+                        ),
+                )
+            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf("OnlineSource"),
+                viewModel.state.value.onlineCandidates
+                    .map { row -> row.sourceName },
+            )
+            assertEquals(1, viewModel.state.value.onlineFailedSources)
+            assertFalse(viewModel.state.value.isSearchingOnline)
+
+            viewModel.onEvent(MigrationEvent.DestinationSelected(destinationKey))
+            advanceUntilIdle()
+
+            assertEquals(listOf(online), store.prepared)
+            assertEquals(
+                listOf(
+                    PlanRequest(
+                        source = sourceKey,
+                        destination = destinationKey,
+                        mode = MigrationMode.MOVE,
+                        now = 900L,
+                    ),
+                ),
+                store.requests,
+            )
+            assertNotNull(viewModel.state.value.plan)
+        }
+
+    @Test
+    fun `a failed online destination fetch shows an error and does not build a plan`() =
+        runTest(main.testDispatcher) {
+            val online = onlineCandidate()
+            val store =
+                FakeMigrationStore(
+                    candidatesResult = candidates(),
+                    onlineResult =
+                        MigrationOnlineCandidates(
+                            sourceTitle = "Obra",
+                            sourceKind = MediaKind.MANGA,
+                            candidates = listOf(ScoredMigrationOnlineCandidate(candidate = online, score = 0.9)),
+                            failedSources = 0,
+                        ),
+                    prepareOutcome = MigrationDestinationPrepareOutcome.Failed,
+                )
+            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+
+            advanceUntilIdle()
+            viewModel.onEvent(MigrationEvent.DestinationSelected(destinationKey))
+            advanceUntilIdle()
+
+            assertEquals(listOf(online), store.prepared)
+            assertEquals(emptyList<PlanRequest>(), store.requests)
+            assertEquals(MigrationError.DESTINATION_FETCH_FAILED, viewModel.state.value.error)
+            assertNull(viewModel.state.value.plan)
+            assertFalse(viewModel.state.value.isPlanning)
+        }
+
+    @Test
+    fun `an online search failure can be retried`() =
+        runTest(main.testDispatcher) {
+            val store =
+                FakeMigrationStore(
+                    candidatesResult = candidates(),
+                    onlineResult = null,
+                )
+            val viewModel = MigrationViewModel(source = sourceKey, store = store, clock = { 900L })
+
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.hasOnlineSearchFailed)
+            assertFalse(viewModel.state.value.isSearchingOnline)
+
+            store.onlineResult =
+                MigrationOnlineCandidates(
+                    sourceTitle = "Obra",
+                    sourceKind = MediaKind.MANGA,
+                    candidates = emptyList(),
+                    failedSources = 0,
+                )
+            viewModel.onEvent(MigrationEvent.OnlineSearchRequested)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.hasOnlineSearchFailed)
+            assertTrue(
+                viewModel.state.value.onlineCandidates
+                    .isEmpty(),
+            )
+        }
+
+    private fun onlineCandidate(): MigrationOnlineCandidate =
+        MigrationOnlineCandidate(
+            key = destinationKey,
+            sourceName = "OnlineSource",
+            title = "Obra",
+            author = "Ana",
+            kind = MediaKind.MANGA,
+        )
+
     private fun candidates(): MigrationCandidates =
         MigrationCandidates(
             sourceTitle = "Obra",
@@ -219,11 +339,30 @@ class MigrationViewModelTest {
         var candidatesResult: MigrationCandidates?,
         var planOutcome: MigrationPlanOutcome = MigrationPlanOutcome.Missing,
         var applyResult: Result<MigrationApplyReport> = Result.failure(IllegalStateException("not set")),
+        var onlineResult: MigrationOnlineCandidates? =
+            MigrationOnlineCandidates(
+                sourceTitle = "Obra",
+                sourceKind = MediaKind.MANGA,
+                candidates = emptyList(),
+                failedSources = 0,
+            ),
+        var prepareOutcome: MigrationDestinationPrepareOutcome = MigrationDestinationPrepareOutcome.Ready,
     ) : MigrationStore {
         val requests = mutableListOf<PlanRequest>()
+        val prepared = mutableListOf<MigrationOnlineCandidate>()
         var applied: MigrationPlan? = null
 
         override suspend fun candidates(source: WorkKey): MigrationCandidates? = candidatesResult
+
+        override suspend fun onlineCandidates(source: WorkKey): MigrationOnlineCandidates? = onlineResult
+
+        override suspend fun prepareOnlineDestination(
+            candidate: MigrationOnlineCandidate,
+        ): MigrationDestinationPrepareOutcome {
+            prepared += candidate
+
+            return prepareOutcome
+        }
 
         override suspend fun plan(
             source: WorkKey,

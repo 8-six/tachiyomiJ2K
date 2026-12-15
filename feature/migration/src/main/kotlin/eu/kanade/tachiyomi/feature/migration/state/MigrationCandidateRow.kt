@@ -9,4 +9,5 @@ data class MigrationCandidateRow(
     val title: String,
     val author: String? = null,
     val chapterCount: Int = 0,
+    val sourceName: String? = null,
 )

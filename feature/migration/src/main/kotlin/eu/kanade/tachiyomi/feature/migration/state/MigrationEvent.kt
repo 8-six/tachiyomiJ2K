@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 
 sealed interface MigrationEvent {
+    sealed interface Online : MigrationEvent
+
     data class Loaded(
         val sourceTitle: String,
         val sourceKind: MediaKind,
@@ -12,6 +14,15 @@ sealed interface MigrationEvent {
     ) : MigrationEvent
 
     data object Missing : MigrationEvent
+
+    data class OnlineLoaded(
+        val candidates: List<MigrationCandidateRow>,
+        val failedSources: Int = 0,
+    ) : Online
+
+    data object OnlineFailed : Online
+
+    data object OnlineSearchRequested : Online
 
     data class DestinationSelected(
         val destination: WorkKey,

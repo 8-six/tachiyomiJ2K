@@ -3,11 +3,13 @@ package eu.kanade.tachiyomi.feature.migration.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
+import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationChapterNumber
 import eu.kanade.tachiyomi.domain.migration.MigrationConflict
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
 import kotlinx.coroutines.Job
@@ -28,6 +30,8 @@ class MigrationViewModel(
 
     private var plan: MigrationPlan? = null
     private var planJob: Job? = null
+    private var onlineJob: Job? = null
+    private var onlineByKey: Map<WorkKey, MigrationOnlineCandidate> = emptyMap()
 
     init {
         load()
@@ -38,11 +42,15 @@ class MigrationViewModel(
 
         when (event) {
             is MigrationEvent.DestinationSelected -> {
-                buildPlan()
+                schedulePlan()
             }
 
             is MigrationEvent.ModeSelected -> {
-                if (_state.value.selectedDestination != null) buildPlan()
+                if (_state.value.selectedDestination != null) schedulePlan()
+            }
+
+            MigrationEvent.OnlineSearchRequested -> {
+                runOnlineSearch()
             }
 
             MigrationEvent.ApplyRequested -> {
@@ -51,6 +59,8 @@ class MigrationViewModel(
 
             is MigrationEvent.Loaded,
             MigrationEvent.Missing,
+            is MigrationEvent.OnlineLoaded,
+            MigrationEvent.OnlineFailed,
             is MigrationEvent.PlanBuilt,
             is MigrationEvent.PlanRejected,
             is MigrationEvent.Applied,
@@ -81,19 +91,56 @@ class MigrationViewModel(
                             },
                     ),
                 )
+                onEvent(MigrationEvent.OnlineSearchRequested)
             }
         }
     }
 
-    private fun buildPlan() {
+    private fun runOnlineSearch() {
+        onlineJob?.cancel()
+        onlineJob =
+            viewModelScope.launch {
+                val result = store.onlineCandidates(source)
+
+                if (result == null) {
+                    onlineByKey = emptyMap()
+                    onEvent(MigrationEvent.OnlineFailed)
+                } else {
+                    onlineByKey = result.candidates.associate { scored -> scored.candidate.key to scored.candidate }
+                    onEvent(
+                        MigrationEvent.OnlineLoaded(
+                            candidates =
+                                result.candidates.map { scored ->
+                                    MigrationCandidateRow(
+                                        key = scored.candidate.key,
+                                        title = scored.candidate.title,
+                                        author = scored.candidate.author,
+                                        sourceName = scored.candidate.sourceName,
+                                    )
+                                },
+                            failedSources = result.failedSources,
+                        ),
+                    )
+                }
+            }
+    }
+
+    private fun schedulePlan() {
         val destination = _state.value.selectedDestination ?: return
         val mode = _state.value.mode
+        val online = onlineByKey[destination]
 
         plan = null
         planJob?.cancel()
         planJob =
             viewModelScope.launch {
-                when (
+                val isReady =
+                    online == null ||
+                        store.prepareOnlineDestination(online) == MigrationDestinationPrepareOutcome.Ready
+
+                if (!isReady) {
+                    onEvent(MigrationEvent.PlanRejected(MigrationError.DESTINATION_FETCH_FAILED))
+                } else {
                     val outcome =
                         store.plan(
                             source = source,
@@ -101,18 +148,20 @@ class MigrationViewModel(
                             mode = mode,
                             now = clock(),
                         )
-                ) {
-                    is MigrationPlanOutcome.Planned -> {
-                        plan = outcome.plan
-                        onEvent(MigrationEvent.PlanBuilt(outcome.plan.toSummary()))
-                    }
 
-                    is MigrationPlanOutcome.Rejected -> {
-                        onEvent(MigrationEvent.PlanRejected(outcome.reason.toError()))
-                    }
+                    when (outcome) {
+                        is MigrationPlanOutcome.Planned -> {
+                            plan = outcome.plan
+                            onEvent(MigrationEvent.PlanBuilt(outcome.plan.toSummary()))
+                        }
 
-                    MigrationPlanOutcome.Missing -> {
-                        onEvent(MigrationEvent.PlanRejected(MigrationError.ENTRY_MISSING))
+                        is MigrationPlanOutcome.Rejected -> {
+                            onEvent(MigrationEvent.PlanRejected(outcome.reason.toError()))
+                        }
+
+                        MigrationPlanOutcome.Missing -> {
+                            onEvent(MigrationEvent.PlanRejected(MigrationError.ENTRY_MISSING))
+                        }
                     }
                 }
             }

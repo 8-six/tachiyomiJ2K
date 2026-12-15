@@ -17,6 +17,7 @@ android {
 }
 
 dependencies {
+    api(projects.core.domain)
     api(projects.sourceApi)
     api(projects.sourceNovelPlugins)
     implementation(libs.kotlinx.serialization.protobuf)

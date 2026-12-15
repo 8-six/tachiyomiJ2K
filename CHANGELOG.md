@@ -7,18 +7,34 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Migration online search: `MigrationOnlineSource` in `:core:domain` and `ExtensionMigrationSource`
+  in `:core:extension` search every installed source of the same kind at the same time (manga
+  extensions for manga, LNReader plugins for novels), skip the entry's own source and duplicate
+  source ids, allow 15 s per source and count a failing or timed-out source instead of failing the
+  whole search. `MigrationRepository` ranks the results with the existing `MigrationCandidateRanker`
+  (title 0.8, author 0.2, threshold 0.4), drops the entry itself and works already in the library,
+  and caps the list at 30. The migration screen shows the ranked rows with author and source name,
+  the number of sources that did not respond, an empty message and Try again. Choosing an online row
+  fetches details and chapters with `getMangaUpdate` (30 s limit) and writes the destination into
+  the library in one transaction before the plan is built: work row left unfavorited, genres, and
+  only the chapters that are missing. A failed fetch shows `DESTINATION_FETCH_FAILED` and builds no
+  plan. `DatabaseBindings` provides the online source from `SourceRegistry`. Tests:
+  `ExtensionMigrationSourceTest` (own source excluded, manga and novel split, failing and timed-out
+  sources, fetch mapping), `MigrationOnlineTest` (ranking and filters, prepare, plan and apply,
+  failed fetch leaves the library unchanged, foreign kind not overwritten, format rejection), plus
+  new reducer, ViewModel and Compose cases in `:feature:migration`. Not run on a device.
+
 - Migration screen (`:feature:migration`) opened from Migrate on the entry top bar: ranks same-kind
   works already in the local library by title similarity, previews the merge counts (chapters,
   history, categories, tracking, unmatched chapters and conflicts), offers Move or Copy, applies
-  through `MigrationRepository` in one transaction and shows the result. Online source search,
-  download file reassociation, enhanced tracking and custom cover/info are not connected yet. JVM
-  tests cover the reducer, ViewModel and Compose screen, and the repository candidates, plan and
-  apply paths. Validated on a Samsung SM-A546E (Android 16) on 2026-12-15 with synthetic local
-  works: Migrate listed the destination copy, Move previewed 2 chapters and 2 history entries with 2
-  unmatched source chapters and no conflicts, applied, removed the source from the library, wrote
-  both chapter positions (54 and 3814), kept Short chapter read and both history entries, and the
-  destination entry showed Short chapter Read and Long chapter In progress. The Moto G53 was not
-  tested.
+  through `MigrationRepository` in one transaction and shows the result. Download file
+  reassociation, enhanced tracking and custom cover/info are not connected yet. JVM tests cover the
+  reducer, ViewModel and Compose screen, and the repository candidates, plan and apply paths.
+  Validated on a Samsung SM-A546E (Android 16) on 2026-12-15 with synthetic local works: Migrate
+  listed the destination copy, Move previewed 2 chapters and 2 history entries with 2 unmatched
+  source chapters and no conflicts, applied, removed the source from the library, wrote both chapter
+  positions (54 and 3814), kept Short chapter read and both history entries, and the destination
+  entry showed Short chapter Read and Long chapter In progress. The Moto G53 was not tested.
 
 - Entry details screen (`:feature:manga`), opened from a library row: work title, chapter list with
   read, page or started labels, empty and missing states, and a click that opens the reader. The

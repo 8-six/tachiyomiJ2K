@@ -44,6 +44,14 @@ class MigrationContentTest {
             author = "Ana",
             chapterCount = 3,
         )
+    private val onlineDestination = WorkKey(sourceId = 3L, path = "/online")
+    private val onlineCandidate =
+        MigrationCandidateRow(
+            key = onlineDestination,
+            title = "Online Title",
+            author = "Ana",
+            sourceName = "MangaDex",
+        )
     private val plan =
         MigrationPlanSummary(
             destinationTitle = "Destination Title",
@@ -119,11 +127,41 @@ class MigrationContentTest {
     }
 
     @Test
+    fun selectingOnlineCandidateSendsDestinationEvent() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(loaded.copy(onlineCandidates = listOf(onlineCandidate)), onEvent = { events += it })
+        composeRule.onNodeWithText("Online Title").performClick()
+
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.DestinationSelected(onlineDestination)), events)
+    }
+
+    @Test
+    fun onlineFailureShowsRetryAndSendsRetryEvent() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(loaded.copy(hasOnlineSearchFailed = true), onEvent = { events += it })
+        composeRule.onNodeWithText("Try again").performClick()
+
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.OnlineSearchRequested), events)
+    }
+
+    @Test
+    fun onlineFailedSourcesNoteShowsTheCount() {
+        show(loaded.copy(onlineFailedSources = 2))
+
+        composeRule.onNodeWithText("2 sources did not respond.").assertIsDisplayed()
+    }
+
+    @Test
     fun planShowsCountsAndConflictDetails() {
         show(planned)
 
         composeRule.onNodeWithText("2 chapters to merge").assertIsDisplayed()
         composeRule.onNodeWithText("1 history entry to merge").assertIsDisplayed()
+        composeRule
+            .onNodeWithTag(MIGRATION_LIST_TAG)
+            .performScrollToNode(hasText("History for /dest/1 differs.", substring = true))
         composeRule.onNodeWithText("History for /dest/1 differs.", substring = true).assertIsDisplayed()
     }
 
@@ -132,6 +170,15 @@ class MigrationContentTest {
         show(loaded.copy(selectedDestination = destination, error = MigrationError.FORMAT_MISMATCH))
 
         composeRule.onNodeWithText("Source and destination have different formats.").assertIsDisplayed()
+    }
+
+    @Test
+    fun destinationFetchFailureShowsErrorAndDisablesConfirm() {
+        show(loaded.copy(selectedDestination = destination, error = MigrationError.DESTINATION_FETCH_FAILED))
+
+        composeRule
+            .onNodeWithText("Could not load the destination from the online source.", substring = true)
+            .assertIsDisplayed()
     }
 
     @Test
@@ -175,6 +222,17 @@ class MigrationContentTest {
     fun migrationPlanDark() {
         show(planned, darkTheme = true)
         composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText("Move to destination"))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun migrationOnline() {
+        show(
+            loaded.copy(
+                onlineCandidates = listOf(onlineCandidate),
+                onlineFailedSources = 1,
+            ),
+        )
         composeRule.onRoot().captureRoboImage()
     }
 

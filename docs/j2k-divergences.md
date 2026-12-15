@@ -681,8 +681,9 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: `:feature:migration` lists same-kind works already in the local library ranked by
   `MigrationCandidateRanker`, previews chapter/history/category/tracking counts and conflict rows,
   lets the user choose Move or Copy, applies through `MigrationRepository` in one transaction and
-  shows the result. Online source search, download file reassociation, enhanced tracking and custom
-  cover/info are not connected yet; downloads are empty until the file index is wired.
+  shows the result and offers online search of the installed sources (D-62). Download file
+  reassociation, enhanced tracking and custom cover/info are not connected yet; downloads are empty
+  until the file index is wired.
 - **Why**: objectives 06 and 07 bring the migration flow to the real database before source and
   download integration.
 - **Evidence**: `MigrationUiStateTest`, `MigrationViewModelTest`, `MigrationContentTest`,
@@ -693,8 +694,34 @@ WorkManager, notifications and the notified set are wired.
   chapters and no conflicts, applied, removed the source from the library, wrote positions 54 and
   3814, kept Short chapter read and both history entries, and the destination entry showed the
   updated state.
-- **Risk**: a destination not already in the local library cannot be chosen; downloads keep their
+- **Risk**: a destination that no installed source offers cannot be chosen; downloads keep their
   files until file reassociation is connected; the Moto G53 was not tested.
+
+### D-62 Migration searches every installed source in parallel and imports the destination first
+
+- **J2K**: `MigrationListController.kt:164-270` fills the migration list through
+  `SmartSearchEngine.normalSearch`, which searches one source per candidate (up to three sources in
+  the "source with more chapters" mode) and picks with `NormalizedLevenshtein` at a 0.4 threshold.
+  Selecting a result copies the details of the source entry, and the found manga is inserted by
+  `networkToLocalManga`.
+- **Tachi**: `MigrationOnlineSource` searches every installed source of the same media kind at the
+  same time under one `supervisorScope`, skipping the entry's own source, with 15 s per source; a
+  failing or timed-out source is counted in `failedSources` and does not fail the search, and novels
+  are searched through `NovelPluginSource`. `MigrationRepository` ranks the results with
+  `MigrationCandidateRanker` (title 0.8, author 0.2, threshold 0.4), removes the entry itself and
+  keys already in the library, and caps the list at 30. Selecting a row calls
+  `MigrationOnlineSource.fetch`, which runs `getMangaUpdate` once with a 30 s limit, and
+  `MigrationDestinationImporter` writes work, genres and missing chapters in one transaction with
+  `favorite = false`; existing chapters are not overwritten. A failed fetch shows
+  `DESTINATION_FETCH_FAILED` and builds no plan.
+- **Why**: every installed source of the kind is already known locally, and a slow or broken
+  extension must not hide the results of the others; a destination found online must exist in the
+  library before the plan refers to it.
+- **Evidence**: `ExtensionMigrationSourceTest`, `MigrationOnlineTest`, and the reducer, ViewModel
+  and Compose cases in `:feature:migration`. JVM only; no real extension, network or device run.
+- **Risk**: a search over many sources can be slow even with the per-source limit, and rows after
+  the 30th ranked candidate are not offered. An online destination enters the library unfavorited,
+  so a failed migration leaves it there unfavorited.
 
 ## Platform
 

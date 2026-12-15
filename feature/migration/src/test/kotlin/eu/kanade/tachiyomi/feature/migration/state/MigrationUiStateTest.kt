@@ -108,6 +108,25 @@ class MigrationUiStateTest {
     }
 
     @Test
+    fun `online search state records loading results failures and retries`() {
+        val loaded = MigrationUiState(isLoading = false)
+        val searching = loaded.reduce(MigrationEvent.OnlineSearchRequested)
+        val online = candidate.copy(sourceName = "MangaDex")
+        val found = searching.reduce(MigrationEvent.OnlineLoaded(candidates = listOf(online), failedSources = 1))
+        val failed = found.reduce(MigrationEvent.OnlineFailed)
+        val retried = failed.reduce(MigrationEvent.OnlineSearchRequested)
+
+        assertTrue(searching.isSearchingOnline)
+        assertFalse(found.isSearchingOnline)
+        assertEquals(listOf(online), found.onlineCandidates)
+        assertEquals(1, found.onlineFailedSources)
+        assertTrue(failed.hasOnlineSearchFailed)
+        assertTrue(failed.onlineCandidates.isEmpty())
+        assertFalse(retried.hasOnlineSearchFailed)
+        assertTrue(retried.isSearchingOnline)
+    }
+
+    @Test
     fun `apply request without a plan is ignored`() {
         val state = MigrationUiState(isLoading = false)
 

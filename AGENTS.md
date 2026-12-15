@@ -5,6 +5,35 @@ Tachi is an Android manga reader, rebuilt from an empty project on the `next` br
 launcher activity `eu.kanade.tachiyomi.ui.main.MainActivity`, launcher icons) so that icon packs and
 extensions keep working. `CLAUDE.md` is a symlink to this file. Edit this file only.
 
+## Subagent workflow (mandatory)
+
+Work MUST be split across subagents with clean context. The main session is the orchestrator and
+does not do all implementation itself.
+
+- **Orchestrator (main session):** slices the work, writes self-contained briefs, owns git commits
+  and pushes, updates `CHANGELOG.md`, `.agents/docs/TODO.md` and journals, resolves review findings,
+  runs the final gate and owns device leases.
+- **Implementer (`general`):** one fresh agent per coherent code change. It reads `AGENTS.md` and
+  the matching skills, implements code and tests in its assigned files, runs targeted verification,
+  and reports changed files, commands, results and open risks. It MUST NOT commit or push.
+- **Reviewer (`Review`):** one fresh read-only agent per change before commit. It reviews the diff
+  against `AGENTS.md`, the specs and the tests, and returns findings ordered by severity with file
+  and line references and a verdict. It MUST NOT edit files.
+- **Device verifier (`general`):** one fresh agent for device-only validation. It uses only the
+  assigned device, follows the device rules, records commands and evidence, and MUST NOT edit code
+  or commit.
+
+Rules:
+
+- Every brief MUST include the goal, worktree path, file scope, relevant rules and skills, exact
+  verification commands and the expected output. Never pass the main conversation transcript.
+- One writer per worktree at a time. Read-only reviews and the final gate or device run MAY overlap
+  only when they do not edit the same files or use the same device or build lock.
+- A code change MUST pass a clean-context Reviewer before commit. Fix findings or record why they
+  are rejected.
+- The orchestrator verifies the final state, runs the full gate, kills its own build daemons and
+  updates `TODO.md` before ending the turn.
+
 ## Stack
 
 | Area     | Choice                                                                                                                             |

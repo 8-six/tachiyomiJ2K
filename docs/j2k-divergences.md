@@ -718,7 +718,12 @@ WorkManager, notifications and the notified set are wired.
   extension must not hide the results of the others; a destination found online must exist in the
   library before the plan refers to it.
 - **Evidence**: `ExtensionMigrationSourceTest`, `MigrationOnlineTest`, and the reducer, ViewModel
-  and Compose cases in `:feature:migration`. JVM only; no real extension, network or device run.
+  and Compose cases in `:feature:migration`. On a Moto G53 (`moto_g53_5G`) on 2026-12-15, with the
+  MangaDex extension installed and trusted, Migrate on `Infinite Mage` from an imported real backup
+  listed `The Infinite Mage` (MangaDex) as the only candidate with no failed-source note, the plan
+  showed 1 chapter and 2 tracking entries with 196 unmatched source chapters, and Move set the
+  source favorite to 0, the destination to 1, wrote tracking rows for sync ids 11 and 12 and marked
+  the merged chapter read.
 - **Risk**: a search over many sources can be slow even with the per-source limit, and rows after
   the 30th ranked candidate are not offered. An online destination enters the library unfavorited,
   so a failed migration leaves it there unfavorited.

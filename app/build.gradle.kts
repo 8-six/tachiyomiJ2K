@@ -79,6 +79,10 @@ dependencies {
     implementation(projects.core.extension)
     implementation(projects.core.network)
     implementation(projects.feature.library)
+    implementation(projects.feature.manga)
+    implementation(projects.feature.reader.manga)
+    implementation(projects.feature.reader.novel)
+    implementation(projects.sourceLocal)
 
     implementation(libs.sqldelight.android.driver)
 
@@ -101,4 +105,5 @@ dependencies {
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    testImplementation(libs.sqldelight.sqlite.driver)
 }

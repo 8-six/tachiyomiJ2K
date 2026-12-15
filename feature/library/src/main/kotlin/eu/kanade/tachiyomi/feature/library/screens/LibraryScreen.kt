@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
@@ -45,6 +47,7 @@ private val BACKUP_MIME_TYPES = arrayOf("*/*")
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
+    onEntryClick: (WorkKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -56,6 +59,7 @@ fun LibraryScreen(
     LibraryContent(
         state = state,
         onEvent = viewModel::onEvent,
+        onEntryClick = onEntryClick,
         onImportClick = { picker.launch(BACKUP_MIME_TYPES) },
         modifier = modifier,
     )
@@ -66,6 +70,7 @@ fun LibraryScreen(
 fun LibraryContent(
     state: LibraryUiState,
     onEvent: (LibraryEvent) -> Unit,
+    onEntryClick: (WorkKey) -> Unit,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,7 +107,9 @@ fun LibraryContent(
 
                 else -> {
                     LazyColumn(modifier = Modifier.testTag(LIBRARY_LIST_TAG)) {
-                        items(state.rows, key = { it.id }) { row -> LibraryRowItem(row = row) }
+                        items(state.rows, key = { row -> "${row.key.sourceId}:${row.key.path}" }) { row ->
+                            LibraryRowItem(row = row, onClick = { onEntryClick(row.key) })
+                        }
                     }
                 }
             }
@@ -174,6 +181,7 @@ private fun StatusMessage(
 @Composable
 private fun LibraryRowItem(
     row: LibraryRow,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val kind =
@@ -183,7 +191,7 @@ private fun LibraryRowItem(
         }
 
     ListItem(
-        modifier = modifier,
+        modifier = modifier.clickable(onClick = onClick),
         supportingContent = {
             Text(
                 stringResource(
@@ -213,14 +221,14 @@ private fun LibraryContentPreview() {
                     rows =
                         listOf(
                             LibraryRow(
-                                id = "1:/a",
+                                key = WorkKey(sourceId = 1L, path = "/a"),
                                 title = "Blue Period",
                                 kind = MediaKind.MANGA,
                                 readCount = 3,
                                 totalCount = 60,
                             ),
                             LibraryRow(
-                                id = "2:/b",
+                                key = WorkKey(sourceId = 2L, path = "/b"),
                                 title = "Lord of Mysteries",
                                 kind = MediaKind.NOVEL,
                                 readCount = 0,
@@ -230,6 +238,7 @@ private fun LibraryContentPreview() {
                     importStatus = LibraryImportStatus.Done(works = 2, chapters = 61, skipped = 0),
                 ),
             onEvent = {},
+            onEntryClick = {},
             onImportClick = {},
         )
     }

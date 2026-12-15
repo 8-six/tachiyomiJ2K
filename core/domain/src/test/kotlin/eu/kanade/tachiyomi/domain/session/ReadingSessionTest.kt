@@ -10,8 +10,9 @@ import org.junit.jupiter.params.provider.EnumSource
 class ReadingSessionTest {
     @ParameterizedTest
     @EnumSource(MediaKind::class)
-    fun `opening a session orders chapters by source order and path`(kind: MediaKind) {
-        val third = sessionChapter(path = "/c", kind = kind, sourceOrder = 2L)
+    fun `opening a session reads from the highest source order down with path as the tie breaker`(kind: MediaKind) {
+        // The source lists the newest chapter first with source order 0.
+        val third = sessionChapter(path = "/c", kind = kind, sourceOrder = 0L)
         val second = sessionChapter(path = "/b", kind = kind, sourceOrder = 1L)
         val first = sessionChapter(path = "/a", kind = kind, sourceOrder = 1L)
 
@@ -113,9 +114,9 @@ class ReadingSessionTest {
     @ParameterizedTest
     @EnumSource(MediaKind::class)
     fun `previous and next follow ordered boundaries`(kind: MediaKind) {
-        val first = sessionChapter(path = "/a", kind = kind, sourceOrder = 1L)
+        val first = sessionChapter(path = "/a", kind = kind, sourceOrder = 3L)
         val second = sessionChapter(path = "/b", kind = kind, sourceOrder = 2L)
-        val third = sessionChapter(path = "/c", kind = kind, sourceOrder = 3L)
+        val third = sessionChapter(path = "/c", kind = kind, sourceOrder = 1L)
         val session =
             opened(
                 openReadingSession(
@@ -137,8 +138,8 @@ class ReadingSessionTest {
     @ParameterizedTest
     @EnumSource(MediaKind::class)
     fun `moving next and previous updates the current chapter`(kind: MediaKind) {
-        val first = sessionChapter(path = "/a", kind = kind, sourceOrder = 1L)
-        val second = sessionChapter(path = "/b", kind = kind, sourceOrder = 2L)
+        val first = sessionChapter(path = "/a", kind = kind, sourceOrder = 2L)
+        val second = sessionChapter(path = "/b", kind = kind, sourceOrder = 1L)
         val session =
             opened(
                 openReadingSession(
@@ -184,11 +185,11 @@ class ReadingSessionTest {
     @ParameterizedTest
     @EnumSource(MediaKind::class)
     fun `skipping read chapters jumps over read entries`(kind: MediaKind) {
-        val first = sessionChapter(path = "/1", kind = kind, sourceOrder = 1L)
-        val second = sessionChapter(path = "/2", kind = kind, sourceOrder = 2L, isRead = true)
+        val first = sessionChapter(path = "/1", kind = kind, sourceOrder = 5L)
+        val second = sessionChapter(path = "/2", kind = kind, sourceOrder = 4L, isRead = true)
         val third = sessionChapter(path = "/3", kind = kind, sourceOrder = 3L)
-        val fourth = sessionChapter(path = "/4", kind = kind, sourceOrder = 4L, isRead = true)
-        val fifth = sessionChapter(path = "/5", kind = kind, sourceOrder = 5L)
+        val fourth = sessionChapter(path = "/4", kind = kind, sourceOrder = 2L, isRead = true)
+        val fifth = sessionChapter(path = "/5", kind = kind, sourceOrder = 1L)
         val session =
             opened(
                 openReadingSession(
@@ -211,9 +212,9 @@ class ReadingSessionTest {
     @ParameterizedTest
     @EnumSource(MediaKind::class)
     fun `read skipping keeps the current read chapter visible`(kind: MediaKind) {
-        val current = sessionChapter(path = "/1", kind = kind, sourceOrder = 1L, isRead = true)
+        val current = sessionChapter(path = "/1", kind = kind, sourceOrder = 3L, isRead = true)
         val hidden = sessionChapter(path = "/2", kind = kind, sourceOrder = 2L, isRead = true)
-        val next = sessionChapter(path = "/3", kind = kind, sourceOrder = 3L)
+        val next = sessionChapter(path = "/3", kind = kind, sourceOrder = 1L)
         val session =
             opened(
                 openReadingSession(
@@ -231,9 +232,9 @@ class ReadingSessionTest {
     @ParameterizedTest
     @EnumSource(MediaKind::class)
     fun `toggling read skipping restores read chapters`(kind: MediaKind) {
-        val first = sessionChapter(path = "/1", kind = kind, sourceOrder = 1L)
+        val first = sessionChapter(path = "/1", kind = kind, sourceOrder = 3L)
         val second = sessionChapter(path = "/2", kind = kind, sourceOrder = 2L, isRead = true)
-        val third = sessionChapter(path = "/3", kind = kind, sourceOrder = 3L)
+        val third = sessionChapter(path = "/3", kind = kind, sourceOrder = 1L)
         val skipping =
             opened(
                 openReadingSession(
@@ -248,6 +249,21 @@ class ReadingSessionTest {
 
         assertEquals(third, skipping.nextChapter)
         assertEquals(second, showing.nextChapter)
+    }
+
+    @ParameterizedTest
+    @EnumSource(MediaKind::class)
+    fun `returning to a chapter retains the saved position`(kind: MediaKind) {
+        val first = sessionChapter(path = "/1", kind = kind, sourceOrder = 2L)
+        val second = sessionChapter(path = "/2", kind = kind, sourceOrder = 1L)
+        val session =
+            opened(openReadingSession(kind = kind, chapters = listOf(first, second), currentChapterPath = first.path))
+        val progress = progressSnapshot(chapterPath = first.path, kind = kind, index = 5L)
+        val next = opened(session.withSavedProgress(progress).movedToNext())
+        val returned = opened(next.movedToPrevious())
+
+        assertEquals(progress.position, returned.currentChapter.position)
+        assertEquals(false, returned.currentChapter.isRead)
     }
 
     private fun opened(result: ReadingSessionResult): ReadingSession = (result as ReadingSessionResult.Ready).session

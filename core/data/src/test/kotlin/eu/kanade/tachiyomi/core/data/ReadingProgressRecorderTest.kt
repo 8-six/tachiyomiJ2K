@@ -1,0 +1,119 @@
+package eu.kanade.tachiyomi.core.data
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.ReadingPosition
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReadingProgressRecorderTest {
+    private val key = WorkKey(sourceId = 7L, path = "/work")
+    private val start = ProgressSnapshot(chapterPath = "/c1", position = ReadingPosition.Page(0), isRead = false)
+
+    @Test
+    fun `small moves wait for the debounce and the last page marks the chapter read`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                var now = 0L
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val recorder =
+                    ReadingProgressRecorder(library = library, key = key, kind = MediaKind.MANGA, clock = { now })
+
+                database.libraryQueries.insertWorkRow(WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.MANGA))
+                database.libraryQueries.insertChapter(
+                    work_id =
+                        database.libraryQueries
+                            .workByKey(7L, "/work")
+                            .executeAsOne()
+                            .id,
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 0,
+                    read = false,
+                    bookmarked = false,
+                )
+
+                val skipped =
+                    recorder.record(
+                        saved = start,
+                        candidate = start.copy(position = ReadingPosition.Page(1)),
+                        isAtChapterEnd = false,
+                    )
+
+                now = 2_000L
+                val saved =
+                    recorder.record(
+                        saved = skipped,
+                        candidate = start.copy(position = ReadingPosition.Page(1)),
+                        isAtChapterEnd = false,
+                    )
+                val finished =
+                    recorder.record(
+                        saved = saved,
+                        candidate = start.copy(position = ReadingPosition.Page(2)),
+                        isAtChapterEnd = true,
+                    )
+                val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                assertEquals(start, skipped)
+                assertEquals(ReadingPosition.Page(1), saved.position)
+                assertEquals(ProgressSnapshot("/c1", ReadingPosition.Page(2), isRead = true), finished)
+                assertEquals(ReadingPosition.Page(2), stored.position)
+                assertEquals(true, stored.isRead)
+            }
+        }
+
+    @Test
+    fun `a delayed session cannot overwrite later progress or mark a read chapter unread`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val first = ReadingProgressRecorder(library, key, MediaKind.MANGA)
+                val delayed = ReadingProgressRecorder(library, key, MediaKind.MANGA)
+                val workId =
+                    database.libraryQueries.insertWorkRow(
+                        WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.MANGA),
+                    )
+
+                database.libraryQueries.insertChapter(
+                    work_id = workId,
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 0,
+                    read = false,
+                    bookmarked = false,
+                )
+
+                val completed =
+                    first.record(
+                        saved = start,
+                        candidate = start.copy(position = ReadingPosition.Page(9)),
+                        isAtChapterEnd = true,
+                    )
+                val stale =
+                    delayed
+                        .record(
+                            saved = start,
+                            candidate = start.copy(position = ReadingPosition.Page(3)),
+                            isAtChapterEnd = false,
+                            isForced = true,
+                        )
+                val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                assertEquals(completed, stale)
+                assertEquals(ReadingPosition.Page(9), stored.position)
+                assertEquals(true, stored.isRead)
+            }
+        }
+}

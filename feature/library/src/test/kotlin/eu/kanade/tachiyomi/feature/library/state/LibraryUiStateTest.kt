@@ -1,11 +1,19 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class LibraryUiStateTest {
-    private val row = LibraryRow(id = "1:/a", title = "A", kind = MediaKind.MANGA, readCount = 1, totalCount = 2)
+    private val row =
+        LibraryRow(
+            key = WorkKey(sourceId = 1L, path = "/a"),
+            title = "A",
+            kind = MediaKind.MANGA,
+            readCount = 1,
+            totalCount = 2,
+        )
 
     @Test
     fun `loaded entries end the loading state`() {

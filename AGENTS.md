@@ -23,36 +23,37 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 
 ## Modules
 
-| Path                                                                                       | Gradle path             | Content                                                                              |
-| ------------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------ |
-| `app`                                                                                      | `:app`                  | `App` (Application), `MainActivity`, Metro graph, Navigation 3 display, start screen |
-| `core/designsystem`                                                                        | `:core:designsystem`    | `TachiTheme`: dynamic color, typography, shapes                                      |
-| `benchmark`                                                                                | `:benchmark`            | Macrobenchmarks and the baseline profile generator (device only)                     |
-| `tools/ktlint-rules`                                                                       | `:tools:ktlint-rules`   | Custom ktlint ruleset `tachi`: blank-line, class-member-order and overload rules     |
-| `microbenchmark`                                                                           | `:microbenchmark`       | JVM microbenchmark sample (kotlinx-benchmark)                                        |
-| `build-logic`                                                                              | included build          | Convention plugins                                                                   |
-| `core/network`                                                                             | `:core:network`         | OkHttp client, DNS-over-HTTPS, cookies, Cloudflare handling                          |
-| `core/ui`, `core/common`, `core/preferences`, `core/testing`                               | none yet                | Placeholders                                                                         |
-| `core/novel`                                                                               | none yet                | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
-| `core/extension`                                                                           | `:core:extension`       | Extension loading, installing and trust                                              |
-| `core/download`                                                                            | `:core:download`        | Download layout, index, queue, downloader and offline reading for manga and novel    |
-| `core/track`                                                                               | none yet                | Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates                                  |
-| `feature/library`                                                                          | `:feature:library`      | Library list and backup import                                                       |
-| `feature/updates`, `feature/history`, `feature/browse`, `feature/settings`, `feature/more` | none yet                | Placeholders                                                                         |
-| `feature/manga`                                                                            | none yet                | Entry details and chapter list                                                       |
-| `feature/reader/manga`                                                                     | none yet                | Manga reader: paged and webtoon viewers, page loaders                                |
-| `feature/reader/novel`                                                                     | none yet                | Novel reader: text layout, EPUB, highlights and notes                                |
-| `feature/reader/shared`                                                                    | none yet                | Parts both readers use: progress, reader menus, color filters                        |
-| `feature/extensions`                                                                       | none yet                | Extension list, install, update, trust UI                                            |
-| `feature/downloads`                                                                        | none yet                | Download queue screen                                                                |
-| `feature/migration`                                                                        | none yet                | Move entries between sources                                                         |
-| `feature/webview`                                                                          | none yet                | WebView for source login and Cloudflare challenges                                   |
-| `source-api`                                                                               | `:source-api`           | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |
-| `source-local`                                                                             | `:source-local`         | Local source: folders, CBZ, ZIP, EPUB                                                |
-| `source-novel-plugins`                                                                     | `:source-novel-plugins` | LNReader-compatible novel plugins (JavaScript runtime)                               |
-| `updater`                                                                                  | none yet                | Notify-and-download updater                                                          |
-| `e2e/maestro`                                                                              | none                    | Maestro flows                                                                        |
-| `docs`                                                                                     | none                    | Project documents, such as `docs/performance.md`                                     |
+| Path                                                                                       | Gradle path              | Content                                                                              |
+| ------------------------------------------------------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------ |
+| `app`                                                                                      | `:app`                   | `App` (Application), `MainActivity`, Metro graph, Navigation 3 display, start screen |
+| `core/designsystem`                                                                        | `:core:designsystem`     | `TachiTheme`: dynamic color, typography, shapes                                      |
+| `benchmark`                                                                                | `:benchmark`             | Macrobenchmarks and the baseline profile generator (device only)                     |
+| `tools/ktlint-rules`                                                                       | `:tools:ktlint-rules`    | Custom ktlint ruleset `tachi`: blank-line, class-member-order and overload rules     |
+| `microbenchmark`                                                                           | `:microbenchmark`        | JVM microbenchmark sample (kotlinx-benchmark)                                        |
+| `build-logic`                                                                              | included build           | Convention plugins                                                                   |
+| `core/network`                                                                             | `:core:network`          | OkHttp client, DNS-over-HTTPS, cookies, Cloudflare handling                          |
+| `core/ui`, `core/common`, `core/preferences`                                               | none yet                 | Placeholders                                                                         |
+| `core/testing`                                                                             | `:core:testing`          | JUnit Jupiter main dispatcher extension for coroutine tests                          |
+| `core/novel`                                                                               | none yet                 | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
+| `core/extension`                                                                           | `:core:extension`        | Extension loading, installing and trust                                              |
+| `core/download`                                                                            | `:core:download`         | Download layout, index, queue, downloader and offline reading for manga and novel    |
+| `core/track`                                                                               | none yet                 | Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates                                  |
+| `feature/library`                                                                          | `:feature:library`       | Library list and backup import                                                       |
+| `feature/updates`, `feature/history`, `feature/browse`, `feature/settings`, `feature/more` | none yet                 | Placeholders                                                                         |
+| `feature/manga`                                                                            | `:feature:manga`         | Entry details and chapter list                                                       |
+| `feature/reader/manga`                                                                     | `:feature:reader:manga`  | Manga reader: paged viewer over local pages                                          |
+| `feature/reader/novel`                                                                     | `:feature:reader:novel`  | Novel reader: text view over local EPUB content                                      |
+| `feature/reader/shared`                                                                    | `:feature:reader:shared` | Shared reader contracts: content loader, errors, chapter bar                         |
+| `feature/extensions`                                                                       | none yet                 | Extension list, install, update, trust UI                                            |
+| `feature/downloads`                                                                        | none yet                 | Download queue screen                                                                |
+| `feature/migration`                                                                        | none yet                 | Move entries between sources                                                         |
+| `feature/webview`                                                                          | none yet                 | WebView for source login and Cloudflare challenges                                   |
+| `source-api`                                                                               | `:source-api`            | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |
+| `source-local`                                                                             | `:source-local`          | Local source: folders, CBZ, ZIP, EPUB                                                |
+| `source-novel-plugins`                                                                     | `:source-novel-plugins`  | LNReader-compatible novel plugins (JavaScript runtime)                               |
+| `updater`                                                                                  | none yet                 | Notify-and-download updater                                                          |
+| `e2e/maestro`                                                                              | none                     | Maestro flows                                                                        |
+| `docs`                                                                                     | none                     | Project documents, such as `docs/performance.md`                                     |
 
 Rule: **add a module to `settings.gradle.kts` only when its folder has code.** An empty folder holds
 a `.gitkeep` and nothing else. An empty module still costs configuration time in every build.

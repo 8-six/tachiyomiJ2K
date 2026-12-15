@@ -67,3 +67,15 @@ fun ReadingSession.movedToNext(): ReadingSessionResult =
 fun ReadingSession.movedToPrevious(): ReadingSessionResult =
     previousChapter?.let { chapter -> ReadingSessionResult.Ready(copy(currentChapterPath = chapter.path)) }
         ?: ReadingSessionResult.Failed(SessionFailure.NoPreviousChapter(chapterPath = currentChapterPath))
+
+fun ReadingSession.withSavedProgress(progress: ProgressSnapshot): ReadingSession =
+    copy(
+        orderedChapters =
+            orderedChapters.map { chapter ->
+                if (chapter.path == progress.chapterPath) {
+                    chapter.copy(position = progress.position, isRead = progress.isRead)
+                } else {
+                    chapter
+                }
+            },
+    )

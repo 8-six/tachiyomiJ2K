@@ -58,7 +58,7 @@ class LibraryViewModel(
                     .flatMap { it.entries }
                     .map { entry ->
                         LibraryRow(
-                            id = "${entry.key.sourceId}:${entry.key.path}",
+                            key = entry.key,
                             title = entry.title,
                             kind = entry.kind,
                             readCount = entry.readCount,

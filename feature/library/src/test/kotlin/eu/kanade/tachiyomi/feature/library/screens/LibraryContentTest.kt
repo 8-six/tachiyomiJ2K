@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
 import eu.kanade.tachiyomi.feature.library.state.LibraryRow
@@ -33,14 +34,14 @@ class LibraryContentTest {
             rows =
                 listOf(
                     LibraryRow(
-                        id = "1:/a",
+                        key = WorkKey(sourceId = 1L, path = "/a"),
                         title = "Blue Period",
                         kind = MediaKind.MANGA,
                         readCount = 3,
                         totalCount = 60,
                     ),
                     LibraryRow(
-                        id = "2:/b",
+                        key = WorkKey(sourceId = 2L, path = "/b"),
                         title = "A Will Eternal",
                         kind = MediaKind.NOVEL,
                         readCount = 1,
@@ -70,6 +71,16 @@ class LibraryContentTest {
     }
 
     @Test
+    fun clickingARowOpensTheEntry() {
+        val clicked = mutableListOf<WorkKey>()
+
+        show(loaded, onEntryClick = { clicked += it })
+        composeRule.onNodeWithText("Blue Period").performClick()
+
+        assertEquals(listOf(WorkKey(sourceId = 1L, path = "/a")), clicked)
+    }
+
+    @Test
     fun importIsDisabledWhileAnImportRuns() {
         show(LibraryUiState(isLoading = false, importStatus = LibraryImportStatus.Running))
 
@@ -93,10 +104,11 @@ class LibraryContentTest {
         state: LibraryUiState,
         darkTheme: Boolean = false,
         onEvent: (LibraryEvent) -> Unit = {},
+        onEntryClick: (WorkKey) -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                LibraryContent(state = state, onEvent = onEvent, onImportClick = {})
+                LibraryContent(state = state, onEvent = onEvent, onEntryClick = onEntryClick, onImportClick = {})
             }
         }
     }

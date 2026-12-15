@@ -14,7 +14,7 @@ class SessionParityTest {
             sessionChapter(
                 path = "/1",
                 kind = kind,
-                sourceOrder = 1L,
+                sourceOrder = 3L,
                 positionIndex = 4L,
                 isRead = true,
             )
@@ -25,7 +25,7 @@ class SessionParityTest {
                 sourceOrder = 2L,
                 positionIndex = 3L,
             )
-        val third = sessionChapter(path = "/3", kind = kind, sourceOrder = 3L)
+        val third = sessionChapter(path = "/3", kind = kind, sourceOrder = 1L)
         val opened =
             (
                 openReadingSession(

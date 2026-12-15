@@ -638,6 +638,26 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: restoring a J2K backup loses preferences, custom metadata, merged members and chapter
   extras; exporting from Tachi gives J2K those fields at default values.
 
+### D-60 Readers read local content directly and save merged progress
+
+- **J2K**: readers load source pages and novel documents through source/extension APIs and the
+  downloader; manga chapter order uses `ChapterSort.sortComparator(ignoreAsc = true)`.
+- **Tachi**: `orderedChapters` mirrors J2K order (source order descending, path ascending on ties).
+  `ReaderContentLoader` is implemented by `LocalReaderContentLoader` only; non-local sources are
+  rejected with `UNSUPPORTED_SOURCE`. Manga pages load one bitmap at a time after the page settles.
+  Novel text is laid out as one `Text`, and resume stores the UTF-16 offset of the first visible
+  line; position offset inside that line is lost. Progress saves merge in one transaction with the
+  maximum position and `isRead` OR, and exit saves run in the application scope.
+- **Why**: objectives 06 and 07 need the reader flow on the real database before source and download
+  integration; starting at the visible line is closer to J2K than paragraph start.
+- **Evidence**: `:core:domain:test`, `:core:data:test`, `:feature:reader:shared`,
+  `:feature:reader:manga`, `:feature:reader:novel`, `:feature:manga` tests and `quality`,
+  `unitTest`, `:app:assembleDebug` passed on 2026-12-15; screenshots recorded and reviewed. No
+  device run yet.
+- **Risk**: remote sources and SAF local folders are not connected; a swipe shows a blank target
+  page until it settles; process death can cut a pending exit save; novel resume can start a few
+  characters earlier on the same line.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

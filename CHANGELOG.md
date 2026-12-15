@@ -7,6 +7,21 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Entry details screen (`:feature:manga`), opened from a library row: work title, chapter list with
+  read, page or started labels, empty and missing states, and a click that opens the reader. The
+  chapter list follows J2K reading order: source order descending, path ascending on ties.
+
+- Manga and novel readers (`:feature:reader:manga`, `:feature:reader:novel`,
+  `:feature:reader:shared`): chapter navigation with previous and next, loading and error states,
+  exit save on pause, and a progress save that merges the maximum position and keeps a chapter read
+  after either side marked it read. The manga reader loads one page bitmap at a time. The novel
+  reader turns local EPUB sections into text and restores the start of the visible line in UTF-16
+  units. Content comes from `LocalReaderContentLoader` (local folders, CBZ, ZIP and EPUB); other
+  sources show an unsupported source error. Tested in the JVM gate of 2026-12-15 (quality, all unit
+  tests, debug APK) and Roborazzi screenshots reviewed; not yet validated on a device. Network
+  sources, page prefetch, large image limits, exact cancellation on the device and the migration
+  screen are pending.
+
 - Library screen (`:feature:library`), opened from Library on the start screen: a list of the
   entries in the app database with kind and read progress, and Import backup, which restores a
   `.tachibk` file picked in the system file picker. The app now opens the real SQLite database
@@ -72,6 +87,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Module `:core:testing` holds the JUnit Jupiter `MainDispatcherExtension` used by ViewModel
+  coroutine tests; it depends on the JUnit BOM shared with the Android modules.
 - Debug `FETCH` receiver action fetches a URL with the app client and logs the status, length, title
   and whether a `cf_clearance` cookie exists.
 

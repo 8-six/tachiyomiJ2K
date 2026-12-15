@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -82,6 +83,50 @@ class LibraryRepository(
                         path = chapterPath,
                     )
                     true
+                }
+            }
+        }
+
+    suspend fun saveReaderProgress(
+        key: WorkKey,
+        progress: ProgressSnapshot,
+    ): ProgressSnapshot? =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+                val kind =
+                    when (progress.position) {
+                        is ReadingPosition.Page -> MediaKind.MANGA
+                        is ReadingPosition.Text -> MediaKind.NOVEL
+                    }
+
+                val chapter =
+                    work?.let {
+                        queries.chapterByKey(work_id = it.id, path = progress.chapterPath).executeAsOneOrNull()
+                    }
+
+                if (work == null || chapter == null || progress.position.index < 0) {
+                    null
+                } else if (work.kind != kind.name) {
+                    null
+                } else {
+                    val index = maxOf(a = chapter.position, b = progress.position.index)
+                    val position =
+                        when (progress.position) {
+                            is ReadingPosition.Page -> ReadingPosition.Page(index)
+                            is ReadingPosition.Text -> ReadingPosition.Text(index)
+                        }
+
+                    val merged = progress.copy(position = position, isRead = chapter.read || progress.isRead)
+
+                    queries.saveProgress(
+                        position = index,
+                        read = merged.isRead,
+                        work_id = work.id,
+                        path = progress.chapterPath,
+                    )
+
+                    merged
                 }
             }
         }

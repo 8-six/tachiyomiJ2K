@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_previous_chapter">Previous chapter</string>
+    <string name="reader_next_chapter">Next chapter</string>
+    <string name="reader_error_entry_missing">This entry is no longer in the library.</string>
+    <string name="reader_error_chapter_missing">This chapter is not in this entry.</string>
+    <string name="reader_error_session_failed">This chapter cannot be opened in this reader.</string>
+    <string name="reader_error_unsupported_source">Online sources are not available in this reader yet.</string>
+    <string name="reader_error_content_file_missing">Chapter file not found. This reader opens local folders, ZIP, CBZ and EPUB files.</string>
+    <string name="reader_error_content_unreadable">The chapter file is damaged or uses an unsupported format.</string>
+    <string name="reader_error_content_empty">This chapter has no readable content.</string>
+</resources>

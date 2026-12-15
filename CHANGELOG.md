@@ -123,6 +123,13 @@ All notable changes to Tachi are recorded here. The format follows
   `runtime.js`, ran a plugin that parsed HTML with Cheerio and fetched `https://example.com/` over
   HTTPS (title "Example Domain", 577 chars).
 
+- `AndroidNovelWebviewFetcher` in `:source-novel-plugins`: hidden WebView page loader for LNReader
+  plugins, same origin only, optional wait selector, settle delay and timeout, one page at a time.
+  On a Samsung SM-A546E (Android 16) on 2026-12-15 the debug `QUICKJS` probe called
+  `fetchViaWebview("https://example.com/")` through it and returned the rendered page (title
+  "Example Domain", 1974 chars of outer HTML). `AndroidNovelWebviewFetcherTest` covers origin
+  checks. The app does not open the manual WebView screen yet.
+
 - `RealLegacyBackupTest` restores a backup that the J2K debug app wrote on a Samsung SM-A546E (set
   `TACHI_J2K_BACKUP`; skipped without it). Result on 2026-12-14: 33 entries, 1 category, 3419
   chapters, 27 history rows and 34 tracks restored with 0 ignored items, and an export followed by

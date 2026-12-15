@@ -5,6 +5,7 @@ package eu.kanade.tachiyomi.debug
 
 import android.content.Context
 import android.util.Log
+import eu.kanade.tachiyomi.novel.plugins.AndroidNovelWebviewFetcher
 import eu.kanade.tachiyomi.novel.plugins.InMemoryNovelPluginStorage
 import eu.kanade.tachiyomi.novel.plugins.NovelBytecodeCache
 import eu.kanade.tachiyomi.novel.plugins.NovelJsContext
@@ -40,6 +41,12 @@ internal object DebugNovelProbe {
                     return { length: t.length, title: $("title").text() };
                 });
             };
+            Plugin.prototype.resolveUrl = function (url) {
+                return fetch_1.fetchViaWebview(url, {}).then(function (r) {
+                    var m = /<title[^>]*>([^<]*)<\/title>/i.exec(r.html || "");
+                    return { ok: r.ok, length: (r.html || "").length, title: m ? m[1] : "" };
+                });
+            };
             return Plugin;
         }();
         exports.default = new Plugin();
@@ -58,7 +65,13 @@ internal object DebugNovelProbe {
                     .use { it.readText() }
             }
 
-        val host = NovelJsHost(pluginId = PLUGIN_ID, client = OkHttpClient(), storage = InMemoryNovelPluginStorage())
+        val host =
+            NovelJsHost(
+                pluginId = PLUGIN_ID,
+                client = OkHttpClient(),
+                storage = InMemoryNovelPluginStorage(),
+                webview = AndroidNovelWebviewFetcher(context = context),
+            )
 
         NovelJsContext.create(pluginId = PLUGIN_ID, pluginCode = PLUGIN, host = host, bytecode = cache).use { js ->
             Log
@@ -72,6 +85,18 @@ internal object DebugNovelProbe {
                     TAG,
                     "quickjs fetch=" +
                         js.call("parseChapter", buildJsonArray { add(JsonPrimitive(url)) }),
+                )
+            Log
+                .i(
+                    TAG,
+                    "quickjs webview=" +
+                        js.call(
+                            "resolveUrl",
+                            buildJsonArray {
+                                add(JsonPrimitive(url))
+                                add(JsonPrimitive(false))
+                            },
+                        ),
                 )
         }
     }

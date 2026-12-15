@@ -168,8 +168,10 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 - **Evidence**: `80aab2631`, `NovelPluginSecurityTest`, `NovelRuntimeTest`. On a Samsung SM-A546E
   (Android 16) on 2026-12-15 the debug `QUICKJS` probe on commit `2ff3cc4e4` loaded `libquickjs.so`
   and `runtime.js`, ran a synthetic plugin that parsed HTML with Cheerio and fetched
-  `https://example.com/` over HTTPS (title "Example Domain", 577 chars). The 12 recorded real
-  LNReader plugins pass in JVM tests; no real plugin was run on the device.
+  `https://example.com/` over HTTPS (title "Example Domain", 577 chars), and on commit on 2026-12-15
+  called `fetchViaWebview` through `AndroidNovelWebviewFetcher` (title "Example Domain", 1974 chars
+  of outer HTML). The 12 recorded real LNReader plugins pass in JVM tests; no real plugin was run on
+  the device.
 - **Risk**: none.
 
 ### D-13 The network policy also applies to WebView requests

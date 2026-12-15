@@ -165,7 +165,11 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 - **Tachi**: on timeout or close, `NovelPluginHttp.cancelInFlight` cancels every running call. A
   watcher on an unconfined dispatcher does this.
 - **Why**: otherwise a slow server holds a runtime thread after the timeout.
-- **Evidence**: `80aab2631`, `NovelPluginSecurityTest`, `NovelRuntimeTest`.
+- **Evidence**: `80aab2631`, `NovelPluginSecurityTest`, `NovelRuntimeTest`. On a Samsung SM-A546E
+  (Android 16) on 2026-12-15 the debug `QUICKJS` probe on commit `2ff3cc4e4` loaded `libquickjs.so`
+  and `runtime.js`, ran a synthetic plugin that parsed HTML with Cheerio and fetched
+  `https://example.com/` over HTTPS (title "Example Domain", 577 chars). The 12 recorded real
+  LNReader plugins pass in JVM tests; no real plugin was run on the device.
 - **Risk**: none.
 
 ### D-13 The network policy also applies to WebView requests
@@ -478,8 +482,10 @@ and no device run.
 - **J2K**: progress rules sit in `ReaderViewModel`, `NovelProgress` and `NovelPositionStore`.
 - **Tachi**: one pure `domain.session` package; a read chapter freezes, a saved position never moves
   back, a downloaded chapter is preferred over the network without automatic fallback.
-- **Evidence**: 110 JVM tests, manga and novel parameterized. Resume, navigation and speed on a
-  device are pending.
+- **Evidence**: 110 JVM tests, manga and novel parameterized. On a Samsung SM-A546E (Android 16) on
+  2026-12-15, a synthetic EPUB novel reopened at the same visible line (offset 3814), moved chapters
+  and showed the empty-chapter error, and a 3-page CBZ manga swiped to page 2, saved progress and
+  reopened on page 2 of 3. Device frame and memory measurements are in `docs/performance.md`.
 
 ### D-58 Migration is a plan value applied in one transaction
 
@@ -634,7 +640,9 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: schema 2 and `:core:backup` implement the library core needed by objectives 04 and 05;
   preferences, sources, custom metadata and extra chapter fields have no tables yet.
 - **Evidence**: `LibraryBackupRoundTripTest` covers every exported field, `LibraryMigrationTest`
-  covers schema 1 to 2. JVM only; no real J2K backup file was read and no device run.
+  covers schema 1 to 2, and `RealLegacyBackupTest` restores a real J2K backup (33 entries, 3419
+  chapters) and re-imports its export. The Library screen import was run on a Samsung SM-A546E on
+  2026-12-14.
 - **Risk**: restoring a J2K backup loses preferences, custom metadata, merged members and chapter
   extras; exporting from Tachi gives J2K those fields at default values.
 

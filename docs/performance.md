@@ -3,6 +3,41 @@
 Record every measurement here, newest first, with the commit, the date and the machine or device.
 See AGENTS.md, section Performance, for the layers and the regression procedure.
 
+## Device measurements on A54 (debug build)
+
+Device: Samsung SM-A546E (A54), Android 16, arm64-v8a, 2026-12-15. Build:
+`eu.kanade.tachiyomi.debug` version 0.1.0-debug, commit `2ff3cc4e4`, debug (no R8), animations 1.0.
+Commands ran through `phone adb` under the shared device lease. Not comparable to the R8 nightly
+cold-start below.
+
+Startup: `am force-stop <pkg>; input keyevent KEYCODE_HOME; sleep 1; am start -W -n
+<pkg>/eu.kanade.tachiyomi.ui.main.MainActivity`, field `TotalTime`. 10 runs cold (force-stop each)
+and 10 warm (HOME only, process kept). Cold: median 1293.5 ms, min 1248 ms, max 1357 ms. Warm:
+median 49.5 ms, min 40 ms, max 57 ms.
+
+Memory: `dumpsys meminfo <pkg>` field `TOTAL PSS`, KiB, read after the screen settled.
+
+| Screen                                           | TOTAL PSS (KiB) |
+| ------------------------------------------------ | --------------: |
+| Start screen after warm start                    |         134,378 |
+| Library after scrolling                          |         193,601 |
+| Entry screen (`Final Reader Check`)              |         184,098 |
+| Novel reader, `Long chapter` after scrolling     |         149,389 |
+| Manga reader, `MangaUiFixture` after page swipes |         187,386 |
+
+Frame timing: `dumpsys gfxinfo <pkg> reset` before the interaction, then `dumpsys gfxinfo <pkg>`
+percentiles and janky frames.
+
+| Interaction                                           | Frames | Janky |  P50 |   P90 |   P95 |   P99 |
+| ----------------------------------------------------- | -----: | ----: | ---: | ----: | ----: | ----: |
+| Library scroll (3 up/down swipes, 300 ms each)        |    671 | 10.9% | 8 ms | 19 ms | 28 ms | 34 ms |
+| Novel reader, `Long chapter` scroll (6 swipes)        |    456 |  2.2% | 8 ms | 10 ms | 10 ms | 11 ms |
+| Manga reader, `MangaUiFixture` page swipes (8 swipes) |    754 |  2.0% | 6 ms |  8 ms |  9 ms | 13 ms |
+
+The app used synthetic local fixtures for the readers. Reader open and chapter switch latency was
+not timed directly; only memory and frame stats were measured. The A54 library has imported J2K
+works plus synthetic fixtures.
+
 ## Build times
 
 Machine: Linux x86_64, 16 GB RAM, `--max-workers=2`, Gradle heap 2 GB. Task set: `quality unitTest`

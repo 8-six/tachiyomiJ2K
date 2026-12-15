@@ -106,6 +106,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Device measurements on a Samsung SM-A546E (Android 16) on 2026-12-15 with the debug build
+  `2ff3cc4e4`: startup median 1293.5 ms cold and 49.5 ms warm; PSS 134 MiB on the start screen, 194
+  MiB on the library, 149–187 MiB in the readers; frame P99 34 ms scrolling the library, 11 ms
+  scrolling the novel reader and 13 ms swiping manga pages. See `docs/performance.md`.
 - Module `:core:testing` holds the JUnit Jupiter `MainDispatcherExtension` used by ViewModel
   coroutine tests; it depends on the JUnit BOM shared with the Android modules.
 - Debug `FETCH` receiver action fetches a URL with the app client and logs the status, length, title
@@ -127,8 +131,8 @@ All notable changes to Tachi are recorded here. The format follows
   export of the J2K backup envelope. Manga and novel positions are separate types over one table.
   Schema 2 migration (`1.sqm`, v1 snapshot `1.db`) adds work metadata, genres, categories,
   memberships, history and tracking; `LibraryMigrationTest` restores a v1 database. Roundtrip,
-  validation, idempotency and injected Nth-write failure tests cover the restore; 11 JVM tests. Not
-  yet compared with a backup written by the J2K app or run on a device.
+  validation, idempotency and injected Nth-write failure tests cover the restore; 11 JVM tests. A
+  real J2K backup is covered by `RealLegacyBackupTest` and the Library screen import.
 - Modules `:source-api`, `:core:network` and `:source-novel-plugins` registered, with the OkHttp,
   jsoup, Injekt, RxJava 1, androidx.preference and quickjs-kt dependencies the extension ABI needs.
   Injekt resolves from JitPack, limited to `com.github.mihonapp`.

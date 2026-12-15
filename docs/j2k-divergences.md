@@ -665,10 +665,12 @@ WorkManager, notifications and the notified set are wired.
   line (saved offset 3814), moved chapters and showed the empty-chapter error; a 3-page CBZ manga
   swiped from page 1 to page 2, saved progress, reopened on page 2 of 3 and showed the malformed CBZ
   error. The run found the chapter bar under the system navigation bar; it now applies navigation
-  bar insets and taps on both chapter buttons work.
+  bar insets and taps on both chapter buttons work. On 2026-12-15 a paused novel chapter saved
+  position 929 and reopened near the same paragraph after `am kill`; a CBZ with 2400×3600 JPEG pages
+  swiped through pages 1 to 3 without a crash (memory in `docs/performance.md`).
 - **Risk**: remote sources and SAF local folders are not connected; a swipe shows a blank target
-  page until it settles; process death can cut a pending exit save; novel resume can start a few
-  characters earlier on the same line; the Moto G53 was not tested.
+  page until it settles; a process killed without pause can cut a pending exit save; novel resume
+  can start a few characters earlier on the same line; the Moto G53 was not tested.
 
 ### D-61 Migration UI ranks local works and previews the merge before applying
 

@@ -37,8 +37,11 @@ All notable changes to Tachi are recorded here. The format follows
   chapter moves, empty-chapter error; a 3-page CBZ manga opened page 1, swiped to page 2, saved the
   page and reopened on page 2 of 3, and the malformed CBZ showed its error. The device run found the
   chapter bar under the system navigation bar, so taps hit Back; the bar now applies navigation bar
-  insets and the taps work. Network sources, SAF local folders, page prefetch, large image limits,
-  process-death saves and the Moto G53 remain untested.
+  insets and the taps work. On 2026-12-15 the same reader saved position 929 on pause, survived `am
+  kill` and reopened near the same paragraph; a CBZ with 2400×3600 JPEG pages opened page 1, swiped
+  to pages 2 and 3 without a crash (PSS up to 298 MiB). Network sources, SAF local folders, page
+  prefetch, cancellation, a direct reader open/switch timing, other large-image shapes and the Moto
+  G53 remain untested.
 
 - Library screen (`:feature:library`), opened from Library on the start screen: a list of the
   entries in the app database with kind and read progress, and Import backup, which restores a

@@ -1,0 +1,496 @@
+@file:Suppress("MissingUseCall", "OVERRIDE_DEPRECATION", "MultilineRawStringIndentation") // MockWebServer; Source.lang.
+
+package eu.kanade.tachiyomi.data.reader
+
+import android.app.Application
+import android.graphics.Bitmap
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.extension.novel.NovelTextSource
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
+import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.Headers
+import okhttp3.OkHttpClient
+import okhttp3.Response
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.ByteArrayOutputStream
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+class AppReaderContentLoaderTest {
+    private val server = MockWebServer()
+    private val routes = mutableMapOf<String, () -> MockResponse>()
+    private val requests = mutableListOf<RecordedRequest>()
+    private lateinit var baseUrl: String
+    private lateinit var client: OkHttpClient
+
+    @Before
+    fun setUp() {
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val path = request.url.encodedPath
+
+                    synchronized(requests) { requests += request }
+
+                    val route = synchronized(routes) { routes[path] }
+
+                    return route?.invoke() ?: MockResponse.Builder().code(404).build()
+                }
+            }
+
+        server.start()
+        baseUrl = server.url("/").toString().removeSuffix("/")
+        client = OkHttpClient()
+    }
+
+    @After
+    fun tearDown() {
+        server.close()
+    }
+
+    @Test
+    fun `missing source fails all reader content requests`() =
+        runTest {
+            val loader = loader()
+            val key = WorkKey(sourceId = 42L, path = "work")
+            val expected = ChapterContentResult.Failed(ChapterContentFailure.SOURCE_MISSING)
+
+            assertEquals(expected, loader.mangaPageNames(key = key, chapterPath = "/chapter"))
+            assertEquals(expected, loader.mangaPage(key = key, chapterPath = "/chapter", name = "0"))
+            assertEquals(expected, loader.novelText(key = key, chapterPath = "/chapter"))
+        }
+
+    @Test
+    fun `remote sources of the wrong kind are rejected`() =
+        runTest {
+            val novel = TestNovelSource { "<p>text</p>" }
+            val http = TestHttpSource(baseUrl, client) { emptyList() }
+            val loader = loader(registry(novel, http))
+
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.UNSUPPORTED_SOURCE),
+                loader.mangaPageNames(key = WorkKey(novel.id, "work"), chapterPath = "/chapter"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.UNSUPPORTED_SOURCE),
+                loader.mangaPage(key = WorkKey(novel.id, "work"), chapterPath = "/chapter", name = "0"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.UNSUPPORTED_SOURCE),
+                loader.novelText(key = WorkKey(http.id, "work"), chapterPath = "/chapter"),
+            )
+        }
+
+    @Test
+    fun `local pages can be listed and decoded one at a time`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val root = checkNotNull(application.getExternalFilesDir(null)).resolve("local")
+            val chapter = root.resolve("reader-test/chapter")
+            val imageFile = chapter.resolve("page.png")
+            val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+            val loader: ReaderContentLoader =
+                AppReaderContentLoader(application, SourceRegistry(), UnconfinedTestDispatcher(testScheduler))
+            val key = WorkKey(sourceId = 0L, path = "reader-test")
+
+            check(chapter.mkdirs())
+
+            try {
+                imageFile.outputStream().use { stream ->
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
+                }
+
+                val names = loader.mangaPageNames(key = key, chapterPath = "reader-test/chapter")
+                val page = loader.mangaPage(key = key, chapterPath = "reader-test/chapter", name = "page.png")
+                val absent = loader.mangaPage(key = key, chapterPath = "reader-test/chapter", name = "absent.png")
+
+                assertEquals(ChapterContentResult.Ready(listOf("page.png")), names)
+                assertTrue(page is ChapterContentResult.Ready)
+                assertEquals(ChapterContentResult.Failed(ChapterContentFailure.FILE_NOT_FOUND), absent)
+            } finally {
+                bitmap.recycle()
+                imageFile.delete()
+                chapter.delete()
+                chapter.parentFile?.delete()
+            }
+        }
+
+    @Test
+    fun `remote chapter pages download once and decode with source headers`() =
+        runTest {
+            val firstImage = pngBytes(width = 2, height = 3)
+            val secondImage = pngBytes(width = 4, height = 2)
+
+            textRoute(
+                path = "/chapter/c1",
+                text =
+                    """
+                    /page/1|
+                    /page/2|/img/2.png
+                    """.trimIndent(),
+            )
+            textRoute(path = "/page/1", text = "$baseUrl/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = firstImage)
+            bytesRoute(path = "/img/2.png", bytes = secondImage)
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work")
+
+            assertEquals(
+                ChapterContentResult.Ready(listOf("0", "1")),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/c1"),
+            )
+            assertEquals(
+                ChapterContentResult.Ready(listOf("0", "1")),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/c1"),
+            )
+
+            val first = ready(loader.mangaPage(key = key, chapterPath = "/chapter/c1", name = "0"))
+
+            assertEquals(2, first.width)
+            assertEquals(3, first.height)
+            assertEquals(2, ready(loader.mangaPage(key = key, chapterPath = "/chapter/c1", name = "0")).width)
+
+            val second = ready(loader.mangaPage(key = key, chapterPath = "/chapter/c1", name = "1"))
+
+            assertEquals(4, second.width)
+            assertEquals(2, second.height)
+
+            assertEquals(1, count("/chapter/c1"))
+            assertEquals(1, count("/page/1"))
+            assertEquals(0, count("/page/2"))
+            assertEquals(1, count("/img/1.png"))
+            assertEquals(1, count("/img/2.png"))
+            assertEquals(TEST_USER_AGENT, lastRequest("/chapter/c1").headers["User-Agent"])
+            assertEquals(TEST_USER_AGENT, lastRequest("/page/1").headers["User-Agent"])
+            assertEquals(TEST_USER_AGENT, lastRequest("/img/1.png").headers["User-Agent"])
+        }
+
+    @Test
+    fun `empty and oversized page lists are rejected before caching`() =
+        runTest {
+            val empty = TestHttpSource(baseUrl, client) { emptyList() }
+
+            textRoute(path = "/chapter/empty", text = "")
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.EMPTY),
+                loader(registry(empty)).mangaPageNames(
+                    key = WorkKey(empty.id, "/work"),
+                    chapterPath = "/chapter/empty",
+                ),
+            )
+
+            val oversized =
+                TestHttpSource(baseUrl, client) {
+                    List(RemoteReaderContent.MAX_PAGES_PER_CHAPTER + 1) { index -> Page(url = "/p$index") }
+                }
+
+            textRoute(path = "/chapter/large", text = "")
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.TOO_LARGE),
+                loader(registry(oversized)).mangaPageNames(
+                    key = WorkKey(oversized.id, "/work"),
+                    chapterPath = "/chapter/large",
+                ),
+            )
+        }
+
+    @Test
+    fun `page list and page fetch failures map to their errors`() =
+        runTest {
+            route("/chapter/fail") { MockResponse.Builder().code(500).build() }
+            textRoute(
+                path = "/chapter/pages",
+                text =
+                    """
+                    /page/missing-url|
+                    /page/broken|
+                    /page/missing-image|/img/missing.png
+                    /page/bad|/img/bad.png
+                    """.trimIndent(),
+            )
+            textRoute(path = "/page/missing-url", text = "  ")
+            route("/page/broken") { MockResponse.Builder().code(500).build() }
+            route("/img/missing.png") { MockResponse.Builder().code(500).build() }
+            bytesRoute(path = "/img/bad.png", bytes = ByteArray(0))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(source.id, "/work")
+
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/fail"),
+            )
+            assertEquals(
+                ChapterContentResult.Ready(listOf("0", "1", "2", "3")),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/pages"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.PAGE_MISSING),
+                loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "99"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.PAGE_MISSING),
+                loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "page"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.PAGE_MISSING),
+                loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "0"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "1"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "2"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.UNREADABLE),
+                loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "3"),
+            )
+        }
+
+    @Test
+    fun `page larger than the limit is rejected`() =
+        runTest {
+            textRoute(path = "/chapter/large", text = "/page/large|/img/large.png")
+            bytesRoute(
+                path = "/img/large.png",
+                bytes = ByteArray((RemoteReaderContent.MAX_PAGE_BYTES + 1).toInt()),
+            )
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(source.id, "/work")
+
+            assertEquals(
+                ChapterContentResult.Ready(listOf("0")),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/large"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.TOO_LARGE),
+                loader.mangaPage(key = key, chapterPath = "/chapter/large", name = "0"),
+            )
+        }
+
+    @Test
+    fun `remote novel text extracts paragraphs and caches the chapter`() =
+        runTest {
+            val source =
+                TestNovelSource { chapter ->
+                    when (chapter.url) {
+                        "/empty" -> "<html><body> <div> </div></body></html>"
+                        "/fail" -> error("plugin failure")
+                        else -> "<html><body><h2>Title</h2><p>First</p><p> Second </p></body></html>"
+                    }
+                }
+
+            val loader = loader(registry(source))
+            val key = WorkKey(source.id, "/novel")
+
+            val expectedText =
+                """
+                Title
+
+                First
+
+                Second
+                """.trimIndent()
+
+            assertEquals(
+                ChapterContentResult.Ready(expectedText),
+                loader.novelText(key = key, chapterPath = "/chapter/1"),
+            )
+            assertEquals(
+                ChapterContentResult.Ready(expectedText),
+                loader.novelText(key = key, chapterPath = "/chapter/1"),
+            )
+            assertEquals(1, source.textCalls)
+            assertEquals("/chapter/1", source.lastChapterUrl)
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.EMPTY),
+                loader.novelText(key = key, chapterPath = "/empty"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                loader.novelText(key = key, chapterPath = "/fail"),
+            )
+        }
+
+    private fun <T> ready(result: ChapterContentResult<T>): T =
+        when (result) {
+            is ChapterContentResult.Ready -> result.content
+            is ChapterContentResult.Failed -> throw AssertionError("Expected ready content but got ${result.reason}")
+        }
+
+    private fun loader(sources: SourceRegistry = SourceRegistry()): AppReaderContentLoader =
+        AppReaderContentLoader(
+            application = RuntimeEnvironment.getApplication() as Application,
+            sources = sources,
+            ioDispatcher = UnconfinedTestDispatcher(),
+        )
+
+    private fun registry(vararg sources: Source): SourceRegistry =
+        SourceRegistry().apply { replace("test", sources.toList()) }
+
+    private fun route(
+        path: String,
+        response: () -> MockResponse,
+    ) {
+        synchronized(routes) { routes[path] = response }
+    }
+
+    private fun textRoute(
+        path: String,
+        text: String,
+    ) {
+        val body = text.toByteArray()
+
+        route(path) {
+            MockResponse.Builder().body(Buffer().write(body)).build()
+        }
+    }
+
+    private fun bytesRoute(
+        path: String,
+        bytes: ByteArray,
+    ) {
+        route(path) {
+            MockResponse
+                .Builder()
+                .addHeader(name = "Content-Type", value = "image/png")
+                .body(Buffer().write(bytes))
+                .build()
+        }
+    }
+
+    private fun parseLines(baseUrl: String): (Response) -> List<Page> =
+        { response ->
+            val pages =
+                response
+                    .body
+                    .string()
+                    .lineSequence()
+                    .filter { it.isNotBlank() }
+                    .map { line ->
+                        val parts = line.split('|')
+                        val image = parts.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { resolve(baseUrl, it) }
+
+                        Page(url = resolve(baseUrl, parts[0]), imageUrl = image)
+                    }
+
+            pages.toList()
+        }
+
+    private fun resolve(
+        baseUrl: String,
+        path: String,
+    ): String = if (path.startsWith("http")) path else baseUrl + path
+
+    private fun count(path: String): Int = synchronized(requests) { requests.count { it.url.encodedPath == path } }
+
+    private fun lastRequest(path: String): RecordedRequest =
+        synchronized(requests) { requests.last { it.url.encodedPath == path } }
+
+    private fun pngBytes(
+        width: Int,
+        height: Int,
+    ): ByteArray {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val output = ByteArrayOutputStream()
+
+        try {
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
+        } finally {
+            bitmap.recycle()
+        }
+
+        return output.toByteArray()
+    }
+
+    private class TestHttpSource(
+        override val baseUrl: String,
+        private val httpClient: OkHttpClient,
+        private val parsePages: (Response) -> List<Page>,
+    ) : HttpSource() {
+        override val name: String = "Reader test"
+        override val lang: String = "en"
+        override val supportsLatest: Boolean = true
+
+        override val client: OkHttpClient
+            get() = httpClient
+
+        override fun headersBuilder(): Headers.Builder =
+            Headers.Builder().add(name = "User-Agent", value = TEST_USER_AGENT)
+
+        override fun pageListParse(response: Response): List<Page> = parsePages(response)
+
+        override fun imageUrlParse(response: Response): String = response.body.string().trim()
+    }
+
+    private class TestNovelSource(
+        private val respond: suspend (SChapter) -> String,
+    ) : Source,
+        NovelTextSource {
+        var textCalls: Int = 0
+            private set
+        var lastChapterUrl: String? = null
+            private set
+
+        override val id: Long = NOVEL_SOURCE_ID
+        override val name: String = "Novel test"
+        override val lang: String = "en"
+        override val supportsLatest: Boolean = true
+
+        override suspend fun getPopularManga(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getChapterText(chapter: SChapter): String {
+            textCalls += 1
+            lastChapterUrl = chapter.url
+
+            return respond(chapter)
+        }
+
+        private companion object {
+            const val NOVEL_SOURCE_ID = 9_001L
+        }
+    }
+
+    private companion object {
+        const val TEST_USER_AGENT = "Tachi Reader Test"
+    }
+}

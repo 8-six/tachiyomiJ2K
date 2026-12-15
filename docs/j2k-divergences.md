@@ -654,11 +654,12 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: readers load source pages and novel documents through source/extension APIs and the
   downloader; manga chapter order uses `ChapterSort.sortComparator(ignoreAsc = true)`.
 - **Tachi**: `orderedChapters` mirrors J2K order (source order descending, path ascending on ties).
-  `ReaderContentLoader` is implemented by `LocalReaderContentLoader` only; non-local sources are
-  rejected with `UNSUPPORTED_SOURCE`. Manga pages load one bitmap at a time after the page settles.
-  Novel text is laid out as one `Text`, and resume stores the UTF-16 offset of the first visible
-  line; position offset inside that line is lost. Progress saves merge in one transaction with the
-  maximum position and `isRead` OR, and exit saves run in the application scope.
+  `ReaderContentLoader` is implemented by `AppReaderContentLoader`, which keeps local files for
+  source id 0 and loads installed sources through `SourceRegistry` as described in D-64. Manga pages
+  load one bitmap at a time after the page settles. Novel text is laid out as one `Text`, and resume
+  stores the UTF-16 offset of the first visible line; position offset inside that line is lost.
+  Progress saves merge in one transaction with the maximum position and `isRead` OR, and exit saves
+  run in the application scope.
 - **Why**: objectives 06 and 07 need the reader flow on the real database before source and download
   integration; starting at the visible line is closer to J2K than paragraph start.
 - **Evidence**: `:core:domain:test`, `:core:data:test`, `:feature:reader:shared`,
@@ -671,9 +672,10 @@ WorkManager, notifications and the notified set are wired.
   bar insets and taps on both chapter buttons work. On 2026-12-15 a paused novel chapter saved
   position 929 and reopened near the same paragraph after `am kill`; a CBZ with 2400×3600 JPEG pages
   swiped through pages 1 to 3 without a crash (memory in `docs/performance.md`).
-- **Risk**: remote sources and SAF local folders are not connected; a swipe shows a blank target
-  page until it settles; a process killed without pause can cut a pending exit save; novel resume
-  can start a few characters earlier on the same line; the Moto G53 was not tested.
+- **Risk**: SAF local folders, offline downloads and prefetch remain disconnected (D-64 covers
+  remote extensions and plugins); a swipe shows a blank target page until it settles; a process
+  killed without pause can cut a pending exit save; novel resume can start a few characters earlier
+  on the same line.
 
 ### D-61 Migration UI ranks local works and previews the merge before applying
 
@@ -754,6 +756,33 @@ WorkManager, notifications and the notified set are wired.
   downloaded chapter linked to the destination.
 - **Risk**: a source that is no longer installed has no directory name, so its downloads are not
   found; an existing destination artifact is kept and the source copy is deleted only on MOVE.
+
+### D-64 Remote chapters load through installed sources with bounded memory
+
+- **J2K**: `HttpPageLoader` loads page lists with `HttpSource.getPageList`, resolves a missing
+  `imageUrl` through `getImageUrl`, downloads pages with `getImage`, queues and preloads pages, and
+  stores page lists and images in the disk `ChapterCache`.
+- **Tachi**: `AppReaderContentLoader` keeps local folder, CBZ, ZIP and EPUB loading for source id 0
+  through `LocalReaderContent`, and resolves other sources in `SourceRegistry`. Manga chapters use
+  `HttpSource.getPageList`, resolve a blank `imageUrl` with `getImageUrl`, fetch each page with
+  `getImage` (source client and headers) and decode with `BitmapFactory`; novel chapters call
+  `NovelTextSource.getChapterText` and turn HTML into paragraphs with Jsoup. `RemoteReaderContent`
+  caps a chapter at 1000 pages and a page at 16 MiB; `ReaderCache` keeps at most 4 chapter page
+  lists, 4 novel texts, 12 page byte arrays and 32 MiB of page bytes. Failures map to typed
+  `ChapterContentFailure` and `ReaderError` cases for a missing source, a missing page, network
+  errors and oversized content; the reader shows the message.
+- **Why**: a reader must not download an unbounded page or keep every chapter image in memory, and a
+  missing extension or failed request must explain what failed instead of showing an empty page.
+- **Evidence**: `AppReaderContentLoaderTest` (8 MockWebServer cases: source resolution, headers,
+  cache reuse, page limits and error mapping), `ReaderCacheTest` (2 cases) and `ReaderErrorTest`;
+  `ktlintFormat quality unitTest :app:assembleDebug` passed on 2026-12-15 (app 59, shared 2, manga
+  11, novel 10, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15, with the MangaDex
+  extension trusted and a seeded `The Infinite Mage` entry, Chapter 1 showed `Page 1 of 63` with the
+  real page image and a swipe moved to `Page 2 of 63` without a crash.
+- **Risk**: the cache is in-memory only and clears when the app process dies; prefetch, cancelling
+  an in-flight page download, offline downloads and SAF local folders are not connected; remote
+  novel text was verified only with a fake `NovelTextSource` in the JVM, not with a real LNReader
+  plugin on a device.
 
 ## Platform
 

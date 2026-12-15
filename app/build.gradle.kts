@@ -106,6 +106,7 @@ dependencies {
 
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.robolectric)
     testImplementation(libs.sqldelight.sqlite.driver)
 }

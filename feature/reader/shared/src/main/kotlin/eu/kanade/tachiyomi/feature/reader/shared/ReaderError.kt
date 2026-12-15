@@ -6,18 +6,26 @@ enum class ReaderError {
     ENTRY_MISSING,
     CHAPTER_MISSING,
     SESSION_FAILED,
+    SOURCE_MISSING,
     UNSUPPORTED_SOURCE,
     CONTENT_FILE_MISSING,
+    CONTENT_PAGE_MISSING,
     CONTENT_UNREADABLE,
     CONTENT_EMPTY,
+    CONTENT_NETWORK,
+    CONTENT_TOO_LARGE,
 }
 
 fun ChapterContentFailure.toReaderError(): ReaderError =
     when (this) {
+        ChapterContentFailure.SOURCE_MISSING -> ReaderError.SOURCE_MISSING
         ChapterContentFailure.UNSUPPORTED_SOURCE -> ReaderError.UNSUPPORTED_SOURCE
         ChapterContentFailure.FILE_NOT_FOUND -> ReaderError.CONTENT_FILE_MISSING
+        ChapterContentFailure.PAGE_MISSING -> ReaderError.CONTENT_PAGE_MISSING
         ChapterContentFailure.UNREADABLE -> ReaderError.CONTENT_UNREADABLE
         ChapterContentFailure.EMPTY -> ReaderError.CONTENT_EMPTY
+        ChapterContentFailure.NETWORK -> ReaderError.CONTENT_NETWORK
+        ChapterContentFailure.TOO_LARGE -> ReaderError.CONTENT_TOO_LARGE
     }
 
 fun SessionFailure.toReaderError(): ReaderError =

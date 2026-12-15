@@ -7,6 +7,23 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Reader remote sources (`:app`, `:feature:reader:shared`): `AppReaderContentLoader` replaces
+  `LocalReaderContentLoader` and keeps local folders, ZIP, CBZ and EPUB for source id 0 while
+  resolving installed extensions through `SourceRegistry` for other sources. Manga chapters call
+  `HttpSource.getPageList`, resolve a missing `imageUrl` with `getImageUrl`, download each page with
+  the source client and headers (`getImage`), decode it with `BitmapFactory` and map failures to
+  typed errors. Novel chapters call `NovelTextSource.getChapterText` from LNReader plugins and
+  extract paragraphs with Jsoup. `ReaderCache` bounds cached chapter page lists (4), novel texts
+  (4), page byte arrays (12) and total page bytes (32 MiB); `RemoteReaderContent` caps a chapter at
+  1000 pages and a page at 16 MiB. `ChapterContentFailure` and `ReaderError` gain missing-source,
+  missing-page, network and too-large cases with messages. Tests: `AppReaderContentLoaderTest` (8,
+  MockWebServer), `ReaderCacheTest` (2) and the expanded `ReaderErrorTest`; the full gate passed on
+  2026-12-15 (app 59, reader shared 2, manga 11, novel 10, 0 failures). On a Moto G53 on 2026-12-15
+  with the trusted MangaDex extension and a seeded `The Infinite Mage` entry, Chapter 1 showed `Page
+  1 of 63` with the real page image and swiping moved to `Page 2 of 63` without a crash. Remote
+  novel text with a real LNReader plugin, cancellation/prefetch and download/SAF integration remain
+  open.
+
 - Migration online search: `MigrationOnlineSource` in `:core:domain` and `ExtensionMigrationSource`
   in `:core:extension` search every installed source of the same kind at the same time (manga
   extensions for manga, LNReader plugins for novels), skip the entry's own source and duplicate

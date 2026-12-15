@@ -141,6 +141,12 @@ private fun MangaPages(
             .collect { page -> currentOnEvent(MangaReaderEvent.PageShown(page)) }
     }
 
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.targetPage }
+            .distinctUntilChanged()
+            .collect { page -> currentOnEvent(MangaReaderEvent.PagePrefetchRequested(page)) }
+    }
+
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.padding(contentPadding).fillMaxSize().testTag(MANGA_READER_PAGER_TAG),

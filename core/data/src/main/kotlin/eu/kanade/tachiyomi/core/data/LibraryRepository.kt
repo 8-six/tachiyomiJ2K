@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
+import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 
 class LibraryRepository(
     database: TachiDatabase,
@@ -87,9 +88,73 @@ class LibraryRepository(
             }
         }
 
+    suspend fun chapterProgress(
+        key: WorkKey,
+        chapterPath: String,
+    ): ProgressSnapshot? =
+        withContext(ioDispatcher) {
+            val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+            val chapter =
+                work?.let {
+                    queries.chapterByKey(work_id = it.id, path = chapterPath).executeAsOneOrNull()
+                }
+
+            if (work == null || chapter == null) {
+                null
+            } else {
+                val position =
+                    when (MediaKind.valueOf(work.kind)) {
+                        MediaKind.MANGA -> {
+                            ReadingPosition.Page(chapter.position)
+                        }
+
+                        MediaKind.NOVEL -> {
+                            ReadingPosition.Text(chapter.position)
+                        }
+                    }
+
+                ProgressSnapshot(chapterPath = chapter.path, position = position, isRead = chapter.read)
+            }
+        }
+
+    /** Marks one chapter read or unread; marking unread resets its stored position to zero. */
+    suspend fun setChapterRead(
+        key: WorkKey,
+        chapterPath: String,
+        read: Boolean,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+                val chapter =
+                    work?.let {
+                        queries.chapterByKey(work_id = it.id, path = chapterPath).executeAsOneOrNull()
+                    }
+
+                if (work == null || chapter == null) {
+                    false
+                } else {
+                    val position = if (read) chapter.position else 0L
+
+                    queries.saveProgress(
+                        position = position,
+                        read = read,
+                        work_id = work.id,
+                        path = chapterPath,
+                    )
+                    true
+                }
+            }
+        }
+
+    /**
+     * Stores reading progress for one chapter. [previous] is what the session last knew was stored; if the chapter
+     * was reset to unread after that snapshot, the stale write is ignored and the reset progress is returned.
+     */
     suspend fun saveReaderProgress(
         key: WorkKey,
         progress: ProgressSnapshot,
+        previous: ProgressSnapshot? = null,
     ): ProgressSnapshot? =
         withContext(ioDispatcher) {
             queries.transactionWithResult {
@@ -110,38 +175,72 @@ class LibraryRepository(
                 } else if (work.kind != kind.name) {
                     null
                 } else {
-                    val index = maxOf(a = chapter.position, b = progress.position.index)
-                    val position =
-                        when (progress.position) {
-                            is ReadingPosition.Page -> ReadingPosition.Page(index)
-                            is ReadingPosition.Text -> ReadingPosition.Text(index)
-                        }
-
-                    val merged = progress.copy(position = position, isRead = chapter.read || progress.isRead)
-
-                    queries.saveProgress(
-                        position = index,
-                        read = merged.isRead,
-                        work_id = work.id,
-                        path = progress.chapterPath,
-                    )
-
-                    merged
+                    saveChapterProgress(queries = queries, progress = progress, chapter = chapter, previous = previous)
                 }
             }
         }
-
-    private fun mapWork(
-        sourceId: Long,
-        path: String,
-        title: String,
-        kind: String,
-        favorite: Boolean,
-    ): Work =
-        Work(
-            key = WorkKey(sourceId, path),
-            title = title,
-            kind = MediaKind.valueOf(kind),
-            isFavorite = favorite,
-        )
 }
+
+private fun saveChapterProgress(
+    queries: LibraryQueries,
+    progress: ProgressSnapshot,
+    chapter: ChapterRow,
+    previous: ProgressSnapshot?,
+): ProgressSnapshot {
+    val storedPosition =
+        when (progress.position) {
+            is ReadingPosition.Page -> ReadingPosition.Page(chapter.position)
+            is ReadingPosition.Text -> ReadingPosition.Text(chapter.position)
+        }
+
+    val isReset =
+        previous != null &&
+            previous.chapterPath == progress.chapterPath &&
+            isChapterProgressReset(previous = previous, chapter = chapter)
+
+    if (isReset) {
+        return ProgressSnapshot(chapterPath = chapter.path, position = storedPosition, isRead = chapter.read)
+    }
+
+    val index = maxOf(a = chapter.position, b = progress.position.index)
+    val position =
+        when (progress.position) {
+            is ReadingPosition.Page -> ReadingPosition.Page(index)
+            is ReadingPosition.Text -> ReadingPosition.Text(index)
+        }
+
+    val merged = progress.copy(position = position, isRead = chapter.read || progress.isRead)
+
+    queries.saveProgress(
+        position = index,
+        read = merged.isRead,
+        work_id = chapter.work_id,
+        path = chapter.path,
+    )
+
+    return merged
+}
+
+private fun isChapterProgressReset(
+    previous: ProgressSnapshot,
+    chapter: ChapterRow,
+): Boolean =
+    when {
+        previous.position.index > chapter.position -> true
+        previous.isRead && !chapter.read -> true
+        else -> false
+    }
+
+private fun mapWork(
+    sourceId: Long,
+    path: String,
+    title: String,
+    kind: String,
+    favorite: Boolean,
+): Work =
+    Work(
+        key = WorkKey(sourceId, path),
+        title = title,
+        kind = MediaKind.valueOf(kind),
+        isFavorite = favorite,
+    )

@@ -191,6 +191,31 @@ class AppReaderContentLoaderTest {
         }
 
     @Test
+    fun `prefetch warms page bytes so the page request downloads only once`() =
+        runTest {
+            textRoute(path = "/chapter/c1", text = "/page/1|/img/1.png")
+            textRoute(path = "/page/1", text = "$baseUrl/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = pngBytes(width = 2, height = 3))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work")
+
+            assertEquals(
+                ChapterContentResult.Ready(listOf("0")),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/c1"),
+            )
+            loader.prefetchMangaPage(key = key, chapterPath = "/chapter/c1", name = "0")
+            val page = ready(loader.mangaPage(key = key, chapterPath = "/chapter/c1", name = "0"))
+
+            assertEquals(2, page.width)
+            assertEquals(3, page.height)
+            assertEquals(1, count("/img/1.png"))
+
+            loader.prefetchMangaPage(key = key, chapterPath = "/chapter/c1", name = "99")
+        }
+
+    @Test
     fun `empty and oversized page lists are rejected before caching`() =
         runTest {
             val empty = TestHttpSource(baseUrl, client) { emptyList() }

@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.data.reader
 
-import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -10,7 +8,6 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
-import kotlinx.coroutines.CancellationException
 import okhttp3.Response
 import java.io.ByteArrayOutputStream
 
@@ -126,9 +123,30 @@ internal class RemoteReaderContent(
                 }
 
                 is ChapterContentResult.Ready -> {
-                    loaded.content.getOrNull(index)?.let { page ->
-                        loadPageBytes(key = key, source = source, chapterPath = chapterPath, name = name, page = page)
-                    } ?: failed(ChapterContentFailure.PAGE_MISSING)
+                    val page = loaded.content.getOrNull(index)
+
+                    if (page == null) {
+                        failed(ChapterContentFailure.PAGE_MISSING)
+                    } else {
+                        when (
+                            val bytes =
+                                loadPageBytes(
+                                    key = key,
+                                    source = source,
+                                    chapterPath = chapterPath,
+                                    name = name,
+                                    page = page,
+                                )
+                        ) {
+                            is ChapterContentResult.Failed -> {
+                                bytes
+                            }
+
+                            is ChapterContentResult.Ready -> {
+                                decodePageBitmap(bytes.content)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -140,27 +158,65 @@ internal class RemoteReaderContent(
         chapterPath: String,
         name: String,
         page: Page,
-    ): ChapterContentResult<ImageBitmap> {
+    ): ChapterContentResult<ByteArray> {
         val cacheKey =
             ReaderCache.PageKey(
                 chapter = ReaderCache.ChapterKey(sourceId = key.sourceId, chapterPath = chapterPath),
                 name = name,
             )
-        val bytes =
-            cache.pageBytes(cacheKey) ?: when (val downloaded = downloadImage(source = source, page = page)) {
-                is ChapterContentResult.Failed -> return failed(downloaded.reason)
-                is ChapterContentResult.Ready -> downloaded.content.also { cache.putPageBytes(cacheKey, it) }
+        val cached = cache.pageBytes(cacheKey)
+
+        if (cached != null) return ChapterContentResult.Ready(cached)
+
+        return when (val downloaded = downloadImage(source = source, page = page)) {
+            is ChapterContentResult.Failed -> {
+                downloaded
             }
 
-        return if (bytes.isEmpty()) {
-            failed(ChapterContentFailure.UNREADABLE)
-        } else {
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            is ChapterContentResult.Ready -> {
+                val bytes = downloaded.content
 
-            if (bitmap == null) {
-                failed(ChapterContentFailure.UNREADABLE)
-            } else {
-                ChapterContentResult.Ready(bitmap.asImageBitmap())
+                if (bytes.isEmpty()) {
+                    failed(ChapterContentFailure.UNREADABLE)
+                } else {
+                    cache.putPageBytes(cacheKey, bytes)
+                    ChapterContentResult.Ready(bytes)
+                }
+            }
+        }
+    }
+
+    suspend fun prefetchPage(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ) {
+        val source = sources.get(key.sourceId)
+        val index = name.toIntOrNull()
+
+        if (source is HttpSource && index != null) {
+            when (val loaded = pageList(key = key, source = source, chapterPath = chapterPath)) {
+                is ChapterContentResult.Failed -> {
+                }
+
+                is ChapterContentResult.Ready -> {
+                    val page = loaded.content.getOrNull(index)
+
+                    if (page != null) {
+                        when (
+                            loadPageBytes(
+                                key = key,
+                                source = source,
+                                chapterPath = chapterPath,
+                                name = name,
+                                page = page,
+                            )
+                        ) {
+                            is ChapterContentResult.Failed -> {}
+                            is ChapterContentResult.Ready -> {}
+                        }
+                    }
+                }
             }
         }
     }
@@ -264,16 +320,6 @@ internal class RemoteReaderContent(
             },
         )
     }
-
-    @Suppress("TooGenericExceptionCaught") // Extension code may throw any runtime exception on malformed pages.
-    private suspend fun <T> callSource(block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (exception: Exception) {
-            Result.failure(exception)
-        }
 
     internal companion object {
         internal const val MAX_PAGES_PER_CHAPTER = 1_000

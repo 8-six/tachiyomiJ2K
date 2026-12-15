@@ -21,9 +21,10 @@ class ApplicationReaderExitProgress(
     override fun save(
         key: WorkKey,
         progress: ProgressSnapshot,
+        previous: ProgressSnapshot?,
     ) {
         scope.launch {
-            if (library.saveReaderProgress(key = key, progress = progress) == null) {
+            if (library.saveReaderProgress(key = key, progress = progress, previous = previous) == null) {
                 Log.w("ReaderExitProgress", "Cannot save progress: entry or chapter is missing or invalid")
             }
         }

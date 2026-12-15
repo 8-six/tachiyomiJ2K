@@ -116,4 +116,103 @@ class ReadingProgressRecorderTest {
                 assertEquals(true, stored.isRead)
             }
         }
+
+    @Test
+    fun `a chapter marked unread resets the session and allows new progress`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val recorder = ReadingProgressRecorder(library, key, MediaKind.MANGA)
+                val workId =
+                    database.libraryQueries.insertWorkRow(
+                        WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.MANGA),
+                    )
+
+                database.libraryQueries.insertChapter(
+                    work_id = workId,
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 4,
+                    read = true,
+                    bookmarked = false,
+                )
+
+                val stale = ProgressSnapshot("/c1", ReadingPosition.Page(4), isRead = true)
+
+                library.setChapterRead(key = key, chapterPath = "/c1", read = false)
+
+                val afterReset =
+                    recorder.record(
+                        saved = stale,
+                        candidate = ProgressSnapshot("/c1", ReadingPosition.Page(6), isRead = false),
+                        isAtChapterEnd = false,
+                        isForced = true,
+                    )
+                val resetChapter = checkNotNull(library.getWork(key)).chapters.single()
+
+                assertEquals(ProgressSnapshot("/c1", ReadingPosition.Page(0), isRead = false), afterReset)
+                assertEquals(ReadingPosition.Page(0), resetChapter.position)
+                assertEquals(false, resetChapter.isRead)
+
+                val progressed =
+                    recorder.record(
+                        saved = afterReset,
+                        candidate = ProgressSnapshot("/c1", ReadingPosition.Page(2), isRead = false),
+                        isAtChapterEnd = false,
+                        isForced = true,
+                    )
+                val finished =
+                    recorder.record(
+                        saved = progressed,
+                        candidate = ProgressSnapshot("/c1", ReadingPosition.Page(3), isRead = false),
+                        isAtChapterEnd = true,
+                    )
+                val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                assertEquals(ProgressSnapshot("/c1", ReadingPosition.Page(2), isRead = false), progressed)
+                assertEquals(ProgressSnapshot("/c1", ReadingPosition.Page(3), isRead = true), finished)
+                assertEquals(ReadingPosition.Page(3), stored.position)
+                assertEquals(true, stored.isRead)
+            }
+        }
+
+    @Test
+    fun `stale progress cannot restore the position of a chapter marked unread`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId =
+                    database.libraryQueries.insertWorkRow(
+                        WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.MANGA),
+                    )
+
+                database.libraryQueries.insertChapter(
+                    work_id = workId,
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 4,
+                    read = false,
+                    bookmarked = false,
+                )
+
+                val previous = ProgressSnapshot("/c1", ReadingPosition.Page(4), isRead = false)
+
+                library.setChapterRead(key = key, chapterPath = "/c1", read = false)
+                val returned =
+                    library.saveReaderProgress(
+                        key = key,
+                        progress = ProgressSnapshot("/c1", ReadingPosition.Page(4), isRead = false),
+                        previous = previous,
+                    )
+                val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                assertEquals(ProgressSnapshot("/c1", ReadingPosition.Page(0), isRead = false), returned)
+                assertEquals(ReadingPosition.Page(0), stored.position)
+                assertEquals(false, stored.isRead)
+            }
+        }
 }

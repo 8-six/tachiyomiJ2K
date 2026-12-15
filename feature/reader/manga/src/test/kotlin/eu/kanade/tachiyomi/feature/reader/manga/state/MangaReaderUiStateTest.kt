@@ -45,6 +45,7 @@ class MangaReaderUiStateTest {
     fun `page events are clamped to the pages and other events leave the content`() {
         assertEquals(2, loaded.reduce(MangaReaderEvent.PageShown(10)).currentPage)
         assertEquals(0, loaded.reduce(MangaReaderEvent.PageShown(-1)).currentPage)
+        assertEquals(loaded, loaded.reduce(MangaReaderEvent.PagePrefetchRequested(2)))
         assertEquals(loaded, loaded.reduce(MangaReaderEvent.PauseRequested))
         assertEquals(loaded, loaded.reduce(MangaReaderEvent.NextChapterRequested))
         assertEquals(loaded, loaded.reduce(MangaReaderEvent.PreviousChapterRequested))

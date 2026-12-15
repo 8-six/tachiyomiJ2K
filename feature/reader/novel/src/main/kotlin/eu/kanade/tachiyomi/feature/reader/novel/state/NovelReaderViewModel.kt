@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,6 +51,8 @@ class NovelReaderViewModel(
     private var currentCandidate: ProgressSnapshot? = null
     private var isCurrentAtEnd: Boolean = false
     private var textLength: Int = 0
+    private var chapterRequestId: Long = 0L
+    private var chapterLoad: Job? = null
 
     init {
         openSession(chapterPath = startChapterPath)
@@ -118,13 +121,30 @@ class NovelReaderViewModel(
         }
     }
 
-    private suspend fun loadCurrentChapter() {
+    private fun loadCurrentChapter() {
         val current = session ?: return
         val chapter = current.currentChapter
+        val requestId = ++chapterRequestId
 
+        chapterLoad?.cancel()
+        textLength = 0
         onEvent(NovelReaderEvent.Loading)
+        chapterLoad =
+            viewModelScope.launch {
+                val result = content.novelText(key = key, chapterPath = chapter.path)
 
-        when (val result = content.novelText(key = key, chapterPath = chapter.path)) {
+                if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
+                    onChapterText(chapter = chapter, current = current, result = result)
+                }
+            }
+    }
+
+    private fun onChapterText(
+        chapter: Chapter,
+        current: ReadingSession,
+        result: ChapterContentResult<String>,
+    ) {
+        when (result) {
             is ChapterContentResult.Failed -> {
                 onEvent(NovelReaderEvent.LoadFailed(result.reason.toReaderError()))
             }
@@ -212,7 +232,11 @@ class NovelReaderViewModel(
     private fun forceSave() {
         val candidate = currentCandidate ?: return
 
-        exitProgress.save(key = key, progress = candidate.copy(isRead = candidate.isRead || isCurrentAtEnd))
+        exitProgress.save(
+            key = key,
+            progress = candidate.copy(isRead = candidate.isRead || isCurrentAtEnd),
+            previous = saved,
+        )
     }
 
     private suspend fun saveNow() {

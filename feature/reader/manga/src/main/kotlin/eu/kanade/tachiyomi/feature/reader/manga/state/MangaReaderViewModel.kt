@@ -51,7 +51,12 @@ class MangaReaderViewModel(
     private var currentCandidate: ProgressSnapshot? = null
     private var isCurrentAtEnd: Boolean = false
     private var pageCount: Int = 0
+    private var chapterRequestId: Long = 0L
+    private var chapterLoad: Job? = null
     private var pageLoad: Job? = null
+    private var pageLoadTarget: Pair<String, Int>? = null
+    private var prefetchLoad: Job? = null
+    private var prefetchTarget: Pair<String, Int>? = null
 
     init {
         openSession(chapterPath = startChapterPath)
@@ -62,7 +67,24 @@ class MangaReaderViewModel(
 
         when (event) {
             is MangaReaderEvent.PageShown -> {
-                if (!_state.value.isLoading && _state.value.error == null) loadPage(_state.value.currentPage)
+                val state = _state.value
+
+                if (!state.isLoading && state.error == null) {
+                    if (state.bitmap == null) {
+                        loadPage(state.currentPage)
+                    } else {
+                        prefetchPage(state.currentPage + 1)
+                    }
+                }
+            }
+
+            is MangaReaderEvent.PagePrefetchRequested -> {
+                val state = _state.value
+                val isPrefetchAllowed = !state.isLoading && state.error == null && state.bitmap != null
+
+                if (isPrefetchAllowed && event.index != state.currentPage) {
+                    prefetchPage(event.index)
+                }
             }
 
             MangaReaderEvent.PauseRequested -> {
@@ -111,14 +133,35 @@ class MangaReaderViewModel(
         }
     }
 
-    private suspend fun loadCurrentChapter() {
+    private fun loadCurrentChapter() {
         val current = session ?: return
         val chapter = current.currentChapter
+        val requestId = ++chapterRequestId
 
+        chapterLoad?.cancel()
         pageLoad?.cancel()
+        prefetchLoad?.cancel()
+        pageLoadTarget = null
+        prefetchLoad = null
+        prefetchTarget = null
+        pageCount = 0
         onEvent(MangaReaderEvent.Loading)
+        chapterLoad =
+            viewModelScope.launch {
+                val result = content.mangaPageNames(key = key, chapterPath = chapter.path)
 
-        when (val result = content.mangaPageNames(key = key, chapterPath = chapter.path)) {
+                if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
+                    onChapterNames(chapter = chapter, current = current, result = result)
+                }
+            }
+    }
+
+    private fun onChapterNames(
+        chapter: Chapter,
+        current: ReadingSession,
+        result: ChapterContentResult<List<String>>,
+    ) {
+        when (result) {
             is ChapterContentResult.Failed -> {
                 onEvent(MangaReaderEvent.LoadFailed(result.reason.toReaderError()))
             }
@@ -128,8 +171,7 @@ class MangaReaderViewModel(
                 val page = if (pages.isEmpty()) null else resumedPage(chapter = chapter, pageCount = pages.size)
 
                 if (page == null) {
-                    val error =
-                        if (pages.isEmpty()) ReaderError.CONTENT_EMPTY else ReaderError.SESSION_FAILED
+                    val error = if (pages.isEmpty()) ReaderError.CONTENT_EMPTY else ReaderError.SESSION_FAILED
 
                     onEvent(MangaReaderEvent.LoadFailed(error))
                 } else {
@@ -165,25 +207,63 @@ class MangaReaderViewModel(
     private fun loadPage(index: Int) {
         val chapterPath = session?.currentChapterPath ?: return
         val name = _state.value.pages.getOrNull(index) ?: return
+        val target = chapterPath to index
+        val isAlreadyLoading = pageLoad?.isActive == true && pageLoadTarget == target
 
-        pageLoad?.cancel()
-        pageLoad =
-            viewModelScope.launch {
-                when (val result = content.mangaPage(key = key, chapterPath = chapterPath, name = name)) {
-                    is ChapterContentResult.Ready -> {
-                        if (session?.currentChapterPath == chapterPath && _state.value.currentPage == index) {
-                            onEvent(MangaReaderEvent.PageLoaded(index = index, bitmap = result.content))
-                            recordProgress(end = index == pageCount - 1)
-                        }
-                    }
+        if (!isAlreadyLoading) {
+            val pendingPrefetch = prefetchLoad
+            val matchingPrefetch = pendingPrefetch?.takeIf { it.isActive && prefetchTarget == target }
 
-                    is ChapterContentResult.Failed -> {
-                        if (session?.currentChapterPath == chapterPath && _state.value.currentPage == index) {
-                            onEvent(MangaReaderEvent.LoadFailed(result.reason.toReaderError()))
+            if (pendingPrefetch != null && matchingPrefetch == null) {
+                pendingPrefetch.cancel()
+                prefetchLoad = null
+                prefetchTarget = null
+            }
+
+            pageLoad?.cancel()
+            pageLoadTarget = target
+            pageLoad =
+                viewModelScope.launch {
+                    matchingPrefetch?.join()
+
+                    val result = content.mangaPage(key = key, chapterPath = chapterPath, name = name)
+
+                    if (session?.currentChapterPath == chapterPath && _state.value.currentPage == index) {
+                        when (result) {
+                            is ChapterContentResult.Ready -> {
+                                onEvent(MangaReaderEvent.PageLoaded(index = index, bitmap = result.content))
+                                recordProgress(end = index == pageCount - 1)
+                                prefetchPage(index + 1)
+                            }
+
+                            is ChapterContentResult.Failed -> {
+                                onEvent(MangaReaderEvent.LoadFailed(result.reason.toReaderError()))
+                            }
                         }
                     }
                 }
-            }
+        }
+    }
+
+    private fun prefetchPage(index: Int) {
+        val state = _state.value
+        val chapterPath = session?.currentChapterPath
+        val name = state.pages.getOrNull(index)
+
+        if (chapterPath == null || name == null) return
+
+        val target = chapterPath to index
+
+        if (!state.isLoading && state.error == null && prefetchTarget != target) {
+            val previousPrefetch = prefetchLoad
+
+            previousPrefetch?.cancel()
+            prefetchTarget = target
+            prefetchLoad =
+                viewModelScope.launch {
+                    content.prefetchMangaPage(key = key, chapterPath = chapterPath, name = name)
+                }
+        }
     }
 
     private fun resumedPage(
@@ -220,7 +300,11 @@ class MangaReaderViewModel(
     private fun forceSave() {
         val candidate = currentCandidate ?: return
 
-        exitProgress.save(key = key, progress = candidate.copy(isRead = candidate.isRead || isCurrentAtEnd))
+        exitProgress.save(
+            key = key,
+            progress = candidate.copy(isRead = candidate.isRead || isCurrentAtEnd),
+            previous = saved,
+        )
     }
 
     private suspend fun saveNow() {

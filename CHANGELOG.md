@@ -7,6 +7,26 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Reader session control (`:feature:reader:manga`, `:feature:reader:novel`, `:app`): the manga pager
+  now reports the target page during a swipe (`PagePrefetchRequested`) and
+  `ReaderContentLoader.prefetchMangaPage` warms the next page's bytes in `ReaderCache` without
+  decoding a bitmap; `RemoteReaderContent` fetches the page with the source client and headers and
+  the local source does nothing. `MangaReaderViewModel` also prefetches the page after the shown
+  one, joins an in-flight prefetch for the same target, cancels the old prefetch or page load when
+  the chapter or page changes, and ignores stale results. `NovelReaderViewModel` cancels the
+  previous chapter load and discards a result for an old chapter. Marking a chapter unread while a
+  reader session is open can no longer overwrite the reset: `LibraryRepository.setChapterRead`
+  clears the position for unread and keeps it for read, `saveReaderProgress` takes the previous
+  snapshot and ignores a delayed write when the stored chapter was reset or marked unread, and
+  `ReadingProgressRecorder` reloads a stale read snapshot. Tests: `MangaReaderViewModelTest` (5),
+  `NovelReaderViewModelTest` (2), `LibraryChapterReadTest` (2), added cases in
+  `ReadingProgressRecorderTest` (4 total), `ApplicationReaderExitProgressTest` (2),
+  `AppReaderContentLoaderTest` (9 total) and the reducer; the full gate passed on 2026-12-15 (app
+  61, core:data 56, reader manga 16, novel 12, shared 2, 0 failures). On a Moto G53 on 2026-12-15
+  with the trusted MangaDex extension and the seeded `The Infinite Mage` entry, Chapter 1 swiped
+  from `Page 1 of 63` to `Page 2 of 63` and two quick swipes reached `Page 4 of 63` without a crash.
+  Offline downloads, SAF local folders and remote novel plugins remain open.
+
 - Reader remote sources (`:app`, `:feature:reader:shared`): `AppReaderContentLoader` replaces
   `LocalReaderContentLoader` and keeps local folders, ZIP, CBZ and EPUB for source id 0 while
   resolving installed extensions through `SourceRegistry` for other sources. Manga chapters call

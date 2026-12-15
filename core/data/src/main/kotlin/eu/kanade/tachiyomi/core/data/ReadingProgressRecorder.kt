@@ -29,20 +29,28 @@ class ReadingProgressRecorder(
         isForced: Boolean = false,
     ): ProgressSnapshot {
         val now = clock()
+        // A chapter marked unread while this session is open must not stay frozen on a stale read snapshot.
+        val currentSaved =
+            if (saved.isRead) {
+                library.chapterProgress(key = key, chapterPath = candidate.chapterPath) ?: saved
+            } else {
+                saved
+            }
+
         val request =
             ProgressSaveRequest(
                 kind = kind,
-                saved = saved,
+                saved = currentSaved,
                 candidate = candidate,
                 elapsedSinceLastSaveMillis = (now - lastSaveAt).coerceAtLeast(0),
                 isAtChapterEnd = isAtChapterEnd,
                 isForced = isForced,
             )
-        val progress = (policy.decide(request) as? ProgressSaveDecision.Save)?.progress ?: return saved
-        val stored = library.saveReaderProgress(key = key, progress = progress)
+        val progress = (policy.decide(request) as? ProgressSaveDecision.Save)?.progress ?: return currentSaved
+        val stored = library.saveReaderProgress(key = key, progress = progress, previous = saved)
 
         if (stored != null) lastSaveAt = now
 
-        return stored ?: saved
+        return stored ?: currentSaved
     }
 }

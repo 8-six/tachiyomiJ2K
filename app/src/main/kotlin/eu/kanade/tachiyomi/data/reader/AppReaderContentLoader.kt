@@ -50,6 +50,18 @@ class AppReaderContentLoader(
             }
         }
 
+    override suspend fun prefetchMangaPage(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ) {
+        if (key.sourceId != LocalSource.ID) {
+            withContext(ioDispatcher) {
+                remote.prefetchPage(key = key, chapterPath = chapterPath, name = name)
+            }
+        }
+    }
+
     override suspend fun novelText(
         key: WorkKey,
         chapterPath: String,

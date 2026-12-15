@@ -16,6 +16,13 @@ interface ReaderContentLoader {
         name: String,
     ): ChapterContentResult<ImageBitmap>
 
+    /** Best-effort warm-up for an upcoming page; failures are ignored and the page request reports them later. */
+    suspend fun prefetchMangaPage(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    )
+
     suspend fun novelText(
         key: WorkKey,
         chapterPath: String,

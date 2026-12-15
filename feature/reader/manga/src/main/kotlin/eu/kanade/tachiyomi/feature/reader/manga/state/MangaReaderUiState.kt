@@ -63,6 +63,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             }
         }
 
+        is MangaReaderEvent.PagePrefetchRequested,
         MangaReaderEvent.PauseRequested,
         MangaReaderEvent.PreviousChapterRequested,
         MangaReaderEvent.NextChapterRequested,

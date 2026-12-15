@@ -7,5 +7,6 @@ fun interface ReaderExitProgress {
     fun save(
         key: WorkKey,
         progress: ProgressSnapshot,
+        previous: ProgressSnapshot?,
     )
 }

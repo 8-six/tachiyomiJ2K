@@ -28,6 +28,10 @@ sealed interface MangaReaderEvent {
         val index: Int,
     ) : MangaReaderEvent
 
+    data class PagePrefetchRequested(
+        val index: Int,
+    ) : MangaReaderEvent
+
     data object PauseRequested : MangaReaderEvent
 
     data object PreviousChapterRequested : MangaReaderEvent

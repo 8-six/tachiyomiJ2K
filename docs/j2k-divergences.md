@@ -672,10 +672,10 @@ WorkManager, notifications and the notified set are wired.
   bar insets and taps on both chapter buttons work. On 2026-12-15 a paused novel chapter saved
   position 929 and reopened near the same paragraph after `am kill`; a CBZ with 2400×3600 JPEG pages
   swiped through pages 1 to 3 without a crash (memory in `docs/performance.md`).
-- **Risk**: SAF local folders, offline downloads and prefetch remain disconnected (D-64 covers
-  remote extensions and plugins); a swipe shows a blank target page until it settles; a process
-  killed without pause can cut a pending exit save; novel resume can start a few characters earlier
-  on the same line.
+- **Risk**: SAF local folders and offline downloads remain disconnected (D-64 covers remote
+  extensions and plugins, and D-65 covers prefetch and load cancellation); a swipe can show a blank
+  target page until it settles; a process killed without pause can cut a pending exit save; novel
+  resume can start a few characters earlier on the same line.
 
 ### D-61 Migration UI ranks local works and previews the merge before applying
 
@@ -779,10 +779,39 @@ WorkManager, notifications and the notified set are wired.
   11, novel 10, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15, with the MangaDex
   extension trusted and a seeded `The Infinite Mage` entry, Chapter 1 showed `Page 1 of 63` with the
   real page image and a swipe moved to `Page 2 of 63` without a crash.
-- **Risk**: the cache is in-memory only and clears when the app process dies; prefetch, cancelling
-  an in-flight page download, offline downloads and SAF local folders are not connected; remote
+- **Risk**: the cache is in-memory only and clears when the app process dies; prefetch and load
+  cancellation are connected (D-65), while offline downloads and SAF local folders are not; remote
   novel text was verified only with a fake `NovelTextSource` in the JVM, not with a real LNReader
   plugin on a device.
+
+### D-65 Reader session control cancels stale loads, prefetches the next page and protects unread resets
+
+- **J2K**: `HttpPageLoader` queues and preloads pages; the reader cancels chapter loads through
+  coroutine jobs and marks chapters read/unread in the database.
+- **Tachi**: `ReaderContentLoader.prefetchMangaPage` warms the next page's byte array in
+  `ReaderCache` without decoding; the remote loader fetches it with the source client and headers
+  and the local loader does nothing. The manga pager emits `PagePrefetchRequested` from
+  `pagerState.targetPage` while a swipe starts, and `MangaReaderViewModel` prefetches the page after
+  the shown one, joins an in-flight prefetch for the same target and cancels the previous page load
+  or prefetch when the page or chapter changes. `NovelReaderViewModel` cancels the previous chapter
+  load. Results for a stale chapter or page are dropped before they touch state.
+  `LibraryRepository.setChapterRead` zeroes the position when marking unread and keeps it when
+  marking read; `saveReaderProgress` accepts the session's previous snapshot and returns the stored
+  chapter without writing when the stored position is ahead of it or the chapter was marked unread;
+  `ReadingProgressRecorder` reloads a chapter snapshot that was read so an open session is not
+  frozen on `ALREADY_READ`.
+- **Why**: a fast swipe or chapter change must not be overwritten by an older page, and a delayed
+  reader save must not revive a chapter the user just marked unread.
+- **Evidence**: `MangaReaderViewModelTest` (5), `NovelReaderViewModelTest` (2),
+  `LibraryChapterReadTest` (2), `ReadingProgressRecorderTest` (4),
+  `ApplicationReaderExitProgressTest` (2) and `AppReaderContentLoaderTest` (9); `ktlintFormat
+  quality unitTest :app:assembleDebug` passed on 2026-12-15 (app 61, core:data 56, reader manga 16,
+  novel 12, shared 2, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the trusted
+  MangaDex extension and seeded `The Infinite Mage`, Chapter 1 swiped from `Page 1 of 63` to `Page 2
+  of 63` and two quick swipes reached `Page 4 of 63` without a crash.
+- **Risk**: prefetch is best-effort and only keeps bytes in the in-memory cache, so a process death
+  loses it; offline downloads, SAF local folders and a real LNReader plugin on a device remain
+  disconnected. Prefetch speed was not measured on the device.
 
 ## Platform
 

@@ -55,7 +55,11 @@ class ApplicationReaderExitProgressTest {
                     )
 
                     screenScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                        saver.save(key, ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = false))
+                        saver.save(
+                            key = key,
+                            progress = ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = false),
+                            previous = null,
+                        )
                     }
 
                     screenScope.cancel()
@@ -67,6 +71,55 @@ class ApplicationReaderExitProgressTest {
                     )
                 } finally {
                     screenScope.cancel()
+                    appScope.cancel()
+                }
+            }
+        }
+
+    @Test
+    fun `stale exit progress cannot revive a chapter marked unread`() =
+        runTest {
+            val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema)
+
+            driver.use {
+                val dispatcher = StandardTestDispatcher(testScheduler)
+                val appScope = CoroutineScope(SupervisorJob() + dispatcher)
+                val library = LibraryRepository(TachiDatabase(driver), dispatcher)
+                val key = WorkKey(sourceId = 1L, path = "/work")
+                val chapter =
+                    Chapter(
+                        path = "/chapter",
+                        title = "Chapter",
+                        sourceOrder = 0,
+                        position = ReadingPosition.Page(4),
+                        isRead = true,
+                        isBookmarked = false,
+                    )
+                val saver = ApplicationReaderExitProgress(library = library, scope = appScope)
+
+                try {
+                    library.restoreMissing(
+                        listOf(
+                            WorkChapters(
+                                work = Work(key = key, title = "Work", kind = MediaKind.MANGA, isFavorite = true),
+                                chapters = listOf(chapter),
+                            ),
+                        ),
+                    )
+
+                    library.setChapterRead(key = key, chapterPath = "/chapter", read = false)
+                    saver.save(
+                        key = key,
+                        progress = ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = true),
+                        previous = ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = true),
+                    )
+                    advanceUntilIdle()
+
+                    val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                    assertEquals(ReadingPosition.Page(0), stored.position)
+                    assertEquals(false, stored.isRead)
+                } finally {
                     appScope.cancel()
                 }
             }

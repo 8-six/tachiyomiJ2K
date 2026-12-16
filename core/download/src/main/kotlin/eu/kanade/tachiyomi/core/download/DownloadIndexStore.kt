@@ -1,22 +1,15 @@
-package eu.kanade.tachiyomi.data.download
+package eu.kanade.tachiyomi.core.download
 
-import android.util.Log
-import eu.kanade.tachiyomi.core.download.DownloadIndex
-import eu.kanade.tachiyomi.core.download.DownloadIndexCodec
-import eu.kanade.tachiyomi.core.download.DownloadIndexPersistence
-import eu.kanade.tachiyomi.core.download.DownloadWork
-import eu.kanade.tachiyomi.core.download.DownloadWorkKey
-import java.util.Base64
+import java.util.logging.Level
+import java.util.logging.Logger
 
-/**
- * Serializes access to the single [DownloadIndex] shared by the library and migration.
- *
- * The index is loaded from [persistence] on first use, never during construction. Callers reach these methods from
- * repository or relocator operations already running on the injected IO dispatcher.
- */
+@Suppress("TooManyFunctions") // Thin synchronized facade over the index, codec and optional persistence.
 class DownloadIndexStore(
-    private val index: DownloadIndex,
-    private val persistence: DownloadIndexPersistence,
+    private val index: DownloadIndex = DownloadIndex(),
+    private val persistence: DownloadIndexPersistence? = null,
+    private val logWarning: (String, Throwable?) -> Unit = { message, error ->
+        Logger.getLogger("TachiDownload").log(Level.WARNING, message, error)
+    },
 ) {
     private val lock = Any()
     private var isLoaded = false
@@ -25,12 +18,12 @@ class DownloadIndexStore(
 
     fun <T> withLockedIndex(block: (DownloadIndex) -> T): T =
         synchronized(lock) {
-            ensureLoaded()
+            ensureLoadedLocked()
             block(index)
         }
 
     fun save() {
-        withLockedIndex(::persist)
+        withLockedIndex { loaded -> persist(loaded) }
     }
 
     fun applySnapshotChanges(
@@ -67,38 +60,39 @@ class DownloadIndexStore(
     }
 
     private fun persist(loaded: DownloadIndex) {
-        persistence.save(DownloadIndexCodec.encode(loaded.snapshot()))
+        val store = persistence ?: return
+
+        store.save(DownloadIndexCodec.encode(loaded.snapshot()))
     }
 
-    @Suppress("TooGenericExceptionCaught") // A damaged or unreadable index must not stop the library from loading.
-    private fun ensureLoaded() {
+    @Suppress("TooGenericExceptionCaught") // An unreadable index must not stop the library from loading.
+    private fun ensureLoadedLocked() {
         if (isLoaded) return
 
         try {
-            persistence.load()?.let(::applyPayload)
+            loadIndexLocked()
         } catch (error: Exception) {
-            Log.w(TAG, "Ignoring unreadable download index", error)
+            logWarning("Ignoring unreadable download index", error)
         } finally {
             isLoaded = true
         }
     }
 
-    private fun applyPayload(payload: String) {
+    private fun loadIndexLocked() {
+        val payload = persistence?.load() ?: return
         val lines = payload.lines()
 
         if (lines.firstOrNull() != HEADER) {
-            Log.w(TAG, "Ignoring corrupt download index")
+            logWarning("Ignoring corrupt download index", null)
+        } else {
+            val hasDiscardedLines = lines.drop(1).any { line -> line.isNotEmpty() && !isValidLine(line) }
 
-            return
+            if (hasDiscardedLines) {
+                logWarning("Ignoring corrupt download index lines", null)
+            }
+
+            index.restore(DownloadIndexCodec.decode(payload))
         }
-
-        val hasDiscardedLines = lines.drop(1).any { line -> line.isNotEmpty() && !isValidLine(line) }
-
-        if (hasDiscardedLines) {
-            Log.w(TAG, "Ignoring corrupt download index lines")
-        }
-
-        index.restore(DownloadIndexCodec.decode(payload))
     }
 
     private fun isValidLine(line: String): Boolean {
@@ -106,18 +100,10 @@ class DownloadIndexStore(
 
         if (parts.size != PART_COUNT || parts[0].toLongOrNull() == null) return false
 
-        return decodeFieldOrNull(parts[1]) != null && decodeFieldOrNull(parts[2]) != null
+        return Base64FieldCodec.decode(parts[1]) != null && Base64FieldCodec.decode(parts[2]) != null
     }
 
-    private fun decodeFieldOrNull(value: String): String? =
-        try {
-            String(Base64.getUrlDecoder().decode(value), Charsets.UTF_8)
-        } catch (_: IllegalArgumentException) {
-            null
-        }
-
     private companion object {
-        const val TAG = "DownloadIndex"
         const val PART_COUNT = 3
         val HEADER: String = DownloadIndexCodec.encode(emptyMap()).substringBefore('\n')
     }

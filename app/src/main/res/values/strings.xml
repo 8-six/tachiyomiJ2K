@@ -22,6 +22,17 @@
     <string name="extension_install_channel_name">Extension installs</string>
     <string name="extension_install_confirmation_title">Finish extension install</string>
     <string name="extension_install_confirmation_text">Tap to confirm the installation</string>
+    <string name="download_channel_name">Downloads</string>
+    <string name="download_notification_title">%1$s - %2$s</string>
+    <string name="download_notification_generic_title">Downloading chapters</string>
+    <string name="download_notification_generic_text">Download in progress</string>
+    <plurals name="download_notification_progress">
+        <item quantity="one">%1$d of %2$d file</item>
+        <item quantity="other">%1$d of %2$d files</item>
+    </plurals>
+    <string name="download_notification_waiting">Waiting to download</string>
+    <string name="download_error_notification_title">Download failed</string>
+    <string name="download_error_notification_generic">Some chapters could not be downloaded.</string>
     <plurals name="extension_update_notification_summary">
         <item quantity="one">%1$d extension has an update</item>
         <item quantity="other">%1$d extensions have updates</item>

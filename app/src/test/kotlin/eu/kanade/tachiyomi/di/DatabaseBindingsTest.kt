@@ -7,11 +7,11 @@ import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.download.DownloadIndexCodec
 import eu.kanade.tachiyomi.core.download.DownloadIndexPersistence
+import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.core.download.FileDownloadIndexPersistence
-import eu.kanade.tachiyomi.data.download.DownloadIndexStore
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
@@ -333,7 +333,7 @@ class DatabaseBindingsTest {
 
     private companion object {
         const val INDEX_FILE = "download-index"
-        const val DOWNLOAD_INDEX_TAG = "DownloadIndex"
+        const val DOWNLOAD_INDEX_TAG = "TachiDownload"
         const val IO_THREAD_NAME = "download-index-io"
     }
 }

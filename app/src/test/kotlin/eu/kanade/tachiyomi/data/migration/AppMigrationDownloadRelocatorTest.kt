@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadIndexCodec
+import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadWork
@@ -23,7 +24,6 @@ import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.core.download.FileDownloadIndexPersistence
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.child
-import eu.kanade.tachiyomi.data.download.DownloadIndexStore
 import eu.kanade.tachiyomi.di.DatabaseBindings
 import eu.kanade.tachiyomi.di.DownloadBindings
 import eu.kanade.tachiyomi.domain.library.LibraryEntry

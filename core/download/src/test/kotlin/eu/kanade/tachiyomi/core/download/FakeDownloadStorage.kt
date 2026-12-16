@@ -12,16 +12,17 @@ class FakeDownloadStorage(
     var isNextWriteFailing: Boolean = false
     var isNextMoveFailing: Boolean = false
     var failMoveDestination: String? = null
+    var afterMove: ((DownloadPath, DownloadPath) -> Unit)? = null
 
-    fun snapshotFiles(): Map<String, ByteArray> = files.mapValues { (_, bytes) -> bytes.copyOf() }
+    @Synchronized fun snapshotFiles(): Map<String, ByteArray> = files.mapValues { (_, bytes) -> bytes.copyOf() }
 
-    fun snapshotDirectories(): Set<String> = directories.toSet()
+    @Synchronized fun snapshotDirectories(): Set<String> = directories.toSet()
 
-    override fun exists(path: DownloadPath): Boolean = path.value in files || path.value in directories
+    @Synchronized override fun exists(path: DownloadPath): Boolean = path.value in files || path.value in directories
 
-    override fun isDirectory(path: DownloadPath): Boolean = path.value in directories
+    @Synchronized override fun isDirectory(path: DownloadPath): Boolean = path.value in directories
 
-    override fun list(path: DownloadPath): List<StorageEntry> {
+    @Synchronized override fun list(path: DownloadPath): List<StorageEntry> {
         val prefix = if (path.segments.isEmpty()) "" else "${path.value}/"
 
         return buildList {
@@ -39,9 +40,9 @@ class FakeDownloadStorage(
         }.sortedBy { entry -> entry.name }
     }
 
-    override fun readBytes(path: DownloadPath): ByteArray? = files[path.value]?.copyOf()
+    @Synchronized override fun readBytes(path: DownloadPath): ByteArray? = files[path.value]?.copyOf()
 
-    override fun writeBytes(
+    @Synchronized override fun writeBytes(
         path: DownloadPath,
         bytes: ByteArray,
     ) {
@@ -62,7 +63,7 @@ class FakeDownloadStorage(
         files[path.value] = bytes.copyOf()
     }
 
-    override fun createDirectories(path: DownloadPath) {
+    @Synchronized override fun createDirectories(path: DownloadPath) {
         directories.add("")
 
         for (index in 1..path.segments.size) {
@@ -70,7 +71,7 @@ class FakeDownloadStorage(
         }
     }
 
-    override fun delete(path: DownloadPath): Boolean {
+    @Synchronized override fun delete(path: DownloadPath): Boolean {
         val value = path.value
         val isExisting =
             value in files ||
@@ -88,6 +89,15 @@ class FakeDownloadStorage(
         from: DownloadPath,
         to: DownloadPath,
     ) {
+        val hook = synchronized(this) { moveLocked(from, to) }
+
+        hook?.invoke(from, to)
+    }
+
+    private fun moveLocked(
+        from: DownloadPath,
+        to: DownloadPath,
+    ): ((DownloadPath, DownloadPath) -> Unit)? {
         if (isNextMoveFailing) {
             isNextMoveFailing = false
             failMove()
@@ -115,7 +125,7 @@ class FakeDownloadStorage(
 
             files[target] = bytes
 
-            return
+            return afterMove
         }
 
         val movedFiles =
@@ -132,9 +142,11 @@ class FakeDownloadStorage(
             directories.remove(dir)
             directories.add(target + dir.removePrefix(source))
         }
+
+        return afterMove
     }
 
-    override fun availableBytes(path: DownloadPath): Long? = availableBytesValue
+    @Synchronized override fun availableBytes(path: DownloadPath): Long? = availableBytesValue
 
     private fun failMove(): Nothing = throw IOException("Simulated move failure")
 

@@ -19,12 +19,12 @@ import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
-import eu.kanade.tachiyomi.data.download.DownloadIndexStore
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource

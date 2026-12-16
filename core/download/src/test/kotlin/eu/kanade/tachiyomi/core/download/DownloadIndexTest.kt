@@ -112,6 +112,21 @@ class DownloadIndexTest {
     }
 
     @Test
+    fun `removeChapters removes lowercase and cbz entries`() {
+        val work = testWork()
+        val chapter = DownloadChapter(path = "/1", title = "Chapter 1", scanlator = "Scan")
+        val target = DownloadTarget(work = work, chapter = chapter)
+
+        index.addChapter(work, "Scan_Chapter 1")
+        index.addChapter(work, "Scan_Chapter 1.cbz")
+        index.addChapter(work, "Keep")
+
+        index.removeChapters(listOf(target), layout)
+
+        assertEquals(setOf("keep"), index.snapshot().getValue(work.key))
+    }
+
+    @Test
     fun `refresh scans disk matches case insensitively and strips cbz`() {
         val work = testWork(source = testSource(name = "Source One"), title = "Work Title")
         val other = testWork(source = testSource(name = "Source One"), path = "/other", title = "Other")

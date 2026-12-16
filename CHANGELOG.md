@@ -29,6 +29,12 @@ All notable changes to Tachi are recorded here. The format follows
   updates with a constant number of queries, stored preferences escape filter values, and the app
   wires source and download metadata into the library repository.
 
+- Persistent download engine in `:core:download`: `DownloadManager` exposes a read-only
+  `StateFlow<DownloadQueueState>`, persists the queue atomically and restores it after process
+  death, schedules chapters per source and pages concurrently with cooperative cancellation, and
+  deletes only indexed files on removal and cleanup. Includes progress, retry and reorder actions
+  plus pure policies for new-chapter, read-ahead, removal and tall-image decisions.
+
 - Full J2K backup and restore in `:core:backup`, `:core:data`, `:core:database`, `:core:preferences`
   and `:app`: protobuf wire models carry every J2K field number plus Tachi-only custom cover and
   genre override fields (1000/1001), with `BackupConst` flags, backup filename and regex, generated
@@ -471,6 +477,12 @@ All notable changes to Tachi are recorded here. The format follows
 
 - The manual order of works in each category is stored and imported from the TachiyomiJ2K database.
   Importing into a category that already exists keeps its order and adds the new works at the end.
+
+- Downloads are now wired into the app: downloads use a granted SAF tree or app-private storage,
+  fetch manga pages and novel content through registered sources with bounded file sizes, respect
+  concurrency, CBZ, tall-split and Wi-Fi-only preferences, and show progress and new-error
+  notifications. A unique background worker runs the persisted queue without pausing it on a
+  temporary network loss, and the download index is shared with library and migration code.
 
 ### Changed
 

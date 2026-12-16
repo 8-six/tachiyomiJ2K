@@ -1,7 +1,16 @@
 package eu.kanade.tachiyomi.core.download
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 
+@Suppress("TooManyFunctions") // Sync and concurrent write paths share validation, temporary paths and finalize.
 class ChapterWriter(
     private val storage: DownloadStorage,
     private val layout: DownloadLayout,
@@ -14,16 +23,21 @@ class ChapterWriter(
         content: ChapterContentSource,
         load: RemoteFileLoader,
         isPaused: () -> Boolean = { false },
-    ): DownloadOutcome {
-        val files = filesOf(content)
+    ): DownloadOutcome =
+        when (val prepared = prepare(content)) {
+            is Prepared.Failed -> {
+                prepared.outcome
+            }
 
-        return when {
-            files == null -> DownloadOutcome.Failed("No pages to download")
-            hasDuplicateNames(files) -> DownloadOutcome.Failed("Duplicate file names in chapter")
-            !hasFreeSpace() -> DownloadOutcome.Failed("Not enough free space to download")
-            else -> performDownload(target = target, files = files, load = load, isPaused = isPaused)
+            is Prepared.Ready -> {
+                performDownload(
+                    target = target,
+                    files = prepared.files,
+                    load = load,
+                    isPaused = isPaused,
+                )
+            }
         }
-    }
 
     private fun performDownload(
         target: DownloadTarget,
@@ -31,26 +45,21 @@ class ChapterWriter(
         load: RemoteFileLoader,
         isPaused: () -> Boolean,
     ): DownloadOutcome {
-        val tempDir = layout.tempDir(target.work, target.chapter)
-        val tempArchive = layout.tempArchive(target.work, target.chapter)
-
-        storage.delete(tempDir)
-        storage.delete(tempArchive)
+        val temporary = prepareTemporary(target)
 
         return try {
-            storage.createDirectories(tempDir)
-            val isWritten = writeFiles(files = files, tempDir = tempDir, load = load, isPaused = isPaused)
+            storage.createDirectories(temporary.dir)
+            val isWritten = writeFiles(files = files, tempDir = temporary.dir, load = load, isPaused = isPaused)
 
             if (!isWritten || isPaused()) {
                 DownloadOutcome.Paused
             } else {
-                DownloadOutcome.Downloaded(finalize(target = target, tempDir = tempDir, tempArchive = tempArchive))
+                DownloadOutcome.Downloaded(finalize(target = target, temp = temporary))
             }
         } catch (error: IOException) {
-            DownloadOutcome.Failed(error.message ?: "I/O error")
+            failureFrom(error)
         } finally {
-            storage.delete(tempDir)
-            storage.delete(tempArchive)
+            cleanupTemporary(temporary)
         }
     }
 
@@ -67,7 +76,10 @@ class ChapterWriter(
             val bytes = load.load(file.url)
 
             if (!isPaused()) {
-                atomicWriter.write(target = tempDir.child(file.fileName), bytes = bytes)
+                val filePath = tempDir.child(file.fileName)
+
+                atomicWriter.write(target = filePath, bytes = bytes)
+                splitTall(path = filePath, fileName = file.fileName)
             }
 
             index += 1
@@ -76,10 +88,171 @@ class ChapterWriter(
         return !isPaused()
     }
 
+    suspend fun writeConcurrent(
+        target: DownloadTarget,
+        content: ChapterContentSource,
+        maxConcurrentPages: Int,
+        load: suspend (String) -> ByteArray,
+        onProgress: suspend (DownloadProgress) -> Unit = {},
+    ): DownloadOutcome {
+        require(maxConcurrentPages >= 1) { "maxConcurrentPages must be >= 1, was $maxConcurrentPages" }
+
+        return when (val prepared = prepare(content)) {
+            is Prepared.Failed -> {
+                prepared.outcome
+            }
+
+            is Prepared.Ready -> {
+                performConcurrentDownload(
+                    target = target,
+                    files = prepared.files,
+                    load = load,
+                    maxConcurrentPages = maxConcurrentPages,
+                    onProgress = onProgress,
+                )
+            }
+        }
+    }
+
+    private suspend fun performConcurrentDownload(
+        target: DownloadTarget,
+        files: List<RemoteFile>,
+        load: suspend (String) -> ByteArray,
+        maxConcurrentPages: Int,
+        onProgress: suspend (DownloadProgress) -> Unit,
+    ): DownloadOutcome {
+        val temporary = prepareTemporary(target)
+        var promoted: ChapterArtifact? = null
+        var isCompleted = false
+
+        return try {
+            storage.createDirectories(temporary.dir)
+            writeFilesConcurrently(
+                files = files,
+                tempDir = temporary.dir,
+                load = load,
+                maxConcurrentPages = maxConcurrentPages,
+                onProgress = onProgress,
+            )
+            currentCoroutineContext().ensureActive()
+            val artifact = finalize(target = target, temp = temporary)
+
+            promoted = artifact
+            currentCoroutineContext().ensureActive()
+            isCompleted = true
+            DownloadOutcome.Downloaded(artifact)
+        } catch (error: IOException) {
+            failureFrom(error)
+        } finally {
+            if (!isCompleted) {
+                promoted?.let { artifact -> storage.delete(artifact.path) }
+            }
+
+            cleanupTemporary(temporary)
+        }
+    }
+
+    private suspend fun writeFilesConcurrently(
+        files: List<RemoteFile>,
+        tempDir: DownloadPath,
+        load: suspend (String) -> ByteArray,
+        maxConcurrentPages: Int,
+        onProgress: suspend (DownloadProgress) -> Unit,
+    ) {
+        val total = files.size
+        val nextIndex = AtomicInteger(0)
+        val downloaded = AtomicInteger(0)
+        val progress = ProgressState()
+
+        onProgress(DownloadProgress(downloadedFiles = 0, totalFiles = total))
+
+        val workerCount = if (total < maxConcurrentPages) total else maxConcurrentPages
+        val workers =
+            coroutineScope {
+                List(workerCount) {
+                    async {
+                        downloadWorker(
+                            files = files,
+                            tempDir = tempDir,
+                            load = load,
+                            nextIndex = nextIndex,
+                            downloaded = downloaded,
+                            total = total,
+                            progress = progress,
+                            onProgress = onProgress,
+                        )
+                    }
+                }
+            }
+
+        // A loader CancellationException only cancels its deferred; awaiting rethrows it after the workers finish.
+        workers.awaitAll()
+    }
+
+    @Suppress("LongParameterList") // Bounded worker shared by every page coroutine.
+    private suspend fun downloadWorker(
+        files: List<RemoteFile>,
+        tempDir: DownloadPath,
+        load: suspend (String) -> ByteArray,
+        nextIndex: AtomicInteger,
+        downloaded: AtomicInteger,
+        total: Int,
+        progress: ProgressState,
+        onProgress: suspend (DownloadProgress) -> Unit,
+    ) {
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val index = nextIndex.getAndIncrement()
+
+            if (index >= total) return
+
+            val file = files[index]
+            val bytes = load(file.url)
+
+            currentCoroutineContext().ensureActive()
+            val filePath = tempDir.child(file.fileName)
+
+            atomicWriter.write(target = filePath, bytes = bytes)
+            splitTall(path = filePath, fileName = file.fileName)
+            reportProgress(
+                count = downloaded.incrementAndGet(),
+                total = total,
+                progress = progress,
+                onProgress = onProgress,
+            )
+        }
+    }
+
+    private fun splitTall(
+        path: DownloadPath,
+        fileName: String,
+    ) {
+        val splitter = options.tallImageSplitter ?: return
+        val baseName = fileName.substringBeforeLast('.')
+        val isMangaPage = baseName.isNotEmpty() && baseName.all { character -> character.isDigit() }
+
+        if (!isMangaPage) return
+
+        splitter.split(path)
+    }
+
+    private suspend fun reportProgress(
+        count: Int,
+        total: Int,
+        progress: ProgressState,
+        onProgress: suspend (DownloadProgress) -> Unit,
+    ) {
+        progress.mutex.withLock {
+            if (count > progress.reported) {
+                progress.reported = count
+                onProgress(DownloadProgress(downloadedFiles = count, totalFiles = total))
+            }
+        }
+    }
+
     private fun finalize(
         target: DownloadTarget,
-        tempDir: DownloadPath,
-        tempArchive: DownloadPath,
+        temp: TempPaths,
     ): ChapterArtifact {
         val work = target.work
         val chapter = target.chapter
@@ -89,17 +262,17 @@ class ChapterWriter(
                     val directory = layout.chapterDir(work, chapter)
 
                     removeExistingArtifacts(work, chapter)
-                    storage.move(from = tempDir, to = directory)
+                    storage.move(from = temp.dir, to = directory)
                     ChapterArtifact(path = directory, isArchive = false)
                 }
 
                 DownloadFormat.CBZ -> {
-                    val entries = buildEntries(tempDir)
+                    val entries = buildEntries(temp.dir)
                     val archive = layout.chapterArchive(work, chapter)
 
-                    storage.writeBytes(tempArchive, CbzArchive.encode(entries))
+                    storage.writeBytes(temp.archive, CbzArchive.encode(entries))
                     removeExistingArtifacts(work, chapter)
-                    storage.move(from = tempArchive, to = archive)
+                    storage.move(from = temp.archive, to = archive)
                     ChapterArtifact(path = archive, isArchive = true)
                 }
             }
@@ -120,6 +293,35 @@ class ChapterWriter(
         }
 
         return entries
+    }
+
+    private fun prepare(content: ChapterContentSource): Prepared {
+        val files = filesOf(content)
+
+        return when {
+            files == null -> Prepared.Failed(DownloadOutcome.Failed("No pages to download"))
+            hasDuplicateNames(files) -> Prepared.Failed(DownloadOutcome.Failed("Duplicate file names in chapter"))
+            !hasFreeSpace() -> Prepared.Failed(DownloadOutcome.Failed("Not enough free space to download"))
+            else -> Prepared.Ready(files)
+        }
+    }
+
+    private fun prepareTemporary(target: DownloadTarget): TempPaths {
+        val temporary =
+            TempPaths(
+                dir = layout.tempDir(target.work, target.chapter),
+                archive = layout.tempArchive(target.work, target.chapter),
+            )
+
+        storage.delete(temporary.dir)
+        storage.delete(temporary.archive)
+
+        return temporary
+    }
+
+    private fun cleanupTemporary(temporary: TempPaths) {
+        storage.delete(temporary.dir)
+        storage.delete(temporary.archive)
     }
 
     private fun removeExistingArtifacts(
@@ -151,4 +353,27 @@ class ChapterWriter(
 
         return files.any { file -> !names.add(file.fileName.lowercase()) }
     }
+
+    private fun failureFrom(error: IOException): DownloadOutcome.Failed =
+        DownloadOutcome.Failed(error.message ?: "I/O error")
+
+    private sealed interface Prepared {
+        data class Ready(
+            val files: List<RemoteFile>,
+        ) : Prepared
+
+        data class Failed(
+            val outcome: DownloadOutcome.Failed,
+        ) : Prepared
+    }
+
+    private class ProgressState {
+        val mutex = Mutex()
+        var reported = 0
+    }
+
+    private data class TempPaths(
+        val dir: DownloadPath,
+        val archive: DownloadPath,
+    )
 }

@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.core.download
 
-import java.util.Base64
-
 object DownloadIndexCodec {
     private const val HEADER = "tachi-download-index 1"
     private const val PART_COUNT = 3
@@ -52,13 +50,7 @@ object DownloadIndexCodec {
         }
     }
 
-    private fun encodeField(value: String): String =
-        Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray(Charsets.UTF_8))
+    private fun encodeField(value: String): String = Base64FieldCodec.encode(value)
 
-    private fun decodeField(value: String): String? =
-        try {
-            String(Base64.getUrlDecoder().decode(value), Charsets.UTF_8)
-        } catch (_: IllegalArgumentException) {
-            null
-        }
+    private fun decodeField(value: String): String? = Base64FieldCodec.decode(value)
 }

@@ -1,0 +1,658 @@
+package eu.kanade.tachiyomi.core.download
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.logging.Level
+import java.util.logging.Logger
+
+@Suppress("LongParameterList", "TooManyFunctions") // Queue operations and persistence share one state lock.
+class DownloadManager(
+    private val storage: DownloadStorage,
+    private val layout: DownloadLayout,
+    private val indexStore: DownloadIndexStore,
+    source: ChapterDownloadSource,
+    private val persistence: DownloadQueuePersistence,
+    private val scope: CoroutineScope,
+    private val ioDispatcher: CoroutineDispatcher,
+    private val concurrency: DownloadConcurrency = DownloadConcurrency(),
+    options: DownloadOptions = DownloadOptions(),
+    private val logError: (String, Throwable?) -> Unit = { message, error ->
+        Logger.getLogger("TachiDownload").log(Level.WARNING, message, error)
+    },
+    private val networkAllowed: () -> Boolean = { true },
+    private val concurrencyProvider: (() -> DownloadConcurrency)? = null,
+    optionsProvider: (() -> DownloadOptions)? = null,
+) {
+    private val queue = DownloadQueue()
+    private val downloader =
+        Downloader(
+            storage = storage,
+            layout = layout,
+            indexStore = indexStore,
+            queue = queue,
+            source = source,
+            options = options,
+            optionsProvider = optionsProvider,
+        )
+    private val indexedFiles = IndexedDownloadFiles(storage = storage, layout = layout)
+    private val mutex = Mutex()
+    private val activeJobs = mutableMapOf<DownloadKey, Job>()
+    private val _state = MutableStateFlow(DownloadQueueState())
+    val state: StateFlow<DownloadQueueState> = _state.asStateFlow()
+    private val restoredJob = scope.launch { restoreQueue() }
+
+    suspend fun awaitRestored() {
+        restoredJob.join()
+    }
+
+    suspend fun enqueue(targets: List<DownloadTarget>): List<DownloadTask> =
+        withActionLock {
+            val enqueued = withContext(ioDispatcher) { downloader.enqueue(targets) }
+
+            if (enqueued.isNotEmpty()) {
+                val starts = scheduleLocked()
+
+                publishLocked()
+                startJobs(starts)
+                persistQueueLocked()
+            }
+
+            enqueued
+        }
+
+    suspend fun pause() {
+        withActionLock {
+            queue.pause()
+            val active = activeJobs.values.toList()
+
+            publishLocked()
+
+            for (job in active) {
+                job.cancel()
+            }
+
+            persistQueueLocked()
+        }
+    }
+
+    suspend fun resume() {
+        withActionLock {
+            queue.resume()
+            val starts = scheduleLocked()
+
+            publishLocked()
+            startJobs(starts)
+            persistQueueLocked()
+        }
+    }
+
+    /**
+     * Re-evaluates [networkAllowed]. When the current network is blocked, active chapters return to the queue without
+     * setting the user pause flag; when it is allowed again, queued chapters resume.
+     */
+    suspend fun refreshNetworkPolicy() {
+        withActionLock {
+            val before = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+
+            if (networkAllowed()) {
+                val starts = scheduleLocked()
+                val after = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+
+                if (after != before) {
+                    publishLocked()
+                    persistQueueLocked()
+                }
+
+                startJobs(starts)
+            } else {
+                queue.requeueDownloading()
+                val active = activeJobs.values.toList()
+                val after = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+
+                if (after != before) {
+                    publishLocked()
+
+                    for (job in active) {
+                        job.cancel()
+                    }
+
+                    persistQueueLocked()
+                }
+            }
+        }
+    }
+
+    suspend fun cancel(key: DownloadKey): Boolean =
+        withActionLock {
+            val task = queue.find(key)
+
+            if (task == null || task.status == DownloadStatus.DOWNLOADED) {
+                false
+            } else {
+                val canceledJob = activeJobs[key]
+
+                queue.remove(key)
+                val starts = scheduleLocked()
+
+                publishLocked()
+                canceledJob?.cancel()
+                startJobs(starts)
+                persistQueueLocked()
+                true
+            }
+        }
+
+    suspend fun retry(key: DownloadKey): Boolean =
+        withActionLock {
+            val isChanged = queue.retry(key)
+
+            if (isChanged) {
+                val starts = scheduleLocked()
+
+                publishLocked()
+                startJobs(starts)
+                persistQueueLocked()
+            }
+
+            isChanged
+        }
+
+    suspend fun moveToFront(key: DownloadKey): Boolean =
+        withActionLock {
+            val isMoved = queue.moveToFront(key)
+
+            if (isMoved) {
+                publishLocked()
+                persistQueueLocked()
+            }
+
+            isMoved
+        }
+
+    suspend fun moveToBack(key: DownloadKey): Boolean =
+        withActionLock {
+            val isMoved = queue.moveToBack(key)
+
+            if (isMoved) {
+                publishLocked()
+                persistQueueLocked()
+            }
+
+            isMoved
+        }
+
+    suspend fun remove(key: DownloadKey): Boolean =
+        withActionLock {
+            val task = queue.find(key)
+
+            if (task == null) {
+                false
+            } else {
+                val canceledJob = activeJobs[key]
+
+                queue.remove(key)
+                deleteIndexed(target = task.target)
+                val starts = scheduleLocked()
+
+                publishLocked()
+                canceledJob?.cancel()
+                startJobs(starts)
+                persistQueueLocked()
+                true
+            }
+        }
+
+    suspend fun removeWork(work: DownloadWork): Int =
+        withActionLock {
+            val tasks = queue.tasks.filter { task -> task.target.work.key == work.key }
+            val canceledJobs = tasks.mapNotNull { task -> activeJobs[task.key] }
+
+            for (task in tasks) {
+                queue.remove(task.key)
+            }
+
+            val removedFiles =
+                withContext(ioDispatcher) {
+                    indexStore.withLockedIndex { index ->
+                        val before = index.snapshot()
+                        val removed = indexedFiles.deleteWork(index = index, work = work)
+
+                        if (index.snapshot() != before) {
+                            saveIndexLocked()
+                        }
+
+                        removed
+                    }
+                }
+
+            val starts = scheduleLocked()
+
+            publishLocked()
+
+            for (job in canceledJobs) {
+                job.cancel()
+            }
+
+            startJobs(starts)
+            persistQueueLocked()
+            removedFiles
+        }
+
+    suspend fun clearCompleted(): Int =
+        withActionLock {
+            val removed = queue.clearCompleted()
+
+            if (removed > 0) {
+                publishLocked()
+                persistQueueLocked()
+            }
+
+            removed
+        }
+
+    /**
+     * Deletes downloaded chapters from the index according to the J2K cleanup rules. Each [DownloadCleanupWork] must
+     * list every chapter of the work so indexed directories with no chapter match are cleaned. Only paths present in
+     * [DownloadIndex] are deleted; foreign files are kept.
+     */
+    suspend fun cleanDownloadedChapters(
+        works: List<DownloadCleanupWork>,
+        removeRead: Boolean,
+        removeNonFavorites: Boolean,
+    ): Int =
+        withActionLock {
+            withContext(ioDispatcher) {
+                indexStore.withLockedIndex { index ->
+                    val before = index.snapshot()
+                    var count = 0
+
+                    for (work in works) {
+                        count +=
+                            cleanWork(
+                                index = index,
+                                work = work,
+                                removeRead = removeRead,
+                                removeNonFavorites = removeNonFavorites,
+                            )
+                    }
+
+                    if (index.snapshot() != before) {
+                        saveIndexLocked()
+                    }
+
+                    count
+                }
+            }
+        }
+
+    private suspend fun restoreQueue() {
+        var starts = emptyList<Job>()
+
+        mutex.withLock {
+            val payload = loadQueuePayloadLocked()
+
+            if (payload != null) {
+                starts = applyQueuePayloadLocked(payload)
+            }
+        }
+
+        startJobs(starts)
+    }
+
+    private suspend fun loadQueuePayloadLocked(): String? =
+        try {
+            withContext(ioDispatcher) { persistence.load() }
+        } catch (error: IOException) {
+            logError("Cannot read the download queue", error)
+            null
+        }
+
+    private suspend fun applyQueuePayloadLocked(payload: String): List<Job> =
+        when (val decoded = DownloadQueueCodec.decode(payload)) {
+            is DownloadQueueDecodeResult.Decoded -> {
+                applyDecodedQueueLocked(decoded)
+            }
+
+            is DownloadQueueDecodeResult.Corrupt -> {
+                logError("Download queue file is corrupt: ${decoded.reason}", null)
+                emptyList()
+            }
+        }
+
+    private suspend fun applyDecodedQueueLocked(decoded: DownloadQueueDecodeResult.Decoded): List<Job> {
+        val normalized =
+            decoded.tasks.map { task ->
+                if (task.status == DownloadStatus.DOWNLOADING) {
+                    task.copy(
+                        status = DownloadStatus.QUEUED,
+                        error = null,
+                        progress = DownloadProgress(),
+                    )
+                } else {
+                    task
+                }
+            }
+
+        queue.replaceAll(tasks = normalized, isPaused = decoded.isPaused)
+        val starts = scheduleLocked()
+
+        publishLocked()
+
+        if (normalized != decoded.tasks || starts.isNotEmpty()) {
+            persistQueueLocked()
+        }
+
+        return starts
+    }
+
+    private fun scheduleLocked(): List<Job> {
+        val activeSources = activeJobs.keys.mapTo(mutableSetOf()) { key -> key.sourceId }
+        val availableSlots = currentConcurrency().maxConcurrentSources - activeSources.size
+        val starts = mutableListOf<Job>()
+
+        if (!queue.isPaused && networkAllowed() && availableSlots > 0) {
+            for (task in queue.tasks) {
+                if (starts.size >= availableSlots) break
+
+                val sourceId = task.target.work.source.id
+                val isCandidate =
+                    task.status == DownloadStatus.QUEUED &&
+                        task.key !in activeJobs &&
+                        sourceId !in activeSources
+
+                if (isCandidate && queue.mark(key = task.key, status = DownloadStatus.DOWNLOADING)) {
+                    queue.updateProgress(key = task.key, progress = DownloadProgress())
+                    val job = createDownloadJob(target = task.target)
+
+                    activeJobs[task.key] = job
+                    activeSources.add(sourceId)
+                    starts.add(job)
+                }
+            }
+        }
+
+        return starts
+    }
+
+    private fun createDownloadJob(target: DownloadTarget): Job {
+        val key = target.key
+        val hasBodyStarted = AtomicBoolean(false)
+        var job: Job? = null
+
+        val createdJob =
+            scope.launch(start = CoroutineStart.LAZY) {
+                var outcome: DownloadOutcome? = null
+
+                try {
+                    hasBodyStarted.set(true)
+                    withContext(ioDispatcher) {
+                        outcome =
+                            downloader.download(
+                                target = target,
+                                maxConcurrentPages = currentConcurrency().maxConcurrentPages,
+                                onProgress = { progress -> updateProgress(key = key, progress = progress) },
+                            )
+                    }
+                } finally {
+                    val next =
+                        withContext(NonCancellable) {
+                            finishChapter(key = key, job = checkNotNull(job), outcome = outcome)
+                        }
+
+                    startJobs(next)
+                }
+            }
+
+        job = createdJob
+        createdJob.invokeOnCompletion {
+            if (!hasBodyStarted.get()) {
+                // A canceled job that never entered its body skips the finally above.
+                scope.launch {
+                    val next =
+                        withContext(NonCancellable) {
+                            finishChapter(key = key, job = createdJob, outcome = null)
+                        }
+
+                    startJobs(next)
+                }
+            }
+        }
+
+        return createdJob
+    }
+
+    private suspend fun updateProgress(
+        key: DownloadKey,
+        progress: DownloadProgress,
+    ) {
+        mutex.withLock {
+            val task = queue.find(key)
+
+            if (task != null && task.status == DownloadStatus.DOWNLOADING) {
+                queue.updateProgress(key = key, progress = progress)
+                publishLocked()
+            }
+        }
+    }
+
+    private suspend fun finishChapter(
+        key: DownloadKey,
+        job: Job,
+        outcome: DownloadOutcome?,
+    ): List<Job> =
+        mutex.withLock {
+            if (activeJobs[key] !== job) {
+                emptyList()
+            } else {
+                val task = queue.find(key)
+
+                applyOutcomeLocked(task = task, outcome = outcome)
+                activeJobs.remove(key)
+                val starts = scheduleLocked()
+
+                publishLocked()
+                persistQueueLocked()
+                starts
+            }
+        }
+
+    private suspend fun applyOutcomeLocked(
+        task: DownloadTask?,
+        outcome: DownloadOutcome?,
+    ) {
+        when (outcome) {
+            is DownloadOutcome.Downloaded -> {
+                applyDownloadedLocked(task = task, artifact = outcome.artifact)
+            }
+
+            is DownloadOutcome.Failed -> {
+                if (task?.status == DownloadStatus.DOWNLOADING) {
+                    queue.mark(key = task.key, status = DownloadStatus.ERROR, error = outcome.reason)
+                }
+            }
+
+            DownloadOutcome.Paused -> {
+                if (task?.status == DownloadStatus.DOWNLOADING) {
+                    queue.mark(key = task.key, status = DownloadStatus.QUEUED)
+                }
+            }
+
+            null -> {
+                if (task?.status == DownloadStatus.DOWNLOADING && scope.isActive) {
+                    queue.mark(key = task.key, status = DownloadStatus.ERROR, error = INTERRUPTED_ERROR)
+                }
+            }
+        }
+    }
+
+    private suspend fun applyDownloadedLocked(
+        task: DownloadTask?,
+        artifact: ChapterArtifact,
+    ) {
+        if (task == null) {
+            withContext(ioDispatcher) { storage.delete(artifact.path) }
+        } else {
+            val isArtifactPresent =
+                withContext(ioDispatcher) {
+                    val isPresent = storage.exists(artifact.path)
+
+                    indexStore.withLockedIndex { index ->
+                        val before = index.snapshot()
+
+                        if (isPresent) {
+                            index.addChapter(task.target.work, layout.chapterDirName(task.target.chapter))
+                        } else {
+                            index.removeChapters(listOf(task.target), layout)
+                        }
+
+                        if (isPresent || index.snapshot() != before) {
+                            saveIndexLocked()
+                        }
+                    }
+
+                    isPresent
+                }
+
+            if (isArtifactPresent) {
+                queue.mark(key = task.key, status = DownloadStatus.DOWNLOADED)
+            } else {
+                queue.mark(key = task.key, status = DownloadStatus.ERROR, error = MISSING_ARTIFACT_ERROR)
+            }
+        }
+    }
+
+    private fun cleanWork(
+        index: DownloadIndex,
+        work: DownloadCleanupWork,
+        removeRead: Boolean,
+        removeNonFavorites: Boolean,
+    ): Int {
+        val indexedNames = index.snapshot()[work.work.key].orEmpty()
+
+        if (indexedNames.isEmpty()) return 0
+
+        return if (shouldRemoveWorkOnCleanup(isFavorite = work.isFavorite, removeNonFavorites = removeNonFavorites)) {
+            indexedFiles.deleteWork(index = index, work = work.work)
+        } else {
+            cleanChapters(
+                index = index,
+                work = work,
+                indexedNames = indexedNames,
+                removeRead = removeRead,
+            )
+        }
+    }
+
+    private fun cleanChapters(
+        index: DownloadIndex,
+        work: DownloadCleanupWork,
+        indexedNames: Set<String>,
+        removeRead: Boolean,
+    ): Int {
+        var removed = 0
+        val matchedNames = mutableSetOf<String>()
+
+        for (entry in work.chapters) {
+            for (name in layout.validChapterDirNames(entry.chapter)) {
+                val lowerName = name.lowercase()
+
+                matchedNames.add(lowerName)
+                matchedNames.add("$lowerName${DownloadLayout.CBZ_SUFFIX}")
+            }
+        }
+
+        val unmatched = indexedNames.filterNot { name -> name in matchedNames }.toSet()
+
+        if (unmatched.isNotEmpty()) {
+            removed += indexedFiles.deleteIndexedEntries(index = index, work = work.work, names = unmatched)
+        }
+
+        for (entry in work.chapters) {
+            if (shouldRemoveChapterOnCleanup(isRead = entry.isRead, removeRead = removeRead)) {
+                val target = DownloadTarget(work = work.work, chapter = entry.chapter)
+
+                removed += indexedFiles.deleteChapter(index = index, target = target)
+            }
+        }
+
+        return removed
+    }
+
+    private suspend fun deleteIndexed(target: DownloadTarget) {
+        withContext(ioDispatcher) {
+            indexStore.withLockedIndex { index ->
+                val before = index.snapshot()
+
+                indexedFiles.deleteChapter(index = index, target = target)
+
+                if (index.snapshot() != before) {
+                    saveIndexLocked()
+                }
+            }
+        }
+    }
+
+    private suspend fun <T> withActionLock(block: suspend () -> T): T {
+        awaitRestored()
+
+        return mutex.withLock {
+            currentCoroutineContext().ensureActive()
+
+            withContext(NonCancellable) {
+                block()
+            }
+        }
+    }
+
+    private suspend fun persistQueueLocked() {
+        val payload = DownloadQueueCodec.encode(tasks = queue.tasks, isPaused = queue.isPaused)
+
+        withContext(ioDispatcher) {
+            try {
+                persistence.save(payload)
+            } catch (error: IOException) {
+                logError("Cannot save the download queue", error)
+            }
+        }
+    }
+
+    private fun currentConcurrency(): DownloadConcurrency = concurrencyProvider?.invoke() ?: concurrency
+
+    private fun saveIndexLocked() {
+        try {
+            indexStore.save()
+        } catch (error: IOException) {
+            logError("Cannot save the download index", error)
+        }
+    }
+
+    private fun publishLocked() {
+        _state.value = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+    }
+
+    private fun startJobs(jobs: List<Job>) {
+        for (job in jobs) {
+            job.start()
+        }
+    }
+
+    private companion object {
+        const val INTERRUPTED_ERROR = "Download interrupted"
+        const val MISSING_ARTIFACT_ERROR = "Downloaded file is missing"
+    }
+}

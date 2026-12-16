@@ -11,7 +11,7 @@ import java.io.IOException
 class DownloaderTest {
     private val storage = FakeDownloadStorage()
     private val layout = DownloadLayout()
-    private val index = DownloadIndex()
+    private val indexStore = DownloadIndexStore()
     private val queue = DownloadQueue()
     private val work = testWork()
     private val target = testTarget(work = work)
@@ -41,7 +41,7 @@ class DownloaderTest {
         assertArrayEquals(byteArrayOf(2), storage.readBytes(chapterDir.child("002.png")))
         assertFalse(storage.exists(layout.tempDir(work = work, chapter = target.chapter)))
         assertEquals(DownloadStatus.DOWNLOADED, queue.find(target.key)?.status)
-        assertTrue(index.isChapterDownloaded(target = target, storage = storage, layout = layout))
+        assertTrue(isChapterDownloaded(target = target, storage = storage, layout = layout))
     }
 
     @Test
@@ -97,7 +97,7 @@ class DownloaderTest {
         assertFalse(storage.exists(layout.tempDir(work = work, chapter = target.chapter)))
         assertFalse(storage.exists(layout.tempArchive(work = work, chapter = target.chapter)))
         assertFalse(storage.exists(layout.chapterDir(work = work, chapter = target.chapter)))
-        assertTrue(index.isChapterDownloaded(target = target, storage = storage, layout = layout))
+        assertTrue(isChapterDownloaded(target = target, storage = storage, layout = layout))
     }
 
     @Test
@@ -128,7 +128,7 @@ class DownloaderTest {
         assertFalse(storage.exists(layout.tempDir(work = work, chapter = target.chapter)))
         assertFalse(storage.exists(layout.tempArchive(work = work, chapter = target.chapter)))
         assertTrue(storage.snapshotFiles().isEmpty())
-        assertFalse(index.isChapterDownloaded(target = target, storage = storage, layout = layout))
+        assertFalse(isChapterDownloaded(target = target, storage = storage, layout = layout))
     }
 
     @Test
@@ -219,7 +219,7 @@ class DownloaderTest {
         assertEquals(DownloadStatus.QUEUED, queue.find(target.key)?.status)
         assertFalse(storage.exists(layout.tempDir(work = work, chapter = target.chapter)))
         assertFalse(storage.exists(layout.chapterDir(work = work, chapter = target.chapter)))
-        assertFalse(index.isChapterDownloaded(target = target, storage = storage, layout = layout))
+        assertFalse(isChapterDownloaded(target = target, storage = storage, layout = layout))
 
         queue.resume()
         val outcome = downloader.processNext()
@@ -245,7 +245,7 @@ class DownloaderTest {
             Downloader(
                 storage = storage,
                 layout = layout,
-                index = index,
+                indexStore = indexStore,
                 queue = queue,
                 source =
                     object : ChapterDownloadSource {
@@ -297,7 +297,7 @@ class DownloaderTest {
             Downloader(
                 storage = storage,
                 layout = layout,
-                index = index,
+                indexStore = indexStore,
                 queue = queue,
                 source =
                     object : ChapterDownloadSource {
@@ -360,7 +360,7 @@ class DownloaderTest {
         assertFalse(storage.exists(layout.chapterDir(work = work, chapter = target.chapter)))
         assertFalse(storage.exists(layout.tempDir(work = work, chapter = target.chapter)))
         assertTrue(storage.snapshotFiles().isEmpty())
-        assertFalse(index.isChapterDownloaded(target = target, storage = storage, layout = layout))
+        assertFalse(isChapterDownloaded(target = target, storage = storage, layout = layout))
     }
 
     @Test
@@ -388,6 +388,12 @@ class DownloaderTest {
         assertNull(queue.find(target.key)?.error)
     }
 
+    private fun isChapterDownloaded(
+        target: DownloadTarget,
+        storage: DownloadStorage,
+        layout: DownloadLayout,
+    ): Boolean = indexStore.withLockedIndex { index -> index.isChapterDownloaded(target, storage, layout) }
+
     private fun createDownloader(
         storage: DownloadStorage = this.storage,
         content: ChapterContentSource?,
@@ -397,7 +403,7 @@ class DownloaderTest {
         Downloader(
             storage = storage,
             layout = layout,
-            index = index,
+            indexStore = indexStore,
             queue = queue,
             source =
                 object : ChapterDownloadSource {

@@ -121,6 +121,7 @@ class DownloadIndex {
 
             for (name in layout.validChapterDirNames(target.chapter)) {
                 names.remove(name.lowercase())
+                names.remove("$name${DownloadLayout.CBZ_SUFFIX}".lowercase())
             }
         }
     }

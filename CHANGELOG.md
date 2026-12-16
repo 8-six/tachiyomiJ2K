@@ -358,13 +358,14 @@ All notable changes to Tachi are recorded here. The format follows
   callers apply bounds. Tests: `CbzArchiveTest` (16, backslash basenames/counting, empty/1-byte
   archives and a truncated archive failing in ZIP parsing), `OfflineChapterReaderTest` (17, direct
   `readMangaPage(expectedPageCount)` mismatch/match for directory and archive),
-  `AppReaderContentLoaderTest` (19) and `OfflineReaderContentTest` (13) with one shared
-  `UnconfinedTestDispatcher`. Full gate passed on 2026-12-16 (BUILD SUCCESSFUL in 1m 1s, log
-  `/tmp/opencode/gate-backend-nits-final.log`; 1107 tests, 0 failures, 1 pre-existing skipped). On a
-  Moto G53 (`moto_g53_5G`) on 2026-12-16 the rebuilt debug APK opened `Offline CBZ` from `Page 1 of
-  2` to `Page 2 of 2`, and the real LNReader plugin `eternalune` 2.5.0 opened Chapter 59 of `To the
-  Lover Who Will Betray Me` with real text and Next chapter opened Chapter 60 with real text,
-  without a fatal exception.
+  `AppReaderContentLoaderTest` (20, including a local-source EPUB `prefetchNovelChapter(NETWORK)`
+  test that deletes the EPUB after prefetch and asserts cached `novelText`) and
+  `OfflineReaderContentTest` (13) with one shared `UnconfinedTestDispatcher`. Full gate passed on
+  2026-12-16 (BUILD SUCCESSFUL in 19s, log `/tmp/opencode/gate-local-novel-prefetch-final.log`; 1108
+  tests, 0 failures, 1 pre-existing skipped). On a Moto G53 (`moto_g53_5G`) on 2026-12-16 the
+  rebuilt debug APK opened `Offline CBZ` from `Page 1 of 2` to `Page 2 of 2`, and the real LNReader
+  plugin `eternalune` 2.5.0 opened Chapter 59 of `To the Lover Who Will Betray Me` with real text
+  and Next chapter opened Chapter 60 with real text, without a fatal exception.
 - Device measurements on a Motorola moto g53 5G (Android 14, debug `ecc4b480c`) with synthetic local
   fixtures: migration `MOVE` median plan/apply was 240.929/47.004 ms for 197 chapters and
   519.779/240.657 ms for 1315 chapters. Warm reader open median was 254.878 ms (manga) and 229.800

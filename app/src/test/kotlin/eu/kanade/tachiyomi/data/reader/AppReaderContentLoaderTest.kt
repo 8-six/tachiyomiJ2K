@@ -53,6 +53,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 @Suppress("LargeClass") // Loader regressions share the MockWebServer route fixture and download helpers.
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -593,6 +595,36 @@ class AppReaderContentLoaderTest {
         }
 
     @Test
+    fun `local source prefetch warms the novel text cache from an epub`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val root = checkNotNull(application.getExternalFilesDir(null)).resolve("local")
+            val directory = root.resolve("prefetch-novel")
+            val book = directory.resolve("book.epub")
+            val key = WorkKey(sourceId = LocalSource.ID, path = "prefetch-novel")
+            val chapterPath = "prefetch-novel/book.epub#OEBPS/s0.xhtml"
+            val loader = loader()
+
+            check(directory.mkdirs())
+
+            try {
+                book.writeBytes(epubBytes(sectionBody = "<p>Local prefetched text</p>"))
+
+                assertTrue(
+                    loader.prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+                )
+                assertTrue(book.delete())
+                assertEquals(
+                    ChapterContentResult.Ready("Local prefetched text"),
+                    loader.novelText(key = key, chapterPath = chapterPath),
+                )
+            } finally {
+                book.delete()
+                directory.delete()
+            }
+        }
+
+    @Test
     fun `network prefetched names do not override a downloaded artifact that exists`() =
         runTest {
             val application = RuntimeEnvironment.getApplication() as Application
@@ -880,6 +912,45 @@ class AppReaderContentLoaderTest {
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
         } finally {
             bitmap.recycle()
+        }
+
+        return output.toByteArray()
+    }
+
+    private fun epubBytes(sectionBody: String): ByteArray {
+        val output = ByteArrayOutputStream()
+
+        ZipOutputStream(output).use { zip ->
+            fun put(
+                name: String,
+                content: String,
+            ) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(content.toByteArray())
+                zip.closeEntry()
+            }
+
+            put(
+                name = "META-INF/container.xml",
+                content =
+                    """<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">""" +
+                        """<rootfiles><rootfile full-path="OEBPS/content.opf" """ +
+                        """media-type="application/oebps-package+xml"/></rootfiles></container>""",
+            )
+            put(
+                name = "OEBPS/content.opf",
+                content =
+                    """<package xmlns="http://www.idpf.org/2007/opf" version="3.0">""" +
+                        """<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">""" +
+                        """<dc:title>Book</dc:title><dc:language>en</dc:language></metadata>""" +
+                        """<manifest><item id="s0" href="s0.xhtml" """ +
+                        """media-type="application/xhtml+xml"/></manifest>""" +
+                        """<spine><itemref idref="s0"/></spine></package>""",
+            )
+            put(
+                name = "OEBPS/s0.xhtml",
+                content = """<html><body>$sectionBody</body></html>""",
+            )
         }
 
         return output.toByteArray()

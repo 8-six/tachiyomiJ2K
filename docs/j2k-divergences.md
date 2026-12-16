@@ -1010,13 +1010,17 @@ WorkManager, notifications and the notified set are wired.
   `NextChapterPreloader` logs only current-request failures; gate `BUILD SUCCESSFUL in 1m 1s`, log
   `/tmp/opencode/gate-backend-nits-final.log` (1107 tests, 0 failures, 1 pre-existing skipped); the
   rebuilt Moto G53 debug APK with real LNReader plugin `eternalune` 2.5.0 opened Chapter 59 of `To
-  the Lover Who Will Betray Me` with real text and Next chapter opened Chapter 60 with real text. On
-  a Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with the rebuilt debug build and
-  seeded source-id-0 works whose chapters 1 and 2 were downloaded, `Preload Manga` opened Chapter 1
-  at `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter opened Chapter 2 at `Page 1 of 2`;
-  `Preload Novel` opened Chapter 1 (both paragraphs; the chapter stayed unread in `tachi.db` after
-  `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs); logcat had no fatal
-  exception and the app/seed were removed.
+  the Lover Who Will Betray Me` with real text and Next chapter opened Chapter 60 with real text.
+  Test follow-up on 2026-12-16: `AppReaderContentLoaderTest` (20) adds a local-source EPUB
+  `prefetchNovelChapter(NETWORK)` test that deletes the EPUB after prefetch and asserts cached
+  `novelText`; full gate `BUILD SUCCESSFUL in 19s`, log
+  `/tmp/opencode/gate-local-novel-prefetch-final.log` (1108 tests, 0 failures, 1 pre-existing
+  skipped). On a Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with the rebuilt
+  debug build and seeded source-id-0 works whose chapters 1 and 2 were downloaded, `Preload Manga`
+  opened Chapter 1 at `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter opened Chapter 2 at
+  `Page 1 of 2`; `Preload Novel` opened Chapter 1 (both paragraphs; the chapter stayed unread in
+  `tachi.db` after `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs);
+  logcat had no fatal exception and the app/seed were removed.
 - **Risk**: network prefetch (remote manga and novel) is covered by JVM tests with `MockWebServer`
   and a fake `NovelTextSource`; remote novel opening and Next chapter were validated on the Moto G53
   with a real LNReader plugin, but whether the preload fetched before the tap and the prefetch speed

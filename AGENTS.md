@@ -70,7 +70,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `core/ui`                                                              | `:core:ui`               | Shared Compose components, cover images, cover palette and UI states                 |
 | `core/common`                                                          | none yet                 | Placeholder                                                                          |
 | `core/testing`                                                         | `:core:testing`          | JUnit Jupiter main dispatcher extension for coroutine tests                          |
-| `core/novel`                                                           | none yet                 | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
+| `core/novel`                                                           | `:core:novel`            | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
 | `core/extension`                                                       | `:core:extension`        | Extension loading, installing and trust                                              |
 | `core/download`                                                        | `:core:download`         | Download layout, index, queue, downloader and offline reading for manga and novel    |
 | `core/track`                                                           | none yet                 | Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates                                  |

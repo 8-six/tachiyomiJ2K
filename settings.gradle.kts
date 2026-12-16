@@ -55,6 +55,7 @@ include(
     ":core:download",
     ":core:extension",
     ":core:network",
+    ":core:novel",
     ":core:preferences",
     ":core:testing",
     ":core:ui",

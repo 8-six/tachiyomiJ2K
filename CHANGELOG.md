@@ -7,6 +7,12 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
+  exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
+  JVM module. Loading runs on injected dispatchers, source failures are typed, and extracted EPUB
+  images and fonts are written through a temporary file so an interrupted read never leaves a
+  truncated resource.
+
 - Library state, events and ViewModel now drive category tabs, sections, filters, search, sorting,
   grouping, collapse, badges, cover metadata and backup import from the existing J2K preferences.
   Filters and search run before tab counts and sections, empty categories follow

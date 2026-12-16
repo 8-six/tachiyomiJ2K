@@ -1835,6 +1835,48 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: applying a filter or search can switch the selected category to All; `SearchCleared`
   does not restore it, while `FilterReset` restores the persisted `last_used_category` category.
 
+## core:novel
+
+### D-121 Novel source failures use a typed exception instead of the plugin exception
+
+- **J2K**: `HtmlDocumentSource.classify` reads `NovelPluginException` from the JavaScript plugin
+  runtime and matches challenge status codes.
+- **Tachi**: `NovelSourceException` carries a `Reason` (challenge, authentication, not found, other)
+  and an optional HTTP status. Classification maps them to the same `ChapterFailureKind` values.
+- **Why**: `:core:novel` is pure JVM and has no plugin runtime; any novel source can report a typed
+  failure.
+- **Evidence**: `NovelDocumentSourceTest` covers challenge, authentication, removed, rate-limited
+  and unavailable failures.
+- **Risk**: none known; plugin sources map their errors when they are ported.
+
+### D-122 Local EPUB content type is not persisted by the parser
+
+- **J2K**: `LocalEpubBooks.typeFor` stores NOVEL or MANGA in the database and honours
+  `content_type_locked`.
+- **Tachi**: `LocalEpubBooks.isNovel` only detects the type; storing it and respecting the lock
+  belong to the data layer that calls it.
+- **Why**: the module stays free of database and Android types.
+- **Evidence**: `NovelEpubTest` covers detection of novel and image books.
+- **Risk**: the caller must persist the result; until it does, the type is detected on each scan.
+
+### D-123 Novel highlights use the shared highlight repository
+
+- **J2K**: `NovelHighlightRepository` wraps its own queries and the protobuf backup of highlights.
+- **Tachi**: `NovelHighlight` and `NovelHighlightColor` are plain models; storage goes through
+  `:core:data` `HighlightRepository` and backup through `:core:backup`. Colors have no string
+  resources in this module.
+- **Why**: one repository and one backup path for highlights.
+- **Evidence**: `NovelHighlightMarkdownTest` covers Markdown export grouped by chapter.
+- **Risk**: color names come from the reader UI when it is ported.
+
+### D-124 Novel image requests and auto-scroll wait for the reader
+
+- **J2K**: `NovelImageRequests` and `NovelAutoScroll` live next to the parser.
+- **Tachi**: both are deferred to the novel reader task, which owns the network and UI they need.
+- **Why**: they depend on OkHttp image loading and Compose timing that `:core:novel` does not have.
+- **Evidence**: no test in this module; the reader task brings them with its tests.
+- **Risk**: none until the reader exists.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

@@ -1,0 +1,134 @@
+{
+  "status": 200,
+  "data": {
+    "id": 377,
+    "state": "active",
+    "merged_with": null,
+    "canonical_url": "https://mangabaka.org/manga/377/ONE-PIECE",
+    "title": "ONE PIECE",
+    "native_title": "ONE PIECE",
+    "romanized_title": "ONE PIECE",
+    "cover": {
+      "raw": {
+        "url": "https://images.mangabaka.dev/2/6/9/e/3/1/2/0/7564/4ec7/a186/49b86d0adff9",
+        "size": 1207027,
+        "height": 2700,
+        "width": 1800,
+        "format": "jpeg"
+      },
+      "x150": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x150@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5",
+        "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x150@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5"
+      },
+      "x250": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x250@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5",
+        "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x250@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5"
+      },
+      "x350": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x350@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5",
+        "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x350@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5"
+      }
+    },
+    "authors": [
+      "Eiichirou Oda"
+    ],
+    "artists": [
+      "Eiichirou Oda"
+    ],
+    "description": "As a child, Monkey D. Luffy was inspired to become a pirate by listening to the tales of the buccaneer “Red-Haired” Shanks. But his life changed when Luffy accidentally ate the Gum-Gum Devil Fruit and gained the power to stretch like rubber…at the cost of never being able to swim again! Years later, still vowing to become the king of the pirates, Luffy sets out on his adventure…one guy alone in a rowboat, in search of the legendary “One Piece,” said to be the greatest treasure in the world…\n\n*Source: VIZ Media, Vol. 1* ",
+    "year": 1997,
+    "published": {
+      "start_date": "1997-07-22",
+      "end_date": null,
+      "start_date_is_estimated": false,
+      "end_date_is_estimated": null
+    },
+    "status": "releasing",
+    "is_licensed": true,
+    "content_rating": "safe",
+    "type": "manga",
+    "original_language": "ja",
+    "rating": 89.4612857142857,
+    "final_volume": "115",
+    "total_chapters": "1196",
+    "titles": [
+      {
+        "language": "ko",
+        "traits": [
+          "official"
+        ],
+        "title": "원피스",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ms",
+        "traits": [],
+        "title": "Budak Getah",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "vi",
+        "traits": [],
+        "title": "Đảo Hải Tặc",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ca",
+        "traits": [
+          "official"
+        ],
+        "title": "One Piece",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ja-Latn",
+        "traits": [
+          "native"
+        ],
+        "title": "ONE PIECE",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "pt-br",
+        "traits": [
+          "official"
+        ],
+        "title": "ONE PIECE",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "es-la",
+        "traits": [
+          "official"
+        ],
+        "title": "ONE PIECE",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "en",
+        "traits": [
+          "official"
+        ],
+        "title": "ONE PIECE",
+        "note": null,
+        "is_primary": true
+      }
+    ],
+    "genres": [
+      "action",
+      "adventure",
+      "comedy",
+      "fantasy",
+      "drama",
+      "shounen"
+    ],
+    "last_updated_at": "2026-10-22T19:40:07.956Z"
+  }
+}

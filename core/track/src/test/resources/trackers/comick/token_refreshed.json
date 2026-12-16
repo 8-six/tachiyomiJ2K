@@ -1,0 +1,7 @@
+{
+  "access_token": "fake-token-refreshed",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "refresh_token": "fake-refresh-token-rotated",
+  "scope": "library:read library:write offline_access"
+}

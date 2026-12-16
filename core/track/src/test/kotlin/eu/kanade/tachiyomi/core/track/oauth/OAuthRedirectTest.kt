@@ -50,6 +50,29 @@ class OAuthRedirectTest {
     }
 
     @Test
+    fun `optional state lets a redirect without state pass but not another state`() {
+        val params =
+            OAuthRedirect.parse(
+                syncId = SYNC_ID,
+                redirect = "tachiyomij2k://test-auth?code=abc",
+                redirectUri = REDIRECT,
+                request = request,
+                stateOptional = true,
+            )
+
+        assertEquals("abc", params["code"])
+        assertThrows<TrackerException.OAuthFailed> {
+            OAuthRedirect.parse(
+                syncId = SYNC_ID,
+                redirect = "tachiyomij2k://test-auth?code=abc&state=other",
+                redirectUri = REDIRECT,
+                request = request,
+                stateOptional = true,
+            )
+        }
+    }
+
+    @Test
     fun `refuses a redirect to another host or scheme`() {
         listOf("tachiyomij2k://evil-auth?state=expected-state", "https://test-auth?state=expected-state", "::bad")
             .forEach { redirect ->

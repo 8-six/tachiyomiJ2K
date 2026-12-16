@@ -1,0 +1,6 @@
+{
+  "access_token": "fake-token",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "scope": "library:read library:write"
+}

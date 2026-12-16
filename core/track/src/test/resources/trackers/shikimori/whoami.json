@@ -1,0 +1,22 @@
+{
+  "id": 123456,
+  "nickname": "test-user",
+  "avatar": "https://shikimori.one/system/users/x48/123456.png?1700000000",
+  "image": {
+    "x160": "https://shikimori.one/system/users/x160/123456.png?1700000000",
+    "x148": "https://shikimori.one/system/users/x148/123456.png?1700000000",
+    "x80": "https://shikimori.one/system/users/x80/123456.png?1700000000",
+    "x64": "https://shikimori.one/system/users/x64/123456.png?1700000000",
+    "x48": "https://shikimori.one/system/users/x48/123456.png?1700000000",
+    "x32": "https://shikimori.one/system/users/x32/123456.png?1700000000",
+    "x16": "https://shikimori.one/system/users/x16/123456.png?1700000000"
+  },
+  "last_online_at": "2025-12-16T00:00:00.000+03:00",
+  "url": "https://shikimori.one/test-user",
+  "name": null,
+  "sex": null,
+  "website": null,
+  "birth_on": null,
+  "full_years": null,
+  "locale": "ru"
+}

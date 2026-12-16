@@ -10,17 +10,19 @@ object OAuthRedirect {
     /**
      * The query and fragment parameters of [redirect] for the tracker [syncId]. The redirect must go
      * to [redirectUri] exactly (scheme, host and path), carry the [request]'s state and no `error`;
-     * otherwise it is [TrackerException.OAuthFailed].
+     * otherwise it is [TrackerException.OAuthFailed]. With [stateOptional], for a tracker whose flow
+     * may not echo the state, a redirect without one passes, but a different state still fails.
      */
     fun parse(
         syncId: Int,
         redirect: String,
         redirectUri: String,
         request: OAuthRequest,
+        stateOptional: Boolean = false,
     ): Map<String, String> {
         val uri = target(syncId = syncId, redirect = redirect, redirectUri = redirectUri)
         val params = parameters(uri.rawQuery) + parameters(uri.rawFragment)
-        val state = params["state"].orEmpty()
+        val state = params["state"] ?: request.state.takeIf { stateOptional }.orEmpty()
 
         when {
             !MessageDigest.isEqual(state.toByteArray(), request.state.toByteArray()) -> {

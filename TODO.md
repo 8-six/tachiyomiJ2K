@@ -669,8 +669,10 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 - **Status:** em execução
 - **Evidência:** fatia (a) na PR #1: contratos, OAuth com `state`/PKCE e AniList, MyAnimeList e
   Kitsu com testes MockWebServer (login, 401, timeout, cancelamento, busca e novel, vínculo, sync,
-  erros e token fora de mensagens); ktlint, detekt e compilação JVM limpos; D-141..D-147. Pendentes:
-  fatias (b) e (c) e o gate Gradle no CI.
+  erros e token fora de mensagens); ktlint, detekt e compilação JVM limpos; D-141..D-147. Fatia (b)
+  na PR #1: Shikimori, Bangumi, MangaUpdates, Hikka, MangaBaka e ComicK com os mesmos testes, 361
+  testes JVM no total; D-148..D-153. Pendentes: fatia (c) (Komga, Kavita, Suwayomi, metadados e
+  recomendações) e o gate Gradle no CI.
 - **Needs:** A2
 - **Tipo:** backend
 - **Escopo:** criar `:core:track` (§4.10, §5.4) portando `data/track/*` de master/novel-support:

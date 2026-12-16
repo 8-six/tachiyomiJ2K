@@ -1,0 +1,39 @@
+{
+  "total_hits": 1,
+  "page": 1,
+  "per_page": 25,
+  "results": [
+    {
+      "record": {
+        "series_id": 15211547041,
+        "title": "A Will Eternal",
+        "url": "https://www.mangaupdates.com/series/6ys48ap/a-will-eternal-novel",
+        "description": "<i>One Will to create oceans.</i><br />One Will to summon the mulberry fields.",
+        "image": {
+          "url": {
+            "original": "https://cdn.mangaupdates.com/image/i310111.jpg",
+            "thumb": "https://cdn.mangaupdates.com/image/thumb/i310111.jpg"
+          },
+          "height": 400,
+          "width": 280
+        },
+        "type": "Novel",
+        "year": "2016",
+        "bayesian_rating": 8.12,
+        "rating_votes": 233,
+        "latest_chapter": 1314
+      },
+      "hit_title": "A Will Eternal",
+      "metadata": {
+        "user_list": {
+          "list_type": null,
+          "list_icon": null,
+          "status": {
+            "volume": null,
+            "chapter": null
+          }
+        }
+      }
+    }
+  ]
+}

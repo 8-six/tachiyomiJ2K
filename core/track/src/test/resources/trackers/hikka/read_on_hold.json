@@ -1,0 +1,30 @@
+{
+  "reference": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+  "note": null,
+  "updated": 1734300000,
+  "created": 1700000000,
+  "status": "on_hold",
+  "chapters": 42,
+  "volumes": 5,
+  "rereads": 2,
+  "score": 9,
+  "start_date": 1705320000,
+  "end_date": null,
+  "content": {
+    "data_type": "manga",
+    "title_original": "Berserk",
+    "media_type": "manga",
+    "title_ua": "Берсерк",
+    "title_en": "Berserk",
+    "chapters": 364,
+    "volumes": 42,
+    "translated_ua": true,
+    "status": "ongoing",
+    "image": "https://cdn.hikka.io/content/manga/berserk-fb9fbd/cover.jpg",
+    "year": 1989,
+    "scored_by": 160523,
+    "score": 9.47,
+    "slug": "berserk-fb9fbd",
+    "start_date": 619444800
+  }
+}

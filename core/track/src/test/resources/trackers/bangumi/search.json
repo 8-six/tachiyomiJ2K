@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "date": "2009-03-17",
+      "platform": "漫画",
+      "images": {
+        "small": "https://lain.bgm.tv/r/200/pic/cover/l/5e/3c/12345_Ab1cD.jpg",
+        "grid": "https://lain.bgm.tv/r/100/pic/cover/l/5e/3c/12345_Ab1cD.jpg",
+        "large": "https://lain.bgm.tv/pic/cover/l/5e/3c/12345_Ab1cD.jpg",
+        "medium": "https://lain.bgm.tv/r/800/pic/cover/l/5e/3c/12345_Ab1cD.jpg",
+        "common": "https://lain.bgm.tv/r/400/pic/cover/l/5e/3c/12345_Ab1cD.jpg"
+      },
+      "summary": "  在一个被巨人支配的世界里，人类躲在高墙之后。\r\n  ",
+      "name": "進撃の巨人",
+      "name_cn": "进击的巨人",
+      "tags": [{ "name": "漫画", "count": 812 }, { "name": "諫山創", "count": 640 }],
+      "score": 8.1,
+      "id": 12345,
+      "eps": 139,
+      "volumes": 34,
+      "locked": false,
+      "nsfw": false,
+      "type": 1,
+      "rating": { "rank": 312, "total": 9531, "count": { "1": 21, "10": 1203 }, "score": 8.1 }
+    },
+    {
+      "date": null,
+      "platform": null,
+      "images": { "common": "https://lain.bgm.tv/r/400/pic/cover/l/aa/bb/67890_Zz9yY.jpg" },
+      "summary": "A doujin anthology.",
+      "name": "Original Title Only",
+      "name_cn": "",
+      "id": 67890,
+      "eps": 0,
+      "type": 1,
+      "rating": { "rank": 0, "total": 0, "score": 0 }
+    },
+    {
+      "date": "2006-06-01",
+      "platform": "小说",
+      "images": { "common": "https://lain.bgm.tv/r/400/pic/cover/l/cc/dd/24680_Qq1wW.jpg" },
+      "summary": "A light novel that the manga search leaves out.",
+      "name": "涼宮ハルヒの憂鬱",
+      "name_cn": "凉宫春日的忧郁",
+      "id": 24680,
+      "eps": 0,
+      "type": 1,
+      "rating": { "score": 7.6 }
+    }
+  ],
+  "total": 3,
+  "limit": 20,
+  "offset": 0
+}

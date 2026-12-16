@@ -1956,6 +1956,75 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `KitsuTest`, `KitsuMappingTest`.
 - **Risk**: none known.
 
+### D-148 OAuth-only trackers refuse a password login
+
+- **J2K**: Shikimori, Bangumi, Hikka, MangaBaka and ComicK reuse `login(username, password)` to pass
+  the authorization code from the login activity.
+- **Tachi**: they log in only through `authorizationUrl` and `completeLogin`, which check the
+  redirect (D-143). `login(username, password)` throws `TrackerException.OAuthFailed` and sends
+  nothing. A redirect that fails the check leaves the current login alone; a failed token exchange
+  logs out, as in J2K.
+- **Why**: no code reaches a token endpoint without its request's `state`, and a forged redirect
+  cannot sign the user out.
+- **Evidence**: each tracker's login tests (state mismatch, refused, codeless or misdirected
+  redirect, failed exchange).
+- **Risk**: the login screen must use the OAuth pair, not the password dialog.
+
+### D-149 Hikka accepts a redirect without state
+
+- **J2K**: Hikka's consent page takes a client reference and scope, with no `state`.
+- **Tachi**: the authorization address adds a `state`. Since Hikka is not known to send it back, a
+  redirect without one is accepted, but a redirect with a different `state` fails
+  (`OAuthRedirect.parse(stateOptional = true)`).
+- **Why**: protection against a replayed redirect where Hikka allows it, without breaking real
+  logins where it doesn't.
+- **Evidence**: `HikkaLoginTest` and `OAuthRedirectTest`.
+- **Risk**: a stateless forged redirect can still log in to another Hikka account, as in J2K.
+
+### D-150 Shikimori and Hikka keep the progress and ids they are given
+
+- **J2K**: Shikimori put the list entry id in `media_id`, where nothing read it; Hikka's `bind`
+  copied the empty remote progress over the track and rebuilt it from the library in `add`.
+- **Tachi**: Shikimori keeps the work's media id and stores the entry id as `libraryId`. Hikka's
+  `bind` keeps the progress of the track it is given, which the caller already filled with
+  `withNewTrackInfo` (D-141).
+- **Why**: correct ids for later updates and one place that reads the library.
+- **Evidence**: `ShikimoriTest` and `HikkaTest` bind tests.
+- **Risk**: none known; J2K never read the overwritten field.
+
+### D-151 MangaUpdates and Bangumi drop Android dependencies
+
+- **J2K**: MangaUpdates turned titles and descriptions to text with Android's `Html`; Bangumi built
+  its User-Agent from `BuildConfig`. MangaUpdates wrote `"null"` for a record without type or year.
+- **Tachi**: MangaUpdates uses a small JVM HTML-to-text converter and leaves a missing type or year
+  out. Bangumi takes the app's version name and application id as parameters for the same
+  User-Agent. Logout also forgets the session token held by the interceptor.
+- **Why**: a pure JVM module (D-141), and a logout that really ends the session.
+- **Evidence**: `MangaUpdatesTextTest`, `MangaUpdatesTest` and `BangumiTest`.
+- **Risk**: rare HTML entities may render differently from Android's `Html`.
+
+### D-152 MangaBaka stores the score, not its index
+
+- **J2K**: `indexToScore` returned the index itself, so any score step above 1 was saved wrong, and
+  `get10PointScore` scaled it again.
+- **Tachi**: `indexToScore` returns the value at that index of `scoreList`, and the 10-point score
+  is that value scaled once.
+- **Why**: J2K's bug sent wrong scores to MangaBaka.
+- **Evidence**: `MangaBakaMappingTest` score tests.
+- **Risk**: scores saved by J2K with the old bug keep their wrong values until edited.
+
+### D-153 ComicK refreshes one at a time and fails typed
+
+- **J2K**: the interceptor refreshed the token on whichever request found it expired and threw from
+  inside OkHttp when the refresh failed.
+- **Tachi**: one refresh runs at a time under a lock and the waiting requests reuse its token, since
+  ComicK replaces the refresh token when it is used. A refused refresh, or an expired token without
+  a refresh token, logs out and fails as `TrackerException.Unauthorized`; a server error on refresh
+  keeps the session. Login requires the offline access and library write scopes J2K asks for.
+- **Why**: stability with parallel syncs and no crash on OkHttp threads.
+- **Evidence**: `ComicKLoginTest` refresh tests.
+- **Risk**: the one-at-a-time refresh has no concurrency test yet.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

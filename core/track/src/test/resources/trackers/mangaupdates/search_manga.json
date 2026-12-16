@@ -1,0 +1,73 @@
+{
+  "total_hits": 2,
+  "page": 1,
+  "per_page": 25,
+  "results": [
+    {
+      "record": {
+        "series_id": 41254648118,
+        "title": "The Extra&#039;s Academy Survival Guide",
+        "url": "https://www.mangaupdates.com/series/ivsfx0e/the-extra-s-academy-survival-guide",
+        "description": "Ed Rothstaylor is a third-rate villain in a game.<BR><BR>Can Ed help the story progress &amp; stay out of the limelight?",
+        "image": {
+          "url": {
+            "original": "https://cdn.mangaupdates.com/image/i538828.jpg",
+            "thumb": "https://cdn.mangaupdates.com/image/thumb/i538828.jpg"
+          },
+          "height": 389,
+          "width": 300
+        },
+        "type": "Manhwa",
+        "year": "2023",
+        "bayesian_rating": 7.82,
+        "rating_votes": 412,
+        "latest_chapter": 128,
+        "last_updated": {
+          "timestamp": 1765833600,
+          "as_rfc3339": "2025-12-15T21:20:00+00:00",
+          "as_string": "December 15th, 2025 9:20pm UTC"
+        }
+      },
+      "hit_title": "The Extra's Academy Survival Guide",
+      "metadata": {
+        "user_list": {
+          "list_type": null,
+          "list_icon": null,
+          "status": {
+            "volume": null,
+            "chapter": null
+          }
+        },
+        "user_genre_highlights": [],
+        "user_genre_filters": [],
+        "user_group_filters": []
+      }
+    },
+    {
+      "record": {
+        "series_id": 55099564912,
+        "title": "Solo Leveling",
+        "url": "https://www.mangaupdates.com/series/pa3cm6g/solo-leveling",
+        "image": {
+          "url": {
+            "original": null,
+            "thumb": null
+          }
+        },
+        "type": null,
+        "year": null
+      },
+      "hit_title": "Na Honjaman Level Up",
+      "metadata": {
+        "user_list": {
+          "list_type": "read",
+          "list_icon": "",
+          "status": {
+            "volume": 2,
+            "chapter": 200
+          }
+        }
+      }
+    }
+  ]
+}

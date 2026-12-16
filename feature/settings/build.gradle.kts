@@ -1,0 +1,21 @@
+plugins {
+    alias(libs.plugins.tachi.android.library)
+    alias(libs.plugins.tachi.android.compose)
+    alias(libs.plugins.metro)
+}
+
+android {
+    namespace = "eu.kanade.tachiyomi.feature.settings"
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+dependencies {
+    implementation(projects.core.designsystem)
+    implementation(projects.core.preferences)
+
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.compose.material.icons.core)
+}

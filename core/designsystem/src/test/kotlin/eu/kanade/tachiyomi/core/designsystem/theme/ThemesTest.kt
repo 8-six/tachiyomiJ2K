@@ -60,6 +60,20 @@ class ThemesTest {
     }
 
     @Test
+    fun `dark theme choices exclude themes that do not follow the system`() {
+        assertFalse(Themes.YOTSUBA in Themes.darkThemeChoices)
+        assertEquals(Themes.entries.size - 1, Themes.darkThemeChoices.size)
+    }
+
+    @Test
+    fun `resolveDark rejects a light-only stored or fallback theme`() {
+        assertEquals(Themes.TOKYO_NIGHT, Themes.resolveDark(stored = "TOKYO_NIGHT", fallback = "YOTSUBA"))
+        assertEquals(Themes.DEFAULT, Themes.resolveDark(stored = "YOTSUBA", fallback = "DEFAULT"))
+        assertEquals(Themes.MONET, Themes.resolveDark(stored = "YOTSUBA", fallback = "YOTSUBA"))
+        assertEquals(Themes.LAVENDER, Themes.resolveDark(stored = "NOT_A_THEME", fallback = "LAVENDER"))
+    }
+
+    @Test
     fun `themes without a dark name reuse their light name`() {
         assertEquals(Themes.TAKO.nameRes, Themes.TAKO.darkNameRes)
         assertEquals(Themes.YOTSUBA.nameRes, Themes.YOTSUBA.darkNameRes)

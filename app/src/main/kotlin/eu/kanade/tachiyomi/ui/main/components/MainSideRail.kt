@@ -1,0 +1,408 @@
+package eu.kanade.tachiyomi.ui.main.components
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRailDefaults
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.ui.main.MainDestination
+import eu.kanade.tachiyomi.ui.main.MainEvent
+import eu.kanade.tachiyomi.ui.main.MainUiState
+import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
+
+const val SIDE_NAV_TAG = "side_nav"
+const val SIDE_RAIL_RECENTS_HEADER_TAG = "side_nav_recents_header"
+const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
+
+private val SideRailCollapsedWidth = 80.dp
+private val SideRailExpandedWidth = 280.dp
+private val RailIndicatorWidth = 64.dp
+private val RailIndicatorHeight = 32.dp
+private val RailIconSize = 24.dp
+private val RailLabelMinFontSize = 10.sp
+private val RailLabelMaxFontSize = 14.sp
+private val RailCollapsedLabelMinFontSize = 8.sp
+private val RailCollapsedLabelMaxFontSize = 12.sp
+private val RailDestinationsAfterRecentsHeader =
+    listOf(
+        MainDestination.RECENTS_GROUPED,
+        MainDestination.RECENTS_ALL,
+        MainDestination.HISTORY,
+        MainDestination.UPDATES,
+        MainDestination.BROWSE,
+        MainDestination.SETTINGS,
+    )
+
+fun sideNavItemTag(destination: MainDestination): String = "side_nav_${destination.name.lowercase()}"
+
+@Composable
+internal fun MainSideRail(
+    destination: MainDestination,
+    state: MainUiState,
+    onEvent: (MainEvent) -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+    val isExpanded = state.isSideNavExpanded
+    val railWidth = if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
+
+    Surface(
+        modifier = modifier.width(railWidth).fillMaxHeight().testTag(SIDE_NAV_TAG),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(NavigationRailDefaults.windowInsets),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            SideRailToggle(isExpanded = isExpanded, onEvent = onEvent)
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                val minHeight = maxHeight
+
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = minHeight)
+                            .padding(vertical = spacing.small),
+                    verticalArrangement =
+                        when (state.sideNavIconAlignment) {
+                            0 -> Arrangement.Top
+                            2 -> Arrangement.Bottom
+                            else -> Arrangement.Center
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    RailItems(
+                        destination = destination,
+                        isNovelTabVisible = state.isNovelTabVisible,
+                        isExpanded = isExpanded,
+                        onDestinationSelect = onDestinationSelect,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SideRailToggle(
+    isExpanded: Boolean,
+    onEvent: (MainEvent) -> Unit,
+) {
+    val spacing = LocalTachiSpacing.current
+    val contentDescription =
+        stringResource(
+            if (isExpanded) R.string.collapse_side_navigation else R.string.expand_side_navigation,
+        )
+    val iconRes =
+        if (isExpanded) R.drawable.ic_side_nav_collapse_24dp else R.drawable.ic_side_nav_expand_24dp
+
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.small, vertical = spacing.small),
+        contentAlignment = if (isExpanded) Alignment.CenterEnd else Alignment.Center,
+    ) {
+        IconButton(
+            onClick = { onEvent(MainEvent.SideNavExpandedChanged(isExpanded = !isExpanded)) },
+            modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SIDE_RAIL_TOGGLE_TAG),
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = contentDescription,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RailItems(
+    destination: MainDestination,
+    isNovelTabVisible: Boolean,
+    isExpanded: Boolean,
+    onDestinationSelect: (MainDestination) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        RailDestinationItem(
+            destination = MainDestination.LIBRARY,
+            selectedDestination = destination,
+            isExpanded = isExpanded,
+            onDestinationSelect = onDestinationSelect,
+        )
+
+        if (isNovelTabVisible) {
+            RailDestinationItem(
+                destination = MainDestination.NOVELS,
+                selectedDestination = destination,
+                isExpanded = isExpanded,
+                onDestinationSelect = onDestinationSelect,
+            )
+        }
+
+        RailRecentsHeader(isExpanded = isExpanded)
+
+        RailDestinationsAfterRecentsHeader.forEach { item ->
+            RailDestinationItem(
+                destination = item,
+                selectedDestination = destination,
+                isExpanded = isExpanded,
+                onDestinationSelect = onDestinationSelect,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RailRecentsHeader(isExpanded: Boolean) {
+    val spacing = LocalTachiSpacing.current
+
+    Text(
+        text = stringResource(R.string.recents),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = if (isExpanded) TextAlign.Start else TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Clip,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.medium, vertical = spacing.extraSmall)
+                .testTag(SIDE_RAIL_RECENTS_HEADER_TAG)
+                .semantics { heading() },
+    )
+}
+
+@Composable
+private fun RailDestinationItem(
+    destination: MainDestination,
+    selectedDestination: MainDestination,
+    isExpanded: Boolean,
+    onDestinationSelect: (MainDestination) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isSelected = selectedDestination == destination
+    val label = stringResource(destination.railLabelRes)
+    val onClick = { onDestinationSelect(destination) }
+
+    if (isExpanded) {
+        RailExpandedItem(
+            destination = destination,
+            isSelected = isSelected,
+            label = label,
+            onClick = onClick,
+            modifier = modifier,
+        )
+    } else {
+        RailCollapsedItem(
+            destination = destination,
+            isSelected = isSelected,
+            label = label,
+            onClick = onClick,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun RailExpandedItem(
+    destination: MainDestination,
+    isSelected: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+    val colors = NavigationRailItemDefaults.colors()
+
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = TachiTokens.TouchTarget)
+                .selectable(selected = isSelected, onClick = onClick, role = Role.Tab)
+                .testTag(sideNavItemTag(destination))
+                .padding(horizontal = spacing.small, vertical = spacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RailIndicator(destination = destination, isSelected = isSelected, contentDescription = null)
+        Text(
+            text = label,
+            color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 2,
+            softWrap = true,
+            overflow = TextOverflow.Clip,
+            autoSize = TextAutoSize.StepBased(minFontSize = RailLabelMinFontSize, maxFontSize = RailLabelMaxFontSize),
+            modifier = Modifier.weight(1f).padding(start = spacing.small),
+        )
+    }
+}
+
+@Composable
+private fun RailCollapsedItem(
+    destination: MainDestination,
+    isSelected: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+    val colors = NavigationRailItemDefaults.colors()
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = TachiTokens.TouchTarget)
+                .selectable(selected = isSelected, onClick = onClick, role = Role.Tab)
+                .testTag(sideNavItemTag(destination))
+                .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        RailIndicator(
+            destination = destination,
+            isSelected = isSelected,
+            contentDescription = if (isSelected) null else label,
+        )
+
+        if (isSelected) {
+            Text(
+                text = label,
+                color = colors.selectedTextColor,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                softWrap = true,
+                overflow = TextOverflow.Clip,
+                autoSize =
+                    TextAutoSize
+                        .StepBased(
+                            minFontSize = RailCollapsedLabelMinFontSize,
+                            maxFontSize = RailCollapsedLabelMaxFontSize,
+                        ),
+                modifier = Modifier.fillMaxWidth().padding(top = spacing.extraSmall),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RailIndicator(
+    destination: MainDestination,
+    isSelected: Boolean,
+    contentDescription: String?,
+) {
+    val colors = NavigationRailItemDefaults.colors()
+
+    Box(
+        modifier =
+            Modifier
+                .size(width = RailIndicatorWidth, height = RailIndicatorHeight)
+                .clip(CircleShape)
+                .background(if (isSelected) colors.selectedIndicatorColor else Color.Transparent),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(railDrawableRes(destination = destination, isSelected = isSelected)),
+            contentDescription = contentDescription,
+            tint = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
+            modifier = Modifier.size(RailIconSize),
+        )
+    }
+}
+
+@get:StringRes
+private val MainDestination.railLabelRes: Int
+    get() =
+        when (this) {
+            MainDestination.LIBRARY -> R.string.library
+            MainDestination.NOVELS -> R.string.novels
+            MainDestination.RECENTS_GROUPED -> R.string.grouped
+            MainDestination.RECENTS_ALL -> R.string.all
+            MainDestination.HISTORY -> R.string.history
+            MainDestination.UPDATES -> R.string.updates
+            MainDestination.BROWSE -> R.string.browse
+            MainDestination.SETTINGS -> R.string.settings
+        }
+
+@DrawableRes
+private fun railDrawableRes(
+    destination: MainDestination,
+    isSelected: Boolean,
+): Int =
+    when (destination) {
+        MainDestination.LIBRARY -> {
+            if (isSelected) R.drawable.ic_library_filled_24dp else R.drawable.ic_library_outline_24dp
+        }
+
+        MainDestination.NOVELS -> {
+            if (isSelected) {
+                DesignSystemR.drawable.ic_novels_filled_24dp
+            } else {
+                DesignSystemR.drawable.ic_novels_outline_24dp
+            }
+        }
+
+        MainDestination.RECENTS_GROUPED,
+        MainDestination.RECENTS_ALL,
+        MainDestination.UPDATES,
+        -> {
+            if (isSelected) R.drawable.ic_recents_filled_24dp else R.drawable.ic_recents_outline_24dp
+        }
+
+        MainDestination.HISTORY -> {
+            R.drawable.ic_history_24dp
+        }
+
+        MainDestination.BROWSE -> {
+            if (isSelected) R.drawable.ic_browse_filled_24dp else R.drawable.ic_browse_outline_24dp
+        }
+
+        MainDestination.SETTINGS -> {
+            R.drawable.ic_settings_24dp
+        }
+    }

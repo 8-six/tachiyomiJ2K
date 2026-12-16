@@ -439,13 +439,23 @@ All notable changes to Tachi are recorded here. The format follows
   periodic scheduler cancels when it is off, and `ExtensionUpdateWorker` returns without a fetch. No
   settings UI yet.
 
-- Start screen with the planned sections, built with Compose, Material 3 and Navigation 3.
+- Navigation shell, themes and settings (`:app`, `:feature:settings`): bottom navigation or a side
+  rail, Library/Novels, Recents, Browse and Settings destinations, Material 3 themes with AMOLED and
+  contrast options, and General/Appearance settings. On Android 13+ the app language follows the
+  system per-app language setting, applies in-app and backup-restored choices, and keeps the chosen
+  language across platform changes and restarts.
+
 - Tachi theme with dynamic color on Android 12 and later.
 - Debug ("Tachi Debug") and nightly ("Tachi Nightly") builds install beside the release build and
   have tinted launcher icons.
 
 - The manual order of works in each category is stored and imported from the TachiyomiJ2K database.
   Importing into a category that already exists keeps its order and adds the new works at the end.
+
+### Changed
+
+- Replaced the Start screen with the app shell and moved starting-tab and backup import settings
+  into the General settings screen.
 
 ### Fixed
 

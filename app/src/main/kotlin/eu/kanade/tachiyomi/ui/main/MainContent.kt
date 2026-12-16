@@ -1,0 +1,156 @@
+package eu.kanade.tachiyomi.ui.main
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
+import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
+import eu.kanade.tachiyomi.ui.main.components.MainSideRail
+
+@Suppress("LongParameterList") // State, destination, navigation callbacks and content are stable Compose parameters.
+@Composable
+fun MainContent(
+    state: MainUiState,
+    destination: MainDestination?,
+    onEvent: (MainEvent) -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val latestContent = rememberUpdatedState(content)
+    val movableContent = remember { movableContentOf { latestContent.value() } }
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isSideNavigation =
+            shouldUseSideNavigation(
+                widthDp = maxWidth.value,
+                mode = state.sideNavMode,
+            )
+
+        if (isSideNavigation && destination != null) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                MainSideRail(
+                    destination = destination,
+                    state = state,
+                    onEvent = onEvent,
+                    onDestinationSelect = onDestinationSelect,
+                )
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    movableContent()
+                }
+            }
+        } else if (!isSideNavigation) {
+            MainBottomScaffold(
+                state = state,
+                destination = destination,
+                onEvent = onEvent,
+                onDestinationSelect = onDestinationSelect,
+                content = movableContent,
+            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
+                movableContent()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainBottomScaffold(
+    state: MainUiState,
+    destination: MainDestination?,
+    onEvent: (MainEvent) -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    val thresholdPx = with(density) { TachiTokens.TouchTarget.toPx() }
+    val latestOnEvent = rememberUpdatedState(onEvent)
+    val scrollConnection =
+        remember(thresholdPx) {
+            BottomNavScrollConnection(
+                thresholdPx = thresholdPx,
+                onHide = { latestOnEvent.value(MainEvent.BottomNavVisibilityChanged(isVisible = false)) },
+                onShow = { latestOnEvent.value(MainEvent.BottomNavVisibilityChanged(isVisible = true)) },
+            )
+        }
+
+    val bottomBarDestination =
+        destination?.takeIf { it.isBottomBarDestination() }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(left = 0, top = 0, right = 0, bottom = 0),
+        bottomBar = {
+            if (bottomBarDestination != null && state.isBottomNavVisible) {
+                MainBottomBar(
+                    destination = bottomBarDestination,
+                    isNovelTabVisible = state.isNovelTabVisible,
+                    onDestinationSelect = onDestinationSelect,
+                )
+            }
+        },
+    ) { padding ->
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .then(
+                        if (bottomBarDestination != null) {
+                            Modifier.nestedScroll(scrollConnection)
+                        } else {
+                            Modifier
+                        },
+                    ),
+        ) {
+            content()
+        }
+    }
+}
+
+private fun MainDestination.isBottomBarDestination(): Boolean =
+    when (this) {
+        MainDestination.LIBRARY,
+        MainDestination.NOVELS,
+        MainDestination.RECENTS_GROUPED,
+        MainDestination.RECENTS_ALL,
+        MainDestination.HISTORY,
+        MainDestination.UPDATES,
+        MainDestination.BROWSE,
+        -> true
+
+        MainDestination.SETTINGS -> false
+    }
+
+@Preview
+@Composable
+private fun MainContentPreview() {
+    TachiTheme(dynamicColor = false) {
+        MainContent(
+            state = MainUiState(isNovelAvailable = true),
+            destination = MainDestination.LIBRARY,
+            onEvent = {},
+            onDestinationSelect = {},
+        ) {
+            Box(modifier = Modifier.fillMaxSize())
+        }
+    }
+}

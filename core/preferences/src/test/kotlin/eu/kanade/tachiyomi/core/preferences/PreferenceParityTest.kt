@@ -45,7 +45,7 @@ class PreferenceParityTest {
                 .map { it.get(PreferenceKeys) as String }
                 .toSet()
 
-        assertEquals(145, constantKeys.size)
+        assertEquals(146, constantKeys.size)
 
         for ((dynamicColor, expectedTheme) in listOf(true to "MONET", false to "DEFAULT")) {
             store.clear()

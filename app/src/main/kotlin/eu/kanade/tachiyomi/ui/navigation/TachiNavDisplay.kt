@@ -1,7 +1,17 @@
 package eu.kanade.tachiyomi.ui.navigation
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
@@ -24,46 +34,230 @@ import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
-import eu.kanade.tachiyomi.ui.start.StartScreen
+import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
+import eu.kanade.tachiyomi.ui.main.MainBackDecision
+import eu.kanade.tachiyomi.ui.main.MainContent
+import eu.kanade.tachiyomi.ui.main.MainDestination
+import eu.kanade.tachiyomi.ui.main.MainEvent
+import eu.kanade.tachiyomi.ui.main.MainUiState
+import eu.kanade.tachiyomi.ui.main.backDecision
+import eu.kanade.tachiyomi.ui.main.destinationOf
+import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
+import eu.kanade.tachiyomi.ui.main.routeFor
+import eu.kanade.tachiyomi.ui.main.screens.BrowseScreen
+import eu.kanade.tachiyomi.ui.main.screens.HistoryScreen
+import eu.kanade.tachiyomi.ui.main.screens.RecentsScreen
+import eu.kanade.tachiyomi.ui.main.screens.UpdatesScreen
+import eu.kanade.tachiyomi.ui.main.startDestination
 
 @Composable
 fun TachiNavDisplay(
     graph: AppGraph,
+    state: MainUiState,
+    onEvent: (MainEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val backStack = rememberNavBackStack(StartRoute)
+    val context = LocalContext.current
+    val startRoute =
+        remember {
+            routeFor(state.startDestination)
+        }
 
-    NavDisplay(
-        backStack = backStack,
+    val backStack = rememberNavBackStack(startRoute)
+    val currentDestination = destinationOf(backStack.lastOrNull())
+    val latestState by rememberUpdatedState(state)
+    val latestOnEvent by rememberUpdatedState(onEvent)
+
+    SideEffect(currentDestination) {
+        latestOnEvent(MainEvent.DestinationShown(currentDestination))
+    }
+
+    NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
+
+    val handleDestinationSelect: (MainDestination) -> Unit = { destination ->
+        selectDestination(
+            backStack = backStack,
+            currentDestination = currentDestination,
+            destination = destination,
+        )
+    }
+
+    val handleBack: () -> Unit = {
+        navigateBack(
+            backStack = backStack,
+            context = context,
+            state = latestState,
+        )
+    }
+
+    BackHandler(enabled = backStack.size == 1) {
+        handleBack()
+    }
+
+    MainContent(
+        state = state,
+        destination = currentDestination,
+        onEvent = onEvent,
+        onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
-        onBack = { backStack.removeLastOrNull() },
-        entryDecorators =
-            listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-        entryProvider = entryProvider { tachiEntries(graph = graph, backStack = backStack) },
-    )
+    ) {
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.fillMaxSize(),
+            onBack = handleBack,
+            entryDecorators =
+                listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+            entryProvider =
+                entryProvider {
+                    tachiEntries(
+                        graph = graph,
+                        backStack = backStack,
+                        onBack = handleBack,
+                    )
+                },
+        )
+    }
+}
+
+@Composable
+private fun NovelFallbackEffect(
+    backStack: NavBackStack<NavKey>,
+    currentDestination: MainDestination?,
+    state: MainUiState,
+) {
+    val isNovelTabDefinitivelyHidden =
+        novelsTabDefinitivelyHidden(mode = state.novelsTab, availability = state.isNovelAvailable)
+    val isNovelFallbackNeeded =
+        isNovelTabDefinitivelyHidden &&
+            backStack.size == 1 &&
+            currentDestination == MainDestination.NOVELS
+
+    SideEffect {
+        if (isNovelFallbackNeeded) {
+            backStack[0] = routeFor(MainDestination.LIBRARY)
+        }
+    }
+}
+
+private fun selectDestination(
+    backStack: NavBackStack<NavKey>,
+    currentDestination: MainDestination?,
+    destination: MainDestination,
+) {
+    if (destination != currentDestination) {
+        val route = routeFor(destination)
+
+        while (backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
+        }
+
+        if (backStack.isEmpty()) {
+            backStack.add(route)
+        } else {
+            backStack[0] = route
+        }
+    }
+}
+
+private fun navigateBack(
+    backStack: NavBackStack<NavKey>,
+    context: Context,
+    state: MainUiState,
+) {
+    if (backStack.size > 1) {
+        backStack.removeAt(backStack.lastIndex)
+
+        return
+    }
+
+    val destination = destinationOf(backStack.lastOrNull())
+
+    if (destination == null) {
+        context.findActivity()?.finish()
+
+        return
+    }
+
+    when (val decision = state.backDecision(destination)) {
+        is MainBackDecision.GoTo -> {
+            backStack[0] = routeFor(decision.destination)
+        }
+
+        MainBackDecision.Exit -> {
+            context.findActivity()?.finish()
+        }
+    }
 }
 
 private fun EntryProviderScope<NavKey>.tachiEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    onBack: () -> Unit,
 ) {
-    entry<StartRoute> {
-        StartScreen(
-            viewModel = viewModel { graph.startViewModel },
-            onOpenLibrary = { backStack.add(LibraryRoute) },
-        )
-    }
+    libraryEntry(graph = graph, backStack = backStack)
+    shellEntries(graph = graph, backStack = backStack, onBack = onBack)
+    detailEntries(graph = graph, backStack = backStack)
+}
 
+private fun EntryProviderScope<NavKey>.libraryEntry(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
     entry<LibraryRoute> {
         LibraryScreen(
             viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
             onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.shellEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onBack: () -> Unit,
+) {
+    entry<RecentsRoute> { route ->
+        RecentsScreen(
+            mode = route.mode,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 
+    entry<HistoryRoute> {
+        HistoryScreen(modifier = Modifier.fillMaxSize())
+    }
+
+    entry<UpdatesRoute> {
+        UpdatesScreen(modifier = Modifier.fillMaxSize())
+    }
+
+    entry<BrowseRoute> {
+        BrowseScreen(
+            onSettingsClick = { backStack.add(SettingsRoute()) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<SettingsRoute> { route ->
+        SettingsScreen(
+            section = route.section,
+            viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
+            onSectionSelect = { section -> backStack.add(SettingsRoute(section = section)) },
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+private fun EntryProviderScope<NavKey>.detailEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
     entry<EntryRoute> { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
 
@@ -73,6 +267,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
                 backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
             },
             onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 
@@ -85,6 +280,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
                         chapterPath = route.chapterPath,
                     )
                 },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 
@@ -99,6 +295,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
                         chapterPath = route.chapterPath,
                     )
                 },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -120,6 +317,7 @@ private fun EntryProviderScope<NavKey>.migrationEntry(
                     backStack.removeLastOrNull()
                 }
             },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -137,4 +335,11 @@ private fun readerRoute(
         MediaKind.NOVEL -> {
             NovelReaderRoute(sourceId = route.sourceId, path = route.path, chapterPath = chapterPath)
         }
+    }
+
+private tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
     }

@@ -1,0 +1,120 @@
+package eu.kanade.tachiyomi.ui.main
+
+import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.preferences.AppLanguage
+import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+
+@Immutable
+data class MainUiState(
+    val startingTab: Int = 0,
+    val isBackToStart: Boolean = true,
+    val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
+    val isNovelAvailable: Boolean? = null,
+    val isBottomNavAutoHideEnabled: Boolean = true,
+    val isBottomNavVisible: Boolean = true,
+    val sideNavMode: PreferenceValues.SideNavMode = PreferenceValues.SideNavMode.DEFAULT,
+    val sideNavIconAlignment: Int = 1,
+    val isSideNavExpanded: Boolean = true,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val theme: MainThemeState = MainThemeState(),
+) {
+    val isNovelTabVisible: Boolean
+        get() = novelsTabVisible(mode = novelsTab, availability = isNovelAvailable)
+}
+
+val MainUiState.startDestination: MainDestination
+    get() = startDestinationFor(startingTab)
+
+fun MainUiState.backDecision(current: MainDestination): MainBackDecision =
+    if (isBackToStart && current != startDestination) {
+        MainBackDecision.GoTo(startDestination)
+    } else {
+        MainBackDecision.Exit
+    }
+
+fun novelsTabVisible(
+    mode: Int,
+    availability: Boolean?,
+): Boolean =
+    when (mode) {
+        PreferenceValues.NOVELS_TAB_ALWAYS -> true
+        PreferenceValues.NOVELS_TAB_NEVER -> false
+        else -> availability == true
+    }
+
+fun novelsTabDefinitivelyHidden(
+    mode: Int,
+    availability: Boolean?,
+): Boolean =
+    when (mode) {
+        PreferenceValues.NOVELS_TAB_ALWAYS -> false
+        PreferenceValues.NOVELS_TAB_NEVER -> true
+        else -> availability == false
+    }
+
+fun MainUiState.reduce(event: MainEvent): MainUiState =
+    when (event) {
+        is MainEvent.Navigation -> reduceNavigation(event)
+        is MainEvent.Preferences -> reducePreferences(event)
+        is MainEvent.Appearance -> reduceAppearance(event)
+    }
+
+private fun MainUiState.reduceNavigation(event: MainEvent.Navigation): MainUiState =
+    when (event) {
+        is MainEvent.DestinationShown -> {
+            copy(isBottomNavVisible = true)
+        }
+
+        is MainEvent.BottomNavVisibilityChanged -> {
+            copy(isBottomNavVisible = !isBottomNavAutoHideEnabled || event.isVisible)
+        }
+    }
+
+private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiState =
+    when (event) {
+        is MainEvent.StartingTabChanged -> {
+            copy(startingTab = event.value)
+        }
+
+        is MainEvent.BackToStartChanged -> {
+            copy(isBackToStart = event.isEnabled)
+        }
+
+        is MainEvent.NovelsTabChanged -> {
+            copy(novelsTab = event.value)
+        }
+
+        is MainEvent.NovelAvailabilityChanged -> {
+            copy(isNovelAvailable = event.isAvailable)
+        }
+
+        is MainEvent.HideBottomNavOnScrollChanged -> {
+            copy(
+                isBottomNavAutoHideEnabled = event.isEnabled,
+                isBottomNavVisible = !event.isEnabled || isBottomNavVisible,
+            )
+        }
+
+        is MainEvent.SideNavModeChanged -> {
+            copy(sideNavMode = event.mode)
+        }
+
+        is MainEvent.SideNavIconAlignmentChanged -> {
+            copy(sideNavIconAlignment = event.alignment)
+        }
+
+        is MainEvent.SideNavExpandedChanged -> {
+            copy(isSideNavExpanded = event.isExpanded)
+        }
+    }
+
+private fun MainUiState.reduceAppearance(event: MainEvent.Appearance): MainUiState =
+    when (event) {
+        is MainEvent.AppLanguageChanged -> {
+            copy(appLanguage = event.language)
+        }
+
+        is MainEvent.ThemeChanged -> {
+            copy(theme = event.theme)
+        }
+    }

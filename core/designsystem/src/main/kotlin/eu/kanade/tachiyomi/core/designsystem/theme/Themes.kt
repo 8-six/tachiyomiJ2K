@@ -58,6 +58,9 @@ enum class Themes(
         altNameRes ?: nameRes
 
     companion object {
+        // J2K allows dark-only themes and themes that follow the system; none is dark-only here.
+        val darkThemeChoices: List<Themes> = entries.filter { it.isFollowingSystem }
+
         fun fromStorage(stored: String?): Themes? = entries.firstOrNull { it.name == stored }
 
         fun resolve(
@@ -66,5 +69,13 @@ enum class Themes(
         ): Themes =
             fromStorage(stored)
                 ?: if (dynamicColorSupported) MONET else DEFAULT
+
+        fun resolveDark(
+            stored: String?,
+            fallback: String?,
+        ): Themes =
+            fromStorage(stored)?.takeIf { it.isFollowingSystem }
+                ?: fromStorage(fallback)?.takeIf { it.isFollowingSystem }
+                ?: MONET
     }
 }

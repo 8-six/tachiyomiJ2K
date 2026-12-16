@@ -63,6 +63,12 @@ android {
         }
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.version", "DebugProbesKt.bin")
     }
@@ -76,6 +82,7 @@ baselineProfile {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.download)
+    implementation(projects.core.preferences)
     implementation(projects.core.extension)
     implementation(projects.core.network)
     implementation(projects.core.preferences)
@@ -84,6 +91,7 @@ dependencies {
     implementation(projects.feature.migration)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
+    implementation(projects.feature.settings)
     implementation(projects.feature.webview)
     implementation(projects.sourceLocal)
 
@@ -93,6 +101,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.compose.material.icons.core)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)

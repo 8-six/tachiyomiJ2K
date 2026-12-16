@@ -1,0 +1,450 @@
+package eu.kanade.tachiyomi.ui.navigation
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+import eu.kanade.tachiyomi.ui.main.MainDestination
+import eu.kanade.tachiyomi.ui.main.MainEvent
+import eu.kanade.tachiyomi.ui.main.MainUiState
+import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
+import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
+import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
+import eu.kanade.tachiyomi.ui.main.components.sideNavItemTag
+import eu.kanade.tachiyomi.ui.main.reduce
+import eu.kanade.tachiyomi.ui.main.screens.BROWSE_SETTINGS_TAG
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.feature.settings.R as SettingsR
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class TachiNavDisplayTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `selecting a destination replaces the root route and shows its screen`() {
+        val graph = unusedGraph()
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsNotSelected()
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
+        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `selected bottom tab always matches the shown destination`() {
+        withDatabase { database ->
+            val graph = graphWithLibrary(database)
+
+            composeRule.setContent {
+                var state by remember {
+                    mutableStateOf(
+                        MainUiState(
+                            startingTab = 0,
+                            novelsTab = PreferenceValues.NOVELS_TAB_AUTO,
+                            isNovelAvailable = true,
+                        ),
+                    )
+                }
+
+                TachiTheme(dynamicColor = false) {
+                    TachiNavDisplay(
+                        graph = graph,
+                        state = state,
+                        onEvent = { event -> state = state.reduce(event) },
+                    )
+                }
+            }
+
+            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
+
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
+
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsNotSelected()
+
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
+            composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsNotSelected()
+            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        }
+    }
+
+    @Test
+    fun `disabling the novel tab falls back to the library root`() {
+        withDatabase { database ->
+            val graph = graphWithLibrary(database)
+            lateinit var dispatch: (MainEvent) -> Unit
+
+            composeRule.setContent {
+                var state by remember {
+                    mutableStateOf(
+                        MainUiState(
+                            startingTab = 0,
+                            novelsTab = PreferenceValues.NOVELS_TAB_AUTO,
+                            isNovelAvailable = true,
+                        ),
+                    )
+                }
+
+                dispatch = { event -> state = state.reduce(event) }
+
+                TachiTheme(dynamicColor = false) {
+                    TachiNavDisplay(
+                        graph = graph,
+                        state = state,
+                        onEvent = { event -> dispatch(event) },
+                    )
+                }
+            }
+
+            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
+
+            composeRule.runOnIdle { dispatch(MainEvent.NovelAvailabilityChanged(isAvailable = false)) }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
+            composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
+            composeRule.onNodeWithText("Blue Period").assertExists()
+        }
+    }
+
+    @Test
+    fun `system back at root returns to the start destination when back to start is enabled`() {
+        val graph = unusedGraph()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = 1,
+                        isBackToStart = true,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+    }
+
+    @Test
+    fun `system back at root exits when already at the start destination`() {
+        val graph = unusedGraph()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = -3,
+                        isBackToStart = true,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        assertTrue(composeRule.activity.isFinishing)
+    }
+
+    @Test
+    fun `system back at root exits when back to start is disabled`() {
+        val graph = unusedGraph()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = 1,
+                        isBackToStart = false,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        assertTrue(composeRule.activity.isFinishing)
+    }
+
+    @Test
+    fun `pushing settings from browse keeps the child route and system back returns to browse`() {
+        val graph = graphWithSettings()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = -3,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h600dp-mdpi")
+    fun `side rail selection replaces root and removes a pushed settings route`() {
+        val graph = graphWithSettings()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = -3,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
+        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `opening settings on phone hides the bottom bar and back restores the origin tab`() {
+        val graph = graphWithSettings()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = -3,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+
+        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+    }
+
+    @Test
+    fun `settings subsection stays hidden from the bottom bar on phone`() {
+        val graph = graphWithSettings()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = -3,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(SettingsR.string.starting_screen)).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h600dp-mdpi")
+    fun `settings stays selected in the side rail at rail width`() {
+        val graph = graphWithSettings()
+
+        composeRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    MainUiState(
+                        startingTab = -3,
+                    ),
+                )
+            }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(SettingsR.string.starting_screen)).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.SETTINGS)).assertIsSelected()
+        composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
+    }
+}

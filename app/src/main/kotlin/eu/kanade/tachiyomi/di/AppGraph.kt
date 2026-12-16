@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
+import androidx.compose.runtime.Stable
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
@@ -15,12 +16,13 @@ import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
-import eu.kanade.tachiyomi.ui.start.StartViewModel
+import eu.kanade.tachiyomi.ui.main.MainViewModel
 
+@Stable
 @Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
 @DependencyGraph(AppScope::class)
 interface AppGraph {
-    val startViewModel: StartViewModel
+    val mainViewModel: MainViewModel
 
     val extensionStartup: ExtensionStartup
 

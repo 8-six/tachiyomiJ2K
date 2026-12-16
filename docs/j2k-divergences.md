@@ -51,6 +51,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
 | D-76 | core:data            | Legacy import maps manual order and reports gaps outside tachiyomi.db             | limitation  |
 | D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
+| D-78 | app                  | App language uses platform locale APIs and manual recreation below API 33         | platform    |
+| D-79 | app                  | Compose shell uses Navigation 3 and a shared nested-scroll bar controller         | feature     |
 | D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
 | D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
@@ -1328,6 +1330,98 @@ WorkManager, notifications and the notified set are wired.
   to sign in again or re-enter plugin settings.
 
 ## app
+
+### D-78 App language uses platform locale APIs and manual recreation below API 33
+
+- **J2K**: `SettingsGeneralController.kt:268-275` calls
+  `AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(value))`, clears or
+  stores `app_language` only below API 33 and lets AppCompat apply the locale; its language list
+  comes from the device locales.
+- **Tachi**: `AppLocale` stores `app_language` (`""`, `"en"`, `"pt-BR"`; unsupported values fall
+  back to system) and a Tachi-only `app_language_last_synced` key outside J2K parity; absence of
+  that key means no language was ever synchronized. On API 33+ `AppLocale.syncPlatformLocale` reads
+  the stored preference (not ViewModel state) and reconciles three inputs through pure
+  `resolveLanguageSync(preference, platform, lastSynced)`: on first sync an explicit supported
+  platform locale wins, otherwise the stored preference; if the preference differs from the
+  last-synchronized value the app changed its choice and preference wins; otherwise if the platform
+  differs from the last-synchronized value Android changed its locale and the platform wins (an
+  empty platform list is Follow system); otherwise nothing changes. Synchronization writes only the
+  preference, platform locale or last-synchronized key that differs, always in the order preference
+  -> platform -> last-synchronized, so an interruption after any write converges to the same result
+  on the next sync and a second sync performs no writes. An unsupported platform language (a locale
+  tag the app does not support) is ignored and left untouched: it neither overwrites the stored
+  preference nor is overwritten by sync, repeated syncs perform no writes, and an explicit in-app
+  language change still replaces it with the supported choice. Sync runs on initial composition,
+  when `app_language` changes in the app or through a backup restore, and on resume when the app
+  returns to the foreground; API 33+ keeps no previous or last-applied language state in Compose. On
+  API 29-32 behavior is unchanged: `MainActivity` wraps `attachBaseContext` with the stored locale
+  and `AppLocale.apply` recreates the Activity on change. `res/xml/locales_config.xml` declares `en`
+  and `pt-BR`, the manifest sets `android:localeConfig`, and `SettingsGeneralContent` shows the
+  language restart hint only below API 33.
+- **Why**: AppCompat is not part of the Tachi stack and the app supports only English and pt-BR; the
+  platform APIs cover both API ranges without adding AppCompat. Android 13's per-app language
+  selector changes `applicationLocales` without updating `app_language`, while in-app and restored
+  preferences write `app_language`; comparing both against the last synchronized value identifies
+  which side changed without in-memory previous-language state, avoids overwriting a user choice,
+  and the unsupported-platform rule prevents cycles while preserving the stored choice.
+- **Evidence**: `AppLocaleTest`, `LanguageSyncTest` (complete reconciliation table and interruption
+  after every write point), `AppLanguageTest`, `MainViewModelTest`, `SettingsViewModelTest`,
+  `SettingsScreenTest` and `MainContentTest` (Portuguese strings) cover reconciliation, write order,
+  unsupported platform handling, backup restore and the API 29-32 configuration override.
+  Robolectric/JVM verification only; no device run was performed for this entry.
+- **Risk**: on API 29-32 changing the language recreates the Activity; unsupported stored locale
+  strings become system default, unlike J2K's full device locale list, and an unsupported platform
+  locale stays in place on API 33+ until the app changes language or Android selects a supported or
+  system locale.
+
+### D-79 Compose shell uses Navigation 3 and a shared nested-scroll bar controller
+
+- **J2K**: `MainActivity` attaches a Conductor `Router` (`MainActivity.kt:571`), shows XML
+  `NavigationView`/`BottomNavigationView` menus, updates the Novel tab in `updateNovelsTab()` from
+  `lifecycleScope` and `hasNovels()` (`MainActivity.kt:1174-1197`) and hides the bottom bar from
+  `LibraryController`'s `SwipeRefreshLayout` listener and `hideBottomNavOnScroll` preference
+  (`LibraryController.kt:347,479`).
+- **Tachi**: `MainActivity` hosts `MainScreen` -> `TachiNavDisplay` with one Navigation 3
+  `NavBackStack` owned by `rememberNavBackStack`; the configured `starting_tab` builds the start
+  route only when no saved stack exists. `TachiNavDisplay` derives the shown destination from
+  `destinationOf(backStack.lastOrNull())` and passes it to `MainContent`, the bottom bar and the
+  side rail; `MainUiState` stores no current destination or navigation version. Top-level tab taps
+  and system Back mutate the stack directly: a tab tap is a no-op when that destination is already
+  shown, otherwise it replaces the root route and removes child routes; Back pops a child route or
+  honors `back_to_start` by returning to the start destination or exiting. `MainViewModel` receives
+  `DestinationShown` only to track the last used `starting_tab` and re-show the bottom bar, never to
+  mutate navigation. `PreferenceBindings`, not `MainViewModel`, owns and provides
+  `NovelAvailability`: a tri-state `Flow<Boolean?>` from `novelAvailabilityFlow` combining
+  `LibraryRepository.favoriteNovelAvailability()` and
+  `NovelPluginManager.installedPluginAvailability()`. The Novels tab is visible only for `ALWAYS` or
+  `AUTO` with available novels, and definitively hidden only for `NEVER` or `AUTO` with unavailable
+  novels. Hidden-Novel fallback is idempotent stack reconciliation in `TachiNavDisplay`: when the
+  Novel tab is definitively hidden and the stack is only the Novel root, the root is replaced with
+  the manga Library route; if a child route is open over the Novel root the child stays until Back
+  returns to the Novel root, then the root is replaced; unknown availability keeps a restored Novel
+  root intact. `MainContent` renders a custom M3-styled bottom bar with two-line auto-sized labels
+  and an expandable/collapsible side rail (80dp collapsed, 280dp expanded, 48dp minimum touch
+  targets for collapsed and expanded items) whose toggle and Appearance switch persist
+  `side_nav_expanded`, and applies one `BottomNavScrollConnection` through `Modifier.nestedScroll`
+  around screen content, so any scrollable screen hides and restores the bottom bar without each
+  screen owning the behavior. `MainViewModel` observes preferences and the `NovelAvailability` flow,
+  normalizes ineligible stored dark themes to Monet (the Appearance dark theme list excludes
+  `YOTSUBA`), and Appearance reuses the design-system font and reduce-motion summary strings.
+  Placeholder Recents/History/Updates/Browse screens and Settings use the same shell. Entry,
+  Manga/Novel reader and Migration routes keep their existing screens.
+- **Why**: the Compose stack has no Conductor or XML navigation menus, and a shell-level nested
+  scroll connection keeps the hide-on-scroll behavior reusable across screens instead of duplicating
+  it in Library.
+- **Evidence**: `MainNavigationTest`, `MainViewModelTest`, `NovelAvailabilityTest`,
+  `MainContentTest`, `MainSideRailTest` (collapsed touch-target bounds), `TachiNavDisplayTest` (tab
+  selection, Back behavior, `StateRestorationTester` coverage of restored Browse/Settings/Entry
+  stacks, hidden Novel roots, unknown availability, open child routes and retained ViewModel
+  recreation), `MainContentScreenshotTest` (including Portuguese and font-scale baselines) and
+  `SettingsScreenTest` cover tri-state visibility, stack ownership and restoration. No device run
+  was performed for this entry.
+- **Risk**: Navigation 3 single-root replacement differs from J2K's router stack for top-level tabs
+  and Settings; placeholder Recents/History/Updates/Browse screens do not yet host their final
+  content or search/toolbar actions.
 
 ### D-80 Legacy import prompt dismissal is stored in a Tachi-only preference key
 

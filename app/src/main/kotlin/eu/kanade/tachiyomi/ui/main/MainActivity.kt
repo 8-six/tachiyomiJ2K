@@ -1,14 +1,18 @@
 package eu.kanade.tachiyomi.ui.main
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import eu.kanade.tachiyomi.App
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.ui.navigation.TachiNavDisplay
+import eu.kanade.tachiyomi.locale.AppLocale
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrapBaseContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -16,9 +20,7 @@ class MainActivity : ComponentActivity() {
         val graph = (application as App).graph
 
         setContent {
-            TachiTheme {
-                TachiNavDisplay(graph = graph)
-            }
+            MainScreen(graph = graph)
         }
     }
 }

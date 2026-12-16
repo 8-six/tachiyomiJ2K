@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Configurações</string>
+    <string name="settings_general">Geral</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_general_summary">Tela inicial, atalhos, idioma, atualizações</string>
+    <string name="settings_appearance_summary">Tema, estilo, página de mangá, navegação</string>
+    <string name="back">Voltar</string>
+    <string name="starting_screen">Tela inicial</string>
+    <string name="last_used_library_recents">Último usado (Biblioteca ou Recentes)</string>
+    <string name="library">Biblioteca</string>
+    <string name="recents">Recentes</string>
+    <string name="browse">Navegar</string>
+    <string name="back_to_start">Voltar ao início</string>
+    <string name="pressing_back_to_start">Pressionando voltar para a tela inicial</string>
+    <string name="locale">Localidade</string>
+    <string name="language">Idioma</string>
+    <string name="system_default">Padrão do sistema</string>
+    <string name="language_english">English</string>
+    <string name="language_portuguese_brazil">Português (Brasil)</string>
+    <string name="language_requires_app_restart">Algumas línguas podem necessitar que o aplicativo seja reiniciado para serem visualizadas corretamente</string>
+    <string name="app_theme">Tema do aplicativo</string>
+    <string name="theme_mode">Modo do tema</string>
+    <string name="pure_black_dark_mode">Modo Escuro com preto absoluto</string>
+    <string name="appearance_style">Estilo</string>
+    <string name="navigation">Navegação</string>
+    <string name="hide_bottom_nav">Ocultar navegação inferior automaticamente</string>
+    <string name="hides_on_scroll">Ocultar ao deslizar</string>
+    <string name="novels_tab">Aba Novels</string>
+    <string name="novels_tab_summary">Automático mostra a aba quando a biblioteca tem uma novel ou há um plugin de novel instalado</string>
+    <string name="automatic">Automático</string>
+    <string name="always">Sempre</string>
+    <string name="never">Nunca</string>
+    <string name="use_side_navigation">Usar navegação lateral</string>
+    <string name="side_nav_icon_alignment">Alinhamento dos ícones da navegação lateral</string>
+    <string name="default_behavior">Padrão</string>
+    <string name="top">Início</string>
+    <string name="center">Centro</string>
+    <string name="bottom">Inferior</string>
+    <string name="by_default_side_nav_info">Por padrão, a navegação lateral é utilizada para certos celulares e pequenos tablets quando em modo panorama, e sempre ativa em tablets maiores</string>
+    <string name="expand_side_navigation">Expandir navegação lateral</string>
+</resources>

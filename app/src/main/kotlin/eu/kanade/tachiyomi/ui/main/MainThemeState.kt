@@ -1,0 +1,25 @@
+package eu.kanade.tachiyomi.ui.main
+
+import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.Themes
+
+@Immutable
+data class MainThemeState(
+    val lightTheme: Themes = Themes.MONET,
+    val darkTheme: Themes = Themes.MONET,
+    val nightMode: ThemeNightMode = ThemeNightMode.FOLLOW_SYSTEM,
+    val isAmoled: Boolean = false,
+    val contrast: ThemeContrast = ThemeContrast.STANDARD,
+    val corners: ThemeCorners = ThemeCorners.ROUNDED,
+    val font: ThemeFont = ThemeFont.SYSTEM,
+    val density: ThemeDensity = ThemeDensity.SPACIOUS,
+    val isReduceMotion: Boolean = false,
+)
+
+fun MainThemeState.activeTheme(systemDark: Boolean): Themes =
+    if (nightMode.isDark(systemDark)) darkTheme else lightTheme

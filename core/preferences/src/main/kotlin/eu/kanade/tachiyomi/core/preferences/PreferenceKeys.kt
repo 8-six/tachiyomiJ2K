@@ -5,6 +5,7 @@ object PreferenceKeys {
     const val LIGHT_THEME = "light_theme"
     const val DARK_THEME = "dark_theme"
     const val THEME_DARK_AMOLED = "pref_theme_dark_amoled_key"
+    const val APP_LANGUAGE = "app_language"
     const val STARTING_TAB = "starting_tab"
     const val BACK_TO_START = "back_to_start"
     const val DENIED_A11_FILE_PERMISSION = "denied_a11_file_permission"

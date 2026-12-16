@@ -37,7 +37,8 @@ internal class DefaultGeneralPreferences(
             SimpleDateFormat(format, Locale.getDefault())
         }
 
-    override fun appLanguage(): Preference<String> = store.getString(key = "app_language", defaultValue = "")
+    override fun appLanguage(): Preference<String> =
+        store.getString(key = PreferenceKeys.APP_LANGUAGE, defaultValue = "")
 
     override fun useBiometrics(): Preference<Boolean> = store.getBoolean(PreferenceKeys.USE_BIOMETRICS, false)
 

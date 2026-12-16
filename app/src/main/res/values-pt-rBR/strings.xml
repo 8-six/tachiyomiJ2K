@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="start_title">Bem-vindo ao Tachi</string>
-    <string name="start_subtitle">Estas seções estão a caminho.</string>
-    <string name="start_section_library">Biblioteca</string>
-    <string name="start_section_updates">Atualizações</string>
-    <string name="start_section_history">Histórico</string>
-    <string name="start_section_browse">Explorar</string>
-    <string name="start_section_more">Mais</string>
-    <string name="start_section_selected">Selecionado</string>
+    <string name="library">Biblioteca</string>
+    <string name="novels">Novels</string>
+    <string name="recents">Recentes</string>
+    <string name="grouped">Agrupado</string>
+    <string name="all">Todas</string>
+    <string name="history">Histórico</string>
+    <string name="updates">Atualizações</string>
+    <string name="browse">Navegar</string>
+    <string name="settings">Configurações</string>
+    <string name="recents_placeholder">As séries que você leu recentemente aparecerão aqui.</string>
+    <string name="history_placeholder">Os capítulos que você leu aparecerão aqui.</string>
+    <string name="updates_placeholder">Novos capítulos da sua biblioteca aparecerão aqui.</string>
+    <string name="browse_placeholder">Fontes, extensões e pastas locais aparecerão aqui.</string>
+    <string name="expand_side_navigation">Expandir navegação lateral</string>
+    <string name="collapse_side_navigation">Recolher navegação lateral</string>
     <string name="extension_update_channel_name">Atualizações de extensões</string>
     <string name="extension_update_notification_title">Atualizações de extensões disponíveis</string>
     <string name="extension_update_notification_single">%1$s tem uma atualização</string>

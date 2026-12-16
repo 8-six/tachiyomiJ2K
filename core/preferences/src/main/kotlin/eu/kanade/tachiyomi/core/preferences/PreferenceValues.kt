@@ -31,6 +31,19 @@ object PreferenceValues {
         NEVER,
     }
 
+    enum class SideNavMode(
+        val prefValue: Int,
+    ) {
+        DEFAULT(0),
+        NEVER(1),
+        ALWAYS(2),
+        ;
+
+        companion object {
+            fun fromValue(value: Int): SideNavMode = entries.firstOrNull { it.prefValue == value } ?: DEFAULT
+        }
+    }
+
     enum class ReaderHideThreshold(
         val threshold: Int,
     ) {

@@ -58,6 +58,9 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-82 | core:data            | Library sorts add author, artist, source and random criteria beyond J2K           | feature     |
 | D-84 | core:data            | Per-category manual order is stored in work_category.position                     | feature     |
 | D-85 | core:data            | zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch             | correctness |
+| D-86 | core:download        | Download queue persists task snapshots and schedules by source and page limits    | reliability |
+| D-87 | core:download        | A corrupt queue file is logged and left untouched instead of dropped              | reliability |
+| D-88 | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                    | safety      |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -556,13 +559,13 @@ WorkManager, notifications and the notified set are wired.
   run per source up to a concurrency preference.
 - **Tachi**: `DownloadQueue` is a pure ordered list of `DownloadTask` keeping `QUEUED`,
   `DOWNLOADING`, `DOWNLOADED` and `ERROR` tasks until `remove`/`clear`; `resume` does not requeue
-  `ERROR`, `retry(key)` does it explicitly. `Downloader` processes one chapter at a time serially
-  and exposes its queue; persistence, notifiers and parallel source scheduling are left to the
-  caller.
+  `ERROR`, `retry(key)` does it explicitly. `Downloader` keeps the synchronous one-chapter path and
+  exposes its queue; `DownloadManager` (D-86) persists the queue and schedules parallel chapters and
+  pages while notifications stay in the app layer.
 - **Why**: deterministic JVM state machine with explicit status transitions and no Android
   scheduler.
-- **Evidence**: `DownloadQueueTest`, `DownloaderTest`; no device run.
-- **Risk**: the future app layer must persist the queue and add concurrency and notifications.
+- **Evidence**: `DownloadQueueTest`, `DownloaderTest`, `DownloadManagerTest`; no device run.
+- **Risk**: the future app layer must add notifications and drive the manager from the UI.
 
 ### D-51 Storage is Android-free and source directories, novel documents and CBZ reading are broader
 
@@ -600,6 +603,62 @@ WorkManager, notifications and the notified set are wired.
   no device run.
 - **Risk**: callers must call `refresh` after external file changes; invalid snapshot lines are
   ignored until the next scan.
+
+### D-86 The download queue persists task snapshots and schedules by source and page limits
+
+- **J2K**: `DownloadStore` writes one JSON object per active download (`mangaId`, `chapterId`,
+  `order`) to `active_downloads` SharedPreferences, clears the store on restore
+  (`DownloadStore.kt:101`) and keeps only entries whose manga, chapter and source still exist
+  (`DownloadStore.kt:79-103`). `DownloadManager` runs up to `concurrent_source_downloads` sources
+  (default 5, range 1..10) with one chapter per source and requests `concurrent_page_downloads`
+  pages at a time (default 5, range 1..15) (`Downloader.kt:245-296,488`).
+- **Tachi**: `DownloadManager` in `:core:download` persists every task in a versioned text file
+  through `FileDownloadQueuePersistence` (atomic write via `FileDownloadIndexPersistence`): status,
+  error, progress, pause flag, target and original order. On restore it preserves order, pause and
+  `ERROR`, turns `DOWNLOADING` back into `QUEUED` and exposes a read-only `StateFlow`. Scheduling
+  uses the configured `DownloadConcurrency` defaults and ranges, starts at most one chapter per
+  source and runs on the injected dispatcher; pause and cancellation discard partial `_tmp`
+  artifacts and `CancellationException` propagates.
+- **Why**: restore the full user-visible queue after process death without dropping errors or the
+  pause state, and bound real concurrent source and page work in the JVM module.
+- **Evidence**: `DownloadManagerTest`, `DownloadQueueCodecTest`, `FileDownloadQueuePersistenceTest`,
+  `DownloaderConcurrentTest`, `DownloadConcurrencyTest`; no device run.
+- **Risk**: the queue file is Tachi-specific, so a J2K `active_downloads` queue is not imported; the
+  app layer still owns notifications and real source dispatchers.
+
+### D-87 A corrupt queue file is logged and left untouched instead of dropped
+
+- **J2K**: `DownloadStore.restore` deserializes each preference value through `deserialize`, whose
+  `catch` returns null for a malformed object, then clears the store unconditionally
+  (`DownloadStore.kt:101,120-125`), so corrupt entries and the stored queue disappear without a user
+  error.
+- **Tachi**: `DownloadQueueCodec.decode` validates the header, pause flag, field count, Base64
+  fields, numbers, status and duplicate keys. On corruption `DownloadManager` reports the reason
+  through its error callback, keeps the queue empty in memory, and does not rewrite the file during
+  restore. The corrupt file is preserved unchanged until the next queue action saves over it; no
+  copy is kept.
+- **Why**: a damaged file must not crash or silently erase the queue before the user acts.
+- **Evidence**: `DownloadQueueCodecTest`, `DownloadManagerRegressionTest` corrupt-file restore; no
+  device run.
+- **Risk**: one malformed row rejects the rest of the file all at once, and the queue stays empty
+  until a new action writes over the preserved file; the logged reason names the failed validation.
+
+### D-88 Removal and cleanup only touch paths recorded in DownloadIndex
+
+- **J2K**: `DownloadManager.deleteChapters`, `cleanupChapters` and `deleteManga` delete chapter or
+  manga directories found on disk by `DownloadProvider`, including unmatched folders in cleanup, and
+  remove them from `DownloadCache` (`DownloadManager.kt:270-309,323-364,372-381`).
+- **Tachi**: `DownloadManager.remove`, `removeWork` and `cleanDownloadedChapters` use
+  `IndexedDownloadFiles`: a storage entry is deleted only when its lowercased name matches an entry
+  recorded in `DownloadIndex` for that work or chapter (directory or `.cbz`), the work directory is
+  removed only when empty, and the index snapshot is updated and persisted. Cleanup still follows
+  the J2K read and non-favorite policies and removes indexed orphan entries, while foreign files in
+  the same folders stay.
+- **Why**: SPEC §6.3 requires never deleting a folder or file outside the download index.
+- **Evidence**: `DownloadManagerTest` removal, `removeWork`, `remove` unindexed artifact and cleanup
+  tests; no device run.
+- **Risk**: files written outside the app or left after a lost index snapshot are not deleted by
+  removal or cleanup until a `refresh` records them.
 
 ## core:backup
 

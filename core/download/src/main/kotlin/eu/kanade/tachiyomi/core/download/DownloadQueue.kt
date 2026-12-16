@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.download
 
+@Suppress("TooManyFunctions") // One command per queue operation used by DownloadManager and the UI.
 class DownloadQueue {
     private val entries = mutableListOf<DownloadTask>()
 
@@ -28,7 +29,28 @@ class DownloadQueue {
         return added
     }
 
+    fun replaceAll(
+        tasks: List<DownloadTask>,
+        isPaused: Boolean,
+    ) {
+        entries.clear()
+        entries.addAll(tasks)
+        this.isPaused = isPaused
+    }
+
     fun find(key: DownloadKey): DownloadTask? = entries.firstOrNull { task -> task.key == key }
+
+    fun updateProgress(
+        key: DownloadKey,
+        progress: DownloadProgress,
+    ): Boolean {
+        val index = entries.indexOfFirst { task -> task.key == key }
+        val task = entries.getOrNull(index) ?: return false
+
+        entries[index] = task.copy(progress = progress)
+
+        return true
+    }
 
     fun nextQueued(): DownloadTask? {
         if (isPaused) return null
@@ -63,7 +85,12 @@ class DownloadQueue {
 
         if (index < 0 || entries[index].status != DownloadStatus.ERROR) return false
 
-        entries[index] = entries[index].copy(status = DownloadStatus.QUEUED, error = null)
+        entries[index] =
+            entries[index].copy(
+                status = DownloadStatus.QUEUED,
+                error = null,
+                progress = DownloadProgress(),
+            )
 
         return true
     }
@@ -73,7 +100,11 @@ class DownloadQueue {
         val updated =
             entries.map { task ->
                 if (task.status == DownloadStatus.DOWNLOADING) {
-                    task.copy(status = DownloadStatus.QUEUED, error = null)
+                    task.copy(
+                        status = DownloadStatus.QUEUED,
+                        error = null,
+                        progress = DownloadProgress(),
+                    )
                 } else {
                     task
                 }
@@ -105,6 +136,23 @@ class DownloadQueue {
         entries.add(0, task)
 
         return true
+    }
+
+    fun moveToBack(key: DownloadKey): Boolean {
+        val task = entries.firstOrNull { entry -> entry.key == key } ?: return false
+
+        entries.remove(task)
+        entries.add(task)
+
+        return true
+    }
+
+    fun clearCompleted(): Int {
+        val before = entries.size
+
+        entries.removeAll { task -> task.status == DownloadStatus.DOWNLOADED }
+
+        return before - entries.size
     }
 
     fun remove(key: DownloadKey): DownloadTask? {

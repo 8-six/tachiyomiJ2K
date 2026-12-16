@@ -1,0 +1,40 @@
+package eu.kanade.tachiyomi.core.designsystem.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+private val BaseExtraSmall = 4.dp
+private val BaseSmall = 8.dp
+private val BaseMedium = 16.dp
+private val BaseLarge = 24.dp
+private val BaseRowVertical = 12.dp
+private val BaseGridGap = 8.dp
+
+@Immutable
+data class TachiSpacing(
+    val extraSmall: Dp,
+    val small: Dp,
+    val medium: Dp,
+    val large: Dp,
+    val rowVertical: Dp,
+    val gridGap: Dp,
+) {
+    companion object {
+        fun forDensity(density: ThemeDensity): TachiSpacing {
+            val scale = density.scale
+
+            return TachiSpacing(
+                extraSmall = BaseExtraSmall * scale,
+                small = BaseSmall * scale,
+                medium = BaseMedium * scale,
+                large = BaseLarge * scale,
+                rowVertical = BaseRowVertical * scale,
+                gridGap = BaseGridGap * scale,
+            )
+        }
+    }
+}
+
+val LocalTachiSpacing = staticCompositionLocalOf { TachiSpacing.forDensity(ThemeDensity.SPACIOUS) }

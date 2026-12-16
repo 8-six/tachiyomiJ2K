@@ -57,6 +57,7 @@ include(
     ":core:network",
     ":core:preferences",
     ":core:testing",
+    ":core:ui",
     ":feature:library",
     ":feature:manga",
     ":feature:migration",

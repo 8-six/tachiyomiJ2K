@@ -66,7 +66,8 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `core/database`                                                                            | `:core:database`         | SQLDelight schema, migrations and queries                                            |
 | `core/domain`                                                                              | `:core:domain`           | Domain models and library, catalog, session and migration logic                      |
 | `core/preferences`                                                                         | `:core:preferences`      | Typed preferences, J2K keys and defaults, source preferences, typed snapshots        |
-| `core/ui`, `core/common`                                                                   | none yet                 | Placeholders                                                                         |
+| `core/ui`                                                                                  | `:core:ui`               | Shared Compose components, cover images, cover palette and UI states                 |
+| `core/common`                                                                              | none yet                 | Placeholder                                                                          |
 | `core/testing`                                                                             | `:core:testing`          | JUnit Jupiter main dispatcher extension for coroutine tests                          |
 | `core/novel`                                                                               | none yet                 | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
 | `core/extension`                                                                           | `:core:extension`        | Extension loading, installing and trust                                              |

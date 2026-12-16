@@ -1,0 +1,17 @@
+plugins {
+    alias(libs.plugins.tachi.android.library)
+    alias(libs.plugins.tachi.android.compose)
+}
+
+android {
+    namespace = "eu.kanade.tachiyomi.core.ui"
+}
+
+dependencies {
+    api(projects.core.designsystem)
+    api(projects.core.domain)
+    implementation(libs.androidx.palette.ktx)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.compose.material.icons.core)
+}

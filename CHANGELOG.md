@@ -35,6 +35,34 @@ All notable changes to Tachi are recorded here. The format follows
   full gate passed on 2026-12-16 (log `/tmp/opencode/gate-preferences-review-fixes.log`). No device
   run; backup integration is A4.
 
+- Theme, typography, icons and shared components (`:core:designsystem`, `:core:ui`):
+  `:core:designsystem` ports the eleven J2K `Themes` with persisted enum names, complete light/dark
+  M3 palettes (including the 12 `*Fixed` roles derived per theme) passing WCAG AA in every theme,
+  AMOLED pure-black surfaces with tonal elevation disabled, and contrast, corner, font, density and
+  reduce-motion options. `TachiTheme` keeps `dynamicColor = false` previews on the existing colors,
+  applies dynamic color only for `Themes.MONET` on Android 12+, exposes `TachiAppearance`,
+  `LocalTachiSpacing` and `LocalReduceMotion`, follows the system animator scale (0 disables
+  animations), disables tonal elevation like J2K, and ships `TachiMotion`, `TachiTokens`, Nunito
+  rounded/serif font options with the Nunito OFL license asset and the copied J2K reader/novel
+  icons. `:core:ui` adds `CoverPalette` and `CoverImage` (Coil 3 with themed placeholder/error,
+  crop, crossfade and image semantics), `EmptyState`, `ErrorState` with retry, `LoadingState`,
+  `LibraryBadge` with semantic descriptions for unread, download, language and novel badges,
+  `TachiModalBottomSheet`, `TachiAlertDialog`, `TachiSearchField`, tabs, chips and segmented buttons
+  with 48 dp targets. Strings are added in English and pt-BR. Tests: `:core:designsystem`
+  `ThemesTest`, `ThemeContrastTest` (all themes in light, dark, dark AMOLED and every AMOLED ×
+  contrast-level combination, including fixed-role contrast and baseline checks), `TachiMotionTest`,
+  `TachiThemeTest` (including AMOLED tonal-elevation pixel check), `ThemesResourceTest` (28);
+  `:core:ui` `CoverPaletteTest`, `CoverImageTest` (Robolectric, no network), `LibraryBadgeTest`,
+  `StatesTest`, `SearchFieldTest`, `TabsAndChipsTest`, `ButtonsAndTargetsTest`, `DialogSheetTest`
+  and `ComponentShowcaseTest` with seven Roborazzi baselines (light, dark, AMOLED, contrast, font
+  scale 1.3 and 2.0, states) (37). Targeted `:core:designsystem:unitTest` and `:core:ui:unitTest`
+  passed on 2026-12-16; full gate `ktlintFormat quality unitTest --build-cache --max-workers=2`
+  passed (BUILD SUCCESSFUL in 22s, log `/tmp/opencode/gate-a3-review.log`; 1173 tests, 0 failures, 7
+  skipped); `checkComposeStability -Ptachi.composeReports=true` passed. On a Moto G53 on 2026-12-16,
+  the debug build opened the Start screen in light and dark mode and at font scale 1.3 and 2.0 with
+  all text visible and no crash; after the review fixes, light and dark mode were checked again on
+  the rebuilt APK with the same result.
+
 - Next-chapter preload (`:feature:reader:shared`, `:feature:reader:manga`, `:feature:reader:novel`,
   `:app`): `NextChapterPreloader` applies the `PreloadPolicy` in the manga and novel readers at 80%
   progress or on the visible transition, allows one request at a time, cancels on chapter change and

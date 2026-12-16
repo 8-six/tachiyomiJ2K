@@ -45,6 +45,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-27 | core:extension       | The index parser accepts string source ids and caps gzip output                   | robustness  |
 | D-68 | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager     | feature     |
 | D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
+| D-72 | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                            | correctness |
+| D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -1028,6 +1030,8 @@ WorkManager, notifications and the notified set are wired.
   were not observed, and remote manga network prefetch remains JVM-only; the download management UI
   is still pending.
 
+## core:preferences
+
 ### D-71 Beta build type default differs and preference values stay raw
 
 - **J2K**: `app/build.gradle.kts:45` sets the `BuildConfig.BETA` default to false, and the separate
@@ -1066,6 +1070,89 @@ WorkManager, notifications and the notified set are wired.
   J2K, while Tachi defaults to false until the user enables beta checks; J2K release and nightly
   installs both default to false and are unaffected. Consumers must decode the raw JSON strings and
   ignore malformed values; persisted preferences remain compatible with J2K.
+
+## core:designsystem
+
+### D-72 Theme presets are contrast-tested Kotlin color schemes
+
+- **J2K**: theme presets are Android XML `ThemeOverlay` resources
+  (`app/src/main/res/values/themes.xml` and related files); `Context.toComposeColorScheme` reads the
+  current XML attributes into Material 3, `AppearanceStyle` applies corner, contrast and font
+  overlays, and `Themes` carries `styleRes` and AppCompat night-mode constants. AMOLED and dynamic
+  color come from XML overlays and the active Android theme; `Theme.Base` disables
+  `elevationOverlayEnabled`.
+- **Tachi**: `:core:designsystem` stores the eleven `Themes` as complete light and dark
+  `ColorScheme` tables, including the 12 `*Fixed` roles (`primaryFixed`, `primaryFixedDim`,
+  `onPrimaryFixed`, `onPrimaryFixedVariant` and the `secondary`/`tertiary` equivalents), derived per
+  palette and identical between each theme's light and dark schemes. J2K theme overlays contain
+  palette pairs below WCAG AA; for example, J2K Sapphire Dusk light maps `colorSecondary` to
+  `#12524B` (`values/colors.xml:136`) with `colorOnSecondary` black (`values/themes.xml:176-177`,
+  `values/colors.xml:78`), 2.33:1, and J2K dark `colorSecondary` `#CCE5FF`
+  (`values-night/colors.xml:43`) pairs with white `colorOnSecondary` (`values/themes.xml:26`) at
+  about 1.3:1. Tachi adjusts the affected roles until every text pair reaches 4.5:1 and
+  `outline`/`surface` reaches 3:1 for every theme; these examples are not an exhaustive list of J2K
+  failures. Error roles copy the J2K `colorError` attributes (`values/themes.xml:42-45`, matching
+  `values/colors.xml:23-26` and `values-night/colors.xml:22-25`); `inversePrimary` comes from each
+  palette (`colorPrimaryInverse`), and only `inverseSurface`/`inverseOnSurface` keep the M3 baseline
+  because J2K's theme XML does not map them (the `tachiyomi_inverse*` color resources are
+  unreferenced by the themes and `toComposeColorScheme` does not copy them). AMOLED sets
+  `background`, `surface`, `surfaceVariant`, `surfaceContainer`, `surfaceContainerLow`,
+  `surfaceContainerLowest` and `surfaceDim` to pure black, uses `#0D0D0D` and `#1A1A1A` for the high
+  containers, and disables tonal elevation with `LocalTonalElevationEnabled provides false` so
+  elevated surfaces stay black as in J2K. Contrast `MEDIUM` maps `outlineVariant` to `outline`;
+  `HIGH` maps `onSurfaceVariant`, `outline` and `outlineVariant` to `onSurface`. `TachiTheme`
+  accepts `theme`, `nightMode`, `amoled`, `contrast`, `corners`, `font`, `density` and
+  `reduceMotion`; `Themes.MONET` uses dynamic color on API 31+ only when `dynamicColor` is true and
+  otherwise falls back to its static palette, preserving existing `dynamicColor = false` previews
+  and baselines. `YOTSUBA` never follows the system dark setting. Density scales `TachiSpacing`
+  tokens rather than changing Android density; reduce motion combines the preference with
+  `Settings.Global.ANIMATOR_DURATION_SCALE == 0` observed through a `ContentObserver`. The rounded
+  font is the copied J2K Nunito variable font, with its OFL license at
+  `core/designsystem/src/main/assets/licenses/nunito-OFL.txt`, and copied vectors drop XML `?attr`
+  tints and are tinted in Compose.
+- **Why**: Compose needs complete M3 schemes for every preset, the existing Tachi previews must keep
+  their colors, and accessibility requires AA contrast for every theme and contrast level.
+- **Evidence**: `ThemesTest`, `ThemeContrastTest` (all themes in light, dark, dark AMOLED and every
+  AMOLED × contrast-level combination, including fixed-role contrast pairs and checks that fixed
+  roles follow each theme and differ from the M3 baseline), `TachiMotionTest`, `TachiThemeTest`
+  (including an AMOLED `Surface(tonalElevation = 3.dp)` pixel check), `ThemesResourceTest` (28 tests
+  in `:core:designsystem:unitTest`) and the seven `ComponentShowcaseTest` Roborazzi baselines in
+  `:core:ui`; gate `ktlintFormat quality unitTest --build-cache --max-workers=2` passed on
+  2026-12-16 (BUILD SUCCESSFUL in 22s, log `/tmp/opencode/gate-a3-review.log`; 1173 tests, 0
+  failures, 7 skipped).
+- **Risk**: theme colors for the adjusted presets differ slightly from J2K on screen, and
+  `TachiAppearance` exposes tokens rather than Android theme attributes; feature screens must read
+  colors and spacing from `MaterialTheme`/`LocalTachiSpacing` instead of XML resources.
+
+## core:ui
+
+### D-73 CoverPalette derives HSL schemes from AndroidX Palette swatches
+
+- **J2K**: `CoverScheme` uses Material color utilities (`SchemeTonalSpot` and `Hct`) from one accent
+  integer and wraps XML views through Android 11 `ColorResourcesOverride`; Compose reads the
+  generated `DynamicScheme`.
+- **Tachi**: `CoverPalette` runs AndroidX Palette on a bitmap (`fromPalette`, choosing the first
+  available vibrant, dark vibrant, light vibrant, muted, dark muted, light muted or dominant swatch)
+  or accepts a swatch list (`fromSwatches`, choosing the swatch with the largest `population`). The
+  chosen swatch derives a deterministic HSL Material-3-like light or dark `ColorScheme` with
+  hue-shifted secondary/tertiary roles, black-or-white `on*` colors, `onSurfaceVariant` and
+  `inversePrimary` checked by `ensureContrast` at 4.5:1, and `outline` checked by `ensureContrast`
+  at 3:1 against `surface`; `outlineVariant` remains an unchecked decorative tonal role. An empty or
+  missing swatch returns the caller's fallback scheme; the returned `CoverColors` also carries a
+  light (0.48) or dark (0.72) black scrim. `CoverImage` uses Coil 3 with a themed loading/error
+  placeholder, configurable crop, crossfade and shape, and image semantics only when a description
+  is supplied. Copied core-ui badge icons use static black fills and are tinted by Compose instead
+  of XML theme attributes.
+- **Why**: `androidx.palette` is the selected dependency and does not expose Material color
+  utilities; deterministic contrast checks keep cover-derived text readable for any swatch and tests
+  need a synthetic bitmap path without network access.
+- **Evidence**: `CoverPaletteTest`, `CoverImageTest`, `LibraryBadgeTest`, `StatesTest`,
+  `SearchFieldTest`, `TabsAndChipsTest`, `ButtonsAndTargetsTest`, `DialogSheetTest` and
+  `ComponentShowcaseTest` (37 tests in `:core:ui:unitTest`); gate passed on 2026-12-16 (BUILD
+  SUCCESSFUL in 22s, log `/tmp/opencode/gate-a3-review.log`; 1173 tests, 0 failures, 7 skipped).
+- **Risk**: cover-derived hues and tonal steps are close to, but not identical to, J2K's
+  `SchemeTonalSpot`; features that need the J2K color role values must use the tokens returned by
+  `CoverPalette` instead of recomputing them.
 
 ## Platform
 

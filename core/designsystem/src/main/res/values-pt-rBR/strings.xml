@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a_brighter_you">Uma Manhã Mais Clara (Dinâmico)</string>
+    <string name="a_calmer_you">Uma Noite Mais Calma (Dinâmico)</string>
+    <string name="white_theme">Branco Puro</string>
+    <string name="dark">Escuro</string>
+    <string name="spring_blossom">Flor da Primavera</string>
+    <string name="midnight_dusk">Aurora-da-noite</string>
+    <string name="strawberry_daiquiri">Coquetel de Morango</string>
+    <string name="chocolate_strawberries">Morango Chocolate</string>
+    <string name="teal_ocean">Verde Azulado Oceânico</string>
+    <string name="sapphire_dusk">Safira Sombreado</string>
+    <string name="lavender">Lavanda</string>
+    <string name="violet">Violeta</string>
+    <string name="tokyo_light">Tokyo Light</string>
+    <string name="tokyo_night">Tokyo Night</string>
+    <string name="tako">Tako</string>
+    <string name="yang">Yang</string>
+    <string name="yin">Yin</string>
+    <string name="lime_time">Tempo de Limão</string>
+    <string name="flat_lime">Neko</string>
+    <string name="yotsuba">Yotsuba</string>
+    <string name="follow_system_theme">Seguir tema do sistema</string>
+    <string name="light_theme">Tema claro</string>
+    <string name="dark_theme">Tema escuro</string>
+    <string name="color_contrast">Contraste das cores</string>
+    <string name="contrast_standard">Padrão</string>
+    <string name="contrast_medium">Médio</string>
+    <string name="contrast_high">Alto</string>
+    <string name="corner_style">Cantos</string>
+    <string name="corners_rounded">Arredondado</string>
+    <string name="corners_more_rounded">Mais redondo</string>
+    <string name="corners_square">Reto</string>
+    <string name="app_font">Fonte</string>
+    <string name="app_font_summary">Para o app, não para as páginas do leitor</string>
+    <string name="font_system">Sistema</string>
+    <string name="font_rounded">Arredondada</string>
+    <string name="font_serif">Serifada</string>
+    <string name="ui_density">Densidade</string>
+    <string name="ui_density_spacious">Espaçosa</string>
+    <string name="ui_density_comfortable">Confortável</string>
+    <string name="ui_density_compact">Compacta</string>
+    <string name="reduce_motion">Reduzir movimento</string>
+    <string name="reduce_motion_summary">As páginas abrem e fecham de uma vez, sem deslizar nem esmaecer</string>
+</resources>

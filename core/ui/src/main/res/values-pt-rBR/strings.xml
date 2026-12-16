@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_retry">Tentar novamente</string>
+    <string name="ui_loading">Carregando…</string>
+    <string name="ui_search">Pesquisar</string>
+    <string name="ui_clear_search">Limpar busca</string>
+    <string name="ui_badge_unread">Não lido</string>
+    <plurals name="ui_badge_unread_chapters">
+        <item quantity="one">%1$d capítulo não lido</item>
+        <item quantity="other">%1$d capítulos não lidos</item>
+        <item quantity="many">%1$d capítulos não lidos</item>
+    </plurals>
+    <string name="ui_badge_on_device">No aparelho</string>
+    <plurals name="ui_badge_downloaded_chapters">
+        <item quantity="one">%1$d capítulo baixado</item>
+        <item quantity="other">%1$d capítulos baixados</item>
+        <item quantity="many">%1$d capítulos baixados</item>
+    </plurals>
+    <string name="ui_badge_language">Idioma: %1$s</string>
+    <string name="ui_badge_novel">Novel</string>
+</resources>

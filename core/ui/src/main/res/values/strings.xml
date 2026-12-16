@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_retry">Retry</string>
+    <string name="ui_loading">Loading…</string>
+    <string name="ui_search">Search</string>
+    <string name="ui_clear_search">Clear search</string>
+    <string name="ui_badge_unread">Unread</string>
+    <plurals name="ui_badge_unread_chapters">
+        <item quantity="one">%1$d unread chapter</item>
+        <item quantity="other">%1$d unread chapters</item>
+    </plurals>
+    <string name="ui_badge_on_device">On device</string>
+    <plurals name="ui_badge_downloaded_chapters">
+        <item quantity="one">%1$d downloaded chapter</item>
+        <item quantity="other">%1$d downloaded chapters</item>
+    </plurals>
+    <string name="ui_badge_language">Language: %1$s</string>
+    <string name="ui_badge_novel">Novel</string>
+</resources>

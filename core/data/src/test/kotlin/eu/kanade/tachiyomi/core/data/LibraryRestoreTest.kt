@@ -203,6 +203,48 @@ class LibraryRestoreTest {
         }
 
     @Test
+    fun `restoring existing work keeps manual category positions`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val categoryKey = CategoryKey(kind = MediaKind.MANGA, name = "Reading")
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val workId = queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/merge"))
+                val categoryId = queries.insertCategoryRow(name = "Reading", kind = MediaKind.MANGA)
+
+                queries.attachCategory(workId = workId, categoryId = categoryId)
+                CategoryRepository(database, dispatcher)
+                    .rearrangeCategory(key = categoryKey, orderedWorkKeys = listOf(mergeKey))
+                val library = LibraryRepository(database, dispatcher)
+                val state =
+                    LibraryState(
+                        categories = listOf(CategoryRecord(name = "Reading", kind = MediaKind.MANGA)),
+                        works =
+                            listOf(
+                                WorkRecord(
+                                    work =
+                                        Work(
+                                            key = mergeKey,
+                                            title = "Restored",
+                                            kind = MediaKind.MANGA,
+                                            isFavorite = true,
+                                        ),
+                                    categoryKeys = listOf(categoryKey),
+                                ),
+                            ),
+                    )
+
+                library.restore(state)
+                val restored = library.fullSnapshot().works.single()
+
+                assertEquals(listOf(categoryKey), restored.categoryKeys)
+                assertEquals(mapOf(categoryKey to 0), restored.categoryPositions)
+            }
+        }
+
+    @Test
     fun `restoring the same state twice is idempotent`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

@@ -142,6 +142,7 @@ class LibraryMigrationTest {
             assertEquals("Parent", category.parent_name)
             assertEquals(3L, category.update_interval)
             assertEquals(0L, category.update_last_run)
+            assertNull(category.position)
             assertEquals(listOf("Action", "Drama"), queries.genresByWork(work.id).executeAsList())
             assertEquals("Edited", customInfo.title)
             assertEquals("Custom artist", customInfo.artist)
@@ -165,6 +166,81 @@ class LibraryMigrationTest {
 
             assertEquals(99L, queries.categoriesByWork(work.id).executeAsOne().update_last_run)
         }
+    }
+
+    @Test
+    fun `migrated v4 schema matches fresh v4 schema`() {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { migrated ->
+            createVersionThree(migrated)
+            TachiDatabase.Schema.migrate(
+                driver = migrated,
+                oldVersion = 3,
+                newVersion = 4,
+            )
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { fresh ->
+                assertEquals(describeSchema(fresh), describeSchema(migrated))
+            }
+        }
+    }
+
+    private fun describeSchema(driver: JdbcSqliteDriver): Map<String, List<String>> {
+        val tables =
+            queryStrings(
+                driver,
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+            )
+        val description = mutableMapOf("tables" to tables)
+
+        for (table in tables) {
+            description["columns:$table"] =
+                queryStrings(driver, "PRAGMA table_info(${quoteIdentifier(table)})", includeAllColumns = true)
+        }
+
+        description["indexes"] =
+            queryStrings(
+                driver,
+                "SELECT name || ':' || tbl_name FROM sqlite_master " +
+                    "WHERE type = 'index' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+            )
+
+        return description
+    }
+
+    private fun queryStrings(
+        driver: JdbcSqliteDriver,
+        sql: String,
+        includeAllColumns: Boolean = false,
+    ): List<String> {
+        val result =
+            driver.executeQuery(
+                identifier = null,
+                sql = sql,
+                mapper = { cursor ->
+                    val rows = mutableListOf<String>()
+
+                    while (cursor.next().value) {
+                        if (includeAllColumns) {
+                            val values = (0 until 6).map { index -> cursor.getString(index) }
+
+                            rows += values.joinToString(":")
+                        } else {
+                            rows += cursor.getString(0).orEmpty()
+                        }
+                    }
+
+                    QueryResult.Value(rows)
+                },
+                parameters = 0,
+            )
+
+        return result.value
+    }
+
+    private fun quoteIdentifier(name: String): String {
+        val quote = "\""
+
+        return quote + name.replace(oldValue = quote, newValue = quote + quote) + quote
     }
 
     private fun assertForeignKeysEnabled(driver: JdbcSqliteDriver) {

@@ -16,7 +16,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryPublication
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.library.LibraryTracking
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
-import eu.kanade.tachiyomi.core.database.Category as CategoryRow
+import eu.kanade.tachiyomi.core.database.CategoriesByWork as CategoryRow
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 import eu.kanade.tachiyomi.core.database.Work as WorkRow
 

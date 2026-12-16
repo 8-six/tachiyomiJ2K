@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.data
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -63,6 +64,111 @@ class CategoryRepositoryTest {
                 assertFalse(isMissingSaved)
                 assertFalse(isMissingLastRun)
                 assertNull(repository.getCategory(CategoryKey(kind = MediaKind.MANGA, name = "Missing")))
+            }
+        }
+
+    @Test
+    fun `rearranging category stores positions clears others and clears manga sort`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val categoryId = queries.insertCategoryRow(name = "Reading", kind = MediaKind.MANGA)
+
+                queries.updateCategoryRecord(
+                    sort_order = 0,
+                    flags = 0,
+                    manga_sort = "t",
+                    parent_name = null,
+                    tracker_status = 0,
+                    update_interval = 0,
+                    update_last_run = 0,
+                    date_added = 0,
+                    date_modified = 0,
+                    name = "Reading",
+                    kind = MediaKind.MANGA.name,
+                )
+                val workA = queries.insertWorkRow(WorkSeed(path = "/a"))
+                val workB = queries.insertWorkRow(WorkSeed(path = "/b"))
+                val workC = queries.insertWorkRow(WorkSeed(path = "/c"))
+
+                queries.attachCategory(workId = workA, categoryId = categoryId)
+                queries.attachCategory(workId = workB, categoryId = categoryId)
+                queries.attachCategory(workId = workC, categoryId = categoryId)
+                val repository = CategoryRepository(database, dispatcher)
+                val key = CategoryKey(kind = MediaKind.MANGA, name = "Reading")
+                val keyA = WorkKey(sourceId = 1L, path = "/a")
+                val keyB = WorkKey(sourceId = 1L, path = "/b")
+                val keyC = WorkKey(sourceId = 1L, path = "/c")
+                val isRearranged = repository.rearrangeCategory(key = key, orderedWorkKeys = listOf(keyC, keyA))
+                val isMissing =
+                    repository.rearrangeCategory(
+                        key = CategoryKey(kind = MediaKind.MANGA, name = "Missing"),
+                        orderedWorkKeys = listOf(keyA),
+                    )
+                val snapshot = LibraryRepository(database, dispatcher).fullSnapshot()
+                val byKey = snapshot.works.associateBy { record -> record.work.key }
+
+                assertTrue(isRearranged)
+                assertFalse(isMissing)
+                assertEquals(0, byKey.getValue(keyC).categoryPositions.getValue(key))
+                assertEquals(1, byKey.getValue(keyA).categoryPositions.getValue(key))
+                assertEquals(emptyMap<CategoryKey, Int>(), byKey.getValue(keyB).categoryPositions)
+                assertNull(snapshot.categories.single().mangaSort)
+            }
+        }
+
+    @Test
+    fun `saving sorted category clears manual positions and clearing sort keeps them cleared`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val categoryId = queries.insertCategoryRow(name = "Reading", kind = MediaKind.MANGA)
+                val workA = queries.insertWorkRow(WorkSeed(path = "/a"))
+                val workB = queries.insertWorkRow(WorkSeed(path = "/b"))
+
+                queries.attachCategory(workId = workA, categoryId = categoryId)
+                queries.attachCategory(workId = workB, categoryId = categoryId)
+                val repository = CategoryRepository(database, dispatcher)
+                val library = LibraryRepository(database, dispatcher)
+                val key = CategoryKey(kind = MediaKind.MANGA, name = "Reading")
+                val keyA = WorkKey(sourceId = 1L, path = "/a")
+                val keyB = WorkKey(sourceId = 1L, path = "/b")
+
+                repository.rearrangeCategory(key = key, orderedWorkKeys = listOf(keyA, keyB))
+                repository.saveCategory(key, checkNotNull(repository.getCategory(key)).copy(flags = 1))
+                val manualPositions =
+                    library
+                        .fullSnapshot()
+                        .works
+                        .associate { record -> record.work.key to record.categoryPositions }
+
+                val isSorted =
+                    repository.saveCategory(key, checkNotNull(repository.getCategory(key)).copy(mangaSort = 'a'))
+                val sortedPositions =
+                    library
+                        .fullSnapshot()
+                        .works
+                        .associate { record -> record.work.key to record.categoryPositions }
+
+                val isManualAgain =
+                    repository.saveCategory(
+                        key = key,
+                        record = checkNotNull(repository.getCategory(key)).copy(mangaSort = null),
+                    )
+                val reopened = library.fullSnapshot()
+
+                assertTrue(isSorted)
+                assertTrue(isManualAgain)
+                assertEquals(mapOf(keyA to mapOf(key to 0), keyB to mapOf(key to 1)), manualPositions)
+                assertEquals(mapOf(keyA to emptyMap(), keyB to emptyMap<CategoryKey, Int>()), sortedPositions)
+                assertTrue(reopened.works.all { record -> record.categoryPositions.isEmpty() })
+                assertNull(reopened.categories.single().mangaSort)
             }
         }
 }

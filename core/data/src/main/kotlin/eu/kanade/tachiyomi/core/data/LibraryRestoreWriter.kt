@@ -67,7 +67,7 @@ internal class LibraryRestoreWriter(
                     .executeAsList()
                     .associateBy { CategoryKey(kind = MediaKind.valueOf(it.kind), name = it.name) }
 
-            val categoryIds =
+            val categories =
                 if (options.isRestoreCategories) {
                     restoreCategories(state.categories, existingByKey)
                 } else {
@@ -78,7 +78,7 @@ internal class LibraryRestoreWriter(
                 if (options.isRestoreLibrary) {
                     restoreWorks(
                         works = state.works,
-                        categoryIds = categoryIds,
+                        categories = categories,
                         isRestoreCategories = options.isRestoreCategories,
                         ignored = ignored,
                     )
@@ -100,7 +100,7 @@ internal class LibraryRestoreWriter(
 
     private fun restoreWorks(
         works: List<WorkRecord>,
-        categoryIds: Map<CategoryKey, Long>,
+        categories: Map<CategoryKey, RestoredCategory>,
         isRestoreCategories: Boolean,
         ignored: MutableList<RestoreIssue>,
     ): WorkRestoreTotals {
@@ -116,7 +116,7 @@ internal class LibraryRestoreWriter(
             val counts =
                 restoreWork(
                     record = record,
-                    categoryIds = categoryIds,
+                    categories = categories,
                     isRestoreCategories = isRestoreCategories,
                     ignored = ignored,
                 )
@@ -150,42 +150,14 @@ internal class LibraryRestoreWriter(
     private fun restoreCategories(
         categories: List<CategoryRecord>,
         existingByKey: Map<CategoryKey, CategoryRow>,
-    ): Map<CategoryKey, Long> {
-        val categoryIds = mutableMapOf<CategoryKey, Long>()
+    ): Map<CategoryKey, RestoredCategory> {
+        val restoredCategories = mutableMapOf<CategoryKey, RestoredCategory>()
 
         for (category in categories) {
             val key = CategoryKey(kind = category.kind, name = category.name)
             val existing = existingByKey[key]
-            val categoryId =
-                existing?.id
-                    ?: run {
-                        queries.insertCategoryRecord(
-                            name = category.name,
-                            kind = category.kind.name,
-                            sort_order = category.order.toLong(),
-                            flags = category.flags.toLong(),
-                            manga_sort = category.mangaSort?.toString(),
-                            parent_name = null,
-                            tracker_status = category.trackerStatus.toLong(),
-                            update_interval = category.updateInterval.toLong(),
-                            update_last_run = category.updateLastRun,
-                            date_added = category.dateAdded,
-                            date_modified = category.dateModified,
-                        )
-                        val query =
-                            queries.categoryByNameKind(
-                                name = category.name,
-                                kind = category.kind.name,
-                            )
-                        val inserted =
-                            checkNotNull(query.executeAsOneOrNull()) {
-                                "Inserted category is missing: ${category.kind}:${category.name}"
-                            }
 
-                        inserted.id
-                    }
-
-            categoryIds[key] = categoryId
+            restoredCategories[key] = existing?.let(::reuseCategory) ?: insertCategory(category)
         }
 
         val restoredByName =
@@ -204,12 +176,67 @@ internal class LibraryRestoreWriter(
             }
         }
 
-        return categoryIds
+        return restoredCategories
+    }
+
+    private fun reuseCategory(existing: CategoryRow): RestoredCategory {
+        val isManual = existing.manga_sort == null
+        val positionBase =
+            if (isManual) {
+                val maxPosition =
+                    queries
+                        .maxWorkCategoryPosition(category_id = existing.id)
+                        .executeAsOne()
+                        .max_position
+
+                (maxPosition ?: -1L) + 1L
+            } else {
+                0L
+            }
+
+        return RestoredCategory(
+            id = existing.id,
+            isCreated = false,
+            isManualExisting = isManual,
+            positionBase = positionBase,
+        )
+    }
+
+    private fun insertCategory(category: CategoryRecord): RestoredCategory {
+        queries.insertCategoryRecord(
+            name = category.name,
+            kind = category.kind.name,
+            sort_order = category.order.toLong(),
+            flags = category.flags.toLong(),
+            manga_sort = category.mangaSort?.toString(),
+            parent_name = null,
+            tracker_status = category.trackerStatus.toLong(),
+            update_interval = category.updateInterval.toLong(),
+            update_last_run = category.updateLastRun,
+            date_added = category.dateAdded,
+            date_modified = category.dateModified,
+        )
+        val query =
+            queries.categoryByNameKind(
+                name = category.name,
+                kind = category.kind.name,
+            )
+        val inserted =
+            checkNotNull(query.executeAsOneOrNull()) {
+                "Inserted category is missing: ${category.kind}:${category.name}"
+            }
+
+        return RestoredCategory(
+            id = inserted.id,
+            isCreated = true,
+            isManualExisting = false,
+            positionBase = 0L,
+        )
     }
 
     private fun restoreWork(
         record: WorkRecord,
-        categoryIds: Map<CategoryKey, Long>,
+        categories: Map<CategoryKey, RestoredCategory>,
         isRestoreCategories: Boolean,
         ignored: MutableList<RestoreIssue>,
     ): WorkRestoreCounts? {
@@ -225,7 +252,7 @@ internal class LibraryRestoreWriter(
                 workId = workId,
                 workKey = workKey,
                 record = record,
-                categoryIds = categoryIds,
+                categories = categories,
                 ignored = ignored,
             )
         }
@@ -739,15 +766,29 @@ internal class LibraryRestoreWriter(
         workId: Long,
         workKey: WorkKey,
         record: WorkRecord,
-        categoryIds: Map<CategoryKey, Long>,
+        categories: Map<CategoryKey, RestoredCategory>,
         ignored: MutableList<RestoreIssue>,
     ) {
-        val resolved = mutableListOf<Long>()
+        val resolved =
+            resolveMemberships(workKey = workKey, record = record, categories = categories, ignored = ignored)
+
+        if (resolved.isNotEmpty()) {
+            replaceMemberships(workId = workId, resolved = resolved, positions = record.categoryPositions)
+        }
+    }
+
+    private fun resolveMemberships(
+        workKey: WorkKey,
+        record: WorkRecord,
+        categories: Map<CategoryKey, RestoredCategory>,
+        ignored: MutableList<RestoreIssue>,
+    ): List<Pair<CategoryKey, RestoredCategory>> {
+        val resolved = mutableListOf<Pair<CategoryKey, RestoredCategory>>()
 
         for (categoryKey in record.categoryKeys) {
-            val categoryId = categoryIds[categoryKey]
+            val category = categories[categoryKey]
 
-            if (categoryId == null) {
+            if (category == null) {
                 ignored +=
                     RestoreIssue(
                         location = workLocation(workKey.sourceId, workKey.path),
@@ -756,19 +797,65 @@ internal class LibraryRestoreWriter(
                 continue
             }
 
-            if (categoryId !in resolved) {
-                resolved += categoryId
+            if (resolved.none { (_, resolvedCategory) -> resolvedCategory.id == category.id }) {
+                resolved += categoryKey to category
             }
         }
 
-        if (resolved.isNotEmpty()) {
-            queries.deleteWorkMemberships(workId)
+        return resolved
+    }
 
-            for (categoryId in resolved) {
-                queries.insertWorkCategory(work_id = workId, category_id = categoryId)
+    private fun replaceMemberships(
+        workId: Long,
+        resolved: List<Pair<CategoryKey, RestoredCategory>>,
+        positions: Map<CategoryKey, Int>,
+    ) {
+        val resolvedIds = resolved.mapTo(mutableSetOf()) { (_, category) -> category.id }
+        val existingIds =
+            queries
+                .categoriesByWork(workId)
+                .executeAsList()
+                .mapTo(mutableSetOf()) { category -> category.id }
+
+        for (existingId in existingIds) {
+            if (existingId !in resolvedIds) {
+                queries.deleteWorkCategory(work_id = workId, category_id = existingId)
+            }
+        }
+
+        for ((categoryKey, category) in resolved) {
+            if (category.id !in existingIds) {
+                val importedPosition = positions[categoryKey]
+                val position =
+                    when {
+                        category.isCreated -> {
+                            importedPosition?.toLong()
+                        }
+
+                        category.isManualExisting -> {
+                            importedPosition?.let { base -> category.positionBase + base.toLong() }
+                        }
+
+                        else -> {
+                            null
+                        }
+                    }
+
+                queries.insertWorkCategoryWithPosition(
+                    work_id = workId,
+                    category_id = category.id,
+                    position = position,
+                )
             }
         }
     }
+
+    private data class RestoredCategory(
+        val id: Long,
+        val isCreated: Boolean,
+        val isManualExisting: Boolean,
+        val positionBase: Long,
+    )
 
     private fun restoreHistory(
         workId: Long,

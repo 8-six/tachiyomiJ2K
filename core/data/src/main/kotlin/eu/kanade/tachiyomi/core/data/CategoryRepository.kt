@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.data
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -57,6 +58,48 @@ class CategoryRepository(
                         name = key.name,
                         kind = key.kind.name,
                     )
+
+                    if (record.mangaSort != null) {
+                        queries.clearCategoryPositions(category_id = existing.id)
+                    }
+
+                    true
+                }
+            }
+        }
+
+    suspend fun rearrangeCategory(
+        key: CategoryKey,
+        orderedWorkKeys: List<WorkKey>,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val category =
+                    queries
+                        .categoryByNameKind(name = key.name, kind = key.kind.name)
+                        .executeAsOneOrNull()
+
+                if (category == null) {
+                    false
+                } else {
+                    queries.clearCategoryPositions(category_id = category.id)
+
+                    for ((index, workKey) in orderedWorkKeys.withIndex()) {
+                        val work =
+                            queries
+                                .workByKey(source_id = workKey.sourceId, path = workKey.path)
+                                .executeAsOneOrNull()
+
+                        if (work != null) {
+                            queries.updateWorkCategoryPosition(
+                                position = index.toLong(),
+                                work_id = work.id,
+                                category_id = category.id,
+                            )
+                        }
+                    }
+
+                    queries.clearCategoryMangaSort(id = category.id)
                     true
                 }
             }

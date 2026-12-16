@@ -7,6 +7,8 @@ data class WorkRecord(
     val work: Work,
     val metadata: WorkMetadata = WorkMetadata(),
     val categoryKeys: List<CategoryKey> = emptyList(),
+    /** Manual positions keyed by category; a missing key means no manual position. */
+    val categoryPositions: Map<CategoryKey, Int> = emptyMap(),
     val chapters: List<Chapter> = emptyList(),
     val history: List<HistoryRecord> = emptyList(),
     val tracking: List<TrackingRecord> = emptyList(),

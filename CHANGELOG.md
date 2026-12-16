@@ -444,6 +444,9 @@ All notable changes to Tachi are recorded here. The format follows
 - Debug ("Tachi Debug") and nightly ("Tachi Nightly") builds install beside the release build and
   have tinted launcher icons.
 
+- The manual order of works in each category is stored and imported from the TachiyomiJ2K database.
+  Importing into a category that already exists keeps its order and adds the new works at the end.
+
 ### Fixed
 
 - Library refresh on resume (`:feature:library`): `LibraryEvent.Resumed` leaves the reducer state

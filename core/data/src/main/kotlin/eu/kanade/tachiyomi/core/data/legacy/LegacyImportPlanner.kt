@@ -34,6 +34,7 @@ internal class LegacyImportPlanner {
             rows = reader.readRows(table = "mangas_categories"),
             accumulator = accumulator,
         )
+        mapLegacyCategoryOrders(catalog = categoryCatalog, accumulator = accumulator)
         mapLegacyHistory(
             rows = reader.readRows(table = "history", orderBy = "history_id"),
             accumulator = accumulator,

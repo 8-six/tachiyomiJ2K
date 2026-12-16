@@ -74,6 +74,7 @@ CREATE INDEX category_order ON category(kind, sort_order, name);
 CREATE TABLE work_category (
     work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
     category_id INTEGER NOT NULL REFERENCES category(id) ON DELETE CASCADE,
+    position INTEGER,
     PRIMARY KEY(work_id, category_id)
 );
 
@@ -232,13 +233,28 @@ INSERT OR IGNORE INTO category(
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 categoriesByWork:
-SELECT category.* FROM category
+SELECT category.*, work_category.position AS position FROM category
 JOIN work_category ON work_category.category_id = category.id
 WHERE work_category.work_id = ?
 ORDER BY category.kind, category.sort_order, category.name;
 
 insertWorkCategory:
 INSERT OR IGNORE INTO work_category(work_id, category_id) VALUES (?, ?);
+
+insertWorkCategoryWithPosition:
+INSERT OR IGNORE INTO work_category(work_id, category_id, position) VALUES (?, ?, ?);
+
+updateWorkCategoryPosition:
+UPDATE work_category SET position = ? WHERE work_id = ? AND category_id = ?;
+
+clearCategoryPositions:
+UPDATE work_category SET position = NULL WHERE category_id = ?;
+
+clearCategoryMangaSort:
+UPDATE category SET manga_sort = NULL WHERE id = ?;
+
+maxWorkCategoryPosition:
+SELECT MAX(position) AS max_position FROM work_category WHERE category_id = ?;
 
 historyByWork:
 SELECT * FROM history WHERE work_id = ? ORDER BY chapter_path;

@@ -25,7 +25,7 @@ internal class MembershipEditor(
             if (!isValid) {
                 false
             } else {
-                if (fromRow != null) {
+                if (fromRow != null && fromRow.id != toRow?.id) {
                     queries.deleteWorkCategory(work_id = work.id, category_id = fromRow.id)
                 }
 

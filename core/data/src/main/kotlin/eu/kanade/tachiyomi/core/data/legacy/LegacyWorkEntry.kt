@@ -18,6 +18,7 @@ internal class LegacyWorkEntry(
     val metadata: WorkMetadata,
 ) {
     val categoryKeys: MutableList<CategoryKey> = mutableListOf()
+    val categoryPositions: MutableMap<CategoryKey, Int> = mutableMapOf()
     val chapters: MutableList<Chapter> = mutableListOf()
     val chapterDetails: MutableList<ChapterRecord> = mutableListOf()
     val chapterPaths: MutableSet<String> = mutableSetOf()
@@ -35,6 +36,7 @@ internal class LegacyWorkEntry(
             work = work,
             metadata = metadata,
             categoryKeys = categoryKeys.toList(),
+            categoryPositions = categoryPositions.toMap(),
             chapters = chapters.toList(),
             history = history.toList(),
             tracking = tracking.toList(),

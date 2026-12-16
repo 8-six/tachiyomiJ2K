@@ -68,11 +68,20 @@ internal class LibrarySnapshotReader(
                 favorite = row.favorite,
             )
         val metadata = mapWorkMetadata(queries, row)
+        val categories = queries.categoriesByWork(row.id).executeAsList()
         val categoryKeys =
-            queries
-                .categoriesByWork(row.id)
-                .executeAsList()
-                .map { CategoryKey(kind = MediaKind.valueOf(it.kind), name = it.name) }
+            categories.map { category ->
+                CategoryKey(kind = MediaKind.valueOf(category.kind), name = category.name)
+            }
+
+        val associationPositions =
+            categories.mapNotNull { category ->
+                category.position?.let { position ->
+                    CategoryKey(kind = MediaKind.valueOf(category.kind), name = category.name) to position.toInt()
+                }
+            }
+
+        val categoryPositions = associationPositions.toMap()
 
         val chapterRows = queries.chapters(row.id).executeAsList()
         val chapters = chapterRows.map { chapter -> mapChapter(chapter, kind) }
@@ -86,6 +95,7 @@ internal class LibrarySnapshotReader(
             work = work,
             metadata = metadata,
             categoryKeys = categoryKeys,
+            categoryPositions = categoryPositions,
             chapters = chapters,
             history = history,
             tracking = tracking,

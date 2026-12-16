@@ -49,7 +49,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
 | D-74 | core:backup          | Backup preferences use typed batched stores, J2K conversions and privacy gates    | correctness |
 | D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
-| D-76 | core:data            | Legacy import reports custom info and covers stored outside tachiyomi.db          | limitation  |
+| D-76 | core:data            | Legacy import maps manual order and reports gaps outside tachiyomi.db             | limitation  |
 | D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
 | D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
 | D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
@@ -1259,26 +1259,53 @@ WorkManager, notifications and the notified set are wired.
 
 ## core:data
 
-### D-76 Legacy import reports custom info and covers stored outside tachiyomi.db
+### D-76 Legacy import maps manual order and reports gaps outside tachiyomi.db
 
-- **J2K**: `CustomMangaManager.kt:15` stores edited title, author, artist, description, genres and
-  status in `edits.json` under `Context.getExternalFilesDir(null)` and loads it at startup;
-  `CoverCache.kt:157` stores custom covers in a cache directory keyed by
-  `DiskUtil.hashKeyForDisk(manga.id.toString())`, outside the SQLite database.
-- **Tachi**: `LegacyDatabaseImport` reads only `tachiyomi.db` and never reads, imports or deletes
-  `edits.json` or the custom cover cache; v29 and v30 imports always report
-  `LegacyImportLimitation.CUSTOM_INFO_AND_COVERS`. Custom info and covers that already exist in
-  Tachi's own database stay covered by backup and restore.
-- **Why**: these edits live in external files keyed by J2K manga ids, not in `tachiyomi.db`;
-  importing them during the legacy database import would go beyond the database contract and could
-  attach edits to the wrong work when only source and URL are preserved.
-- **Evidence**: `LegacyDatabaseImportTest`, `LegacyDatabaseImportErrorsTest` and
-  `AndroidLegacyDatabaseSourceTest`; targeted `:core:data:unitTest` (109 tests, BUILD SUCCESSFUL in
-  3s) and `:app:unitTest` (100 tests, BUILD SUCCESSFUL in 19s) passed on 2026-12-16 (logs
-  `/tmp/opencode/a5-rereview-core-data-unitTest.log` and
-  `/tmp/opencode/a5-rereview-app-unitTest.log`). No device run.
+- **J2K**: `CategoryTypeMapping.kt:95-106` parses `categories.manga_order` as a sort letter or a `/`
+  separated manga id list, and `LibraryPresenter.kt:1653` (`rearrangeCategory`) stores the dragged
+  order there; `LibraryPresenter.kt:764` keeps the last occurrence when an id repeats;
+  `LibraryPresenter.kt:1672` (`moveMangaToCategory`) appends moved ids. `CustomMangaManager.kt:15`
+  stores edited title, author, artist, description, genres and status in `edits.json` under
+  `Context.getExternalFilesDir(null)` and loads it at startup; `CoverCache.kt:157` stores custom
+  covers in a cache directory keyed by `DiskUtil.hashKeyForDisk(manga.id.toString())`, outside the
+  SQLite database. The Default category keeps its manual order in the `default_manga_order`
+  preference as `/` separated legacy manga ids.
+- **Tachi**: v29 and v30 import maps numeric `manga_order` lists to `work_category.position` after
+  translating legacy manga ids, uses the last occurrence index of repeated ids and then compacts the
+  accepted positions, ignores unknown or outside-category ids without failing, and no longer reports
+  a manual-order issue for imported lists. `WorkRecord.categoryPositions` exposes positions when
+  category associations are read. `CategoryRepository.rearrangeCategory` rewrites a category's order
+  transactionally and clears `manga_sort`; `saveCategory` with a non-null `manga_sort` clears all
+  positions in the same transaction, so switching back to manual order does not revive the old
+  order. Restore keeps imported positions for categories it creates; for an existing manual category
+  (`manga_sort` null) it appends new associations after existing ones using a per-category base of
+  `MAX(position) + 1` calculated once before insertion (0 when there are no positions); for an
+  existing sorted category it leaves new associations without positions so the destination sort
+  wins. Positions of associations that already exist never change. J2K's backup format has no field
+  for this per-category order, so Tachi keeps the format unchanged and backup/restore does not carry
+  positions. `LegacyDatabaseImport` reads only `tachiyomi.db` and never reads, imports or deletes
+  `edits.json`, the custom cover cache or the `default_manga_order` preference; v29 and v30 imports
+  always report `LegacyImportLimitation.CUSTOM_INFO_AND_COVERS`. Custom info and covers that already
+  exist in Tachi's own database stay covered by backup and restore.
+- **Why**: database order lists translate to imported work rows and remain useful on migration;
+  these edits and preferences live in external files or preference keys keyed by J2K manga ids, not
+  in `tachiyomi.db`, so importing them during the legacy database import would go beyond the
+  database contract and could attach data to the wrong work when only source and URL are preserved.
+  Changing the backup format would break parity with J2K backups. Appending restored works after
+  existing manual positions avoids colliding with the destination's order without rewriting
+  associations that already exist.
+- **Evidence**: `LegacyDatabaseImportTest`, `LegacyDatabaseImportIgnoredTest`,
+  `LegacyDatabaseImportOrderTest`, `LegacyDatabaseImportErrorsTest`, `LibraryMigrationTest`,
+  `CategoryRepositoryTest`, `LibraryMembershipOperationsTest` and `LibraryRestoreTest`; targeted
+  tests for `:core:database`, `:core:data` and `:core:backup` plus
+  `:core:database:verifyMainTachiDatabaseMigration` passed on 2026-12-16.
+  `AndroidLegacyDatabaseSourceTest` was not rerun; no device run.
 - **Risk**: after importing only `tachiyomi.db`, custom titles, descriptions, genres, status and
-  custom covers from J2K are missing until the user edits them again or restores a backup.
+  custom covers from J2K are missing until the user edits them again or restores a backup; the
+  Default category manual order is not imported, and positions for works not yet in Tachi's database
+  are absent after restoring a J2K backup. A work added later to a manual category has no position
+  and appears last in Tachi, while in J2K it appears first when added through the category selector
+  and last when dragged.
 
 ### D-77 Legacy import omits novel_plugin_storage entries
 

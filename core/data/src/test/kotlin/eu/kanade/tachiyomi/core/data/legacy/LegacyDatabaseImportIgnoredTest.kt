@@ -55,7 +55,7 @@ class LegacyDatabaseImportIgnoredTest {
                 assertEquals(0, report.highlights)
                 assertEquals(0, report.mergedMembers)
                 assertEquals(0, report.searchMetadata)
-                assertEquals(23, report.ignored.size)
+                assertEquals(22, report.ignored.size)
                 assertStructureIssues(report.ignored)
                 assertStructureSnapshot(snapshot)
             }
@@ -398,7 +398,6 @@ class LegacyDatabaseImportIgnoredTest {
                     "missing parent category 999" to 1,
                     "category parent cycle" to 2,
                     "parent category 10 has different kind NOVEL" to 1,
-                    "manual manga order list is not imported" to 1,
                     "empty work url" to 1,
                     "unknown content type 7" to 1,
                     "duplicate work" to 1,

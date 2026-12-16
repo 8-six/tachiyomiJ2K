@@ -116,6 +116,42 @@ class LibraryMembershipOperationsTest {
         }
 
     @Test
+    fun `editing work categories keeps manual positions of continuing associations`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val editor = LibraryEditingRepository(database, dispatcher)
+                val categories = CategoryRepository(database, dispatcher)
+                val workId = queries.insertWorkRow(WorkSeed())
+                val aId = queries.insertCategoryRow(name = "A", kind = MediaKind.MANGA)
+                val bId = queries.insertCategoryRow(name = "B", kind = MediaKind.MANGA)
+
+                queries.insertCategoryRow(name = "C", kind = MediaKind.MANGA)
+                queries.attachCategory(workId = workId, categoryId = aId)
+                queries.attachCategory(workId = workId, categoryId = bId)
+                val key = WorkKey(sourceId = 1L, path = "/work")
+                val a = CategoryKey(kind = MediaKind.MANGA, name = "A")
+                val b = CategoryKey(kind = MediaKind.MANGA, name = "B")
+                val c = CategoryKey(kind = MediaKind.MANGA, name = "C")
+
+                categories.rearrangeCategory(key = a, orderedWorkKeys = listOf(key))
+                categories.rearrangeCategory(key = b, orderedWorkKeys = listOf(key))
+                val isMovedWithinA = editor.moveWork(key, from = a, to = a)
+                val isMovedToC = editor.moveWork(key, from = b, to = c)
+                val snapshot = LibraryRepository(database, dispatcher).fullSnapshot()
+                val record = snapshot.works.single()
+
+                assertTrue(isMovedWithinA)
+                assertTrue(isMovedToC)
+                assertEquals(setOf(a, c), record.categoryKeys.toSet())
+                assertEquals(mapOf(a to 0), record.categoryPositions)
+            }
+        }
+
+    @Test
     fun `adding a new work inserts it with categories and favorite set`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

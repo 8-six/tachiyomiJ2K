@@ -30,7 +30,18 @@ internal fun mapLegacyCategories(
             entry.record.copy(parentName = parentName)
         }
 
-    return LegacyCategoryCatalog(categories = categories, keysByLegacyId = keysByLegacyId)
+    val manualOrderEntries =
+        entries.mapNotNull { entry ->
+            entry.manualOrderIds?.let { manualOrderIds -> entry.legacyId to manualOrderIds }
+        }
+
+    val manualOrdersByLegacyId = manualOrderEntries.toMap()
+
+    return LegacyCategoryCatalog(
+        categories = categories,
+        keysByLegacyId = keysByLegacyId,
+        manualOrdersByLegacyId = manualOrdersByLegacyId,
+    )
 }
 
 private fun mapLegacyCategory(
@@ -61,20 +72,13 @@ private fun mapLegacyCategory(
 
     val categoryKey = checkNotNull(key)
     val rawOrder = row.optionalText("manga_order")
-    val (mangaSort, hasManualList) = parseMangaOrder(rawOrder)
-
-    if (hasManualList) {
-        ignored +=
-            RestoreIssue(
-                location = location,
-                reason = "manual manga order list is not imported",
-            )
-    }
+    val (mangaSort, manualOrderIds) = parseMangaOrder(rawOrder)
 
     return CategoryEntry(
         legacyId = legacyId,
         key = categoryKey,
         parentId = row.requireLong("parent_id"),
+        manualOrderIds = manualOrderIds,
         record =
             CategoryRecord(
                 name = name,
@@ -92,11 +96,11 @@ private fun mapLegacyCategory(
     )
 }
 
-private fun parseMangaOrder(raw: String?): Pair<Char?, Boolean> =
+private fun parseMangaOrder(raw: String?): Pair<Char?, List<Long>?> =
     when {
-        raw.isNullOrBlank() -> 'a' to false
-        raw.first().isLetter() -> raw.first() to false
-        else -> null to true
+        raw.isNullOrBlank() -> 'a' to null
+        raw.first().isLetter() -> raw.first() to null
+        else -> null to raw.split("/").mapNotNull { token -> token.toLongOrNull() }
     }
 
 private fun resolveParent(
@@ -167,5 +171,6 @@ private data class CategoryEntry(
     val legacyId: Long,
     val key: CategoryKey,
     val parentId: Long,
+    val manualOrderIds: List<Long>?,
     val record: CategoryRecord,
 )

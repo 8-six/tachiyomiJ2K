@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
+import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.MainViewModel
 
 @Stable
@@ -23,6 +24,8 @@ import eu.kanade.tachiyomi.ui.main.MainViewModel
 @DependencyGraph(AppScope::class)
 interface AppGraph {
     val mainViewModel: MainViewModel
+
+    val legacyImportViewModel: LegacyImportViewModel
 
     val extensionStartup: ExtensionStartup
 

@@ -82,6 +82,11 @@ class LegacyImportDialogContentScreenshotTest {
         capture(state = LegacyImportUiState.Failed(error = LegacyImportError.UnsupportedVersion(version = 31)))
     }
 
+    @Test
+    fun `not found english light`() {
+        capture(state = LegacyImportUiState.NotFound)
+    }
+
     private fun capture(
         state: LegacyImportUiState,
         darkTheme: Boolean = false,

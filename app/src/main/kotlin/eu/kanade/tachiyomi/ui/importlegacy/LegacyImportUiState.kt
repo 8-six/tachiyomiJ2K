@@ -28,6 +28,8 @@ sealed interface LegacyImportUiState {
         val error: LegacyImportError,
     ) : LegacyImportUiState
 
+    data object NotFound : LegacyImportUiState
+
     data object Dismissed : LegacyImportUiState
 }
 
@@ -56,7 +58,11 @@ private fun LegacyImportUiState.reduceDismissRequested(): LegacyImportUiState =
     if (this == LegacyImportUiState.Importing) this else LegacyImportUiState.Dismissed
 
 private fun LegacyImportUiState.reduceCloseClicked(): LegacyImportUiState =
-    if (this is LegacyImportUiState.Done || this is LegacyImportUiState.Failed) {
+    if (
+        this is LegacyImportUiState.Done ||
+        this is LegacyImportUiState.Failed ||
+        this == LegacyImportUiState.NotFound
+    ) {
         LegacyImportUiState.Dismissed
     } else {
         this
@@ -71,7 +77,19 @@ private fun LegacyImportUiState.reduceAutoCheckCompleted(check: LegacyImportChec
 private fun LegacyImportUiState.reduceCheckCompleted(check: LegacyImportCheck): LegacyImportUiState {
     if (this !is LegacyImportUiState.Checking) return this
 
-    return check.toState()
+    return when (check) {
+        LegacyImportCheck.Absent -> {
+            LegacyImportUiState.NotFound
+        }
+
+        is LegacyImportCheck.Available -> {
+            LegacyImportUiState.Available(works = check.works, categories = check.categories)
+        }
+
+        is LegacyImportCheck.Failed -> {
+            LegacyImportUiState.Failed(error = check.error)
+        }
+    }
 }
 
 private fun LegacyImportUiState.reduceImportCompleted(result: LegacyImportResult): LegacyImportUiState {

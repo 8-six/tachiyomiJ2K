@@ -24,6 +24,8 @@ internal class FakeLegacyImport : LegacyImport {
 
     var importFailure: Throwable? = null
 
+    var onImport: suspend () -> Unit = {}
+
     var importGate: CompletableDeferred<Unit>? = null
 
     val checkGates = mutableMapOf<Int, CompletableDeferred<LegacyImportCheck>>()
@@ -45,6 +47,7 @@ internal class FakeLegacyImport : LegacyImport {
         importCalls += 1
         importFailure?.let { error -> throw error }
         importGate?.await()
+        onImport()
 
         return importResult
     }

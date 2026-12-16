@@ -5,6 +5,10 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_general_summary">Start screen, shortcuts, language, updates</string>
     <string name="settings_appearance_summary">Theme, style, manga page, navigation</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_advanced_summary">Legacy import</string>
+    <string name="settings_import_legacy">Import from TachiyomiJ2K</string>
+    <string name="settings_import_legacy_summary">Import works, chapters and categories from tachiyomi.db</string>
     <string name="back">Back</string>
     <string name="starting_screen">Starting screen</string>
     <string name="last_used_library_recents">Last used (Library or Recents)</string>

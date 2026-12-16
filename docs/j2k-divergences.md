@@ -1427,23 +1427,32 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: J2K opens `tachiyomi.db` as its own database (`DbOpenCallback.kt:27`), so it has no
   first-open import prompt; not re-checked for an equivalent dismissal preference.
-- **Tachi**: the first-open check keeps the initial state dismissed and only moves to `Available` or
-  `Failed` when the legacy database check runs; it stays dismissed without calling `check()` when
-  `legacy_import_prompt_dismissed` is `true` (`PreferenceStore.getBoolean`), when
-  `LibraryRepository.hasFavoriteWorks()` is `true`, or when reading the preference or favorites
-  fails (the exception is logged with its stack trace). When `check()` reports that `tachiyomi.db`
-  is absent, the state also stays dismissed. `Checking` is shown only for the manual `OpenManually`
-  event. "Not now" and a successful import persist `legacy_import_prompt_dismissed=true`; closing
-  `Available` with Back/outside tap, closing `Failed`, or failing to import leaves it unset. The key
-  is a local constant in `LegacyImportViewModel`, outside `PreferenceKeys` and J2K preference
-  parity.
+- **Tachi**: `MainScreen` hosts `LegacyImportDialog` once inside `TachiTheme`, above every
+  destination. `AppGraph` exposes `LegacyImportViewModel`, created through the Activity
+  `ViewModelStore` like `MainViewModel`, so the first-open check runs once when that ViewModel is
+  created; rotation or Activity recreation with the retained ViewModel neither repeats the check nor
+  interrupts an import in progress, which stays in `Importing`. The automatic check keeps the
+  initial state dismissed and only moves to `Available` or `Failed` when the legacy database check
+  runs; it stays dismissed without calling `check()` when `legacy_import_prompt_dismissed` is `true`
+  (`PreferenceStore.getBoolean`), when `LibraryRepository.hasFavoriteWorks()` is `true`, or when
+  reading the preference or favorites fails (the exception is logged with its stack trace). When
+  `check()` reports that `tachiyomi.db` is absent, the automatic state also stays dismissed.
+  `Checking` is shown only for the manual `OpenManually` event. "Not now" and a successful import
+  persist `legacy_import_prompt_dismissed=true`; closing `Available` with Back/outside tap, closing
+  `Failed`, or failing to import leaves it unset. After a successful import, `MainScreen` signals
+  the Library entry, which sends `LibraryEvent.Resumed`, so the Library shows the imported works
+  without restarting the app. The key is a local constant in `LegacyImportViewModel`, outside
+  `PreferenceKeys` and J2K preference parity.
 - **Why**: Tachi needs to remember a prompt that J2K never had without changing J2K's preference
   schema or parity tables, and startup must not crash or flash a dialog for users who dismissed it,
-  have favorites, lack the legacy file or hit unreadable storage.
+  have favorites, lack the legacy file or hit unreadable storage. Retaining the import ViewModel
+  keeps one in-progress import and one automatic check across configuration changes, and signalling
+  the Library entry refreshes it while the dialog overlays an active screen.
 - **Evidence**: `LegacyImportViewModelTest` (initial dismissed state, silent automatic states,
-  favorite/stored dismissal/absent, log captures, manual paths and races) and the existing
-  `PreferenceParityTest` table; unit tests, lint, ktlint and detekt of `:app` and `:core:data`
-  passed on 2026-12-16. No device run.
+  favorite/stored dismissal/absent, log captures, manual paths and races), `MainScreenTest` (first
+  open over the Library, silent states, "Not now" and manual entry, recreation while importing,
+  Settings → Advanced path, Library refresh after import) and the existing `PreferenceParityTest`
+  table. No device run.
 - **Risk**: a J2K backup does not carry this Tachi-only dismissal, so a fresh Tachi install with the
   legacy database present and no favorites asks once.
 
@@ -1453,23 +1462,27 @@ WorkManager, notifications and the notified set are wired.
   owns `tachiyomi.db` directly.
 - **Tachi**: `LegacyImportDialog`/`LegacyImportDialogContent` show a Material 3 `AlertDialog` with
   EN and pt-BR strings for title, body, actions, indeterminate checking/importing progress, success,
-  failure and every typed `LegacyImportError` (`Locked`, `Corrupt`, `UnsupportedVersion(version)`,
-  `MissingSchema`, `Io`, `InvalidData`); counted nouns use Android plurals for works, categories,
-  chapters and ignored items, so English plural sentences match SPEC and pt-BR success reads
-  `Importação concluída: %1$s, %2$s e %3$s.`. Generic safe messages avoid showing paths or raw
-  `reason`/`message` fields. `Importing` hides actions and blocks back/outside dismissal.
-  `OpenManually` re-runs the check ignoring dismissal and favorites, shows `Checking`, dismisses
-  silently when the legacy database is absent, and does not persist dismissal. Unexpected
-  check/import exceptions are logged before mapping to `Io`, and cancellation rethrows. The Settings
-  → Advanced entry point is not wired in this part and will call `OpenManually` once the shell is
-  integrated.
+  failure, manual not-found message and every typed `LegacyImportError` (`Locked`, `Corrupt`,
+  `UnsupportedVersion(version)`, `MissingSchema`, `Io`, `InvalidData`); counted nouns use Android
+  plurals for works, categories, chapters and ignored items, so English plural sentences match SPEC
+  and pt-BR success reads `Importação concluída: %1$s, %2$s e %3$s.`. Generic safe messages avoid
+  showing paths or raw `reason`/`message` fields. `Importing` hides actions and blocks back/outside
+  dismissal. `OpenManually` re-runs the check ignoring dismissal and favorites, shows `Checking`,
+  enters `NotFound` with a short localized message and Close when the legacy database is absent (the
+  automatic check still dismisses silently), and does not persist dismissal. Unexpected check/import
+  exceptions are logged before mapping to `Io`, and cancellation rethrows. Settings → Advanced has
+  one "Import from TachiyomiJ2K" item whose `onImportLegacy` callback rises through `SettingsScreen`
+  and `TachiNavDisplay` to `MainScreen`, which sends `OpenManually`; `:feature:settings` does not
+  depend on `:core:data`.
 - **Why**: legacy database failures are local user-facing states and must be translatable and safe;
-  the manual path must remain reachable after "Not now" and must not be blocked by favorites.
+  the manual path must remain reachable after "Not now" and must not be blocked by favorites, and a
+  manual open without an old library must give visible feedback instead of doing nothing.
 - **Evidence**: `LegacyImportUiStateTest`, `LegacyImportViewModelTest`,
-  `LegacyImportDialogContentTest` and `LegacyImportDialogContentScreenshotTest` (EN and pt-BR,
-  light, dark, AMOLED, font scale 2.0). No device run.
-- **Risk**: until the shell/settings wiring lands, no screen invokes the dialog; the manual flow
-  exists only as the `OpenManually` ViewModel event. Untranslated locales fall back to English.
+  `LegacyImportDialogContentTest`, `LegacyImportDialogContentScreenshotTest`,
+  `SettingsAdvancedContentTest`, `SettingsAdvancedContentScreenshotTest` (EN and pt-BR, light, dark,
+  font scale 2.0) and `MainScreenTest` cover the manual path and not-found message. No device run.
+- **Risk**: the not-found message is not persisted, so repeating the manual command shows it again.
+  Untranslated locales fall back to English.
 
 ## Platform
 

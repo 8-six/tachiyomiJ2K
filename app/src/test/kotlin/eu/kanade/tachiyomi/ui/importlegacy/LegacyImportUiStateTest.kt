@@ -12,6 +12,7 @@ class LegacyImportUiStateTest {
     private val report = legacyImportReport(ignored = 1)
     private val done = LegacyImportUiState.Done(report = report)
     private val failed = LegacyImportUiState.Failed(error = LegacyImportError.Locked)
+    private val notFound = LegacyImportUiState.NotFound
     private val states =
         listOf(
             LegacyImportUiState.Checking,
@@ -19,6 +20,7 @@ class LegacyImportUiStateTest {
             importing,
             done,
             failed,
+            notFound,
             LegacyImportUiState.Dismissed,
         )
 
@@ -59,10 +61,14 @@ class LegacyImportUiStateTest {
     }
 
     @Test
-    fun `close clicked dismisses done and failed`() {
+    fun `close clicked dismisses done failed and not found`() {
         for (state in states) {
             val expected =
-                if (state is LegacyImportUiState.Done || state is LegacyImportUiState.Failed) {
+                if (
+                    state is LegacyImportUiState.Done ||
+                    state is LegacyImportUiState.Failed ||
+                    state == notFound
+                ) {
                     LegacyImportUiState.Dismissed
                 } else {
                     state
@@ -107,7 +113,7 @@ class LegacyImportUiStateTest {
         val error = LegacyImportError.InvalidData("bad row")
 
         assertEquals(
-            LegacyImportUiState.Dismissed,
+            notFound,
             LegacyImportUiState.Checking.reduce(
                 LegacyImportEvent.CheckCompleted(LegacyImportCheck.Absent),
             ),

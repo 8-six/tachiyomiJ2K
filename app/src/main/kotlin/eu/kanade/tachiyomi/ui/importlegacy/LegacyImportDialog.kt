@@ -100,6 +100,13 @@ private fun LegacyImportBody(state: LegacyImportUiState) {
             LegacyImportFailed(error = state.error)
         }
 
+        LegacyImportUiState.NotFound -> {
+            Text(
+                text = stringResource(R.string.legacy_import_not_found),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
         LegacyImportUiState.Dismissed -> {}
     }
 }
@@ -178,6 +185,7 @@ private fun LegacyImportConfirmButton(
 
         is LegacyImportUiState.Done,
         is LegacyImportUiState.Failed,
+        LegacyImportUiState.NotFound,
         -> {
             TextButton(onClick = { onEvent(LegacyImportEvent.CloseClicked) }) {
                 Text(stringResource(R.string.legacy_import_action_close))

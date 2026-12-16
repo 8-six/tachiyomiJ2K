@@ -263,6 +263,28 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
+    fun `not found shows the message and reports close`() {
+        val events = mutableListOf<LegacyImportEvent>()
+
+        show(state = LegacyImportUiState.NotFound, onEvent = { events += it })
+        composeRule.onNodeWithText(localized(R.string.legacy_import_not_found)).assertIsDisplayed()
+        composeRule.onNodeWithText(localized(R.string.legacy_import_action_import)).assertDoesNotExist()
+        composeRule.onNodeWithText(localized(R.string.legacy_import_action_not_now)).assertDoesNotExist()
+        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).performClick()
+
+        assertEquals(listOf<LegacyImportEvent>(LegacyImportEvent.CloseClicked), events)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun `not found in brazilian portuguese reads the localized message`() {
+        show(state = LegacyImportUiState.NotFound)
+
+        composeRule.onNodeWithText(localized(R.string.legacy_import_not_found)).assertIsDisplayed()
+        composeRule.onNodeWithText(localized(R.string.legacy_import_action_close)).assertIsDisplayed()
+    }
+
+    @Test
     fun `dismissed renders no dialog`() {
         show(state = LegacyImportUiState.Dismissed)
 

@@ -7,11 +7,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
+@Suppress("LongParameterList") // Section, state and navigation/import callbacks are stable Compose parameters.
 @Composable
 fun SettingsScreen(
     section: SettingsSection,
     viewModel: SettingsViewModel,
     onSectionSelect: (SettingsSection) -> Unit,
+    onImportLegacy: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -39,6 +41,14 @@ fun SettingsScreen(
             SettingsAppearanceContent(
                 state = state,
                 onEvent = viewModel::onEvent,
+                onBack = onBack,
+                modifier = modifier,
+            )
+        }
+
+        SettingsSection.ADVANCED -> {
+            SettingsAdvancedContent(
+                onImportLegacy = onImportLegacy,
                 onBack = onBack,
                 modifier = modifier,
             )

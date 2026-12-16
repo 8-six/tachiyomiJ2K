@@ -35,6 +35,7 @@
     <string name="legacy_import_importing">Importando biblioteca…</string>
     <string name="legacy_import_done">Importação concluída: %1$s, %2$s e %3$s.</string>
     <string name="legacy_import_failed">Falha ao importar: %1$s</string>
+    <string name="legacy_import_not_found">Nenhuma biblioteca do TachiyomiJ2K foi encontrada.</string>
     <plurals name="legacy_import_works">
         <item quantity="one">%1$d obra</item>
         <item quantity="other">%1$d obras</item>

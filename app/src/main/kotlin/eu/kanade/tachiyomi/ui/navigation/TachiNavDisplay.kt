@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
+import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
@@ -50,13 +52,18 @@ import eu.kanade.tachiyomi.ui.main.screens.HistoryScreen
 import eu.kanade.tachiyomi.ui.main.screens.RecentsScreen
 import eu.kanade.tachiyomi.ui.main.screens.UpdatesScreen
 import eu.kanade.tachiyomi.ui.main.startDestination
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
+@Suppress("LongParameterList") // Graph, state and navigation/import callbacks are stable Compose parameters.
 @Composable
 fun TachiNavDisplay(
     graph: AppGraph,
     state: MainUiState,
     onEvent: (MainEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onImportLegacy: () -> Unit = {},
+    libraryReloadEvents: Flow<Unit> = emptyFlow(),
 ) {
     val context = LocalContext.current
     val startRoute =
@@ -117,6 +124,8 @@ fun TachiNavDisplay(
                         graph = graph,
                         backStack = backStack,
                         onBack = handleBack,
+                        onImportLegacy = onImportLegacy,
+                        libraryReloadEvents = libraryReloadEvents,
                     )
                 },
         )
@@ -197,19 +206,35 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
+    onImportLegacy: () -> Unit,
+    libraryReloadEvents: Flow<Unit>,
 ) {
-    libraryEntry(graph = graph, backStack = backStack)
-    shellEntries(graph = graph, backStack = backStack, onBack = onBack)
+    libraryEntry(graph = graph, backStack = backStack, libraryReloadEvents = libraryReloadEvents)
+    shellEntries(
+        graph = graph,
+        backStack = backStack,
+        onBack = onBack,
+        onImportLegacy = onImportLegacy,
+    )
     detailEntries(graph = graph, backStack = backStack)
 }
 
 private fun EntryProviderScope<NavKey>.libraryEntry(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    libraryReloadEvents: Flow<Unit>,
 ) {
     entry<LibraryRoute> {
+        val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
+
+        LaunchedEffect(libraryReloadEvents, libraryViewModel) {
+            libraryReloadEvents.collect {
+                libraryViewModel.onEvent(LibraryEvent.Resumed)
+            }
+        }
+
         LibraryScreen(
-            viewModel = viewModel { (graph as LibraryGraph).libraryViewModel },
+            viewModel = libraryViewModel,
             onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             modifier = Modifier.fillMaxSize(),
         )
@@ -220,6 +245,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
+    onImportLegacy: () -> Unit,
 ) {
     entry<RecentsRoute> { route ->
         RecentsScreen(
@@ -248,6 +274,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
             section = route.section,
             viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
             onSectionSelect = { section -> backStack.add(SettingsRoute(section = section)) },
+            onImportLegacy = onImportLegacy,
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
         )

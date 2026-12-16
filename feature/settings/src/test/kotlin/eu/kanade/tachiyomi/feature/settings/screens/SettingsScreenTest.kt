@@ -56,11 +56,16 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).performClick()
         composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
 
-        assertEquals(listOf(SettingsSection.GENERAL, SettingsSection.APPEARANCE), sections)
+        assertEquals(
+            listOf(SettingsSection.GENERAL, SettingsSection.APPEARANCE, SettingsSection.ADVANCED),
+            sections,
+        )
         assertEquals(1, backs)
     }
 
@@ -210,6 +215,18 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `advanced section forwards the legacy import action`() {
+        var imports = 0
+
+        show(section = SettingsSection.ADVANCED, onImportLegacy = { imports += 1 })
+
+        composeRule.onNodeWithText(string(R.string.settings_import_legacy)).performClick()
+
+        assertEquals(1, imports)
     }
 
     private fun string(
@@ -256,6 +273,7 @@ class SettingsScreenTest {
         section: SettingsSection,
         viewModel: SettingsViewModel = SettingsViewModel(preferences),
         onSectionSelect: (SettingsSection) -> Unit = {},
+        onImportLegacy: () -> Unit = {},
         onBack: () -> Unit = {},
     ) {
         composeRule.setContent {
@@ -264,6 +282,7 @@ class SettingsScreenTest {
                     section = section,
                     viewModel = viewModel,
                     onSectionSelect = onSectionSelect,
+                    onImportLegacy = onImportLegacy,
                     onBack = onBack,
                 )
             }

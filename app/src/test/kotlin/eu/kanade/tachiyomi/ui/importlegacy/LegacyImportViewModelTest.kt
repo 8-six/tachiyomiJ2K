@@ -335,13 +335,13 @@ class LegacyImportViewModelTest {
 
                 advanceUntilIdle()
 
-                assertEquals(LegacyImportUiState.Dismissed, viewModel.state.value)
+                assertEquals(LegacyImportUiState.NotFound, viewModel.state.value)
                 assertEquals(2, fixture.legacyImport.checkCalls)
 
                 firstCheck.complete(LegacyImportCheck.Available(version = 30, works = 9, categories = 9))
                 advanceUntilIdle()
 
-                assertEquals(LegacyImportUiState.Dismissed, viewModel.state.value)
+                assertEquals(LegacyImportUiState.NotFound, viewModel.state.value)
             }
         }
 
@@ -475,7 +475,7 @@ class LegacyImportViewModelTest {
         }
 
     @Test
-    fun `manual open with an absent legacy database dismisses silently`() =
+    fun `manual open with an absent legacy database reports not found`() =
         runTest(main.testDispatcher) {
             withFixture(preferences = mapOf(LEGACY_IMPORT_PROMPT_DISMISSED_KEY to true)) { fixture ->
                 fixture.legacyImport.checkResult = LegacyImportCheck.Absent
@@ -488,8 +488,12 @@ class LegacyImportViewModelTest {
 
                 advanceUntilIdle()
 
-                assertEquals(LegacyImportUiState.Dismissed, viewModel.state.value)
+                assertEquals(LegacyImportUiState.NotFound, viewModel.state.value)
                 assertEquals(1, fixture.legacyImport.checkCalls)
+
+                viewModel.onEvent(LegacyImportEvent.CloseClicked)
+
+                assertEquals(LegacyImportUiState.Dismissed, viewModel.state.value)
             }
         }
 

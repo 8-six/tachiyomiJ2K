@@ -178,7 +178,11 @@ class LegacyImportViewModel(
     private fun close() {
         val current = _state.value
 
-        if (current !is LegacyImportUiState.Done && current !is LegacyImportUiState.Failed) {
+        if (
+            current !is LegacyImportUiState.Done &&
+            current !is LegacyImportUiState.Failed &&
+            current != LegacyImportUiState.NotFound
+        ) {
             return
         }
 

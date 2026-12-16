@@ -42,6 +42,11 @@ fun SettingsMainContent(
                 summaryRes = R.string.settings_appearance_summary,
                 onClick = { onSectionSelect(SettingsSection.APPEARANCE) },
             )
+            SettingsSectionRow(
+                titleRes = R.string.settings_advanced,
+                summaryRes = R.string.settings_advanced_summary,
+                onClick = { onSectionSelect(SettingsSection.ADVANCED) },
+            )
         }
     }
 }

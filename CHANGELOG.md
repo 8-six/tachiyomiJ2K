@@ -464,6 +464,12 @@ All notable changes to Tachi are recorded here. The format follows
 - The manual order of works in each category is stored and imported from the TachiyomiJ2K database.
   Importing into a category that already exists keeps its order and adds the new works at the end.
 
+- Downloads are now wired into the app: downloads use a granted SAF tree or app-private storage,
+  fetch manga pages and novel content through registered sources with bounded file sizes, respect
+  concurrency, CBZ, tall-split and Wi-Fi-only preferences, and show progress and new-error
+  notifications. A unique background worker runs the persisted queue without pausing it on a
+  temporary network loss, and the download index is shared with library and migration code.
+
 ### Changed
 
 - Replaced the Start screen with the app shell and moved starting-tab and backup import settings

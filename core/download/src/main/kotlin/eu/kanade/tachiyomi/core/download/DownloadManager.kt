@@ -34,6 +34,9 @@ class DownloadManager(
     private val logError: (String, Throwable?) -> Unit = { message, error ->
         Logger.getLogger("TachiDownload").log(Level.WARNING, message, error)
     },
+    private val networkAllowed: () -> Boolean = { true },
+    private val concurrencyProvider: (() -> DownloadConcurrency)? = null,
+    optionsProvider: (() -> DownloadOptions)? = null,
 ) {
     private val queue = DownloadQueue()
     private val downloader =
@@ -44,6 +47,7 @@ class DownloadManager(
             queue = queue,
             source = source,
             options = options,
+            optionsProvider = optionsProvider,
         )
     private val indexedFiles = IndexedDownloadFiles(storage = storage, layout = layout)
     private val mutex = Mutex()
@@ -94,6 +98,42 @@ class DownloadManager(
             publishLocked()
             startJobs(starts)
             persistQueueLocked()
+        }
+    }
+
+    /**
+     * Re-evaluates [networkAllowed]. When the current network is blocked, active chapters return to the queue without
+     * setting the user pause flag; when it is allowed again, queued chapters resume.
+     */
+    suspend fun refreshNetworkPolicy() {
+        withActionLock {
+            val before = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+
+            if (networkAllowed()) {
+                val starts = scheduleLocked()
+                val after = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+
+                if (after != before) {
+                    publishLocked()
+                    persistQueueLocked()
+                }
+
+                startJobs(starts)
+            } else {
+                queue.requeueDownloading()
+                val active = activeJobs.values.toList()
+                val after = DownloadQueueState(tasks = queue.tasks, isPaused = queue.isPaused)
+
+                if (after != before) {
+                    publishLocked()
+
+                    for (job in active) {
+                        job.cancel()
+                    }
+
+                    persistQueueLocked()
+                }
+            }
         }
     }
 
@@ -322,10 +362,10 @@ class DownloadManager(
 
     private fun scheduleLocked(): List<Job> {
         val activeSources = activeJobs.keys.mapTo(mutableSetOf()) { key -> key.sourceId }
-        val availableSlots = concurrency.maxConcurrentSources - activeSources.size
+        val availableSlots = currentConcurrency().maxConcurrentSources - activeSources.size
         val starts = mutableListOf<Job>()
 
-        if (!queue.isPaused && availableSlots > 0) {
+        if (!queue.isPaused && networkAllowed() && availableSlots > 0) {
             for (task in queue.tasks) {
                 if (starts.size >= availableSlots) break
 
@@ -364,7 +404,7 @@ class DownloadManager(
                         outcome =
                             downloader.download(
                                 target = target,
-                                maxConcurrentPages = concurrency.maxConcurrentPages,
+                                maxConcurrentPages = currentConcurrency().maxConcurrentPages,
                                 onProgress = { progress -> updateProgress(key = key, progress = progress) },
                             )
                     }
@@ -590,6 +630,8 @@ class DownloadManager(
             }
         }
     }
+
+    private fun currentConcurrency(): DownloadConcurrency = concurrencyProvider?.invoke() ?: concurrency
 
     private fun saveIndexLocked() {
         try {

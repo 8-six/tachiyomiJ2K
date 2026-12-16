@@ -97,6 +97,10 @@ class DownloadQueue {
 
     fun pause() {
         isPaused = true
+        requeueDownloading()
+    }
+
+    fun requeueDownloading() {
         val updated =
             entries.map { task ->
                 if (task.status == DownloadStatus.DOWNLOADING) {

@@ -14,54 +14,58 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 - **Evidence**: the commit and the test. A test is not a device run unless the entry says so.
 - **Risk**: what a user or an extension author can notice.
 
-| ID   | Module               | Summary                                                                           | Kind        |
-| ---- | -------------------- | --------------------------------------------------------------------------------- | ----------- |
-| D-01 | core:extension       | A user trust decision counts only when every signer is known or trusted           | security    |
-| D-02 | core:extension       | A multi-signer package teaches no signer                                          | security    |
-| D-03 | core:extension       | A private update that changes the number of signers is rejected                   | security    |
-| D-04 | core:extension       | Private installs run one at a time                                                | correctness |
-| D-05 | core:extension       | A NaN lib version is rejected                                                     | correctness |
-| D-06 | core:extension       | Content warning level 2 marks an extension NSFW                                   | feature     |
-| D-07 | core:extension       | Any exception from a source class is a load failure, not a crash                  | correctness |
-| D-08 | core:extension       | The source language is read inside the load guard                                 | correctness |
-| D-09 | core:extension       | The source registry looks up by id in constant time                               | performance |
-| D-10 | core:extension       | Novel plugin page count is capped at 1000                                         | security    |
-| D-11 | core:extension       | Novel plugin covers load only over http, https or data                            | security    |
-| D-12 | source-novel-plugins | A timeout cancels the plugin's HTTP calls                                         | correctness |
-| D-13 | source-novel-plugins | The network policy also applies to WebView requests                               | security    |
-| D-14 | source-novel-plugins | Bytecode cache cleanup matches whole plugin ids                                   | correctness |
-| D-15 | core:network         | A response cannot store a cookie for another domain, or a secure cookie over http | security    |
-| D-16 | core:network         | Invalid characters in a user agent are replaced                                   | correctness |
-| D-17 | core:network         | A FlareSolverr user agent with invalid characters is ignored                      | correctness |
-| D-18 | source-local         | EPUB comic pages marked non-linear are included                                   | parity fix  |
-| D-19 | source-local         | A `#` in a file name or a section path resolves correctly                         | correctness |
-| D-20 | source-local         | Title de-duplication runs after the filter                                        | correctness |
-| D-21 | source-local         | EPUB dates outside the epoch millisecond range are dropped                        | correctness |
-| D-22 | source-local         | Percent decoding accepts ASCII hex digits only                                    | correctness |
-| D-23 | core:extension       | An empty index body is an error                                                   | correctness |
-| D-24 | core:extension       | A failed repository fetch marks nothing obsolete                                  | correctness |
-| D-25 | core:extension       | An extension that returns to a repository is no longer obsolete                   | correctness |
-| D-26 | core:extension       | A malformed lib version skips one index entry                                     | robustness  |
-| D-27 | core:extension       | The index parser accepts string source ids and caps gzip output                   | robustness  |
-| D-68 | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager     | feature     |
-| D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
-| D-72 | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                            | correctness |
-| D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
-| D-74 | core:backup          | Backup preferences use typed batched stores, J2K conversions and privacy gates    | correctness |
-| D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
-| D-76 | core:data            | Legacy import maps manual order and reports gaps outside tachiyomi.db             | limitation  |
-| D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
-| D-78 | app                  | App language uses platform locale APIs and manual recreation below API 33         | platform    |
-| D-79 | app                  | Compose shell uses Navigation 3 and a shared nested-scroll bar controller         | feature     |
-| D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
-| D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
-| D-82 | core:data            | Library sorts add author, artist, source and random criteria beyond J2K           | feature     |
-| D-84 | core:data            | Per-category manual order is stored in work_category.position                     | feature     |
-| D-85 | core:data            | zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch             | correctness |
-| D-86 | core:download        | Download queue persists task snapshots and schedules by source and page limits    | reliability |
-| D-87 | core:download        | A corrupt queue file is logged and left untouched instead of dropped              | reliability |
-| D-88 | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                    | safety      |
-| D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
+| ID   | Module               | Summary                                                                                      | Kind        |
+| ---- | -------------------- | -------------------------------------------------------------------------------------------- | ----------- |
+| D-01 | core:extension       | A user trust decision counts only when every signer is known or trusted                      | security    |
+| D-02 | core:extension       | A multi-signer package teaches no signer                                                     | security    |
+| D-03 | core:extension       | A private update that changes the number of signers is rejected                              | security    |
+| D-04 | core:extension       | Private installs run one at a time                                                           | correctness |
+| D-05 | core:extension       | A NaN lib version is rejected                                                                | correctness |
+| D-06 | core:extension       | Content warning level 2 marks an extension NSFW                                              | feature     |
+| D-07 | core:extension       | Any exception from a source class is a load failure, not a crash                             | correctness |
+| D-08 | core:extension       | The source language is read inside the load guard                                            | correctness |
+| D-09 | core:extension       | The source registry looks up by id in constant time                                          | performance |
+| D-10 | core:extension       | Novel plugin page count is capped at 1000                                                    | security    |
+| D-11 | core:extension       | Novel plugin covers load only over http, https or data                                       | security    |
+| D-12 | source-novel-plugins | A timeout cancels the plugin's HTTP calls                                                    | correctness |
+| D-13 | source-novel-plugins | The network policy also applies to WebView requests                                          | security    |
+| D-14 | source-novel-plugins | Bytecode cache cleanup matches whole plugin ids                                              | correctness |
+| D-15 | core:network         | A response cannot store a cookie for another domain, or a secure cookie over http            | security    |
+| D-16 | core:network         | Invalid characters in a user agent are replaced                                              | correctness |
+| D-17 | core:network         | A FlareSolverr user agent with invalid characters is ignored                                 | correctness |
+| D-18 | source-local         | EPUB comic pages marked non-linear are included                                              | parity fix  |
+| D-19 | source-local         | A `#` in a file name or a section path resolves correctly                                    | correctness |
+| D-20 | source-local         | Title de-duplication runs after the filter                                                   | correctness |
+| D-21 | source-local         | EPUB dates outside the epoch millisecond range are dropped                                   | correctness |
+| D-22 | source-local         | Percent decoding accepts ASCII hex digits only                                               | correctness |
+| D-23 | core:extension       | An empty index body is an error                                                              | correctness |
+| D-24 | core:extension       | A failed repository fetch marks nothing obsolete                                             | correctness |
+| D-25 | core:extension       | An extension that returns to a repository is no longer obsolete                              | correctness |
+| D-26 | core:extension       | A malformed lib version skips one index entry                                                | robustness  |
+| D-27 | core:extension       | The index parser accepts string source ids and caps gzip output                              | robustness  |
+| D-68 | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager                | feature     |
+| D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings                          | correctness |
+| D-72 | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                                       | correctness |
+| D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                              | correctness |
+| D-74 | core:backup          | Backup preferences use typed batched stores, J2K conversions and privacy gates               | correctness |
+| D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports                   | correctness |
+| D-76 | core:data            | Legacy import maps manual order and reports gaps outside tachiyomi.db                        | limitation  |
+| D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                             | limitation  |
+| D-78 | app                  | App language uses platform locale APIs and manual recreation below API 33                    | platform    |
+| D-79 | app                  | Compose shell uses Navigation 3 and a shared nested-scroll bar controller                    | feature     |
+| D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key                      | feature     |
+| D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event                       | feature     |
+| D-82 | core:data            | Library sorts add author, artist, source and random criteria beyond J2K                      | feature     |
+| D-84 | core:data            | Per-category manual order is stored in work_category.position                                | feature     |
+| D-85 | core:data            | zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch                        | correctness |
+| D-86 | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
+| D-87 | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
+| D-88 | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
+| D-89 | app                  | Download storage uses a granted SAF tree or the internal files/downloads folder              | correctness |
+| D-90 | app                  | Real chapter sources bridge suspend APIs, localize novel images and cap file bytes           | correctness |
+| D-91 | app                  | Downloads run through a unique WorkManager worker with network guard and basic notifications | reliability |
+| D-92 | app                  | Tall image splitting serializes full-bitmap splits and keeps the original on failure         | robustness  |
+| D-28 | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
 
 ## core:extension
 
@@ -614,17 +618,23 @@ WorkManager, notifications and the notified set are wired.
   pages at a time (default 5, range 1..15) (`Downloader.kt:245-296,488`).
 - **Tachi**: `DownloadManager` in `:core:download` persists every task in a versioned text file
   through `FileDownloadQueuePersistence` (atomic write via `FileDownloadIndexPersistence`): status,
-  error, progress, pause flag, target and original order. On restore it preserves order, pause and
-  `ERROR`, turns `DOWNLOADING` back into `QUEUED` and exposes a read-only `StateFlow`. Scheduling
-  uses the configured `DownloadConcurrency` defaults and ranges, starts at most one chapter per
-  source and runs on the injected dispatcher; pause and cancellation discard partial `_tmp`
-  artifacts and `CancellationException` propagates.
+  error, progress, pause flag, target and original order. The app binds it to
+  `filesDir/download-queue` and shares one `DownloadIndexStore` backed by `filesDir/download-index`
+  with the library and migration code. On restore it preserves order, pause and `ERROR`, turns
+  `DOWNLOADING` back into `QUEUED` and exposes a read-only `StateFlow`. Scheduling uses the current
+  `DownloadConcurrency` defaults and ranges, starts at most one chapter per source and runs on the
+  injected dispatcher; pause and cancellation discard partial `_tmp` artifacts and
+  `CancellationException` propagates. `refreshNetworkPolicy` publishes and persists only when the
+  queue snapshot changes.
 - **Why**: restore the full user-visible queue after process death without dropping errors or the
-  pause state, and bound real concurrent source and page work in the JVM module.
+  pause state, bound real concurrent source and page work in the JVM module, and avoid rewriting the
+  queue on every network poll.
 - **Evidence**: `DownloadManagerTest`, `DownloadQueueCodecTest`, `FileDownloadQueuePersistenceTest`,
-  `DownloaderConcurrentTest`, `DownloadConcurrencyTest`; no device run.
-- **Risk**: the queue file is Tachi-specific, so a J2K `active_downloads` queue is not imported; the
-  app layer still owns notifications and real source dispatchers.
+  `DownloaderConcurrentTest`, `DownloadConcurrencyTest`, `DownloadManagerNetworkPolicyTest`; no
+  device run.
+- **Risk**: the queue file names (`download-queue`, `download-index`) are Tachi-specific, so a J2K
+  `active_downloads` queue is not imported; changing concurrency or CBZ options applies to chapters
+  enqueued afterward, not to a chapter already downloading.
 
 ### D-87 A corrupt queue file is logged and left untouched instead of dropped
 
@@ -659,6 +669,116 @@ WorkManager, notifications and the notified set are wired.
   tests; no device run.
 - **Risk**: files written outside the app or left after a lost index snapshot are not deleted by
   removal or cleanup until a `refresh` records them.
+
+### D-89 Download storage uses a granted SAF tree or the internal files/downloads folder
+
+- **J2K**: the downloads directory is the `download_directory` preference, by default
+  `file:///storage/emulated/0/TachiyomiJ2K/downloads`, and `UniFile` writes there with legacy
+  storage access (`SettingsDownloadController`, `DownloadStorageDialog`).
+- **Tachi**: `DownloadStorageSelector` canonicalizes the tree URI (lowercased authority, decoded
+  path segments, no trailing slash) and uses `SafDownloadStorage` only when `downloadsDirectory()`
+  is a `content://` tree URI (`DocumentsContract.isTreeUri`) with a persisted read and write grant;
+  every other value, including the J2K default external path, selects
+  `FileDownloadStorage(File(application.filesDir, "downloads"))`. The selected store is app-scoped
+  and shared by downloads, offline reading and the migration relocator. The SAF picker stays in E5.
+- **Why**: scoped storage on Android 10+ does not let the app write the J2K external folder path
+  without the SAF picker, and using an ungranted URI would fail every download.
+- **Evidence**: `DownloadStorageSelectorTest` (default, ungranted tree, granted tree, trailing slash
+  and encoded URI, non-tree URI) and `AppChapterDownloadSourceTest` (manga and novel chapters
+  written through the selected `SafDownloadStorage` using a fake `DocumentsProvider`); no device
+  run.
+- **Risk**: a user with files in the old external J2K folder must pick that folder through SAF (E5)
+  to keep it as the target; until then Tachi stores downloads in its private files directory. The
+  storage is chosen once when the app graph builds, so changing `download_directory` or its grant
+  takes effect only after an app restart until E5 adds reselection.
+
+### D-90 Real chapter sources bridge suspend APIs, localize novel images and cap file bytes
+
+- **J2K**: `Downloader` calls source page lists and image requests directly and saves novel HTML
+  with `NovelChapterFiles.localizeImages`, keeping failed images online (`NovelChapterFiles.kt`).
+- **Tachi**: `core.download.ChapterDownloadSource` has default suspend `resolveContent` and
+  `loadContent` methods so C6a synchronous sources keep working while `Downloader.download` calls
+  the suspend path. `AppChapterDownloadSource` resolves `HttpSource` page lists through
+  `getPageList`, uses `page.imageUrl ?: page.url` and falls back to `getImageUrl`; an unresolvable
+  or blank page throws `IOException` with the chapter and page number instead of being dropped.
+  Pages are named with zero-padded digits and an extension from MIME, or from a URL suffix only when
+  it is a known offline image extension, otherwise `.jpg`; `/page.php` never becomes an extension.
+  Pages load through the source client and headers with `awaitSuccess`; HTTP/IO/parse errors become
+  `IOException`. `NovelTextSource` HTML is parsed with Jsoup, lazy image attributes are removed,
+  downloaded images are named `image_%03d.<ext>` and marked `data-novel-local`, and missing or
+  failed images (including client/header/fetch runtime errors) stay online without failing the
+  chapter. Cancellation is checked for each image and rethrown. Prefetch folders use a stable
+  SHA-256 name of source, work and chapter path, and are removed on failure or cancellation. HTML,
+  each page and each image are capped at 16 MiB. A missing or unsupported source returns null, which
+  the downloader reports as `Failed("No content source")`.
+- **Why**: extension sources expose suspend APIs and future cancellation must reach OkHttp without
+  blocking the main thread; downloads also need the same bounded-memory and novel-local-image
+  behavior as J2K, and a partial page list must not finalize a broken chapter.
+- **Evidence**: `DownloaderSuspendSourceTest`, `DownloadManagerNetworkPolicyTest`,
+  `AppChapterDownloadSourceTest` with `MockWebServer` (headers, names, `.php` URL with JPEG MIME,
+  HTTP 500, parse failure, invalid and `getImageUrl` fallback pages, 16 MiB limits for page, image
+  and HTML, missing and unsupported sources, CBZ, plain text novel, novel HTML with local/failed/
+  throwing images, prefetch cleanup and hash-collision isolation, internal and SAF storage); no
+  device run.
+- **Risk**: a plain `NovelTextSource` that is not an `HttpSource` and returns relative image URLs
+  has no base URL, so relative images stay online and only absolute URLs are localized.
+
+### D-91 Downloads run through a unique WorkManager worker with network guard and basic notifications
+
+- **J2K**: downloads run in a foreground service with progress/error notifications and pause when
+  the network policy disallows the connection (`DownloadService`, `DownloadNotifier`).
+- **Tachi**: `DownloadWorker` is a `CoroutineWorker` created by `DownloadWorkerFactory` through
+  `AppWorkerFactory`, registered beside `ExtensionUpdateWorkerFactory` in `App`. One unique
+  `OneTimeWorkRequest` (`download_queue`) uses `UNMETERED` when `download_only_over_wifi` is true
+  and `CONNECTED` otherwise, with exponential backoff. `DownloadCoordinator` starts on app startup
+  canceling stale progress notifications, schedules or replaces work on enqueue/resume/preference
+  changes, cancels on pause/empty queue and observes connectivity plus the Wi-Fi-only preference.
+  During active work a blocked network requeues `DOWNLOADING` chapters through
+  `DownloadManager.refreshNetworkPolicy()` without setting the user pause flag; the worker returns
+  retry and resumes when allowed. The worker calls the policy refresh only on an allowed/blocked
+  transition, and the coordinator ignores repeated network callbacks with the same permission, so an
+  unchanged queue is not republished or persisted. Notifications use the `downloads` channel, show
+  work and chapter with file progress unless `hideNotificationContent` is true, show a generic error
+  only for newly seen `ERROR` tasks (tracked per task and error value), respect POST_NOTIFICATIONS
+  and notification-enabled state, and cancel progress on finish. Strings exist in EN and pt-BR. This
+  is a regular background notification, not a foreground service.
+- **Why**: C6b needs a persistent app-scoped queue and user-visible progress without a foreground
+  service; WorkManager constraints and the explicit network guard keep metered or offline sessions
+  from downloading.
+- **Evidence**: `DownloadWorkerTest` (finish, error, blocked retry then resume),
+  `DownloadWorkSchedulerTest` (UNMETERED/CONNECTED, unique work, cancel, backoff, replace),
+  `DownloadCoordinatorTest`, `AppWorkerFactoryTest`, `AndroidDownloadNotifierTest` (progress, hidden
+  content, new and repeated error, changed error, cleanup, disabled notifications),
+  `DownloadBindingsTest` (concurrency clamp and options), `DownloadManagerNetworkPolicyTest`; no
+  device run.
+- **Risk**: without a foreground service Android can stop the worker when the app is in the
+  background, and the notification is not a foreground-service notification; downloads resume when
+  WorkManager runs the queue again. A blocked active download is requeued rather than left partial.
+  The error notification tracking is in memory, so a process restart can show an existing `ERROR`
+  task once more when the queue finishes.
+
+### D-92 Tall image splitting decodes the whole bitmap and keeps the original on failure
+
+- **J2K**: `ImageUtil.splitTallImage` uses `BitmapRegionDecoder`, writes JPEG parts
+  `<base>__001.jpg` at quality 100 and deletes the original only after all parts are written
+  (`ImageUtil.kt:636-680`).
+- **Tachi**: `ChapterWriter` invokes the optional `TallImageSplitter` after writing each numbered
+  manga page, in both synchronous and concurrent paths; `DownloadOptions.tallImageSplitter` keeps
+  the C6a API compatible. One app-scoped `AndroidTallImageSplitter` checks `TallImageSplitPolicy`
+  and GIF/animated WebP, splits into JPEG parts at quality 100 with the last part taking the
+  remainder, deletes the original only when every part is written, and removes written parts on any
+  non-cancellation `Exception` while keeping the original. Decoding and encoding are serialized by a
+  lock so concurrent chapter workers hold at most one full-page bitmap. It uses `BitmapFactory`
+  rather than `BitmapRegionDecoder` in this slice; the lock is the memory bound.
+- **Why**: `split_tall_images` is a J2K download option; the optional splitter keeps core tests
+  independent of Android graphics, and serialization prevents parallel full-page decodes from
+  exhausting memory.
+- **Evidence**: `DownloadOptionsSplitterTest` (sync/concurrent splitter calls, dynamic format and
+  non-page skip), `AndroidTallImageSplitterTest` (split, disabled, short page, write failure keeping
+  the original and cleaning parts); no device run. Full-device memory behavior and real tall-page
+  quality were not measured.
+- **Risk**: a very large page still allocates its full decoded bitmap (one page at a time, not per
+  worker), and split parts are re-encoded JPEG with the `.jpg` extension.
 
 ## core:backup
 

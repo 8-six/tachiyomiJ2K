@@ -6,6 +6,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
+import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
@@ -34,6 +36,12 @@ interface AppGraph {
     val novelPluginManager: NovelPluginManager
 
     val extensionUpdateWorkerFactory: ExtensionUpdateWorkerFactory
+
+    val appWorkerFactory: AppWorkerFactory
+
+    val downloadManager: DownloadManager
+
+    val downloadCoordinator: DownloadCoordinator
 
     val extensionRepoClient: ExtensionRepoClient
 

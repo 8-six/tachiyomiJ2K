@@ -3,23 +3,24 @@ package eu.kanade.tachiyomi.core.download
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 
+// Source failures of any non-cancellation type become Failed outcomes.
+
 /**
  * Downloads chapters and updates the download queue.
  *
  * The synchronous [processNext] and [runQueued] paths update the in-memory [DownloadIndex] without persisting it.
  * Production downloads use [DownloadManager], which persists the index through [DownloadIndexStore].
  */
-@Suppress("TooGenericExceptionCaught") // Source failures of any non-cancellation type become Failed outcomes.
+@Suppress("LongParameterList", "TooGenericExceptionCaught")
 class Downloader(
     private val storage: DownloadStorage,
     private val layout: DownloadLayout,
     private val indexStore: DownloadIndexStore,
     val queue: DownloadQueue,
     private val source: ChapterDownloadSource,
-    options: DownloadOptions = DownloadOptions(),
+    private val options: DownloadOptions = DownloadOptions(),
+    private val optionsProvider: (() -> DownloadOptions)? = null,
 ) {
-    private val writer = ChapterWriter(storage = storage, layout = layout, options = options)
-
     fun enqueue(targets: List<DownloadTarget>): List<DownloadTask> {
         val notDownloaded =
             targets.filter { target ->
@@ -67,7 +68,7 @@ class Downloader(
     ): DownloadOutcome {
         val content =
             try {
-                source.resolve(target)
+                source.resolveContent(target)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -78,11 +79,13 @@ class Downloader(
             DownloadOutcome.Failed("No content source")
         } else {
             try {
-                writer.writeConcurrent(
+                val currentOptions = optionsProvider?.invoke() ?: options
+
+                ChapterWriter(storage = storage, layout = layout, options = currentOptions).writeConcurrent(
                     target = target,
                     content = content,
                     maxConcurrentPages = maxConcurrentPages,
-                    load = { url -> source.load(url) },
+                    load = { url -> source.loadContent(url, target) },
                     onProgress = onProgress,
                 )
             } catch (error: CancellationException) {
@@ -130,7 +133,9 @@ class Downloader(
             DownloadOutcome.Failed("No content source")
         } else {
             try {
-                writer.write(
+                val currentOptions = optionsProvider?.invoke() ?: options
+
+                ChapterWriter(storage = storage, layout = layout, options = currentOptions).write(
                     target = target,
                     content = content,
                     load = source,

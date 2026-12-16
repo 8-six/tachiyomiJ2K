@@ -1,0 +1,23 @@
+package eu.kanade.tachiyomi.di
+
+import android.content.Context
+import androidx.work.ListenableWorker
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.download.DownloadWorkerFactory
+import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
+
+@Inject
+class AppWorkerFactory(
+    private val extensionUpdateFactory: ExtensionUpdateWorkerFactory,
+    private val downloadFactory: DownloadWorkerFactory,
+) : WorkerFactory() {
+    override fun createWorker(
+        appContext: Context,
+        workerClassName: String,
+        workerParameters: WorkerParameters,
+    ): ListenableWorker? =
+        extensionUpdateFactory.createWorker(appContext, workerClassName, workerParameters)
+            ?: downloadFactory.createWorker(appContext, workerClassName, workerParameters)
+}

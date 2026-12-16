@@ -76,7 +76,10 @@ class ChapterWriter(
             val bytes = load.load(file.url)
 
             if (!isPaused()) {
-                atomicWriter.write(target = tempDir.child(file.fileName), bytes = bytes)
+                val filePath = tempDir.child(file.fileName)
+
+                atomicWriter.write(target = filePath, bytes = bytes)
+                splitTall(path = filePath, fileName = file.fileName)
             }
 
             index += 1
@@ -207,7 +210,10 @@ class ChapterWriter(
             val bytes = load(file.url)
 
             currentCoroutineContext().ensureActive()
-            atomicWriter.write(target = tempDir.child(file.fileName), bytes = bytes)
+            val filePath = tempDir.child(file.fileName)
+
+            atomicWriter.write(target = filePath, bytes = bytes)
+            splitTall(path = filePath, fileName = file.fileName)
             reportProgress(
                 count = downloaded.incrementAndGet(),
                 total = total,
@@ -215,6 +221,19 @@ class ChapterWriter(
                 onProgress = onProgress,
             )
         }
+    }
+
+    private fun splitTall(
+        path: DownloadPath,
+        fileName: String,
+    ) {
+        val splitter = options.tallImageSplitter ?: return
+        val baseName = fileName.substringBeforeLast('.')
+        val isMangaPage = baseName.isNotEmpty() && baseName.all { character -> character.isDigit() }
+
+        if (!isMangaPage) return
+
+        splitter.split(path)
     }
 
     private suspend fun reportProgress(

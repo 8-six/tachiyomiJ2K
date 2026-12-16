@@ -10,13 +10,14 @@ class App :
     Configuration.Provider {
     val graph: AppGraph by lazy { createGraphFactory<AppGraph.Factory>().create(this) }
 
-    // The default initializer is removed in the manifest, so the update worker can get its dependencies.
+    // The default initializer is removed in the manifest, so the workers can get their dependencies.
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder().setWorkerFactory(graph.extensionUpdateWorkerFactory).build()
+        get() = Configuration.Builder().setWorkerFactory(graph.appWorkerFactory).build()
 
     override fun onCreate() {
         super.onCreate()
 
         graph.extensionStartup.start()
+        graph.downloadCoordinator.start()
     }
 }

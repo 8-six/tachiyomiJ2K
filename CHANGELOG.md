@@ -375,8 +375,8 @@ All notable changes to Tachi are recorded here. The format follows
   transactions are still read. Non-WAL databases use a private hard-link probe to preserve the typed
   `Locked` error before snapshotting. Missing/locked/corrupt/unsupported-version/missing-schema/
   invalid-data cases return typed `LegacyImportError` values before writing `tachi.db`. Existing
-  target works of the same kind and categories of the same kind/name are reported as ignored
-  conflicts and left unchanged: their rows, chapters, history, tracking and search metadata are not
+  target works of any kind and categories of the same kind/name are reported as ignored conflicts
+  and left unchanged: their rows, chapters, history, tracking and search metadata are not
   overwritten, and existing categories are still reused for new work memberships without counting as
   restored. Merged members of newly restored works are written only when the member work is also new
   and has the same kind; links to existing or cross-kind works are filtered out and reported as

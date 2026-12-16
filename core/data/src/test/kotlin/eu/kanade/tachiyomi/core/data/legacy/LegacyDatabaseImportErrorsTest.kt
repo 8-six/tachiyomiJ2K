@@ -250,11 +250,11 @@ class LegacyDatabaseImportErrorsTest {
                 assertEquals(0, imported.report.works)
                 assertEquals(0, imported.report.searchMetadata)
                 assertEquals(1, imported.report.ignored.size)
-                assertTrue(
+                assertEquals(
+                    "existing kind NOVEL differs from legacy kind MANGA",
                     imported.report.ignored
                         .single()
-                        .reason
-                        .contains("differs from backup kind"),
+                        .reason,
                 )
                 assertEquals(
                     "Local",

@@ -201,15 +201,24 @@ class LibraryRepository(
     ): LibraryState {
         val worksToRestore =
             state.works.filter { record ->
-                if (existingWorkKinds[record.work.key] == record.work.kind.name) {
+                val existingKind = existingWorkKinds[record.work.key]
+
+                if (existingKind == null) {
+                    true
+                } else {
+                    val reason =
+                        if (existingKind == record.work.kind.name) {
+                            "existing work already exists"
+                        } else {
+                            "existing kind $existingKind differs from legacy kind ${record.work.kind.name}"
+                        }
+
                     conflicts +=
                         RestoreIssue(
                             location = "work ${record.work.key.sourceId}:${record.work.key.path}",
-                            reason = "existing work already exists",
+                            reason = reason,
                         )
                     false
-                } else {
-                    true
                 }
             }
 

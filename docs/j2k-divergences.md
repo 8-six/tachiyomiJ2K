@@ -1368,7 +1368,10 @@ WorkManager, notifications and the notified set are wired.
   after every write point), `AppLanguageTest`, `MainViewModelTest`, `SettingsViewModelTest`,
   `SettingsScreenTest` and `MainContentTest` (Portuguese strings) cover reconciliation, write order,
   unsupported platform handling, backup restore and the API 29-32 configuration override.
-  Robolectric/JVM verification only; no device run was performed for this entry.
+  Robolectric/JVM verification only; the Moto G53 session on 2026-12-16 confirmed storing and
+  recreating the Activity with `Português (Brasil)` and restoring the language; evidence in
+  `/tmp/opencode/moto-a6-a7/2026-12-16/report.md` and
+  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
 - **Risk**: on API 29-32 changing the language recreates the Activity; unsupported stored locale
   strings become system default, unlike J2K's full device locale list, and an unsupported platform
   locale stays in place on API 33+ until the app changes language or Android selects a supported or
@@ -1417,8 +1420,11 @@ WorkManager, notifications and the notified set are wired.
   selection, Back behavior, `StateRestorationTester` coverage of restored Browse/Settings/Entry
   stacks, hidden Novel roots, unknown availability, open child routes and retained ViewModel
   recreation), `MainContentScreenshotTest` (including Portuguese and font-scale baselines) and
-  `SettingsScreenTest` cover tri-state visibility, stack ownership and restoration. No device run
-  was performed for this entry.
+  `SettingsScreenTest` cover tri-state visibility, stack ownership and restoration. The Moto G53
+  sessions on 2026-12-16 covered the navigation shell, themes/AMOLED, `starting_tab`, Novel tab
+  visibility, bottom bar hidden in Settings, `back_to_start` ON/OFF and navigation back to the start
+  tab; evidence in `/tmp/opencode/moto-a6-a7/2026-12-16/report.md` and
+  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
 - **Risk**: Navigation 3 single-root replacement differs from J2K's router stack for top-level tabs
   and Settings; placeholder Recents/History/Updates/Browse screens do not yet host their final
   content or search/toolbar actions.
@@ -1452,7 +1458,9 @@ WorkManager, notifications and the notified set are wired.
   favorite/stored dismissal/absent, log captures, manual paths and races), `MainScreenTest` (first
   open over the Library, silent states, "Not now" and manual entry, recreation while importing,
   Settings → Advanced path, Library refresh after import) and the existing `PreferenceParityTest`
-  table. No device run.
+  table. The Moto G53 session on 2026-12-16 confirmed first-open Available, `Agora não` persisting
+  across relaunch and the manual Advanced path; evidence in
+  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
 - **Risk**: a J2K backup does not carry this Tachi-only dismissal, so a fresh Tachi install with the
   legacy database present and no favorites asks once.
 
@@ -1480,7 +1488,11 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `LegacyImportUiStateTest`, `LegacyImportViewModelTest`,
   `LegacyImportDialogContentTest`, `LegacyImportDialogContentScreenshotTest`,
   `SettingsAdvancedContentTest`, `SettingsAdvancedContentScreenshotTest` (EN and pt-BR, light, dark,
-  font scale 2.0) and `MainScreenTest` cover the manual path and not-found message. No device run.
+  font scale 2.0) and `MainScreenTest` cover the manual path and not-found message. The Moto G53
+  sessions on 2026-12-16 covered Available, Done, corrupt, v29/v30 and not-found in EN/pt-BR,
+  preserving the legacy file hash and leaving no legacy sidecars; evidence in
+  `/tmp/opencode/moto-a6-a7/2026-12-16/report.md` and
+  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
 - **Risk**: the not-found message is not persisted, so repeating the manual command shows it again.
   Untranslated locales fall back to English.
 

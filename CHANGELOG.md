@@ -377,33 +377,35 @@ All notable changes to Tachi are recorded here. The format follows
   `AndroidLegacyDatabaseSource` copies `tachiyomi.db` and any `tachiyomi.db-wal` to a private
   temporary snapshot under the app cache, opens the snapshot with `SQLiteDatabase.OPEN_READONLY` and
   deletes it on close, so the legacy directory and its `-wal`/`-shm` sidecars stay unchanged and WAL
-  transactions are still read. Non-WAL databases use a private hard-link probe to preserve the typed
-  `Locked` error before snapshotting. Missing/locked/corrupt/unsupported-version/missing-schema/
-  invalid-data cases return typed `LegacyImportError` values before writing `tachi.db`. Existing
-  target works of any kind and categories of the same kind/name are reported as ignored conflicts
-  and left unchanged: their rows, chapters, history, tracking and search metadata are not
-  overwritten, and existing categories are still reused for new work memberships without counting as
-  restored. Merged members of newly restored works are written only when the member work is also new
-  and has the same kind; links to existing or cross-kind works are filtered out and reported as
-  ignored conflicts, and `mergedMembers` counts only written links. The import writes works, merge
-  links and search metadata in one transaction through an internal repository entry point; the
-  public `LibraryRepository.restore(state)` behavior is unchanged, and re-running the import leaves
-  the target snapshot unchanged. Tests: `LegacyDatabaseImportTest` (v29/v30 full mapping, report,
-  rerun idempotency with conflict report, legacy file hash/bytes/entries unchanged),
-  `LegacyDatabaseImportIgnoredTest` (duplicates, orphans, invalid
+  transactions are still read. Non-WAL databases are probed read-only at the original path to
+  preserve the typed `Locked` error before snapshotting; WAL-mode headers and existing `-wal` files
+  skip the probe so the legacy directory gains no sidecars. Missing, locked, corrupt,
+  unsupported-version, missing-schema and invalid-data cases return typed `LegacyImportError` values
+  before writing `tachi.db`. Existing target works of any kind and categories of the same kind/name
+  are reported as ignored conflicts and left unchanged: their rows, chapters, history, tracking and
+  search metadata are not overwritten, and existing categories are still reused for new work
+  memberships without counting as restored. Merged members of newly restored works are written only
+  when the member work is also new and has the same kind; links to existing or cross-kind works are
+  filtered out and reported as ignored conflicts, and `mergedMembers` counts only written links. The
+  import writes works, merge links and search metadata in one transaction through an internal
+  repository entry point; the public `LibraryRepository.restore(state)` behavior is unchanged, and
+  re-running the import leaves the target snapshot unchanged. Tests: `LegacyDatabaseImportTest`
+  (v29/v30 full mapping, report, rerun idempotency with conflict report, legacy file
+  hash/bytes/entries unchanged), `LegacyDatabaseImportIgnoredTest` (duplicates, orphans, invalid
   parents/tracking/highlights/merge/search metadata), `LegacyDatabaseImportErrorsTest` (absent,
   locked, corrupt, versions 28/31, missing tables/columns, invalid value, unchanged `tachi.db`,
   rollback at every target statement, existing kind conflict), `LegacyDatabaseImportExistingTest`
   (existing work/category conflicts preserved; new work joins existing category; new merge work
   ignores existing and cross-kind member links) and `AndroidLegacyDatabaseSourceTest`
-  (Robolectric/JUnit4 adapter, blob mapping, exception mapping, WAL fixture with legacy directory
-  entries/bytes/hashes compared after `check()` and `importLibrary()`, locked/corrupt adapter paths,
-  legacy file hash/bytes unchanged). Targeted `:core:data:unitTest` (BUILD SUCCESSFUL in 3s, 109
-  tests, log `/tmp/opencode/a5-rereview-core-data-unitTest.log`) and `:app:unitTest` (BUILD
-  SUCCESSFUL in 19s, 100 tests, log `/tmp/opencode/a5-rereview-app-unitTest.log`) passed on
-  2026-12-16, along with `ktlintCheck` and detekt for `:core:data` main/test and `:app`
-  debug/debugUnitTest (0 issues, log `/tmp/opencode/a5-rereview-static.log`). No device run, and the
-  A7 dialog is not implemented yet.
+  (Robolectric/JUnit4 adapter, blob mapping, exception mapping, WAL fixture and WAL-mode header
+  without `-wal` and rollback databases with legacy directory entries/bytes/hashes compared after
+  `check()` and `importLibrary()`, locked/corrupt adapter paths, legacy file hash/bytes unchanged).
+  Targeted `:core:data:unitTest` (BUILD SUCCESSFUL in 3s, 109 tests, log
+  `/tmp/opencode/a5-rereview-core-data-unitTest.log`) and `:app:unitTest` (BUILD SUCCESSFUL in 19s,
+  100 tests, log `/tmp/opencode/a5-rereview-app-unitTest.log`) passed on 2026-12-16, along with
+  `ktlintCheck` and detekt for `:core:data` main/test and `:app` debug/debugUnitTest (0 issues, log
+  `/tmp/opencode/a5-rereview-static.log`). The A7 dialog and legacy import were validated on the
+  Moto G53 on 2026-12-16, and the full gate passed with 1439 tests and 0 failures.
 
 - Library data in `:core:data`: `getLibraryEntries()` builds `LibraryEntry` rows (one per
   work-category link, same path for manga and novel), library preferences persisted to a file store,
@@ -459,6 +461,9 @@ All notable changes to Tachi are recorded here. The format follows
   into the General settings screen.
 
 ### Fixed
+
+- Library screen strings (`:feature:library`) are translated to Brazilian Portuguese for the empty
+  library, entry rows, backup import action and backup report messages.
 
 - Library refresh on resume (`:feature:library`): `LibraryEvent.Resumed` leaves the reducer state
   unchanged, `LibraryViewModel` re-queries the library entries when the screen resumes and

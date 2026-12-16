@@ -44,6 +44,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-26 | core:extension       | A malformed lib version skips one index entry                                     | robustness  |
 | D-27 | core:extension       | The index parser accepts string source ids and caps gzip output                   | robustness  |
 | D-68 | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager     | feature     |
+| D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -1026,6 +1027,45 @@ WorkManager, notifications and the notified set are wired.
   with a real LNReader plugin, but whether the preload fetched before the tap and the prefetch speed
   were not observed, and remote manga network prefetch remains JVM-only; the download management UI
   is still pending.
+
+### D-71 Beta build type default differs and preference values stay raw
+
+- **J2K**: `app/build.gradle.kts:45` sets the `BuildConfig.BETA` default to false, and the separate
+  `beta` build type sets it to true (`app/build.gradle.kts:119-123`). The nightly workflow builds
+  `assembleStandardRelease` with `BUILD_CHANNEL=nightly` (`.github/workflows/nightly.yml:52`), so
+  nightly also uses `BuildConfig.BETA=false`. `PreferencesHelper.kt:635` reads `check_for_betas`
+  with that default. `PreferencesHelper.kt:134-138` picks `light_theme` and `dark_theme` from
+  `Themes` using `DynamicColors.isDynamicColorAvailable()` from Material 1.14.0.
+  `PreferencesHelper.kt:482-534` stores `extension_repo_metadata`, `browse_search_history` and
+  `saved_searches` through JSON serializers for maps and lists; other enum preferences store enum
+  names as strings through `getEnum`.
+- **Tachi**: `:core:preferences` has no `BuildConfig` and no `beta` build type, so `checkForBetas()`
+  defaults to `false` in every Tachi build. `lightTheme()` and `darkTheme()` return
+  `Preference<String>` with the same enum names (`MONET`, or `DEFAULT` when dynamic color is
+  unavailable) because `Themes` belongs to `:core:designsystem`; `DynamicColorSupport` reproduces
+  Material 1.14.0's `DynamicColors.isDynamicColorAvailable()` from its cached bytecode (API < 31
+  false, API >= 33 true, API 31-32 manufacturer/brand allowlist with Samsung gated on One UI >=
+  4.1), without adding Material or AppCompat. The three object preferences return the raw JSON
+  strings with the same serialized defaults (`"{}"` for the metadata map, `"[]"` for both search
+  lists); callers decode and validate them. Backup and download directory defaults use the fixed J2K
+  app folder `TachiyomiJ2K` (`R.string.app_name`), not the Tachi build label. String-backed enums
+  (`FlashColor`, `TappingInvertMode`, `ReaderHideThreshold`, `SecureScreenMode`, `ShowRecentsDls`,
+  `GroupType`) persist names through `getEnum` and fall back to their default on an invalid name.
+  Int-backed `InstalledExtensionsOrder` and `MigrationSourceOrder` keep the J2K integer values and
+  their `fromValue` fallback.
+- **Why**: the module cannot depend on app `BuildConfig`, `:core:designsystem` or feature-owned
+  serialized models, and raw JSON keeps the stored bytes identical for backup and restore. Tachi has
+  no beta build type, so the default stays false; the Material allowlist is reproduced so API 31-32
+  devices get the same theme defaults as J2K.
+- **Evidence**: working tree tests `PreferenceParityTest` (all 283 keys, literal defaults, enum
+  names and invalid fallback), `DynamicColorSupportTest` (API 30, 31, 32 and 33, allowlists and
+  Samsung One UI thresholds), `PreferencesDefaultsTest` (theme defaults, J2K-named directories
+  independent of the app label and `check_for_betas=false`), `PreferenceSnapshotTest` (typed capture
+  and restore) and `PreferenceFlowTest`. No device run.
+- **Risk**: a J2K `beta` build type install with no stored `check_for_betas` defaults to true in
+  J2K, while Tachi defaults to false until the user enables beta checks; J2K release and nightly
+  installs both default to false and are unaffected. Consumers must decode the raw JSON strings and
+  ignore malformed values; persisted preferences remain compatible with J2K.
 
 ## Platform
 

@@ -1,0 +1,37 @@
+@file:Suppress("TooManyFunctions") // One accessor per J2K preference key in this category.
+
+package eu.kanade.tachiyomi.core.preferences
+
+@Suppress("ComplexInterface") // J2K groups these preference accessors in one interface.
+interface BrowsePreferences {
+    fun browseAsList(): Preference<Boolean>
+
+    fun enabledLanguages(): Preference<Set<String>>
+
+    fun sourceSorting(): Preference<Int>
+
+    fun anilistScoreType(): Preference<String>
+
+    fun automaticExtUpdates(): Preference<Boolean>
+
+    fun extensionRepos(): Preference<Set<String>>
+
+    fun disabledExtensionRepos(): Preference<Set<String>>
+
+    /** Raw JSON map, `"{}"` when absent; J2K serializes `Map<String, RepoMetadata>`. */
+    fun extensionRepoMetadata(): Preference<String>
+
+    fun installedExtensionsOrder(): Preference<Int>
+
+    fun showBrowseSearchHistory(): Preference<Boolean>
+
+    /** Raw JSON list, `"[]"` when absent; J2K serializes `List<SearchHistoryEntry>`. */
+    fun browseSearchHistory(): Preference<String>
+
+    /** Raw JSON list, `"[]"` when absent; J2K serializes `List<SearchHistoryEntry>`. */
+    fun savedSearches(): Preference<String>
+
+    fun trustedExtensions(): Preference<Set<String>>
+
+    fun extensionUpdatesCount(): Preference<Int>
+}

@@ -55,6 +55,7 @@ include(
     ":core:download",
     ":core:extension",
     ":core:network",
+    ":core:preferences",
     ":core:testing",
     ":feature:library",
     ":feature:manga",

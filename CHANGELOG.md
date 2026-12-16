@@ -7,6 +7,34 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Typed preferences module (`:core:preferences`): `Preferences` exposes typed `Preference<T>`
+  accessors for Boolean, Int, Long, Float, String and StringSet with synchronous reads, writes
+  through one `SharedPreferences.Editor.apply()`, and `changes()` flows that emit the current value,
+  only distinct updates and unregister their listener on cancellation. `TypeSafeSharedPreferences`
+  removes a wrong-typed stored value and logs the reset; `MappedPreference` and `getEnum` persist
+  enum names as strings and fall back to the default on invalid values. `PreferenceKeys` and the
+  category accessors copy all 145 J2K keys and 282 `PreferencesHelper.kt` getters from
+  `feat/novel-support` (including inline keys, `novel_reading_mode_<seriesKey>`, `app_language`,
+  `use_shizuku` and private `__PRIVATE_webhook_url`) with J2K defaults: dynamic
+  `light_theme`/`dark_theme` names `MONET`/`DEFAULT` selected by the same Material 1.14.0
+  `DynamicColors.isDynamicColorAvailable()` criteria (API < 31 false, API >= 33 true, API 31-32
+  OEM/brand allowlist with Samsung gated on One UI 4.1), backup and download directory URIs under
+  the fixed J2K app folder `TachiyomiJ2K`, default user agent, language set, `filter_order`,
+  `default_orientation_type` 8, `reader_bottom_buttons`, `novel_custom_background` and
+  `check_for_betas=false` (Tachi has no beta build type; D-71). `lightTheme` and `darkTheme` are
+  String preferences because `Themes` is not in this module; repository metadata and search
+  history/saved searches are raw JSON strings with `"{}"`/`"[]"` defaults; String enums persist
+  names and Int enums keep J2K values (D-71). `PreferenceSnapshot.capture`/`restoreTo` and
+  `Preferences.snapshot`/`restore` round-trip supported values, skip private keys unless asked,
+  validate existing storage types, restore accepted keys in one editor write and report private or
+  mismatched keys. `Context.sourcePreferenceStore(preferenceKey)` isolates per-source files, and
+  `PreferenceDefaults` keeps J2K's fixed directory names with injectable user agent and dynamic
+  color availability. Tests: `PreferenceParityTest` (static 283-key table across 145 constants and
+  inline keys), `DynamicColorSupportTest`, `PreferenceFlowTest`, `PreferenceSnapshotTest`,
+  `AndroidPreferenceStoreTest`, `SourcePreferencesTest`, `PreferencesDefaultsTest` (42 tests); the
+  full gate passed on 2026-12-16 (log `/tmp/opencode/gate-preferences-review-fixes.log`). No device
+  run; backup integration is A4.
+
 - Next-chapter preload (`:feature:reader:shared`, `:feature:reader:manga`, `:feature:reader:novel`,
   `:app`): `NextChapterPreloader` applies the `PreloadPolicy` in the manga and novel readers at 80%
   progress or on the visible transition, allows one request at a time, cancels on chapter change and

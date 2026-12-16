@@ -498,6 +498,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The app theme uses the Material 3 Expressive spring motion. With reduced motion on, it keeps the
+  standard motion.
+
 - Replaced the Start screen with the app shell and moved starting-tab and backup import settings
   into the General settings screen.
 

@@ -172,8 +172,10 @@ All notable changes to Tachi are recorded here. The format follows
   2026-12-15 (app 59, reader shared 2, manga 11, novel 10, 0 failures). On a Moto G53 on 2026-12-15
   with the trusted MangaDex extension and a seeded `The Infinite Mage` entry, Chapter 1 showed `Page
   1 of 63` with the real page image and swiping moved to `Page 2 of 63` without a crash. Remote
-  novel text with a real LNReader plugin, cancellation/prefetch and download/SAF integration remain
-  open.
+  novel text with a real LNReader plugin was validated on the Moto G53 on 2026-12-16: after
+  migrating a novel work online to the `eternalune` plugin, Chapter 59 loaded real text and Next
+  chapter opened Chapter 60 with real text. Cancellation/prefetch and download/SAF integration were
+  wired later (D-65, D-69, D-70).
 
 - Migration online search: `MigrationOnlineSource` in `:core:domain` and `ExtensionMigrationSource`
   in `:core:extension` search every installed source of the same kind at the same time (manga
@@ -195,7 +197,11 @@ All notable changes to Tachi are recorded here. The format follows
   Migrate on `Infinite Mage` listed `The Infinite Mage` (MangaDex) as the only candidate, the plan
   previewed 1 chapter and 2 tracking entries with 196 unmatched source chapters, and Move
   unfavorited the source, favorited the destination, wrote tracking rows 11 and 12 and marked the
-  merged chapter read.
+  merged chapter read. On the Moto G53 on 2026-12-16, with the real LNReader plugin `eternalune`
+  2.5.0 installed and a seeded source-id-0 novel `To the Lover Who Will Betray Me`, Migrate listed
+  the Eternalune candidate with no failed-source note, the plan showed 60 chapters and no conflicts,
+  and Move wrote 60 chapters, unfavorited the source and favorited the destination. The destination
+  then opened Chapter 59 with real plugin text and Next chapter opened Chapter 60.
 
 - Migration download reassociation: `DownloadRelocator` in `:core:download` finds the downloaded
   directory or CBZ of each mapped source chapter on disk, moves it into the destination work folder

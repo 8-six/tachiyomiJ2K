@@ -726,7 +726,11 @@ WorkManager, notifications and the notified set are wired.
   listed `The Infinite Mage` (MangaDex) as the only candidate with no failed-source note, the plan
   showed 1 chapter and 2 tracking entries with 196 unmatched source chapters, and Move set the
   source favorite to 0, the destination to 1, wrote tracking rows for sync ids 11 and 12 and marked
-  the merged chapter read.
+  the merged chapter read. On the Moto G53 on 2026-12-16, with the real LNReader plugin `eternalune`
+  2.5.0 installed and a seeded source-id-0 novel `To the Lover Who Will Betray Me`, Migrate listed
+  the Eternalune candidate with no failed-source note, the plan showed 60 chapters and no conflicts,
+  and Move wrote 60 chapters, unfavorited the source and favorited the destination; the destination
+  then opened Chapter 59 with real plugin text and Next chapter opened Chapter 60.
 - **Risk**: a search over many sources can be slow even with the per-source limit, and rows after
   the 30th ranked candidate are not offered. An online destination enters the library unfavorited,
   so a failed migration leaves it there unfavorited.
@@ -781,9 +785,10 @@ WorkManager, notifications and the notified set are wired.
   extension trusted and a seeded `The Infinite Mage` entry, Chapter 1 showed `Page 1 of 63` with the
   real page image and a swipe moved to `Page 2 of 63` without a crash.
 - **Risk**: the cache is in-memory only and clears when the app process dies; prefetch and load
-  cancellation are connected (D-65), while offline downloads and SAF local folders are not; remote
-  novel text was verified only with a fake `NovelTextSource` in the JVM, not with a real LNReader
-  plugin on a device.
+  cancellation are connected (D-65) and offline downloads in D-69, while SAF local folders are not.
+  Remote novel text with a real LNReader plugin was validated on the Moto G53 on 2026-12-16: after
+  migrating `To the Lover Who Will Betray Me` to `eternalune` 2.5.0, Chapter 59 loaded real text and
+  Next chapter opened Chapter 60 with real text.
 
 ### D-65 Reader session control cancels stale loads, prefetches the next page and protects unread resets
 

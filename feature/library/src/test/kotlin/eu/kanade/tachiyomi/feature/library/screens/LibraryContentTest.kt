@@ -61,6 +61,16 @@ class LibraryContentTest {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun `brazilian portuguese shows translated texts`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("Mangá · 3 de 60 capítulos lidos").assertExists()
+        composeRule.onNodeWithText("Novel · 1 de 1 capítulo lido").assertExists()
+        composeRule.onNodeWithText("Restaurado 2 entradas e 61 capítulos. Itens ignorados: 0.").assertExists()
+    }
+
+    @Test
     fun dismissingTheResultSendsAnEvent() {
         val events = mutableListOf<LibraryEvent>()
 

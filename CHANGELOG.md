@@ -518,6 +518,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `SPEC.md` and `TODO.md` are now versioned at the repository root, and `SPEC.md` adds an onboarding
+  section for a new agent on another machine with repository and branch URLs, reference J2K commits,
+  build environment, workflow rules and verification commands; private agent notes remain ignored in
+  `.agents/docs/`.
+
 - SQLDelight schema v4 and repository APIs (`:core:database`, `:core:data`, `:app`): `Library.sq`
   adds the v4 `work` and `chapter` columns, `category.update_last_run`, the `merged_member`,
   `highlight`, `novel_plugin_storage` and `search_metadata` tables and the `merged_member`,

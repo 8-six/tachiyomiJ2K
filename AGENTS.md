@@ -11,8 +11,9 @@ Work MUST be split across subagents with clean context. The main session is the 
 does not do all implementation itself.
 
 - **Orchestrator (main session):** slices the work, writes self-contained briefs, owns git commits
-  and pushes, updates `CHANGELOG.md`, `.agents/docs/TODO.md` and journals, resolves review findings,
-  runs the final gate and owns device leases.
+  and pushes, updates `CHANGELOG.md`, `TODO.md`, `docs/j2k-divergences.md` and local journals in
+  `.agents/docs/` (private, never committed), resolves review findings, runs the final gate and owns
+  device leases.
 - **Implementer (`general`):** one fresh agent per coherent code change. It reads `AGENTS.md` and
   the matching skills, implements code and tests in its assigned files, runs targeted verification,
   and reports changed files, commands, results and open risks. It MUST NOT commit or push.

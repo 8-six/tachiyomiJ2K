@@ -532,6 +532,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- The CI secret scan reads only the history of the checked-out commit. It used to scan every
+  fetched branch, including the old J2K `master` history, and failed on every run of `next`.
+
 - `SPEC.md` and `TODO.md` are now versioned at the repository root, and `SPEC.md` adds an onboarding
   section for a new agent on another machine with repository and branch URLs, reference J2K commits,
   build environment, workflow rules and verification commands; private agent notes remain ignored in

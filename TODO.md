@@ -371,8 +371,8 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 - **Status:** em execução
 - **Evidência:** refeito em `feat/complete-migration` a partir de `feat/novel-support`:
   `:core:novel` puro JVM com 93 testes JUnit 5, 0 falhas; ktlint e detekt limpos localmente;
-  divergências D-121 a D-124. Falta o gate completo no CI e o cache de layout limitado por
-  memória, que fica com o leitor de novel.
+  divergências D-121 a D-124. Falta o gate completo no CI e o cache de layout limitado por memória,
+  que fica com o leitor de novel.
 - **Needs:** A1
 - **Tipo:** backend
 - **Escopo:** criar `:core:novel` (§4.5.2, §6.3, §9.1) portando de `feat/novel-support:novel/*` o

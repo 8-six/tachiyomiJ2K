@@ -17,5 +17,6 @@ dependencies {
     implementation(projects.core.preferences)
 
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.compose.material.icons.core)
 }

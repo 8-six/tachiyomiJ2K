@@ -7,11 +7,13 @@ privados ficam em `.agents/docs/` (local, não versionado). Entradas antigas loc
 
 **Próxima ação:** `next` contém a Fase A (`d0e861f2c`) e a integração das fatias aprovadas B1
 (`b24edeeaf`), B2a (`c73d72a5c`), C6a (`04f52bcac`) e C6b (`aaed5c082`), via merges `af60dabb6` e
-`89f7dc871`; `SPEC.md` e `TODO.md` agora são públicos na raiz. Gate integrado verde em 2026-12-16
-(`ktlintFormat quality unitTest`: 1701 testes, 0 falhas, 1 skip pré-existente;
-`checkComposeStability -Ptachi.composeReports=true`; `:app:assembleDebug`). Em andamento em
-worktrees próprios: B2b (UI da Biblioteca, `feat/phase-b-library`), B4 (`feat/phase-b-recents`) e C1
-(adiantada, `feat/phase-c-novel`; implementação concluída, revisão em andamento).
+`89f7dc871`; `SPEC.md` e `TODO.md` são públicos na raiz, e `docs/continuation.md` registra o
+handoff. Gate integrado verde em 2026-12-16 (`ktlintFormat quality unitTest`: 1701 testes, 0 falhas,
+1 skip pré-existente; `checkComposeStability -Ptachi.composeReports=true`; `:app:assembleDebug`). Os
+subagents de B2b, B4 e C1 foram interrompidos a pedido do owner em 2026-12-16; não há
+subagents/processos ativos e as alterações não commitadas ficaram nos worktrees locais da máquina
+original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes em
+`docs/continuation.md`.
 
 ## Regras de execução
 
@@ -283,8 +285,10 @@ worktrees próprios: B2b (UI da Biblioteca, `feat/phase-b-library`), B4 (`feat/p
 
 - **Status:** em execução
 - **Evidência:** B2a `c73d72a5c` (estado/dados/preferências; revisão final `APROVAR`) integrada em
-  `next` (`af60dabb6`); B2b (UI/previews/screenshots/aparelho) em implementação em
-  `feat/phase-b-library`.
+  `next` (`af60dabb6`); B2b (UI/previews/screenshots/aparelho) interrompida em 2026-12-16 sem commit
+  (worktree local `feat/phase-b-library`): `feature:library:quality` verde, 79 testes na última
+  rodada antes de edições de lint; baselines novos, testes do app, docs, revisão e aparelho
+  pendentes. Estado detalhado em `docs/continuation.md`.
 - **Needs:** A6, A3, B1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/library` (§4.2) com abas de categoria MANGA/NOVEL, categoria
@@ -316,8 +320,9 @@ worktrees próprios: B2b (UI da Biblioteca, `feat/phase-b-library`), B4 (`feat/p
 ### B4 — Recentes, Histórico e Atualizações (UI)
 
 - **Status:** em execução
-- **Evidência:** em implementação no branch `feat/phase-b-recents` (worktree
-  `tachi-next-phase-b-recents`, base `aaed5c082`).
+- **Evidência:** B4 interrompida em 2026-12-16 sem commit (worktree local `feat/phase-b-recents`,
+  base `aaed5c082`): `:feature:recents:compileDebugKotlin` verde; testes/quality/Roborazzi/app/docs/
+  revisão/aparelho pendentes. Estado detalhado em `docs/continuation.md`.
 - **Needs:** A1, A3, A6, B1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:recents` (§4.3) com Recentes agrupados e sem agrupar (período/data,
@@ -364,9 +369,10 @@ worktrees próprios: B2b (UI da Biblioteca, `feat/phase-b-library`), B4 (`feat/p
 ### C1 — `:core:novel`: documento, parser, EPUB, destaques, busca e exportação
 
 - **Status:** em execução
-- **Evidência:** implementação concluída no branch `feat/phase-c-novel` (worktree
-  `tachi-next-phase-c-novel`, base `d0e861f2c`): `:core:novel` com 108 testes, 0 falhas; revisão de
-  contexto limpo em andamento (ainda sem commit).
+- **Evidência:** implementação concluída no branch local `feat/phase-c-novel` (worktree
+  `tachi-next-phase-c-novel`, base `d0e861f2c`, sem commit): `:core:novel` com 108 testes, 0 falhas;
+  revisão de contexto limpo interrompida antes do veredito. Estado, APIs e pendências em
+  `docs/continuation.md`.
 - **Needs:** A1
 - **Tipo:** backend
 - **Escopo:** criar `:core:novel` (§4.5.2, §6.3, §9.1) portando de `feat/novel-support:novel/*` o

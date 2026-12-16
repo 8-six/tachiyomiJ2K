@@ -44,9 +44,10 @@ Esta seção permite retomar a migração sem o histórico de conversa do ambien
   público já contenha as fatias ainda em andamento listadas nele.
 - **Documentos e regras:** leia, nesta ordem, `AGENTS.md` (regras obrigatórias de arquitetura,
   estilo, subagents, commits, verificação e limites), este `SPEC.md`, `TODO.md`,
-  `docs/j2k-divergences.md` e as skills relevantes em `.agents/skills/`. `CHANGELOG.md` guarda o
-  histórico curto de mudanças. A pasta `.agents/docs/` (journals, `done/` e notas privadas) é local,
-  ignorada pelo Git e nunca deve ser commitada; no clone público ela pode não existir.
+  `docs/continuation.md` (estado das frentes interrompidas e retomada), `docs/j2k-divergences.md` e
+  as skills relevantes em `.agents/skills/`. `CHANGELOG.md` guarda o histórico curto de mudanças. A
+  pasta `.agents/docs/` (journals, `done/` e notas privadas) é local, ignorada pelo Git e nunca deve
+  ser commitada; no clone público ela pode não existir.
 - **Ambiente de build:** JDK 21 (`JAVA_HOME`), Android SDK com compileSdk/targetSdk 37 e minSdk 29
   (`ANDROID_HOME` ou `local.properties` local, nunca commitado), Gradle wrapper do repositório e
   `GRADLE_USER_HOME`. Não use KSP/kapt, não inclua Firebase, não altere `RELEASES_ENABLED`, não
@@ -84,10 +85,13 @@ Esta seção permite retomar a migração sem o histórico de conversa do ambien
     designado; nunca use dados de conta real.
 - **Estado nesta atualização (2026-12-16):** Fase A publicada em `next` (`d0e861f2c`); `next`
   recebeu a integração das fatias aprovadas B1/B2a (Biblioteca: domínio, estado e ViewModel) e
-  C6a/C6b (motor/worker/notificações de Downloads). B2b (UI da Biblioteca), B4 (Recentes/
-  Histórico/Atualizações) e C1 (`:core:novel`) estavam em andamento em worktrees próprios; consulte
-  `TODO.md` para o estado atual e a próxima tarefa. O marco de cada fase só é publicado quando todas
-  as tarefas com `Needs` e o `Done when` do marco estiverem verdes.
+  C6a/C6b (motor/worker/notificações de Downloads), além da publicação de `SPEC.md`/`TODO.md` na
+  raiz (`07fa143fa`). Os subagents de B2b (UI da Biblioteca), B4 (Recentes/Histórico/Atualizações) e
+  C1 (`:core:novel`) foram interrompidos a pedido do owner em 2026-12-16; nenhum está ativo e as
+  alterações não commitadas ficaram apenas nos worktrees locais da máquina original. Consulte
+  `docs/continuation.md` para o estado exato, lacunas e próximos passos, e `TODO.md` para o estado
+  atual e a próxima tarefa. O marco de cada fase só é publicado quando todas as tarefas com `Needs`
+  e o `Done when` do marco estiverem verdes.
 
 ## 1. Produto
 

@@ -523,6 +523,10 @@ All notable changes to Tachi are recorded here. The format follows
   build environment, workflow rules and verification commands; private agent notes remain ignored in
   `.agents/docs/`.
 
+- `docs/continuation.md` records the handoff after the 2026-12-16 interruption of the B2b, B4 and C1
+  subagents: published commits and gate results in `next`, the uncommitted local worktrees and what
+  each one left unfinished, C1 public APIs and risks, divergence ID ranges and the next tasks.
+
 - SQLDelight schema v4 and repository APIs (`:core:database`, `:core:data`, `:app`): `Library.sq`
   adds the v4 `work` and `chapter` columns, `category.update_last_run`, the `merged_member`,
   `highlight`, `novel_plugin_storage` and `search_metadata` tables and the `merged_member`,

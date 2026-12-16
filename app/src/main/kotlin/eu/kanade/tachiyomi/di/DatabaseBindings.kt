@@ -18,10 +18,14 @@ import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.download.DownloadSource
+import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupPreferenceStore
 import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
+import eu.kanade.tachiyomi.data.download.DownloadIndexStore
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
+import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
@@ -34,6 +38,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 object DatabaseBindings {
     private const val DATABASE_NAME = "tachi.db"
     private const val LEGACY_DATABASE_NAME = "tachiyomi.db"
+    private const val LOCAL_SOURCE_LANGUAGE = "other"
 
     // The driver lives as long as the process; Android closes the database when the process dies.
     @Suppress("MissingUseCall")
@@ -59,8 +64,40 @@ object DatabaseBindings {
     @SingleIn(AppScope::class)
     fun provideLibraryRepository(
         database: TachiDatabase,
+        sourceRegistry: SourceRegistry,
+        downloadIndex: DownloadIndexStore,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): LibraryRepository = LibraryRepository(database, ioDispatcher)
+    ): LibraryRepository =
+        LibraryRepository(
+            database = database,
+            ioDispatcher = ioDispatcher,
+            sourceProvider = { sourceId -> librarySource(sourceRegistry, sourceId) },
+            downloadedChapters = { key ->
+                downloadIndex.getDownloadCount(
+                    DownloadWork(
+                        source = DownloadSource(id = key.sourceId, name = ""),
+                        path = key.path,
+                        title = "",
+                    ),
+                )
+            },
+        )
+
+    private fun librarySource(
+        registry: SourceRegistry,
+        sourceId: Long,
+    ): LibrarySource =
+        if (sourceId == LocalSource.ID) {
+            LibrarySource(
+                name = LocalSourceStrings().sourceName,
+                languageTag = LOCAL_SOURCE_LANGUAGE,
+                isLocal = true,
+            )
+        } else {
+            registry.get(sourceId)?.let { source ->
+                LibrarySource(name = source.name, languageTag = source.language)
+            } ?: LibrarySource()
+        }
 
     @Provides
     @SingleIn(AppScope::class)

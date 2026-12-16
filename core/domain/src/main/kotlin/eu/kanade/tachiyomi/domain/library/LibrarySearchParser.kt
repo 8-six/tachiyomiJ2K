@@ -2,144 +2,170 @@ package eu.kanade.tachiyomi.domain.library
 
 internal class LibrarySearchParser {
     fun parse(query: String): LibrarySearch {
+        val tokens = LibrarySearchLexer().tokenize(query)
+        val root = Parser(tokens).parse()
         val terms = mutableListOf<LibrarySearchTerm>()
-        var index = 0
 
-        while (index < query.length) {
-            index = skipSeparators(query, index)
+        collectTerms(node = root, isNegated = false, terms = terms)
 
-            if (index >= query.length) {
-                break
-            }
-
-            val isNegated = query[index] == '-'
-            val termStart = if (isNegated) index + 1 else index
-            val term = readTerm(query, termStart)
-
-            index = term.nextIndex
-
-            if (term.value.isNotEmpty() || term.field != null) {
-                terms.add(
-                    LibrarySearchTerm(
-                        field = term.field,
-                        value = term.value,
-                        isNegated = isNegated,
-                    ),
-                )
-            }
-        }
-
-        return LibrarySearch(terms)
+        return LibrarySearch(terms = terms, expression = root)
     }
 
-    private fun readTerm(
-        input: String,
-        start: Int,
-    ): ParsedTerm =
-        when {
-            start >= input.length || isSeparator(input[start]) -> {
-                ParsedTerm(
-                    field = null,
-                    value = "",
-                    nextIndex = start,
-                )
+    private fun collectTerms(
+        node: LibrarySearchNode,
+        isNegated: Boolean,
+        terms: MutableList<LibrarySearchTerm>,
+    ) {
+        when (node) {
+            is LibrarySearchNode.And -> {
+                node.children.forEach { child -> collectTerms(child, isNegated, terms) }
             }
 
-            isQuote(input[start]) -> {
-                readQuoted(input, start, field = null)
+            is LibrarySearchNode.Or -> {
+                node.children.forEach { child -> collectTerms(child, isNegated, terms) }
             }
 
-            else -> {
-                readUnquoted(input, start)
+            is LibrarySearchNode.Not -> {
+                collectTerms(node.child, !isNegated, terms)
+            }
+
+            is LibrarySearchNode.General -> {
+                terms += LibrarySearchTerm(field = null, value = node.value, isNegated = isNegated)
+            }
+
+            is LibrarySearchNode.Field -> {
+                terms += LibrarySearchTerm(field = node.field, value = node.value, isNegated = isNegated)
+            }
+
+            is LibrarySearchNode.Comparison,
+            LibrarySearchNode.Empty,
+            -> {
+            }
+        }
+    }
+
+    private class Parser(
+        private val tokens: List<LibrarySearchToken>,
+    ) {
+        private var index = 0
+
+        fun parse(): LibrarySearchNode {
+            if (tokens.isEmpty()) return LibrarySearchNode.And(emptyList())
+
+            return parseOr()
+        }
+
+        private fun peek(): LibrarySearchToken? = tokens.getOrNull(index)
+
+        private fun advance(): LibrarySearchToken? = tokens.getOrNull(index++)
+
+        private fun parseOr(): LibrarySearchNode {
+            val nodes = mutableListOf<LibrarySearchNode>()
+
+            nodes += parseAnd()
+
+            while (peek() is LibrarySearchToken.Or) {
+                advance()
+                nodes += parseAnd()
+            }
+
+            return if (nodes.size == 1) nodes.first() else LibrarySearchNode.Or(nodes)
+        }
+
+        private fun parseAnd(): LibrarySearchNode {
+            val nodes = mutableListOf<LibrarySearchNode>()
+
+            while (index < tokens.size && peek() !is LibrarySearchToken.Or && peek() !is LibrarySearchToken.RParen) {
+                if (peek() is LibrarySearchToken.And) {
+                    advance()
+                }
+
+                nodes += parseTerm()
+            }
+
+            val filtered = nodes.filter { node -> node !is LibrarySearchNode.Empty }
+
+            return when {
+                filtered.isEmpty() -> LibrarySearchNode.Empty
+                filtered.size == 1 -> filtered.first()
+                else -> LibrarySearchNode.And(filtered)
             }
         }
 
-    private fun readUnquoted(
-        input: String,
-        start: Int,
-    ): ParsedTerm {
-        val end = unquotedEnd(input, start)
-        val colon = input.indexOf(':', start)
-        val field =
-            if (colon in start until end) {
-                LibrarySearchField.fromAlias(input.substring(startIndex = start, endIndex = colon))
+        private fun parseTerm(): LibrarySearchNode {
+            val isNegated = parseNegation()
+            val node =
+                if (peek() is LibrarySearchToken.LParen) {
+                    parseGroup()
+                } else {
+                    parseToken(advance())
+                }
+
+            return when {
+                node is LibrarySearchNode.Empty -> LibrarySearchNode.Empty
+                isNegated -> LibrarySearchNode.Not(node)
+                else -> node
+            }
+        }
+
+        private fun parseNegation(): Boolean {
+            var isNegated = false
+
+            while (peek() is LibrarySearchToken.Not) {
+                advance()
+                isNegated = !isNegated
+            }
+
+            return isNegated
+        }
+
+        private fun parseGroup(): LibrarySearchNode {
+            advance()
+            val subTree = parseOr()
+
+            if (peek() is LibrarySearchToken.RParen) {
+                advance()
+            }
+
+            return subTree
+        }
+
+        private fun parseToken(token: LibrarySearchToken?): LibrarySearchNode =
+            when (token) {
+                is LibrarySearchToken.General -> LibrarySearchNode.General(token.value)
+
+                is LibrarySearchToken.Field -> parseField(token)
+
+                is LibrarySearchToken.CompField -> parseComparison(token)
+
+                LibrarySearchToken.LParen,
+                LibrarySearchToken.RParen,
+                LibrarySearchToken.And,
+                LibrarySearchToken.Or,
+                LibrarySearchToken.Not,
+                null,
+                -> LibrarySearchNode.Empty
+            }
+
+        private fun parseField(token: LibrarySearchToken.Field): LibrarySearchNode {
+            val field = LibrarySearchField.fromAlias(token.field)
+
+            return if (field == null) {
+                LibrarySearchNode.General("${token.field}:${token.value}")
             } else {
-                null
+                LibrarySearchNode.Field(field = field, value = token.value)
             }
+        }
 
-        return if (field == null) {
-            ParsedTerm(field = null, value = input.substring(startIndex = start, endIndex = end), nextIndex = end)
-        } else {
-            val valueStart = colon + 1
+        private fun parseComparison(token: LibrarySearchToken.CompField): LibrarySearchNode {
+            val field = LibrarySearchComparisonField.fromAlias(token.field)
+            val comparator = LibrarySearchComparator.fromSymbol(token.comparator)
 
-            if (valueStart < input.length && isQuote(input[valueStart])) {
-                readQuoted(input, valueStart, field)
+            return if (field == null || comparator == null) {
+                LibrarySearchNode.General("${token.field}${token.comparator}${token.value}")
             } else {
-                val valueEnd = unquotedEnd(input, valueStart)
-
-                ParsedTerm(
-                    field = field,
-                    value = input.substring(startIndex = valueStart, endIndex = valueEnd),
-                    nextIndex = valueEnd,
-                )
+                LibrarySearchNode.Comparison(field = field, comparator = comparator, value = token.value)
             }
         }
     }
-
-    private fun readQuoted(
-        input: String,
-        quoteIndex: Int,
-        field: LibrarySearchField?,
-    ): ParsedTerm {
-        val quote = input[quoteIndex]
-        var end = quoteIndex + 1
-
-        while (end < input.length && input[end] != quote) {
-            end++
-        }
-
-        val nextIndex = if (end < input.length) end + 1 else end
-
-        return ParsedTerm(
-            field = field,
-            value = input.substring(startIndex = quoteIndex + 1, endIndex = end),
-            nextIndex = nextIndex,
-        )
-    }
-
-    private fun skipSeparators(
-        input: String,
-        start: Int,
-    ): Int {
-        var index = start
-
-        while (index < input.length && isSeparator(input[index])) {
-            index++
-        }
-
-        return index
-    }
-
-    private fun unquotedEnd(
-        input: String,
-        start: Int,
-    ): Int {
-        var end = start
-
-        while (end < input.length && !isSeparator(input[end])) {
-            end++
-        }
-
-        return end
-    }
-
-    private fun isSeparator(char: Char): Boolean = char.isWhitespace() || char == ','
-
-    private fun isQuote(char: Char): Boolean = char == '"' || char == '\''
-
-    private data class ParsedTerm(
-        val field: LibrarySearchField?,
-        val value: String,
-        val nextIndex: Int,
-    )
 }

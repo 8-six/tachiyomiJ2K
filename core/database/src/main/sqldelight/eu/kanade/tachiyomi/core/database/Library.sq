@@ -181,6 +181,49 @@ library:
 SELECT source_id, path, title, kind, favorite FROM work
 WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 
+libraryEntriesTrigger:
+SELECT 1
+WHERE EXISTS (SELECT 1 FROM work WHERE favorite = 1)
+   OR EXISTS (SELECT 1 FROM chapter)
+   OR EXISTS (SELECT 1 FROM work_category)
+   OR EXISTS (SELECT 1 FROM category)
+   OR EXISTS (SELECT 1 FROM work_genre)
+   OR EXISTS (SELECT 1 FROM history)
+   OR EXISTS (SELECT 1 FROM tracking);
+
+favoriteChapters:
+SELECT chapter.* FROM chapter
+JOIN work ON work.id = chapter.work_id
+WHERE work.favorite = 1
+ORDER BY chapter.work_id, chapter.source_order, chapter.path;
+
+favoriteGenres:
+SELECT work_genre.* FROM work_genre
+JOIN work ON work.id = work_genre.work_id
+WHERE work.favorite = 1
+ORDER BY work_genre.work_id, work_genre.position;
+
+favoriteHistory:
+SELECT history.* FROM history
+JOIN work ON work.id = history.work_id
+WHERE work.favorite = 1
+ORDER BY history.work_id, history.chapter_path;
+
+favoriteTracking:
+SELECT tracking.* FROM tracking
+JOIN work ON work.id = tracking.work_id
+WHERE work.favorite = 1
+ORDER BY tracking.work_id, tracking.sync_id;
+
+favoriteCategories:
+SELECT work_category.work_id, category.id, category.name, category.kind,
+       category.sort_order, category.manga_sort
+FROM work_category
+JOIN category ON category.id = work_category.category_id
+JOIN work ON work.id = work_category.work_id
+WHERE work.favorite = 1 AND category.kind = work.kind
+ORDER BY work_category.work_id, category.sort_order, category.name;
+
 works:
 SELECT * FROM work ORDER BY source_id, path;
 

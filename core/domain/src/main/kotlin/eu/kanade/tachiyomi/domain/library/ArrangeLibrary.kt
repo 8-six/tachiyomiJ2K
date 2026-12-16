@@ -7,10 +7,78 @@ fun LibraryQuery.arrange(
     entries: List<LibraryEntry>,
     manualOrder: Map<WorkKey, Int> = emptyMap(),
     random: Random = Random.Default,
+    smartMergeSettings: LibrarySmartMergeSettings = LibrarySmartMergeSettings(),
+    categoryManualOrder: Map<Long, Map<WorkKey, Int>> = emptyMap(),
 ): List<LibraryGroup> {
-    val filtered = filter.filtered(entries)
+    val merged = entries.map { entry -> entry.applySmartMerge(smartMergeSettings) }
+    val filtered = filter.filtered(merged)
     val searched = search.matching(filtered)
-    val sorted = sorting.sorted(searched, manualOrder, random)
+    val sorted =
+        sortEntries(
+            entries = searched,
+            manualOrder = manualOrder,
+            random = random,
+            categoryManualOrder = categoryManualOrder,
+        )
 
     return grouping.grouped(sorted)
 }
+
+private fun LibraryQuery.sortEntries(
+    entries: List<LibraryEntry>,
+    manualOrder: Map<WorkKey, Int>,
+    random: Random,
+    categoryManualOrder: Map<Long, Map<WorkKey, Int>>,
+): List<LibraryEntry> {
+    if (entries.all { entry -> entry.details.category == null }) {
+        return sorting.sorted(entries, manualOrder, random)
+    }
+
+    return entries
+        .groupBy { entry -> entry.details.category }
+        .entries
+        .sortedWith { first, second -> compareCategories(first = first.key, second = second.key) }
+        .flatMap { (category, categoryEntries) ->
+            val categoryOrder =
+                category
+                    ?.let { value -> categoryManualOrder[value.id] }
+                    ?.takeIf { order -> order.isNotEmpty() }
+
+            val effectiveSorting =
+                if (category?.mangaSort == null && categoryOrder != null) {
+                    sorting.copy(sort = LibrarySort.DRAG_AND_DROP, isAscending = true)
+                } else {
+                    category.sorting(sorting)
+                }
+
+            val effectiveOrder = categoryOrder ?: manualOrder
+
+            effectiveSorting.sorted(categoryEntries, effectiveOrder, random)
+        }
+}
+
+private fun compareCategories(
+    first: LibraryCategory?,
+    second: LibraryCategory?,
+): Int =
+    when {
+        first == second -> {
+            0
+        }
+
+        first == null -> {
+            1
+        }
+
+        second == null -> {
+            -1
+        }
+
+        first.order != second.order -> {
+            first.order.compareTo(second.order)
+        }
+
+        else -> {
+            NaturalOrderComparator.compare(first = first.name, second = second.name)
+        }
+    }

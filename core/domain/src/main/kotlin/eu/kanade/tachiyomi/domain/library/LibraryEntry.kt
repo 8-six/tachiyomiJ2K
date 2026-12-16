@@ -9,13 +9,16 @@ data class LibraryEntry(
     val work: Work,
     val chapters: List<Chapter>,
     val details: LibraryDetails = LibraryDetails(),
+    val id: Long? = null,
 ) {
+    private val visibleChapters: List<Chapter> = chapters.filterNot { chapter -> chapter.isBlacklisted }
+
     val key: WorkKey get() = work.key
     val title: String get() = work.title
     val kind: MediaKind get() = work.kind
-    val totalChapters: Int get() = chapters.size
-    val readCount: Int get() = chapters.count { it.isRead }
-    val unreadCount: Int get() = chapters.count { !it.isRead }
-    val bookmarkCount: Int get() = chapters.count { it.isBookmarked }
+    val totalChapters: Int get() = visibleChapters.size
+    val readCount: Int get() = visibleChapters.count { chapter -> chapter.isRead }
+    val unreadCount: Int get() = visibleChapters.count { chapter -> !chapter.isRead }
+    val bookmarkCount: Int get() = visibleChapters.count { chapter -> chapter.isBookmarked }
     val hasRead: Boolean get() = readCount > 0
 }

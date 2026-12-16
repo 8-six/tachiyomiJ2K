@@ -152,6 +152,10 @@ internal class LibrarySnapshotReader(
             position = position,
             isRead = row.read,
             isBookmarked = row.bookmarked,
+            scanlator = row.scanlator,
+            chapterNumber = row.chapter_number,
+            isBlacklisted = row.blacklisted,
+            bookmarkColor = row.bookmark_color.toInt(),
         )
     }
 }

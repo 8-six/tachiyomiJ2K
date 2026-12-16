@@ -16,19 +16,57 @@ import eu.kanade.tachiyomi.domain.library.LibraryPublication
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.library.LibraryTracking
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
-import eu.kanade.tachiyomi.core.database.CategoriesByWork as CategoryRow
+import eu.kanade.tachiyomi.domain.library.SeriesTypeClassifier
+import eu.kanade.tachiyomi.domain.library.SmartMergeMode
+import eu.kanade.tachiyomi.domain.library.UpdateStrategy
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
+import eu.kanade.tachiyomi.core.database.FavoriteCategories as CategoryRow
+import eu.kanade.tachiyomi.core.database.History as HistoryRow
+import eu.kanade.tachiyomi.core.database.Tracking as TrackingRow
 import eu.kanade.tachiyomi.core.database.Work as WorkRow
+import eu.kanade.tachiyomi.core.database.Work_genre as WorkGenreRow
 
 internal class LibraryEntryReader(
     private val queries: LibraryQueries,
+    private val sourceProvider: (Long) -> LibrarySource,
+    private val downloadedChapters: (WorkKey) -> Int,
 ) {
-    fun entries(): List<LibraryEntry> =
-        queries.transactionWithResult {
-            queries.favoriteWorks().executeAsList().flatMap(::entriesForWork)
-        }
+    fun entries(): List<LibraryEntry> {
+        val rows = queries.transactionWithResult { readRows() }
 
-    private fun entriesForWork(row: WorkRow): List<LibraryEntry> {
+        return rows.workRows.flatMap { row ->
+            entriesForWork(
+                row = row,
+                relations =
+                    WorkRelations(
+                        chapterRows = rows.chaptersByWork[row.id].orEmpty(),
+                        genres = rows.genresByWork[row.id].orEmpty(),
+                        history = rows.historyByWork[row.id].orEmpty(),
+                        tracking = rows.trackingByWork[row.id].orEmpty(),
+                        categories = rows.categoriesByWork[row.id].orEmpty(),
+                    ),
+            )
+        }
+    }
+
+    private fun readRows(): LibraryRows =
+        LibraryRows(
+            workRows = queries.favoriteWorks().executeAsList(),
+            chaptersByWork = queries.favoriteChapters().executeAsList().groupBy(ChapterRow::work_id),
+            genresByWork =
+                queries
+                    .favoriteGenres()
+                    .executeAsList()
+                    .groupBy(keySelector = WorkGenreRow::work_id, valueTransform = WorkGenreRow::name),
+            historyByWork = queries.favoriteHistory().executeAsList().groupBy(HistoryRow::work_id),
+            trackingByWork = queries.favoriteTracking().executeAsList().groupBy(TrackingRow::work_id),
+            categoriesByWork = queries.favoriteCategories().executeAsList().groupBy(CategoryRow::work_id),
+        )
+
+    private fun entriesForWork(
+        row: WorkRow,
+        relations: WorkRelations,
+    ): List<LibraryEntry> {
         val kind = MediaKind.valueOf(row.kind)
         val work =
             Work(
@@ -37,52 +75,78 @@ internal class LibraryEntryReader(
                 kind = kind,
                 isFavorite = row.favorite,
             )
-        val chapters = queries.chapters(row.id).executeAsList().map { chapter -> mapChapter(chapter, kind) }
-        val genres = queries.genresByWork(row.id).executeAsList()
-        val history = queries.historyByWork(row.id).executeAsList()
-        val tracking = queries.trackingByWork(row.id).executeAsList()
-        val trackingStatus =
-            tracking.firstNotNullOfOrNull { track ->
-                TrackingStatusMapper.map(syncId = track.sync_id.toInt(), status = track.status.toInt())
-            }
-
-        val categories = queries.categoriesByWork(row.id).executeAsList().filter { it.kind == row.kind }
+        val chapters = relations.chapterRows.map { chapter -> mapChapter(chapter, kind) }
+        val lastFetchedAt = relations.chapterRows.maxOfOrNull { chapter -> chapter.date_fetch }?.takeIf { it > 0L }
+        val source = sourceProvider(row.source_id)
         val details =
             LibraryDetails(
                 credits = LibraryCredits(author = row.author, artist = row.artist),
-                content = LibraryContent(description = row.description, tags = genres),
-                source = LibrarySource(),
-                publication = LibraryPublication(status = publicationStatus(row.status)),
+                content = LibraryContent(description = row.description, tags = relations.genres),
+                source = source,
+                publication =
+                    LibraryPublication(
+                        status = publicationStatus(row.status),
+                        seriesType =
+                            SeriesTypeClassifier.classify(
+                                tags = relations.genres,
+                                sourceName = source.name,
+                            ),
+                    ),
                 activity =
                     LibraryActivity(
                         dateAdded = row.date_added,
-                        lastReadAt = history.maxOfOrNull { it.last_read }?.takeIf { it > 0L },
+                        lastUpdatedAt = row.last_update.takeIf { it > 0L },
+                        lastReadAt = relations.history.maxOfOrNull { it.last_read }?.takeIf { it > 0L },
+                        lastFetchedAt = lastFetchedAt,
+                        downloadedChapters = downloadedChapters(work.key),
                         tracking =
                             LibraryTracking(
-                                trackedBy = tracking.map { it.sync_id }.toSet(),
-                                status = trackingStatus,
+                                trackedBy = relations.tracking.map { it.sync_id }.toSet(),
+                                status = trackingStatus(relations.tracking),
+                                score = trackingScore(relations.tracking),
                             ),
                     ),
+                updateStrategy = UpdateStrategy.fromStored(row.update_strategy.toInt()),
+                filteredScanlators = row.filtered_scanlators,
+                scanlatorPriority = row.scanlator_priority,
+                smartMergeMode = SmartMergeMode.fromStored(row.smart_merge_mode.toInt()),
             )
 
-        return if (categories.isEmpty()) {
-            listOf(LibraryEntry(work = work, chapters = chapters, details = details))
+        return mapEntries(
+            row = row,
+            work = work,
+            chapters = chapters,
+            details = details,
+            categories = relations.categories,
+        )
+    }
+
+    private fun mapEntries(
+        row: WorkRow,
+        work: Work,
+        chapters: List<Chapter>,
+        details: LibraryDetails,
+        categories: List<CategoryRow>,
+    ): List<LibraryEntry> =
+        if (categories.isEmpty()) {
+            listOf(LibraryEntry(id = row.id, work = work, chapters = chapters, details = details))
         } else {
             categories.map { category ->
                 LibraryEntry(
+                    id = row.id,
                     work = work,
                     chapters = chapters,
                     details = details.copy(category = mapCategory(category)),
                 )
             }
         }
-    }
 
     private fun mapCategory(row: CategoryRow): LibraryCategory =
         LibraryCategory(
             id = row.id,
             name = row.name,
             order = row.sort_order.toInt(),
+            mangaSort = row.manga_sort?.firstOrNull(),
         )
 
     private fun mapChapter(
@@ -102,9 +166,57 @@ internal class LibraryEntryReader(
             position = position,
             isRead = row.read,
             isBookmarked = row.bookmarked,
+            scanlator = row.scanlator,
+            chapterNumber = row.chapter_number,
+            isBlacklisted = row.blacklisted,
+            bookmarkColor = row.bookmark_color.toInt(),
         )
     }
 
+    private fun trackingScore(tracking: List<TrackingRow>): Float {
+        val scores =
+            tracking.mapNotNull { track ->
+                val score = track.score
+
+                if (score > 0.0) {
+                    val normalized = if (track.sync_id == ANILIST_SYNC_ID) score / ANILIST_SCALE else score
+
+                    normalized
+                } else {
+                    null
+                }
+            }
+
+        return if (scores.isEmpty()) 0f else scores.average().toFloat()
+    }
+
+    private fun trackingStatus(tracking: List<TrackingRow>) =
+        tracking.firstNotNullOfOrNull { track ->
+            TrackingStatusMapper.map(syncId = track.sync_id.toInt(), status = track.status.toInt())
+        }
+
     private fun publicationStatus(status: Long): PublicationStatus =
         PublicationStatus.entries.getOrNull(status.toInt()) ?: PublicationStatus.UNKNOWN
+
+    private data class LibraryRows(
+        val workRows: List<WorkRow>,
+        val chaptersByWork: Map<Long, List<ChapterRow>>,
+        val genresByWork: Map<Long, List<String>>,
+        val historyByWork: Map<Long, List<HistoryRow>>,
+        val trackingByWork: Map<Long, List<TrackingRow>>,
+        val categoriesByWork: Map<Long, List<CategoryRow>>,
+    )
+
+    private data class WorkRelations(
+        val chapterRows: List<ChapterRow>,
+        val genres: List<String>,
+        val history: List<HistoryRow>,
+        val tracking: List<TrackingRow>,
+        val categories: List<CategoryRow>,
+    )
+
+    private companion object {
+        const val ANILIST_SYNC_ID = 2L
+        const val ANILIST_SCALE = 10.0
+    }
 }

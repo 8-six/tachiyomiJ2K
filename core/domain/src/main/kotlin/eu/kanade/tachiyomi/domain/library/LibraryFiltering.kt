@@ -10,7 +10,10 @@ fun LibraryFilter.matches(entry: LibraryEntry): Boolean {
         stateMatches(state = completed, value = details.publication.status == PublicationStatus.COMPLETED) &&
         trackingMatches(details.activity.tracking) &&
         stateMatches(state = bookmarked, value = entry.bookmarkCount > 0) &&
-        seriesTypeMatches(details.publication.seriesType)
+        seriesTypeMatches(details.publication.seriesType) &&
+        tagsMatch(details.content.tags) &&
+        sourceMatches(entry) &&
+        languageMatches(details.source.languageTag)
 }
 
 fun LibraryFilter.filtered(entries: List<LibraryEntry>): List<LibraryEntry> = entries.filter(::matches)
@@ -57,6 +60,25 @@ private fun LibraryFilter.seriesTypeMatches(entrySeriesType: SeriesType?): Boole
     } else {
         entrySeriesType == filterType
     }
+}
+
+private fun LibraryFilter.tagsMatch(entryTags: List<String>): Boolean =
+    tags
+        .filter { tag -> tag.isNotBlank() }
+        .all { filterTag ->
+            entryTags.any { entryTag -> entryTag.trim().equals(filterTag.trim(), ignoreCase = true) }
+        }
+
+private fun LibraryFilter.sourceMatches(entry: LibraryEntry): Boolean =
+    sourceId?.let { id -> entry.key.sourceId == id } ?: true
+
+private fun LibraryFilter.languageMatches(entryLanguageTag: String?): Boolean {
+    val filterLanguage = LibraryText.nonBlank(languageTag)
+    val entryLanguage = LibraryText.nonBlank(entryLanguageTag)
+
+    if (filterLanguage == null) return true
+
+    return entryLanguage != null && entryLanguage.equals(filterLanguage, ignoreCase = true)
 }
 
 private fun stateMatches(

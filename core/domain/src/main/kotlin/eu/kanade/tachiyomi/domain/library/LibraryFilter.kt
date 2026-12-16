@@ -11,10 +11,15 @@ data class LibraryFilter(
     val bookmarked: FilterState = FilterState.IGNORE,
     val seriesType: SeriesType? = null,
     val trackerId: Long? = null,
+    val tags: List<String> = emptyList(),
+    val sourceId: Long? = null,
+    val languageTag: String? = null,
 ) {
     val isActive: Boolean
         get() {
             val hasTrackerFilter = trackerId != null && tracked != FilterState.IGNORE
+            val hasTags = tags.any { tag -> tag.isNotBlank() }
+            val hasLanguage = !languageTag.isNullOrBlank()
 
             return mediaKind != null ||
                 unread != UnreadFilter.IGNORE ||
@@ -23,6 +28,9 @@ data class LibraryFilter(
                 tracked != FilterState.IGNORE ||
                 bookmarked != FilterState.IGNORE ||
                 seriesType != null ||
-                hasTrackerFilter
+                hasTrackerFilter ||
+                hasTags ||
+                sourceId != null ||
+                hasLanguage
         }
 }

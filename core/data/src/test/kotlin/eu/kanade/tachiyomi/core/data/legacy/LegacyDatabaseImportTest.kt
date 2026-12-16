@@ -591,6 +591,10 @@ class LegacyDatabaseImportTest {
                 position = ReadingPosition.Page(42L),
                 isRead = true,
                 isBookmarked = true,
+                scanlator = "Scans",
+                chapterNumber = 1.5,
+                isBlacklisted = true,
+                bookmarkColor = 4,
             ),
             chapter,
         )

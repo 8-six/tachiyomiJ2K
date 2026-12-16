@@ -38,6 +38,9 @@ fun LibrarySorting.sorted(
         LibrarySort.TOTAL_CHAPTERS,
         LibrarySort.DATE_ADDED,
         LibrarySort.DATE_FETCHED,
+        LibrarySort.AUTHOR,
+        LibrarySort.ARTIST,
+        LibrarySort.SOURCE,
         -> {
             entries.sortedWith(
                 Comparator { first, second ->
@@ -53,7 +56,13 @@ private fun compareWithTie(
     second: LibraryEntry,
     manualOrder: Map<WorkKey, Int>,
 ): Int {
-    val primary = comparePrimary(sorting = sorting, first = first, second = second, manualOrder = manualOrder)
+    val primary =
+        comparePrimary(
+            sorting = sorting,
+            first = first,
+            second = second,
+            manualOrder = manualOrder,
+        )
 
     return if (primary != 0) {
         primary
@@ -67,11 +76,8 @@ private fun comparePrimary(
     first: LibraryEntry,
     second: LibraryEntry,
     manualOrder: Map<WorkKey, Int>,
-): Int {
-    val firstActivity = first.details.activity
-    val secondActivity = second.details.activity
-
-    return when (sorting.sort) {
+): Int =
+    when (sorting.sort) {
         LibrarySort.TITLE -> {
             compareTitle(
                 sorting = sorting,
@@ -82,19 +88,11 @@ private fun comparePrimary(
         }
 
         LibrarySort.LAST_READ -> {
-            compareRecency(
-                firstValue = firstActivity.lastReadAt,
-                secondValue = secondActivity.lastReadAt,
-                isAscending = sorting.isAscending,
-            )
+            compareActivity(sorting = sorting, first = first, second = second) { activity -> activity.lastReadAt }
         }
 
         LibrarySort.LATEST_CHAPTER -> {
-            compareRecency(
-                firstValue = firstActivity.lastUpdatedAt,
-                secondValue = secondActivity.lastUpdatedAt,
-                isAscending = sorting.isAscending,
-            )
+            compareActivity(sorting = sorting, first = first, second = second) { activity -> activity.lastUpdatedAt }
         }
 
         LibrarySort.UNREAD -> {
@@ -106,21 +104,47 @@ private fun comparePrimary(
         }
 
         LibrarySort.DATE_ADDED -> {
-            compareRecency(
-                firstValue = firstActivity.dateAdded,
-                secondValue = secondActivity.dateAdded,
-                isAscending = sorting.isAscending,
-            )
+            compareActivity(sorting = sorting, first = first, second = second) { activity -> activity.dateAdded }
         }
 
         LibrarySort.DATE_FETCHED -> {
-            compareRecency(
-                firstValue = firstActivity.lastFetchedAt,
-                secondValue = secondActivity.lastFetchedAt,
-                isAscending = sorting.isAscending,
-            )
+            compareActivity(sorting = sorting, first = first, second = second) { activity -> activity.lastFetchedAt }
         }
 
+        LibrarySort.DRAG_AND_DROP,
+        LibrarySort.RANDOM,
+        LibrarySort.AUTHOR,
+        LibrarySort.ARTIST,
+        LibrarySort.SOURCE,
+        -> {
+            compareOther(
+                sorting = sorting,
+                first = first,
+                second = second,
+                manualOrder = manualOrder,
+            )
+        }
+    }
+
+private fun compareActivity(
+    sorting: LibrarySorting,
+    first: LibraryEntry,
+    second: LibraryEntry,
+    value: (LibraryActivity) -> Long?,
+): Int =
+    compareRecency(
+        firstValue = value(first.details.activity),
+        secondValue = value(second.details.activity),
+        isAscending = sorting.isAscending,
+    )
+
+private fun compareOther(
+    sorting: LibrarySorting,
+    first: LibraryEntry,
+    second: LibraryEntry,
+    manualOrder: Map<WorkKey, Int>,
+): Int =
+    when (sorting.sort) {
         LibrarySort.DRAG_AND_DROP -> {
             compareManual(
                 first = first,
@@ -133,32 +157,45 @@ private fun comparePrimary(
         LibrarySort.RANDOM -> {
             0
         }
-    }
-}
 
-private fun compareTitle(
-    sorting: LibrarySorting,
-    first: LibraryEntry,
-    second: LibraryEntry,
-    isAscending: Boolean,
-): Int =
-    directed(
-        compare =
-            NaturalOrderComparator.compare(
-                first = titleForSort(sorting, first),
-                second = titleForSort(sorting, second),
-            ),
-        isAscending = isAscending,
-    )
+        LibrarySort.AUTHOR -> {
+            compareOptionalText(
+                first = first.details.credits.author,
+                second = second.details.credits.author,
+                isAscending = sorting.isAscending,
+            )
+        }
 
-private fun titleForSort(
-    sorting: LibrarySorting,
-    entry: LibraryEntry,
-): String =
-    if (sorting.isTitleArticlesRemoved) {
-        LibraryText.stripLeadingArticle(entry.title)
-    } else {
-        entry.title
+        LibrarySort.ARTIST -> {
+            compareOptionalText(
+                first = first.details.credits.artist,
+                second = second.details.credits.artist,
+                isAscending = sorting.isAscending,
+            )
+        }
+
+        LibrarySort.SOURCE -> {
+            compareOptionalText(
+                first =
+                    first.details.source.name
+                        .ifBlank { null },
+                second =
+                    second.details.source.name
+                        .ifBlank { null },
+                isAscending = sorting.isAscending,
+            )
+        }
+
+        LibrarySort.TITLE,
+        LibrarySort.LAST_READ,
+        LibrarySort.LATEST_CHAPTER,
+        LibrarySort.UNREAD,
+        LibrarySort.TOTAL_CHAPTERS,
+        LibrarySort.DATE_ADDED,
+        LibrarySort.DATE_FETCHED,
+        -> {
+            0
+        }
     }
 
 private fun compareUnread(
@@ -177,42 +214,3 @@ private fun compareUnread(
         else -> secondUnread.compareTo(firstUnread)
     }
 }
-
-private fun compareRecency(
-    firstValue: Long?,
-    secondValue: Long?,
-    isAscending: Boolean,
-): Int {
-    val compare =
-        when {
-            firstValue == secondValue -> 0
-            firstValue == null -> 1
-            secondValue == null -> -1
-            else -> secondValue.compareTo(firstValue)
-        }
-
-    return directed(compare = compare, isAscending = isAscending)
-}
-
-private fun compareManual(
-    first: LibraryEntry,
-    second: LibraryEntry,
-    manualOrder: Map<WorkKey, Int>,
-    isAscending: Boolean,
-): Int {
-    val firstRank = manualOrder[first.key]
-    val secondRank = manualOrder[second.key]
-
-    return when {
-        firstRank == secondRank -> 0
-        firstRank == null -> 1
-        secondRank == null -> -1
-        isAscending -> firstRank.compareTo(secondRank)
-        else -> secondRank.compareTo(firstRank)
-    }
-}
-
-private fun directed(
-    compare: Int,
-    isAscending: Boolean,
-): Int = if (isAscending) compare else -compare

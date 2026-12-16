@@ -12,6 +12,11 @@ All notable changes to Tachi are recorded here. The format follows
   database; imports survive screen recreation, refresh the Library and report when a manual open
   finds no old library.
 
+- Library domain, data and database layers add library filters, sorts, search, smart merge, series
+  type classification, category sorting and library entry mapping. Reactive library entries stream
+  updates with a constant number of queries, stored preferences escape filter values, and the app
+  wires source and download metadata into the library repository.
+
 - Full J2K backup and restore in `:core:backup`, `:core:data`, `:core:database`, `:core:preferences`
   and `:app`: protobuf wire models carry every J2K field number plus Tachi-only custom cover and
   genre override fields (1000/1001), with `BackupConst` flags, backup filename and regex, generated

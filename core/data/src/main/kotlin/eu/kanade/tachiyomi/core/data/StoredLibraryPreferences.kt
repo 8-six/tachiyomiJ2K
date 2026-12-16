@@ -31,7 +31,7 @@ class StoredLibraryPreferences(
         storage.putString(
             key = KEY_FILTER,
             value =
-                encodeFields(
+                FieldCodec.encode(
                     "mediaKind" to filter.mediaKind?.name.orEmpty(),
                     "unread" to filter.unread.name,
                     "downloaded" to filter.downloaded.name,
@@ -40,6 +40,9 @@ class StoredLibraryPreferences(
                     "bookmarked" to filter.bookmarked.name,
                     "seriesType" to filter.seriesType?.name.orEmpty(),
                     "trackerId" to filter.trackerId?.toString().orEmpty(),
+                    "tags" to filter.tags.joinToString(TAG_SEPARATOR),
+                    "sourceId" to filter.sourceId?.toString().orEmpty(),
+                    "languageTag" to filter.languageTag.orEmpty(),
                 ),
         )
     }
@@ -48,7 +51,7 @@ class StoredLibraryPreferences(
         storage.putString(
             key = KEY_SORTING,
             value =
-                encodeFields(
+                FieldCodec.encode(
                     "sort" to sorting.sort.name,
                     "ascending" to sorting.isAscending.toString(),
                     "removeArticles" to sorting.isTitleArticlesRemoved.toString(),
@@ -64,7 +67,7 @@ class StoredLibraryPreferences(
         storage.putString(
             key = KEY_BADGES,
             value =
-                encodeFields(
+                FieldCodec.encode(
                     "unreadMode" to settings.unreadMode.name,
                     "download" to settings.isDownloadBadgeShown.toString(),
                     "language" to settings.isLanguageBadgeShown.toString(),
@@ -73,7 +76,7 @@ class StoredLibraryPreferences(
     }
 
     private fun decodeFilter(raw: String?): LibraryFilter {
-        val fields = decodeFields(raw)
+        val fields = FieldCodec.decode(raw)
         val defaults = LibraryFilter()
 
         return LibraryFilter(
@@ -85,11 +88,18 @@ class StoredLibraryPreferences(
             bookmarked = enumOrNull<FilterState>(fields["bookmarked"]) ?: defaults.bookmarked,
             seriesType = enumOrNull<SeriesType>(fields["seriesType"]),
             trackerId = fields["trackerId"]?.toLongOrNull(),
+            tags =
+                fields["tags"]
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.split(TAG_SEPARATOR)
+                    .orEmpty(),
+            sourceId = fields["sourceId"]?.toLongOrNull(),
+            languageTag = fields["languageTag"]?.takeIf { it.isNotEmpty() },
         )
     }
 
     private fun decodeSorting(raw: String?): LibrarySorting {
-        val fields = decodeFields(raw)
+        val fields = FieldCodec.decode(raw)
         val defaults = LibrarySorting()
 
         return LibrarySorting(
@@ -100,7 +110,7 @@ class StoredLibraryPreferences(
     }
 
     private fun decodeBadges(raw: String?): LibraryBadgeSettings {
-        val fields = decodeFields(raw)
+        val fields = FieldCodec.decode(raw)
         val defaults = LibraryBadgeSettings()
 
         return LibraryBadgeSettings(
@@ -108,29 +118,6 @@ class StoredLibraryPreferences(
             isDownloadBadgeShown = booleanOrDefault(fields["download"], defaults.isDownloadBadgeShown),
             isLanguageBadgeShown = booleanOrDefault(fields["language"], defaults.isLanguageBadgeShown),
         )
-    }
-
-    private fun encodeFields(vararg fields: Pair<String, String>): String =
-        fields.joinToString(";") { (name, value) -> "$name=$value" }
-
-    private fun decodeFields(raw: String?): Map<String, String> {
-        if (raw.isNullOrEmpty()) return emptyMap()
-
-        val entries =
-            raw
-                .split(";")
-                .mapNotNull { entry ->
-                    val separator = entry.indexOf('=')
-
-                    if (separator <= 0) {
-                        null
-                    } else {
-                        entry.substring(startIndex = 0, endIndex = separator) to
-                            entry.substring(startIndex = separator + 1)
-                    }
-                }
-
-        return entries.toMap()
     }
 
     private inline fun <reified T : Enum<T>> enumOrNull(value: String?): T? {
@@ -149,10 +136,113 @@ class StoredLibraryPreferences(
             else -> default
         }
 
+    private object FieldCodec {
+        private const val ESCAPE_CHAR = '\\'
+        private const val FIELD_SEPARATOR = ';'
+        private const val VALUE_SEPARATOR = '='
+        private val ESCAPABLE_CHARS = setOf(ESCAPE_CHAR, FIELD_SEPARATOR, VALUE_SEPARATOR)
+
+        fun encode(vararg fields: Pair<String, String>): String =
+            fields.joinToString(FIELD_SEPARATOR.toString()) { (name, value) ->
+                "$name$VALUE_SEPARATOR${escape(value)}"
+            }
+
+        fun decode(raw: String?): Map<String, String> {
+            if (raw.isNullOrEmpty()) return emptyMap()
+
+            val fields = linkedMapOf<String, String>()
+
+            for (entry in splitEscaped(raw, FIELD_SEPARATOR)) {
+                val separator = entry.indexOf(VALUE_SEPARATOR)
+
+                if (separator > 0) {
+                    fields[entry.substring(startIndex = 0, endIndex = separator)] =
+                        unescape(entry.substring(startIndex = separator + 1))
+                }
+            }
+
+            return fields
+        }
+
+        private fun escape(value: String): String =
+            buildString(value.length) {
+                for (character in value) {
+                    if (
+                        character == ESCAPE_CHAR ||
+                        character == FIELD_SEPARATOR ||
+                        character == VALUE_SEPARATOR
+                    ) {
+                        append(ESCAPE_CHAR)
+                    }
+
+                    append(character)
+                }
+            }
+
+        private fun splitEscaped(
+            raw: String,
+            separator: Char,
+        ): List<String> {
+            val entries = mutableListOf<String>()
+            val entry = StringBuilder()
+            var isEscaped = false
+
+            for (character in raw) {
+                when {
+                    isEscaped -> {
+                        entry.append(ESCAPE_CHAR).append(character)
+                        isEscaped = false
+                    }
+
+                    character == ESCAPE_CHAR -> {
+                        isEscaped = true
+                    }
+
+                    character == separator -> {
+                        entries += entry.toString()
+                        entry.clear()
+                    }
+
+                    else -> {
+                        entry.append(character)
+                    }
+                }
+            }
+
+            if (isEscaped) entry.append(ESCAPE_CHAR)
+            entries += entry.toString()
+
+            return entries
+        }
+
+        private fun unescape(value: String): String {
+            if (ESCAPE_CHAR !in value) return value
+
+            val result = StringBuilder(value.length)
+            var index = 0
+
+            while (index < value.length) {
+                val character = value[index]
+                val next = value.getOrNull(index + 1)
+
+                if (character == ESCAPE_CHAR && next != null && next in ESCAPABLE_CHARS) {
+                    result.append(next)
+                    index += 2
+                } else {
+                    result.append(character)
+                    index += 1
+                }
+            }
+
+            return result.toString()
+        }
+    }
+
     private companion object {
         const val KEY_FILTER = "library_filter"
         const val KEY_SORTING = "library_sorting"
         const val KEY_GROUPING = "library_grouping"
         const val KEY_BADGES = "library_badges"
+        const val TAG_SEPARATOR = "\u001F"
     }
 }

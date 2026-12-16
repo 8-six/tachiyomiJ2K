@@ -10,9 +10,14 @@ import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 
@@ -20,11 +25,24 @@ import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 class LibraryRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
+    sourceProvider: (Long) -> LibrarySource,
+    downloadedChapters: (WorkKey) -> Int,
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(queries)
     private val restoreWriter = LibraryRestoreWriter(queries)
-    private val entryReader = LibraryEntryReader(queries)
+    private val entryReader = LibraryEntryReader(queries, sourceProvider, downloadedChapters)
+
+    // Keeps test fixtures that do not assert source or download metadata source-compatible.
+    constructor(
+        database: TachiDatabase,
+        ioDispatcher: CoroutineDispatcher,
+    ) : this(
+        database = database,
+        ioDispatcher = ioDispatcher,
+        sourceProvider = { LibrarySource() },
+        downloadedChapters = { 0 },
+    )
 
     fun getLibraryStream(): Flow<List<Work>> = queries.library(::mapWork).asFlow().mapToList(ioDispatcher)
 
@@ -32,6 +50,15 @@ class LibraryRepository(
         withContext(ioDispatcher) {
             queries.statistics().executeAsOne().library_works > 0L
         }
+
+    fun getLibraryEntriesStream(): Flow<List<LibraryEntry>> =
+        queries
+            .libraryEntriesTrigger()
+            .asFlow()
+            .conflate()
+            .map { entryReader.entries() }
+            .distinctUntilChanged()
+            .flowOn(ioDispatcher)
 
     suspend fun getLibraryEntries(): List<LibraryEntry> =
         withContext(ioDispatcher) {

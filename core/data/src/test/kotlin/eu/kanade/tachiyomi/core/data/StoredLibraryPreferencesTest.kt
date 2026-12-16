@@ -40,6 +40,9 @@ class StoredLibraryPreferencesTest {
                 bookmarked = FilterState.INCLUDE,
                 seriesType = SeriesType.MANHWA,
                 trackerId = 12L,
+                tags = listOf("Action", "Sci-Fi"),
+                sourceId = 5L,
+                languageTag = "pt-BR",
             )
         val sorting =
             LibrarySorting(
@@ -92,6 +95,45 @@ class StoredLibraryPreferencesTest {
         )
         assertEquals(LibraryGrouping.SOURCE, second.grouping)
         assertEquals(LibraryBadgeSettings(unreadMode = UnreadBadgeMode.NONE), second.badgeSettings)
+    }
+
+    @Test
+    fun `filter values escape separators and backslashes`() {
+        val storage = FakeKeyValueStorage()
+        val preferences = StoredLibraryPreferences(storage)
+        val filter =
+            LibraryFilter(
+                tags = listOf("a;b", "c=d", "e\\f", "g\\;=h"),
+                languageTag = "x;y=z\\w",
+                sourceId = 7L,
+                trackerId = 12L,
+            )
+
+        preferences.updateFilter(filter)
+        val reloaded = StoredLibraryPreferences(storage).filter
+
+        assertEquals(filter, reloaded)
+        assertEquals(
+            listOf("a;b", "c=d", "e\\f", "g\\;=h"),
+            reloaded.tags,
+        )
+    }
+
+    @Test
+    fun `reads legacy unescaped values including semicolons and equals in tags`() {
+        val storage = FakeKeyValueStorage()
+
+        storage.putString(
+            key = "library_filter",
+            value = "unread=INCLUDE;tags=A=B\u001FC=D;sourceId=7;languageTag=pt-BR;trackerId=9",
+        )
+        val filter = StoredLibraryPreferences(storage).filter
+
+        assertEquals(UnreadFilter.INCLUDE, filter.unread)
+        assertEquals(listOf("A=B", "C=D"), filter.tags)
+        assertEquals(7L, filter.sourceId)
+        assertEquals("pt-BR", filter.languageTag)
+        assertEquals(9L, filter.trackerId)
     }
 
     @Test

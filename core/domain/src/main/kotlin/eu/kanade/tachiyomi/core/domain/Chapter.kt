@@ -7,4 +7,8 @@ data class Chapter(
     val position: ReadingPosition,
     val isRead: Boolean,
     val isBookmarked: Boolean,
+    val scanlator: String? = null,
+    val chapterNumber: Double? = null,
+    val isBlacklisted: Boolean = false,
+    val bookmarkColor: Int = 0,
 )

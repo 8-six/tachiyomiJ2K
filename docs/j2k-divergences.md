@@ -55,6 +55,9 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-79 | app                  | Compose shell uses Navigation 3 and a shared nested-scroll bar controller         | feature     |
 | D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
 | D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
+| D-82 | core:data            | Library sorts add author, artist, source and random criteria beyond J2K           | feature     |
+| D-84 | core:data            | Per-category manual order is stored in work_category.position                     | feature     |
+| D-85 | core:data            | zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch             | correctness |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -1483,6 +1486,65 @@ WorkManager, notifications and the notified set are wired.
   font scale 2.0) and `MainScreenTest` cover the manual path and not-found message. No device run.
 - **Risk**: the not-found message is not persisted, so repeating the manual command shows it again.
   Untranslated locales fall back to English.
+
+### D-82 Library sorts add author, artist, source and random criteria beyond J2K
+
+- **J2K**: `LibrarySort.kt` has `Title`, `LastRead`, `LatestChapter`, `Unread`, `TotalChapters`,
+  `DateAdded`, `DateFetched` and `DragAndDrop` only, and encodes category sort chars `a`-`n` plus
+  `D` for drag-and-drop (`categoryValue`/`categoryValueDescending`); author, artist, source and
+  random sorting do not exist there.
+- **Tachi**: `LibrarySort` adds `AUTHOR`, `ARTIST` and `SOURCE` (natural-order comparison of
+  credits/source name, missing values last in ascending order, and the direction also reverses where
+  missing values go; title tie-break). It adds `RANDOM` using an injectable `Random`
+  (`LibrarySorting.sorted(..., random: Random = Random.Default)`): production shuffles randomly and
+  only tests inject a seeded `Random` for a deterministic order. It extends category encoding with
+  `o`/`p`, `q`/`r`, `s`/`t` and `u`/`v`. `LibraryCategory.sorting` still falls back to the global
+  `LibrarySorting` for null/unknown chars, and `LibraryEntrySorting` applies ascending or descending
+  direction to every criterion.
+- **Why**: SPEC §4.2 and §6.1 require sorting by author, artist and source in Tachi even though J2K
+  lacks those menu entries; the extra category chars are needed for per-category sorting.
+- **Evidence**: `LibrarySortExtendedTest`, `LibraryCategorySortingTest`; unit tests and quality
+  checks passed on 2026-12-16. No device run.
+- **Risk**: J2K or another reader that does not know the extra category chars falls back to its
+  default sort for a Tachi category using author/artist/source/random sort; J2K has no direct
+  author/artist/source sort control.
+
+### D-84 Per-category manual library order is stored in work_category.position
+
+- **J2K**: `Category.manga_order` (`CategoryTable.kt:14`) stores the drag-and-drop manga id order;
+  `LibraryPresenter.rearrangeCategory` sets `manga_sort = null` and writes the order to the database
+  (or `default_manga_order` for the default category).
+- **Tachi**: schema v4 stores `work_category.position` (`3.sqm`, task A9);
+  `WorkRecord.categoryPositions: Map<CategoryKey, Int>` exposes it and
+  `CategoryRepository.rearrangeCategory(key, orderedWorkKeys)` writes the order and clears
+  `manga_sort`. `LibraryCategory` carries only `mangaSort`, and `LibraryQuery.arrange` accepts
+  `categoryManualOrder: Map<Long, Map<WorkKey, Int>>` from the caller; a non-empty order is used
+  when `mangaSort` is `null` or `'D'`, otherwise the category falls back to its own/global sort.
+  Legacy v29/v30 import translates `manga_order`; J2K backup does not carry the order (D-76). The UI
+  caller still has to pass persisted positions into `arrange` (B2).
+- **Why**: SPEC §4.2 and §6.1 require manual order and drag inside a category, and J2K stores the
+  order as legacy manga ids that do not exist in Tachi's work key model.
+- **Evidence**: `LibraryCategorySortingTest`, `CategoryRepositoryTest`,
+  `LegacyDatabaseImportOrderTest`, `LibraryQuery.arrange`; unit tests of `:core:domain`,
+  `:core:data` and `:core:database` and quality checks passed on 2026-12-16. No device run.
+- **Risk**: see D-76 for backup and default-category limits; a work added later to a manual category
+  has no position and sorts last in Tachi.
+
+### D-85 zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch
+
+- **J2K**: `Manga.kt:166,244` lowercases tags with `Locale.US` before `isManhuaTag`, while
+  `isManhuaTag` lists `"zh-Hans"` and `"zh-Hant"` with uppercase letters; tags that lowercase to
+  `zh-hans`/`zh-hant` therefore do not match those entries and fall through to manga unless another
+  manhua tag or source name applies.
+- **Tachi**: `SeriesTypeClassifier` lowercases tags with `Locale.ROOT` and lists `"zh-hans"` and
+  `"zh-hant"` in `isManhuaTag`, so `zh-Hans`, `zh-Hant` and lowercase variants classify as
+  `SeriesType.MANHUA`.
+- **Why**: J2K's tag list intends Simplified and Traditional Chinese tags to classify as manhua;
+  Tachi keeps that intended behavior instead of reproducing the case mismatch.
+- **Evidence**: `SeriesTypeClassifierTest`; `:core:domain:unitTest` and quality checks passed on
+  2026-12-16. No device run.
+- **Risk**: a work tagged `zh-Hans` or `zh-Hant` shows as manhua in Tachi while J2K falls through to
+  its default manga classification.
 
 ## Platform
 

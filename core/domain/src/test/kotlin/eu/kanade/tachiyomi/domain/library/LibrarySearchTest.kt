@@ -82,6 +82,16 @@ class LibrarySearchTest {
     }
 
     @Test
+    fun `lone minus at the end is discarded while middle minus still negates`() {
+        val entries = listOf(full, bare)
+
+        assertTrue(LibrarySearch.parse("-").terms.isEmpty())
+        assertEquals(entries, LibrarySearch.parse("-").matching(entries))
+        assertEquals(listOf(full), LibrarySearch.parse("capitulo -").matching(entries))
+        assertEquals(listOf(full), LibrarySearch.parse("capitulo -zebra").matching(entries))
+    }
+
+    @Test
     fun `empty query matches everything and blank query has no terms`() {
         assertTrue(LibrarySearch.parse("").matches(full))
         assertTrue(LibrarySearch.parse("   ").matches(bare))

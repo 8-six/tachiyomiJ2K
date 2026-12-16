@@ -27,13 +27,14 @@ internal fun LibraryQueries.insertCategoryRow(
     name: String,
     kind: MediaKind,
     order: Long = 0L,
+    mangaSort: Char? = null,
 ): Long {
     insertCategory(
         name = name,
         kind = kind.name,
         sort_order = order,
         flags = 0,
-        manga_sort = null,
+        manga_sort = mangaSort?.toString(),
         parent_name = null,
         tracker_status = 0,
         update_interval = 0,
@@ -84,6 +85,7 @@ internal fun LibraryQueries.insertTrackingRow(
     workId: Long,
     syncId: Long,
     status: Long = 1L,
+    score: Double = 0.0,
 ) {
     insertTracking(
         work_id = workId,
@@ -94,7 +96,7 @@ internal fun LibraryQueries.insertTrackingRow(
         title = "",
         last_chapter_read = 0.0,
         total_chapters = 0,
-        score = 0.0,
+        score = score,
         status = status,
         started_reading_date = 0,
         finished_reading_date = 0,

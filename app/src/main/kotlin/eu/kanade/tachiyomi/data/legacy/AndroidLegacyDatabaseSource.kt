@@ -31,7 +31,7 @@ class AndroidLegacyDatabaseSource internal constructor(
         val tempRoot = createTempRootOrThrow()
 
         try {
-            probeOriginalLock(tempRoot = tempRoot)
+            probeOriginalLock()
             val snapshot = copySnapshot(tempRoot = tempRoot)
             val database = SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READONLY)
 
@@ -79,35 +79,32 @@ class AndroidLegacyDatabaseSource internal constructor(
         return Files.createTempDirectory(cacheDirectory.toPath(), "legacy-import-").toFile()
     }
 
-    private fun probeOriginalLock(tempRoot: File) {
-        // WAL databases are snapshotted together with -wal; this probe only covers rollback-journal locks.
+    private fun probeOriginalLock() {
+        // WAL databases are snapshotted together with -wal; opening the original can create -shm/-wal.
         if (File("${databaseFile.path}-wal").exists()) return
+        if (isWalModeHeader()) return
 
-        val probeDirectory = File(tempRoot, "probe")
-
-        if (!probeDirectory.mkdirs()) {
-            throw IOException("Could not create temporary probe directory")
-        }
+        val database = SQLiteDatabase.openDatabase(databaseFile.path, null, SQLiteDatabase.OPEN_READONLY)
 
         try {
-            val probeDatabase = File(probeDirectory, databaseFile.name)
-
-            Files.createLink(probeDatabase.toPath(), databaseFile.toPath())
-            val database =
-                SQLiteDatabase.openDatabase(probeDatabase.path, null, SQLiteDatabase.OPEN_READONLY)
-
-            try {
-                database.rawQuery("SELECT COUNT(*) FROM sqlite_master", null).use { cursor ->
-                    if (!cursor.moveToFirst()) {
-                        throw LegacyDatabaseException(LegacyImportError.Corrupt)
-                    }
+            database.rawQuery("SELECT COUNT(*) FROM sqlite_master", null).use { cursor ->
+                if (!cursor.moveToFirst()) {
+                    throw LegacyDatabaseException(LegacyImportError.Corrupt)
                 }
-            } finally {
-                database.close()
             }
         } finally {
-            probeDirectory.deleteRecursively()
+            database.close()
         }
+    }
+
+    private fun isWalModeHeader(): Boolean {
+        val header = ByteArray(SQLITE_HEADER_SIZE)
+        val bytesRead = databaseFile.inputStream().use { stream -> stream.read(header) }
+
+        if (bytesRead < SQLITE_HEADER_SIZE) return false
+
+        return header[WAL_WRITE_VERSION_OFFSET].toInt() == WAL_FORMAT_VERSION &&
+            header[WAL_READ_VERSION_OFFSET].toInt() == WAL_FORMAT_VERSION
     }
 
     private fun copySnapshot(tempRoot: File): File {
@@ -134,5 +131,12 @@ class AndroidLegacyDatabaseSource internal constructor(
         if (sourceWal.exists()) {
             sourceWal.copyTo(target = File("${targetMain.path}-wal"), overwrite = true)
         }
+    }
+
+    private companion object {
+        const val SQLITE_HEADER_SIZE = 20
+        const val WAL_WRITE_VERSION_OFFSET = 18
+        const val WAL_READ_VERSION_OFFSET = 19
+        const val WAL_FORMAT_VERSION = 2
     }
 }

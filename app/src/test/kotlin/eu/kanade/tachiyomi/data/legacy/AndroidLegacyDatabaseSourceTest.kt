@@ -41,11 +41,13 @@ class AndroidLegacyDatabaseSourceTest {
     @Test
     fun `reads v29 through the Android adapter and imports with legacy file unchanged`() =
         runTest {
-            val legacyFile = folder.newFile("tachiyomi.db")
+            val legacyDirectory = folder.newFolder("v29-legacy")
+            val legacyFile = File(legacyDirectory, "tachiyomi.db")
 
             createV29Database(legacyFile)
             val bytesBefore = legacyFile.readBytes()
             val hashBefore = sha256(legacyFile)
+            val before = snapshotDirectory(legacyDirectory)
             val source = AndroidLegacyDatabaseSource(legacyFile)
             val dispatcher = StandardTestDispatcher(testScheduler)
 
@@ -53,6 +55,61 @@ class AndroidLegacyDatabaseSourceTest {
             assertAndroidV29Import(source = source, dispatcher = dispatcher)
             assertEquals(bytesBefore.toList(), legacyFile.readBytes().toList())
             assertEquals(hashBefore, sha256(legacyFile))
+            assertEquals(before, snapshotDirectory(legacyDirectory))
+        }
+
+    @Test
+    fun `rollback legacy database without wal opens and leaves directory unchanged`() =
+        runTest {
+            val legacyDirectory = folder.newFolder("rollback-legacy")
+            val legacyFile = File(legacyDirectory, "tachiyomi.db")
+            val cacheDirectory = folder.newFolder("rollback-cache")
+
+            createV29Database(legacyFile)
+            assertTrue(!File("${legacyFile.path}-wal").exists())
+            val before = snapshotDirectory(legacyDirectory)
+            val source = AndroidLegacyDatabaseSource(legacyFile, cacheDirectory)
+
+            assertAndroidV29Reader(source)
+            assertEquals(before, snapshotDirectory(legacyDirectory))
+            assertTrue(cacheDirectory.list().orEmpty().isEmpty())
+        }
+
+    @Test
+    fun `wal mode legacy database without wal leaves directory unchanged`() =
+        runTest {
+            val legacyDirectory = folder.newFolder("wal-no-wal-legacy")
+            val legacyFile = File(legacyDirectory, "tachiyomi.db")
+            val cacheDirectory = folder.newFolder("wal-no-wal-cache")
+
+            createV29Database(legacyFile)
+            val writer = SQLiteDatabase.openDatabase(legacyFile.path, null, SQLiteDatabase.OPEN_READWRITE)
+
+            try {
+                writer.rawQuery("PRAGMA journal_mode=WAL", null).use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertEquals("wal", cursor.getString(0))
+                }
+
+                writer.execSQL("UPDATE mangas SET title = 'Legacy WAL' WHERE _id = 1")
+                writer.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { cursor -> cursor.moveToFirst() }
+            } finally {
+                writer.close()
+            }
+
+            assertTrue(!File("${legacyFile.path}-wal").exists())
+            assertTrue(!File("${legacyFile.path}-shm").exists())
+            val before = snapshotDirectory(legacyDirectory)
+            val source = AndroidLegacyDatabaseSource(legacyFile, cacheDirectory)
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            assertAndroidV29Import(
+                source = source,
+                dispatcher = dispatcher,
+                expectedTitle = "Legacy WAL",
+            )
+            assertEquals(before, snapshotDirectory(legacyDirectory))
+            assertTrue(cacheDirectory.list().orEmpty().isEmpty())
         }
 
     @Test

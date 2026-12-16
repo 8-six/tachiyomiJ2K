@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.screens
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -26,6 +28,8 @@ class NovelReaderContentTest {
     val composeRule = createComposeRule()
 
     private val text = "The first paragraph.\n\nThe second paragraph."
+
+    private val longText = "Long paragraph line.\n".repeat(200)
 
     private val loaded =
         NovelReaderUiState(
@@ -57,6 +61,56 @@ class NovelReaderContentTest {
             listOf(NovelReaderEvent.NextChapterRequested),
             events.filterIsInstance<NovelReaderEvent.NextChapterRequested>(),
         )
+    }
+
+    @Test
+    fun shortContentReportsViewportFitOnce() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.waitForIdle()
+
+        assertEquals(1, events.count { it == NovelReaderEvent.ContentFitsViewport })
+    }
+
+    @Test
+    fun longContentNeverReportsViewportFit() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        showText(initialText = longText, onEvent = { events += it })
+        composeRule.waitForIdle()
+
+        assertEquals(0, events.count { it == NovelReaderEvent.ContentFitsViewport })
+    }
+
+    @Test
+    fun changingTextFromShortToLongReportsViewportFitOnce() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        val textState = showText(initialText = text, onEvent = { events += it })
+
+        composeRule.waitForIdle()
+        assertEquals(1, events.count { it == NovelReaderEvent.ContentFitsViewport })
+
+        composeRule.runOnIdle { textState.value = longText }
+        composeRule.waitForIdle()
+
+        assertEquals(1, events.count { it == NovelReaderEvent.ContentFitsViewport })
+    }
+
+    @Test
+    fun changingTextToAnotherShortTextReportsViewportFitAgain() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        val textState = showText(initialText = text, onEvent = { events += it })
+
+        composeRule.waitForIdle()
+        assertEquals(1, events.count { it == NovelReaderEvent.ContentFitsViewport })
+
+        composeRule.runOnIdle { textState.value = "Another short chapter." }
+        composeRule.waitForIdle()
+
+        assertEquals(2, events.count { it == NovelReaderEvent.ContentFitsViewport })
     }
 
     @Test
@@ -101,5 +155,20 @@ class NovelReaderContentTest {
                 NovelReaderContent(state = state, onEvent = onEvent)
             }
         }
+    }
+
+    private fun showText(
+        initialText: String,
+        onEvent: (NovelReaderEvent) -> Unit = {},
+    ): MutableState<String> {
+        val textState = mutableStateOf(initialText)
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                NovelReaderContent(state = loaded.copy(text = textState.value), onEvent = onEvent)
+            }
+        }
+
+        return textState
     }
 }

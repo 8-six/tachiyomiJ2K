@@ -24,6 +24,8 @@ sealed interface NovelReaderEvent {
 
     data object EndReached : NovelReaderEvent
 
+    data object ContentFitsViewport : NovelReaderEvent
+
     data object PauseRequested : NovelReaderEvent
 
     data object PreviousChapterRequested : NovelReaderEvent

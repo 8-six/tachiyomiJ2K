@@ -50,6 +50,7 @@ fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
         }
 
         NovelReaderEvent.EndReached,
+        NovelReaderEvent.ContentFitsViewport,
         NovelReaderEvent.PauseRequested,
         NovelReaderEvent.PreviousChapterRequested,
         NovelReaderEvent.NextChapterRequested,

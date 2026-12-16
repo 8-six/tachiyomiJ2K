@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.domain.session.openReadingSession
 import eu.kanade.tachiyomi.domain.session.resumePosition
 import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
@@ -57,6 +58,14 @@ class MangaReaderViewModel(
     private var pageLoadTarget: Pair<String, Int>? = null
     private var prefetchLoad: Job? = null
     private var prefetchTarget: Pair<String, Int>? = null
+    private val preloader =
+        NextChapterPreloader(
+            key = key,
+            content = content,
+            prefetch = { chapterPath, origin ->
+                content.prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = origin)
+            },
+        )
 
     init {
         openSession(chapterPath = startChapterPath)
@@ -76,15 +85,12 @@ class MangaReaderViewModel(
                         prefetchPage(state.currentPage + 1)
                     }
                 }
+
+                requestPreload()
             }
 
             is MangaReaderEvent.PagePrefetchRequested -> {
-                val state = _state.value
-                val isPrefetchAllowed = !state.isLoading && state.error == null && state.bitmap != null
-
-                if (isPrefetchAllowed && event.index != state.currentPage) {
-                    prefetchPage(event.index)
-                }
+                prefetchPage(event.index)
             }
 
             MangaReaderEvent.PauseRequested -> {
@@ -99,12 +105,31 @@ class MangaReaderViewModel(
                 moveChapter(next = false)
             }
 
+            is MangaReaderEvent.PageLoaded -> {
+                requestPreload(expectedPage = event.index)
+            }
+
             MangaReaderEvent.Loading,
             is MangaReaderEvent.ChapterLoaded,
-            is MangaReaderEvent.PageLoaded,
             is MangaReaderEvent.LoadFailed,
             -> {}
         }
+    }
+
+    private fun requestPreload(expectedPage: Int? = null) {
+        val state = _state.value
+        val isPageCurrent = expectedPage == null || state.currentPage == expectedPage
+        val isPreloadAllowed = !state.isLoading && state.error == null && state.hasNextChapter
+
+        if (!isPageCurrent || !isPreloadAllowed) return
+
+        preloader.request(
+            scope = viewModelScope,
+            session = session,
+            position = state.currentPage.toLong(),
+            contentLength = state.pages.size,
+            isTransitionVisible = state.currentPage == state.pages.lastIndex,
+        )
     }
 
     private fun openSession(chapterPath: String) {
@@ -141,6 +166,7 @@ class MangaReaderViewModel(
         chapterLoad?.cancel()
         pageLoad?.cancel()
         prefetchLoad?.cancel()
+        preloader.reset()
         pageLoadTarget = null
         prefetchLoad = null
         prefetchTarget = null
@@ -168,7 +194,27 @@ class MangaReaderViewModel(
 
             is ChapterContentResult.Ready -> {
                 val pages = result.content
-                val page = if (pages.isEmpty()) null else resumedPage(chapter = chapter, pageCount = pages.size)
+                val resumed =
+                    if (pages.isEmpty()) {
+                        null
+                    } else {
+                        resumePosition(chapter = chapter, kind = kind, contentLength = pages.size)
+                    }
+
+                val page =
+                    when (resumed) {
+                        null -> {
+                            null
+                        }
+
+                        is ResumePositionResult.Failed -> {
+                            null
+                        }
+
+                        is ResumePositionResult.Ready -> {
+                            resumed.position.index.toInt()
+                        }
+                    }
 
                 if (page == null) {
                     val error = if (pages.isEmpty()) ReaderError.CONTENT_EMPTY else ReaderError.SESSION_FAILED
@@ -250,11 +296,12 @@ class MangaReaderViewModel(
         val chapterPath = session?.currentChapterPath
         val name = state.pages.getOrNull(index)
 
-        if (chapterPath == null || name == null) return
+        if (chapterPath == null || name == null || index == state.currentPage) return
 
         val target = chapterPath to index
+        val isPrefetchAllowed = !state.isLoading && state.error == null && state.bitmap != null
 
-        if (!state.isLoading && state.error == null && prefetchTarget != target) {
+        if (isPrefetchAllowed && prefetchTarget != target) {
             val previousPrefetch = prefetchLoad
 
             previousPrefetch?.cancel()
@@ -265,22 +312,6 @@ class MangaReaderViewModel(
                 }
         }
     }
-
-    private fun resumedPage(
-        chapter: Chapter,
-        pageCount: Int,
-    ): Int? =
-        when (val resumed = resumePosition(chapter = chapter, kind = kind, contentLength = pageCount)) {
-            is ResumePositionResult.Failed -> {
-                null
-            }
-
-            is ResumePositionResult.Ready -> {
-                val position = resumed.position
-
-                if (position is ReadingPosition.Page) position.index.toInt() else null
-            }
-        }
 
     private fun recordProgress(end: Boolean) {
         val chapter = session?.currentChapter ?: return
@@ -326,6 +357,7 @@ class MangaReaderViewModel(
             return
         }
 
+        preloader.reset()
         onEvent(MangaReaderEvent.Loading)
         viewModelScope.launch {
             saveMutex.withLock { saveNow() }

@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.domain.session.openReadingSession
 import eu.kanade.tachiyomi.domain.session.resumePosition
 import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
@@ -53,6 +54,14 @@ class NovelReaderViewModel(
     private var textLength: Int = 0
     private var chapterRequestId: Long = 0L
     private var chapterLoad: Job? = null
+    private val preloader =
+        NextChapterPreloader(
+            key = key,
+            content = content,
+            prefetch = { chapterPath, origin ->
+                content.prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = origin)
+            },
+        )
 
     init {
         openSession(chapterPath = startChapterPath)
@@ -63,16 +72,28 @@ class NovelReaderViewModel(
 
         when (event) {
             is NovelReaderEvent.OffsetShown -> {
-                if (!_state.value.isLoading &&
-                    _state.value.error == null
-                ) {
+                val state = _state.value
+
+                if (!state.isLoading && state.error == null) {
                     recordOffset(offset = event.offset, end = false)
                 }
+
+                requestPreload(position = event.offset, isTransitionVisible = false)
             }
 
             NovelReaderEvent.EndReached -> {
-                if (!_state.value.isLoading && _state.value.error == null) {
+                val state = _state.value
+
+                if (!state.isLoading && state.error == null) {
                     recordOffset(offset = textLength.toLong(), end = true)
+                }
+
+                requestPreload(position = textLength.toLong(), isTransitionVisible = true)
+            }
+
+            NovelReaderEvent.ContentFitsViewport -> {
+                if (textLength > 0) {
+                    requestPreload(position = textLength.toLong(), isTransitionVisible = true)
                 }
             }
 
@@ -93,6 +114,24 @@ class NovelReaderViewModel(
             is NovelReaderEvent.LoadFailed,
             -> {}
         }
+    }
+
+    private fun requestPreload(
+        position: Long,
+        isTransitionVisible: Boolean,
+    ) {
+        val state = _state.value
+        val isPreloadAllowed = !state.isLoading && state.error == null && state.hasNextChapter
+
+        if (!isPreloadAllowed) return
+
+        preloader.request(
+            scope = viewModelScope,
+            session = session,
+            position = position,
+            contentLength = textLength,
+            isTransitionVisible = isTransitionVisible,
+        )
     }
 
     private fun openSession(chapterPath: String) {
@@ -127,6 +166,7 @@ class NovelReaderViewModel(
         val requestId = ++chapterRequestId
 
         chapterLoad?.cancel()
+        preloader.reset()
         textLength = 0
         onEvent(NovelReaderEvent.Loading)
         chapterLoad =
@@ -258,6 +298,7 @@ class NovelReaderViewModel(
             return
         }
 
+        preloader.reset()
         onEvent(NovelReaderEvent.Loading)
         viewModelScope.launch {
             saveMutex.withLock { saveNow() }

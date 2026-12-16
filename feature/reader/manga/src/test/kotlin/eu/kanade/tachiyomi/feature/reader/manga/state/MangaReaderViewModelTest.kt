@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
@@ -32,6 +33,7 @@ import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
+@Suppress("LargeClass") // Preload, navigation and page-request regressions share the database fixture.
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -92,6 +94,25 @@ class MangaReaderViewModelTest {
                             chapterPath: String,
                             name: String,
                         ) = Unit
+
+                        override suspend fun isChapterDownloaded(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): Boolean = false
+
+                        override suspend fun isNetworkAvailable(key: WorkKey): Boolean = true
+
+                        override suspend fun prefetchMangaChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
+                        override suspend fun prefetchNovelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
 
                         override suspend fun novelText(
                             key: WorkKey,
@@ -159,6 +180,25 @@ class MangaReaderViewModelTest {
                             name: String,
                         ) = Unit
 
+                        override suspend fun isChapterDownloaded(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): Boolean = false
+
+                        override suspend fun isNetworkAvailable(key: WorkKey): Boolean = true
+
+                        override suspend fun prefetchMangaChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
+                        override suspend fun prefetchNovelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
                         override suspend fun novelText(
                             key: WorkKey,
                             chapterPath: String,
@@ -225,6 +265,25 @@ class MangaReaderViewModelTest {
                             name: String,
                         ) = Unit
 
+                        override suspend fun isChapterDownloaded(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): Boolean = false
+
+                        override suspend fun isNetworkAvailable(key: WorkKey): Boolean = true
+
+                        override suspend fun prefetchMangaChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
+                        override suspend fun prefetchNovelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
                         override suspend fun novelText(
                             key: WorkKey,
                             chapterPath: String,
@@ -286,6 +345,25 @@ class MangaReaderViewModelTest {
                         ) {
                             prefetchRequests += name
                         }
+
+                        override suspend fun isChapterDownloaded(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): Boolean = false
+
+                        override suspend fun isNetworkAvailable(key: WorkKey): Boolean = true
+
+                        override suspend fun prefetchMangaChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
+                        override suspend fun prefetchNovelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
 
                         override suspend fun novelText(
                             key: WorkKey,
@@ -358,6 +436,25 @@ class MangaReaderViewModelTest {
                             }
                         }
 
+                        override suspend fun isChapterDownloaded(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): Boolean = false
+
+                        override suspend fun isNetworkAvailable(key: WorkKey): Boolean = true
+
+                        override suspend fun prefetchMangaChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
+                        override suspend fun prefetchNovelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                            origin: ContentOrigin,
+                        ): Boolean = false
+
                         override suspend fun novelText(
                             key: WorkKey,
                             chapterPath: String,
@@ -387,6 +484,569 @@ class MangaReaderViewModelTest {
                 assertFalse(viewModel.state.value.hasNextChapter)
             }
         }
+
+    @Test
+    fun `below the preload trigger does not prefetch the next chapter`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to List(10) { index -> index.toString() }),
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(0))
+                advanceUntilIdle()
+
+                assertTrue(content.mangaPrefetchCalls.isEmpty())
+                assertEquals(0, content.chapterDownloadedChecks)
+                assertEquals(0, content.networkAvailableChecks)
+            }
+        }
+
+    @Test
+    fun `downloaded next chapter prefetches from downloads even offline`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1", "2")),
+                    ).apply {
+                        isDownloaded = true
+                        isOnline = false
+                    }
+
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+
+                assertEquals(listOf("/c2" to ContentOrigin.DOWNLOADED), content.mangaPrefetchCalls)
+            }
+        }
+
+    @Test
+    fun `online chapter that is not downloaded prefetches from the network`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1", "2")),
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+
+                assertEquals(listOf("/c2" to ContentOrigin.NETWORK), content.mangaPrefetchCalls)
+            }
+        }
+
+    @Test
+    fun `offline chapter that is not downloaded skips prefetching`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1", "2")),
+                    ).apply {
+                        isOnline = false
+                    }
+
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+
+                assertTrue(content.mangaPrefetchCalls.isEmpty())
+                assertEquals(1, content.chapterDownloadedChecks)
+                assertEquals(1, content.networkAvailableChecks)
+            }
+        }
+
+    @Test
+    fun `short chapter prefetches on its last page transition`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1", "2")),
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+                assertTrue(content.mangaPrefetchCalls.isEmpty())
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+
+                assertEquals(listOf("/c2" to ContentOrigin.NETWORK), content.mangaPrefetchCalls)
+            }
+        }
+
+    @Test
+    fun `longer chapter prefetches at eighty percent`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to List(10) { index -> index.toString() }),
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(7))
+                advanceUntilIdle()
+                assertTrue(content.mangaPrefetchCalls.isEmpty())
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(8))
+                advanceUntilIdle()
+
+                assertEquals(listOf("/c2" to ContentOrigin.NETWORK), content.mangaPrefetchCalls)
+            }
+        }
+
+    @Test
+    fun `loading and loaded next chapter are not prefetched twice`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+                val gate = CompletableDeferred<Boolean>()
+                var cancelled = 0
+                var completed = 0
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1", "2")),
+                        prefetchMangaResult = {
+                            var isFinished = false
+
+                            try {
+                                val isReady = gate.await()
+
+                                isFinished = true
+                                completed += 1
+
+                                isReady
+                            } finally {
+                                if (!isFinished) cancelled += 1
+                            }
+                        },
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+
+                assertEquals(1, content.mangaPrefetchCalls.size)
+                assertEquals(1, content.chapterDownloadedChecks)
+                assertEquals(1, content.networkAvailableChecks)
+                assertEquals(0, cancelled)
+                assertEquals(0, completed)
+
+                gate.complete(true)
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+
+                assertEquals(1, content.mangaPrefetchCalls.size)
+                assertEquals(1, content.chapterDownloadedChecks)
+                assertEquals(1, content.networkAvailableChecks)
+                assertEquals(0, cancelled)
+                assertEquals(1, completed)
+            }
+        }
+
+    @Test
+    fun `failed transition preload retries after leaving and re-entering the last page`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+                var attempts = 0
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1", "2")),
+                        prefetchMangaResult = {
+                            attempts += 1
+                            attempts >= 2
+                        },
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(2))
+                advanceUntilIdle()
+                assertEquals(2, content.mangaPrefetchCalls.size)
+                assertEquals(2, content.chapterDownloadedChecks)
+                assertEquals(2, content.networkAvailableChecks)
+            }
+        }
+
+    @Test
+    fun `failed preload is throttled and retried after progress advances`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+                var attempts = 0
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to List(20) { index -> index.toString() }),
+                        prefetchMangaResult = {
+                            attempts += 1
+                            attempts >= 2
+                        },
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(16))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(16))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(17))
+                advanceUntilIdle()
+                assertEquals(2, content.mangaPrefetchCalls.size)
+                assertEquals(2, content.chapterDownloadedChecks)
+                assertEquals(2, content.networkAvailableChecks)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(17))
+                advanceUntilIdle()
+                assertEquals(2, content.mangaPrefetchCalls.size)
+            }
+        }
+
+    @Test
+    fun `throwing preload fails softly and can be retried`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+                var attempts = 0
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to List(20) { index -> index.toString() }),
+                        prefetchMangaResult = {
+                            attempts += 1
+
+                            if (attempts == 1) error("preload failed") else true
+                        },
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(16))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(16))
+                advanceUntilIdle()
+                assertEquals(1, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(17))
+                advanceUntilIdle()
+                assertEquals(2, content.mangaPrefetchCalls.size)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(17))
+                advanceUntilIdle()
+                assertEquals(2, content.mangaPrefetchCalls.size)
+                assertEquals(2, content.chapterDownloadedChecks)
+                assertEquals(2, content.networkAvailableChecks)
+            }
+        }
+
+    @Test
+    fun `moving chapter cancels a delayed preload and resets the target`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+                val gate = CompletableDeferred<Boolean>()
+                val cancelled = mutableListOf<String>()
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2", "/c3"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1"), "/c2" to listOf("0", "1")),
+                        prefetchMangaResult = { chapterPath ->
+                            if (chapterPath == "/c2") {
+                                var isCompleted = false
+
+                                try {
+                                    val isReady = gate.await()
+
+                                    isCompleted = true
+
+                                    isReady
+                                } finally {
+                                    if (!isCompleted) cancelled += chapterPath
+                                }
+                            } else {
+                                true
+                            }
+                        },
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+                assertEquals(listOf("/c2" to ContentOrigin.NETWORK), content.mangaPrefetchCalls)
+
+                viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
+                advanceUntilIdle()
+
+                assertEquals(listOf("/c2"), cancelled)
+                assertEquals("Chapter 2", viewModel.state.value.chapterTitle)
+
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf("/c2" to ContentOrigin.NETWORK, "/c3" to ContentOrigin.NETWORK),
+                    content.mangaPrefetchCalls,
+                )
+            }
+        }
+
+    @Test
+    fun `stale preload result from an old chapter is ignored`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+                val continuations = mutableMapOf<String, Continuation<Boolean>>()
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2", "/c3"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter = mapOf("/c1" to listOf("0", "1"), "/c2" to listOf("0", "1")),
+                        prefetchMangaResult = { chapterPath ->
+                            if (chapterPath == "/c2") {
+                                suspendCoroutine { continuation -> continuations[chapterPath] = continuation }
+                            } else {
+                                true
+                            }
+                        },
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
+                advanceUntilIdle()
+
+                continuations.getValue("/c2").resume(true)
+                runCurrent()
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf("/c2" to ContentOrigin.NETWORK, "/c3" to ContentOrigin.NETWORK),
+                    content.mangaPrefetchCalls,
+                )
+            }
+        }
+
+    @Test
+    fun `switching to a preloaded chapter does not prefetch the old target again`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                seedChapters(database = database, workId = workId, paths = listOf("/c1", "/c2", "/c3"))
+                val content =
+                    RecordingContentLoader(
+                        pagesByChapter =
+                            mapOf(
+                                "/c1" to listOf("0", "1"),
+                                "/c2" to listOf("0", "1"),
+                            ),
+                    )
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        library = library,
+                        content = content,
+                    ) { _, _, _ -> }
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.PageShown(1))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf("/c2" to ContentOrigin.NETWORK, "/c3" to ContentOrigin.NETWORK),
+                    content.mangaPrefetchCalls,
+                )
+                assertEquals(1, content.mangaPrefetchCalls.count { pair -> pair.first == "/c2" })
+            }
+        }
+
+    private fun seedChapters(
+        database: TachiDatabase,
+        workId: Long,
+        paths: List<String>,
+    ) {
+        paths.forEachIndexed { index, path ->
+            insertChapter(
+                database = database,
+                workId = workId,
+                path = path,
+                title = "Chapter ${index + 1}",
+                sourceOrder = (paths.size - 1 - index).toLong(),
+            )
+        }
+    }
 
     private fun insertWork(
         database: TachiDatabase,
@@ -430,5 +1090,72 @@ class MangaReaderViewModelTest {
             read = false,
             bookmarked = false,
         )
+    }
+
+    private class RecordingContentLoader(
+        private val pagesByChapter: Map<String, List<String>>,
+        private val prefetchMangaResult: suspend (String) -> Boolean = { true },
+    ) : ReaderContentLoader {
+        var isDownloaded: Boolean = false
+        var isOnline: Boolean = true
+        val mangaPrefetchCalls = mutableListOf<Pair<String, ContentOrigin>>()
+        var chapterDownloadedChecks: Int = 0
+            private set
+        var networkAvailableChecks: Int = 0
+            private set
+
+        override suspend fun mangaPageNames(
+            key: WorkKey,
+            chapterPath: String,
+        ): ChapterContentResult<List<String>> =
+            ChapterContentResult.Ready(pagesByChapter[chapterPath] ?: listOf("0", "1"))
+
+        override suspend fun mangaPage(
+            key: WorkKey,
+            chapterPath: String,
+            name: String,
+        ): ChapterContentResult<ImageBitmap> = ChapterContentResult.Ready(ImageBitmap(width = 2, height = 3))
+
+        override suspend fun prefetchMangaPage(
+            key: WorkKey,
+            chapterPath: String,
+            name: String,
+        ) = Unit
+
+        override suspend fun novelText(
+            key: WorkKey,
+            chapterPath: String,
+        ): ChapterContentResult<String> = ChapterContentResult.Failed(ChapterContentFailure.EMPTY)
+
+        override suspend fun isChapterDownloaded(
+            key: WorkKey,
+            chapterPath: String,
+        ): Boolean {
+            chapterDownloadedChecks += 1
+
+            return isDownloaded
+        }
+
+        override suspend fun isNetworkAvailable(key: WorkKey): Boolean {
+            networkAvailableChecks += 1
+
+            return isOnline
+        }
+
+        override suspend fun prefetchMangaChapter(
+            key: WorkKey,
+            chapterPath: String,
+            origin: ContentOrigin,
+        ): Boolean {
+            mangaPrefetchCalls += chapterPath to origin
+
+            return prefetchMangaResult(chapterPath)
+        }
+
+        override suspend fun prefetchNovelChapter(
+            key: WorkKey,
+            chapterPath: String,
+            origin: ContentOrigin,
+        ): Boolean = false
     }
 }

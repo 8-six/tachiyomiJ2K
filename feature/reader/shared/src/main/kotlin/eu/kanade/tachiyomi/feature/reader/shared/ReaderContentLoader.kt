@@ -2,8 +2,9 @@ package eu.kanade.tachiyomi.feature.reader.shared
 
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.session.ContentOrigin
 
-/** Loads the content of one chapter. Local to the device, or from a source once network sources are wired. */
+/** Loads local, downloaded, or remote chapter content and exposes preload and availability checks. */
 interface ReaderContentLoader {
     suspend fun mangaPageNames(
         key: WorkKey,
@@ -27,4 +28,35 @@ interface ReaderContentLoader {
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<String>
+
+    /** Whether a downloaded artifact exists for [chapterPath], without reading it. */
+    suspend fun isChapterDownloaded(
+        key: WorkKey,
+        chapterPath: String,
+    ): Boolean
+
+    /** Whether [key] can be loaded from the network path: always true for local source chapters. */
+    suspend fun isNetworkAvailable(key: WorkKey): Boolean
+
+    /**
+     * Best-effort warm-up for an upcoming manga chapter from [origin] only. Returns true when the page names are ready
+     * and cached, false on failure, missing content, or missing source. DOWNLOADED reads only the downloaded artifact;
+     * NETWORK reads the local source for source id 0 or the remote source, never falling back to the other origin.
+     */
+    suspend fun prefetchMangaChapter(
+        key: WorkKey,
+        chapterPath: String,
+        origin: ContentOrigin,
+    ): Boolean
+
+    /**
+     * Best-effort warm-up for an upcoming novel chapter from [origin] only. Returns true when the text is ready and
+     * cached, false on failure, missing content, or missing source. DOWNLOADED reads only the downloaded artifact;
+     * NETWORK reads the local source for source id 0 or the remote source, never falling back to the other origin.
+     */
+    suspend fun prefetchNovelChapter(
+        key: WorkKey,
+        chapterPath: String,
+        origin: ContentOrigin,
+    ): Boolean
 }

@@ -10,9 +10,11 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.data.download.downloadSourceName
 import eu.kanade.tachiyomi.di.IoDispatcher
+import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -25,10 +27,12 @@ class AppReaderContentLoader(
     sources: SourceRegistry,
     library: LibraryRepository,
     offlineReader: OfflineChapterReader,
+    private val networkStatus: ReaderNetworkStatus,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ReaderContentLoader {
+    private val cache = ReaderCache()
     private val local = LocalReaderContent(application = application, ioDispatcher = ioDispatcher)
-    private val remote = RemoteReaderContent(sources = sources)
+    private val remote = RemoteReaderContent(sources = sources, cache = cache)
     private val offline =
         OfflineReaderContent(
             reader = offlineReader,
@@ -41,21 +45,30 @@ class AppReaderContentLoader(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<List<String>> {
-        val downloaded = offline.mangaPageNames(key = key, chapterPath = chapterPath)
+        val downloadedKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = ContentOrigin.DOWNLOADED,
+            )
+        val isDownloaded = offline.hasChapter(key = key, chapterPath = chapterPath)
+        val cachedDownloaded = if (isDownloaded) cache.chapterNames(downloadedKey) else null
 
-        return when {
-            downloaded != null -> {
+        if (cachedDownloaded != null) return ChapterContentResult.Ready(cachedDownloaded)
+
+        val downloaded = if (isDownloaded) offline.mangaPageNames(key = key, chapterPath = chapterPath) else null
+        val result =
+            if (downloaded != null) {
+                if (downloaded is ChapterContentResult.Ready) {
+                    cache.putChapterNames(key = downloadedKey, names = downloaded.content)
+                }
+
                 downloaded
+            } else {
+                networkMangaPageNames(key = key, chapterPath = chapterPath)
             }
 
-            key.sourceId == LocalSource.ID -> {
-                withContext(ioDispatcher) { local.pageNames(chapterPath = chapterPath) }
-            }
-
-            else -> {
-                withContext(ioDispatcher) { remote.pageNames(key = key, chapterPath = chapterPath) }
-            }
-        }
+        return result
     }
 
     override suspend fun mangaPage(
@@ -96,20 +109,188 @@ class AppReaderContentLoader(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<String> {
-        val downloaded = offline.novelText(key = key, chapterPath = chapterPath)
+        val downloadedKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = ContentOrigin.DOWNLOADED,
+            )
+        val isDownloaded = offline.hasChapter(key = key, chapterPath = chapterPath)
+        val cachedDownloaded = if (isDownloaded) cache.novelText(downloadedKey) else null
 
-        return when {
-            downloaded != null -> {
+        if (cachedDownloaded != null) return ChapterContentResult.Ready(cachedDownloaded)
+
+        val downloaded = if (isDownloaded) offline.novelText(key = key, chapterPath = chapterPath) else null
+        val result =
+            if (downloaded != null) {
+                if (downloaded is ChapterContentResult.Ready) {
+                    cache.putNovelText(key = downloadedKey, text = downloaded.content)
+                }
+
                 downloaded
+            } else {
+                networkNovelText(key = key, chapterPath = chapterPath)
             }
 
-            key.sourceId == LocalSource.ID -> {
-                withContext(ioDispatcher) { local.novelText(chapterPath = chapterPath) }
+        return result
+    }
+
+    override suspend fun isChapterDownloaded(
+        key: WorkKey,
+        chapterPath: String,
+    ): Boolean = offline.hasChapter(key = key, chapterPath = chapterPath)
+
+    override suspend fun isNetworkAvailable(key: WorkKey): Boolean =
+        key.sourceId == LocalSource.ID || networkStatus.isAvailable()
+
+    override suspend fun prefetchMangaChapter(
+        key: WorkKey,
+        chapterPath: String,
+        origin: ContentOrigin,
+    ): Boolean {
+        val cacheKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = origin,
+            )
+        val result =
+            when (origin) {
+                ContentOrigin.DOWNLOADED -> {
+                    offline.mangaPageNames(key = key, chapterPath = chapterPath)
+                }
+
+                ContentOrigin.NETWORK -> {
+                    if (key.sourceId == LocalSource.ID) {
+                        withContext(ioDispatcher) { local.pageNames(chapterPath = chapterPath) }
+                    } else {
+                        withContext(ioDispatcher) { remote.pageNames(key = key, chapterPath = chapterPath) }
+                    }
+                }
             }
 
-            else -> {
-                withContext(ioDispatcher) { remote.novelText(key = key, chapterPath = chapterPath) }
+        return when (result) {
+            null -> {
+                false
+            }
+
+            is ChapterContentResult.Failed -> {
+                false
+            }
+
+            is ChapterContentResult.Ready -> {
+                cache.putChapterNames(key = cacheKey, names = result.content)
+
+                if (origin == ContentOrigin.NETWORK && key.sourceId != LocalSource.ID) {
+                    val first = result.content.firstOrNull()
+
+                    if (first != null) {
+                        withContext(ioDispatcher) {
+                            remote.prefetchPage(key = key, chapterPath = chapterPath, name = first)
+                        }
+                    }
+                }
+
+                true
             }
         }
+    }
+
+    override suspend fun prefetchNovelChapter(
+        key: WorkKey,
+        chapterPath: String,
+        origin: ContentOrigin,
+    ): Boolean {
+        val cacheKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = origin,
+            )
+        val result =
+            when (origin) {
+                ContentOrigin.DOWNLOADED -> {
+                    offline.novelText(key = key, chapterPath = chapterPath)
+                }
+
+                ContentOrigin.NETWORK -> {
+                    if (key.sourceId == LocalSource.ID) {
+                        withContext(ioDispatcher) { local.novelText(chapterPath = chapterPath) }
+                    } else {
+                        withContext(ioDispatcher) { remote.novelText(key = key, chapterPath = chapterPath) }
+                    }
+                }
+            }
+
+        return when (result) {
+            null -> {
+                false
+            }
+
+            is ChapterContentResult.Failed -> {
+                false
+            }
+
+            is ChapterContentResult.Ready -> {
+                cache.putNovelText(key = cacheKey, text = result.content)
+                true
+            }
+        }
+    }
+
+    private suspend fun networkMangaPageNames(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<List<String>> {
+        val cacheKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = ContentOrigin.NETWORK,
+            )
+        val cached = cache.chapterNames(cacheKey)
+
+        if (cached != null) return ChapterContentResult.Ready(cached)
+
+        val result =
+            if (key.sourceId == LocalSource.ID) {
+                withContext(ioDispatcher) { local.pageNames(chapterPath = chapterPath) }
+            } else {
+                withContext(ioDispatcher) { remote.pageNames(key = key, chapterPath = chapterPath) }
+            }
+
+        if (result is ChapterContentResult.Ready) {
+            cache.putChapterNames(key = cacheKey, names = result.content)
+        }
+
+        return result
+    }
+
+    private suspend fun networkNovelText(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<String> {
+        val cacheKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = ContentOrigin.NETWORK,
+            )
+        val cached = cache.novelText(cacheKey)
+
+        if (cached != null) return ChapterContentResult.Ready(cached)
+
+        val result =
+            if (key.sourceId == LocalSource.ID) {
+                withContext(ioDispatcher) { local.novelText(chapterPath = chapterPath) }
+            } else {
+                withContext(ioDispatcher) { remote.novelText(key = key, chapterPath = chapterPath) }
+            }
+
+        if (result is ChapterContentResult.Ready) {
+            cache.putNovelText(key = cacheKey, text = result.content)
+        }
+
+        return result
     }
 }

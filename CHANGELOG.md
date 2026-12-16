@@ -7,6 +7,33 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Next-chapter preload (`:feature:reader:shared`, `:feature:reader:manga`, `:feature:reader:novel`,
+  `:app`): `NextChapterPreloader` applies the `PreloadPolicy` in the manga and novel readers at 80%
+  progress or on the visible transition, allows one request at a time, cancels on chapter change and
+  when the ViewModel scope ends, retries failed targets only after leaving and re-entering the
+  transition or advancing 5%, and clears the cached source facts after `NO_AVAILABLE_SOURCE` or a
+  failed prefetch so a later trigger can recover when the network or download state changes.
+  `ReaderContentLoader` adds `isChapterDownloaded`, `isNetworkAvailable`, `prefetchMangaChapter` and
+  `prefetchNovelChapter`; `AppReaderContentLoader` caches page names and novel text keyed by source
+  id, chapter path and `ContentOrigin`. A DOWNLOADED prefetch reads only the downloaded artifact and
+  never falls back to the network; a NETWORK prefetch reads only the local source for source id 0 or
+  the remote source. Remote manga prefetch warms the page names and first page bytes, and the reader
+  cache bounds novel text at 32 MiB in addition to page bytes. `AndroidReaderNetworkStatus` reports
+  `NET_CAPABILITY_INTERNET` through `ACCESS_NETWORK_STATE`. The novel reader emits
+  `ContentFitsViewport` once per chapter text when the text fits the viewport, so short chapters
+  preload the next chapter without marking the current chapter read. Tests:
+  `AppReaderContentLoaderTest` (19), `ReaderCacheTest` (4), `AndroidReaderNetworkStatusTest` (3),
+  `MangaReaderViewModelTest` (18), `NovelReaderViewModelTest` (18), `NovelReaderContentTest` (11);
+  the full gate passed on 2026-12-16 (BUILD SUCCESSFUL in 1m 34s, log
+  `/tmp/opencode/gate-preload-final4.log`; 1100 tests, 0 failures, 1 pre-existing skipped). On a
+  Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with the rebuilt debug build and
+  seeded source-id-0 works whose chapters 1 and 2 are downloaded, `Preload Manga` opened Chapter 1
+  at `Page 1 of 2`, swiped to `Page 2 of 2` and Next chapter opened Chapter 2 at `Page 1 of 2`;
+  `Preload Novel` opened Chapter 1 (both paragraphs, chapter stayed unread after
+  `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs); no fatal exception and
+  the app/seed were removed. Network prefetch is covered by JVM tests with `MockWebServer` and a
+  fake `NovelTextSource`; it was not validated on a device, and prefetch speed was not measured.
+
 - Offline downloaded-chapter reading (`:app`, `:core:download`, `:core:data`, `:source-local`):
   `AppReaderContentLoader` now prefers the downloaded artifact from `filesDir/downloads` before
   local files or the remote source. `OfflineReaderContent` maps a library chapter to a
@@ -35,8 +62,7 @@ All notable changes to Tachi are recorded here. The format follows
   Page 1 of 2 to Page 2 of 2), `Offline Novel` (`content.html`, both paragraphs) and `Offline Epub`
   (`content.epub`, both paragraphs); no fatal exception and the app/seed were removed. Finding a
   downloaded artifact still needs a resolvable source directory name (the local source or an
-  installed extension/plugin), and next-chapter `PreloadPolicy` prefetch and download management UI
-  are not implemented yet.
+  installed extension/plugin), and the download management UI is not implemented yet.
 
 - LNReader plugin backend (`:core:extension`, `:source-novel-plugins`, `:app`): `NovelPluginEntry`
   parses an LNReader index (`plugins.min.json`), rejects extension repository indexes (`pkg`), maps
@@ -257,8 +283,8 @@ All notable changes to Tachi are recorded here. The format follows
   UI or network yet.
 - Reading session rules in `:core:domain` (`domain.session`): ordered chapters, next and previous,
   skip read, resume (page index for manga, UTF-16 offset for novel), progress save policy that never
-  regresses, history, preload decision, downloaded content preferred over network. Not wired to a
-  reader yet.
+  regresses, history, preload decision, downloaded content preferred over network. Wired to the
+  readers; preload execution is in `NextChapterPreloader`.
 - Migration rules in `:core:domain` (`domain.migration`) and `MigrationRepository`/`MigrationStore`
   in `:core:data`: candidate ranking, chapter mapping, plan as a value, one transaction with full
   rollback on failure. The UI reads candidates from the local database; network search and download

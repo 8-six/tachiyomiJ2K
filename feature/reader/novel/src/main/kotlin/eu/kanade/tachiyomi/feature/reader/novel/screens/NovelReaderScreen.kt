@@ -15,6 +15,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,6 +39,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderChapterBarState
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 const val NOVEL_READER_LIST_TAG = "novel_reader_list"
@@ -122,7 +124,9 @@ private fun NovelReaderBody(
         }
 
         else -> {
-            NovelText(state = state, onEvent = onEvent, contentPadding = contentPadding)
+            key(state.text) {
+                NovelText(state = state, onEvent = onEvent, contentPadding = contentPadding)
+            }
         }
     }
 }
@@ -137,6 +141,7 @@ private fun NovelText(
     val currentOnEvent by rememberUpdatedState(onEvent)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var isRestored by remember { mutableStateOf(false) }
+    var hasReportedViewportFit by remember { mutableStateOf(false) }
 
     LaunchedEffect(layout) {
         val result = layout
@@ -169,6 +174,17 @@ private fun NovelText(
                 .distinctUntilChanged()
                 .filter { atEnd -> atEnd }
                 .collect { currentOnEvent(NovelReaderEvent.EndReached) }
+        }
+    }
+
+    LaunchedEffect(scrollState, layout, state.text) {
+        if (layout != null && state.text.isNotEmpty() && !hasReportedViewportFit) {
+            snapshotFlow { scrollState.maxValue == 0 }
+                .filter { fits -> fits }
+                .first()
+
+            hasReportedViewportFit = true
+            currentOnEvent(NovelReaderEvent.ContentFitsViewport)
         }
     }
 

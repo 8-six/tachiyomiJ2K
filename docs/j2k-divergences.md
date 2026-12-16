@@ -957,8 +957,52 @@ WorkManager, notifications and the notified set are wired.
   (`content.html` paragraphs) and `Offline Epub` (`content.epub` paragraphs), with no fatal
   exception in logcat.
 - **Risk**: resolving the download directory still requires the source directory name from an
-  installed source/plugin, matching the migration relocator limitation; next-chapter `PreloadPolicy`
-  prefetch and the download management UI are still pending.
+  installed source/plugin, matching the migration relocator limitation; the download management UI
+  is still pending.
+
+### D-70 Next-chapter preload uses `PreloadPolicy` with origin-isolated content loading
+
+- **J2K**: `ReaderViewModel` triggers chapter preload from the viewer near the end or on page
+  transitions, keeps the load state in `ReaderChapter`, and switches the chapter loader to download
+  when a chapter becomes downloaded during the session. Page caching lives in the HTTP and download
+  loaders.
+- **Tachi**: `NextChapterPreloader` in `:feature:reader:shared` wraps the pure `PreloadPolicy` for
+  one reader session. The manga reader triggers it from `PageShown`/`PageLoaded` at 80% or on the
+  last page, and the novel reader from `OffsetShown` at 80%, `EndReached`, and `ContentFitsViewport`
+  (emitted once per chapter text by `NovelReaderScreen` when the text fits the viewport, without
+  recording progress or marking the chapter read). The preloader runs one request at a time, cancels
+  and resets on chapter change, and cancels in-flight work when the ViewModel scope ends; it checks
+  the request generation before applying a result, chooses origin from `isChapterDownloaded` and
+  `isNetworkAvailable`, clears both cached source facts after `NO_AVAILABLE_SOURCE` or a failed
+  prefetch so a later trigger can pick up a download or network change, and retries a failed target
+  only after leaving and re-entering the transition or advancing 5% of the content length.
+  `NovelReaderScreen` keys `NovelText` on the chapter text so a text change resets scroll, layout,
+  restore, and viewport-fit state before a new `ContentFitsViewport` can be emitted.
+  `ReaderContentLoader` adds `isChapterDownloaded`, `isNetworkAvailable`, `prefetchMangaChapter` and
+  `prefetchNovelChapter`. `AppReaderContentLoader` caches page names and novel text keyed by source
+  id, chapter path and `ContentOrigin`; a DOWNLOADED prefetch reads only the downloaded artifact and
+  never falls back to the network, while a NETWORK prefetch reads only the local source for source
+  id 0 or the remote source (warming the page names and first page bytes for manga). `ReaderCache`
+  keeps 4 chapter entries per list, 32 MiB of page bytes and 32 MiB of novel text (estimated at 2
+  bytes per UTF-16 char, evicting least recently used entries). `AndroidReaderNetworkStatus` checks
+  `NET_CAPABILITY_INTERNET` on the active network and the manifest adds `ACCESS_NETWORK_STATE`.
+- **Why**: preloading the next chapter should hide the source round trip without loading a chapter
+  twice, should not retry every recomposition or page event after a failure, should not show a
+  corrupt download as healthy by falling back to the network, and must keep memory bounded for large
+  novels and many pages.
+- **Evidence**: `AppReaderContentLoaderTest` (19), `ReaderCacheTest` (4),
+  `AndroidReaderNetworkStatusTest` (3), `MangaReaderViewModelTest` (18), `NovelReaderViewModelTest`
+  (18), `NovelReaderContentTest` (11), `PreloadPolicyTest` (26); full gate passed on 2026-12-16
+  (BUILD SUCCESSFUL in 1m 34s, log `/tmp/opencode/gate-preload-final4.log`; 1100 tests, 0 failures,
+  1 pre-existing skipped). On a Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with
+  the rebuilt debug build and seeded source-id-0 works whose chapters 1 and 2 were downloaded,
+  `Preload Manga` opened Chapter 1 at `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter
+  opened Chapter 2 at `Page 1 of 2`; `Preload Novel` opened Chapter 1 (both paragraphs; the chapter
+  stayed unread in `tachi.db` after `ContentFitsViewport`) and Next chapter opened Chapter 2 (both
+  paragraphs); logcat had no fatal exception and the app/seed were removed.
+- **Risk**: network prefetch (remote manga and novel) is covered only by JVM tests with
+  `MockWebServer` and a fake `NovelTextSource`, not by a device run; prefetch speed was not
+  measured; the download management UI is still pending.
 
 ## Platform
 

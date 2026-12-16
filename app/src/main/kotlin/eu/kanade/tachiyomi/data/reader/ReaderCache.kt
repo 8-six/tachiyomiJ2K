@@ -1,15 +1,18 @@
 package eu.kanade.tachiyomi.data.reader
 
+import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.source.model.Page
 
 /**
- * Bounded in-memory cache for remote reader content. A chapter reopened or a page revisited in the current session
- * reuses what the source already returned.
+ * Bounded in-memory cache for reader content. A chapter reopened or a page revisited in the current session reuses
+ * what the matching source and origin already returned.
  */
 internal class ReaderCache {
     private val pageLists = LinkedHashMap<ChapterKey, List<Page>>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
+    private val nameLists = LinkedHashMap<ChapterKey, List<String>>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
     private val novelTexts = LinkedHashMap<ChapterKey, String>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
     private val pageBytes = LinkedHashMap<PageKey, ByteArray>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
+    private var novelBytesTotal = 0L
     private var pageBytesTotal = 0L
 
     @Synchronized
@@ -25,6 +28,18 @@ internal class ReaderCache {
     }
 
     @Synchronized
+    fun chapterNames(key: ChapterKey): List<String>? = nameLists[key]
+
+    @Synchronized
+    fun putChapterNames(
+        key: ChapterKey,
+        names: List<String>,
+    ) {
+        nameLists[key] = names
+        trimChapters(nameLists)
+    }
+
+    @Synchronized
     fun novelText(key: ChapterKey): String? = novelTexts[key]
 
     @Synchronized
@@ -32,8 +47,16 @@ internal class ReaderCache {
         key: ChapterKey,
         text: String,
     ) {
-        novelTexts[key] = text
-        trimChapters(novelTexts)
+        val previous = novelTexts.put(key, text)
+
+        novelBytesTotal += (text.length - (previous?.length ?: 0)).toLong() * BYTES_PER_CHAR
+
+        while (novelTexts.size > MAX_CHAPTERS || novelBytesTotal > MAX_NOVEL_BYTES_TOTAL) {
+            val oldest = novelTexts.entries.first()
+
+            novelBytesTotal -= oldest.value.length.toLong() * BYTES_PER_CHAR
+            novelTexts.remove(oldest.key)
+        }
     }
 
     @Synchronized
@@ -69,6 +92,7 @@ internal class ReaderCache {
     data class ChapterKey(
         val sourceId: Long,
         val chapterPath: String,
+        val origin: ContentOrigin,
     )
 
     data class PageKey(
@@ -82,5 +106,7 @@ internal class ReaderCache {
         const val MAX_CHAPTERS = 4
         const val MAX_PAGES_CACHED = 12
         const val MAX_PAGE_BYTES_TOTAL = 32L * 1024 * 1024
+        const val MAX_NOVEL_BYTES_TOTAL = 32L * 1024 * 1024
+        const val BYTES_PER_CHAR = 2L
     }
 }

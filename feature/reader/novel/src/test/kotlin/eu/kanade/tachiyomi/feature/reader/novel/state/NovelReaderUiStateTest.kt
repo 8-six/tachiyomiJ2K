@@ -38,6 +38,7 @@ class NovelReaderUiStateTest {
     fun `scroll and pause events keep the content`() {
         assertEquals(loaded, loaded.reduce(NovelReaderEvent.OffsetShown(6L)))
         assertEquals(loaded, loaded.reduce(NovelReaderEvent.EndReached))
+        assertEquals(loaded, loaded.reduce(NovelReaderEvent.ContentFitsViewport))
         assertEquals(loaded, loaded.reduce(NovelReaderEvent.PauseRequested))
         assertEquals(loaded, loaded.reduce(NovelReaderEvent.NextChapterRequested))
         assertEquals(loaded, loaded.reduce(NovelReaderEvent.PreviousChapterRequested))

@@ -8,16 +8,24 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.Chapter
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.ReadingPosition
+import eu.kanade.tachiyomi.core.domain.Work
+import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -36,6 +44,7 @@ import okhttp3.Response
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -45,6 +54,7 @@ import org.robolectric.RuntimeEnvironment
 import java.io.ByteArrayOutputStream
 import java.io.File
 
+@Suppress("LargeClass") // Loader regressions share the MockWebServer route fixture and download helpers.
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class AppReaderContentLoaderTest {
@@ -382,13 +392,362 @@ class AppReaderContentLoaderTest {
             )
         }
 
+    @Test
+    fun `prefetching a remote manga chapter warms names and first page for the next open`() =
+        runTest {
+            textRoute(path = "/chapter/c2", text = "/page/1")
+            textRoute(path = "/page/1", text = "$baseUrl/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = pngBytes(width = 2, height = 3))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work")
+            val chapterPath = "/chapter/c2"
+
+            assertTrue(
+                loader.prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+            )
+            assertEquals(1, count("/chapter/c2"))
+            assertEquals(1, count("/page/1"))
+            assertEquals(1, count("/img/1.png"))
+
+            assertEquals(
+                ChapterContentResult.Ready(listOf("0")),
+                loader.mangaPageNames(key = key, chapterPath = chapterPath),
+            )
+            val page = ready(loader.mangaPage(key = key, chapterPath = chapterPath, name = "0"))
+
+            assertEquals(2, page.width)
+            assertEquals(3, page.height)
+            assertEquals(1, count("/chapter/c2"))
+            assertEquals(1, count("/page/1"))
+            assertEquals(1, count("/img/1.png"))
+        }
+
+    @Test
+    fun `prefetching a remote novel chapter reuses its text on open`() =
+        runTest {
+            val source = TestNovelSource { "<html><body><p>First</p></body></html>" }
+            val loader = loader(registry(source))
+            val key = WorkKey(source.id, "/novel")
+            val chapterPath = "/chapter/1"
+
+            assertTrue(
+                loader.prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+            )
+            assertEquals(ChapterContentResult.Ready("First"), loader.novelText(key = key, chapterPath = chapterPath))
+            assertEquals(1, source.textCalls)
+            assertTrue(
+                loader.prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+            )
+            assertEquals(1, source.textCalls)
+        }
+
+    @Test
+    fun `prefetching a broken downloaded manga chapter fails without using the network`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work/broken")
+            val chapterPath = "/chapter/broken"
+
+            textRoute(path = chapterPath, text = "/page/1|/img/1.png")
+            seedWork(key = key, workTitle = "Broken Work", chapterPath = chapterPath, chapterTitle = "Chapter 2")
+
+            try {
+                check(File(application.filesDir, "downloads/Reader test/Broken Work/Chapter 2").mkdirs())
+
+                assertFalse(
+                    loader
+                        .prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.DOWNLOADED),
+                )
+                assertEquals(0, count(chapterPath))
+
+                assertEquals(
+                    ChapterContentResult.Failed(ChapterContentFailure.UNREADABLE),
+                    loader.mangaPageNames(key = key, chapterPath = chapterPath),
+                )
+                assertEquals(0, count(chapterPath))
+            } finally {
+                clearDownloads(application = application)
+            }
+        }
+
+    @Test
+    fun `prefetching a downloaded manga chapter reads only the download`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work/downloaded")
+            val chapterPath = "/chapter/downloaded"
+
+            seedWork(key = key, workTitle = "Downloaded Work", chapterPath = chapterPath, chapterTitle = "Chapter 2")
+            writeDownloaded(
+                application = application,
+                path = "Reader test/Downloaded Work/Chapter 2/001.png",
+                bytes = pngBytes(width = 2, height = 3),
+            )
+
+            try {
+                assertTrue(loader.isChapterDownloaded(key = key, chapterPath = chapterPath))
+                assertFalse(loader.isChapterDownloaded(key = key, chapterPath = "/chapter/missing"))
+                assertTrue(
+                    loader
+                        .prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.DOWNLOADED),
+                )
+                assertEquals(
+                    ChapterContentResult.Ready(listOf("001.png")),
+                    loader.mangaPageNames(key = key, chapterPath = chapterPath),
+                )
+
+                val page = ready(loader.mangaPage(key = key, chapterPath = chapterPath, name = "001.png"))
+
+                assertEquals(2, page.width)
+                assertEquals(3, page.height)
+                assertEquals(0, count(chapterPath))
+            } finally {
+                clearDownloads(application = application)
+            }
+        }
+
+    @Test
+    fun `prefetching a broken downloaded novel chapter fails without using the network`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val source = TestNovelSource { "<p>Network text</p>" }
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/novel/broken")
+            val chapterPath = "/chapter/broken"
+
+            seedWork(
+                key = key,
+                workTitle = "Broken Novel",
+                chapterPath = chapterPath,
+                chapterTitle = "Chapter 2",
+                kind = MediaKind.NOVEL,
+            )
+            writeDownloaded(
+                application = application,
+                path = "Novel test/Broken Novel/Chapter 2/content.html",
+                bytes = ByteArray(0),
+            )
+
+            try {
+                assertFalse(
+                    loader
+                        .prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.DOWNLOADED),
+                )
+                assertEquals(0, source.textCalls)
+            } finally {
+                clearDownloads(application = application)
+            }
+        }
+
+    @Test
+    fun `network availability follows the status except for local source chapters`() =
+        runTest {
+            val remoteKey = WorkKey(sourceId = 42L, path = "/work")
+            val localKey = WorkKey(sourceId = LocalSource.ID, path = "local-work")
+
+            assertFalse(loader(isNetworkAvailable = false).isNetworkAvailable(remoteKey))
+            assertTrue(loader(isNetworkAvailable = true).isNetworkAvailable(remoteKey))
+            assertTrue(loader(isNetworkAvailable = false).isNetworkAvailable(localKey))
+        }
+
+    @Test
+    fun `local source prefetch reads local files instead of a remote source`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val root = checkNotNull(application.getExternalFilesDir(null)).resolve("local")
+            val chapterPath = "prefetch-test/chapter"
+            val chapter = root.resolve(chapterPath)
+            val imageFile = chapter.resolve("page.png")
+            val bitmap = Bitmap.createBitmap(2, 3, Bitmap.Config.ARGB_8888)
+            val loader = loader()
+            val key = WorkKey(sourceId = LocalSource.ID, path = "prefetch-test")
+
+            check(chapter.mkdirs())
+
+            try {
+                imageFile.outputStream().use { stream ->
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
+                }
+
+                assertTrue(
+                    loader.prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+                )
+                assertEquals(
+                    ChapterContentResult.Ready(listOf("page.png")),
+                    loader.mangaPageNames(key = key, chapterPath = chapterPath),
+                )
+                assertEquals(2, ready(loader.mangaPage(key = key, chapterPath = chapterPath, name = "page.png")).width)
+            } finally {
+                bitmap.recycle()
+                imageFile.delete()
+                chapter.delete()
+                chapter.parentFile?.delete()
+            }
+        }
+
+    @Test
+    fun `network prefetched names do not override a downloaded artifact that exists`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+
+            textRoute(path = "/chapter/c2", text = "/page/1")
+            textRoute(path = "/page/1", text = "$baseUrl/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = pngBytes(width = 2, height = 3))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work/downloaded-later")
+            val chapterPath = "/chapter/c2"
+
+            seedWork(
+                key = key,
+                workTitle = "Downloaded Later",
+                chapterPath = chapterPath,
+                chapterTitle = "Chapter 2",
+            )
+
+            try {
+                assertTrue(
+                    loader.prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+                )
+                writeDownloaded(
+                    application = application,
+                    path = "Reader test/Downloaded Later/Chapter 2/001.png",
+                    bytes = pngBytes(width = 4, height = 2),
+                )
+
+                assertEquals(
+                    ChapterContentResult.Ready(listOf("001.png")),
+                    loader.mangaPageNames(key = key, chapterPath = chapterPath),
+                )
+                val page = ready(loader.mangaPage(key = key, chapterPath = chapterPath, name = "001.png"))
+
+                assertEquals(4, page.width)
+                assertEquals(2, page.height)
+                assertEquals(1, count(chapterPath))
+            } finally {
+                clearDownloads(application = application)
+            }
+        }
+
+    @Test
+    fun `downloaded names fall back to network after the artifact is removed`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+
+            textRoute(path = "/chapter/c2", text = "/page/1")
+            textRoute(path = "/page/1", text = "$baseUrl/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = pngBytes(width = 2, height = 3))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/work/removed-download")
+            val chapterPath = "/chapter/c2"
+
+            seedWork(
+                key = key,
+                workTitle = "Removed Download",
+                chapterPath = chapterPath,
+                chapterTitle = "Chapter 2",
+            )
+            writeDownloaded(
+                application = application,
+                path = "Reader test/Removed Download/Chapter 2/001.png",
+                bytes = pngBytes(width = 2, height = 3),
+            )
+
+            try {
+                assertTrue(
+                    loader
+                        .prefetchMangaChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.DOWNLOADED),
+                )
+                assertEquals(
+                    ChapterContentResult.Ready(listOf("001.png")),
+                    loader.mangaPageNames(key = key, chapterPath = chapterPath),
+                )
+
+                clearDownloads(application = application)
+
+                assertEquals(
+                    ChapterContentResult.Ready(listOf("0")),
+                    loader.mangaPageNames(key = key, chapterPath = chapterPath),
+                )
+                assertEquals(1, count(chapterPath))
+            } finally {
+                clearDownloads(application = application)
+            }
+        }
+
+    @Test
+    fun `network novel prefetch ignores downloaded text for the same chapter`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val source = TestNovelSource { "<p>Network text</p>" }
+            val loader = loader(registry(source))
+            val key = WorkKey(sourceId = source.id, path = "/novel/downloaded-vs-network")
+            val chapterPath = "/chapter/1"
+
+            seedWork(
+                key = key,
+                workTitle = "Downloaded Novel",
+                chapterPath = chapterPath,
+                chapterTitle = "Chapter 1",
+                kind = MediaKind.NOVEL,
+            )
+            writeDownloaded(
+                application = application,
+                path = "Novel test/Downloaded Novel/Chapter 1/content.html",
+                bytes = "<html><body><p>Downloaded text</p></body></html>".toByteArray(),
+            )
+
+            try {
+                assertTrue(
+                    loader
+                        .prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.DOWNLOADED),
+                )
+                assertEquals(
+                    ChapterContentResult.Ready("Downloaded text"),
+                    loader.novelText(key = key, chapterPath = chapterPath),
+                )
+                assertEquals(0, source.textCalls)
+
+                assertTrue(
+                    loader.prefetchNovelChapter(key = key, chapterPath = chapterPath, origin = ContentOrigin.NETWORK),
+                )
+                assertEquals(1, source.textCalls)
+                assertEquals(
+                    ChapterContentResult.Ready("Downloaded text"),
+                    loader.novelText(key = key, chapterPath = chapterPath),
+                )
+
+                clearDownloads(application = application)
+
+                assertEquals(
+                    ChapterContentResult.Ready("Network text"),
+                    loader.novelText(key = key, chapterPath = chapterPath),
+                )
+                assertEquals(1, source.textCalls)
+            } finally {
+                clearDownloads(application = application)
+            }
+        }
+
     private fun <T> ready(result: ChapterContentResult<T>): T =
         when (result) {
             is ChapterContentResult.Ready -> result.content
             is ChapterContentResult.Failed -> throw AssertionError("Expected ready content but got ${result.reason}")
         }
 
-    private fun loader(sources: SourceRegistry = SourceRegistry()): AppReaderContentLoader {
+    private fun loader(
+        sources: SourceRegistry = SourceRegistry(),
+        isNetworkAvailable: Boolean = true,
+    ): AppReaderContentLoader {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
@@ -400,8 +759,51 @@ class AppReaderContentLoaderTest {
                     storage = FileDownloadStorage(File(application.filesDir, "downloads")),
                     layout = DownloadLayout(),
                 ),
+            networkStatus = ReaderNetworkStatus { isNetworkAvailable },
             ioDispatcher = UnconfinedTestDispatcher(),
         )
+    }
+
+    private suspend fun seedWork(
+        key: WorkKey,
+        workTitle: String,
+        chapterPath: String,
+        chapterTitle: String,
+        kind: MediaKind = MediaKind.MANGA,
+    ) {
+        library.restoreMissing(
+            listOf(
+                WorkChapters(
+                    work = Work(key = key, title = workTitle, kind = kind, isFavorite = true),
+                    chapters =
+                        listOf(
+                            Chapter(
+                                path = chapterPath,
+                                title = chapterTitle,
+                                sourceOrder = 0L,
+                                position = ReadingPosition.Page(0),
+                                isRead = false,
+                                isBookmarked = false,
+                            ),
+                        ),
+                ),
+            ),
+        )
+    }
+
+    private fun writeDownloaded(
+        application: Application,
+        path: String,
+        bytes: ByteArray,
+    ) {
+        val file = File(File(application.filesDir, "downloads"), path)
+
+        check(file.parentFile?.mkdirs() == true || file.parentFile?.isDirectory == true)
+        file.writeBytes(bytes)
+    }
+
+    private fun clearDownloads(application: Application) {
+        File(application.filesDir, "downloads").deleteRecursively()
     }
 
     private fun registry(vararg sources: Source): SourceRegistry =

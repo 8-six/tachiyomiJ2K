@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -420,6 +421,7 @@ class OfflineReaderContentTest {
                     storage = FileDownloadStorage(downloadsRoot),
                     layout = layout,
                 ),
+            networkStatus = ReaderNetworkStatus { true },
             ioDispatcher = UnconfinedTestDispatcher(),
         )
     }

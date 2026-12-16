@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.reader
 
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
@@ -13,9 +14,8 @@ import java.io.ByteArrayOutputStream
 
 internal class RemoteReaderContent(
     private val sources: SourceRegistry,
+    private val cache: ReaderCache,
 ) {
-    private val cache = ReaderCache()
-
     suspend fun pageNames(
         key: WorkKey,
         chapterPath: String,
@@ -76,7 +76,12 @@ internal class RemoteReaderContent(
         source: HttpSource,
         chapterPath: String,
     ): ChapterContentResult<List<Page>> {
-        val cacheKey = ReaderCache.ChapterKey(sourceId = key.sourceId, chapterPath = chapterPath)
+        val cacheKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = ContentOrigin.NETWORK,
+            )
         val cached = cache.pageList(cacheKey)
 
         return if (cached != null) {
@@ -161,7 +166,12 @@ internal class RemoteReaderContent(
     ): ChapterContentResult<ByteArray> {
         val cacheKey =
             ReaderCache.PageKey(
-                chapter = ReaderCache.ChapterKey(sourceId = key.sourceId, chapterPath = chapterPath),
+                chapter =
+                    ReaderCache.ChapterKey(
+                        sourceId = key.sourceId,
+                        chapterPath = chapterPath,
+                        origin = ContentOrigin.NETWORK,
+                    ),
                 name = name,
             )
         val cached = cache.pageBytes(cacheKey)
@@ -299,7 +309,12 @@ internal class RemoteReaderContent(
         source: NovelTextSource,
         chapterPath: String,
     ): ChapterContentResult<String> {
-        val cacheKey = ReaderCache.ChapterKey(sourceId = key.sourceId, chapterPath = chapterPath)
+        val cacheKey =
+            ReaderCache.ChapterKey(
+                sourceId = key.sourceId,
+                chapterPath = chapterPath,
+                origin = ContentOrigin.NETWORK,
+            )
         val cached = cache.novelText(cacheKey)
 
         return cached?.let { ChapterContentResult.Ready(it) } ?: callSource {

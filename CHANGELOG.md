@@ -7,6 +7,18 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library state, events and ViewModel now drive category tabs, sections, filters, search, sorting,
+  grouping, collapse, badges, cover metadata and backup import from the existing J2K preferences.
+  Filters and search run before tab counts and sections, empty categories follow
+  `show_empty_categories_filtering`, and the selected category falls back to All when it disappears.
+  Sorts round-trip through J2K codes plus Tachi codes 8 to 11 and `remove_articles`; search
+  suggestions persist through `library_search_suggestion`, while custom filters and library search
+  history stay session-only. Cover ratios and colors round-trip through `cover_ratio` and
+  `cover_colors`, and `isLastUsedCategoryAtTop` is exposed in state. Display metadata loads in one
+  batch query and `LibraryRepository` exposes `getCustomCover(workId)`. Load failures use typed
+  errors, flow failures are logged, and retried or errored collectors restart and reload while a
+  healthy resume refreshes entries without resubscribing.
+
 - First-open dialog offering to import the TachiyomiJ2K library, also in Settings → Advanced. It
   stays silent when there is nothing to import, remembers "Not now" and never changes the old
   database; imports survive screen recreation, refresh the Library and report when a manual open

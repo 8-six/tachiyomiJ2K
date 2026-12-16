@@ -11,4 +11,5 @@ data class LibraryDetails(
     val filteredScanlators: String? = null,
     val scanlatorPriority: String? = null,
     val smartMergeMode: SmartMergeMode = SmartMergeMode.FOLLOW_GLOBAL,
+    val cover: LibraryCover = LibraryCover(),
 )

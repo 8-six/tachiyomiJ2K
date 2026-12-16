@@ -8,9 +8,9 @@ data class PreferenceDefaults(
     val defaultUserAgent: String = DEFAULT_USER_AGENT,
     val isDynamicColorAvailable: Boolean = DynamicColorSupport.isAvailable(),
 ) {
-    val backupDirectory: String = j2kDirectoryUri("backup")
+    val backupDirectory: String by lazy { j2kDirectoryUri("backup") }
 
-    val downloadsDirectory: String = j2kDirectoryUri("downloads")
+    val downloadsDirectory: String by lazy { j2kDirectoryUri("downloads") }
 
     val defaultTheme: String
         get() = if (isDynamicColorAvailable) "MONET" else "DEFAULT"

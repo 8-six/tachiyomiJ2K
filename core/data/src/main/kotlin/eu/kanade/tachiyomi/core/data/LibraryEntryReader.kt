@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryActivity
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryContent
+import eu.kanade.tachiyomi.domain.library.LibraryCover
 import eu.kanade.tachiyomi.domain.library.LibraryCredits
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -110,6 +111,7 @@ internal class LibraryEntryReader(
                 filteredScanlators = row.filtered_scanlators,
                 scanlatorPriority = row.scanlator_priority,
                 smartMergeMode = SmartMergeMode.fromStored(row.smart_merge_mode.toInt()),
+                cover = LibraryCover(thumbnailUrl = row.thumbnail_url),
             )
 
         return mapEntries(

@@ -224,6 +224,19 @@ JOIN work ON work.id = work_category.work_id
 WHERE work.favorite = 1 AND category.kind = work.kind
 ORDER BY work_category.work_id, category.sort_order, category.name;
 
+favoriteDisplayMetadata:
+SELECT work.id AS work_id,
+       work_category.category_id AS category_id,
+       work_category.position AS position,
+       CASE WHEN work_custom_info.cover IS NULL THEN 0 ELSE 1 END AS has_cover
+FROM work
+LEFT JOIN work_category ON work_category.work_id = work.id
+LEFT JOIN category ON category.id = work_category.category_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1
+  AND (work_category.category_id IS NULL OR category.kind = work.kind)
+ORDER BY work.id, category.sort_order, category.name;
+
 works:
 SELECT * FROM work ORDER BY source_id, path;
 

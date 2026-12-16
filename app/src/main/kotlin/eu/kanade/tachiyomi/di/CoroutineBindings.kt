@@ -5,6 +5,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,11 @@ object CoroutineBindings {
     @Provides
     @DefaultDispatcher
     fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @Suppress("InjectDispatcher") // Library state derivation uses the same default dispatcher.
+    @Provides
+    @LibraryDefaultDispatcher
+    fun provideLibraryDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
     @Provides
     @SingleIn(AppScope::class)

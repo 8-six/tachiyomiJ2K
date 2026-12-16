@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
+import eu.kanade.tachiyomi.core.database.FavoriteDisplayMetadata as MetadataRow
 
 @Suppress("TooManyFunctions") // One query wrapper per library read and write operation.
 class LibraryRepository(
@@ -63,6 +64,30 @@ class LibraryRepository(
     suspend fun getLibraryEntries(): List<LibraryEntry> =
         withContext(ioDispatcher) {
             entryReader.entries()
+        }
+
+    /**
+     * Adds per-category manual positions and custom cover presence to already loaded entries in one batch query.
+     * Kept out of [getLibraryEntriesStream] so the reactive stream stays at a constant query count.
+     */
+    suspend fun enrichDisplayMetadata(entries: List<LibraryEntry>): List<LibraryEntry> =
+        withContext(ioDispatcher) {
+            if (entries.isEmpty()) {
+                entries
+            } else {
+                val metadataByWork =
+                    queries
+                        .favoriteDisplayMetadata()
+                        .executeAsList()
+                        .groupBy { row -> row.work_id }
+
+                entries.map { entry -> entry.withDisplayMetadata(metadataByWork[entry.id].orEmpty()) }
+            }
+        }
+
+    suspend fun getCustomCover(workId: Long): ByteArray? =
+        withContext(ioDispatcher) {
+            queries.customInfoWithCoverByWork(workId).executeAsOneOrNull()?.cover
         }
 
     suspend fun getWork(key: WorkKey): WorkChapters? =
@@ -517,6 +542,24 @@ class LibraryRepository(
                 }
             }
         }
+
+    private fun LibraryEntry.withDisplayMetadata(rows: List<MetadataRow>): LibraryEntry {
+        val positions = rows.mapNotNull { row -> row.categoryPosition() }.toMap()
+        val hasCustomCover = rows.any { row -> row.has_cover != 0L }
+        val categoryId = details.category?.id
+
+        return copy(
+            categoryPosition = categoryId?.let(positions::get),
+            details = details.copy(cover = details.cover.copy(hasCustomCover = hasCustomCover)),
+        )
+    }
+}
+
+private fun MetadataRow.categoryPosition(): Pair<Long, Int>? {
+    val categoryId = category_id
+    val position = position
+
+    return if (categoryId != null && position != null) categoryId to position.toInt() else null
 }
 
 private fun saveChapterProgress(

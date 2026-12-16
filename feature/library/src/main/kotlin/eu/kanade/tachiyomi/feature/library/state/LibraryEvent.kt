@@ -1,19 +1,175 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibraryFilter
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
+
 sealed interface LibraryEvent {
+    sealed interface ImportEvent : LibraryEvent
+
+    sealed interface LoadEvent : LibraryEvent
+
+    sealed interface PreferencesEvent : LibraryEvent
+
+    sealed interface SelectionEvent : LibraryEvent
+
+    sealed interface SearchEvent : LibraryEvent
+
+    sealed interface QueryEvent : LibraryEvent
+
+    sealed interface DisplayEvent : LibraryEvent
+
+    sealed interface CollapseEvent : LibraryEvent
+
     data class ImportPicked(
         val uri: String,
-    ) : LibraryEvent
+    ) : ImportEvent
 
-    data object ImportStatusDismissed : LibraryEvent
-
-    data class EntriesLoaded(
-        val rows: List<LibraryRow>,
-    ) : LibraryEvent
+    data object ImportStatusDismissed : ImportEvent
 
     data class ImportFinished(
         val status: LibraryImportStatus,
-    ) : LibraryEvent
+    ) : ImportEvent
 
-    data object Resumed : LibraryEvent
+    data class EntriesLoaded(
+        val rows: List<LibraryRow>,
+    ) : LoadEvent
+
+    data class LoadFailed(
+        val error: LibraryLoadError,
+    ) : LoadEvent
+
+    data object RetryRequested : LoadEvent
+
+    data object Resumed : LoadEvent
+
+    data class DataLoaded(
+        val content: LibraryContentData,
+        val snapshot: LibraryPreferenceSnapshot,
+        val selectedMangaCategoryId: Long?,
+        val selectedNovelCategoryId: Long?,
+    ) : LoadEvent
+
+    data class StreamEntries(
+        val entries: List<LibraryEntry>,
+    ) : LoadEvent
+
+    data object PreferencesChanged : PreferencesEvent
+
+    data class PreferencesLoaded(
+        val snapshot: LibraryPreferenceSnapshot,
+        val selectedMangaCategoryId: Long?,
+        val selectedNovelCategoryId: Long?,
+    ) : PreferencesEvent
+
+    data class KindSelected(
+        val kind: MediaKind,
+    ) : SelectionEvent
+
+    data class CategorySelected(
+        val categoryId: Long?,
+    ) : SelectionEvent
+
+    data class SearchQueryChanged(
+        val query: String,
+    ) : SearchEvent
+
+    data class SearchSubmitted(
+        val query: String,
+    ) : SearchEvent
+
+    data object SearchCleared : SearchEvent
+
+    data class SearchSuggestionChanged(
+        val suggestion: String?,
+    ) : SearchEvent
+
+    data object SearchHistoryCleared : SearchEvent
+
+    data class FilterChanged(
+        val filter: LibraryFilter,
+    ) : QueryEvent
+
+    data object FilterReset : QueryEvent
+
+    data class SortingChanged(
+        val sorting: LibrarySorting,
+    ) : QueryEvent
+
+    data class GroupingChanged(
+        val grouping: LibraryGrouping,
+    ) : QueryEvent
+
+    data class BadgeSettingsChanged(
+        val settings: LibraryBadgeSettings,
+    ) : QueryEvent
+
+    data class DisplaySettingsChanged(
+        val settings: LibraryDisplaySettings,
+    ) : DisplayEvent
+
+    data class LayoutSelected(
+        val layout: LibraryLayout,
+    ) : DisplayEvent
+
+    data class GridSizeChanged(
+        val size: Float,
+    ) : DisplayEvent
+
+    data class UniformGridChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class StaggeredGridChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class OutlineOnCoversChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class CompactGridAuthorsChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class CategoryItemCountChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class ShowEmptyCategoriesFilteringChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class SearchSuggestionsChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class CollapsedDynamicAtBottomChanged(
+        val isEnabled: Boolean,
+    ) : DisplayEvent
+
+    data class CoverRatioChanged(
+        val workId: Long,
+        val ratio: Float?,
+    ) : DisplayEvent
+
+    data class CoverColorsChanged(
+        val workId: Long,
+        val colors: LibraryCoverColors?,
+    ) : DisplayEvent
+
+    data class CategoryCollapsedToggled(
+        val categoryId: Long,
+    ) : CollapseEvent
+
+    data class DynamicGroupCollapsedToggled(
+        val collapseKey: String,
+    ) : CollapseEvent
+
+    data class AllSectionsCollapsedChanged(
+        val isCollapsed: Boolean,
+    ) : CollapseEvent
 }

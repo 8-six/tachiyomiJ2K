@@ -10,6 +10,7 @@ data class LibraryEntry(
     val chapters: List<Chapter>,
     val details: LibraryDetails = LibraryDetails(),
     val id: Long? = null,
+    val categoryPosition: Int? = null,
 ) {
     private val visibleChapters: List<Chapter> = chapters.filterNot { chapter -> chapter.isBlacklisted }
 

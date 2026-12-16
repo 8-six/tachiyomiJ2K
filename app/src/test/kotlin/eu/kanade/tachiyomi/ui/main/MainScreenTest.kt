@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportCheck
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -420,8 +421,11 @@ class MainScreenTest {
 
                 "getLibraryViewModel" -> {
                     LibraryViewModel(
+                        preferences = preferences,
                         library = repository,
+                        categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
                         importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+                        defaultDispatcher = ioDispatcher,
                     )
                 }
 

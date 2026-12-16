@@ -38,6 +38,11 @@ class LibraryRepository(
             snapshotReader.getWork(key)
         }
 
+    suspend fun getWorkMetadata(key: WorkKey): WorkMetadata? =
+        withContext(ioDispatcher) {
+            snapshotReader.metadata(key)
+        }
+
     /** Titles and chapter order for one chapter, or null when the work or chapter is not stored. */
     suspend fun chapterDownloadInfo(
         key: WorkKey,

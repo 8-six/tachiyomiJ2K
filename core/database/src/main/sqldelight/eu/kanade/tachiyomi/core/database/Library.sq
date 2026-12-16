@@ -13,6 +13,16 @@ CREATE TABLE work (
     date_added INTEGER NOT NULL DEFAULT 0,
     chapter_flags INTEGER NOT NULL DEFAULT 0,
     viewer_flags INTEGER NOT NULL DEFAULT 0,
+    last_update INTEGER NOT NULL DEFAULT 0,
+    initialized INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    hide_title INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    filtered_scanlators TEXT,
+    scanlator_priority TEXT,
+    smart_merge_mode INTEGER NOT NULL DEFAULT 0,
+    preferred_tracker INTEGER NOT NULL DEFAULT 0,
+    update_strategy INTEGER NOT NULL DEFAULT 0,
+    memo TEXT NOT NULL DEFAULT '{}',
+    content_type_locked INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
     UNIQUE(source_id, path)
 );
 
@@ -55,6 +65,7 @@ CREATE TABLE category (
     update_interval INTEGER NOT NULL DEFAULT 0,
     date_added INTEGER NOT NULL DEFAULT 0,
     date_modified INTEGER NOT NULL DEFAULT 0,
+    update_last_run INTEGER NOT NULL DEFAULT 0,
     UNIQUE(name, kind)
 );
 
@@ -76,6 +87,8 @@ CREATE TABLE history (
     PRIMARY KEY(work_id, chapter_path)
 );
 
+CREATE INDEX history_last_read ON history(last_read DESC);
+
 CREATE TABLE tracking (
     work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
     sync_id INTEGER NOT NULL,
@@ -93,6 +106,8 @@ CREATE TABLE tracking (
     PRIMARY KEY(work_id, sync_id)
 );
 
+CREATE INDEX tracking_work_id ON tracking(work_id);
+
 CREATE TABLE chapter (
     work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
     path TEXT NOT NULL CHECK(length(path) > 0),
@@ -101,10 +116,65 @@ CREATE TABLE chapter (
     position INTEGER NOT NULL CHECK(position >= 0),
     read INTEGER AS kotlin.Boolean NOT NULL,
     bookmarked INTEGER AS kotlin.Boolean NOT NULL,
+    scanlator TEXT,
+    bookmark_color INTEGER NOT NULL DEFAULT 0,
+    blacklisted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    date_fetch INTEGER NOT NULL DEFAULT 0,
+    date_upload INTEGER NOT NULL DEFAULT 0,
+    pages_left INTEGER NOT NULL DEFAULT 0,
+    chapter_number REAL,
+    memo TEXT NOT NULL DEFAULT '{}',
     PRIMARY KEY(work_id, path)
 );
 
 CREATE INDEX chapter_order ON chapter(work_id, source_order, path);
+
+CREATE TABLE merged_member (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    merge_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    priority INTEGER NOT NULL DEFAULT 0,
+    is_info INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0,
+    get_chapter_updates INTEGER AS kotlin.Boolean NOT NULL DEFAULT 1,
+    UNIQUE(merge_id, work_id)
+);
+
+CREATE INDEX merged_member_work_id ON merged_member(work_id);
+
+CREATE TABLE highlight (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    chapter_path TEXT NOT NULL,
+    start INTEGER NOT NULL,
+    end INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    color INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    date_created INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY(work_id, chapter_path) REFERENCES chapter(work_id, path) ON DELETE CASCADE
+);
+
+CREATE INDEX highlight_work_id ON highlight(work_id);
+CREATE INDEX highlight_chapter_path ON highlight(chapter_path);
+
+CREATE TABLE novel_plugin_storage (
+    plugin_id TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    expires INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(plugin_id, key)
+);
+
+CREATE TABLE search_metadata (
+    work_id INTEGER NOT NULL PRIMARY KEY REFERENCES work(id) ON DELETE CASCADE,
+    uploader TEXT,
+    extra TEXT NOT NULL,
+    indexed_extra TEXT,
+    extra_version INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX search_metadata_uploader ON search_metadata(uploader);
+CREATE INDEX search_metadata_indexed_extra ON search_metadata(indexed_extra);
 
 library:
 SELECT source_id, path, title, kind, favorite FROM work
@@ -262,3 +332,236 @@ SELECT COUNT(*) FROM work_category WHERE work_id = ? AND category_id = ?;
 
 updateWorkFavorite:
 UPDATE work SET favorite = ? WHERE id = ?;
+
+insertWorkRecord:
+INSERT INTO work(
+    source_id, path, title, kind, favorite,
+    artist, author, description, status, thumbnail_url,
+    date_added, chapter_flags, viewer_flags,
+    last_update, initialized, hide_title, filtered_scanlators,
+    scanlator_priority, smart_merge_mode, preferred_tracker,
+    update_strategy, memo, content_type_locked
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateWorkMetadata:
+UPDATE work SET
+    artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?,
+    date_added = ?, chapter_flags = ?, viewer_flags = ?,
+    last_update = ?, initialized = ?, hide_title = ?, filtered_scanlators = ?,
+    scanlator_priority = ?, smart_merge_mode = ?, preferred_tracker = ?,
+    update_strategy = ?, memo = ?, content_type_locked = ?
+WHERE id = ?;
+
+updateWorkContentTypeLocked:
+UPDATE work SET content_type_locked = ? WHERE id = ?;
+
+insertCategoryRecord:
+INSERT OR IGNORE INTO category(
+    name, kind, sort_order, flags, manga_sort, parent_name,
+    tracker_status, update_interval, update_last_run, date_added, date_modified
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateCategoryRecord:
+UPDATE category SET
+    sort_order = ?, flags = ?, manga_sort = ?, parent_name = ?,
+    tracker_status = ?, update_interval = ?, update_last_run = ?,
+    date_added = ?, date_modified = ?
+WHERE name = ? AND kind = ?;
+
+updateCategoryLastRun:
+UPDATE category SET update_last_run = ? WHERE name = ? AND kind = ?;
+
+insertChapterRecord:
+INSERT INTO chapter(
+    work_id, path, title, source_order, position, read, bookmarked,
+    scanlator, bookmark_color, blacklisted, date_fetch, date_upload,
+    pages_left, chapter_number, memo
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateChapterRecord:
+UPDATE chapter SET
+    title = ?, source_order = ?, position = ?, read = ?, bookmarked = ?,
+    scanlator = ?, bookmark_color = ?, blacklisted = ?, date_fetch = ?,
+    date_upload = ?, pages_left = ?, chapter_number = ?, memo = ?
+WHERE work_id = ? AND path = ?;
+
+setChapterBookmark:
+UPDATE chapter SET bookmarked = ?, bookmark_color = ? WHERE work_id = ? AND path = ?;
+
+deleteChapter:
+DELETE FROM chapter WHERE work_id = ? AND path = ?;
+
+deleteHistory:
+DELETE FROM history WHERE work_id = ? AND chapter_path = ?;
+
+clearHistory:
+DELETE FROM history;
+
+deleteHistoryWithoutLastRead:
+DELETE FROM history WHERE last_read = 0;
+
+recentHistory:
+SELECT
+    work.source_id AS source_id,
+    work.path AS work_path,
+    work.title AS work_title,
+    work.kind AS kind,
+    history.chapter_path AS chapter_path,
+    chapter.title AS chapter_title,
+    chapter.source_order AS source_order,
+    history.last_read AS last_read,
+    history.read_duration AS read_duration
+FROM history
+JOIN work ON work.id = history.work_id
+LEFT JOIN chapter ON chapter.work_id = history.work_id AND chapter.path = history.chapter_path
+ORDER BY history.last_read DESC, work.id, history.chapter_path
+LIMIT :limit;
+
+updateTracking:
+UPDATE tracking SET
+    library_id = ?, media_id = ?, tracking_url = ?, title = ?,
+    last_chapter_read = ?, total_chapters = ?, score = ?, status = ?,
+    started_reading_date = ?, finished_reading_date = ?, is_private = ?
+WHERE work_id = ? AND sync_id = ?;
+
+deleteTracking:
+DELETE FROM tracking WHERE work_id = ? AND sync_id = ?;
+
+mergedMembers:
+SELECT
+    merged_member.id AS id,
+    merged_member.priority AS priority,
+    merged_member.is_info AS is_info,
+    merged_member.get_chapter_updates AS get_chapter_updates,
+    work.source_id AS member_source_id,
+    work.path AS member_path
+FROM merged_member
+JOIN work ON work.id = merged_member.work_id
+WHERE merged_member.merge_id = ?
+ORDER BY merged_member.priority, merged_member.id;
+
+mergedMemberByKey:
+SELECT id FROM merged_member WHERE merge_id = ? AND work_id = ?;
+
+insertMergedMember:
+INSERT INTO merged_member(merge_id, work_id, priority, is_info, get_chapter_updates)
+VALUES (?, ?, ?, ?, ?);
+
+updateMergedMember:
+UPDATE merged_member
+SET priority = ?, is_info = ?, get_chapter_updates = ?
+WHERE merge_id = ? AND work_id = ?;
+
+deleteMergedMember:
+DELETE FROM merged_member WHERE merge_id = ? AND work_id = ?;
+
+deleteMergedMembersForMerge:
+DELETE FROM merged_member WHERE merge_id = ?;
+
+highlightsByWork:
+SELECT highlight.*
+FROM highlight
+JOIN chapter ON chapter.work_id = highlight.work_id AND chapter.path = highlight.chapter_path
+WHERE highlight.work_id = ?
+ORDER BY chapter.source_order DESC, highlight.start ASC, highlight.id ASC;
+
+highlightsByChapter:
+SELECT highlight.*
+FROM highlight
+WHERE highlight.work_id = ? AND highlight.chapter_path = ?
+ORDER BY highlight.start ASC, highlight.id ASC;
+
+highlightById:
+SELECT highlight.* FROM highlight WHERE highlight.id = ?;
+
+insertHighlight:
+INSERT INTO highlight(work_id, chapter_path, start, end, text, color, note, date_created)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateHighlight:
+UPDATE highlight SET color = ?, note = ? WHERE id = ?;
+
+deleteHighlight:
+DELETE FROM highlight WHERE id = ?;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+pluginStorageEntry:
+SELECT value, expires FROM novel_plugin_storage WHERE plugin_id = ? AND key = ?;
+
+upsertPluginStorage:
+INSERT OR REPLACE INTO novel_plugin_storage(plugin_id, key, value, expires)
+VALUES (?, ?, ?, ?);
+
+deletePluginStorage:
+DELETE FROM novel_plugin_storage WHERE plugin_id = ? AND key = ?;
+
+pluginStorageCountActive:
+SELECT COUNT(*) FROM novel_plugin_storage
+WHERE plugin_id = ? AND (expires <= 0 OR expires > ?);
+
+pluginStorageKeys:
+SELECT key FROM novel_plugin_storage
+WHERE plugin_id = ? AND (expires <= 0 OR expires > ?)
+ORDER BY key;
+
+clearPluginStorage:
+DELETE FROM novel_plugin_storage WHERE plugin_id = ?;
+
+deleteExpiredPluginStorage:
+DELETE FROM novel_plugin_storage WHERE expires > 0 AND expires <= ?;
+
+searchMetadataAll:
+SELECT work.source_id AS source_id, work.path AS work_path,
+       search_metadata.uploader AS uploader, search_metadata.extra AS extra,
+       search_metadata.indexed_extra AS indexed_extra, search_metadata.extra_version AS extra_version
+FROM search_metadata
+JOIN work ON work.id = search_metadata.work_id
+ORDER BY search_metadata.work_id;
+
+searchMetadataByWork:
+SELECT uploader, extra, indexed_extra, extra_version
+FROM search_metadata WHERE work_id = ?;
+
+searchMetadataByIndexedExtra:
+SELECT work.source_id AS source_id, work.path AS work_path,
+       search_metadata.uploader AS uploader, search_metadata.extra AS extra,
+       search_metadata.indexed_extra AS indexed_extra, search_metadata.extra_version AS extra_version
+FROM search_metadata
+JOIN work ON work.id = search_metadata.work_id
+WHERE search_metadata.indexed_extra = ?
+ORDER BY search_metadata.work_id;
+
+searchMetadataByUploader:
+SELECT work.source_id AS source_id, work.path AS work_path,
+       search_metadata.uploader AS uploader, search_metadata.extra AS extra,
+       search_metadata.indexed_extra AS indexed_extra, search_metadata.extra_version AS extra_version
+FROM search_metadata
+JOIN work ON work.id = search_metadata.work_id
+WHERE search_metadata.uploader = ?
+ORDER BY search_metadata.work_id;
+
+upsertSearchMetadata:
+INSERT OR REPLACE INTO search_metadata(work_id, uploader, extra, indexed_extra, extra_version)
+VALUES (?, ?, ?, ?, ?);
+
+deleteSearchMetadata:
+DELETE FROM search_metadata WHERE work_id = ?;
+
+clearSearchMetadata:
+DELETE FROM search_metadata;
+
+statistics:
+SELECT
+    (SELECT COUNT(*) FROM work) AS works,
+    (SELECT COUNT(*) FROM work WHERE favorite = 1) AS library_works,
+    (SELECT COUNT(*) FROM category) AS categories,
+    (SELECT COUNT(*) FROM chapter) AS chapters,
+    (SELECT COUNT(*) FROM chapter WHERE read = 1) AS read_chapters,
+    (SELECT COUNT(*) FROM chapter WHERE bookmarked = 1) AS bookmarked_chapters,
+    (SELECT COUNT(*) FROM history) AS history_entries,
+    (SELECT COALESCE(SUM(read_duration), 0) FROM history) AS read_duration,
+    (SELECT COUNT(DISTINCT work_id) FROM tracking) AS tracked_works,
+    (SELECT COUNT(*) FROM highlight) AS highlights,
+    (SELECT COUNT(DISTINCT merge_id) FROM merged_member) AS merged_works;

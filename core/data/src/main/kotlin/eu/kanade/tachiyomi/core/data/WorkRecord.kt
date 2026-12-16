@@ -11,4 +11,7 @@ data class WorkRecord(
     val history: List<HistoryRecord> = emptyList(),
     val tracking: List<TrackingRecord> = emptyList(),
     val customInfo: WorkCustomInfo? = null,
+    val chapterDetails: List<ChapterRecord> = emptyList(),
+    val highlights: List<HighlightRecord> = emptyList(),
+    val mergedMembers: List<MergedMemberRecord> = emptyList(),
 )

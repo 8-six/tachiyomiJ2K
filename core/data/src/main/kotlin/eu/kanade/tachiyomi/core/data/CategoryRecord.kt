@@ -13,4 +13,5 @@ data class CategoryRecord(
     val updateInterval: Int = 0,
     val dateAdded: Long = 0,
     val dateModified: Long = 0,
+    val updateLastRun: Long = 0,
 )

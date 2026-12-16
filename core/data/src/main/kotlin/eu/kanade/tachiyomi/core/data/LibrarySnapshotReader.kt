@@ -7,9 +7,7 @@ import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.database.Category as CategoryRow
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
-import eu.kanade.tachiyomi.core.database.Tracking as TrackingRow
 import eu.kanade.tachiyomi.core.database.Work as WorkRow
 
 internal class LibrarySnapshotReader(
@@ -22,6 +20,13 @@ internal class LibrarySnapshotReader(
             row?.let(::workChapters)
         }
 
+    fun metadata(key: WorkKey): WorkMetadata? =
+        queries.transactionWithResult {
+            queries.workByKey(key.sourceId, key.path).executeAsOneOrNull()?.let { row ->
+                mapWorkMetadata(queries, row)
+            }
+        }
+
     fun snapshot(): List<WorkChapters> =
         queries.transactionWithResult {
             queries.works().executeAsList().map(::workChapters)
@@ -29,7 +34,7 @@ internal class LibrarySnapshotReader(
 
     fun read(includeCovers: Boolean = false): LibraryState =
         queries.transactionWithResult {
-            val categories = queries.categories().executeAsList().map(::mapCategory)
+            val categories = queries.categories().executeAsList().map(::mapCategoryRecord)
             val works = queries.works().executeAsList().map { row -> mapWorkRecord(row, includeCovers) }
 
             LibraryState(categories = categories, works = works)
@@ -62,27 +67,19 @@ internal class LibrarySnapshotReader(
                 kind = row.kind,
                 favorite = row.favorite,
             )
-        val metadata = mapMetadata(queries, row)
+        val metadata = mapWorkMetadata(queries, row)
         val categoryKeys =
             queries
                 .categoriesByWork(row.id)
                 .executeAsList()
                 .map { CategoryKey(kind = MediaKind.valueOf(it.kind), name = it.name) }
 
-        val chapters = queries.chapters(row.id).executeAsList().map { chapter -> mapChapter(chapter, kind) }
-        val history =
-            queries
-                .historyByWork(row.id)
-                .executeAsList()
-                .map { item ->
-                    HistoryRecord(
-                        chapterPath = item.chapter_path,
-                        lastRead = item.last_read,
-                        readDuration = item.read_duration,
-                    )
-                }
+        val chapterRows = queries.chapters(row.id).executeAsList()
+        val chapters = chapterRows.map { chapter -> mapChapter(chapter, kind) }
+        val chapterDetails = chapterRows.map(::mapChapterRecord)
+        val history = queries.historyByWork(row.id).executeAsList().map(::mapHistoryRecord)
 
-        val tracking = queries.trackingByWork(row.id).executeAsList().map(::mapTracking)
+        val tracking = queries.trackingByWork(row.id).executeAsList().map(::mapTrackingRecord)
         val customInfo = mapCustomInfo(queries, row.id, includeCovers)
 
         return WorkRecord(
@@ -93,38 +90,26 @@ internal class LibrarySnapshotReader(
             history = history,
             tracking = tracking,
             customInfo = customInfo,
+            chapterDetails = chapterDetails,
+            highlights = mapHighlights(row, work.key),
+            mergedMembers = mapMergedMembers(row),
         )
     }
 
-    private fun mapCategory(row: CategoryRow): CategoryRecord =
-        CategoryRecord(
-            name = row.name,
-            kind = MediaKind.valueOf(row.kind),
-            order = row.sort_order.toInt(),
-            flags = row.flags.toInt(),
-            mangaSort = row.manga_sort?.firstOrNull(),
-            parentName = row.parent_name,
-            trackerStatus = row.tracker_status.toInt(),
-            updateInterval = row.update_interval.toInt(),
-            dateAdded = row.date_added,
-            dateModified = row.date_modified,
-        )
+    private fun mapHighlights(
+        row: WorkRow,
+        workKey: WorkKey,
+    ): List<HighlightRecord> =
+        queries
+            .highlightsByWork(row.id)
+            .executeAsList()
+            .map { highlight -> mapHighlightRecord(highlight, workKey) }
 
-    private fun mapTracking(row: TrackingRow): TrackingRecord =
-        TrackingRecord(
-            syncId = row.sync_id.toInt(),
-            libraryId = row.library_id,
-            mediaId = row.media_id,
-            trackingUrl = row.tracking_url,
-            title = row.title,
-            lastChapterRead = row.last_chapter_read.toFloat(),
-            totalChapters = row.total_chapters.toInt(),
-            score = row.score.toFloat(),
-            status = row.status.toInt(),
-            startedReadingDate = row.started_reading_date,
-            finishedReadingDate = row.finished_reading_date,
-            isPrivate = row.is_private,
-        )
+    private fun mapMergedMembers(row: WorkRow): List<MergedMemberRecord> =
+        queries
+            .mergedMembers(row.id)
+            .executeAsList()
+            .map(::mapMergedMemberRecord)
 
     private fun mapWork(
         sourceId: Long,
@@ -134,7 +119,7 @@ internal class LibrarySnapshotReader(
         favorite: Boolean,
     ): Work =
         Work(
-            key = WorkKey(sourceId, path),
+            key = WorkKey(sourceId = sourceId, path = path),
             title = title,
             kind = MediaKind.valueOf(kind),
             isFavorite = favorite,
@@ -160,22 +145,6 @@ internal class LibrarySnapshotReader(
         )
     }
 }
-
-private fun mapMetadata(
-    queries: LibraryQueries,
-    row: WorkRow,
-): WorkMetadata =
-    WorkMetadata(
-        author = row.author,
-        artist = row.artist,
-        description = row.description,
-        genres = queries.genresByWork(row.id).executeAsList(),
-        status = row.status.toInt(),
-        thumbnailUrl = row.thumbnail_url,
-        dateAdded = row.date_added,
-        chapterFlags = row.chapter_flags.toInt(),
-        viewerFlags = row.viewer_flags.toInt(),
-    )
 
 private fun mapCustomInfo(
     queries: LibraryQueries,

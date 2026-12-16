@@ -43,7 +43,7 @@ Rules:
 | UI       | Jetpack Compose, Material 3, Navigation 3                                                                                          |
 | DI       | Metro (compiler plugin)                                                                                                            |
 | State    | AndroidX ViewModel, `StateFlow`, unidirectional data flow                                                                          |
-| Database | SQLDelight (convention plugin `tachi.sqldelight`, no module yet)                                                                   |
+| Database | SQLDelight (convention plugin `tachi.sqldelight`) in `:core:database`                                                              |
 | Tests    | JUnit Jupiter, Robolectric, Compose UI test, Roborazzi, Maestro, Macrobenchmark, kotlinx-benchmark                                 |
 | Quality  | ktlint (standard rules), detekt (strict, compose-rules), Android Lint (compose lint checks), dprint                                |
 | SDK      | minSdk 29, compileSdk 37 (minor 1), targetSdk 37                                                                                   |
@@ -61,6 +61,10 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `microbenchmark`                                                                           | `:microbenchmark`        | JVM microbenchmark sample (kotlinx-benchmark)                                        |
 | `build-logic`                                                                              | included build           | Convention plugins                                                                   |
 | `core/network`                                                                             | `:core:network`          | OkHttp client, DNS-over-HTTPS, cookies, Cloudflare handling                          |
+| `core/backup`                                                                              | `:core:backup`           | Legacy J2K backup codec and library backup snapshots                                 |
+| `core/data`                                                                                | `:core:data`             | SQLDelight repositories, file preferences, reading progress and restore              |
+| `core/database`                                                                            | `:core:database`         | SQLDelight schema, migrations and queries                                            |
+| `core/domain`                                                                              | `:core:domain`           | Domain models and library, catalog, session and migration logic                      |
 | `core/ui`, `core/common`, `core/preferences`                                               | none yet                 | Placeholders                                                                         |
 | `core/testing`                                                                             | `:core:testing`          | JUnit Jupiter main dispatcher extension for coroutine tests                          |
 | `core/novel`                                                                               | none yet                 | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |

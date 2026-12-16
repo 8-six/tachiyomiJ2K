@@ -347,6 +347,26 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- SQLDelight schema v4 and repository APIs (`:core:database`, `:core:data`, `:app`): `Library.sq`
+  adds the v4 `work` and `chapter` columns, `category.update_last_run`, the `merged_member`,
+  `highlight`, `novel_plugin_storage` and `search_metadata` tables and the `merged_member`,
+  `highlight`, `search_metadata`, `history(last_read DESC)` and `tracking(work_id)` indexes; `3.sqm`
+  migrates v3 to v4 and the production `AndroidSqliteDriver` enables foreign keys. `:core:data`
+  extends the work, category, chapter, history, tracking, highlight, merged-member and snapshot
+  records and adds transactional repository APIs for categories, chapters, history (recent history
+  applies its limit in SQL), tracking, merges, highlights, plugin storage (key/value limits, 4096
+  active keys per plugin, reserved-key filtering and `expires > 0` expiry semantics matching
+  `NovelPluginStorage`), search metadata and statistics. `LibraryRepository.fullSnapshot` and
+  `restore` in `:core:data` cover the new columns, highlights and merged members; restore records
+  missing chapters, missing merged members and self-merges as ignored issues, and keeps the local v4
+  fields of an existing work until A4 extends the `.tachibk` codec. The legacy `.tachibk` encoder
+  and decoder still do not carry the v4 fields, highlights or merged members (A4). Tests: 34 net new
+  JUnit tests (36 in the new or expanded test files) cover migration from v1/v2/v3 with foreign keys
+  enabled, the new repositories, indexes, composite foreign-key cascades, plugin storage limits and
+  expiry, restore idempotency and rollback on failed statements; `verifyMainTachiDatabaseMigration`
+  passed on 2026-12-16 and the full gate passed on 2026-12-16 (log
+  `/tmp/opencode/a1-minor-gate-final.log`).
+
 - Backend review follow-ups (`:app`, `:feature:reader:shared`, `:core:download`, `:source-local`):
   `AppReaderContentLoader` is the single owner of novel-text caching; its NETWORK prefetch delegates
   to `networkNovelText`, which reads/writes the origin-keyed cache and dispatches local id 0 or

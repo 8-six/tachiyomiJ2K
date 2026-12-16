@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
+import androidx.sqlite.db.SupportSQLiteDatabase
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -28,7 +29,20 @@ object DatabaseBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideDatabase(application: Application): TachiDatabase =
-        TachiDatabase(AndroidSqliteDriver(TachiDatabase.Schema, application, DATABASE_NAME))
+        TachiDatabase(
+            AndroidSqliteDriver(
+                schema = TachiDatabase.Schema,
+                context = application,
+                name = DATABASE_NAME,
+                callback =
+                    object : AndroidSqliteDriver.Callback(TachiDatabase.Schema) {
+                        override fun onConfigure(db: SupportSQLiteDatabase) {
+                            super.onConfigure(db)
+                            db.setForeignKeyConstraintsEnabled(true)
+                        }
+                    },
+            ),
+        )
 
     @Provides
     @SingleIn(AppScope::class)

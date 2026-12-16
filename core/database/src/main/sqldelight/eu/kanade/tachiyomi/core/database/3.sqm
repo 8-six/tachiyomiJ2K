@@ -1,0 +1,71 @@
+ALTER TABLE work ADD COLUMN last_update INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN initialized INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN hide_title INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN filtered_scanlators TEXT;
+ALTER TABLE work ADD COLUMN scanlator_priority TEXT;
+ALTER TABLE work ADD COLUMN smart_merge_mode INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN preferred_tracker INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN update_strategy INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE work ADD COLUMN memo TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE work ADD COLUMN content_type_locked INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE chapter ADD COLUMN scanlator TEXT;
+ALTER TABLE chapter ADD COLUMN bookmark_color INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapter ADD COLUMN blacklisted INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapter ADD COLUMN date_fetch INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapter ADD COLUMN date_upload INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapter ADD COLUMN pages_left INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapter ADD COLUMN chapter_number REAL;
+ALTER TABLE chapter ADD COLUMN memo TEXT NOT NULL DEFAULT '{}';
+
+ALTER TABLE category ADD COLUMN update_last_run INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE merged_member (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    merge_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    priority INTEGER NOT NULL DEFAULT 0,
+    is_info INTEGER NOT NULL DEFAULT 0,
+    get_chapter_updates INTEGER NOT NULL DEFAULT 1,
+    UNIQUE(merge_id, work_id)
+);
+
+CREATE INDEX merged_member_work_id ON merged_member(work_id);
+
+CREATE TABLE highlight (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE,
+    chapter_path TEXT NOT NULL,
+    start INTEGER NOT NULL,
+    end INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    color INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    date_created INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY(work_id, chapter_path) REFERENCES chapter(work_id, path) ON DELETE CASCADE
+);
+
+CREATE INDEX highlight_work_id ON highlight(work_id);
+CREATE INDEX highlight_chapter_path ON highlight(chapter_path);
+
+CREATE TABLE novel_plugin_storage (
+    plugin_id TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    expires INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(plugin_id, key)
+);
+
+CREATE TABLE search_metadata (
+    work_id INTEGER NOT NULL PRIMARY KEY REFERENCES work(id) ON DELETE CASCADE,
+    uploader TEXT,
+    extra TEXT NOT NULL,
+    indexed_extra TEXT,
+    extra_version INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX search_metadata_uploader ON search_metadata(uploader);
+CREATE INDEX search_metadata_indexed_extra ON search_metadata(indexed_extra);
+
+CREATE INDEX history_last_read ON history(last_read DESC);
+CREATE INDEX tracking_work_id ON tracking(work_id);

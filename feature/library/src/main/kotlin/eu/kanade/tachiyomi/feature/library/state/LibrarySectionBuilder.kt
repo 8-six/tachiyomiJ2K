@@ -1,0 +1,390 @@
+@file:Suppress("TooManyFunctions") // Pure section, tab and ordering helpers for the library derivation.
+
+package eu.kanade.tachiyomi.feature.library.state
+
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryBadges
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibraryGroup
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibraryQuery
+import eu.kanade.tachiyomi.domain.library.LibrarySearch
+import eu.kanade.tachiyomi.domain.library.LibrarySmartMergeSettings
+import eu.kanade.tachiyomi.domain.library.LibrarySort
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
+import eu.kanade.tachiyomi.domain.library.NaturalOrderComparator
+import eu.kanade.tachiyomi.domain.library.applySmartMerge
+import eu.kanade.tachiyomi.domain.library.arrange
+import eu.kanade.tachiyomi.domain.library.filtered
+import eu.kanade.tachiyomi.domain.library.matching
+import eu.kanade.tachiyomi.domain.library.sorting
+
+private const val DYNAMIC_CATEGORY_SPLITTER = "▄╪\t▄╪\t▄"
+
+internal fun buildLibraryUiState(
+    current: LibraryUiState,
+    content: LibraryContentData,
+): LibraryUiState {
+    val settings = LibrarySmartMergeSettings(isEnabledGlobally = content.isSmartMergeEnabled)
+    val filter = current.filter.copy(mediaKind = null)
+    val search = LibrarySearch.parse(current.searchQuery)
+    val matched =
+        search.matching(
+            filter.filtered(
+                content.entries.map { entry -> entry.applySmartMerge(settings) },
+            ),
+        )
+    val mangaTabs = tabs(content.mangaCategories, matched.filter { entry -> entry.kind == MediaKind.MANGA }, current)
+    val novelTabs = tabs(content.novelCategories, matched.filter { entry -> entry.kind == MediaKind.NOVEL }, current)
+    val currentTabs =
+        when (current.selectedKind) {
+            MediaKind.MANGA -> mangaTabs
+            MediaKind.NOVEL -> novelTabs
+        }
+
+    val selectedManga = current.selectedMangaCategoryId?.takeIf { id -> mangaTabs.any { tab -> tab.id == id } }
+    val selectedNovel = current.selectedNovelCategoryId?.takeIf { id -> novelTabs.any { tab -> tab.id == id } }
+    val selectedCategoryId =
+        when (current.selectedKind) {
+            MediaKind.MANGA -> selectedManga
+            MediaKind.NOVEL -> selectedNovel
+        }
+
+    val matching = matched.filter { entry -> entry.kind == current.selectedKind }
+    val sections =
+        arrangeSections(
+            current = current,
+            matchingEntries = matching,
+            selectedCategoryId = selectedCategoryId,
+            visibleTabs = currentTabs,
+            smartMergeSettings = settings,
+        )
+
+    return current.copy(
+        rows = rowsFor(sections),
+        mangaCategories = mangaTabs,
+        novelCategories = novelTabs,
+        selectedMangaCategoryId = selectedManga,
+        selectedNovelCategoryId = selectedNovel,
+        sections = sections,
+        filterOptions = filterOptions(content.entries.filter { entry -> entry.kind == current.selectedKind }),
+    )
+}
+
+internal fun dynamicCollapseKey(
+    grouping: LibraryGrouping,
+    key: LibraryGroupKey,
+): String? {
+    val prefix = groupingToStored(grouping)
+    val value =
+        when (key) {
+            is LibraryGroupKey.Category,
+            LibraryGroupKey.All,
+            -> return null
+
+            is LibraryGroupKey.Tag -> key.name.orEmpty()
+
+            is LibraryGroupKey.Source -> key.sourceId.toString()
+
+            is LibraryGroupKey.Publication -> key.status.name
+
+            is LibraryGroupKey.Tracking -> key.status?.name.orEmpty()
+
+            is LibraryGroupKey.Author -> key.name.orEmpty()
+
+            is LibraryGroupKey.Language -> key.languageTag.orEmpty()
+        }
+
+    return prefix.toString() + DYNAMIC_CATEGORY_SPLITTER + value
+}
+
+private fun arrangeSections(
+    current: LibraryUiState,
+    matchingEntries: List<LibraryEntry>,
+    selectedCategoryId: Long?,
+    visibleTabs: List<LibraryCategoryTab>,
+    smartMergeSettings: LibrarySmartMergeSettings,
+): List<LibrarySection> {
+    val scopedEntries =
+        if (selectedCategoryId == null) {
+            matchingEntries
+        } else {
+            matchingEntries.filter { entry -> entry.details.category?.id == selectedCategoryId }
+        }
+
+    val queryEntries =
+        if (current.grouping == LibraryGrouping.CATEGORY) {
+            scopedEntries
+        } else {
+            scopedEntries.distinctBy { entry -> entry.key }
+        }
+
+    val query =
+        LibraryQuery(
+            sorting = current.sorting,
+            grouping = current.grouping,
+        )
+    val groups =
+        query.arrange(
+            entries = queryEntries,
+            categoryManualOrder = categoryManualOrder(queryEntries),
+            smartMergeSettings = smartMergeSettings,
+        )
+    val sections = groups.map { group -> group.toSection(current) }
+
+    return withEmptyCategorySections(
+        current = current,
+        sections = sections,
+        selectedCategoryId = selectedCategoryId,
+        visibleTabs = visibleTabs,
+    )
+}
+
+private fun withEmptyCategorySections(
+    current: LibraryUiState,
+    sections: List<LibrarySection>,
+    selectedCategoryId: Long?,
+    visibleTabs: List<LibraryCategoryTab>,
+): List<LibrarySection> {
+    val isShowingEmpty =
+        current.grouping == LibraryGrouping.CATEGORY &&
+            current.isFilterActive &&
+            current.display.isShowingEmptyCategoriesWhileFiltering
+
+    if (!isShowingEmpty) {
+        return orderSections(current, sections)
+    }
+
+    val presentIds =
+        sections
+            .mapNotNull { section -> (section.key as? LibraryGroupKey.Category)?.category?.id }
+            .toSet()
+    val emptySections =
+        visibleTabs
+            .filter { tab -> tab.id !in presentIds && (selectedCategoryId == null || tab.id == selectedCategoryId) }
+            .map { tab ->
+                val category =
+                    LibraryCategory(
+                        id = tab.id,
+                        name = tab.name,
+                        order = tab.order,
+                        mangaSort = tab.mangaSort,
+                    )
+
+                LibrarySection(
+                    key = LibraryGroupKey.Category(category),
+                    title = tab.name,
+                    collapseKey = tab.id.toString(),
+                    isCollapsed = tab.id in current.collapsedCategoryIds,
+                )
+            }
+
+    return orderSections(current, sections + emptySections)
+}
+
+private fun orderSections(
+    current: LibraryUiState,
+    sections: List<LibrarySection>,
+): List<LibrarySection> =
+    when {
+        current.grouping == LibraryGrouping.CATEGORY -> {
+            sections.sortedWith(::compareCategorySections)
+        }
+
+        current.display.isCollapsedDynamicAtBottom -> {
+            sections.filterNot { section -> section.isCollapsed } + sections.filter { section -> section.isCollapsed }
+        }
+
+        else -> {
+            sections
+        }
+    }
+
+private fun compareCategorySections(
+    first: LibrarySection,
+    second: LibrarySection,
+): Int {
+    val firstCategory = (first.key as? LibraryGroupKey.Category)?.category
+    val secondCategory = (second.key as? LibraryGroupKey.Category)?.category
+
+    return when {
+        firstCategory == secondCategory -> 0
+        firstCategory == null -> 1
+        secondCategory == null -> -1
+        firstCategory.order != secondCategory.order -> firstCategory.order.compareTo(secondCategory.order)
+        else -> NaturalOrderComparator.compare(first = firstCategory.name, second = secondCategory.name)
+    }
+}
+
+private fun rowsFor(sections: List<LibrarySection>): List<LibraryRow> {
+    val rows =
+        sections
+            .asSequence()
+            .flatMap { section -> section.entries }
+            .distinctBy { item -> item.key }
+            .map { item ->
+                LibraryRow(
+                    key = item.key,
+                    title = item.title,
+                    kind = item.kind,
+                    readCount = item.readCount,
+                    totalCount = item.totalCount,
+                )
+            }
+
+    return rows.toList()
+}
+
+private fun tabs(
+    categories: List<LibraryCategory>,
+    matchingEntries: List<LibraryEntry>,
+    current: LibraryUiState,
+): List<LibraryCategoryTab> {
+    val tabs =
+        categories
+            .sortedWith(compareBy<LibraryCategory> { category -> category.order }.thenBy { category -> category.name })
+            .map { category ->
+                LibraryCategoryTab(
+                    id = category.id,
+                    name = category.name,
+                    order = category.order,
+                    mangaSort = category.mangaSort,
+                    itemCount = matchingEntries.count { entry -> entry.details.category?.id == category.id },
+                    isCollapsed = category.id in current.collapsedCategoryIds,
+                )
+            }
+
+    val isHidingEmpty =
+        current.isFilterActive && !current.display.isShowingEmptyCategoriesWhileFiltering
+
+    return if (isHidingEmpty) tabs.filter { tab -> tab.itemCount > 0 } else tabs
+}
+
+private fun categoryManualOrder(entries: List<LibraryEntry>): Map<Long, Map<WorkKey, Int>> {
+    val order = mutableMapOf<Long, MutableMap<WorkKey, Int>>()
+
+    for (entry in entries) {
+        val categoryId = entry.details.category?.id
+        val position = entry.categoryPosition
+
+        if (categoryId != null && position != null) {
+            order.getOrPut(categoryId) { mutableMapOf() }[entry.key] = position
+        }
+    }
+
+    return order
+}
+
+private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
+    val isCategory = key is LibraryGroupKey.Category
+    val category = (key as? LibraryGroupKey.Category)?.category
+    val categoryId = category?.id ?: UNCATEGORIZED_CATEGORY_ID
+    val collapseKey =
+        if (isCategory) {
+            categoryId.toString()
+        } else {
+            dynamicCollapseKey(current.grouping, key)
+        }
+
+    val isCollapsed =
+        when {
+            isCategory -> categoryId in current.collapsedCategoryIds
+            collapseKey != null -> collapseKey in current.collapsedDynamicGroups
+            else -> false
+        }
+
+    val effectiveSorting = effectiveSorting(category = category, entries = entries, default = current.sorting)
+    val items =
+        entries.mapIndexed { index, entry ->
+            LibraryEntryItem(
+                id = entry.id,
+                key = entry.key,
+                title = entry.title,
+                kind = entry.kind,
+                author = entry.details.credits.author,
+                artist = entry.details.credits.artist,
+                coverUrl = entry.details.cover.thumbnailUrl,
+                hasCustomCover = entry.details.cover.hasCustomCover,
+                category = entry.details.category,
+                categoryPosition = entry.categoryPosition,
+                position = index,
+                readCount = entry.readCount,
+                totalCount = entry.totalChapters,
+                unreadCount = entry.unreadCount,
+                bookmarkCount = entry.bookmarkCount,
+                sourceName = entry.details.source.name,
+                languageTag = entry.details.source.languageTag,
+                tags = entry.details.content.tags,
+                badge = LibraryBadges.badgeFor(entry, effectiveSorting, current.badgeSettings),
+            )
+        }
+
+    return LibrarySection(
+        key = key,
+        title = key.title(),
+        collapseKey = collapseKey,
+        entries = items,
+        itemCount = items.size,
+        unreadCount = unreadCount,
+        isCollapsed = isCollapsed,
+    )
+}
+
+private fun effectiveSorting(
+    category: LibraryCategory?,
+    entries: List<LibraryEntry>,
+    default: LibrarySorting,
+): LibrarySorting {
+    if (category != null && category.mangaSort == null && entries.any { entry -> entry.categoryPosition != null }) {
+        return default.copy(sort = LibrarySort.DRAG_AND_DROP, isAscending = true)
+    }
+
+    return category.sorting(default)
+}
+
+private fun LibraryGroupKey.title(): String? =
+    when (this) {
+        is LibraryGroupKey.Category -> category?.name
+        is LibraryGroupKey.Tag -> name
+        is LibraryGroupKey.Source -> name
+        is LibraryGroupKey.Publication -> status.name
+        is LibraryGroupKey.Tracking -> status?.name
+        is LibraryGroupKey.Author -> name
+        is LibraryGroupKey.Language -> languageTag
+        LibraryGroupKey.All -> null
+    }
+
+private fun filterOptions(entries: List<LibraryEntry>): LibraryFilterOptions {
+    val sources =
+        entries
+            .asSequence()
+            .map { entry -> LibrarySourceOption(id = entry.key.sourceId, name = entry.details.source.name) }
+            .distinctBy { option -> option.id }
+            .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { option -> option.name })
+            .toList()
+    val tags =
+        entries
+            .asSequence()
+            .flatMap { entry -> entry.details.content.tags }
+            .map { tag -> tag.trim() }
+            .filter { tag -> tag.isNotEmpty() }
+            .distinctBy { tag -> tag.lowercase() }
+            .sortedWith(String.CASE_INSENSITIVE_ORDER)
+            .toList()
+    val languages =
+        entries
+            .asSequence()
+            .mapNotNull(::entryLanguageTag)
+            .distinct()
+            .sorted()
+            .toList()
+
+    return LibraryFilterOptions(sources = sources, tags = tags, languages = languages)
+}
+
+private fun entryLanguageTag(entry: LibraryEntry): String? =
+    entry.details.source.languageTag
+        ?.takeIf { tag -> tag.isNotBlank() }

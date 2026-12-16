@@ -10,21 +10,40 @@ import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
+import eu.kanade.tachiyomi.core.database.FavoriteDisplayMetadata as MetadataRow
 
 @Suppress("TooManyFunctions") // One query wrapper per library read and write operation.
 class LibraryRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
+    sourceProvider: (Long) -> LibrarySource,
+    downloadedChapters: (WorkKey) -> Int,
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val snapshotReader = LibrarySnapshotReader(queries)
     private val restoreWriter = LibraryRestoreWriter(queries)
-    private val entryReader = LibraryEntryReader(queries)
+    private val entryReader = LibraryEntryReader(queries, sourceProvider, downloadedChapters)
+
+    // Keeps test fixtures that do not assert source or download metadata source-compatible.
+    constructor(
+        database: TachiDatabase,
+        ioDispatcher: CoroutineDispatcher,
+    ) : this(
+        database = database,
+        ioDispatcher = ioDispatcher,
+        sourceProvider = { LibrarySource() },
+        downloadedChapters = { 0 },
+    )
 
     fun getLibraryStream(): Flow<List<Work>> = queries.library(::mapWork).asFlow().mapToList(ioDispatcher)
 
@@ -33,9 +52,42 @@ class LibraryRepository(
             queries.statistics().executeAsOne().library_works > 0L
         }
 
+    fun getLibraryEntriesStream(): Flow<List<LibraryEntry>> =
+        queries
+            .libraryEntriesTrigger()
+            .asFlow()
+            .conflate()
+            .map { entryReader.entries() }
+            .distinctUntilChanged()
+            .flowOn(ioDispatcher)
+
     suspend fun getLibraryEntries(): List<LibraryEntry> =
         withContext(ioDispatcher) {
             entryReader.entries()
+        }
+
+    /**
+     * Adds per-category manual positions and custom cover presence to already loaded entries in one batch query.
+     * Kept out of [getLibraryEntriesStream] so the reactive stream stays at a constant query count.
+     */
+    suspend fun enrichDisplayMetadata(entries: List<LibraryEntry>): List<LibraryEntry> =
+        withContext(ioDispatcher) {
+            if (entries.isEmpty()) {
+                entries
+            } else {
+                val metadataByWork =
+                    queries
+                        .favoriteDisplayMetadata()
+                        .executeAsList()
+                        .groupBy { row -> row.work_id }
+
+                entries.map { entry -> entry.withDisplayMetadata(metadataByWork[entry.id].orEmpty()) }
+            }
+        }
+
+    suspend fun getCustomCover(workId: Long): ByteArray? =
+        withContext(ioDispatcher) {
+            queries.customInfoWithCoverByWork(workId).executeAsOneOrNull()?.cover
         }
 
     suspend fun getWork(key: WorkKey): WorkChapters? =
@@ -490,6 +542,24 @@ class LibraryRepository(
                 }
             }
         }
+
+    private fun LibraryEntry.withDisplayMetadata(rows: List<MetadataRow>): LibraryEntry {
+        val positions = rows.mapNotNull { row -> row.categoryPosition() }.toMap()
+        val hasCustomCover = rows.any { row -> row.has_cover != 0L }
+        val categoryId = details.category?.id
+
+        return copy(
+            categoryPosition = categoryId?.let(positions::get),
+            details = details.copy(cover = details.cover.copy(hasCustomCover = hasCustomCover)),
+        )
+    }
+}
+
+private fun MetadataRow.categoryPosition(): Pair<Long, Int>? {
+    val categoryId = category_id
+    val position = position
+
+    return if (categoryId != null && position != null) categoryId to position.toInt() else null
 }
 
 private fun saveChapterProgress(

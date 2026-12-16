@@ -1,55 +1,70 @@
 package eu.kanade.tachiyomi.domain.library
 
-fun LibrarySearch.matches(entry: LibraryEntry): Boolean = terms.all { term -> term.matches(entry) }
+fun LibrarySearch.matches(entry: LibraryEntry): Boolean {
+    val node = expression
+
+    return if (node == null) {
+        terms.all { term -> term.matches(entry) }
+    } else {
+        node.matches(entry)
+    }
+}
 
 fun LibrarySearch.matching(entries: List<LibraryEntry>): List<LibraryEntry> = entries.filter(::matches)
 
 fun LibrarySearchTerm.matches(entry: LibraryEntry): Boolean {
-    val isMatch = if (field == null) matchesAnyField(entry) else fieldMatches(entry, field)
+    val node =
+        if (field == null) {
+            LibrarySearchNode.General(value)
+        } else {
+            LibrarySearchNode.Field(field = field, value = value)
+        }
+
+    val isMatch = node.matches(entry)
 
     return if (isNegated) !isMatch else isMatch
 }
 
-private fun LibrarySearchTerm.matchesAnyField(entry: LibraryEntry): Boolean =
-    LibrarySearchField.entries.any { field -> fieldMatches(entry, field) }
-
-private fun LibrarySearchTerm.fieldMatches(
-    entry: LibraryEntry,
-    field: LibrarySearchField,
-): Boolean {
-    val details = entry.details
-
-    return when (field) {
-        LibrarySearchField.TITLE -> {
-            LibraryText.matchesText(text = entry.title, query = value)
+internal fun LibrarySearchNode.matches(entry: LibraryEntry): Boolean =
+    when (this) {
+        is LibrarySearchNode.And -> {
+            children.all { child -> child.matches(entry) }
         }
 
-        LibrarySearchField.AUTHOR -> {
-            LibraryText.matchesText(text = details.credits.author, query = value)
+        is LibrarySearchNode.Or -> {
+            children.any { child -> child.matches(entry) }
         }
 
-        LibrarySearchField.ARTIST -> {
-            LibraryText.matchesText(text = details.credits.artist, query = value)
+        is LibrarySearchNode.Not -> {
+            !child.matches(entry)
         }
 
-        LibrarySearchField.DESCRIPTION -> {
-            LibraryText.matchesText(text = details.content.description, query = value)
+        is LibrarySearchNode.General -> {
+            matchesGeneral(entry = entry, value = value)
         }
 
-        LibrarySearchField.TAG -> {
-            if (value.isEmpty()) {
-                details.content.tags.isEmpty()
-            } else {
-                details.content.tags.any { tag -> LibraryText.contains(text = tag, query = value) }
-            }
+        is LibrarySearchNode.Field -> {
+            matchesField(entry = entry, field = field, value = value)
         }
 
-        LibrarySearchField.SOURCE -> {
-            if (value.isEmpty()) {
-                details.source.name.isEmpty()
-            } else {
-                LibraryText.contains(text = details.source.name, query = value)
-            }
+        is LibrarySearchNode.Comparison -> {
+            matchesComparison(
+                entry = entry,
+                field = field,
+                comparator = comparator,
+                value = value,
+            )
+        }
+
+        LibrarySearchNode.Empty -> {
+            true
         }
     }
-}
+
+private fun matchesGeneral(
+    entry: LibraryEntry,
+    value: String,
+): Boolean =
+    LibrarySearchField.entries.any { field ->
+        !field.isFieldOnly && matchesField(entry = entry, field = field, value = value)
+    }

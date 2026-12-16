@@ -7,10 +7,27 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library state, events and ViewModel now drive category tabs, sections, filters, search, sorting,
+  grouping, collapse, badges, cover metadata and backup import from the existing J2K preferences.
+  Filters and search run before tab counts and sections, empty categories follow
+  `show_empty_categories_filtering`, and the selected category falls back to All when it disappears.
+  Sorts round-trip through J2K codes plus Tachi codes 8 to 11 and `remove_articles`; search
+  suggestions persist through `library_search_suggestion`, while custom filters and library search
+  history stay session-only. Cover ratios and colors round-trip through `cover_ratio` and
+  `cover_colors`, and `isLastUsedCategoryAtTop` is exposed in state. Display metadata loads in one
+  batch query and `LibraryRepository` exposes `getCustomCover(workId)`. Load failures use typed
+  errors, flow failures are logged, and retried or errored collectors restart and reload while a
+  healthy resume refreshes entries without resubscribing.
+
 - First-open dialog offering to import the TachiyomiJ2K library, also in Settings → Advanced. It
   stays silent when there is nothing to import, remembers "Not now" and never changes the old
   database; imports survive screen recreation, refresh the Library and report when a manual open
   finds no old library.
+
+- Library domain, data and database layers add library filters, sorts, search, smart merge, series
+  type classification, category sorting and library entry mapping. Reactive library entries stream
+  updates with a constant number of queries, stored preferences escape filter values, and the app
+  wires source and download metadata into the library repository.
 
 - Full J2K backup and restore in `:core:backup`, `:core:data`, `:core:database`, `:core:preferences`
   and `:app`: protobuf wire models carry every J2K field number plus Tachi-only custom cover and

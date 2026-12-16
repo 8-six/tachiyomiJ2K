@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
+import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.TrackingStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -138,7 +139,7 @@ class LibraryEntryQueryTest {
         assertEquals("Description", entry.details.content.description)
         assertEquals(listOf("Action", "Drama"), entry.details.content.tags)
         assertEquals(PublicationStatus.COMPLETED, entry.details.publication.status)
-        assertNull(entry.details.publication.seriesType)
+        assertEquals(SeriesType.MANGA, entry.details.publication.seriesType)
         assertEquals(categoryId, entry.details.category?.id)
         assertEquals("Reading", entry.details.category?.name)
         assertEquals(2, entry.details.category?.order)

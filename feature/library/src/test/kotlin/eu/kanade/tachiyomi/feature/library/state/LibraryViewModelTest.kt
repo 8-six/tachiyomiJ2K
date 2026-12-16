@@ -1,10 +1,13 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,7 +34,15 @@ class LibraryViewModelTest {
 
                 insertChapter(database = database, workId = firstWorkId, path = "/a1", title = "Chapter 1")
 
-                val viewModel = LibraryViewModel(library = library, importer = unusedImporter)
+                val dispatcher = StandardTestDispatcher(testScheduler)
+                val viewModel =
+                    LibraryViewModel(
+                        preferences = fakePreferences(),
+                        library = library,
+                        categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                        importer = unusedImporter,
+                        defaultDispatcher = dispatcher,
+                    )
 
                 advanceUntilIdle()
 
@@ -88,7 +99,15 @@ class LibraryViewModelTest {
 
                 insertChapter(database = database, workId = workId, path = "/a1", title = "Chapter 1")
 
-                val viewModel = LibraryViewModel(library = library, importer = unusedImporter)
+                val dispatcher = StandardTestDispatcher(testScheduler)
+                val viewModel =
+                    LibraryViewModel(
+                        preferences = fakePreferences(),
+                        library = library,
+                        categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                        importer = unusedImporter,
+                        defaultDispatcher = dispatcher,
+                    )
 
                 advanceUntilIdle()
 
@@ -145,6 +164,12 @@ class LibraryViewModelTest {
             bookmarked = false,
         )
     }
+
+    private fun fakePreferences(): Preferences =
+        Preferences(
+            store = FakePreferenceStore(),
+            defaults = PreferenceDefaults(isDynamicColorAvailable = false),
+        )
 
     private companion object {
         val unusedImporter = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) }

@@ -11,24 +11,33 @@ internal fun workKey(
     sourceId: Long = 1L,
 ): WorkKey = WorkKey(sourceId = sourceId, path = path)
 
+@Suppress("LongParameterList") // Test fixture mirrors the domain models and defaults every optional field.
 internal fun entry(
     key: WorkKey,
     title: String,
     kind: MediaKind = MediaKind.MANGA,
     details: LibraryDetails = LibraryDetails(),
     chapters: List<Chapter> = emptyList(),
+    id: Long? = null,
 ): LibraryEntry =
     LibraryEntry(
         work = Work(key = key, title = title, kind = kind, isFavorite = true),
         chapters = chapters,
         details = details,
+        id = id,
     )
 
+@Suppress("LongParameterList") // Test fixture mirrors the domain models and defaults every optional field.
 internal fun chapter(
     path: String,
     kind: MediaKind = MediaKind.MANGA,
     isRead: Boolean = false,
     isBookmarked: Boolean = false,
+    scanlator: String? = null,
+    chapterNumber: Double? = null,
+    isBlacklisted: Boolean = false,
+    bookmarkColor: Int = 0,
+    sourceOrder: Long = 0L,
 ): Chapter {
     val position =
         when (kind) {
@@ -39,9 +48,13 @@ internal fun chapter(
     return Chapter(
         path = path,
         title = path,
-        sourceOrder = 0L,
+        sourceOrder = sourceOrder,
         position = position,
         isRead = isRead,
         isBookmarked = isBookmarked,
+        scanlator = scanlator,
+        chapterNumber = chapterNumber,
+        isBlacklisted = isBlacklisted,
+        bookmarkColor = bookmarkColor,
     )
 }

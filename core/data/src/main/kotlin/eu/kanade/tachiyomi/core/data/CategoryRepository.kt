@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -20,6 +21,22 @@ class CategoryRepository(
                 .executeAsList()
                 .filter { category -> kind == null || category.kind == kind.name }
                 .map(::mapCategoryRecord)
+        }
+
+    suspend fun getLibraryCategories(kind: MediaKind? = null): List<LibraryCategory> =
+        withContext(ioDispatcher) {
+            queries
+                .categories()
+                .executeAsList()
+                .filter { category -> kind == null || category.kind == kind.name }
+                .map { category ->
+                    LibraryCategory(
+                        id = category.id,
+                        name = category.name,
+                        order = category.sort_order.toInt(),
+                        mangaSort = category.manga_sort?.firstOrNull(),
+                    )
+                }
         }
 
     suspend fun getCategory(key: CategoryKey): CategoryRecord? =

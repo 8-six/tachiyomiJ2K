@@ -14,48 +14,56 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 - **Evidence**: the commit and the test. A test is not a device run unless the entry says so.
 - **Risk**: what a user or an extension author can notice.
 
-| ID   | Module               | Summary                                                                           | Kind        |
-| ---- | -------------------- | --------------------------------------------------------------------------------- | ----------- |
-| D-01 | core:extension       | A user trust decision counts only when every signer is known or trusted           | security    |
-| D-02 | core:extension       | A multi-signer package teaches no signer                                          | security    |
-| D-03 | core:extension       | A private update that changes the number of signers is rejected                   | security    |
-| D-04 | core:extension       | Private installs run one at a time                                                | correctness |
-| D-05 | core:extension       | A NaN lib version is rejected                                                     | correctness |
-| D-06 | core:extension       | Content warning level 2 marks an extension NSFW                                   | feature     |
-| D-07 | core:extension       | Any exception from a source class is a load failure, not a crash                  | correctness |
-| D-08 | core:extension       | The source language is read inside the load guard                                 | correctness |
-| D-09 | core:extension       | The source registry looks up by id in constant time                               | performance |
-| D-10 | core:extension       | Novel plugin page count is capped at 1000                                         | security    |
-| D-11 | core:extension       | Novel plugin covers load only over http, https or data                            | security    |
-| D-12 | source-novel-plugins | A timeout cancels the plugin's HTTP calls                                         | correctness |
-| D-13 | source-novel-plugins | The network policy also applies to WebView requests                               | security    |
-| D-14 | source-novel-plugins | Bytecode cache cleanup matches whole plugin ids                                   | correctness |
-| D-15 | core:network         | A response cannot store a cookie for another domain, or a secure cookie over http | security    |
-| D-16 | core:network         | Invalid characters in a user agent are replaced                                   | correctness |
-| D-17 | core:network         | A FlareSolverr user agent with invalid characters is ignored                      | correctness |
-| D-18 | source-local         | EPUB comic pages marked non-linear are included                                   | parity fix  |
-| D-19 | source-local         | A `#` in a file name or a section path resolves correctly                         | correctness |
-| D-20 | source-local         | Title de-duplication runs after the filter                                        | correctness |
-| D-21 | source-local         | EPUB dates outside the epoch millisecond range are dropped                        | correctness |
-| D-22 | source-local         | Percent decoding accepts ASCII hex digits only                                    | correctness |
-| D-23 | core:extension       | An empty index body is an error                                                   | correctness |
-| D-24 | core:extension       | A failed repository fetch marks nothing obsolete                                  | correctness |
-| D-25 | core:extension       | An extension that returns to a repository is no longer obsolete                   | correctness |
-| D-26 | core:extension       | A malformed lib version skips one index entry                                     | robustness  |
-| D-27 | core:extension       | The index parser accepts string source ids and caps gzip output                   | robustness  |
-| D-68 | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager     | feature     |
-| D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
-| D-72 | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                            | correctness |
-| D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
-| D-74 | core:backup          | Backup preferences use typed batched stores, J2K conversions and privacy gates    | correctness |
-| D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
-| D-76 | core:data            | Legacy import maps manual order and reports gaps outside tachiyomi.db             | limitation  |
-| D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
-| D-78 | app                  | App language uses platform locale APIs and manual recreation below API 33         | platform    |
-| D-79 | app                  | Compose shell uses Navigation 3 and a shared nested-scroll bar controller         | feature     |
-| D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
-| D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
-| D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
+| ID    | Module               | Summary                                                                           | Kind        |
+| ----- | -------------------- | --------------------------------------------------------------------------------- | ----------- |
+| D-01  | core:extension       | A user trust decision counts only when every signer is known or trusted           | security    |
+| D-02  | core:extension       | A multi-signer package teaches no signer                                          | security    |
+| D-03  | core:extension       | A private update that changes the number of signers is rejected                   | security    |
+| D-04  | core:extension       | Private installs run one at a time                                                | correctness |
+| D-05  | core:extension       | A NaN lib version is rejected                                                     | correctness |
+| D-06  | core:extension       | Content warning level 2 marks an extension NSFW                                   | feature     |
+| D-07  | core:extension       | Any exception from a source class is a load failure, not a crash                  | correctness |
+| D-08  | core:extension       | The source language is read inside the load guard                                 | correctness |
+| D-09  | core:extension       | The source registry looks up by id in constant time                               | performance |
+| D-10  | core:extension       | Novel plugin page count is capped at 1000                                         | security    |
+| D-11  | core:extension       | Novel plugin covers load only over http, https or data                            | security    |
+| D-12  | source-novel-plugins | A timeout cancels the plugin's HTTP calls                                         | correctness |
+| D-13  | source-novel-plugins | The network policy also applies to WebView requests                               | security    |
+| D-14  | source-novel-plugins | Bytecode cache cleanup matches whole plugin ids                                   | correctness |
+| D-15  | core:network         | A response cannot store a cookie for another domain, or a secure cookie over http | security    |
+| D-16  | core:network         | Invalid characters in a user agent are replaced                                   | correctness |
+| D-17  | core:network         | A FlareSolverr user agent with invalid characters is ignored                      | correctness |
+| D-18  | source-local         | EPUB comic pages marked non-linear are included                                   | parity fix  |
+| D-19  | source-local         | A `#` in a file name or a section path resolves correctly                         | correctness |
+| D-20  | source-local         | Title de-duplication runs after the filter                                        | correctness |
+| D-21  | source-local         | EPUB dates outside the epoch millisecond range are dropped                        | correctness |
+| D-22  | source-local         | Percent decoding accepts ASCII hex digits only                                    | correctness |
+| D-23  | core:extension       | An empty index body is an error                                                   | correctness |
+| D-24  | core:extension       | A failed repository fetch marks nothing obsolete                                  | correctness |
+| D-25  | core:extension       | An extension that returns to a repository is no longer obsolete                   | correctness |
+| D-26  | core:extension       | A malformed lib version skips one index entry                                     | robustness  |
+| D-27  | core:extension       | The index parser accepts string source ids and caps gzip output                   | robustness  |
+| D-68  | core:extension       | LNReader plugins are installed and loaded through a bounded store and manager     | feature     |
+| D-71  | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
+| D-72  | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                            | correctness |
+| D-73  | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
+| D-74  | core:backup          | Backup preferences use typed batched stores, J2K conversions and privacy gates    | correctness |
+| D-75  | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
+| D-76  | core:data            | Legacy import maps manual order and reports gaps outside tachiyomi.db             | limitation  |
+| D-77  | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
+| D-78  | app                  | App language uses platform locale APIs and manual recreation below API 33         | platform    |
+| D-79  | app                  | Compose shell uses Navigation 3 and a shared nested-scroll bar controller         | feature     |
+| D-80  | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
+| D-81  | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
+| D-82  | core:data            | Library sorts add author, artist, source and random criteria beyond J2K           | feature     |
+| D-84  | core:data            | Per-category manual order is stored in work_category.position                     | feature     |
+| D-85  | core:data            | zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch             | correctness |
+| D-96  | feature:library      | Library sort persistence adds Tachi codes 8-11 and remove articles                | correctness |
+| D-97  | feature:library      | Tags, source, language and tracker library filters stay session-only              | limitation  |
+| D-98  | feature:library      | Search suggestion persists but search history is session-only                     | limitation  |
+| D-99  | feature:library      | Publication and tracking collapse keys use stable enum names                      | correctness |
+| D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All    | feature     |
+| D-28  | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
 
@@ -1495,6 +1503,158 @@ WorkManager, notifications and the notified set are wired.
   `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
 - **Risk**: the not-found message is not persisted, so repeating the manual command shows it again.
   Untranslated locales fall back to English.
+
+### D-82 Library sorts add author, artist, source and random criteria beyond J2K
+
+- **J2K**: `LibrarySort.kt` has `Title`, `LastRead`, `LatestChapter`, `Unread`, `TotalChapters`,
+  `DateAdded`, `DateFetched` and `DragAndDrop` only, and encodes category sort chars `a`-`n` plus
+  `D` for drag-and-drop (`categoryValue`/`categoryValueDescending`); author, artist, source and
+  random sorting do not exist there.
+- **Tachi**: `LibrarySort` adds `AUTHOR`, `ARTIST` and `SOURCE` (natural-order comparison of
+  credits/source name, missing values last in ascending order, and the direction also reverses where
+  missing values go; title tie-break). It adds `RANDOM` using an injectable `Random`
+  (`LibrarySorting.sorted(..., random: Random = Random.Default)`): production shuffles randomly and
+  only tests inject a seeded `Random` for a deterministic order. It extends category encoding with
+  `o`/`p`, `q`/`r`, `s`/`t` and `u`/`v`. `LibraryCategory.sorting` still falls back to the global
+  `LibrarySorting` for null/unknown chars, and `LibraryEntrySorting` applies ascending or descending
+  direction to every criterion.
+- **Why**: SPEC §4.2 and §6.1 require sorting by author, artist and source in Tachi even though J2K
+  lacks those menu entries; the extra category chars are needed for per-category sorting.
+- **Evidence**: `LibrarySortExtendedTest`, `LibraryCategorySortingTest`; unit tests and quality
+  checks passed on 2026-12-16. No device run.
+- **Risk**: J2K or another reader that does not know the extra category chars falls back to its
+  default sort for a Tachi category using author/artist/source/random sort; J2K has no direct
+  author/artist/source sort control.
+
+### D-84 Per-category manual library order is stored in work_category.position
+
+- **J2K**: `Category.manga_order` (`CategoryTable.kt:14`) stores the drag-and-drop manga id order;
+  `LibraryPresenter.rearrangeCategory` sets `manga_sort = null` and writes the order to the database
+  (or `default_manga_order` for the default category).
+- **Tachi**: schema v4 stores `work_category.position` (`3.sqm`, task A9);
+  `WorkRecord.categoryPositions: Map<CategoryKey, Int>` exposes it and
+  `CategoryRepository.rearrangeCategory(key, orderedWorkKeys)` writes the order and clears
+  `manga_sort`. `LibraryCategory` carries only `mangaSort`, and `LibraryQuery.arrange` accepts
+  `categoryManualOrder: Map<Long, Map<WorkKey, Int>>` from the caller; a non-empty order is used
+  when `mangaSort` is `null` or `'D'`, otherwise the category falls back to its own/global sort.
+  Legacy v29/v30 import translates `manga_order`; J2K backup does not carry the order (D-76). The UI
+  caller still has to pass persisted positions into `arrange` (B2).
+- **Why**: SPEC §4.2 and §6.1 require manual order and drag inside a category, and J2K stores the
+  order as legacy manga ids that do not exist in Tachi's work key model.
+- **Evidence**: `LibraryCategorySortingTest`, `CategoryRepositoryTest`,
+  `LegacyDatabaseImportOrderTest`, `LibraryQuery.arrange`; unit tests of `:core:domain`,
+  `:core:data` and `:core:database` and quality checks passed on 2026-12-16. No device run.
+- **Risk**: see D-76 for backup and default-category limits; a work added later to a manual category
+  has no position and sorts last in Tachi.
+
+### D-85 zh-Hans and zh-Hant tags classify as manhua despite J2K case mismatch
+
+- **J2K**: `Manga.kt:166,244` lowercases tags with `Locale.US` before `isManhuaTag`, while
+  `isManhuaTag` lists `"zh-Hans"` and `"zh-Hant"` with uppercase letters; tags that lowercase to
+  `zh-hans`/`zh-hant` therefore do not match those entries and fall through to manga unless another
+  manhua tag or source name applies.
+- **Tachi**: `SeriesTypeClassifier` lowercases tags with `Locale.ROOT` and lists `"zh-hans"` and
+  `"zh-hant"` in `isManhuaTag`, so `zh-Hans`, `zh-Hant` and lowercase variants classify as
+  `SeriesType.MANHUA`.
+- **Why**: J2K's tag list intends Simplified and Traditional Chinese tags to classify as manhua;
+  Tachi keeps that intended behavior instead of reproducing the case mismatch.
+- **Evidence**: `SeriesTypeClassifierTest`; `:core:domain:unitTest` and quality checks passed on
+  2026-12-16. No device run.
+- **Risk**: a work tagged `zh-Hans` or `zh-Hant` shows as manhua in Tachi while J2K falls through to
+  its default manga classification.
+
+### D-96 Library sort persistence adds Tachi codes 8-11 and remove articles
+
+- **J2K**: `LibrarySort.kt` assigns `mainValue` 0 to 7 to `Title`, `LastRead`, `LatestChapter`,
+  `Unread`, `TotalChapters`, `DateAdded`, `DateFetched` and `DragAndDrop`. `LibraryPresenter.kt`
+  stores that value in `library_sorting_mode` and the direction in `library_sorting_ascending`;
+  title articles use the existing `remove_articles` preference.
+- **Tachi**: `LibraryPreferencesAdapter` keeps codes 0 to 7 compatible and adds 8 `RANDOM`, 9
+  `AUTHOR`, 10 `ARTIST` and 11 `SOURCE` (D-82). `setSorting` also writes `isTitleArticlesRemoved` to
+  `remove_articles`, and unknown stored codes fall back to `TITLE`.
+- **Why**: all `LibrarySort` entries need to round-trip through the J2K preference keys without
+  dropping directions or the article setting.
+- **Evidence**: `LibraryPreferencesAdapterTest` covers every sort, both directions and both article
+  values; `LibraryViewModelLibraryTest` covers preference observation and state updates. Unit tests
+  and quality checks passed on 2026-12-16. No device run.
+- **Risk**: a J2K build that reads a Tachi backup containing codes 8 to 11 does not recognize those
+  sort modes and falls back to its own default sort.
+
+### D-97 Tags, source, language and tracker library filters stay session-only
+
+- **J2K**: `FilteredLibraryController.kt` keeps `filterSources`, `filterLanguages`, `filterTags` and
+  `filterTrackerName` in controller memory, while the standard filters (unread, downloaded,
+  completed, tracked, bookmarked and series type) use `PreferencesHelper` keys.
+- **Tachi**: the standard filters round-trip through the J2K preference keys. `LibraryFilter.tags`,
+  `sourceId`, `languageTag` and `trackerId` are session-only: `FilterReset` and ViewModel recreation
+  return them to defaults, and preference reloads preserve only the persisted fields.
+- **Why**: J2K has no preference keys for these custom filters; persisting them in new keys would
+  diverge from J2K backup and restore.
+- **Evidence**: `LibraryViewModelLibraryTest` checks that custom filters apply, reset and disappear
+  on recreation; `LibraryPreferencesAdapterTest` covers the persisted filter fields. Unit tests and
+  quality checks passed on 2026-12-16. No device run.
+- **Risk**: custom tag, source, language and tracker filters are lost when the Library ViewModel is
+  recreated or the process dies.
+
+### D-98 Search suggestion persists but search history is session-only
+
+- **J2K**: `LibraryPresenter.setSearchSuggestion` periodically writes a random Library suggestion
+  (based on a source, title, tag or chapter, seeded by the current hour) to
+  `library_search_suggestion`, and `LibraryController.kt` shows it as the search hint. It is not the
+  last Library search. Library search history is not a preference; only Browse has separate saved
+  search history.
+- **Tachi**: `SearchSuggestionChanged` writes or clears `library_search_suggestion` through
+  `LibraryPreferencesAdapter` as a caller-provided suggestion, not as the last search query.
+  `SearchSubmitted` keeps at most 10 recent unique queries in `LibraryUiState.searchHistory`.
+  `SearchHistoryCleared` empties that list and ViewModel recreation starts with an empty history.
+- **Why**: suggestions need J2K restore compatibility; library search history is ephemeral UI state
+  and should not add a new persisted schema key.
+- **Evidence**: `LibraryPreferencesAdapterTest` checks suggestion round-trip and clearing;
+  `LibraryViewModelLibraryTest` checks persistence across recreation and the 10-entry history limit;
+  `LibraryUiStateTest` checks deduplication and `SearchHistoryCleared`. Unit tests and quality
+  checks passed on 2026-12-16. No device run.
+- **Risk**: search history appears only for the current ViewModel lifetime, while the last
+  suggestion survives recreation and backup.
+
+### D-99 Publication and tracking collapse keys use stable enum names
+
+- **J2K**: `LibraryPresenter.kt` builds dynamic collapse keys as `groupType.toString()`, the
+  `▄╪\t▄╪\t▄` splitter and a display name from the category. Publication keys use the translated
+  status label, and tracking keys use the tracker service status string.
+- **Tachi**: `dynamicCollapseKey` uses `groupingToStored(grouping)` plus the same splitter and the
+  enum name (`PublicationStatus.name` from `LibraryGroupKey.Publication.status`, tracking status
+  name when present) so keys stay stable across locales and ViewModel recreation.
+- **Why**: collapse state must survive preference reloads and recreations without depending on
+  localized text or a specific tracker service.
+- **Evidence**: `LibraryViewModelLibraryTest` checks stable publication and tracking keys,
+  persistence in `collapsed_dynamic_categories` and collapse restoration after recreation. Unit
+  tests and quality checks passed on 2026-12-16. No device run.
+- **Risk**: J2K backup restore does not map collapse entries for publication or tracking groups
+  because J2K stores localized/display names instead of Tachi's enum names; those groups expand
+  after restore.
+
+### D-100 Active filters and search can hide empty categories and reset selection to All
+
+- **J2K**: `LibraryPresenter.kt` filters library items before arranging sections, uses
+  `show_empty_categories_filtering` to add blank items for categories without matches, and selects a
+  category from `last_used_category` with a fallback to category `0` (`?: 0`). `LibraryHeaderHolder`
+  shows total-chapter badges from the category sort override when present.
+- **Tachi**: `buildLibraryUiState` applies smart merge, filter and search before deriving tab counts
+  and sections. Empty categories are hidden when `show_empty_categories_filtering` is off and kept
+  as empty sections when it is on. A selected category that disappears from the visible tabs falls
+  back to All (`null`). `SearchCleared` clears the query and leaves a category reset to All by the
+  search at All; `FilterReset` writes the default filter preferences, which triggers
+  `PreferencesChanged` and `reloadPreferences` and restores the category persisted in
+  `last_used_category`. `last_used_category` default `0` resolves a category with order 0 when it
+  exists and otherwise falls back to All. Effective category sorting, including manual order,
+  controls the chapter badges.
+- **Why**: tab counts and sections must match the active query, and the screen must not remain on a
+  category hidden by that query.
+- **Evidence**: `LibraryViewModelLibraryTest` covers filter and search counts, empty-category flag
+  on and off, selected-category fallback, the default order-0 category cases and category-sort badge
+  overrides. Unit tests and quality checks passed on 2026-12-16. No device run.
+- **Risk**: applying a filter or search can switch the selected category to All; `SearchCleared`
+  does not restore it, while `FilterReset` restores the persisted `last_used_category` category.
 
 ## Platform
 

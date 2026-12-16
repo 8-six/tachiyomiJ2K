@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.annotation.StringRes
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -88,11 +89,19 @@ internal fun graphWithLibrary(
         bookmarked = false,
     )
 
-    val library = LibraryRepository(database, UnconfinedTestDispatcher())
+    val dispatcher = UnconfinedTestDispatcher()
+    val library = LibraryRepository(database, dispatcher)
+    val categories = CategoryRepository(database = database, ioDispatcher = dispatcher)
+    val context = RuntimeEnvironment.getApplication()
+    val shared = context.getSharedPreferences("nav-library-${System.nanoTime()}", Context.MODE_PRIVATE)
+    val preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
     val libraryViewModel =
         LibraryViewModel(
+            preferences = preferences,
             library = library,
+            categories = categories,
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+            defaultDispatcher = dispatcher,
         )
     val entryViewModelFactory = EntryViewModelFactory(library = library)
 

@@ -3,38 +3,402 @@ package eu.kanade.tachiyomi.feature.library.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
-import eu.kanade.tachiyomi.domain.library.LibraryQuery
-import eu.kanade.tachiyomi.domain.library.arrange
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.logging.Level
+import java.util.logging.Logger
 
 @Inject
+@Suppress("TooManyFunctions", "TooGenericExceptionCaught") // Focused helpers; flow failures become typed state errors.
 class LibraryViewModel(
+    preferences: Preferences,
     private val library: LibraryRepository,
+    private val categories: CategoryRepository,
     private val importer: LibraryBackupImporter,
+    @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(LibraryUiState())
+    private val adapter = LibraryPreferencesAdapter(preferences)
+    private val _state = MutableStateFlow(LibraryUiState())
+    private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
+    private val logger: Logger = Logger.getLogger(LibraryViewModel::class.java.name)
+    private var preferencesJob: Job? = null
+    private var entriesJob: Job? = null
 
-    val state: StateFlow<LibraryUiState> = mutableState.asStateFlow()
+    val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
     init {
-        load()
+        viewModelScope.launch {
+            for (event in events) {
+                processEvent(event)
+            }
+        }
+
+        startCollectors()
     }
 
     fun onEvent(event: LibraryEvent) {
-        mutableState.update { it.reduce(event) }
-
-        if (event is LibraryEvent.ImportPicked) import(event.uri)
-
-        // Favorites and entries can change while this screen stays in the back stack.
-        if (event is LibraryEvent.Resumed) load()
+        events.trySend(event)
     }
 
-    private fun import(uri: String) {
+    private fun startCollectors() {
+        startPreferenceCollector()
+        startEntriesCollector()
+    }
+
+    private fun startPreferenceCollector() {
+        preferencesJob?.cancel()
+        preferencesJob =
+            viewModelScope.launch {
+                try {
+                    adapter
+                        .changes()
+                        .conflate()
+                        .collect { events.send(LibraryEvent.PreferencesChanged) }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logFailure(type = LibraryLoadError.PREFERENCES, throwable = error)
+                    events.trySend(LibraryEvent.LoadFailed(LibraryLoadError.PREFERENCES))
+                }
+            }
+    }
+
+    private fun startEntriesCollector() {
+        entriesJob?.cancel()
+        entriesJob =
+            viewModelScope.launch {
+                try {
+                    library
+                        .getLibraryEntriesStream()
+                        .collect { entries -> events.send(LibraryEvent.StreamEntries(entries)) }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+                    events.trySend(LibraryEvent.LoadFailed(LibraryLoadError.LIBRARY))
+                }
+            }
+    }
+
+    private suspend fun processEvent(event: LibraryEvent) {
+        when (event) {
+            is LibraryEvent.ImportEvent -> processImport(event)
+            is LibraryEvent.LoadEvent -> processLoad(event)
+            is LibraryEvent.PreferencesEvent -> processPreferences(event)
+            is LibraryEvent.SelectionEvent -> processSelection(event)
+            is LibraryEvent.SearchEvent -> processSearch(event)
+            is LibraryEvent.QueryEvent -> processQuery(event)
+            is LibraryEvent.DisplayEvent -> processDisplay(event)
+            is LibraryEvent.CollapseEvent -> processCollapse(event)
+        }
+    }
+
+    private suspend fun processImport(event: LibraryEvent.ImportEvent) {
+        when (event) {
+            is LibraryEvent.ImportPicked -> {
+                reduceState(event)
+                importBackup(event.uri)
+            }
+
+            LibraryEvent.ImportStatusDismissed -> {
+                reduceState(event)
+            }
+
+            is LibraryEvent.ImportFinished -> {
+                reduceState(event)
+            }
+        }
+    }
+
+    private suspend fun processLoad(event: LibraryEvent.LoadEvent) {
+        when (event) {
+            is LibraryEvent.EntriesLoaded -> {
+                reduceState(event)
+            }
+
+            is LibraryEvent.LoadFailed -> {
+                reduceState(event)
+            }
+
+            LibraryEvent.RetryRequested -> {
+                reduceState(event)
+                restartAndRefresh()
+            }
+
+            LibraryEvent.Resumed -> {
+                val state = reduceState(event)
+
+                if (preferencesJob?.isActive == true && entriesJob?.isActive == true && state.error == null) {
+                    refreshEntries()
+                } else {
+                    restartAndRefresh()
+                }
+            }
+
+            is LibraryEvent.DataLoaded -> {
+                reduceState(event)
+            }
+
+            is LibraryEvent.StreamEntries -> {
+                loadEntries { event.entries }
+            }
+        }
+    }
+
+    private suspend fun processPreferences(event: LibraryEvent.PreferencesEvent) {
+        when (event) {
+            LibraryEvent.PreferencesChanged -> reloadPreferences()
+            is LibraryEvent.PreferencesLoaded -> reduceState(event)
+        }
+    }
+
+    private suspend fun processSelection(event: LibraryEvent.SelectionEvent) {
+        when (event) {
+            is LibraryEvent.KindSelected -> {
+                reduceState(event)
+                reloadPreferences()
+            }
+
+            is LibraryEvent.CategorySelected -> {
+                val state = reduceState(event)
+
+                persistCategorySelection(state)
+            }
+        }
+    }
+
+    private suspend fun processSearch(event: LibraryEvent.SearchEvent) {
+        when (event) {
+            is LibraryEvent.SearchQueryChanged -> {
+                reduceState(event)
+            }
+
+            is LibraryEvent.SearchSubmitted -> {
+                reduceState(event)
+            }
+
+            LibraryEvent.SearchCleared -> {
+                reduceState(event)
+            }
+
+            LibraryEvent.SearchHistoryCleared -> {
+                reduceState(event)
+            }
+
+            is LibraryEvent.SearchSuggestionChanged -> {
+                val state = reduceState(event)
+
+                adapter.setSearchSuggestion(state.searchSuggestion)
+            }
+        }
+    }
+
+    private suspend fun processQuery(event: LibraryEvent.QueryEvent) {
+        when (event) {
+            is LibraryEvent.FilterChanged,
+            LibraryEvent.FilterReset,
+            -> {
+                val state = reduceState(event)
+
+                adapter.setFilter(state.filter)
+            }
+
+            is LibraryEvent.SortingChanged -> {
+                val state = reduceState(event)
+
+                adapter.setSorting(state.sorting)
+            }
+
+            is LibraryEvent.GroupingChanged -> {
+                val state = reduceState(event)
+
+                adapter.setGrouping(kind = state.selectedKind, grouping = state.grouping)
+            }
+
+            is LibraryEvent.BadgeSettingsChanged -> {
+                val state = reduceState(event)
+
+                adapter.setBadgeSettings(state.badgeSettings)
+            }
+        }
+    }
+
+    private suspend fun processDisplay(event: LibraryEvent.DisplayEvent) {
+        val state = reduceState(event)
+
+        when (event) {
+            is LibraryEvent.CoverRatioChanged -> adapter.setCoverRatios(state.coverRatios)
+
+            is LibraryEvent.CoverColorsChanged -> adapter.setCoverColors(state.coverColors)
+
+            is LibraryEvent.DisplaySettingsChanged,
+            is LibraryEvent.LayoutSelected,
+            is LibraryEvent.GridSizeChanged,
+            is LibraryEvent.UniformGridChanged,
+            is LibraryEvent.StaggeredGridChanged,
+            is LibraryEvent.OutlineOnCoversChanged,
+            is LibraryEvent.CompactGridAuthorsChanged,
+            is LibraryEvent.CategoryItemCountChanged,
+            is LibraryEvent.ShowEmptyCategoriesFilteringChanged,
+            is LibraryEvent.SearchSuggestionsChanged,
+            is LibraryEvent.CollapsedDynamicAtBottomChanged,
+            -> adapter.setDisplay(state.display)
+        }
+    }
+
+    private suspend fun processCollapse(event: LibraryEvent.CollapseEvent) {
+        val state = reduceState(event)
+
+        when (event) {
+            is LibraryEvent.CategoryCollapsedToggled -> {
+                adapter.setCollapsedCategories(state.collapsedCategoryIds)
+            }
+
+            is LibraryEvent.DynamicGroupCollapsedToggled -> {
+                adapter.setCollapsedDynamicGroups(state.collapsedDynamicGroups)
+            }
+
+            is LibraryEvent.AllSectionsCollapsedChanged -> {
+                persistCollapsedSections(state)
+            }
+        }
+    }
+
+    private suspend fun reduceState(event: LibraryEvent): LibraryUiState =
+        withContext(defaultDispatcher) {
+            val next = _state.value.reduce(event)
+
+            _state.value = next
+            next
+        }
+
+    private suspend fun reloadPreferences() {
+        val current = _state.value
+        val read = readPreferences(current.selectedKind) ?: return
+        val content = current.content
+        val mangaSelected = resolveSelection(read.mangaCategoryOrder, content?.mangaCategories.orEmpty())
+        val novelSelected = resolveSelection(read.novelCategoryOrder, content?.novelCategories.orEmpty())
+
+        reduceState(
+            LibraryEvent.PreferencesLoaded(
+                snapshot = read.snapshot,
+                selectedMangaCategoryId = mangaSelected,
+                selectedNovelCategoryId = novelSelected,
+            ),
+        )
+    }
+
+    private suspend fun readPreferences(kind: MediaKind): PreferenceRead? =
+        try {
+            PreferenceRead(
+                snapshot = adapter.read(kind),
+                mangaCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.MANGA),
+                novelCategoryOrder = adapter.lastUsedCategoryOrder(MediaKind.NOVEL),
+            )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.PREFERENCES, throwable = error)
+            reduceState(LibraryEvent.LoadFailed(LibraryLoadError.PREFERENCES))
+            null
+        }
+
+    private suspend fun restartAndRefresh() {
+        startCollectors()
+        refreshEntries()
+    }
+
+    private suspend fun refreshEntries() {
+        loadEntries { library.getLibraryEntries() }
+    }
+
+    private suspend fun loadEntries(entriesProvider: suspend () -> List<LibraryEntry>) {
+        val current = _state.value
+        val read = readPreferences(current.selectedKind) ?: return
+
+        try {
+            val entries = entriesProvider()
+            val enriched = library.enrichDisplayMetadata(entries)
+            val mangaCategories = categories.getLibraryCategories(MediaKind.MANGA)
+            val novelCategories = categories.getLibraryCategories(MediaKind.NOVEL)
+            val mangaSelected = resolveSelection(read.mangaCategoryOrder, mangaCategories)
+            val novelSelected = resolveSelection(read.novelCategoryOrder, novelCategories)
+            val content =
+                LibraryContentData(
+                    entries = enriched,
+                    mangaCategories = mangaCategories,
+                    novelCategories = novelCategories,
+                    isSmartMergeEnabled = read.snapshot.isSmartMergeEnabled,
+                )
+
+            reduceState(
+                LibraryEvent.DataLoaded(
+                    content = content,
+                    snapshot = read.snapshot,
+                    selectedMangaCategoryId = mangaSelected,
+                    selectedNovelCategoryId = novelSelected,
+                ),
+            )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+            reduceState(LibraryEvent.LoadFailed(LibraryLoadError.LIBRARY))
+        }
+    }
+
+    private fun resolveSelection(
+        order: Int,
+        categories: List<LibraryCategory>,
+    ): Long? {
+        if (order == LibraryPreferenceSnapshot.ALL_CATEGORY_ORDER) {
+            return null
+        }
+
+        return categories.firstOrNull { category -> category.order == order }?.id
+    }
+
+    private fun persistCategorySelection(selected: LibraryUiState) {
+        val categoryId = selected.selectedCategoryId
+        val category = selected.currentCategories.firstOrNull { tab -> tab.id == categoryId }
+        val order =
+            if (categoryId == null) {
+                LibraryPreferenceSnapshot.ALL_CATEGORY_ORDER
+            } else {
+                category?.order ?: return
+            }
+
+        val isFirst = category != null && selected.currentCategories.firstOrNull()?.id == category.id
+
+        adapter.setLastUsedCategory(selected.selectedKind, order)
+        adapter.setLastUsedCategoryAtTop(selected.selectedKind, isFirst)
+    }
+
+    private fun persistCollapsedSections(state: LibraryUiState) {
+        if (state.grouping == LibraryGrouping.CATEGORY || state.grouping == LibraryGrouping.UNGROUPED) {
+            adapter.setCollapsedCategories(state.collapsedCategoryIds)
+        } else {
+            adapter.setCollapsedDynamicGroups(state.collapsedDynamicGroups)
+        }
+    }
+
+    private fun importBackup(uri: String) {
         viewModelScope.launch {
             val status =
                 importer.import(uri).fold(
@@ -45,31 +409,27 @@ class LibraryViewModel(
                             skipped = report.ignored.size,
                         )
                     },
-                    onFailure = { LibraryImportStatus.Failed(it.message ?: it.javaClass.simpleName) },
+                    onFailure = { throwable ->
+                        logFailure(type = LibraryLoadError.LIBRARY, throwable = throwable)
+                        LibraryImportStatus.Failed(throwable.message ?: throwable.javaClass.simpleName)
+                    },
                 )
 
-            onEvent(LibraryEvent.ImportFinished(status))
-            load()
+            events.send(LibraryEvent.ImportFinished(status))
+            events.send(LibraryEvent.Resumed)
         }
     }
 
-    private fun load() {
-        viewModelScope.launch {
-            val rows =
-                LibraryQuery()
-                    .arrange(library.getLibraryEntries())
-                    .flatMap { it.entries }
-                    .map { entry ->
-                        LibraryRow(
-                            key = entry.key,
-                            title = entry.title,
-                            kind = entry.kind,
-                            readCount = entry.readCount,
-                            totalCount = entry.totalChapters,
-                        )
-                    }
-
-            onEvent(LibraryEvent.EntriesLoaded(rows))
-        }
+    private fun logFailure(
+        type: LibraryLoadError,
+        throwable: Throwable,
+    ) {
+        logger.log(Level.WARNING, "Library ${type.name.lowercase()} operation failed", throwable)
     }
+
+    private data class PreferenceRead(
+        val snapshot: LibraryPreferenceSnapshot,
+        val mangaCategoryOrder: Int,
+        val novelCategoryOrder: Int,
+    )
 }

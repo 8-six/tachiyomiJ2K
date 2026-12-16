@@ -10,13 +10,13 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadChapterMove
 import eu.kanade.tachiyomi.core.download.DownloadIndex
-import eu.kanade.tachiyomi.core.download.DownloadIndexCodec
-import eu.kanade.tachiyomi.core.download.DownloadIndexPersistence
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadRelocator
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadStorage
 import eu.kanade.tachiyomi.core.download.DownloadWork
+import eu.kanade.tachiyomi.core.download.DownloadWorkKey
+import eu.kanade.tachiyomi.data.download.DownloadIndexStore
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,12 +28,11 @@ class AppMigrationDownloadRelocator(
     private val library: LibraryRepository,
     private val storage: DownloadStorage,
     private val layout: DownloadLayout,
-    private val index: DownloadIndex,
-    private val indexPersistence: DownloadIndexPersistence,
+    private val indexStore: DownloadIndexStore,
     private val sourceNames: (Long) -> String?,
     private val ioDispatcher: CoroutineDispatcher,
 ) : MigrationDownloadRelocator {
-    private val relocator = DownloadRelocator(storage = storage, layout = layout, index = index)
+    private val relocationLock = Any()
 
     override suspend fun downloadedChapterPaths(work: WorkKey): Set<String> =
         withContext(ioDispatcher) {
@@ -44,10 +43,14 @@ class AppMigrationDownloadRelocator(
             if (record == null || name == null) {
                 emptySet()
             } else {
-                relocator.downloadedChapterPaths(
-                    work = record.toDownloadWork(name),
-                    chapters = record.chapters.map { chapter -> chapter.toDownloadChapter() },
-                )
+                val index = DownloadIndex()
+
+                index.restore(indexStore.withLockedIndex { loaded -> loaded.snapshot() })
+                DownloadRelocator(storage = storage, layout = layout, index = index)
+                    .downloadedChapterPaths(
+                        work = record.toDownloadWork(name),
+                        chapters = record.chapters.map { chapter -> chapter.toDownloadChapter() },
+                    )
             }
         }
 
@@ -90,29 +93,36 @@ class AppMigrationDownloadRelocator(
             return MigrationDownloadRelocation(missing = unresolved)
         }
 
-        index.refresh(
-            works = works.mapNotNull { record -> record.toDownloadWorkOrNull() },
-            storage = storage,
-            layout = layout,
-        )
-        val relocation =
-            relocator.relocate(
-                source = source.toDownloadWork(sourceName),
-                destination = destination.toDownloadWork(destinationName),
-                chapters = moves,
-                keepSource = plan.mode == MigrationMode.COPY,
+        synchronized(relocationLock) {
+            val before = indexStore.withLockedIndex { loaded -> loaded.snapshot() }
+            val working = DownloadIndex()
+
+            working.restore(before)
+            val relocator = DownloadRelocator(storage = storage, layout = layout, index = working)
+
+            working.refresh(
+                works = works.mapNotNull { record -> record.toDownloadWorkOrNull() },
+                storage = storage,
+                layout = layout,
             )
+            val relocation =
+                relocator.relocate(
+                    source = source.toDownloadWork(sourceName),
+                    destination = destination.toDownloadWork(destinationName),
+                    chapters = moves,
+                    keepSource = plan.mode == MigrationMode.COPY,
+                )
+            val isIndexChanged = relocation.reassociated > 0 || relocation.existing > 0
 
-        if (relocation.reassociated > 0 || relocation.existing > 0) {
-            persistIndex()
+            persistChanges(before = before, after = working.snapshot(), save = isIndexChanged)
+
+            return MigrationDownloadRelocation(
+                reassociated = relocation.reassociated,
+                existing = relocation.existing,
+                missing = relocation.missing + unresolved,
+                failed = relocation.failed,
+            )
         }
-
-        return MigrationDownloadRelocation(
-            reassociated = relocation.reassociated,
-            existing = relocation.existing,
-            missing = relocation.missing + unresolved,
-            failed = relocation.failed,
-        )
     }
 
     private fun movesFor(
@@ -149,9 +159,13 @@ class AppMigrationDownloadRelocator(
         return toDownloadWork(name)
     }
 
-    private fun persistIndex() {
+    private fun persistChanges(
+        before: Map<DownloadWorkKey, Set<String>>,
+        after: Map<DownloadWorkKey, Set<String>>,
+        save: Boolean,
+    ) {
         try {
-            indexPersistence.save(DownloadIndexCodec.encode(index.snapshot()))
+            indexStore.applySnapshotChanges(before = before, after = after, save = save)
         } catch (error: IOException) {
             // The files are already in place; the next refresh rebuilds the index from disk.
             Log.w(TAG, "Cannot save the download index after migration", error)

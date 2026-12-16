@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.LibraryState
 import eu.kanade.tachiyomi.core.data.WorkMetadata
 import eu.kanade.tachiyomi.core.data.WorkRecord
+import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -14,7 +15,6 @@ import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadChapter
-import eu.kanade.tachiyomi.core.download.DownloadIndex
 import eu.kanade.tachiyomi.core.download.DownloadIndexCodec
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.DownloadSource
@@ -23,8 +23,16 @@ import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.core.download.FileDownloadIndexPersistence
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.child
+import eu.kanade.tachiyomi.data.download.DownloadIndexStore
+import eu.kanade.tachiyomi.di.DatabaseBindings
+import eu.kanade.tachiyomi.di.DownloadBindings
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
+import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
@@ -108,6 +116,47 @@ class AppMigrationDownloadRelocatorTest {
         }
 
     @Test
+    fun `library and relocator share the persisted download index across migration`() =
+        runTest {
+            withStack(StandardTestDispatcher(testScheduler)) { stack ->
+                val sourceWork = stack.work(id = 1L, name = sourceName, title = "Obra")
+                val sourceChapter = stack.sourceChapter()
+
+                stack.writePage(sourceWork, chapter = sourceChapter)
+                stack.indexPersistenceFile.writeText(
+                    DownloadIndexCodec.encode(
+                        mapOf(
+                            DownloadWorkKey(sourceId = 1L, workPath = "/source") to
+                                setOf(stack.layout.chapterDirName(sourceChapter)),
+                        ),
+                    ),
+                )
+                val before = stack.library.getLibraryEntries()
+
+                assertEquals(1, before.downloadedChapters(sourceKey))
+                assertEquals(0, before.downloadedChapters(destinationKey))
+                val plan = stack.plan(mode = MigrationMode.MOVE)
+                val report = stack.repository.apply(plan).getOrThrow()
+
+                assertEquals(1, report.downloadRelocation.reassociated)
+                val destinationWork = stack.work(id = 2L, name = destinationName, title = "Outra")
+                val persisted = stack.persistedIndex()
+
+                assertTrue(persisted[sourceWork.key].orEmpty().isEmpty())
+                assertEquals(setOf("chapter 1"), persisted[destinationWork.key])
+                val after = stack.library.getLibraryEntries()
+
+                assertTrue(after.none { entry -> entry.work.key == sourceKey })
+                assertEquals(1, after.downloadedChapters(destinationKey))
+                assertEquals(setOf("/d1"), stack.relocator.downloadedChapterPaths(destinationKey))
+                stack.indexPersistenceFile.writeText(DownloadIndexCodec.encode(emptyMap()))
+                val afterDiskChange = stack.library.getLibraryEntries()
+
+                assertEquals(1, afterDiskChange.downloadedChapters(destinationKey))
+            }
+        }
+
+    @Test
     fun `unknown sources report nothing and a vanished artifact counts as missing`() =
         runTest {
             withStack(StandardTestDispatcher(testScheduler)) { stack ->
@@ -132,22 +181,43 @@ class AppMigrationDownloadRelocatorTest {
         dispatcher: TestDispatcher,
         block: suspend (Stack) -> Unit,
     ) {
+        // Register SQLite JDBC in this classloader even when Robolectric tests ran earlier in the same worker.
+        Class.forName("org.sqlite.JDBC")
+
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
             val database = TachiDatabase(driver)
-            val library = LibraryRepository(database, dispatcher)
             val storage = FileDownloadStorage(File(directory.toFile(), "downloads"))
             val layout = DownloadLayout()
-            val index = DownloadIndex()
             val indexPersistenceFile = File(directory.toFile(), "download-index")
-            val names = mapOf(1L to sourceName, 2L to destinationName)
+            val indexStore =
+                DownloadIndexStore(
+                    index = DownloadBindings.provideDownloadIndex(),
+                    persistence = FileDownloadIndexPersistence(indexPersistenceFile),
+                )
+            val registry = SourceRegistry()
+
+            registry.replace(
+                owner = "test",
+                sources =
+                    listOf(
+                        FakeSource(id = 1L, name = sourceName),
+                        FakeSource(id = 2L, name = destinationName),
+                    ),
+            )
+            val library =
+                DatabaseBindings.provideLibraryRepository(
+                    database = database,
+                    sourceRegistry = registry,
+                    downloadIndex = indexStore,
+                    ioDispatcher = dispatcher,
+                )
             val relocator =
-                AppMigrationDownloadRelocator(
+                DownloadBindings.provideDownloadRelocator(
                     library = library,
                     storage = storage,
                     layout = layout,
-                    index = index,
-                    indexPersistence = FileDownloadIndexPersistence(indexPersistenceFile),
-                    sourceNames = { id -> names[id] },
+                    sourceRegistry = registry,
+                    indexStore = indexStore,
                     ioDispatcher = dispatcher,
                 )
             val repository =
@@ -161,6 +231,7 @@ class AppMigrationDownloadRelocatorTest {
             block(
                 Stack(
                     repository = repository,
+                    library = library,
                     relocator = relocator,
                     storage = storage,
                     layout = layout,
@@ -187,6 +258,9 @@ class AppMigrationDownloadRelocatorTest {
                 ),
         )
 
+    private fun List<LibraryEntry>.downloadedChapters(key: WorkKey): Int =
+        single { entry -> entry.work.key == key }.details.activity.downloadedChapters
+
     private fun chapter(path: String): Chapter =
         Chapter(
             path = path,
@@ -199,7 +273,8 @@ class AppMigrationDownloadRelocatorTest {
 
     private class Stack(
         val repository: MigrationRepository,
-        val relocator: AppMigrationDownloadRelocator,
+        val library: LibraryRepository,
+        val relocator: MigrationDownloadRelocator,
         val storage: FileDownloadStorage,
         val layout: DownloadLayout,
         val indexPersistenceFile: File,
@@ -243,5 +318,23 @@ class AppMigrationDownloadRelocatorTest {
 
             return DownloadIndexCodec.decode(checkNotNull(text))
         }
+    }
+
+    private class FakeSource(
+        override val id: Long,
+        override val name: String,
+    ) : Source {
+        override val language = "en"
+        override val supportsLatest = true
+
+        override suspend fun getPopularManga(page: Int): MangasPage = error("network must not be used")
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage = error("network must not be used")
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage = error("network must not be used")
     }
 }

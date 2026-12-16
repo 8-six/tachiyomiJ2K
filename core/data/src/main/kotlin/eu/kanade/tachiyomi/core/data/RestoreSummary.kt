@@ -7,4 +7,6 @@ data class RestoreSummary(
     val restoredHistoryEntries: Int,
     val restoredTracks: Int,
     val ignored: List<RestoreIssue>,
+    val restoredHighlights: Int = 0,
+    val restoredMergedMembers: Int = 0,
 )

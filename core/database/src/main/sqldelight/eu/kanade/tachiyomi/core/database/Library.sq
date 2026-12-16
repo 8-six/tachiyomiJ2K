@@ -355,6 +355,16 @@ WHERE id = ?;
 updateWorkContentTypeLocked:
 UPDATE work SET content_type_locked = ? WHERE id = ?;
 
+updateRestoredWork:
+UPDATE work SET
+    title = ?, kind = ?, favorite = ?,
+    artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?,
+    date_added = ?, chapter_flags = ?, viewer_flags = ?,
+    last_update = ?, initialized = ?, hide_title = ?,
+    filtered_scanlators = ?, scanlator_priority = ?, smart_merge_mode = ?,
+    preferred_tracker = ?, update_strategy = ?, memo = ?, content_type_locked = ?
+WHERE id = ?;
+
 insertCategoryRecord:
 INSERT OR IGNORE INTO category(
     name, kind, sort_order, flags, manga_sort, parent_name,
@@ -370,6 +380,9 @@ WHERE name = ? AND kind = ?;
 
 updateCategoryLastRun:
 UPDATE category SET update_last_run = ? WHERE name = ? AND kind = ?;
+
+updateCategoryParent:
+UPDATE category SET parent_name = ? WHERE id = ?;
 
 insertChapterRecord:
 INSERT INTO chapter(
@@ -434,7 +447,10 @@ SELECT
     merged_member.is_info AS is_info,
     merged_member.get_chapter_updates AS get_chapter_updates,
     work.source_id AS member_source_id,
-    work.path AS member_path
+    work.path AS member_path,
+    work.title AS member_title,
+    work.thumbnail_url AS member_thumbnail_url,
+    work.kind AS member_kind
 FROM merged_member
 JOIN work ON work.id = merged_member.work_id
 WHERE merged_member.merge_id = ?

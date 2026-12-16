@@ -2,8 +2,11 @@ package eu.kanade.tachiyomi.core.backup
 
 import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRecord
+import eu.kanade.tachiyomi.core.data.ChapterRecord
+import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.data.HistoryRecord
 import eu.kanade.tachiyomi.core.data.LibraryState
+import eu.kanade.tachiyomi.core.data.MergedMemberRecord
 import eu.kanade.tachiyomi.core.data.TrackingRecord
 import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
@@ -15,15 +18,22 @@ import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
+@Suppress("TooManyFunctions") // Each function maps one J2K envelope or work section.
 internal class LegacyBackupDecoder {
+    private val preferenceDecoder = LegacyBackupPreferenceDecoder()
+
     fun decode(backup: LegacyBackup): DecodedBackup {
         val ignored = mutableListOf<BackupIgnoredItem>()
         val categories = decodeCategories(backup.categories, ignored)
         val categoriesByOrder = categories.groupBy { Pair(it.kind, it.order) }
         val works = decodeWorks(backup.entries, categoriesByOrder, ignored)
+        val preferences = preferenceDecoder.decode(source = backup.preferences, ignored = ignored)
+        val sourcePreferences = preferenceDecoder.decodeSources(source = backup.sourcePreferences, ignored = ignored)
 
         return DecodedBackup(
             state = LibraryState(categories = categories, works = works),
+            preferences = preferences,
+            sourcePreferences = sourcePreferences,
             ignored = ignored,
         )
     }
@@ -115,6 +125,7 @@ internal class LegacyBackupDecoder {
         location: String,
         ignored: MutableList<BackupIgnoredItem>,
     ): WorkRecord {
+        val workKey = WorkKey(sourceId = entry.source, path = entry.url)
         val categoryKeys =
             decodeWorkCategories(
                 entry = entry,
@@ -123,7 +134,7 @@ internal class LegacyBackupDecoder {
                 location = location,
                 ignored = ignored,
             )
-        val chapters =
+        val decodedChapters =
             decodeChapters(
                 entry = entry,
                 kind = kind,
@@ -133,35 +144,55 @@ internal class LegacyBackupDecoder {
         val history = decodeHistory(entry, location, ignored)
         val tracking = decodeTracking(entry, location, ignored)
         val customInfo = decodeCustomInfo(entry, location, ignored)
-        val metadata =
-            WorkMetadata(
-                author = entry.author,
-                artist = entry.artist,
-                description = entry.description,
-                genres = entry.genre,
-                status = entry.status,
-                thumbnailUrl = entry.thumbnailUrl,
-                dateAdded = entry.dateAdded,
-                chapterFlags = entry.chapterFlags,
-                viewerFlags = entry.viewerFlags ?: entry.viewer,
+        val highlights =
+            decodeHighlights(
+                entry = entry,
+                workKey = workKey,
+                location = location,
+                ignored = ignored,
             )
+        val mergedMembers = decodeMergedMembers(entry, location, ignored)
 
         return WorkRecord(
             work =
                 Work(
-                    key = WorkKey(sourceId = entry.source, path = entry.url),
+                    key = workKey,
                     title = entry.title,
                     kind = kind,
                     isFavorite = entry.favorite,
                 ),
-            metadata = metadata,
+            metadata = decodeMetadata(entry),
             categoryKeys = categoryKeys,
-            chapters = chapters,
+            chapters = decodedChapters.chapters,
             history = history,
             tracking = tracking,
             customInfo = customInfo,
+            chapterDetails = decodedChapters.details,
+            highlights = highlights,
+            mergedMembers = mergedMembers,
         )
     }
+
+    private fun decodeMetadata(entry: LegacyWork): WorkMetadata =
+        WorkMetadata(
+            author = entry.author,
+            artist = entry.artist,
+            description = entry.description,
+            genres = entry.genre,
+            status = entry.status,
+            thumbnailUrl = entry.thumbnailUrl,
+            dateAdded = entry.dateAdded,
+            chapterFlags = entry.chapterFlags,
+            viewerFlags = entry.viewerFlags ?: entry.viewer,
+            isInitialized = entry.description != null,
+            filteredScanlators = BackupConversions.decodeFilteredScanlators(entry.excludedScanlators),
+            scanlatorPriority = BackupConversions.decodeScanlatorPriority(entry.scanlatorPriority),
+            smartMergeMode = entry.smartMergeMode,
+            preferredTracker = entry.preferredTracker,
+            updateStrategy = entry.updateStrategy,
+            memo = BackupConversions.normalizeMemo(entry.memo),
+            isContentTypeLocked = entry.contentTypeLocked,
+        )
 
     private fun decodeCustomInfo(
         entry: LegacyWork,
@@ -253,9 +284,10 @@ internal class LegacyBackupDecoder {
         kind: MediaKind,
         location: String,
         ignored: MutableList<BackupIgnoredItem>,
-    ): List<Chapter> {
+    ): DecodedChapters {
         val seen = mutableSetOf<String>()
         val chapters = mutableListOf<Chapter>()
+        val details = mutableListOf<ChapterRecord>()
 
         for (chapter in entry.chapters) {
             val chapterLocation = "$location chapter ${chapter.url}"
@@ -276,6 +308,8 @@ internal class LegacyBackupDecoder {
                         MediaKind.NOVEL -> ReadingPosition.Text(chapter.position)
                     }
 
+                val chapterNumber = chapter.chapterNumber.takeIf { it != 0f && it.isFinite() }?.toDouble()
+
                 chapters +=
                     Chapter(
                         path = chapter.url,
@@ -285,10 +319,27 @@ internal class LegacyBackupDecoder {
                         isRead = chapter.read,
                         isBookmarked = chapter.bookmarked,
                     )
+                details +=
+                    ChapterRecord(
+                        path = chapter.url,
+                        title = chapter.name,
+                        sourceOrder = chapter.sourceOrder,
+                        position = chapter.position,
+                        isRead = chapter.read,
+                        isBookmarked = chapter.bookmarked,
+                        scanlator = chapter.scanlator,
+                        bookmarkColor = chapter.bookmarkColor,
+                        isBlacklisted = chapter.blacklisted,
+                        dateFetch = chapter.dateFetch,
+                        dateUpload = chapter.dateUpload,
+                        pagesLeft = chapter.pagesLeft.toLong(),
+                        chapterNumber = chapterNumber,
+                        memo = BackupConversions.normalizeMemo(chapter.memo),
+                    )
             }
         }
 
-        return chapters
+        return DecodedChapters(chapters = chapters, details = details)
     }
 
     private fun decodeHistory(
@@ -379,12 +430,90 @@ internal class LegacyBackupDecoder {
         return tracks
     }
 
+    private fun decodeHighlights(
+        entry: LegacyWork,
+        workKey: WorkKey,
+        location: String,
+        ignored: MutableList<BackupIgnoredItem>,
+    ): List<HighlightRecord> {
+        val highlights = mutableListOf<HighlightRecord>()
+
+        for (highlight in entry.highlights) {
+            val highlightLocation = "$location highlight ${highlight.chapterUrl}"
+            val reason =
+                when {
+                    highlight.chapterUrl.isBlank() -> "empty highlight chapter url"
+                    highlight.start < 0 || highlight.end < highlight.start -> "invalid highlight range"
+                    else -> null
+                }
+
+            if (reason != null) {
+                ignored += BackupIgnoredItem(location = highlightLocation, reason = reason)
+            } else {
+                highlights +=
+                    HighlightRecord(
+                        workKey = workKey,
+                        chapterPath = highlight.chapterUrl,
+                        start = highlight.start,
+                        end = highlight.end,
+                        text = highlight.text,
+                        color = highlight.color,
+                        note = highlight.note,
+                        dateCreated = highlight.dateCreated,
+                    )
+            }
+        }
+
+        return highlights
+    }
+
+    private fun decodeMergedMembers(
+        entry: LegacyWork,
+        location: String,
+        ignored: MutableList<BackupIgnoredItem>,
+    ): List<MergedMemberRecord> {
+        val members = mutableListOf<MergedMemberRecord>()
+        val seen = mutableSetOf<WorkKey>()
+
+        for (member in entry.mergedMembers) {
+            val memberKey = WorkKey(sourceId = member.source, path = member.url)
+            val memberLocation = "$location merged member ${member.source}:${member.url}"
+            val reason =
+                when {
+                    member.url.isBlank() -> "empty merged member url"
+                    !seen.add(memberKey) -> "duplicate merged member"
+                    else -> null
+                }
+
+            if (reason != null) {
+                ignored += BackupIgnoredItem(location = memberLocation, reason = reason)
+            } else {
+                members +=
+                    MergedMemberRecord(
+                        memberKey = memberKey,
+                        priority = member.priority,
+                        isInfo = member.isInfoManga,
+                        getChapterUpdates = member.getChapterUpdates,
+                        title = member.title,
+                        thumbnailUrl = member.thumbnailUrl,
+                    )
+            }
+        }
+
+        return members
+    }
+
     private fun kindFor(contentType: Int): MediaKind? =
         when (contentType) {
             LEGACY_MANGA -> MediaKind.MANGA
             LEGACY_NOVEL -> MediaKind.NOVEL
             else -> null
         }
+
+    private data class DecodedChapters(
+        val chapters: List<Chapter>,
+        val details: List<ChapterRecord>,
+    )
 
     private companion object {
         const val LEGACY_MANGA = 0

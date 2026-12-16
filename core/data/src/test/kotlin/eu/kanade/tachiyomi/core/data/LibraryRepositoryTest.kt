@@ -310,6 +310,19 @@ class LibraryRepositoryTest {
 
         queries.insertWorkRow(WorkSeed(sourceId = 2L, path = "/member", title = "Member"))
         queries.insertCategoryRecord(
+            name = "Parent",
+            kind = "MANGA",
+            sort_order = 0,
+            flags = 0,
+            manga_sort = null,
+            parent_name = null,
+            tracker_status = 0,
+            update_interval = 0,
+            update_last_run = 0L,
+            date_added = 0L,
+            date_modified = 0L,
+        )
+        queries.insertCategoryRecord(
             name = "Reading",
             kind = "MANGA",
             sort_order = 2,
@@ -416,7 +429,7 @@ class LibraryRepositoryTest {
     ) {
         assertEquals(0, summary.ignored.size)
         assertEquals(normalizeIds(snapshot), normalizeIds(restored))
-        val category = restored.categories.single()
+        val category = restored.categories.single { it.name == categoryKey.name }
 
         assertEquals(categoryKey, CategoryKey(kind = category.kind, name = category.name))
         assertEquals(600L, category.updateLastRun)

@@ -13,9 +13,15 @@ internal class FailingDriver(
 
     private var failOnWrite: Int = Int.MAX_VALUE
 
-    fun failAt(writeNumber: Int) {
+    private var failureFactory: () -> Throwable = { SQLException("Injected SQL failure") }
+
+    fun failAt(
+        writeNumber: Int,
+        failure: () -> Throwable = { SQLException("Injected failure on write $writeNumber") },
+    ) {
         writes = 0
         failOnWrite = writeNumber
+        failureFactory = failure
     }
 
     fun disableFailure() {
@@ -32,7 +38,7 @@ internal class FailingDriver(
         writes += 1
 
         if (writes == failOnWrite) {
-            throw SQLException("Injected failure on write $writes")
+            throw failureFactory()
         }
 
         return delegate.execute(

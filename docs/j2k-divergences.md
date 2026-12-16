@@ -47,6 +47,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
 | D-72 | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                            | correctness |
 | D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
+| D-74 | core:backup          | Backup preferences use typed batched stores, J2K conversions and privacy gates    | correctness |
+| D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
 | D-76 | core:data            | Legacy import reports custom info and covers stored outside tachiyomi.db          | limitation  |
 | D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
@@ -600,60 +602,98 @@ WorkManager, notifications and the notified set are wired.
   manga in batches of 100, each in its own transaction (`BackupRestorer.kt:75-147`). A bad entry
   fails or is logged after earlier batches and categories are already committed; no separate list of
   skipped items is returned.
-- **Tachi**: the whole gzip/protobuf payload is decoded and every item validated in memory before
-  any write; a structural error leaves the database untouched. All writes run in one SQLDelight
-  transaction and any exception rolls it back. Items that can be isolated (empty url, unknown
-  content type, duplicate key, negative progress, unknown category order) are skipped and returned
-  in `BackupRestoreReport.ignored` with location and reason. Input is capped at 32 MiB.
+- **Tachi**: the whole gzip or raw protobuf payload is capped at 32 MiB, decoded and every item
+  validated in memory before any database write; a structural error leaves the database untouched.
+  All library writes run in one SQLDelight transaction and any exception rolls it back. Items that
+  can be isolated (empty url, unknown content type, duplicate work/category/chapter/tracking/merged
+  member, invalid highlight range, negative progress, unknown category order, broken history) are
+  skipped and returned in `BackupRestoreReport.ignored` with location and reason. Accepted
+  preferences are applied before the database transaction after capturing each key's previous value
+  and absence (type included); a failing preference store rolls back earlier stores, and a database
+  failure rolls back every preference back to its previous value and removes keys that were absent
+  through `BackupPreferenceStore.removeAll`. Runtime and Android/desktop SQLite failures return
+  `Result.failure`; coroutine cancellation is rethrown after rollback. Input is capped at 32 MiB for
+  both raw and decompressed gzip streams.
 - **Why**: the exit criterion requires no loss on partial failure: a failed restore must leave the
-  previous library identical and invalid entries must not discard valid ones.
+  previous library and preferences identical and invalid entries must not discard valid ones.
 - **Evidence**: `LibraryBackupAtomicityTest` (fails every write of the sample restore and checks an
-  empty or seeded database stays unchanged; corrupt payload writes zero times),
-  `LibraryBackupValidationTest`. JVM only; no device run.
+  empty or seeded database stays unchanged; a runtime driver failure rolls back the database and
+  seeded app, extension-repo and source preferences including absent keys; corrupt payload writes
+  zero times), `LibraryBackupInputTest` (raw protobuf accepted, corrupt/oversized raw and gzip
+  rejected before writes), `LibraryBackupValidationTest`, `LibraryBackupPreferencesTest` (a runtime
+  failure in a later source store rolls back earlier app preferences and leaves the database
+  unchanged; a runtime store read failure during write returns failure). JVM only; no device run.
 - **Risk**: a payload with a single invalid entry now succeeds partially and shows the skipped list,
-  where J2K might have failed the batch; backup size above 32 MiB is rejected.
+  where J2K might have failed the batch; backup size above 32 MiB is rejected. If a preference store
+  also fails during compensation, its error is attached as a suppressed exception to the original
+  failure and the store may remain changed.
 
-### D-54 Repeating a restore keeps local progress, memberships and an existing kind
+### D-54 Repeating a restore keeps local metadata and progress and applies J2K content-type locks
 
 - **J2K**: `restoreChapters` keeps a read chapter page only when the stored chapter is read and the
   backup is not, otherwise a non-zero backup page replaces the stored one; it keeps local bookmark
   and bookmark color. `restoreCategories(manga, ...)` deletes all of the manga's categories and
-  re-inserts only those in the backup (`BackupRestorer.kt:354-444`). A manga found by source and url
-  is updated as the stored kind.
-- **Tachi**: chapter progress is `max(stored, backup)`, read and bookmark are OR; history and
-  tracking keep `max` values as J2K does. Category memberships are insert-only and category rows by
-  `(name, kind)` are kept, so local memberships missing from the backup survive. A work whose stored
-  kind differs from `contentType` in the backup is skipped and reported instead of being updated.
-  Repeating the same backup leaves the snapshot unchanged.
-- **Why**: a restore must never move the reader backwards or remove categories the user added after
-  the backup; a kind mismatch means the same source url now identifies a different media type.
+  re-inserts only those in the backup when at least one resolves (`BackupRestorer.kt:354-444`). A
+  manga found by source and url copies local non-null fields through `manga.copyFrom(dbManga)` and
+  keeps the stored kind when it is locked or the backup is an unlocked manga.
+- **Tachi**: chapter progress is `max(stored, backup)`, read/bookmark/blacklisted are OR and a
+  non-zero local bookmark color wins; local chapter title, order, scanlator, dates, number, pages
+  left and memo are preserved. Existing works keep a non-blank title, non-null local author/artist/
+  description/thumbnail, non-empty local genres, status, update strategy, memo, initialized, last
+  update and hidden title; backup favorite, date added, chapter flags, viewer flags and filtered
+  scanlators are applied or merged. The local kind and lock win when the work is locked or the
+  backup is an unlocked manga; otherwise the backup `contentType` and `contentTypeLocked` win.
+  Categories are matched by `(name, kind)`: existing rows keep their local metadata, missing rows
+  are inserted, `parentName` links to a category of the same kind, and memberships are replaced only
+  when the backup resolves a non-empty category list and `RESTORE_CATEGORY` is on. Repeating the
+  same backup leaves the snapshot unchanged.
+- **Why**: a restore must never move the reader backwards or overwrite local edits; compressing
+  membership replacement avoids clearing local categories when a backup omitted them, and the
+  type-lock rules keep J2K's manga/novel protection.
 - **Evidence**: `LibraryBackupRoundTripTest` (idempotent repeat keeps newer local progress),
-  `LibraryBackupTest`, `LibraryBackupValidationTest` (kind conflict). JVM only; no device run.
-- **Risk**: local progress always wins over the backup; to rewind progress the user clears it before
-  restoring. Category memberships removed in the backup stay in Tachi.
+  `LibraryBackupTest`, `LibraryBackupValidationTest` (unlocked manga keeps an existing novel),
+  `LibraryRestoreTest` (local metadata preserved, locked/unlocked contentType cases, parent names),
+  `LibraryBackupFlagsTest` (category memberships with RESTORE_CATEGORY on/off). JVM only; no device
+  run.
+- **Risk**: local metadata and progress always win over the backup; to rewind progress or replace
+  edited metadata the user clears it before restoring. Backup memberships replace local memberships
+  for that work when the backup lists categories.
 
-### D-55 Backup covers the library core but omits J2K preferences and extra fields
+### D-55 Backup covers the full J2K wire format and preference set
 
-- **J2K**: the envelope also carries sources, broken sources, app preferences and source
-  preferences, and each manga carries custom metadata, highlights, merged members, memo, scanlator
-  filters and priority, smart merge mode, preferred tracker, update strategy, and chapter extras
+- **J2K**: the envelope carries works, categories, sources, broken sources, app preferences and
+  source preferences; each work carries custom metadata, highlights, merged members, memo, scanlator
+  filters and priority, smart merge mode, preferred tracker, update strategy and chapter extras
   (scanlator, dates, number, memo, pages left, bookmark color, blacklisted); category hierarchy is
-  restored from `parentName` (`BackupRestorer.kt:149-197,254-285,532-562`, `BackupCreator.kt`).
-- **Tachi**: imports and exports works (manga and novel), chapter read/bookmark/position and order,
-  work metadata (artist, author, description, genres, status, cover, date added, chapter/viewer
-  flags), categories including their stored metadata and parent name, work-category memberships,
-  history (including broken history) and tracking. Unknown J2K fields decode to defaults and are
-  omitted on export; preferences, sources, merged entries and extra chapter/work fields are not
-  stored in schema 2, so a J2K backup restores their core data only. Export writes the effective
-  tracking `mediaId` in field 100 and leaves `mediaIdInt` zero.
-- **Why**: schema 2 and `:core:backup` implement the library core needed by objectives 04 and 05;
-  preferences, sources, custom metadata and extra chapter fields have no tables yet.
-- **Evidence**: `LibraryBackupRoundTripTest` covers every exported field, `LibraryMigrationTest`
-  covers schema 1 to 2, and `RealLegacyBackupTest` restores a real J2K backup (33 entries, 3419
-  chapters) and re-imports its export. The Library screen import was run on a Samsung SM-A546E on
-  2026-12-14.
-- **Risk**: restoring a J2K backup loses preferences, custom metadata, merged members and chapter
-  extras; exporting from Tachi gives J2K those fields at default values.
+  restored from `parentName` and backups include preference values typed by subtype
+  (`BackupCreator.kt`, `BackupRestorer.kt:149-197,254-285,532-562`, `data/backup/models/*`).
+- **Tachi**: `:core:backup` models every J2K `@ProtoNumber` listed in SPEC §6.5, including
+  `customCover = 1000` and `customGenresOverridden = 1001` as Tachi-only work fields. Export writes
+  gzip `.tachibk` with sources from `BackupSourceNameProvider`, categories, works, chapters,
+  history, tracking, custom metadata and cover, highlights, merged members, preferences and source
+  preferences; import accepts `.tachibk`/`.proto.gz` or raw protobuf. `Backup.schema` and
+  `BackupDebugInfo` expose format, version, flags, last report and generated schema;
+  `Backup.getBackupFilename()` and `Backup.filenameRegex` match the J2K naming rules. Unknown fields
+  decode to defaults; source metadata is informational (absent source metadata does not reject
+  works). `LegacyBrokenFieldRemapper` scans the raw payload before ProtoBuf decoding and rewrites
+  legacy field-0 tags in nested `brokenSources` (100) and `brokenHistory` (102) to positive internal
+  model fields, accepting the legacy J2K numbering (and field-1 strings); non-empty broken histories
+  restore or report skipped entries, while broken source metadata is decoded but not restored.
+  Preferences use the J2K sealed subtype wrapper names and exact `library_sorting_mode`, Mihon
+  Long→Int and `extension_installer` conversions (D-74); all backup/restore flags and the report
+  fields are supported.
+- **Why**: a backup written in J2K must round-trip through Tachi without losing preferences,
+  metadata, highlights or merge links, and a Tachi backup must open in J2K.
+- **Evidence**: `BackupFormatTest` (positive model `ProtoNumber` annotations, raw wire fields,
+  non-empty broken sources/history round trip, raw legacy field-0 broken payload decode and restore
+  with skipped history reported, Tachi 1000/1001, schema, filename, debug info, raw J2K preference
+  wrapper decoding), `LibraryBackupRoundTripTest`, `LibraryBackupFlagsTest`,
+  `LibraryBackupPreferencesTest`, `LibraryBackupCustomInfoTest`, `LibraryBackupValidationTest` and
+  `RealLegacyBackupTest` (real J2K file when `TACHI_J2K_BACKUP` is set). JVM only; no device run.
+- **Risk**: J2K ignores the two Tachi-only work fields when it imports and re-exports a Tachi
+  backup, so custom covers/genre overrides do not survive a J2K round trip. Legacy broken lists
+  decode from field 0/1/2 payloads through the remapper, but Tachi exports leave those legacy lists
+  empty because current J2K backups use `history` and `sources`.
 
 ### D-60 Readers read local content directly and save merged progress
 
@@ -1031,6 +1071,65 @@ WorkManager, notifications and the notified set are wired.
   with a real LNReader plugin, but whether the preload fetched before the tap and the prefetch speed
   were not observed, and remote manga network prefetch remains JVM-only; the download management UI
   is still pending.
+
+### D-74 Backup preferences use typed batched stores, J2K conversions and privacy gates
+
+- **J2K**: `BackupCreator.toBackupPreferences` copies raw `SharedPreferences` values with
+  `library_sorting_mode` serialized to a String and filters `__PRIVATE_` keys unless
+  `BACKUP_PRIVATE_PREFS` is set; extension repository keys have their own flag. `BackupRestorer`
+  writes each preference one by one with the three fork conversions and writes source preferences
+  directly to `AndroidPreferenceStore(sourcePreferences(sourceKey))` (`BackupCreator.kt:296-356`,
+  `BackupRestorer.kt:532-657`).
+- **Tachi**: `:core:backup` depends only on neutral `BackupPreferenceStore`, `BackupPreferenceValue`
+  (including `Unsupported`) and `BackupSourcePreferenceProvider` interfaces; `:app` adapts
+  `AndroidPreferenceStore` and `sourcePreferenceStore`. Backup omits `__PRIVATE_` keys unless
+  `BACKUP_PRIVATE_PREFS` is set, excludes `extension_repos`/`extension_repo_metadata` from app
+  preferences and exports them only with `BACKUP_EXTENSION_REPOS`; restore handles app,
+  extension-repo and source flags independently. Accepted values are written in one `writeAll` batch
+  per store; previous values and absent keys are captured first, and a failed later store or
+  database restore rolls them back through `writeAll`/`removeAll` (D-53). Existing values with an
+  incompatible stored type, duplicate preference/source keys and invalid or unknown source keys are
+  reported in `BackupRestoreReport.ignored` and skipped instead of overwriting raw storage. The
+  conversions are exactly `library_sorting_mode` Int↔String (`LibrarySort`), the five Mihon Long→Int
+  keys and `extension_installer` String→Int (`SHIZUKU=1`, `PRIVATE=2`, otherwise 0). `:app`
+  enumerates installed `ConfigurableSource` stores and accepts only `source_<digits>` keys for
+  restore. `novel_plugin_storage`, WebView sessions and cookies never enter the snapshot or backup.
+- **Why**: the core must stay JVM-only and testable, writes must be atomic per store, and restoring
+  a foreign or damaged backup must not corrupt typed storage, leak private preferences or touch
+  plugin/session secrets.
+- **Evidence**: `LibraryBackupPreferencesTest` (all types, conversions, privacy, app vs repo vs
+  source flags, source key isolation, mismatches/duplicates, batch writes, runtime failure rollback,
+  runtime write failure), `BackupFormatTest` (J2K sealed preference wrapper wire format),
+  `LibraryBackupAtomicityTest` (database failure restores app/repo/source preferences), and
+  `AndroidBackupPreferenceStoreTest`/`AndroidBackupSourcePreferenceProviderTest` (Robolectric). JVM
+  only; no device run.
+- **Risk**: a preference whose stored type conflicts with the backup value is left unchanged and
+  reported, where J2K might overwrite through a raw getter; a backup with an invalid source key
+  cannot write outside the `source_<digits>` preference files, and extension plugins must keep
+  private data in `novel_plugin_storage` rather than source preferences to keep it out of backups.
+
+### D-75 Merged members and highlights restore against stored chapters with reports
+
+- **J2K**: `BackupCreator.backupManga` exports `mergedMembers` only when the work source is 6969 and
+  exports highlights when chapters are included; `BackupRestorer` restores merged members only for
+  source 6969, creates missing member works hidden/non-favorite, inserts highlights inside
+  `runCatching` and only logs failures (`BackupCreator.kt:204-250`, `BackupRestorer.kt:254-285`).
+- **Tachi**: exports `mergedMembers` for every work record that has them, inserts missing members as
+  hidden/non-favorite works with member title/thumbnail and the parent kind, updates existing member
+  references in place and reports self, duplicate and missing members. Highlights require a stored
+  chapter after chapters are restored; invalid ranges or missing chapters are reported and skipped,
+  and duplicate/equal highlights are deduplicated by `(chapterPath, start, end)` so repeat restores
+  are idempotent. Custom metadata and cover (Tachi fields 1000/1001, 4 MiB cover cap) restore only
+  when custom info is valid; missing category memberships/orders are reported.
+- **Why**: merged and highlight data in J2K backups can reference works or chapters that are not
+  present; restoring what resolves and reporting the rest prevents dangling foreign keys and hidden
+  data loss without aborting valid works.
+- **Evidence**: `LibraryBackupFlagsTest` (highlights, merged member restore for a non-6969 work,
+  self/duplicate/missing reports, idempotent repeat), `LibraryBackupCustomInfoTest`,
+  `LibraryBackupValidationTest`, `LibraryRestoreTest`. JVM only; no device run.
+- **Risk**: J2K ignores the Tachi-only custom cover and overridden-genres fields when importing a
+  Tachi backup; restoring merged members on a non-6969 work is a Tachi extension of the J2K layout.
+  A highlight whose chapter is absent is skipped rather than forcing a chapter insert.
 
 ## core:preferences
 

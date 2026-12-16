@@ -13,8 +13,16 @@ import kotlinx.serialization.protobuf.ProtoNumber
 internal data class LegacyChapter(
     @ProtoNumber(1) val url: String,
     @ProtoNumber(2) val name: String,
+    @ProtoNumber(3) val scanlator: String? = null,
     @ProtoNumber(4) val read: Boolean = false,
     @ProtoNumber(5) val bookmarked: Boolean = false,
     @ProtoNumber(6) val position: Long = 0,
+    @ProtoNumber(7) val dateFetch: Long = 0,
+    @ProtoNumber(8) val dateUpload: Long = 0,
+    @ProtoNumber(9) val chapterNumber: Float = 0f,
     @ProtoNumber(10) val sourceOrder: Long = 0,
+    @ProtoNumber(13) val memo: String = "{}",
+    @ProtoNumber(800) val pagesLeft: Int = 0,
+    @ProtoNumber(801) val bookmarkColor: Int = 0,
+    @ProtoNumber(802) val blacklisted: Boolean = false,
 )

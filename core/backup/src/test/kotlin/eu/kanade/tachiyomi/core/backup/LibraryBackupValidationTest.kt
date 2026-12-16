@@ -89,7 +89,7 @@ class LibraryBackupValidationTest {
         }
 
     @Test
-    fun `a backup work with another kind than the stored work is ignored and reported`() =
+    fun `an unlocked manga backup keeps an existing unlocked novel as a novel`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
 
@@ -116,16 +116,11 @@ class LibraryBackupValidationTest {
                             ),
                     )
                 val report = backup.restoreWithReport(BackupFixtures.stream(payload)).getOrThrow()
+                val work = library.fullSnapshot().works.single()
 
-                assertEquals(0, report.restoredWorks)
-                assertEquals(1, report.ignored.size)
-                assertEquals("work 10:/m", report.ignored.single().location)
-                assertTrue(
-                    report.ignored
-                        .single()
-                        .reason
-                        .contains("existing kind NOVEL differs"),
-                )
+                assertEquals(1, report.restoredWorks)
+                assertTrue(report.ignored.isEmpty())
+                assertEquals(MediaKind.NOVEL, work.work.kind)
                 assertEquals(before, library.fullSnapshot())
             }
         }

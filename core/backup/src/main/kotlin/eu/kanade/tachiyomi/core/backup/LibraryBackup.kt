@@ -3,44 +3,92 @@
 package eu.kanade.tachiyomi.core.backup
 
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.LibraryRestoreOptions
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.protobuf.ProtoBuf
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.sql.SQLException
+import java.io.PushbackInputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 class LibraryBackup(
     private val library: LibraryRepository,
     private val ioDispatcher: CoroutineDispatcher,
+    preferenceStore: BackupPreferenceStore? = null,
+    sourcePreferenceProvider: BackupSourcePreferenceProvider? = null,
+    private val sourceNameProvider: BackupSourceNameProvider? = null,
 ) {
     private val decoder = LegacyBackupDecoder()
     private val encoder = LegacyBackupEncoder()
+    private val preferenceHelper = LibraryBackupPreferences(preferenceStore, sourcePreferenceProvider)
 
-    suspend fun restore(input: InputStream): Result<Int> = restoreWithReport(input).map { it.restoredWorks }
+    @Volatile
+    private var lastReport: BackupRestoreReport? = null
 
-    suspend fun restoreWithReport(input: InputStream): Result<BackupRestoreReport> =
+    @Volatile
+    private var lastBackupFlags: Int = BackupConst.BACKUP_ALL
+
+    @Volatile
+    private var lastRestoreFlags: Int = BackupConst.RESTORE_ALL
+
+    fun debugInfo(): BackupDebugInfo =
+        BackupDebugInfo(
+            backupFlags = lastBackupFlags,
+            restoreFlags = lastRestoreFlags,
+            lastRestoreReport = lastReport,
+        )
+
+    suspend fun restore(
+        input: InputStream,
+        flags: Int = BackupConst.RESTORE_ALL,
+    ): Result<Int> = restoreWithReport(input, flags).map { it.restoredWorks }
+
+    // Boundary rolls back preferences and rethrows cancellation; maps other failures to Result.failure.
+    @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
+    suspend fun restoreWithReport(
+        input: InputStream,
+        flags: Int = BackupConst.RESTORE_ALL,
+    ): Result<BackupRestoreReport> =
         withContext(ioDispatcher) {
             try {
-                val bytes = readCompressed(input)
-                val backup = ProtoBuf.decodeFromByteArray(LegacyBackup.serializer(), bytes)
+                val payload = LegacyBrokenFieldRemapper.remap(readPayload(input))
+                val backup = ProtoBuf.decodeFromByteArray(LegacyBackup.serializer(), payload)
                 val decoded = decoder.decode(backup)
-                val summary = library.restore(decoded.state)
+                val preferenceRestore = preferenceHelper.restore(decoded = decoded, flags = flags)
+                val summary =
+                    try {
+                        library.restore(
+                            decoded.state,
+                            LibraryRestoreOptions(
+                                isRestoreLibrary = flags has BackupConst.RESTORE_LIBRARY,
+                                isRestoreCategories = flags has BackupConst.RESTORE_CATEGORY,
+                            ),
+                        )
+                    } catch (error: CancellationException) {
+                        rollbackPreferences(restore = preferenceRestore, cause = error)
+
+                        throw error
+                    } catch (error: Exception) {
+                        rollbackPreferences(restore = preferenceRestore, cause = error)
+
+                        throw error
+                    }
+
                 val ignored =
                     decoded.ignored +
                         summary.ignored.map { issue ->
                             BackupIgnoredItem(location = issue.location, reason = issue.reason)
-                        }
-
-                Result.success(
+                        } +
+                        preferenceRestore.ignored
+                val report =
                     BackupRestoreReport(
                         restoredWorks = summary.restoredWorks,
                         restoredCategories = summary.restoredCategories,
@@ -48,61 +96,135 @@ class LibraryBackup(
                         restoredHistoryEntries = summary.restoredHistoryEntries,
                         restoredTracks = summary.restoredTracks,
                         ignored = ignored,
-                    ),
-                )
-            } catch (error: IOException) {
-                Result.failure(error)
-            } catch (error: SerializationException) {
-                Result.failure(error)
-            } catch (error: SQLException) {
+                        restoredHighlights = summary.restoredHighlights,
+                        restoredMergedMembers = summary.restoredMergedMembers,
+                        restoredPreferences = preferenceRestore.restoredPreferences,
+                        restoredSourcePreferences = preferenceRestore.restoredSourcePreferences,
+                    )
+
+                lastReport = report
+                lastRestoreFlags = flags
+
+                Result.success(report)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
                 Result.failure(error)
             }
         }
 
-    suspend fun write(output: OutputStream): Result<Unit> =
+    @Suppress("TooGenericExceptionCaught") // Boundary maps any store or database failure to Result.failure.
+    suspend fun write(
+        output: OutputStream,
+        flags: Int = BackupConst.BACKUP_ALL,
+    ): Result<Unit> =
         withContext(ioDispatcher) {
             try {
+                val state = library.fullSnapshot()
+                val encoded = encoder.encode(state = state, flags = flags)
+                val sourceIds = encoded.entries.mapTo(linkedSetOf()) { entry -> entry.source }
+                val sources =
+                    sourceIds.map { sourceId ->
+                        LegacySource(
+                            name = sourceNameProvider?.name(sourceId).orEmpty(),
+                            sourceId = sourceId,
+                        )
+                    }
+
+                val backup =
+                    encoded.copy(
+                        sources = sources,
+                        preferences = preferenceHelper.encode(flags = flags),
+                        sourcePreferences = preferenceHelper.encodeSource(flags = flags),
+                    )
+                val bytes = ProtoBuf.encodeToByteArray(LegacyBackup.serializer(), backup)
+
+                if (bytes.size > MAX_BYTES) throw IOException("Library backup exceeds $MAX_BYTES bytes")
+
                 output.use { raw ->
-                    val state = library.fullSnapshot()
-                    val bytes = ProtoBuf.encodeToByteArray(LegacyBackup.serializer(), encoder.encode(state))
-
-                    if (bytes.size > MAX_BYTES) throw IOException("Library backup exceeds $MAX_BYTES bytes")
-
                     GZIPOutputStream(raw).use { compressed -> compressed.write(bytes) }
                 }
 
+                lastBackupFlags = flags
                 Result.success(Unit)
-            } catch (error: IOException) {
-                Result.failure(error)
-            } catch (error: SQLException) {
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
                 Result.failure(error)
             }
         }
 
-    private suspend fun readCompressed(input: InputStream): ByteArray =
+    private fun rollbackPreferences(
+        restore: LibraryBackupPreferenceRestore,
+        cause: Throwable,
+    ) {
+        val rollbackError = restore.rollback()
+
+        if (rollbackError != null && rollbackError !== cause) {
+            cause.addSuppressed(rollbackError)
+        }
+    }
+
+    private suspend fun readPayload(input: InputStream): ByteArray =
         input.use { raw ->
-            GZIPInputStream(raw).use { compressed ->
-                val output = ByteArrayOutputStream()
-                val buffer = ByteArray(BUFFER_BYTES)
-                var count = compressed.read(buffer)
+            PushbackInputStream(raw, 2).use { stream ->
+                val header = ByteArray(2)
+                var read = 0
 
-                while (count != -1) {
-                    currentCoroutineContext().ensureActive()
+                while (read < header.size) {
+                    val count = stream.read(header, read, header.size - read)
 
-                    if (output.size() > MAX_BYTES - count) {
-                        throw IOException("Library backup exceeds $MAX_BYTES bytes")
-                    }
+                    if (count < 0) break
 
-                    output.write(buffer, 0, count)
-                    count = compressed.read(buffer)
+                    read += count
                 }
 
-                output.toByteArray()
+                if (read < header.size) {
+                    throw IOException("Library backup is too short")
+                }
+
+                stream.unread(header, 0, header.size)
+                val isGzip =
+                    header[0] == GZIP_MAGIC_0.toByte() &&
+                        header[1] == GZIP_MAGIC_1.toByte()
+
+                if (isGzip) {
+                    GZIPInputStream(stream).use { compressed -> readBounded(compressed) }
+                } else {
+                    readBounded(stream)
+                }
             }
         }
+
+    private suspend fun readBounded(input: InputStream): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_BYTES)
+        var total = 0L
+
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val count = input.read(buffer)
+
+            if (count == -1) break
+
+            total += count
+
+            if (total > MAX_BYTES) {
+                throw IOException("Library backup exceeds $MAX_BYTES bytes")
+            }
+
+            output.write(buffer, 0, count)
+        }
+
+        return output.toByteArray()
+    }
+
+    private infix fun Int.has(flag: Int): Boolean = and(flag) == flag
 
     private companion object {
         const val MAX_BYTES = 32 * 1024 * 1024
         const val BUFFER_BYTES = 8192
+        const val GZIP_MAGIC_0 = 0x1f
+        const val GZIP_MAGIC_1 = 0x8b
     }
 }

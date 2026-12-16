@@ -5,9 +5,12 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.database.Category as CategoryRow
+import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 import eu.kanade.tachiyomi.core.database.Work as WorkRow
+import eu.kanade.tachiyomi.core.domain.Chapter as DomainChapter
 
-@Suppress("TooManyFunctions") // One transaction restores work, chapter, history, tracking, highlight and merge rows.
+// One transaction restores work, chapter, history, tracking, highlight and merge rows.
+@Suppress("LargeClass", "TooManyFunctions")
 internal class LibraryRestoreWriter(
     private val queries: LibraryQueries,
 ) {
@@ -52,7 +55,10 @@ internal class LibraryRestoreWriter(
         }
     }
 
-    fun restore(state: LibraryState): RestoreSummary =
+    fun restore(
+        state: LibraryState,
+        options: LibraryRestoreOptions = LibraryRestoreOptions(),
+    ): RestoreSummary =
         queries.transactionWithResult {
             val ignored = mutableListOf<RestoreIssue>()
             val existingByKey =
@@ -61,40 +67,85 @@ internal class LibraryRestoreWriter(
                     .executeAsList()
                     .associateBy { CategoryKey(kind = MediaKind.valueOf(it.kind), name = it.name) }
 
-            val categoryIds = restoreCategories(state.categories, existingByKey)
-            val restoredKeys = mutableSetOf<WorkKey>()
-            var restoredWorks = 0
-            var restoredChapters = 0
-            var restoredHistoryEntries = 0
-            var restoredTracks = 0
-
-            for (record in state.works) {
-                val counts = restoreWork(record, categoryIds, ignored)
-
-                if (counts != null) {
-                    restoredKeys += record.work.key
-                    restoredWorks += 1
-                    restoredChapters += counts.chapters
-                    restoredHistoryEntries += counts.history
-                    restoredTracks += counts.tracks
+            val categoryIds =
+                if (options.isRestoreCategories) {
+                    restoreCategories(state.categories, existingByKey)
+                } else {
+                    emptyMap()
                 }
-            }
 
-            for (record in state.works) {
-                if (record.work.key in restoredKeys) {
-                    restoreMergedMembers(record = record, ignored = ignored)
+            val totals =
+                if (options.isRestoreLibrary) {
+                    restoreWorks(
+                        works = state.works,
+                        categoryIds = categoryIds,
+                        isRestoreCategories = options.isRestoreCategories,
+                        ignored = ignored,
+                    )
+                } else {
+                    WorkRestoreTotals()
                 }
-            }
 
             RestoreSummary(
-                restoredWorks = restoredWorks,
-                restoredCategories = state.categories.size,
-                restoredChapters = restoredChapters,
-                restoredHistoryEntries = restoredHistoryEntries,
-                restoredTracks = restoredTracks,
+                restoredWorks = totals.works,
+                restoredCategories = if (options.isRestoreCategories) state.categories.size else 0,
+                restoredChapters = totals.chapters,
+                restoredHistoryEntries = totals.history,
+                restoredTracks = totals.tracks,
                 ignored = ignored,
+                restoredHighlights = totals.highlights,
+                restoredMergedMembers = totals.mergedMembers,
             )
         }
+
+    private fun restoreWorks(
+        works: List<WorkRecord>,
+        categoryIds: Map<CategoryKey, Long>,
+        isRestoreCategories: Boolean,
+        ignored: MutableList<RestoreIssue>,
+    ): WorkRestoreTotals {
+        var restoredWorks = 0
+        var restoredChapters = 0
+        var restoredHistoryEntries = 0
+        var restoredTracks = 0
+        var restoredHighlights = 0
+        var restoredMergedMembers = 0
+        val restoredKeys = mutableSetOf<WorkKey>()
+
+        for (record in works) {
+            val counts =
+                restoreWork(
+                    record = record,
+                    categoryIds = categoryIds,
+                    isRestoreCategories = isRestoreCategories,
+                    ignored = ignored,
+                )
+
+            if (counts != null) {
+                restoredKeys += record.work.key
+                restoredWorks += 1
+                restoredChapters += counts.chapters
+                restoredHistoryEntries += counts.history
+                restoredTracks += counts.tracks
+                restoredHighlights += counts.highlights
+            }
+        }
+
+        for (record in works) {
+            if (record.work.key in restoredKeys) {
+                restoredMergedMembers += restoreMergedMembers(record = record, ignored = ignored)
+            }
+        }
+
+        return WorkRestoreTotals(
+            works = restoredWorks,
+            chapters = restoredChapters,
+            history = restoredHistoryEntries,
+            tracks = restoredTracks,
+            highlights = restoredHighlights,
+            mergedMembers = restoredMergedMembers,
+        )
+    }
 
     private fun restoreCategories(
         categories: List<CategoryRecord>,
@@ -114,7 +165,7 @@ internal class LibraryRestoreWriter(
                             sort_order = category.order.toLong(),
                             flags = category.flags.toLong(),
                             manga_sort = category.mangaSort?.toString(),
-                            parent_name = category.parentName,
+                            parent_name = null,
                             tracker_status = category.trackerStatus.toLong(),
                             update_interval = category.updateInterval.toLong(),
                             update_last_run = category.updateLastRun,
@@ -137,56 +188,85 @@ internal class LibraryRestoreWriter(
             categoryIds[key] = categoryId
         }
 
+        val restoredByName =
+            queries
+                .categories()
+                .executeAsList()
+                .associateBy { CategoryKey(kind = MediaKind.valueOf(it.kind), name = it.name) }
+
+        for (category in categories) {
+            val parentName = category.parentName ?: continue
+            val parent = restoredByName[CategoryKey(kind = category.kind, name = parentName)]
+            val child = restoredByName[CategoryKey(kind = category.kind, name = category.name)]
+
+            if (parent != null && child != null && child.parent_name != parent.name) {
+                queries.updateCategoryParent(parent_name = parent.name, id = child.id)
+            }
+        }
+
         return categoryIds
     }
 
     private fun restoreWork(
         record: WorkRecord,
         categoryIds: Map<CategoryKey, Long>,
+        isRestoreCategories: Boolean,
         ignored: MutableList<RestoreIssue>,
     ): WorkRestoreCounts? {
         val work = record.work
         val workKey = work.key
         val existing = queries.workByKey(workKey.sourceId, workKey.path).executeAsOneOrNull()
-
-        if (existing != null && existing.kind != work.kind.name) {
-            ignored +=
-                RestoreIssue(
-                    location = workLocation(workKey.sourceId, workKey.path),
-                    reason = "existing kind ${existing.kind} differs from backup kind ${work.kind.name}",
-                )
-
-            return null
-        }
-
         val workId = writeWork(record, existing)
 
         record.customInfo?.let { customInfo -> restoreCustomInfo(workId = workId, customInfo = customInfo) }
-        restoreMemberships(
-            workId = workId,
-            workKey = workKey,
-            record = record,
-            categoryIds = categoryIds,
-            ignored = ignored,
-        )
-        val chapters = restoreChapters(workId, record)
 
-        restoreHighlights(
-            workId = workId,
-            workKey = workKey,
-            highlights = record.highlights,
-            ignored = ignored,
-        )
+        if (isRestoreCategories) {
+            restoreMemberships(
+                workId = workId,
+                workKey = workKey,
+                record = record,
+                categoryIds = categoryIds,
+                ignored = ignored,
+            )
+        }
+
+        val chapters = restoreChapters(workId, record)
+        val highlights =
+            restoreHighlights(
+                workId = workId,
+                workKey = workKey,
+                highlights = record.highlights,
+                ignored = ignored,
+            )
         val history = restoreHistory(workId, record.history)
         val tracks = restoreTracking(workId, record.tracking)
 
-        return WorkRestoreCounts(chapters = chapters, history = history, tracks = tracks)
+        return WorkRestoreCounts(
+            chapters = chapters,
+            history = history,
+            tracks = tracks,
+            highlights = highlights,
+        )
     }
 
     private fun writeWork(
         record: WorkRecord,
         existing: WorkRow?,
     ): Long {
+        val localGenres =
+            if (existing == null) {
+                emptyList()
+            } else {
+                queries.genresByWork(existing.id).executeAsList()
+            }
+
+        val genres =
+            if (existing == null || localGenres.isEmpty()) {
+                record.metadata.genres
+            } else {
+                localGenres
+            }
+
         val workId =
             if (existing == null) {
                 insertWork(record)
@@ -194,7 +274,7 @@ internal class LibraryRestoreWriter(
                 updateWork(record, existing)
             }
 
-        replaceGenres(workId, record.metadata.genres)
+        replaceGenres(workId, genres)
 
         return workId
     }
@@ -242,23 +322,74 @@ internal class LibraryRestoreWriter(
     ): Long {
         val work = record.work
         val metadata = record.metadata
+        val (kind, restoredContentTypeLocked) =
+            resolveRestoredType(existing = existing, metadata = metadata, incomingKind = work.kind)
+        val title = existing.title.takeIf { it.isNotBlank() } ?: work.title
+        val hasIncomingScanlatorFields =
+            metadata.scanlatorPriority != null ||
+                metadata.smartMergeMode != 0 ||
+                metadata.preferredTracker != 0
 
-        // Preserve local v4 fields of an existing work until A4 extends the .tachibk codec.
-        queries.updateWork(
-            title = work.title,
+        queries.updateRestoredWork(
+            title = title,
+            kind = kind,
             favorite = work.isFavorite,
-            artist = metadata.artist,
-            author = metadata.author,
-            description = metadata.description,
-            status = metadata.status.toLong(),
-            thumbnail_url = metadata.thumbnailUrl,
+            artist = existing.artist ?: metadata.artist,
+            author = existing.author ?: metadata.author,
+            description = existing.description ?: metadata.description,
+            status = existing.status,
+            thumbnail_url = existing.thumbnail_url ?: metadata.thumbnailUrl,
             date_added = metadata.dateAdded,
             chapter_flags = metadata.chapterFlags.toLong(),
             viewer_flags = metadata.viewerFlags.toLong(),
+            last_update = existing.last_update,
+            initialized = existing.initialized,
+            hide_title = existing.hide_title,
+            filtered_scanlators =
+                mergeFilteredScanlators(
+                    local = existing.filtered_scanlators,
+                    incoming = metadata.filteredScanlators,
+                ),
+            scanlator_priority =
+                if (hasIncomingScanlatorFields) {
+                    metadata.scanlatorPriority
+                } else {
+                    existing.scanlator_priority
+                },
+            smart_merge_mode =
+                if (hasIncomingScanlatorFields) {
+                    metadata.smartMergeMode.toLong()
+                } else {
+                    existing.smart_merge_mode
+                },
+            preferred_tracker =
+                if (hasIncomingScanlatorFields) {
+                    metadata.preferredTracker.toLong()
+                } else {
+                    existing.preferred_tracker
+                },
+            update_strategy = existing.update_strategy,
+            memo = existing.memo,
+            content_type_locked = restoredContentTypeLocked,
             id = existing.id,
         )
 
         return existing.id
+    }
+
+    private fun resolveRestoredType(
+        existing: WorkRow,
+        metadata: WorkMetadata,
+        incomingKind: MediaKind,
+    ): Pair<String, Boolean> {
+        val isIncomingUnlockedManga = !metadata.isContentTypeLocked && incomingKind == MediaKind.MANGA
+        val isKeepingLocalType = existing.content_type_locked || isIncomingUnlockedManga
+
+        return if (isKeepingLocalType) {
+            existing.kind to existing.content_type_locked
+        } else {
+            incomingKind.name to metadata.isContentTypeLocked
+        }
     }
 
     private fun replaceGenres(
@@ -287,44 +418,13 @@ internal class LibraryRestoreWriter(
             val details = detailsByPath[chapter.path]
 
             if (stored == null) {
-                val extended = details ?: ChapterRecord(path = chapter.path, title = chapter.title)
-
-                queries.insertChapterRecord(
-                    work_id = workId,
-                    path = chapter.path,
-                    title = chapter.title,
-                    source_order = chapter.sourceOrder,
-                    position = chapter.position.index,
-                    read = chapter.isRead,
-                    bookmarked = chapter.isBookmarked,
-                    scanlator = extended.scanlator,
-                    bookmark_color = extended.bookmarkColor.toLong(),
-                    blacklisted = extended.isBlacklisted,
-                    date_fetch = extended.dateFetch,
-                    date_upload = extended.dateUpload,
-                    pages_left = extended.pagesLeft,
-                    chapter_number = extended.chapterNumber,
-                    memo = extended.memo,
-                )
+                insertRestoredChapter(workId = workId, chapter = chapter, details = details)
             } else {
-                val extended = details ?: mapChapterRecord(stored)
-
-                queries.updateChapterRecord(
-                    title = chapter.title,
-                    source_order = chapter.sourceOrder,
-                    position = maxOf(a = stored.position, b = chapter.position.index),
-                    read = stored.read || chapter.isRead,
-                    bookmarked = stored.bookmarked || chapter.isBookmarked,
-                    scanlator = extended.scanlator,
-                    bookmark_color = extended.bookmarkColor.toLong(),
-                    blacklisted = extended.isBlacklisted,
-                    date_fetch = extended.dateFetch,
-                    date_upload = extended.dateUpload,
-                    pages_left = extended.pagesLeft,
-                    chapter_number = extended.chapterNumber,
-                    memo = extended.memo,
-                    work_id = workId,
-                    path = chapter.path,
+                updateRestoredChapter(
+                    workId = workId,
+                    stored = stored,
+                    chapter = chapter,
+                    details = details,
                 )
             }
         }
@@ -332,13 +432,85 @@ internal class LibraryRestoreWriter(
         return record.chapters.size
     }
 
+    private fun insertRestoredChapter(
+        workId: Long,
+        chapter: DomainChapter,
+        details: ChapterRecord?,
+    ) {
+        val extended =
+            details ?: ChapterRecord(
+                path = chapter.path,
+                title = chapter.title,
+                sourceOrder = chapter.sourceOrder,
+                position = chapter.position.index,
+                isRead = chapter.isRead,
+                isBookmarked = chapter.isBookmarked,
+            )
+
+        queries.insertChapterRecord(
+            work_id = workId,
+            path = chapter.path,
+            title = chapter.title,
+            source_order = chapter.sourceOrder,
+            position = chapter.position.index,
+            read = chapter.isRead,
+            bookmarked = chapter.isBookmarked,
+            scanlator = extended.scanlator,
+            bookmark_color = extended.bookmarkColor.toLong(),
+            blacklisted = extended.isBlacklisted,
+            date_fetch = extended.dateFetch,
+            date_upload = extended.dateUpload,
+            pages_left = extended.pagesLeft,
+            chapter_number = extended.chapterNumber,
+            memo = extended.memo,
+        )
+    }
+
+    private fun updateRestoredChapter(
+        workId: Long,
+        stored: ChapterRow,
+        chapter: DomainChapter,
+        details: ChapterRecord?,
+    ) {
+        val local = mapChapterRecord(stored)
+        val position = maxOf(a = stored.position, b = chapter.position.index)
+        val isRead = stored.read || chapter.isRead || details?.isRead == true
+        val isBookmarked = stored.bookmarked || chapter.isBookmarked || details?.isBookmarked == true
+        val bookmarkColor =
+            if (local.bookmarkColor != 0) {
+                local.bookmarkColor
+            } else {
+                details?.bookmarkColor ?: 0
+            }
+
+        val isBlacklisted = local.isBlacklisted || details?.isBlacklisted == true
+
+        queries.updateChapterRecord(
+            title = local.title,
+            source_order = local.sourceOrder,
+            position = position,
+            read = isRead,
+            bookmarked = isBookmarked,
+            scanlator = local.scanlator,
+            bookmark_color = bookmarkColor.toLong(),
+            blacklisted = isBlacklisted,
+            date_fetch = local.dateFetch,
+            date_upload = local.dateUpload,
+            pages_left = local.pagesLeft,
+            chapter_number = local.chapterNumber,
+            memo = local.memo,
+            work_id = workId,
+            path = chapter.path,
+        )
+    }
+
     private fun restoreHighlights(
         workId: Long,
         workKey: WorkKey,
         highlights: List<HighlightRecord>,
         ignored: MutableList<RestoreIssue>,
-    ) {
-        if (highlights.isEmpty()) return
+    ): Int {
+        if (highlights.isEmpty()) return 0
 
         val existing =
             queries
@@ -351,6 +523,8 @@ internal class LibraryRestoreWriter(
                         third = row.end.toInt(),
                     )
                 }
+
+        var restored = 0
 
         for (highlight in highlights) {
             val isChapterStored =
@@ -368,41 +542,60 @@ internal class LibraryRestoreWriter(
                         location = workLocation(workKey.sourceId, workKey.path),
                         reason = "missing chapter ${highlight.chapterPath} for highlight",
                     )
-            } else if (existing.add(key)) {
-                queries.insertHighlight(
-                    work_id = workId,
-                    chapter_path = highlight.chapterPath,
-                    start = highlight.start.toLong(),
-                    end = highlight.end.toLong(),
-                    text = highlight.text,
-                    color = highlight.color.toLong(),
-                    note = highlight.note,
-                    date_created = highlight.dateCreated,
-                )
+            } else {
+                restored += 1
+
+                if (existing.add(key)) {
+                    queries.insertHighlight(
+                        work_id = workId,
+                        chapter_path = highlight.chapterPath,
+                        start = highlight.start.toLong(),
+                        end = highlight.end.toLong(),
+                        text = highlight.text,
+                        color = highlight.color.toLong(),
+                        note = highlight.note,
+                        date_created = highlight.dateCreated,
+                    )
+                }
             }
         }
+
+        return restored
     }
 
     private fun restoreMergedMembers(
         record: WorkRecord,
         ignored: MutableList<RestoreIssue>,
-    ) {
-        if (record.mergedMembers.isEmpty()) return
+    ): Int {
+        if (record.mergedMembers.isEmpty()) return 0
 
         val mergeWork = queries.workByKey(record.work.key.sourceId, record.work.key.path).executeAsOneOrNull()
 
-        if (mergeWork == null) {
+        return if (mergeWork == null) {
             ignored +=
                 RestoreIssue(
                     location = workLocation(record.work.key.sourceId, record.work.key.path),
                     reason = "missing merge work for merged members",
                 )
+            0
+        } else {
+            var restored = 0
+            val seen = mutableSetOf<WorkKey>()
 
-            return
-        }
+            for (member in record.mergedMembers) {
+                if (!seen.add(member.memberKey)) {
+                    ignored +=
+                        RestoreIssue(
+                            location = workLocation(mergeWork.source_id, mergeWork.path),
+                            reason = "duplicate merged member ${member.memberKey.sourceId}:${member.memberKey.path}",
+                        )
+                    continue
+                }
 
-        for (member in record.mergedMembers) {
-            restoreMergedMember(mergeWork = mergeWork, member = member, ignored = ignored)
+                restored += restoreMergedMember(mergeWork = mergeWork, member = member, ignored = ignored)
+            }
+
+            restored
         }
     }
 
@@ -410,45 +603,107 @@ internal class LibraryRestoreWriter(
         mergeWork: WorkRow,
         member: MergedMemberRecord,
         ignored: MutableList<RestoreIssue>,
-    ) {
+    ): Int {
         val location = workLocation(mergeWork.source_id, mergeWork.path)
-        val memberWork = queries.workByKey(member.memberKey.sourceId, member.memberKey.path).executeAsOneOrNull()
+        val rejection = mergedMemberRejectionReason(mergeWork = mergeWork, member = member)
 
-        if (memberWork == null) {
+        if (rejection != null) {
+            ignored += RestoreIssue(location = location, reason = rejection)
+
+            return 0
+        }
+
+        val memberWork = findOrCreateMemberWork(mergeWork = mergeWork, member = member)
+
+        return if (memberWork == null) {
             ignored +=
                 RestoreIssue(
                     location = location,
                     reason = "missing merged member ${member.memberKey.sourceId}:${member.memberKey.path}",
                 )
-        } else if (memberWork.id == mergeWork.id) {
-            ignored +=
-                RestoreIssue(
-                    location = location,
-                    reason = "self merged member ${member.memberKey.sourceId}:${member.memberKey.path}",
-                )
+            0
         } else {
-            val existing =
-                queries
-                    .mergedMemberByKey(merge_id = mergeWork.id, work_id = memberWork.id)
-                    .executeAsOneOrNull()
+            upsertMergedMember(mergeWork = mergeWork, memberWork = memberWork, member = member)
+            1
+        }
+    }
 
-            if (existing == null) {
-                queries.insertMergedMember(
-                    merge_id = mergeWork.id,
-                    work_id = memberWork.id,
-                    priority = member.priority.toLong(),
-                    is_info = member.isInfo,
-                    get_chapter_updates = member.getChapterUpdates,
-                )
-            } else {
-                queries.updateMergedMember(
-                    priority = member.priority.toLong(),
-                    is_info = member.isInfo,
-                    get_chapter_updates = member.getChapterUpdates,
-                    merge_id = mergeWork.id,
-                    work_id = memberWork.id,
-                )
+    private fun mergedMemberRejectionReason(
+        mergeWork: WorkRow,
+        member: MergedMemberRecord,
+    ): String? =
+        when {
+            member.memberKey.path.isBlank() -> {
+                "empty merged member url ${member.memberKey.sourceId}:${member.memberKey.path}"
             }
+
+            member.memberKey.sourceId == mergeWork.source_id && member.memberKey.path == mergeWork.path -> {
+                "self merged member ${member.memberKey.sourceId}:${member.memberKey.path}"
+            }
+
+            else -> {
+                null
+            }
+        }
+
+    private fun findOrCreateMemberWork(
+        mergeWork: WorkRow,
+        member: MergedMemberRecord,
+    ): WorkRow? {
+        val existing =
+            queries
+                .workByKey(member.memberKey.sourceId, member.memberKey.path)
+                .executeAsOneOrNull()
+
+        if (existing != null) return existing
+
+        queries.insertWork(
+            source_id = member.memberKey.sourceId,
+            path = member.memberKey.path,
+            title = member.title,
+            kind = member.kind?.name ?: mergeWork.kind,
+            favorite = false,
+            artist = null,
+            author = null,
+            description = null,
+            status = 0,
+            thumbnail_url = member.thumbnailUrl,
+            date_added = 0,
+            chapter_flags = 0,
+            viewer_flags = 0,
+        )
+
+        return queries
+            .workByKey(member.memberKey.sourceId, member.memberKey.path)
+            .executeAsOneOrNull()
+    }
+
+    private fun upsertMergedMember(
+        mergeWork: WorkRow,
+        memberWork: WorkRow,
+        member: MergedMemberRecord,
+    ) {
+        val existing =
+            queries
+                .mergedMemberByKey(merge_id = mergeWork.id, work_id = memberWork.id)
+                .executeAsOneOrNull()
+
+        if (existing == null) {
+            queries.insertMergedMember(
+                merge_id = mergeWork.id,
+                work_id = memberWork.id,
+                priority = member.priority.toLong(),
+                is_info = member.isInfo,
+                get_chapter_updates = member.getChapterUpdates,
+            )
+        } else {
+            queries.updateMergedMember(
+                priority = member.priority.toLong(),
+                is_info = member.isInfo,
+                get_chapter_updates = member.getChapterUpdates,
+                merge_id = mergeWork.id,
+                work_id = memberWork.id,
+            )
         }
     }
 
@@ -487,6 +742,8 @@ internal class LibraryRestoreWriter(
         categoryIds: Map<CategoryKey, Long>,
         ignored: MutableList<RestoreIssue>,
     ) {
+        val resolved = mutableListOf<Long>()
+
         for (categoryKey in record.categoryKeys) {
             val categoryId = categoryIds[categoryKey]
 
@@ -499,7 +756,17 @@ internal class LibraryRestoreWriter(
                 continue
             }
 
-            queries.insertWorkCategory(work_id = workId, category_id = categoryId)
+            if (categoryId !in resolved) {
+                resolved += categoryId
+            }
+        }
+
+        if (resolved.isNotEmpty()) {
+            queries.deleteWorkMemberships(workId)
+
+            for (categoryId in resolved) {
+                queries.insertWorkCategory(work_id = workId, category_id = categoryId)
+            }
         }
     }
 
@@ -573,6 +840,20 @@ internal class LibraryRestoreWriter(
         return tracking.size
     }
 
+    private fun mergeFilteredScanlators(
+        local: String?,
+        incoming: String?,
+    ): String? {
+        if (incoming.isNullOrBlank()) return local
+
+        val values = scanlators(local) + scanlators(incoming)
+
+        return values.toSet().sorted().joinToString(SCANLATOR_SEPARATOR)
+    }
+
+    private fun scanlators(value: String?): List<String> =
+        if (value.isNullOrBlank()) emptyList() else value.split(SCANLATOR_SEPARATOR).distinct()
+
     private fun workLocation(
         sourceId: Long,
         path: String,
@@ -582,5 +863,19 @@ internal class LibraryRestoreWriter(
         val chapters: Int,
         val history: Int,
         val tracks: Int,
+        val highlights: Int,
+    )
+
+    private companion object {
+        const val SCANLATOR_SEPARATOR = " & "
+    }
+
+    private data class WorkRestoreTotals(
+        val works: Int = 0,
+        val chapters: Int = 0,
+        val history: Int = 0,
+        val tracks: Int = 0,
+        val highlights: Int = 0,
+        val mergedMembers: Int = 0,
     )
 }

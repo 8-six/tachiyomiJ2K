@@ -101,6 +101,97 @@ class LibraryBackupAtomicityTest {
             }
         }
 
+    @Test
+    fun `runtime database failure rolls back preferences and the library and returns failure`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val initialApp = runtimeRollbackAppValues()
+            val initialSource = runtimeRollbackSourceValues()
+            val appStore = InMemoryBackupPreferenceStore(initialApp)
+            val sourceStore = InMemoryBackupPreferenceStore(initialSource)
+            val provider =
+                object : BackupSourcePreferenceProvider {
+                    override fun stores(): Map<String, BackupPreferenceStore> = mapOf("source_5" to sourceStore)
+
+                    override fun store(sourceKey: String): BackupPreferenceStore? =
+                        sourceStore.takeIf { sourceKey == "source_5" }
+                }
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { delegate ->
+                FailingDriver(delegate).use { driver ->
+                    val library = LibraryRepository(TachiDatabase(driver), dispatcher)
+                    val backup =
+                        LibraryBackup(
+                            library = library,
+                            ioDispatcher = dispatcher,
+                            preferenceStore = appStore,
+                            sourcePreferenceProvider = provider,
+                        )
+
+                    driver.disableFailure()
+                    library.restore(seedState())
+                    val before = library.fullSnapshot()
+
+                    driver.failAt(
+                        writeNumber = 3,
+                        failure = { IllegalStateException("Injected runtime database failure") },
+                    )
+                    val result = backup.restoreWithReport(BackupFixtures.stream(runtimeRollbackPayload()))
+
+                    assertTrue(result.isFailure)
+                    assertTrue(result.exceptionOrNull() is IllegalStateException)
+                    assertEquals(before, library.fullSnapshot())
+                    assertEquals(initialApp, appStore.getAll())
+                    assertEquals(initialSource, sourceStore.getAll())
+                }
+            }
+        }
+
+    private fun runtimeRollbackPayload(): LegacyBackup =
+        BackupFixtures.sampleBackup().copy(
+            preferences =
+                listOf(
+                    LegacyPreference("existing", LegacyPreferenceValue.StringValue("new")),
+                    LegacyPreference("added", LegacyPreferenceValue.IntValue(7)),
+                    LegacyPreference(
+                        "library_sorting_mode",
+                        LegacyPreferenceValue.StringValue("DATE_ADDED,ASCENDING"),
+                    ),
+                    LegacyPreference("extension_installer", LegacyPreferenceValue.StringValue("PRIVATE")),
+                    LegacyPreference(
+                        "extension_repos",
+                        LegacyPreferenceValue.StringSetValue(listOf("https://new.test")),
+                    ),
+                    LegacyPreference("extension_repo_metadata", LegacyPreferenceValue.StringValue("{}")),
+                ),
+            sourcePreferences =
+                listOf(
+                    LegacySourcePreferences(
+                        sourceKey = "source_5",
+                        prefs =
+                            listOf(
+                                LegacyPreference("existing", LegacyPreferenceValue.IntValue(9)),
+                                LegacyPreference("added", LegacyPreferenceValue.BooleanValue(true)),
+                            ),
+                    ),
+                ),
+        )
+
+    private fun runtimeRollbackAppValues(): Map<String, BackupPreferenceValue> =
+        mapOf(
+            "existing" to BackupPreferenceValue.StringValue("old"),
+            "library_sorting_mode" to BackupPreferenceValue.IntValue(2),
+            "extension_installer" to BackupPreferenceValue.StringValue("SHIZUKU"),
+            "extension_repos" to BackupPreferenceValue.StringSetValue(setOf("https://old.test")),
+            "untouched" to BackupPreferenceValue.LongValue(42L),
+        )
+
+    private fun runtimeRollbackSourceValues(): Map<String, BackupPreferenceValue> =
+        mapOf(
+            "existing" to BackupPreferenceValue.IntValue(2),
+            "untouched" to BackupPreferenceValue.StringValue("keep"),
+        )
+
     private fun seedState(): LibraryState =
         LibraryState(
             categories = listOf(CategoryRecord(name = "Keep", kind = MediaKind.MANGA, order = 1)),

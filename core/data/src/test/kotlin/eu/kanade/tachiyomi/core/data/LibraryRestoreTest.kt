@@ -21,7 +21,7 @@ class LibraryRestoreTest {
     private val memberKey = WorkKey(sourceId = 2L, path = "/member")
 
     @Test
-    fun `restoring existing work keeps local v4 fields and updates backup fields`() =
+    fun `restoring existing work keeps local metadata and applies backup favorite and flags`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
 
@@ -59,13 +59,14 @@ class LibraryRestoreTest {
                 val stored = checkNotNull(library.getWorkMetadata(mergeKey))
 
                 assertEquals(0, summary.ignored.size)
-                assertBackupFieldsUpdated(title = work.title, favorite = work.favorite, metadata = stored)
+                assertLocalMetadataPreserved(title = work.title, favorite = work.favorite, metadata = stored)
+                assertBackupFieldsApplied(metadata = stored)
                 assertLocalV4FieldsPreserved(stored)
             }
         }
 
     @Test
-    fun `rejected kind work does not restore merged members`() =
+    fun `an existing unlocked novel keeps its kind when the backup is an unlocked manga`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
 
@@ -74,29 +75,55 @@ class LibraryRestoreTest {
                 val queries = database.libraryQueries
 
                 queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/merge", kind = MediaKind.NOVEL))
-                queries.insertWorkRow(WorkSeed(sourceId = 2L, path = "/member"))
-                val state =
-                    LibraryState(
-                        works =
-                            listOf(
-                                WorkRecord(
-                                    work =
-                                        Work(
-                                            key = mergeKey,
-                                            title = "Merge",
-                                            kind = MediaKind.MANGA,
-                                            isFavorite = true,
-                                        ),
-                                    mergedMembers = listOf(MergedMemberRecord(memberKey = memberKey)),
-                                ),
-                            ),
-                    )
-                val summary = LibraryRepository(database, dispatcher).restore(state)
-                val issue = summary.ignored.single()
+                val summary = LibraryRepository(database, dispatcher).restore(lockedTypeState(locked = false))
+                val stored = queries.workByKey(source_id = 1L, path = "/merge").executeAsOne()
 
-                assertEquals(0, summary.restoredWorks)
-                assertTrue(issue.reason.contains("differs from backup kind"))
-                assertTrue(MergeRepository(database, dispatcher).getMembers(mergeKey).isEmpty())
+                assertEquals(1, summary.restoredWorks)
+                assertEquals(0, summary.ignored.size)
+                assertEquals(MediaKind.NOVEL.name, stored.kind)
+                assertFalse(stored.content_type_locked)
+            }
+        }
+
+    @Test
+    fun `a locked manga backup changes an existing novel kind`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+
+                queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/merge", kind = MediaKind.NOVEL))
+                val summary = LibraryRepository(database, dispatcher).restore(lockedTypeState(locked = true))
+                val stored = queries.workByKey(source_id = 1L, path = "/merge").executeAsOne()
+
+                assertEquals(1, summary.restoredWorks)
+                assertEquals(MediaKind.MANGA.name, stored.kind)
+                assertTrue(stored.content_type_locked)
+            }
+        }
+
+    @Test
+    fun `a locked existing novel keeps its kind over a locked manga backup`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+
+                val workId =
+                    database.libraryQueries.insertWorkRow(
+                        WorkSeed(sourceId = 1L, path = "/merge", kind = MediaKind.NOVEL),
+                    )
+
+                database.libraryQueries.updateWorkContentTypeLocked(content_type_locked = true, id = workId)
+                val summary = LibraryRepository(database, dispatcher).restore(lockedTypeState(locked = true))
+                val stored = database.libraryQueries.workByKey(source_id = 1L, path = "/merge").executeAsOne()
+
+                assertEquals(1, summary.restoredWorks)
+                assertEquals(MediaKind.NOVEL.name, stored.kind)
+                assertTrue(stored.content_type_locked)
             }
         }
 
@@ -253,6 +280,23 @@ class LibraryRestoreTest {
                 ),
         )
 
+    private fun lockedTypeState(locked: Boolean): LibraryState =
+        LibraryState(
+            works =
+                listOf(
+                    WorkRecord(
+                        work =
+                            Work(
+                                key = mergeKey,
+                                title = "Merge",
+                                kind = MediaKind.MANGA,
+                                isFavorite = true,
+                            ),
+                        metadata = WorkMetadata(isContentTypeLocked = locked),
+                    ),
+                ),
+        )
+
     private fun localV4Metadata(): WorkMetadata =
         WorkMetadata(
             author = "Old author",
@@ -289,19 +333,22 @@ class LibraryRestoreTest {
             viewerFlags = 5,
         )
 
-    private fun assertBackupFieldsUpdated(
+    private fun assertLocalMetadataPreserved(
         title: String,
         favorite: Boolean,
         metadata: WorkMetadata,
     ) {
-        assertEquals("Restored title", title)
+        assertEquals("Old title", title)
         assertFalse(favorite)
-        assertEquals("New author", metadata.author)
-        assertEquals("New artist", metadata.artist)
-        assertEquals("New description", metadata.description)
-        assertEquals(listOf("New genre"), metadata.genres)
-        assertEquals(2, metadata.status)
-        assertEquals("https://example.test/new", metadata.thumbnailUrl)
+        assertEquals("Old author", metadata.author)
+        assertEquals("Old artist", metadata.artist)
+        assertEquals("Old description", metadata.description)
+        assertEquals(listOf("Old genre"), metadata.genres)
+        assertEquals(1, metadata.status)
+        assertEquals("https://example.test/old", metadata.thumbnailUrl)
+    }
+
+    private fun assertBackupFieldsApplied(metadata: WorkMetadata) {
         assertEquals(20L, metadata.dateAdded)
         assertEquals(4, metadata.chapterFlags)
         assertEquals(5, metadata.viewerFlags)

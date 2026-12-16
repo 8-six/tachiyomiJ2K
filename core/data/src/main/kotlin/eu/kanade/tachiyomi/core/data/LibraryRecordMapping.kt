@@ -116,4 +116,7 @@ internal fun mapMergedMemberRecord(row: MergedMembers): MergedMemberRecord =
         priority = row.priority.toInt(),
         isInfo = row.is_info,
         getChapterUpdates = row.get_chapter_updates,
+        title = row.member_title,
+        thumbnailUrl = row.member_thumbnail_url,
+        kind = MediaKind.valueOf(row.member_kind),
     )

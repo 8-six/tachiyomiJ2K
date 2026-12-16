@@ -8,6 +8,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.backup.BackupSourceNameProvider
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseImport
@@ -17,10 +18,15 @@ import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
+import eu.kanade.tachiyomi.data.backup.AndroidBackupPreferenceStore
+import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
+import eu.kanade.tachiyomi.source.local.LocalSource
+import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
 
 @BindingContainer
@@ -82,10 +88,24 @@ object DatabaseBindings {
     fun bindMigrationStore(repository: MigrationRepository): MigrationStore = repository
 
     @Provides
+    @SingleIn(AppScope::class)
     fun provideLibraryBackup(
+        application: Application,
         library: LibraryRepository,
+        sourceRegistry: SourceRegistry,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): LibraryBackup = LibraryBackup(library, ioDispatcher)
+    ): LibraryBackup =
+        LibraryBackup(
+            library = library,
+            ioDispatcher = ioDispatcher,
+            preferenceStore = AndroidBackupPreferenceStore(AndroidPreferenceStore(application)),
+            sourcePreferenceProvider = AndroidBackupSourcePreferenceProvider(application, sourceRegistry),
+            sourceNameProvider =
+                BackupSourceNameProvider { sourceId ->
+                    sourceRegistry.get(sourceId)?.name
+                        ?: LocalSourceStrings().sourceName.takeIf { sourceId == LocalSource.ID }
+                },
+        )
 
     @Provides
     @SingleIn(AppScope::class)

@@ -37,6 +37,8 @@ interface PreferenceStore {
 
     fun clear()
 
+    fun removeAll(keys: Set<String>)
+
     fun writeAll(values: Map<String, PreferenceValue>)
 }
 

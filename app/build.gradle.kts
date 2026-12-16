@@ -78,6 +78,7 @@ dependencies {
     implementation(projects.core.download)
     implementation(projects.core.extension)
     implementation(projects.core.network)
+    implementation(projects.core.preferences)
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
     implementation(projects.feature.migration)

@@ -140,6 +140,13 @@ class AndroidPreferenceStoreTest {
         assertEquals(1.5f, store.getFloat("float", 0f).get())
         assertEquals("text", store.getString(key = "string", defaultValue = "").get())
         assertEquals(setOf("a"), store.getStringSet("set", emptySet()).get())
+
+        store.removeAll(setOf("boolean", "missing"))
+
+        assertFalse(store.getAll().containsKey("boolean"))
+        assertEquals("text", store.getString(key = "string", defaultValue = "").get())
+        store.removeAll(emptySet())
+        assertTrue(store.getAll().containsKey("string"))
     }
 
     @Test

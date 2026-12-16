@@ -7,6 +7,29 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Full J2K backup and restore in `:core:backup`, `:core:data`, `:core:database`, `:core:preferences`
+  and `:app`: protobuf wire models carry every J2K field number plus Tachi-only custom cover and
+  genre override fields (1000/1001), with `BackupConst` flags, backup filename and regex, generated
+  schema and debug info. Export and restore honor category, chapter, history, tracking, custom info,
+  read-not-in-library, app, extension-repo, source and private-preference flags; preferences use
+  typed batches and the J2K conversions (`library_sorting_mode`, the five Mihon Long-to-Int keys and
+  `extension_installer`), omit `__PRIVATE_` keys unless requested, keep extension repository keys
+  separate and validate `source_<digits>` stores. Restore validates gzip or raw protobuf input
+  against a 32 MiB cap, remaps legacy field-0 `brokenSources`/`brokenHistory` messages so non-empty
+  backups decode, applies preferences before one database transaction, and rolls back both the
+  database and every accepted preference key (including removing keys that were absent before) when
+  either side fails; runtime and Android/desktop SQLite failures return `Result.failure` while
+  cancellation is rethrown. It reports skipped items, preserves local metadata, progress and
+  content-type locks, restores category parents, highlights, merged members, custom info and covers,
+  and repeats idempotently. `BackupPreferenceStore` and `PreferenceStore` gain `removeAll` for
+  key-absence rollback. Tests: `BackupFormatTest` (9), `LibraryBackupPreferencesTest` (8),
+  `LibraryBackupFlagsTest` (5), `LibraryBackupInputTest` (3), `LibraryBackupCustomInfoTest` (5),
+  `LibraryBackupValidationTest` (2), `LibraryBackupAtomicityTest` (4), `LibraryBackupRoundTripTest`
+  (2), `LibraryBackupTest` (3), `AndroidBackupPreferenceStoreTest` (2),
+  `AndroidBackupSourcePreferenceProviderTest` (1), plus existing `:core:data` restore tests; JVM
+  only, no device run or real J2K file verified (`RealLegacyBackupTest` skipped without
+  `TACHI_J2K_BACKUP`).
+
 - Typed preferences module (`:core:preferences`): `Preferences` exposes typed `Preference<T>`
   accessors for Boolean, Int, Long, Float, String and StringSet with synchronous reads, writes
   through one `SharedPreferences.Editor.apply()`, and `changes()` flows that emit the current value,

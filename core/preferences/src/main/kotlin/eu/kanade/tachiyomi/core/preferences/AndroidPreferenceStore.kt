@@ -90,6 +90,20 @@ class AndroidPreferenceStore(
         sharedPreferences.edit().clear().apply()
     }
 
+    override fun removeAll(keys: Set<String>) {
+        if (keys.isEmpty()) {
+            return
+        }
+
+        val editor = sharedPreferences.edit()
+
+        for (key in keys) {
+            editor.remove(key)
+        }
+
+        editor.apply()
+    }
+
     override fun writeAll(values: Map<String, PreferenceValue>) {
         if (values.isEmpty()) {
             return

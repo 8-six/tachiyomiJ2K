@@ -267,7 +267,7 @@ class LibraryBackupCustomInfoTest {
         }
 
     private fun insertWork(database: TachiDatabase): Long {
-        database.libraryQueries.insertWork(
+        database.libraryQueries.insertWorkRecord(
             source_id = 10,
             path = "/m",
             title = "Original",
@@ -281,6 +281,16 @@ class LibraryBackupCustomInfoTest {
             date_added = 100,
             chapter_flags = 0,
             viewer_flags = 0,
+            last_update = 0,
+            initialized = true,
+            hide_title = false,
+            filtered_scanlators = null,
+            scanlator_priority = null,
+            smart_merge_mode = 0,
+            preferred_tracker = 0,
+            update_strategy = 0,
+            memo = "{}",
+            content_type_locked = false,
         )
 
         return database.libraryQueries

@@ -1,1 +1,6 @@
-{"users":{"key":"fake-algolia-users-key","index":"production_users"},"posts":{"key":"fake-algolia-posts-key","index":"production_posts"},"media":{"key":"fake-algolia-key","index":"production_media"},"groups":{"key":"fake-algolia-groups-key","index":"production_groups"}}
+{
+  "users": { "key": "fake-algolia-users-key", "index": "production_users" },
+  "posts": { "key": "fake-algolia-posts-key", "index": "production_posts" },
+  "media": { "key": "fake-algolia-key", "index": "production_media" },
+  "groups": { "key": "fake-algolia-groups-key", "index": "production_groups" }
+}

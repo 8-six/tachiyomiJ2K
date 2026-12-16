@@ -1,1 +1,11 @@
-{"data":{"SaveMediaListEntry":{"id":987654,"status":"COMPLETED","progress":1100,"startedAt":{"year":2024,"month":3,"day":5},"completedAt":{"year":2026,"month":12,"day":15}}}}
+{
+  "data": {
+    "SaveMediaListEntry": {
+      "id": 987654,
+      "status": "COMPLETED",
+      "progress": 1100,
+      "startedAt": { "year": 2024, "month": 3, "day": 5 },
+      "completedAt": { "year": 2026, "month": 12, "day": 15 }
+    }
+  }
+}

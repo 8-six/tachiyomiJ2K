@@ -1,1 +1,9 @@
-{"errors":[{"message":"Validation error of type FieldUndefined: Field 'nope' in type 'Media' is undefined","locations":[{"line":4,"column":1}]}],"data":null}
+{
+  "errors": [
+    {
+      "message": "Validation error of type FieldUndefined: Field 'nope' in type 'Media' is undefined",
+      "locations": [{ "line": 4, "column": 1 }]
+    }
+  ],
+  "data": null
+}

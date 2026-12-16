@@ -1,1 +1,20 @@
-{"data":{"Page":{"media":[{"id":86635,"title":{"userPreferred":"Mushoku Tensei: Isekai Ittara Honki Dasu"},"coverImage":{"large":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx86635-kO8E2bBFl6nW.jpg"},"format":"NOVEL","status":"FINISHED","chapters":286,"description":"A 34-year-old NEET is reincarnated into a world of magic.","startDate":{"year":2012,"month":11,"day":22}}]}}}
+{
+  "data": {
+    "Page": {
+      "media": [
+        {
+          "id": 86635,
+          "title": { "userPreferred": "Mushoku Tensei: Isekai Ittara Honki Dasu" },
+          "coverImage": {
+            "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx86635-kO8E2bBFl6nW.jpg"
+          },
+          "format": "NOVEL",
+          "status": "FINISHED",
+          "chapters": 286,
+          "description": "A 34-year-old NEET is reincarnated into a world of magic.",
+          "startDate": { "year": 2012, "month": 11, "day": 22 }
+        }
+      ]
+    }
+  }
+}

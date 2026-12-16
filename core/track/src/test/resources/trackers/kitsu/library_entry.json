@@ -1,1 +1,61 @@
-{"data":[{"id":"98765432","type":"libraryEntries","links":{"self":"https://kitsu.io/api/edge/library-entries/98765432"},"attributes":{"createdAt":"2024-01-10T12:00:00.000Z","updatedAt":"2026-11-02T20:15:33.000Z","status":"on_hold","progress":57,"volumesOwned":0,"reconsuming":false,"reconsumeCount":0,"notes":null,"private":true,"reactionSkipped":"unskipped","progressedAt":"2026-11-02T20:15:33.000Z","startedAt":"2024-01-15T00:00:00.000Z","finishedAt":null,"rating":"7.0","ratingTwenty":14},"relationships":{"manga":{"links":{"self":"https://kitsu.io/api/edge/library-entries/98765432/relationships/manga","related":"https://kitsu.io/api/edge/library-entries/98765432/manga"},"data":{"type":"manga","id":"70681"}}}}],"included":[{"id":"70681","type":"manga","links":{"self":"https://kitsu.io/api/edge/manga/70681"},"attributes":{"slug":"the-extra-s-academy-survival-guide","synopsis":"I possessed a third-rate extra villain character in my favorite game.","canonicalTitle":"The Extra's Academy Survival Guide","startDate":"2023-12-28","endDate":null,"subtype":"manhwa","status":"current","posterImage":{"original":"https://media.kitsu.app/manga/70681/poster_image/71b4c9039fba208179d0475c4b3b466b.jpg"},"chapterCount":120,"volumeCount":null,"mangaType":"manhwa"}}],"meta":{"statusCounts":{"onHold":1},"count":1},"links":{"first":"https://kitsu.io/api/edge/library-entries?filter%5Bid%5D=98765432&include=manga&page%5Blimit%5D=10&page%5Boffset%5D=0"}}
+{
+  "data": [
+    {
+      "id": "98765432",
+      "type": "libraryEntries",
+      "links": { "self": "https://kitsu.io/api/edge/library-entries/98765432" },
+      "attributes": {
+        "createdAt": "2024-01-10T12:00:00.000Z",
+        "updatedAt": "2026-11-02T20:15:33.000Z",
+        "status": "on_hold",
+        "progress": 57,
+        "volumesOwned": 0,
+        "reconsuming": false,
+        "reconsumeCount": 0,
+        "notes": null,
+        "private": true,
+        "reactionSkipped": "unskipped",
+        "progressedAt": "2026-11-02T20:15:33.000Z",
+        "startedAt": "2024-01-15T00:00:00.000Z",
+        "finishedAt": null,
+        "rating": "7.0",
+        "ratingTwenty": 14
+      },
+      "relationships": {
+        "manga": {
+          "links": {
+            "self": "https://kitsu.io/api/edge/library-entries/98765432/relationships/manga",
+            "related": "https://kitsu.io/api/edge/library-entries/98765432/manga"
+          },
+          "data": { "type": "manga", "id": "70681" }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "70681",
+      "type": "manga",
+      "links": { "self": "https://kitsu.io/api/edge/manga/70681" },
+      "attributes": {
+        "slug": "the-extra-s-academy-survival-guide",
+        "synopsis": "I possessed a third-rate extra villain character in my favorite game.",
+        "canonicalTitle": "The Extra's Academy Survival Guide",
+        "startDate": "2023-12-28",
+        "endDate": null,
+        "subtype": "manhwa",
+        "status": "current",
+        "posterImage": {
+          "original": "https://media.kitsu.app/manga/70681/poster_image/71b4c9039fba208179d0475c4b3b466b.jpg"
+        },
+        "chapterCount": 120,
+        "volumeCount": null,
+        "mangaType": "manhwa"
+      }
+    }
+  ],
+  "meta": { "statusCounts": { "onHold": 1 }, "count": 1 },
+  "links": {
+    "first": "https://kitsu.io/api/edge/library-entries?filter%5Bid%5D=98765432&include=manga&page%5Blimit%5D=10&page%5Boffset%5D=0"
+  }
+}

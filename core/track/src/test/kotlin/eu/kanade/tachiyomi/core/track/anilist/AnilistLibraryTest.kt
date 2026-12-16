@@ -360,7 +360,7 @@ class AnilistLibraryTest {
     @Test
     fun `malformed JSON is an invalid response`() =
         runTest {
-            server.enqueue(json("malformed.json"))
+            server.enqueue(json("malformed.txt"))
             val anilist = AnilistTestSupport.service(server, store)
 
             val error = ioFailure { anilist.search("one piece") }

@@ -1,1 +1,38 @@
-{"data":{"id":"98765433","type":"libraryEntries","links":{"self":"https://kitsu.io/api/edge/library-entries/98765433"},"attributes":{"createdAt":"2026-12-16T10:00:00.000Z","updatedAt":"2026-12-16T10:00:00.000Z","status":"current","progress":3,"volumesOwned":0,"reconsuming":false,"reconsumeCount":0,"notes":null,"private":false,"reactionSkipped":"unskipped","progressedAt":"2026-12-16T10:00:00.000Z","startedAt":null,"finishedAt":null,"rating":null,"ratingTwenty":null},"relationships":{"user":{"links":{"self":"https://kitsu.io/api/edge/library-entries/98765433/relationships/user","related":"https://kitsu.io/api/edge/library-entries/98765433/user"}},"media":{"links":{"self":"https://kitsu.io/api/edge/library-entries/98765433/relationships/media","related":"https://kitsu.io/api/edge/library-entries/98765433/media"}}}}}
+{
+  "data": {
+    "id": "98765433",
+    "type": "libraryEntries",
+    "links": { "self": "https://kitsu.io/api/edge/library-entries/98765433" },
+    "attributes": {
+      "createdAt": "2026-12-16T10:00:00.000Z",
+      "updatedAt": "2026-12-16T10:00:00.000Z",
+      "status": "current",
+      "progress": 3,
+      "volumesOwned": 0,
+      "reconsuming": false,
+      "reconsumeCount": 0,
+      "notes": null,
+      "private": false,
+      "reactionSkipped": "unskipped",
+      "progressedAt": "2026-12-16T10:00:00.000Z",
+      "startedAt": null,
+      "finishedAt": null,
+      "rating": null,
+      "ratingTwenty": null
+    },
+    "relationships": {
+      "user": {
+        "links": {
+          "self": "https://kitsu.io/api/edge/library-entries/98765433/relationships/user",
+          "related": "https://kitsu.io/api/edge/library-entries/98765433/user"
+        }
+      },
+      "media": {
+        "links": {
+          "self": "https://kitsu.io/api/edge/library-entries/98765433/relationships/media",
+          "related": "https://kitsu.io/api/edge/library-entries/98765433/media"
+        }
+      }
+    }
+  }
+}

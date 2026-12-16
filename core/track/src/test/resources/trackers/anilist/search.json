@@ -1,1 +1,32 @@
-{"data":{"Page":{"media":[{"id":30013,"title":{"userPreferred":"One Piece"},"coverImage":{"large":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-tZVlfBCHbrNL.jpg"},"format":"MANGA","status":"RELEASING","chapters":null,"description":"Gol D. Roger, a man referred to as the \"Pirate King,\" is set to be executed.<br><br>(Source: Viz Media)","startDate":{"year":1997,"month":7,"day":22}},{"id":87213,"title":{"userPreferred":"One Piece Party"},"coverImage":{"large":"https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx87213-QxIo0Yq1QWkB.jpg"},"format":"ONE_SHOT","status":"FINISHED","chapters":42,"description":null,"startDate":{"year":2014,"month":null,"day":null}}]}}}
+{
+  "data": {
+    "Page": {
+      "media": [
+        {
+          "id": 30013,
+          "title": { "userPreferred": "One Piece" },
+          "coverImage": {
+            "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-tZVlfBCHbrNL.jpg"
+          },
+          "format": "MANGA",
+          "status": "RELEASING",
+          "chapters": null,
+          "description": "Gol D. Roger, a man referred to as the \"Pirate King,\" is set to be executed.<br><br>(Source: Viz Media)",
+          "startDate": { "year": 1997, "month": 7, "day": 22 }
+        },
+        {
+          "id": 87213,
+          "title": { "userPreferred": "One Piece Party" },
+          "coverImage": {
+            "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx87213-QxIo0Yq1QWkB.jpg"
+          },
+          "format": "ONE_SHOT",
+          "status": "FINISHED",
+          "chapters": 42,
+          "description": null,
+          "startDate": { "year": 2014, "month": null, "day": null }
+        }
+      ]
+    }
+  }
+}

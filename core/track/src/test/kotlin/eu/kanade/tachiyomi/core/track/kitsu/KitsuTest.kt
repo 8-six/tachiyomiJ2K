@@ -64,7 +64,7 @@ class KitsuTest {
     @Test
     fun `login exchanges the password for a token and keeps the user id`() =
         runTest {
-            enqueue(token("oauth_token.json"))
+            enqueue(token("oauth_token.txt"))
             enqueue(fixture("users_self.json"))
 
             kitsu.login(username = "reader@example.com", password = "fake-password")
@@ -95,7 +95,7 @@ class KitsuTest {
     @Test
     fun `the token is stored with J2K's field names`() =
         runTest {
-            enqueue(token("oauth_token.json"))
+            enqueue(token("oauth_token.txt"))
             enqueue(fixture("users_self.json"))
 
             kitsu.login(username = "reader", password = "fake-password")
@@ -145,7 +145,7 @@ class KitsuTest {
     @Test
     fun `a login whose user lookup fails logs out and forgets the token`() =
         runTest {
-            enqueue(token("oauth_token.json"))
+            enqueue(token("oauth_token.txt"))
             server.enqueue(MockResponse.Builder().code(HTTP_SERVER_ERROR).build())
 
             assertThrows<TrackerException.Http> { kitsu.login(username = "reader", password = "fake-password") }
@@ -158,7 +158,7 @@ class KitsuTest {
     fun `an expired token is refreshed before the call`() =
         runTest {
             loggedIn(createdAt = 0L)
-            enqueue(token("oauth_token_refreshed.json"))
+            enqueue(token("oauth_token_refreshed.txt"))
             enqueue(fixture("library_entry.json"))
 
             kitsu.refresh(boundTrack())
@@ -577,7 +577,7 @@ class KitsuTest {
     private fun loggedIn(createdAt: Long = Instant.now().epochSecond) {
         store.putString(key = TrackPreferenceKeys.username(TrackerIds.KITSU), value = "reader")
         store.putString(key = TrackPreferenceKeys.password(TrackerIds.KITSU), value = "424242")
-        store.putString(key = TrackPreferenceKeys.token(TrackerIds.KITSU), value = token("oauth_token.json", createdAt))
+        store.putString(key = TrackPreferenceKeys.token(TrackerIds.KITSU), value = token("oauth_token.txt", createdAt))
     }
 
     private fun boundTrack(): Track =

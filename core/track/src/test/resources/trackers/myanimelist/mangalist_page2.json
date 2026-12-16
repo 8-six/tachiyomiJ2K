@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "node": {
+        "id": 9115,
+        "title": "Ookami to Koushinryou",
+        "main_picture": {
+          "medium": "https://cdn.myanimelist.net/images/manga/2/153860.jpg",
+          "large": "https://cdn.myanimelist.net/images/manga/2/153860l.jpg"
+        }
+      },
+      "list_status": {
+        "status": "reading",
+        "is_rereading": false,
+        "num_volumes_read": 3,
+        "num_chapters_read": 0,
+        "score": 7,
+        "updated_at": "2024-03-02T08:00:00+00:00"
+      }
+    }
+  ],
+  "paging": {
+    "previous": "https://api.myanimelist.net/v2/users/@me/mangalist?offset=0&fields=list_status&limit=250"
+  }
+}

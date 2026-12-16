@@ -1877,6 +1877,85 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: no test in this module; the reader task brings them with its tests.
 - **Risk**: none until the reader exists.
 
+## core:track
+
+### D-141 Trackers are a pure JVM module with immutable tracks
+
+- **J2K**: `TrackService` reads Injekt, `DatabaseHelper` and Android resources, and mutates the
+  `Track` it is given; `updateNewTrackInfo` reads chapters and history inside `add`.
+- **Tachi**: `:core:track` takes a `TrackStore`, an `OkHttpClient` and base URLs in its
+  constructors. `Track` is immutable and every call returns the updated copy. The caller applies
+  `withNewTrackInfo` before `add`, so `add` keeps a completed or planned status and only falls back
+  to the tracker's default otherwise. Status names are `TrackStatusLabel` values that the UI maps to
+  its strings.
+- **Why**: the clients are testable on the JVM against MockWebServer and share no mutable state
+  between coroutines.
+- **Evidence**: `TrackServiceTest` and each tracker's add tests.
+- **Risk**: the app wiring must apply `withNewTrackInfo` before `add`, as J2K did inside it.
+
+### D-142 Tracker client secrets come from the build
+
+- **J2K**: Kitsu, Shikimori and Bangumi keep their client id and secret as source constants.
+- **Tachi**: they take an `OAuthClient` from the app, which reads it from the build secrets. Without
+  one, login throws `TrackerException.NotConfigured` and sends nothing. Public client ids without a
+  secret (AniList, MyAnimeList) stay in the source.
+- **Why**: no secret in the repository, and the secret scan stays clean.
+- **Evidence**: each tracker's `NotConfigured` test; `gitleaks dir core/track` finds nothing.
+- **Risk**: a build without the secrets cannot log in to those trackers.
+
+### D-143 OAuth logins check the redirect and its state
+
+- **J2K**: the login activity takes `code` or `access_token` from any redirect to the scheme.
+- **Tachi**: each login creates an `OAuthRequest` (random `state`, PKCE verifier). The redirect must
+  match the tracker's redirect address and carry that `state`, and an `error` fails the login.
+  MyAnimeList keeps J2K's plain PKCE, which is all it supports; its `login(username, password)` path
+  is refused because no verifier exists without the request.
+- **Why**: a forged or replayed redirect cannot log the user in to another account.
+- **Evidence**: `OAuthRedirectTest` and each OAuth tracker's state-mismatch test.
+- **Risk**: none known.
+
+### D-144 Tracker failures are typed and never carry credentials
+
+- **J2K**: failures are plain `Exception`s, some thrown inside OkHttp interceptors, and `!!` on
+  missing JSON fields; responses are sometimes left open.
+- **Tachi**: `TrackerException` (unauthorized, HTTP status, invalid response, not found, OAuth, not
+  configured) names the tracker and the status only. Calls are cancellable, every response is
+  closed, bodies are capped at 8 MiB, decoding errors drop the decoder message that quotes the body,
+  and token classes redact `toString`. Token refresh runs under a lock.
+- **Why**: stability (no crash on OkHttp threads, no leaked connections) and no token in logs.
+- **Evidence**: 401, timeout, cancellation, malformed JSON and redaction tests for every tracker.
+- **Risk**: callers that matched J2K's message text must match the type instead.
+
+### D-145 AniList token expiry is read in milliseconds
+
+- **J2K**: the interceptor multiplied the stored `expires` by 1000, so tokens never expired on the
+  client, and login always assumed one year.
+- **Tachi**: `expires` is read as epoch milliseconds, one minute early; login uses `expires_in` from
+  the redirect, with one year as the fallback. An expired token logs out and fails as unauthorized,
+  as J2K's expired path does.
+- **Why**: J2K's arithmetic bug.
+- **Evidence**: `AnilistLoginTest`.
+- **Risk**: users with a year-old token log in again.
+
+### D-146 MyAnimeList drops the unreachable reread count and labels status 7
+
+- **J2K**: `update` counted a finished reread, but the branch could not run; status 7 (rereading,
+  set by the parser) had no label or library status. Search results lost `start_date`.
+- **Tachi**: the dead branch is gone, status 7 maps to rereading in labels and library status (the
+  picker is unchanged), and the start date is passed through.
+- **Why**: dead code and two J2K bugs.
+- **Evidence**: `MyAnimeListTest` and `MyAnimeListStatusTest`.
+- **Risk**: none known.
+
+### D-147 Kitsu encodes the search query and parses dates thread-safely
+
+- **J2K**: the Algolia query was not URL-encoded, so a title with `&` was cut short, and one
+  `SimpleDateFormat` was shared across threads.
+- **Tachi**: the query is encoded (filters unchanged) and dates use `java.time` in the device zone.
+- **Why**: J2K bugs.
+- **Evidence**: `KitsuTest`, `KitsuMappingTest`.
+- **Risk**: none known.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

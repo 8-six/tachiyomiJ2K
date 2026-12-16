@@ -58,6 +58,7 @@ include(
     ":core:novel",
     ":core:preferences",
     ":core:testing",
+    ":core:track",
     ":core:ui",
     ":feature:library",
     ":feature:manga",

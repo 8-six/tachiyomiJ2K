@@ -73,7 +73,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `core/novel`                                                           | `:core:novel`            | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
 | `core/extension`                                                       | `:core:extension`        | Extension loading, installing and trust                                              |
 | `core/download`                                                        | `:core:download`         | Download layout, index, queue, downloader and offline reading for manga and novel    |
-| `core/track`                                                           | none yet                 | Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates                                  |
+| `core/track`                                                           | `:core:track`            | Tracker clients, OAuth and sync of the nine J2K trackers, as a pure JVM module       |
 | `feature/library`                                                      | `:feature:library`       | Library list and backup import                                                       |
 | `feature/updates`, `feature/history`, `feature/browse`, `feature/more` | none yet                 | Placeholders                                                                         |
 | `feature/manga`                                                        | `:feature:manga`         | Entry details and chapter list                                                       |

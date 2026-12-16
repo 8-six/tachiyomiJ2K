@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- `:core:track` brings the J2K tracker contract and the AniList, MyAnimeList and Kitsu clients as a
+  pure JVM module. Calls are cancellable, responses are size-capped, failures are typed, OAuth
+  logins check the redirect and its `state`, and tokens never reach a log or an exception message.
+  Client secrets come from the build instead of the source.
+
 - `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
   exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
   JVM module. Loading runs on injected dispatchers, source failures are typed, and extracted EPUB

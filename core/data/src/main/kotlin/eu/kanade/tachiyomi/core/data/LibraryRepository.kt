@@ -28,6 +28,11 @@ class LibraryRepository(
 
     fun getLibraryStream(): Flow<List<Work>> = queries.library(::mapWork).asFlow().mapToList(ioDispatcher)
 
+    suspend fun hasFavoriteWorks(): Boolean =
+        withContext(ioDispatcher) {
+            queries.statistics().executeAsOne().library_works > 0L
+        }
+
     suspend fun getLibraryEntries(): List<LibraryEntry> =
         withContext(ioDispatcher) {
             entryReader.entries()

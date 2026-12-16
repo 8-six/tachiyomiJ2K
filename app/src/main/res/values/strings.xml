@@ -19,4 +19,35 @@
         <item quantity="one">%1$d extension has an update</item>
         <item quantity="other">%1$d extensions have updates</item>
     </plurals>
+    <string name="legacy_import_title">Import TachiyomiJ2K library?</string>
+    <string name="legacy_import_body">Found %1$s and %2$s in tachiyomi.db. The old database stays untouched.</string>
+    <string name="legacy_import_action_import">Import</string>
+    <string name="legacy_import_action_not_now">Not now</string>
+    <string name="legacy_import_action_close">Close</string>
+    <string name="legacy_import_checking">Checking for a TachiyomiJ2K library…</string>
+    <string name="legacy_import_importing">Importing library…</string>
+    <string name="legacy_import_done">Imported %1$s, %2$s and %3$s.</string>
+    <string name="legacy_import_failed">Import failed: %1$s</string>
+    <plurals name="legacy_import_works">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="legacy_import_categories">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+    <plurals name="legacy_import_chapters">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
+    <plurals name="legacy_import_ignored">
+        <item quantity="one">%1$d ignored item</item>
+        <item quantity="other">%1$d ignored items</item>
+    </plurals>
+    <string name="legacy_import_error_locked">tachiyomi.db is locked. Close TachiyomiJ2K and try again.</string>
+    <string name="legacy_import_error_corrupt">tachiyomi.db is damaged or not a SQLite database.</string>
+    <string name="legacy_import_error_unsupported_version">tachiyomi.db has unsupported schema version %1$d. Supported versions are 29 and 30.</string>
+    <string name="legacy_import_error_missing_schema">tachiyomi.db is missing required tables or columns.</string>
+    <string name="legacy_import_error_io">Could not access the database files. Check that the file is readable and try again.</string>
+    <string name="legacy_import_error_invalid_data">tachiyomi.db contains data that cannot be imported.</string>
 </resources>

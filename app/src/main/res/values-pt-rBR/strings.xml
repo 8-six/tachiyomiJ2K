@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_title">Bem-vindo ao Tachi</string>
+    <string name="start_subtitle">Estas seções estão a caminho.</string>
+    <string name="start_section_library">Biblioteca</string>
+    <string name="start_section_updates">Atualizações</string>
+    <string name="start_section_history">Histórico</string>
+    <string name="start_section_browse">Explorar</string>
+    <string name="start_section_more">Mais</string>
+    <string name="start_section_selected">Selecionado</string>
+    <string name="extension_update_channel_name">Atualizações de extensões</string>
+    <string name="extension_update_notification_title">Atualizações de extensões disponíveis</string>
+    <string name="extension_update_notification_single">%1$s tem uma atualização</string>
+    <string name="extension_install_channel_name">Instalações de extensões</string>
+    <string name="extension_install_confirmation_title">Concluir instalação da extensão</string>
+    <string name="extension_install_confirmation_text">Toque para confirmar a instalação</string>
+    <plurals name="extension_update_notification_summary">
+        <item quantity="one">%1$d extensão tem uma atualização</item>
+        <item quantity="other">%1$d extensões têm atualizações</item>
+        <item quantity="many">%1$d extensões têm atualizações</item>
+    </plurals>
+    <string name="legacy_import_title">Importar biblioteca do TachiyomiJ2K?</string>
+    <string name="legacy_import_body">Encontramos %1$s e %2$s em tachiyomi.db. O banco antigo não será alterado.</string>
+    <string name="legacy_import_action_import">Importar</string>
+    <string name="legacy_import_action_not_now">Agora não</string>
+    <string name="legacy_import_action_close">Fechar</string>
+    <string name="legacy_import_checking">Procurando uma biblioteca do TachiyomiJ2K…</string>
+    <string name="legacy_import_importing">Importando biblioteca…</string>
+    <string name="legacy_import_done">Importação concluída: %1$s, %2$s e %3$s.</string>
+    <string name="legacy_import_failed">Falha ao importar: %1$s</string>
+    <plurals name="legacy_import_works">
+        <item quantity="one">%1$d obra</item>
+        <item quantity="other">%1$d obras</item>
+        <item quantity="many">%1$d obras</item>
+    </plurals>
+    <plurals name="legacy_import_categories">
+        <item quantity="one">%1$d categoria</item>
+        <item quantity="other">%1$d categorias</item>
+        <item quantity="many">%1$d categorias</item>
+    </plurals>
+    <plurals name="legacy_import_chapters">
+        <item quantity="one">%1$d capítulo</item>
+        <item quantity="other">%1$d capítulos</item>
+        <item quantity="many">%1$d capítulos</item>
+    </plurals>
+    <plurals name="legacy_import_ignored">
+        <item quantity="one">%1$d item ignorado</item>
+        <item quantity="other">%1$d itens ignorados</item>
+        <item quantity="many">%1$d itens ignorados</item>
+    </plurals>
+    <string name="legacy_import_error_locked">O tachiyomi.db está bloqueado. Feche o TachiyomiJ2K e tente novamente.</string>
+    <string name="legacy_import_error_corrupt">O tachiyomi.db está danificado ou não é um banco SQLite.</string>
+    <string name="legacy_import_error_unsupported_version">O tachiyomi.db tem versão de schema não suportada: %1$d. As versões suportadas são 29 e 30.</string>
+    <string name="legacy_import_error_missing_schema">Faltam tabelas ou colunas obrigatórias no tachiyomi.db.</string>
+    <string name="legacy_import_error_io">Não foi possível acessar os arquivos de banco de dados. Verifique se o arquivo pode ser lido e tente novamente.</string>
+    <string name="legacy_import_error_invalid_data">O tachiyomi.db contém dados que não podem ser importados.</string>
+</resources>

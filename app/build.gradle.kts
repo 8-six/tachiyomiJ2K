@@ -105,6 +105,7 @@ dependencies {
 
     baselineProfile(projects.benchmark)
 
+    testImplementation(projects.core.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)

@@ -51,6 +51,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-75 | core:backup          | Merged members and highlights restore against stored chapters with reports        | correctness |
 | D-76 | core:data            | Legacy import reports custom info and covers stored outside tachiyomi.db          | limitation  |
 | D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
+| D-80 | app                  | Legacy import prompt dismissal is stored in a Tachi-only preference key           | feature     |
+| D-81 | app                  | Legacy import dialog is localized with typed errors and a manual event            | feature     |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -1297,6 +1299,56 @@ WorkManager, notifications and the notified set are wired.
   `/tmp/opencode/a5-rereview-app-unitTest.log`). No device run.
 - **Risk**: after legacy import, LNReader plugins start with empty `@libs/storage`; users may need
   to sign in again or re-enter plugin settings.
+
+## app
+
+### D-80 Legacy import prompt dismissal is stored in a Tachi-only preference key
+
+- **J2K**: J2K opens `tachiyomi.db` as its own database (`DbOpenCallback.kt:27`), so it has no
+  first-open import prompt; not re-checked for an equivalent dismissal preference.
+- **Tachi**: the first-open check keeps the initial state dismissed and only moves to `Available` or
+  `Failed` when the legacy database check runs; it stays dismissed without calling `check()` when
+  `legacy_import_prompt_dismissed` is `true` (`PreferenceStore.getBoolean`), when
+  `LibraryRepository.hasFavoriteWorks()` is `true`, or when reading the preference or favorites
+  fails (the exception is logged with its stack trace). When `check()` reports that `tachiyomi.db`
+  is absent, the state also stays dismissed. `Checking` is shown only for the manual `OpenManually`
+  event. "Not now" and a successful import persist `legacy_import_prompt_dismissed=true`; closing
+  `Available` with Back/outside tap, closing `Failed`, or failing to import leaves it unset. The key
+  is a local constant in `LegacyImportViewModel`, outside `PreferenceKeys` and J2K preference
+  parity.
+- **Why**: Tachi needs to remember a prompt that J2K never had without changing J2K's preference
+  schema or parity tables, and startup must not crash or flash a dialog for users who dismissed it,
+  have favorites, lack the legacy file or hit unreadable storage.
+- **Evidence**: `LegacyImportViewModelTest` (initial dismissed state, silent automatic states,
+  favorite/stored dismissal/absent, log captures, manual paths and races) and the existing
+  `PreferenceParityTest` table; unit tests, lint, ktlint and detekt of `:app` and `:core:data`
+  passed on 2026-12-16. No device run.
+- **Risk**: a J2K backup does not carry this Tachi-only dismissal, so a fresh Tachi install with the
+  legacy database present and no favorites asks once.
+
+### D-81 Legacy import dialog is localized with typed errors and a manual event
+
+- **J2K**: not re-checked; J2K has no legacy import dialog or typed legacy import errors because it
+  owns `tachiyomi.db` directly.
+- **Tachi**: `LegacyImportDialog`/`LegacyImportDialogContent` show a Material 3 `AlertDialog` with
+  EN and pt-BR strings for title, body, actions, indeterminate checking/importing progress, success,
+  failure and every typed `LegacyImportError` (`Locked`, `Corrupt`, `UnsupportedVersion(version)`,
+  `MissingSchema`, `Io`, `InvalidData`); counted nouns use Android plurals for works, categories,
+  chapters and ignored items, so English plural sentences match SPEC and pt-BR success reads
+  `Importação concluída: %1$s, %2$s e %3$s.`. Generic safe messages avoid showing paths or raw
+  `reason`/`message` fields. `Importing` hides actions and blocks back/outside dismissal.
+  `OpenManually` re-runs the check ignoring dismissal and favorites, shows `Checking`, dismisses
+  silently when the legacy database is absent, and does not persist dismissal. Unexpected
+  check/import exceptions are logged before mapping to `Io`, and cancellation rethrows. The Settings
+  → Advanced entry point is not wired in this part and will call `OpenManually` once the shell is
+  integrated.
+- **Why**: legacy database failures are local user-facing states and must be translatable and safe;
+  the manual path must remain reachable after "Not now" and must not be blocked by favorites.
+- **Evidence**: `LegacyImportUiStateTest`, `LegacyImportViewModelTest`,
+  `LegacyImportDialogContentTest` and `LegacyImportDialogContentScreenshotTest` (EN and pt-BR,
+  light, dark, AMOLED, font scale 2.0). No device run.
+- **Risk**: until the shell/settings wiring lands, no screen invokes the dialog; the manual flow
+  exists only as the `OpenManually` ViewModel event. Untranslated locales fall back to English.
 
 ## Platform
 

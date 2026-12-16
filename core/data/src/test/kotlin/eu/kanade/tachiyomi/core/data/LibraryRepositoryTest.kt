@@ -20,6 +20,48 @@ class LibraryRepositoryTest {
     private val key = WorkKey(sourceId = 5L, path = "/work")
 
     @Test
+    fun `an empty library has no favorite works`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val library = LibraryRepository(database = TachiDatabase(driver), ioDispatcher = dispatcher)
+
+                assertFalse(library.hasFavoriteWorks())
+            }
+        }
+
+    @Test
+    fun `a library with only non favorite works has no favorite works`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+
+                database.libraryQueries.insertWorkRow(WorkSeed(isFavorite = false))
+                val library = LibraryRepository(database = database, ioDispatcher = dispatcher)
+
+                assertFalse(library.hasFavoriteWorks())
+            }
+        }
+
+    @Test
+    fun `a library with a favorite work has favorite works`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+
+                database.libraryQueries.insertWorkRow(WorkSeed(isFavorite = true))
+                val library = LibraryRepository(database = database, ioDispatcher = dispatcher)
+
+                assertTrue(library.hasFavoriteWorks())
+            }
+        }
+
+    @Test
     fun `update work metadata persists v4 fields and genres atomically`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

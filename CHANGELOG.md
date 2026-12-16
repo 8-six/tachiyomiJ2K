@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Dialog that offers to import the TachiyomiJ2K library on first open, in English and Brazilian
+  Portuguese. It stays silent when there is nothing to import, remembers "Not now" and never changes
+  the old database. No screen opens it yet.
+
 - Full J2K backup and restore in `:core:backup`, `:core:data`, `:core:database`, `:core:preferences`
   and `:app`: protobuf wire models carry every J2K field number plus Tachi-only custom cover and
   genre override fields (1000/1001), with `BackupConst` flags, backup filename and regex, generated

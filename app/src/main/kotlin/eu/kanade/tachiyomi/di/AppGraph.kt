@@ -4,6 +4,7 @@ import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
+import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
@@ -40,6 +41,8 @@ interface AppGraph {
     val extensionTrust: ExtensionTrust
 
     val sourceRegistry: SourceRegistry
+
+    val legacyImport: LegacyImport
 
     @DependencyGraph.Factory
     fun interface Factory {

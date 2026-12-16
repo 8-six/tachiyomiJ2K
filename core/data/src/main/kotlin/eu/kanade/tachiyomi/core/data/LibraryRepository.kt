@@ -86,6 +86,271 @@ class LibraryRepository(
             restoreWriter.restore(state)
         }
 
+    internal suspend fun restoreWithSearchMetadata(
+        state: LibraryState,
+        searchMetadata: List<SearchMetadataRecord>,
+    ): LibraryRestoreOutcome =
+        withContext(ioDispatcher) {
+            restoreWithMetadata(state = state, searchMetadata = searchMetadata)
+        }
+
+    private fun restoreWithMetadata(
+        state: LibraryState,
+        searchMetadata: List<SearchMetadataRecord>,
+    ): LibraryRestoreOutcome =
+        queries.transactionWithResult {
+            val existingCategories = existingCategoryKeys()
+            val existingWorkKinds = existingWorkKinds()
+            val conflicts = mutableListOf<RestoreIssue>()
+
+            recordCategoryConflicts(
+                categories = state.categories,
+                existingCategories = existingCategories,
+                conflicts = conflicts,
+            )
+            val filteredState =
+                filterExistingWorks(
+                    state = state,
+                    existingWorkKinds = existingWorkKinds,
+                    conflicts = conflicts,
+                )
+            val mergeFilteredState =
+                filterMergedMembers(
+                    state = filteredState,
+                    existingWorkKinds = existingWorkKinds,
+                    conflicts = conflicts,
+                )
+            val summary = restoreWriter.restore(mergeFilteredState)
+            val newCategories =
+                state.categories.count { category ->
+                    CategoryKey(kind = category.kind, name = category.name) !in existingCategories
+                }
+
+            val summaryWithConflicts =
+                summary.copy(
+                    restoredCategories = newCategories,
+                    ignored = conflicts + summary.ignored,
+                )
+            val acceptedWorkIds = acceptedWorkIds(mergeFilteredState)
+            val metadataIssues = mutableListOf<RestoreIssue>()
+            val restoredMetadata =
+                restoreSearchMetadata(
+                    searchMetadata = searchMetadata,
+                    plannedKeys = state.works.mapTo(mutableSetOf()) { record -> record.work.key },
+                    acceptedWorkIds = acceptedWorkIds,
+                    issues = metadataIssues,
+                )
+            val combinedSummary =
+                if (metadataIssues.isEmpty()) {
+                    summaryWithConflicts
+                } else {
+                    summaryWithConflicts.copy(ignored = summaryWithConflicts.ignored + metadataIssues)
+                }
+
+            LibraryRestoreOutcome(
+                summary = combinedSummary,
+                acceptedKeys = acceptedWorkIds.keys,
+                restoredSearchMetadata = restoredMetadata,
+                restoredMergedMembers =
+                    acceptedMergedMembers(
+                        state = mergeFilteredState,
+                        acceptedWorkIds = acceptedWorkIds,
+                    ),
+            )
+        }
+
+    private fun existingCategoryKeys(): Set<CategoryKey> =
+        queries
+            .categories()
+            .executeAsList()
+            .mapTo(mutableSetOf()) { row ->
+                CategoryKey(kind = MediaKind.valueOf(row.kind), name = row.name)
+            }
+
+    private fun existingWorkKinds(): Map<WorkKey, String> =
+        queries
+            .works()
+            .executeAsList()
+            .associate { row -> WorkKey(sourceId = row.source_id, path = row.path) to row.kind }
+
+    private fun recordCategoryConflicts(
+        categories: List<CategoryRecord>,
+        existingCategories: Set<CategoryKey>,
+        conflicts: MutableList<RestoreIssue>,
+    ) {
+        for (category in categories) {
+            val key = CategoryKey(kind = category.kind, name = category.name)
+
+            if (key in existingCategories) {
+                conflicts +=
+                    RestoreIssue(
+                        location = "category ${category.kind}:${category.name}",
+                        reason = "existing category already exists",
+                    )
+            }
+        }
+    }
+
+    private fun filterExistingWorks(
+        state: LibraryState,
+        existingWorkKinds: Map<WorkKey, String>,
+        conflicts: MutableList<RestoreIssue>,
+    ): LibraryState {
+        val worksToRestore =
+            state.works.filter { record ->
+                if (existingWorkKinds[record.work.key] == record.work.kind.name) {
+                    conflicts +=
+                        RestoreIssue(
+                            location = "work ${record.work.key.sourceId}:${record.work.key.path}",
+                            reason = "existing work already exists",
+                        )
+                    false
+                } else {
+                    true
+                }
+            }
+
+        return state.copy(works = worksToRestore)
+    }
+
+    private fun filterMergedMembers(
+        state: LibraryState,
+        existingWorkKinds: Map<WorkKey, String>,
+        conflicts: MutableList<RestoreIssue>,
+    ): LibraryState {
+        val restorableKinds =
+            state.works
+                .filter { record -> record.work.key !in existingWorkKinds }
+                .associate { record -> record.work.key to record.work.kind }
+
+        val works =
+            state.works.map { record ->
+                val mergeKind = restorableKinds[record.work.key]
+
+                if (mergeKind == null || record.mergedMembers.isEmpty()) {
+                    record
+                } else {
+                    val retained =
+                        record.mergedMembers.filter { member ->
+                            val reason =
+                                mergedMemberConflict(
+                                    record = record,
+                                    member = member,
+                                    mergeKind = mergeKind,
+                                    restorableKinds = restorableKinds,
+                                    existingWorkKinds = existingWorkKinds,
+                                )
+
+                            if (reason != null) {
+                                conflicts +=
+                                    RestoreIssue(
+                                        location = "work ${record.work.key.sourceId}:${record.work.key.path}",
+                                        reason = reason,
+                                    )
+                            }
+
+                            reason == null
+                        }
+
+                    record.copy(mergedMembers = retained)
+                }
+            }
+
+        return state.copy(works = works)
+    }
+
+    private fun mergedMemberConflict(
+        record: WorkRecord,
+        member: MergedMemberRecord,
+        mergeKind: MediaKind,
+        restorableKinds: Map<WorkKey, MediaKind>,
+        existingWorkKinds: Map<WorkKey, String>,
+    ): String? {
+        val memberKey = member.memberKey
+        val memberLabel = "${memberKey.sourceId}:${memberKey.path}"
+        val memberKind = restorableKinds[memberKey]
+
+        return when {
+            memberKey == record.work.key -> {
+                "self merged member $memberLabel"
+            }
+
+            memberKind == null && memberKey in existingWorkKinds -> {
+                "merged member $memberLabel already exists"
+            }
+
+            memberKind == null -> {
+                "missing merged member $memberLabel"
+            }
+
+            memberKind != mergeKind -> {
+                "merged member $memberLabel kind ${memberKind.name} differs from " +
+                    "merge kind ${mergeKind.name}"
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
+    private fun acceptedMergedMembers(
+        state: LibraryState,
+        acceptedWorkIds: Map<WorkKey, Long>,
+    ): Int =
+        state.works
+            .filter { record -> record.work.key in acceptedWorkIds }
+            .sumOf { record ->
+                record.mergedMembers.count { member -> member.memberKey in acceptedWorkIds }
+            }
+
+    private fun restoreSearchMetadata(
+        searchMetadata: List<SearchMetadataRecord>,
+        plannedKeys: Set<WorkKey>,
+        acceptedWorkIds: Map<WorkKey, Long>,
+        issues: MutableList<RestoreIssue>,
+    ): Int {
+        var restoredMetadata = 0
+
+        for (record in searchMetadata) {
+            val workId = acceptedWorkIds[record.workKey]
+
+            if (workId != null) {
+                queries.upsertSearchMetadata(
+                    work_id = workId,
+                    uploader = record.uploader,
+                    extra = record.extra,
+                    indexed_extra = record.indexedExtra,
+                    extra_version = record.extraVersion.toLong(),
+                )
+                restoredMetadata += 1
+            } else if (record.workKey !in plannedKeys) {
+                issues +=
+                    RestoreIssue(
+                        location = "work ${record.workKey.sourceId}:${record.workKey.path}",
+                        reason = "missing work for search metadata",
+                    )
+            }
+        }
+
+        return restoredMetadata
+    }
+
+    private fun acceptedWorkIds(state: LibraryState): Map<WorkKey, Long> {
+        val result = mutableMapOf<WorkKey, Long>()
+
+        for (record in state.works) {
+            val key = record.work.key
+            val stored = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+            if (stored != null && stored.kind == record.work.kind.name) {
+                result[key] = stored.id
+            }
+        }
+
+        return result
+    }
+
     suspend fun saveProgress(
         key: WorkKey,
         chapterPath: String,

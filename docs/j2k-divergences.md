@@ -47,6 +47,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-71 | core:preferences     | Beta build type default differs; object prefs stay raw JSON strings               | correctness |
 | D-72 | core:designsystem    | Theme presets are contrast-tested Kotlin color schemes                            | correctness |
 | D-73 | core:ui              | CoverPalette derives HSL schemes from AndroidX Palette swatches                   | correctness |
+| D-76 | core:data            | Legacy import reports custom info and covers stored outside tachiyomi.db          | limitation  |
+| D-77 | core:data            | Legacy import omits novel_plugin_storage entries                                  | limitation  |
 | D-28 | all                  | minSdk 29 and ext-lib 1.7                                                         | platform    |
 
 ## core:extension
@@ -1153,6 +1155,49 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: cover-derived hues and tonal steps are close to, but not identical to, J2K's
   `SchemeTonalSpot`; features that need the J2K color role values must use the tokens returned by
   `CoverPalette` instead of recomputing them.
+
+## core:data
+
+### D-76 Legacy import reports custom info and covers stored outside tachiyomi.db
+
+- **J2K**: `CustomMangaManager.kt:15` stores edited title, author, artist, description, genres and
+  status in `edits.json` under `Context.getExternalFilesDir(null)` and loads it at startup;
+  `CoverCache.kt:157` stores custom covers in a cache directory keyed by
+  `DiskUtil.hashKeyForDisk(manga.id.toString())`, outside the SQLite database.
+- **Tachi**: `LegacyDatabaseImport` reads only `tachiyomi.db` and never reads, imports or deletes
+  `edits.json` or the custom cover cache; v29 and v30 imports always report
+  `LegacyImportLimitation.CUSTOM_INFO_AND_COVERS`. Custom info and covers that already exist in
+  Tachi's own database stay covered by backup and restore.
+- **Why**: these edits live in external files keyed by J2K manga ids, not in `tachiyomi.db`;
+  importing them during the legacy database import would go beyond the database contract and could
+  attach edits to the wrong work when only source and URL are preserved.
+- **Evidence**: `LegacyDatabaseImportTest`, `LegacyDatabaseImportErrorsTest` and
+  `AndroidLegacyDatabaseSourceTest`; targeted `:core:data:unitTest` (109 tests, BUILD SUCCESSFUL in
+  3s) and `:app:unitTest` (100 tests, BUILD SUCCESSFUL in 19s) passed on 2026-12-16 (logs
+  `/tmp/opencode/a5-rereview-core-data-unitTest.log` and
+  `/tmp/opencode/a5-rereview-app-unitTest.log`). No device run.
+- **Risk**: after importing only `tachiyomi.db`, custom titles, descriptions, genres, status and
+  custom covers from J2K are missing until the user edits them again or restores a backup.
+
+### D-77 Legacy import omits novel_plugin_storage entries
+
+- **J2K**: v30 (`DbOpenCallback.kt:62,212`) creates `novel_plugin_storage(plugin_id, key, value,
+  expires)` for LNReader `@libs/storage`; values are JSON and `expires` is epoch millis or 0
+  (`NovelPluginStorageTable.kt`).
+- **Tachi**: v30 schema validation requires the table, `LegacyDatabaseImport` counts its rows,
+  reports `omittedPluginStorageEntries` and adds `LegacyImportLimitation.NOVEL_PLUGIN_STORAGE` plus
+  one aggregate ignored issue when the count is non-zero; the rows are not copied into Tachi's
+  `novel_plugin_storage` table. Unknown legacy tables are likewise reported with their row count.
+- **Why**: plugin storage holds LNReader plugin session and cache data and is excluded from backups
+  like WebView storage and cookies; copying it could carry plugin credentials or stale state under
+  plugin ids that differ in Tachi.
+- **Evidence**: `LegacyDatabaseImportTest` (v30 fixture with two `novel_plugin_storage` rows) and
+  `AndroidLegacyDatabaseSourceTest`; targeted `:core:data:unitTest` (109 tests, BUILD SUCCESSFUL in
+  3s) and `:app:unitTest` (100 tests, BUILD SUCCESSFUL in 19s) passed on 2026-12-16 (logs
+  `/tmp/opencode/a5-rereview-core-data-unitTest.log` and
+  `/tmp/opencode/a5-rereview-app-unitTest.log`). No device run.
+- **Risk**: after legacy import, LNReader plugins start with empty `@libs/storage`; users may need
+  to sign in again or re-enter plugin settings.
 
 ## Platform
 

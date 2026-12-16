@@ -10,10 +10,14 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseImport
+import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseSource
+import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
@@ -23,6 +27,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @ContributesTo(AppScope::class)
 object DatabaseBindings {
     private const val DATABASE_NAME = "tachi.db"
+    private const val LEGACY_DATABASE_NAME = "tachiyomi.db"
 
     // The driver lives as long as the process; Android closes the database when the process dies.
     @Suppress("MissingUseCall")
@@ -81,4 +86,20 @@ object DatabaseBindings {
         library: LibraryRepository,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryBackup = LibraryBackup(library, ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLegacyDatabaseSource(application: Application): LegacyDatabaseSource =
+        AndroidLegacyDatabaseSource(
+            databaseFile = application.getDatabasePath(LEGACY_DATABASE_NAME),
+            cacheDirectory = application.cacheDir,
+        )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLegacyImport(
+        source: LegacyDatabaseSource,
+        library: LibraryRepository,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LegacyImport = LegacyDatabaseImport(source = source, library = library, ioDispatcher = ioDispatcher)
 }

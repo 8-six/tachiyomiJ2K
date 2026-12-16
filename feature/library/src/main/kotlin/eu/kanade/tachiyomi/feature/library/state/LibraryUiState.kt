@@ -15,4 +15,5 @@ fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
         is LibraryEvent.ImportStatusDismissed -> copy(importStatus = LibraryImportStatus.Idle)
         is LibraryEvent.EntriesLoaded -> copy(isLoading = false, rows = event.rows)
         is LibraryEvent.ImportFinished -> copy(importStatus = event.status)
+        LibraryEvent.Resumed -> this
     }

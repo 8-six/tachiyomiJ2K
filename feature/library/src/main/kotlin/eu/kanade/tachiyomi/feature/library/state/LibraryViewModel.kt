@@ -29,6 +29,9 @@ class LibraryViewModel(
         mutableState.update { it.reduce(event) }
 
         if (event is LibraryEvent.ImportPicked) import(event.uri)
+
+        // Favorites and entries can change while this screen stays in the back stack.
+        if (event is LibraryEvent.Resumed) load()
     }
 
     private fun import(uri: String) {

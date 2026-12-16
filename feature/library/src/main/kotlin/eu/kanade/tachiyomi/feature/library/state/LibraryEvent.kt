@@ -14,4 +14,6 @@ sealed interface LibraryEvent {
     data class ImportFinished(
         val status: LibraryImportStatus,
     ) : LibraryEvent
+
+    data object Resumed : LibraryEvent
 }

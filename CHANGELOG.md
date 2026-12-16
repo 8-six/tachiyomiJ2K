@@ -323,6 +323,17 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Library refresh on resume (`:feature:library`): `LibraryEvent.Resumed` leaves the reducer state
+  unchanged, `LibraryViewModel` re-queries the library entries when the screen resumes and
+  `LibraryScreen` calls it from `LifecycleResumeEffect(Unit)` like `EntryScreen`. After a migration
+  Move, tapping Back to library now shows the destination row instead of the stale source row.
+  `LibraryUiStateTest` (3), `LibraryViewModelTest` (2, in-memory SQLDelight: a new work appears and
+  an unfavorited work disappears after resume) and `LibraryContentTest` (6) pass; the full gate
+  passed on 2026-12-16 (BUILD SUCCESSFUL in 1m 36s, log `/tmp/opencode/gate-library-refresh.log`;
+  1103 tests, 0 failures, 1 pre-existing skipped). On the Moto G53 on 2026-12-16, after migrating
+  the novel work to `eternalune`, Back to library immediately showed `Novel · 0 of 60 chapters read`
+  without restarting the app.
+
 - Bounded CBZ archive decoding (`:core:download`): `CbzArchive.decode` now streams every entry
   through a fixed buffer and rejects archives over 64 MiB per entry, 256 MiB total inflated bytes or
   50,000 entries with `IOException`, counting directory, invalid-name and duplicate entries toward

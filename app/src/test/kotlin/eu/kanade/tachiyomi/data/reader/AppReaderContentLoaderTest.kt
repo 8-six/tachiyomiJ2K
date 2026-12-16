@@ -61,6 +61,7 @@ class AppReaderContentLoaderTest {
     private val server = MockWebServer()
     private val routes = mutableMapOf<String, () -> MockResponse>()
     private val requests = mutableListOf<RecordedRequest>()
+    private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var baseUrl: String
     private lateinit var client: OkHttpClient
     private lateinit var driver: SqlDriver
@@ -71,7 +72,7 @@ class AppReaderContentLoaderTest {
         val application = RuntimeEnvironment.getApplication() as Application
 
         driver = AndroidSqliteDriver(TachiDatabase.Schema, application, null)
-        library = LibraryRepository(TachiDatabase(driver), UnconfinedTestDispatcher())
+        library = LibraryRepository(TachiDatabase(driver), testDispatcher)
         server.dispatcher =
             object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
@@ -760,7 +761,7 @@ class AppReaderContentLoaderTest {
                     layout = DownloadLayout(),
                 ),
             networkStatus = ReaderNetworkStatus { isNetworkAvailable },
-            ioDispatcher = UnconfinedTestDispatcher(),
+            ioDispatcher = testDispatcher,
         )
     }
 

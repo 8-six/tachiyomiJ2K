@@ -200,43 +200,30 @@ class AppReaderContentLoader(
         key: WorkKey,
         chapterPath: String,
         origin: ContentOrigin,
-    ): Boolean {
-        val cacheKey =
-            ReaderCache.ChapterKey(
-                sourceId = key.sourceId,
-                chapterPath = chapterPath,
-                origin = origin,
-            )
-        val result =
-            when (origin) {
-                ContentOrigin.DOWNLOADED -> {
-                    offline.novelText(key = key, chapterPath = chapterPath)
-                }
+    ): Boolean =
+        when (origin) {
+            // Downloaded prefetches verify the artifact on disk; network text is cached by networkNovelText.
+            ContentOrigin.DOWNLOADED -> {
+                val cacheKey =
+                    ReaderCache.ChapterKey(
+                        sourceId = key.sourceId,
+                        chapterPath = chapterPath,
+                        origin = ContentOrigin.DOWNLOADED,
+                    )
+                val result = offline.novelText(key = key, chapterPath = chapterPath)
 
-                ContentOrigin.NETWORK -> {
-                    if (key.sourceId == LocalSource.ID) {
-                        withContext(ioDispatcher) { local.novelText(chapterPath = chapterPath) }
-                    } else {
-                        withContext(ioDispatcher) { remote.novelText(key = key, chapterPath = chapterPath) }
-                    }
+                if (result is ChapterContentResult.Ready) {
+                    cache.putNovelText(key = cacheKey, text = result.content)
+                    true
+                } else {
+                    false
                 }
             }
 
-        return when (result) {
-            null -> {
-                false
-            }
-
-            is ChapterContentResult.Failed -> {
-                false
-            }
-
-            is ChapterContentResult.Ready -> {
-                cache.putNovelText(key = cacheKey, text = result.content)
-                true
+            ContentOrigin.NETWORK -> {
+                networkNovelText(key = key, chapterPath = chapterPath) is ChapterContentResult.Ready
             }
         }
-    }
 
     private suspend fun networkMangaPageNames(
         key: WorkKey,

@@ -105,6 +105,46 @@ class OfflineChapterReaderTest {
     }
 
     @Test
+    fun `single manga page read validates expected page count for a directory`() {
+        storage.writeBytes(chapterDir.child("001.jpg"), byteArrayOf(1))
+        storage.writeBytes(chapterDir.child("002.png"), byteArrayOf(2))
+
+        val mismatch = reader.readMangaPage(target = target, name = "002.png", expectedPageCount = 1)
+        val exact = reader.readMangaPage(target = target, name = "002.png", expectedPageCount = 2)
+
+        assertTrue((mismatch as OfflineRead.Failed).failure is OfflineReadFailure.Incomplete)
+
+        val page = (exact as OfflineRead.Ready).value
+
+        assertEquals("002.png", page.page.name)
+        assertArrayEquals(byteArrayOf(2), page.bytes)
+    }
+
+    @Test
+    fun `single manga page read validates expected page count for an archive`() {
+        storage.writeBytes(
+            archive,
+            CbzArchive.encode(
+                mapOf(
+                    "001.jpg" to byteArrayOf(1),
+                    "002.jpg" to byteArrayOf(2),
+                ),
+            ),
+        )
+
+        val mismatch = reader.readMangaPage(target = target, name = "002.jpg", expectedPageCount = 1)
+        val exact = reader.readMangaPage(target = target, name = "002.jpg", expectedPageCount = 2)
+
+        assertTrue((mismatch as OfflineRead.Failed).failure is OfflineReadFailure.Incomplete)
+
+        val page = (exact as OfflineRead.Ready).value
+
+        assertEquals("002.jpg", page.page.name)
+        assertEquals("002.jpg", page.page.archiveEntry)
+        assertArrayEquals(byteArrayOf(2), page.bytes)
+    }
+
+    @Test
     fun `single manga page read reports a missing page`() {
         storage.writeBytes(chapterDir.child("001.jpg"), byteArrayOf(1))
 

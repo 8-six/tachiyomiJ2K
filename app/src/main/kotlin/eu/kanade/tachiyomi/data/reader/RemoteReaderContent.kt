@@ -67,7 +67,7 @@ internal class RemoteReaderContent(
                 failed(ChapterContentFailure.UNSUPPORTED_SOURCE)
             }
         } else {
-            loadText(key = key, source = source, chapterPath = chapterPath)
+            loadText(source = source, chapterPath = chapterPath)
         }
     }
 
@@ -305,19 +305,10 @@ internal class RemoteReaderContent(
     }
 
     private suspend fun loadText(
-        key: WorkKey,
         source: NovelTextSource,
         chapterPath: String,
-    ): ChapterContentResult<String> {
-        val cacheKey =
-            ReaderCache.ChapterKey(
-                sourceId = key.sourceId,
-                chapterPath = chapterPath,
-                origin = ContentOrigin.NETWORK,
-            )
-        val cached = cache.novelText(cacheKey)
-
-        return cached?.let { ChapterContentResult.Ready(it) } ?: callSource {
+    ): ChapterContentResult<String> =
+        callSource {
             source.getChapterText(readerChapter(chapterPath))
         }.fold(
             onFailure = { failed(ChapterContentFailure.NETWORK) },
@@ -329,12 +320,10 @@ internal class RemoteReaderContent(
                 } else {
                     val text = paragraphs.joinToString(separator = "\n\n")
 
-                    cache.putNovelText(cacheKey, text)
                     ChapterContentResult.Ready(text)
                 }
             },
         )
-    }
 
     internal companion object {
         internal const val MAX_PAGES_PER_CHAPTER = 1_000

@@ -955,7 +955,12 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `OfflineReaderContentTest` (13), `AppReaderContentLoaderTest` (9),
   `LibraryDownloadInfoTest` (1), `OfflineChapterReaderTest` (15), `EpubBookTest` (26) and
   `CbzArchiveTest` (14); full gate passed on 2026-12-15 (BUILD SUCCESSFUL in 17s, log
-  `/tmp/opencode/gate-cbz-final.log`; 1052 tests, 0 failures, 1 pre-existing skipped). On a Moto G53
+  `/tmp/opencode/gate-cbz-final.log`; 1052 tests, 0 failures, 1 pre-existing skipped). Follow-up on
+  2026-12-16: `CbzArchive.decode` reuses one buffer and pre-sizes bounded output; `CbzArchiveTest`
+  (16) and `OfflineChapterReaderTest` (17) add backslash, short-archive, truncated-archive and
+  direct `readMangaPage(expectedPageCount)` coverage; gate `BUILD SUCCESSFUL in 1m 1s`, log
+  `/tmp/opencode/gate-backend-nits-final.log` (1107 tests, 0 failures, 1 pre-existing skipped); the
+  Moto G53 debug APK re-opened `Offline CBZ` from `Page 1 of 2` to `Page 2 of 2`. On a Moto G53
   (`moto_g53_5G`) on 2026-12-15 with the debug build and seeded source-id-0 works, no local-source
   folders and downloaded artifacts in `files/downloads/Local source`, four works opened: `Offline
   Manga` (Page 1 of 2 to Page 2 of 2), `Offline CBZ` (Page 1 of 2 to Page 2 of 2), `Offline Novel`
@@ -999,15 +1004,24 @@ WorkManager, notifications and the notified set are wired.
   `AndroidReaderNetworkStatusTest` (3), `MangaReaderViewModelTest` (18), `NovelReaderViewModelTest`
   (18), `NovelReaderContentTest` (11), `PreloadPolicyTest` (26); full gate passed on 2026-12-16
   (BUILD SUCCESSFUL in 1m 34s, log `/tmp/opencode/gate-preload-final4.log`; 1100 tests, 0 failures,
-  1 pre-existing skipped). On a Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with
-  the rebuilt debug build and seeded source-id-0 works whose chapters 1 and 2 were downloaded,
-  `Preload Manga` opened Chapter 1 at `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter
-  opened Chapter 2 at `Page 1 of 2`; `Preload Novel` opened Chapter 1 (both paragraphs; the chapter
-  stayed unread in `tachi.db` after `ContentFitsViewport`) and Next chapter opened Chapter 2 (both
-  paragraphs); logcat had no fatal exception and the app/seed were removed.
-- **Risk**: network prefetch (remote manga and novel) is covered only by JVM tests with
-  `MockWebServer` and a fake `NovelTextSource`, not by a device run; prefetch speed was not
-  measured; the download management UI is still pending.
+  1 pre-existing skipped). Follow-up on 2026-12-16: `AppReaderContentLoader` owns the novel-text
+  cache (`networkNovelText` checks/writes it; the NETWORK prefetch delegates to it, while DOWNLOADED
+  verifies the artifact; `RemoteReaderContent.loadText` only fetches and parses) and
+  `NextChapterPreloader` logs only current-request failures; gate `BUILD SUCCESSFUL in 1m 1s`, log
+  `/tmp/opencode/gate-backend-nits-final.log` (1107 tests, 0 failures, 1 pre-existing skipped); the
+  rebuilt Moto G53 debug APK with real LNReader plugin `eternalune` 2.5.0 opened Chapter 59 of `To
+  the Lover Who Will Betray Me` with real text and Next chapter opened Chapter 60 with real text. On
+  a Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with the rebuilt debug build and
+  seeded source-id-0 works whose chapters 1 and 2 were downloaded, `Preload Manga` opened Chapter 1
+  at `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter opened Chapter 2 at `Page 1 of 2`;
+  `Preload Novel` opened Chapter 1 (both paragraphs; the chapter stayed unread in `tachi.db` after
+  `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs); logcat had no fatal
+  exception and the app/seed were removed.
+- **Risk**: network prefetch (remote manga and novel) is covered by JVM tests with `MockWebServer`
+  and a fake `NovelTextSource`; remote novel opening and Next chapter were validated on the Moto G53
+  with a real LNReader plugin, but whether the preload fetched before the tap and the prefetch speed
+  were not observed, and remote manga network prefetch remains JVM-only; the download management UI
+  is still pending.
 
 ## Platform
 

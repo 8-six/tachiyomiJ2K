@@ -180,9 +180,8 @@ class NextChapterPreloader(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Log.w(TAG, "Failed to preload chapter ${next.path}", error)
-
             if (isCurrentRequest(requestId = requestId)) {
+                Log.w(TAG, "Failed to preload chapter ${next.path}", error)
                 state = ChapterLoadState.FAILED
                 clearCachedFacts()
                 recordFailure(position = position, contentLength = contentLength)

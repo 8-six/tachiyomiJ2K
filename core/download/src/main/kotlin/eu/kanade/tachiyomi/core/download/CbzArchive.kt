@@ -17,6 +17,7 @@ object CbzArchive {
     private const val MAX_TOTAL_BYTES = 256L * MIB
     private const val MAX_ENTRIES = 50_000
     private const val BUFFER_BYTES = 8192
+    private const val MAX_OUTPUT_INITIAL_BYTES = 64L * 1024L
 
     internal data class Limits(
         val maxEntryBytes: Long = MAX_ENTRY_BYTES,
@@ -30,13 +31,12 @@ object CbzArchive {
     )
 
     private class DecodeBudget(
-        private val limits: Limits,
+        val limits: Limits,
     ) {
         private var totalBytes = 0L
         private var entryBytes = 0L
         private var entryCount = 0
 
-        @Throws(IOException::class)
         fun startEntry() {
             entryCount += 1
             entryBytes = 0L
@@ -46,7 +46,6 @@ object CbzArchive {
             }
         }
 
-        @Throws(IOException::class)
         fun addBytes(count: Int) {
             entryBytes += count
             totalBytes += count
@@ -96,6 +95,7 @@ object CbzArchive {
         requireZipHeader(archive)
 
         val entries = sortedMapOf<String, ByteArray>()
+        val buffer = ByteArray(BUFFER_BYTES)
 
         ZipInputStream(ByteArrayInputStream(archive)).use { zip ->
             val budget = DecodeBudget(limits)
@@ -104,7 +104,7 @@ object CbzArchive {
             while (entry != null) {
                 budget.startEntry()
 
-                val decoded = readEntry(zip, entry, budget)
+                val decoded = readEntry(zip = zip, entry = entry, budget = budget, buffer = buffer)
 
                 if (decoded != null) {
                     entries[decoded.name] = decoded.bytes
@@ -127,10 +127,19 @@ object CbzArchive {
         zip: ZipInputStream,
         entry: ZipEntry,
         budget: DecodeBudget,
+        buffer: ByteArray,
     ): DecodedEntry? {
         val name = entry.name.substringAfterLast('/').substringAfterLast('\\')
-        val output = if (shouldRetain(entry, name)) ByteArrayOutputStream() else null
-        val buffer = ByteArray(BUFFER_BYTES)
+        val output =
+            if (shouldRetain(entry, name)) {
+                val upperBound = minOf(a = budget.limits.maxEntryBytes, b = MAX_OUTPUT_INITIAL_BYTES).coerceAtLeast(0L)
+                val initialCapacity = entry.size.coerceIn(minimumValue = 0L, maximumValue = upperBound).toInt()
+
+                ByteArrayOutputStream(initialCapacity)
+            } else {
+                null
+            }
+
         var read = zip.read(buffer)
 
         while (read >= 0) {

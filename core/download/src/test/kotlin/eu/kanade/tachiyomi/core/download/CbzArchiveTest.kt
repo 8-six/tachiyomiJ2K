@@ -36,17 +36,52 @@ class CbzArchiveTest {
     }
 
     @Test
-    fun `decode keeps basename of nested entries`() {
-        val archive = CbzArchive.encode(mapOf("001.jpg" to byteArrayOf(7)))
+    fun `decode keeps basename of slash and backslash nested entries`() {
+        val archive =
+            deflatedArchive(
+                "001.jpg" to byteArrayOf(7),
+                "folder/002.jpg" to byteArrayOf(8),
+                "nested\\003.jpg" to byteArrayOf(9),
+            )
+        val limits =
+            CbzArchive.Limits(
+                maxEntryBytes = 64,
+                maxTotalBytes = 24,
+                maxEntries = 3,
+            )
 
-        val decoded = CbzArchive.decode(archive)
+        val decoded = CbzArchive.decode(archive, limits)
 
-        assertEquals(setOf("001.jpg"), decoded.keys)
+        assertEquals(listOf("001.jpg", "002.jpg", "003.jpg"), decoded.keys.toList())
+        assertArrayEquals(byteArrayOf(7), decoded.getValue("001.jpg"))
+        assertArrayEquals(byteArrayOf(8), decoded.getValue("002.jpg"))
+        assertArrayEquals(byteArrayOf(9), decoded.getValue("003.jpg"))
+    }
+
+    @Test
+    fun `decode counts backslash nested entry bytes toward maxTotalBytes`() {
+        val archive = deflatedArchive("nested\\003.jpg" to ByteArray(64))
+        val limits =
+            CbzArchive.Limits(
+                maxEntryBytes = 1024,
+                maxTotalBytes = 32,
+                maxEntries = 10,
+            )
+
+        assertThrows(IOException::class.java) { CbzArchive.decode(archive, limits) }
+    }
+
+    @Test
+    fun `decode rejects empty and one byte archives`() {
+        assertThrows(IOException::class.java) { CbzArchive.decode(byteArrayOf()) }
+        assertThrows(IOException::class.java) { CbzArchive.decode(byteArrayOf(0x50)) }
     }
 
     @Test
     fun `decode rejects a corrupt archive`() {
-        assertThrows(IOException::class.java) { CbzArchive.decode(byteArrayOf(1, 2, 3, 4)) }
+        val archive = CbzArchive.encode(mapOf("001.jpg" to byteArrayOf(1))).copyOf(30)
+
+        assertThrows(IOException::class.java) { CbzArchive.decode(archive) }
     }
 
     @Test

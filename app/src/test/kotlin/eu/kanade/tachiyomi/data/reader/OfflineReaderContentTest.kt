@@ -46,6 +46,7 @@ import java.util.zip.ZipOutputStream
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class OfflineReaderContentTest {
+    private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var application: Application
     private lateinit var driver: SqlDriver
     private lateinit var library: LibraryRepository
@@ -57,7 +58,7 @@ class OfflineReaderContentTest {
     fun setUp() {
         application = RuntimeEnvironment.getApplication() as Application
         driver = AndroidSqliteDriver(TachiDatabase.Schema, application, null)
-        library = LibraryRepository(TachiDatabase(driver), UnconfinedTestDispatcher())
+        library = LibraryRepository(TachiDatabase(driver), testDispatcher)
         downloadsRoot = File(application.filesDir, "downloads")
         localStorage = File(application.filesDir, "local").apply { deleteRecursively() }
         downloadsRoot.deleteRecursively()
@@ -422,7 +423,7 @@ class OfflineReaderContentTest {
                     layout = layout,
                 ),
             networkStatus = ReaderNetworkStatus { true },
-            ioDispatcher = UnconfinedTestDispatcher(),
+            ioDispatcher = testDispatcher,
         )
     }
 

@@ -557,9 +557,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
-- App navigation tests find library entries by the description that TalkBack reads, since grid
-  items no longer expose their title as text. The library route sets its media kind in a keyed side
-  effect instead of a coroutine.
+- The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once
+  the library moved to the Material 3 Expressive grid; `docs/performance.md` records the
+  measurement.
+
+- App navigation tests find library entries by the description that TalkBack reads, since grid items
+  no longer expose their title as text. The library route sets its media kind in a keyed side effect
+  instead of a coroutine.
 
 - The library state keeps only its sections. The flat row list that the old screen drew is gone, so
   a library update builds one list instead of two.

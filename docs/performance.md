@@ -93,6 +93,7 @@ Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkR
 
 | Date       | Commit    | Universal | arm64-v8a | Budget    | Notes                                               |
 | ---------- | --------- | --------- | --------- | --------- | --------------------------------------------------- |
+| 2026-12-17 | d4319910e | 17431 KiB | 12516 KiB | 19456 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-14 | next      | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-13 | bootstrap | 2473 KiB  | 2424 KiB  | 3072 KiB  | Release, R8 full mode, resource shrinking, unsigned |
 
@@ -102,6 +103,12 @@ Kotlin, coroutines, serialization, OkHttp, Okio, Jsoup, Injekt and RxJava. The a
 (unzipped sizes, 2026-12-14): `classes.dex` 7.4 MiB, `libquickjs.so` 0.95 MiB, `libzstd-kmp.so` 0.70
 MiB, `assets/novel/runtime.js` 0.61 MiB (0.19 MiB compressed). Measured with `unzip -lv`; not
 compared with the J2K release APK.
+
+Why the budget rose from 17408 KiB to 19456 KiB: the migration branch passed the old budget by 23
+KiB once the library moved to the J2K grid. Between `1f95cd777` and `d4319910e` every split APK grew
+by 328 KiB outside the native libraries, mostly because the screen now uses the Material 3
+Expressive loading indicator and its shape library, the staggered grid and the new section and cover
+code. The new budget is the measured size plus about 10 %.
 
 ## Microbenchmarks
 

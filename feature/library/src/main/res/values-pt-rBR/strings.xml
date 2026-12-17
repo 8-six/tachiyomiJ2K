@@ -110,4 +110,20 @@
     <string name="library_categories_dynamic_to_bottom">Mover categorias dinâmicas recolhidas para o final</string>
     <string name="library_categories_dynamic_to_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
     <string name="library_categories_empty_while_filtering">Mostrar categorias vazias enquanto filtra</string>
+    <string name="library_sort_by">Ordenar por</string>
+    <string name="library_sort_title">Título</string>
+    <string name="library_sort_last_read">Lido por último</string>
+    <string name="library_sort_latest_chapter">Último capítulo</string>
+    <string name="library_sort_unread">Não lido</string>
+    <string name="library_sort_total_chapters">Total de capítulos</string>
+    <string name="library_sort_date_added">Data de inclusão</string>
+    <string name="library_sort_date_fetched">Data da atualização local</string>
+    <string name="library_sort_drag_and_drop">Arraste &amp; solte</string>
+    <string name="library_sort_category">Categoria</string>
+    <string name="library_sort_author">Autor</string>
+    <string name="library_sort_artist">Artista</string>
+    <string name="library_sort_source">Fonte</string>
+    <string name="library_sort_random">Aleatório</string>
+    <string name="library_sort_ascending">Crescente</string>
+    <string name="library_sort_descending">Decrescente</string>
 </resources>

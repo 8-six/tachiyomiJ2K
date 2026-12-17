@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -221,6 +222,10 @@ class LibraryViewModel(
                 adapter.setSorting(state.sorting)
             }
 
+            is LibraryEvent.CategorySortChanged -> {
+                saveCategorySort(event)
+            }
+
             is LibraryEvent.GroupingChanged -> {
                 val state = reduceState(event)
 
@@ -298,6 +303,23 @@ class LibraryViewModel(
                 selectedNovelCategoryId = novelSelected,
             ),
         )
+    }
+
+    private suspend fun saveCategorySort(event: LibraryEvent.CategorySortChanged) {
+        val state = _state.value
+        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId } ?: return
+        val key = CategoryKey(kind = state.selectedKind, name = tab.name)
+        val sortValue = event.sorting.sort.categoryValue(event.sorting.isAscending)
+
+        try {
+            val record = categories.getCategory(key) ?: return
+
+            categories.saveCategory(key, record.copy(mangaSort = sortValue))
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
     }
 
     private suspend fun readPreferences(kind: MediaKind): PreferenceRead? =

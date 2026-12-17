@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -16,6 +17,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibrarySort
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.domain.library.TrackingStatus
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -79,6 +82,23 @@ class LibrarySectionHeaderTest {
     }
 
     @Test
+    fun `the sort button names its sort and direction`() {
+        var sortClicks = 0
+
+        show {
+            LibrarySectionHeader(
+                section = reading.copy(sorting = LibrarySorting(sort = LibrarySort.LAST_READ, isAscending = false)),
+                onToggleCollapse = {},
+                onSortClick = { sortClicks++ },
+            )
+        }
+
+        composeRule.onNodeWithContentDescription("Last read, Descending").performClick()
+
+        assertEquals(1, sortClicks)
+    }
+
+    @Test
     fun `categories and dynamic groups fold with their own events`() {
         assertEquals(LibraryEvent.CategoryCollapsedToggled(4L), reading.collapseEvent())
         assertEquals(
@@ -103,12 +123,28 @@ class LibrarySectionHeaderTest {
     fun librarySectionHeaders() {
         show {
             Column {
-                LibrarySectionHeader(section = reading, isItemCountShown = true, onToggleCollapse = {})
+                LibrarySectionHeader(
+                    section = reading,
+                    isItemCountShown = true,
+                    onToggleCollapse = {},
+                    onSortClick = {},
+                )
                 LibrarySectionHeader(
                     section =
                         reading
-                            .copy(title = "Plan to read", isCollapsed = true, key = LibraryGroupKey.Category(null)),
+                            .copy(title = "Plan to read", isCollapsed = true, key = LibraryGroupKey.Category(null))
+                            .copy(sorting = LibrarySorting(sort = LibrarySort.DATE_ADDED, isAscending = false)),
                     onToggleCollapse = {},
+                    onSortClick = {},
+                )
+                LibrarySectionHeader(
+                    section =
+                        LibrarySection(
+                            key = LibraryGroupKey.Author("A very long author name that has to give way"),
+                            sorting = LibrarySorting(sort = LibrarySort.DRAG_AND_DROP),
+                        ),
+                    onToggleCollapse = {},
+                    onSortClick = {},
                 )
                 LibrarySectionHeader(section = LibrarySection(key = LibraryGroupKey.All))
             }

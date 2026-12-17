@@ -44,10 +44,15 @@ internal fun LibrarySectionsGrid(
     modifier: Modifier = Modifier,
     scroller: LibraryScroller = rememberLibraryScroller(),
     contentPadding: PaddingValues = PaddingValues(GridPadding),
+    onSortClick: ((LibrarySection) -> Unit)? = null,
 ) {
     val display = model.display
     val gridModifier = modifier.testTag(LIBRARY_GRID_TAG)
-    val items = remember(model, onEntryClick, onEvent) { LibraryGridItems(model, onEntryClick, onEvent) }
+    val items =
+        remember(model, onEntryClick, onEvent, onSortClick) {
+            LibraryGridItems(model = model, onEntryClick = onEntryClick, onEvent = onEvent, onSortClick = onSortClick)
+        }
+
     val kind = model.scrollKind()
 
     SideEffect { scroller.kind = kind }
@@ -91,6 +96,7 @@ private class LibraryGridItems(
     private val model: LibraryGridModel,
     private val onEntryClick: (WorkKey) -> Unit,
     private val onEvent: (LibraryEvent) -> Unit,
+    private val onSortClick: ((LibrarySection) -> Unit)?,
 ) {
     private val display = model.display
 
@@ -170,6 +176,7 @@ private class LibraryGridItems(
             section = section,
             isItemCountShown = display.isCategoryItemCountShown,
             onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
+            onSortClick = onSortClick?.let { open -> { open(section) } },
             modifier = Modifier.fillMaxWidth(),
         )
     }

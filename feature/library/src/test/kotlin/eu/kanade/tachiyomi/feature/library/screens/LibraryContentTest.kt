@@ -31,11 +31,14 @@ import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.LibrarySort
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -256,6 +259,28 @@ class LibraryContentTest {
         composeRule.onNodeWithText("List").performClick()
 
         assertTrue(events.any { it is LibraryEvent.DisplaySettingsChanged && it.settings.layout == LibraryLayout.LIST })
+    }
+
+    @Test
+    fun `a category header sorts that category and the default one sorts the library`() {
+        val events = mutableListOf<LibraryEvent>()
+        val sorted =
+            loaded.copy(
+                sections =
+                    loaded.sections.mapIndexed { index, section ->
+                        if (index == 0) section.copy(sorting = LibrarySorting(sort = LibrarySort.UNREAD)) else section
+                    },
+            )
+
+        show(sorted, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Unread, Ascending").performClick()
+        composeRule.onNodeWithTag(LIBRARY_SORT_SHEET_TAG).assertExists()
+        composeRule.onNodeWithText("Date added").performClick()
+
+        assertTrue(
+            LibraryEvent.CategorySortChanged(categoryId = 4L, sorting = LibrarySorting(sort = LibrarySort.DATE_ADDED))
+                in events,
+        )
     }
 
     @Test

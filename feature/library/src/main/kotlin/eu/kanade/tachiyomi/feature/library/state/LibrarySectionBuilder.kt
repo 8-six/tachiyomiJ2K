@@ -178,6 +178,7 @@ private fun withEmptyCategorySections(
                     title = tab.name,
                     collapseKey = tab.id.toString(),
                     isCollapsed = tab.id in current.collapsedCategoryIds,
+                    sorting = category.sorting(current.sorting),
                 )
             }
 
@@ -310,6 +311,7 @@ private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
         itemCount = items.size,
         unreadCount = unreadCount,
         isCollapsed = isCollapsed,
+        sorting = effectiveSorting,
     )
 }
 

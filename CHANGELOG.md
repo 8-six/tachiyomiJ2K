@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K sort label on section headers: the sort's name and direction arrow open `Sort by`, which stays
+  open, flips the direction of the current sort and saves the choice on the category; the default
+  category and dynamic groups change the library sort (D-105).
 - J2K `Display options` sheet from the filter sheet, with `Display`, `Badges` and `Categories` tabs:
   layout, grid size with its per-row count, uniform, staggered and outlined covers, compact grid
   authors, unread, language, source and download badges, item counts, and the dynamic and empty

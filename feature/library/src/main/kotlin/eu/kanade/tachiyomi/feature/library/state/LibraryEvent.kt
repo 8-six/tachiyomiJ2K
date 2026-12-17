@@ -95,6 +95,12 @@ sealed interface LibraryEvent {
         val sorting: LibrarySorting,
     ) : QueryEvent
 
+    /** A category picked its own sort from its header; other sections change the library sort. */
+    data class CategorySortChanged(
+        val categoryId: Long,
+        val sorting: LibrarySorting,
+    ) : QueryEvent
+
     data class GroupingChanged(
         val grouping: LibraryGrouping,
     ) : QueryEvent

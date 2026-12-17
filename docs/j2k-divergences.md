@@ -66,6 +66,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-101 | feature:library      | Library badge shows the language code instead of a flag picture                              | limitation  |
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
+| D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
+| D-105 | feature:library      | Header sort saves on categories and the default category follows the library sort            | correctness |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1901,6 +1903,24 @@ WorkManager, notifications and the notified set are wired.
   categories tabs, three screenshots), `LibraryContentTest`. No device run.
 - **Risk**: users look for those options here until they land; the library settings screen still
   holds the preferences.
+
+### D-105 Header sort saves on categories and the default category follows the library sort
+
+- **J2K**: the sort label on a category header opens `Sort by` and saves the choice in the
+  category's `mangaSort`. The default category (id 0) saves it in its own `defaultMangaOrder`
+  preference; dynamic groups and `All` change the library sort. Picking the current sort flips its
+  direction, other sorts start ascending, and drag and drop reads `Category` in dynamic groups.
+- **Tachi**: the same label, arrow and sheet, with the four added sorts (author, artist, source,
+  random, D-82) at the end. A real category saves on its row, which also clears its manual positions
+  as before; the default category, dynamic groups and `All` change the library sort. The header also
+  has no refresh button yet.
+- **Why**: the default category has no category row to hold a sort, and a second preference only for
+  it would split one setting in two. Refresh needs the library update job, which the new
+  architecture does not have yet.
+- **Evidence**: `LibrarySortChoiceTest`, `LibrarySortSheetTest` (order, direction, dynamic label,
+  two screenshots), `LibrarySectionHeaderTest`, `LibraryContentTest`, and
+  `LibraryViewModelLibraryTest` (the saved sort reorders only its section). No device run.
+- **Risk**: users who sorted the default category on its own in J2K see it follow the library sort.
 
 ## core:novel
 

@@ -106,4 +106,20 @@
     <string name="library_categories_dynamic_to_bottom">Move collapsed dynamic categories to bottom</string>
     <string name="library_categories_dynamic_to_bottom_summary">When grouping library by sources, status, etc.</string>
     <string name="library_categories_empty_while_filtering">Show empty categories while filtering</string>
+    <string name="library_sort_by">Sort by</string>
+    <string name="library_sort_title">Title</string>
+    <string name="library_sort_last_read">Last read</string>
+    <string name="library_sort_latest_chapter">Latest chapter</string>
+    <string name="library_sort_unread">Unread</string>
+    <string name="library_sort_total_chapters">Total chapters</string>
+    <string name="library_sort_date_added">Date added</string>
+    <string name="library_sort_date_fetched">Date fetched</string>
+    <string name="library_sort_drag_and_drop">Drag &amp; drop</string>
+    <string name="library_sort_category">Category</string>
+    <string name="library_sort_author">Author</string>
+    <string name="library_sort_artist">Artist</string>
+    <string name="library_sort_source">Source</string>
+    <string name="library_sort_random">Random</string>
+    <string name="library_sort_ascending">Ascending</string>
+    <string name="library_sort_descending">Descending</string>
 </resources>

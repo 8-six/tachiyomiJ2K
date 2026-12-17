@@ -133,6 +133,7 @@ fun LibraryContent(
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
     val model = rememberLibraryGridModel(state)
     val hopper = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
+    val sortSheet = rememberLibrarySortSheetTarget()
 
     Scaffold(
         modifier =
@@ -173,6 +174,7 @@ fun LibraryContent(
                 onEvent = onEvent,
                 onEntryClick = onEntryClick,
                 onBrowseClick = onBrowseClick,
+                onSortClick = sortSheet::open,
                 onClearFilters = {
                     searchField.clearText()
                     onEvent(LibraryEvent.SearchCleared)
@@ -182,6 +184,8 @@ fun LibraryContent(
             )
         }
     }
+
+    LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
 }
 
 @Suppress("LongParameterList") // The top bar reads the state and sends search, filter and import actions.
@@ -344,6 +348,7 @@ private fun LibraryBody(
     onEvent: (LibraryEvent) -> Unit,
     onEntryClick: (WorkKey) -> Unit,
     onBrowseClick: () -> Unit,
+    onSortClick: (LibrarySection) -> Unit,
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -373,6 +378,7 @@ private fun LibraryBody(
                 scroller = scroller,
                 contentPadding =
                     PaddingValues(start = GridEdge, top = GridEdge, end = GridEdge, bottom = bottomPadding),
+                onSortClick = onSortClick,
                 modifier = modifier.fillMaxSize(),
             )
         }

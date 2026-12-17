@@ -17,9 +17,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +35,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 
@@ -38,10 +45,12 @@ private val TopPadding = 20.dp
 private val BottomPadding = 4.dp
 private val StartPadding = 4.dp
 private val ArrowSpacing = 6.dp
+private val SortPadding = 8.dp
 
 /**
- * The J2K category header: a collapse arrow, the category title and its item count. A tap on the
- * row folds the section when [onToggleCollapse] is set; dynamic "All" sections have none.
+ * The J2K category header: a collapse arrow, the category title, its item count and, when
+ * [onSortClick] is set, the sort at the end. A tap on the row folds the section when
+ * [onToggleCollapse] is set; dynamic "All" sections have none.
  */
 @Composable
 internal fun LibrarySectionHeader(
@@ -49,6 +58,7 @@ internal fun LibrarySectionHeader(
     modifier: Modifier = Modifier,
     isItemCountShown: Boolean = false,
     onToggleCollapse: (() -> Unit)? = null,
+    onSortClick: (() -> Unit)? = null,
 ) {
     val title = librarySectionTitle(section.key, section.title)
     val stateText =
@@ -90,6 +100,30 @@ internal fun LibrarySectionHeader(
             Spacer(modifier = Modifier.size(width = 0.dp, height = TachiTokens.Icon))
         }
 
+        SectionTitle(
+            title = title,
+            itemCount = section.itemCount.takeIf { isItemCountShown },
+            modifier = Modifier.weight(1f),
+        )
+
+        if (onSortClick != null) {
+            SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
+        }
+    }
+}
+
+// The title keeps its item count beside it and gives way to the sort label when space runs out.
+@Composable
+private fun SectionTitle(
+    title: String,
+    itemCount: Int?,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
@@ -99,9 +133,9 @@ internal fun LibrarySectionHeader(
             modifier = Modifier.weight(weight = 1f, fill = false),
         )
 
-        if (isItemCountShown) {
+        if (itemCount != null) {
             Text(
-                text = section.itemCount.toString(),
+                text = itemCount.toString(),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -109,6 +143,51 @@ internal fun LibrarySectionHeader(
         }
     }
 }
+
+// J2K's sort label: the sort's name and its direction arrow, which reads as "Title, Ascending".
+@Composable
+private fun SectionSortButton(
+    sorting: LibrarySorting,
+    isDynamic: Boolean,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(sorting.sort.labelRes(isDynamic))
+    val direction = librarySortDirection(sorting)
+    val description = if (direction != null) "$label, $direction" else label
+    val semantics =
+        Modifier.clearAndSetSemantics {
+            contentDescription = description
+            role = Role.Button
+        }
+
+    Row(
+        modifier =
+            Modifier
+                .heightIn(min = TachiTokens.TouchTarget)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .clickable(role = Role.Button, onClick = onClick)
+                .then(semantics)
+                .padding(horizontal = SortPadding),
+        horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+        Icon(
+            painter = painterResource(librarySortStateIcon(sorting, fallback = R.drawable.ic_sort_24dp)),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(TachiTokens.Icon),
+        )
+    }
+}
+
+// Dynamic groups sort by category where categories sort by hand, as in J2K.
+private fun LibrarySection.isDynamic(): Boolean = key !is LibraryGroupKey.Category && key != LibraryGroupKey.All
 
 @Preview(widthDp = 360)
 @Composable
@@ -123,6 +202,7 @@ private fun LibrarySectionHeaderPreview() {
                 ),
             isItemCountShown = true,
             onToggleCollapse = {},
+            onSortClick = {},
         )
     }
 }

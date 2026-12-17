@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.LibraryQueries
@@ -751,6 +752,49 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(LibraryUnreadBadge.Count(3), items.getValue("Alpha").badge.unread)
                 assertEquals(LibraryUnreadBadge.Count(2), items.getValue("Beta").badge.unread)
+            }
+        }
+
+    @Test
+    fun `a header sort is saved on its category and reorders only that section`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory(name = "Reading", kind = MediaKind.MANGA, order = 0)
+                val later = fixture.createCategory(name = "Later", kind = MediaKind.MANGA, order = 1)
+                val alpha = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val beta = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+                val gamma = fixture.insertWork(path = "/c", title = "Gamma", kind = MediaKind.MANGA)
+                val delta = fixture.insertWork(path = "/d", title = "Delta", kind = MediaKind.MANGA)
+
+                fixture.attach(workId = alpha, categoryId = reading)
+                fixture.attach(workId = beta, categoryId = reading)
+                fixture.attach(workId = gamma, categoryId = later)
+                fixture.attach(workId = delta, categoryId = later)
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+                viewModel.onEvent(
+                    LibraryEvent.CategorySortChanged(
+                        categoryId = reading,
+                        sorting = LibrarySorting(sort = LibrarySort.TITLE, isAscending = false),
+                    ),
+                )
+                advanceUntilIdle()
+
+                val sections = viewModel.state.value.sections
+                val readingSection = sections.first { section -> section.title == "Reading" }
+                val laterSection = sections.first { section -> section.title == "Later" }
+
+                assertEquals(listOf("Beta", "Alpha"), readingSection.entries.map { item -> item.title })
+                assertEquals(LibrarySorting(sort = LibrarySort.TITLE, isAscending = false), readingSection.sorting)
+                assertEquals(listOf("Delta", "Gamma"), laterSection.entries.map { item -> item.title })
+                assertEquals(
+                    'b',
+                    fixture.categories
+                        .getCategory(CategoryKey(kind = MediaKind.MANGA, name = "Reading"))
+                        ?.mangaSort,
+                )
             }
         }
 

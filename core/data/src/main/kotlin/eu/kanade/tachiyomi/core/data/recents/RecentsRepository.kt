@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.NextUnreadChapters
+import eu.kanade.tachiyomi.core.database.RecentsAdded
 import eu.kanade.tachiyomi.core.database.RecentsHistory
 import eu.kanade.tachiyomi.core.database.RecentsUpdates
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -26,7 +27,7 @@ class RecentsRepository(
 
     /** Read chapters, newest first; history kept without a read time is left out. */
     fun historyStream(limit: Int): Flow<List<RecentsHistoryEntry>> {
-        require(limit >= 0) { "limit must be >= 0, was $limit" }
+        requireLimit(limit)
 
         return queries
             .recentsHistory(limit = limit.toLong())
@@ -37,13 +38,24 @@ class RecentsRepository(
 
     /** Chapters an update fetched after the work joined the library, newest fetch first, as J2K. */
     fun updatesStream(limit: Int): Flow<List<RecentsUpdate>> {
-        require(limit >= 0) { "limit must be >= 0, was $limit" }
+        requireLimit(limit)
 
         return queries
             .recentsUpdates(limit = limit.toLong())
             .asFlow()
             .mapToList(ioDispatcher)
             .map { rows -> rows.map(::update) }
+    }
+
+    /** Library works, the newest addition first, for J2K's "New additions" in Recents. */
+    fun addedStream(limit: Int): Flow<List<RecentsAddedWork>> {
+        requireLimit(limit)
+
+        return queries
+            .recentsAdded(limit = limit.toLong())
+            .asFlow()
+            .mapToList(ioDispatcher)
+            .map { rows -> rows.map(::added) }
     }
 
     /** The first unread chapter in reading order for each work that has one. */
@@ -129,6 +141,20 @@ class RecentsRepository(
                 ),
         )
 
+    private fun added(row: RecentsAdded): RecentsAddedWork =
+        RecentsAddedWork(
+            work =
+                RecentsWork(
+                    id = row.work_id,
+                    key = WorkKey(sourceId = row.source_id, path = row.work_path),
+                    title = row.work_title,
+                    kind = MediaKind.valueOf(row.kind),
+                    coverUrl = row.thumbnail_url,
+                    isFavorite = row.favorite,
+                ),
+            dateAdded = row.date_added,
+        )
+
     private fun nextChapter(row: NextUnreadChapters): RecentsChapter =
         RecentsChapter(
             path = row.chapter_path,
@@ -142,6 +168,10 @@ class RecentsRepository(
             dateUpload = row.date_upload,
             pagesLeft = row.pages_left,
         )
+
+    private fun requireLimit(limit: Int) {
+        require(limit >= 0) { "limit must be >= 0, was $limit" }
+    }
 
     private companion object {
         // SQLite's default limit on bound arguments is 999 on older Android versions.

@@ -96,6 +96,20 @@ class RecentsRepositoryTest {
         }
 
     @Test
+    fun `additions list library works newest first and leave out browsed ones`() =
+        withRecents { fixture ->
+            fixture.work(path = "/old", title = "Old", dateAdded = 100L)
+            fixture.work(path = "/new", title = "New", dateAdded = 300L)
+            fixture.work(path = "/browsed", title = "Browsed", isFavorite = false, dateAdded = 400L)
+            fixture.work(path = "/undated", title = "Undated")
+
+            val added = fixture.repository.addedStream(limit = 10).first()
+
+            assertEquals(listOf("New", "Old"), added.map { addition -> addition.work.title })
+            assertEquals(300L, added.first().dateAdded)
+        }
+
+    @Test
     fun `the next chapter is the first unread one in reading order`() =
         withRecents { fixture ->
             val blue = fixture.work(path = "/blue", title = "Blue Period")

@@ -592,8 +592,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and
   chapters the source no longer lists, the chapters library updates fetched, the next unread chapter
-  of each work, and removing all of a work's history. The queries only read and delete, so the
-  schema stays at version 4.
+  of each work, library works by the date they were added, and removing all of a work's history. The
+  queries only read and delete, so the schema stays at version 4.
 - New `:feature:recents` module (replaces the empty `feature/history` and `feature/updates`
   folders). Its History state groups the reading history as J2K does: by day, by rolling week ending
   today, by series or not at all, offers the next unread chapter in place of a read one, and filters

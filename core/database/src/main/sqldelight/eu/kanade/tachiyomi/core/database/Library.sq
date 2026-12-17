@@ -378,6 +378,12 @@ WHERE work_id = ? AND path = ?;
 saveProgress:
 UPDATE chapter SET position = ?, read = ? WHERE work_id = ? AND path = ?;
 
+-- Marks every chapter of a work read or unread at once; unread chapters start again at the first page.
+setWorkChaptersRead:
+UPDATE chapter
+SET read = :read, position = CASE WHEN :read THEN position ELSE 0 END
+WHERE work_id = :work_id AND read != :read;
+
 favoriteWorks:
 SELECT * FROM work WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 

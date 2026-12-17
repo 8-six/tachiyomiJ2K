@@ -15,6 +15,7 @@ class LibraryEditingRepository(
     private val queries: LibraryQueries = database.libraryQueries
     private val categoryEditor = CategoryEditor(queries)
     private val membershipEditor = MembershipEditor(queries)
+    private val readMarker = ReadMarker(queries)
 
     suspend fun createCategory(
         name: String,
@@ -66,6 +67,21 @@ class LibraryEditingRepository(
         withContext(ioDispatcher) {
             membershipEditor.removeFromLibrary(key)
         }
+
+    /** Marks every chapter of [keys] read or unread; the result undoes it through [restoreChapterReads]. */
+    suspend fun setWorksRead(
+        keys: Collection<WorkKey>,
+        read: Boolean,
+    ): List<ChapterReadMark> =
+        withContext(ioDispatcher) {
+            readMarker.markWorks(keys = keys, read = read)
+        }
+
+    suspend fun restoreChapterReads(marks: List<ChapterReadMark>) {
+        withContext(ioDispatcher) {
+            readMarker.restore(marks)
+        }
+    }
 
     suspend fun updateWorkMetadata(
         key: WorkKey,

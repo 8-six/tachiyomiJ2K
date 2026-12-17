@@ -53,19 +53,23 @@ class AppLibraryDownloads(
                             sourceOrder = chapter.sourceOrder,
                         ),
                 )
-            }.toList()
+            }
+            .toList()
     }
 
     private suspend fun downloadable(key: WorkKey): Pair<DownloadWork, WorkChapters>? {
-        if (key.sourceId == LocalSource.ID) return null
+        val isLocal = key.sourceId == LocalSource.ID
+        val name = if (isLocal) null else downloadSourceName(registry = sources, sourceId = key.sourceId)
+        val chapters = name?.let { library.getWork(key) }
 
-        val name = downloadSourceName(registry = sources, sourceId = key.sourceId) ?: return null
-        val chapters = library.getWork(key) ?: return null
-
-        return DownloadWork(
-            source = DownloadSource(id = key.sourceId, name = name),
-            path = key.path,
-            title = chapters.work.title,
-        ) to chapters
+        return if (name == null || chapters == null) {
+            null
+        } else {
+            DownloadWork(
+                source = DownloadSource(id = key.sourceId, name = name),
+                path = key.path,
+                title = chapters.work.title,
+            ) to chapters
+        }
     }
 }

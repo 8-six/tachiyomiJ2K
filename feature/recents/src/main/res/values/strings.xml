@@ -31,4 +31,15 @@
     <string name="recents_cancel">Cancel</string>
     <string name="recents_history_removed">History removed</string>
     <string name="recents_undo">Undo</string>
+    <string name="recents_updates">Updates</string>
+    <string name="recents_no_updates">No recent chapters</string>
+    <string name="recents_updates_error">The updates could not be loaded</string>
+    <string name="recents_fetched">Fetched %1$s</string>
+    <string name="recents_updated">Updated %1$s</string>
+    <plurals name="recents_series_on_day">
+        <item quantity="one">%1$s · %2$d series</item>
+        <item quantity="other">%1$s · %2$d series</item>
+    </plurals>
+    <string name="recents_marked_read">Marked as read</string>
+    <string name="recents_marked_unread">Marked as unread</string>
 </resources>

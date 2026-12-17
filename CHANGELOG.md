@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K Updates tab: new chapters grouped by the day they were fetched under a "Fetched today · 2
+  series" header, one row per series with the first unread chapter and the rest listed under it
+  (expanded by default), small covers unless "Show updated time" is on, search, manga and novel
+  chips, and swipe to mark a chapter read or unread with Undo. Chapters fetched before a work was
+  added stay out, as in J2K.
 - J2K History tab in its own `:feature:recents` module: the reading log grouped by series and week
   by default (day, series only or every entry also work), J2K rows with the next unread chapter,
   greyed read chapters, pages left and a fold with the earlier chapters, search, manga and novel

@@ -1,0 +1,224 @@
+package eu.kanade.tachiyomi.feature.recents.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.state.UpdatesChapter
+import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
+
+/**
+ * A J2K Updates row (`RecentMangaHolder`): the cover opens the series, the row opens the new
+ * chapter and the arrow unfolds the other chapters fetched that day. Without "Show updated time"
+ * the row is J2K's small one, with a 40dp cover and no date line.
+ */
+@Composable
+internal fun UpdatesRow(
+    item: UpdatesItem,
+    isExpanded: Boolean,
+    style: UpdatesRowStyle,
+    onAction: (UpdatesRowAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isSmall = !style.isUpdatedTimeShown
+    val coverSize =
+        if (isSmall) {
+            Modifier.size(RecentsSmallCover)
+        } else {
+            Modifier.size(width = RecentsCoverWidth, height = RecentsCoverHeight)
+        }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { onAction(UpdatesRowAction.OpenChapter(item.chapter.path)) }
+                    .padding(start = RecentsRowHorizontal, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = if (isSmall) Alignment.CenterVertically else Alignment.Top,
+        ) {
+            CoverImage(
+                model = item.work.coverUrl,
+                contentDescription = item.work.title,
+                shape = MaterialTheme.shapes.small,
+                modifier = coverSize.clickable { onAction(UpdatesRowAction.OpenWork) },
+            )
+            UpdatesRowText(
+                item = item,
+                isExpanded = isExpanded,
+                style = style,
+                modifier = Modifier.weight(1f).padding(start = RecentsCoverGap, top = 2.dp),
+            )
+
+            if (item.extraChapters.isNotEmpty()) {
+                RecentsExpandButton(isExpanded = isExpanded, onClick = { onAction(UpdatesRowAction.ToggleExpanded) })
+            }
+        }
+
+        if (isExpanded) {
+            UpdatesExtraChapters(
+                item = item,
+                isSmall = isSmall,
+                onChapterClick = { path -> onAction(UpdatesRowAction.OpenChapter(path)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun UpdatesRowText(
+    item: UpdatesItem,
+    isExpanded: Boolean,
+    style: UpdatesRowStyle,
+    modifier: Modifier = Modifier,
+) {
+    val workLine = item.work.title to MaterialTheme.colorScheme.onSurface
+    val chapterLine = item.chapter.title to recentsChapterColor(item.chapter.isRead)
+    val first = if (style.isTitleFirst) workLine else chapterLine
+    val second = if (style.isTitleFirst) chapterLine else workLine
+
+    Column(modifier = modifier) {
+        Text(
+            text = first.first,
+            color = first.second,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = second.first,
+            color = second.second,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        if (style.isUpdatedTimeShown) {
+            Text(
+                text = updatesBody(item = item, isExpanded = isExpanded, style = style),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun UpdatesExtraChapters(
+    item: UpdatesItem,
+    isSmall: Boolean,
+    onChapterClick: (String) -> Unit,
+) {
+    val (shown, hidden) = foldedChapters(item.extraChapters)
+    val cover = if (isSmall) RecentsSmallCover else RecentsCoverWidth
+    val startPadding = RecentsRowHorizontal + cover + RecentsCoverGap
+
+    shown.forEach { chapter ->
+        if (chapter == null) {
+            Text(
+                text = pluralStringResource(id = R.plurals.recents_and_more, count = hidden, hidden),
+                color = MaterialTheme.colorScheme.outline,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(start = startPadding, top = 4.dp, bottom = 4.dp),
+            )
+        } else {
+            UpdatesExtraChapter(
+                chapter = chapter,
+                scanlator = chapter.scanlator?.takeIf { hasScanlatorConflict(item = item, chapter = chapter) },
+                startPadding = startPadding,
+                onClick = { onChapterClick(chapter.path) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun UpdatesExtraChapter(
+    chapter: UpdatesChapter,
+    scanlator: String?,
+    startPadding: Dp,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onClick)
+                .padding(start = startPadding, end = RecentsRowHorizontal, top = 6.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = chapter.title,
+            color = recentsChapterColor(chapter.isRead),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        if (scanlator != null) {
+            Text(
+                text = scanlator,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+// J2K names the group when two fetched chapters share a number, so the copies can be told apart.
+private fun hasScanlatorConflict(
+    item: UpdatesItem,
+    chapter: UpdatesChapter,
+): Boolean {
+    val number = chapter.number?.takeIf { it >= 0.0 } ?: return false
+    val all = listOf(item.chapter) + item.extraChapters
+
+    return !chapter.scanlator.isNullOrBlank() && all.count { other -> other.number == number } > 1
+}
+
+// `RecentMangaHolder.updateBody` for the Updates view.
+@Composable
+@ReadOnlyComposable
+private fun updatesBody(
+    item: UpdatesItem,
+    isExpanded: Boolean,
+    style: UpdatesRowStyle,
+): String {
+    val chapter = item.chapter
+    val date =
+        if (style.isSortedByFetch) {
+            timeSpan(label = R.string.recents_fetched, time = chapter.dateFetch, now = style.now)
+        } else {
+            timeSpan(label = R.string.recents_updated, time = chapter.dateUpload, now = style.now)
+        }
+
+    val extras = item.extraChapters.size
+
+    return if (!isExpanded && extras > 0) {
+        "$date\n" + pluralStringResource(id = R.plurals.recents_and_more, count = extras, extras)
+    } else {
+        date
+    }
+}

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -14,13 +13,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -44,10 +40,6 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-
-private const val LOAD_MORE_THRESHOLD = 10
 
 @Composable
 fun HistoryScreen(
@@ -189,7 +181,7 @@ private fun HistoryList(
             )
         }
 
-    LoadMoreEffect(
+    RecentsLoadMoreEffect(
         listState = listState,
         hasMore = state.hasMore,
         onLoadMore = { actions.onEvent(HistoryEvent.LoadMore) },
@@ -208,31 +200,6 @@ private fun HistoryList(
                 actions = actions,
                 modifier = Modifier.animateItem(),
             )
-        }
-    }
-}
-
-@Composable
-private fun LoadMoreEffect(
-    listState: LazyListState,
-    hasMore: Boolean,
-    onLoadMore: () -> Unit,
-) {
-    val latestOnLoadMore by rememberUpdatedState(onLoadMore)
-
-    LaunchedEffect(listState, hasMore) {
-        if (hasMore) {
-            val nearEnd =
-                snapshotFlow {
-                    val info = listState.layoutInfo
-                    val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-
-                    last >= info.totalItemsCount - LOAD_MORE_THRESHOLD
-                }
-
-            val reached = nearEnd.distinctUntilChanged().filter { isNearEnd -> isNearEnd }
-
-            reached.collect { latestOnLoadMore() }
         }
     }
 }

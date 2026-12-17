@@ -33,6 +33,7 @@ class AniListMetadataTest {
             metadata.coverUrl,
         )
         val description = checkNotNull(metadata.description)
+
         assertTrue(description.startsWith("Ed Rothstaylor"))
         assertTrue(description.endsWith("limelight?\n\n(Source: WEBTOON)"))
         assertEquals(listOf("Action", "Fantasy"), metadata.tags.orEmpty().take(2))

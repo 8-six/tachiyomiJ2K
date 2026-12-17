@@ -87,6 +87,7 @@ class MangaBakaMetadataTest {
             assertEquals(WorkPublishingStatus.COMPLETED, metadata.status)
             assertEquals(SeriesType.MANHWA, metadata.seriesType)
             val description = checkNotNull(metadata.description)
+
             assertTrue(description.startsWith("Whether it's appearance, grades"))
             assertTrue(description.endsWith("(Source: WEBTOON)"))
             assertEquals(

@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -53,8 +56,10 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
 
 const val NOVEL_READER_SLIDER_TAG = "novel_reader_slider"
 
@@ -66,6 +71,7 @@ private val PercentWidth = 48.dp
 internal fun NovelReaderTopBar(
     state: NovelReaderUiState,
     onBack: () -> Unit,
+    onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -93,6 +99,7 @@ internal fun NovelReaderTopBar(
                     onClick = onBack,
                 )
             },
+            actions = { TextToolShortcuts(onEvent = onEvent) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         )
     }
@@ -238,6 +245,25 @@ private fun ShortcutRow(
             }
         }
     }
+}
+
+@Composable
+private fun TextToolShortcuts(onEvent: (NovelReaderEvent) -> Unit) {
+    TachiIconButton(
+        icon = Icons.Filled.Search,
+        contentDescription = stringResource(R.string.novel_reader_search),
+        onClick = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = true)) },
+    )
+    TachiIconButton(
+        icon = Icons.AutoMirrored.Filled.List,
+        contentDescription = stringResource(R.string.novel_reader_contents),
+        onClick = { onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.CONTENTS)) },
+    )
+    TachiIconButton(
+        icon = Icons.Filled.Edit,
+        contentDescription = stringResource(R.string.novel_reader_highlights),
+        onClick = { onEvent(NovelReaderToolEvent.SheetChanged(NovelToolSheet.HIGHLIGHTS)) },
+    )
 }
 
 @Composable

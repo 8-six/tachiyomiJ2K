@@ -114,7 +114,13 @@ internal fun NovelScrollViewer(
                 .pointerInput(Unit) { detectTapGestures { currentOnEvent(NovelReaderEvent.MenuToggled) } },
         contentPadding = PaddingValues(vertical = state.settings.verticalMargin.dp),
     ) {
-        chapterItems(state = state, style = style, hasHeaders = hasHeaders, layouts = layouts)
+        chapterItems(
+            state = state,
+            style = style,
+            hasHeaders = hasHeaders,
+            layouts = layouts,
+            onEvent = { currentOnEvent(it) },
+        )
 
         if (state.isAppending || state.appendError != null) {
             item(key = FOOTER_KEY, contentType = TYPE_FOOTER) {
@@ -231,6 +237,7 @@ private fun LazyListScope.chapterItems(
     style: TextStyle,
     hasHeaders: Boolean,
     layouts: SnapshotStateMap<String, TextLayoutResult>,
+    onEvent: (NovelReaderEvent) -> Unit,
 ) {
     state.chapters.forEachIndexed { index, chapter ->
         if (hasHeaders && index > 0) {
@@ -240,12 +247,7 @@ private fun LazyListScope.chapterItems(
         }
 
         item(key = chapter.path, contentType = TYPE_BODY) {
-            Text(
-                text = chapter.text,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = state.settings.horizontalMargin.dp),
-                style = style,
-                onTextLayout = { result -> layouts[chapter.path] = result },
-            )
+            NovelChapterBody(chapter = chapter, state = state, style = style, layouts = layouts, onEvent = onEvent)
         }
     }
 }

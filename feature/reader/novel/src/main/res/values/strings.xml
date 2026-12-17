@@ -54,4 +54,28 @@
     <string name="novel_reader_align_center">Center</string>
     <string name="novel_reader_align_right">Right</string>
     <string name="novel_reader_align_justify">Justify</string>
+    <string name="novel_reader_search">Search in chapter</string>
+    <string name="novel_reader_search_close">Close search</string>
+    <string name="novel_reader_search_next">Next match</string>
+    <string name="novel_reader_search_previous">Previous match</string>
+    <!-- %1$d: position of the shown match, %2$d: number of matches in the chapter. -->
+    <string name="novel_reader_search_count">%1$d/%2$d</string>
+    <string name="novel_reader_search_none">No matches</string>
+    <string name="novel_reader_contents">Contents</string>
+    <string name="novel_reader_highlights">Highlights and notes</string>
+    <string name="novel_reader_highlights_empty">Long press the text to highlight it or add a note.</string>
+    <string name="novel_reader_export_markdown">Export as Markdown</string>
+    <string name="novel_reader_exported">Highlights exported</string>
+    <string name="novel_reader_export_failed">Could not export the highlights</string>
+    <string name="novel_reader_copy">Copy</string>
+    <string name="novel_reader_note">Note</string>
+    <string name="novel_reader_add_note">Add note</string>
+    <string name="novel_reader_edit_highlight">Edit highlight</string>
+    <string name="novel_reader_delete_highlight">Delete</string>
+    <string name="novel_reader_save">Save</string>
+    <string name="novel_reader_cancel">Cancel</string>
+    <string name="novel_reader_highlight_yellow">Yellow highlight</string>
+    <string name="novel_reader_highlight_green">Green highlight</string>
+    <string name="novel_reader_highlight_blue">Blue highlight</string>
+    <string name="novel_reader_highlight_pink">Pink highlight</string>
 </resources>

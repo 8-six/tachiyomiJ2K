@@ -103,7 +103,10 @@ private fun NovelReaderUiState.reduceHighlights(event: NovelHighlightEvent): Nov
 private fun NovelReaderUiState.reduceSearch(event: NovelSearchEvent): NovelReaderUiState =
     when (event) {
         is NovelReaderToolEvent.SearchVisibilityChanged -> {
-            withTools { copy(search = if (event.isOpen) search.copy(isOpen = true) else NovelSearchState()) }
+            val search = if (event.isOpen) tools.search.copy(isOpen = true) else NovelSearchState()
+
+            // The search bar takes the place of the top bar.
+            withTools { copy(search = search) }.copy(isMenuVisible = isMenuVisible && !event.isOpen)
         }
 
         is NovelReaderToolEvent.SearchQueryChanged -> {

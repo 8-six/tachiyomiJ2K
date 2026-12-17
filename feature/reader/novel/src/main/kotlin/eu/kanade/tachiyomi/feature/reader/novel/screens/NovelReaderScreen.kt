@@ -96,7 +96,7 @@ fun NovelReaderContent(
             enter = slideInVertically { height -> -height } + fadeIn(),
             exit = slideOutVertically { height -> -height } + fadeOut(),
         ) {
-            NovelReaderTopBar(state = state, onBack = onBack)
+            NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent)
         }
 
         AnimatedVisibility(
@@ -109,6 +109,8 @@ fun NovelReaderContent(
         }
 
         if (state.isSettingsSheetVisible) NovelReaderSettingsSheet(settings = state.settings, onEvent = onEvent)
+
+        if (state.isReady) NovelTextToolsLayer(state = state, onEvent = onEvent)
     }
 }
 

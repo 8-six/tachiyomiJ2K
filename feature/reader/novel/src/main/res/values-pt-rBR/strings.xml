@@ -46,4 +46,27 @@
     <string name="novel_reader_align_center">Centro</string>
     <string name="novel_reader_align_right">Direita</string>
     <string name="novel_reader_align_justify">Justificado</string>
+    <string name="novel_reader_search">Buscar no capítulo</string>
+    <string name="novel_reader_search_close">Fechar busca</string>
+    <string name="novel_reader_search_next">Próxima ocorrência</string>
+    <string name="novel_reader_search_previous">Ocorrência anterior</string>
+    <string name="novel_reader_search_count">%1$d/%2$d</string>
+    <string name="novel_reader_search_none">Nada encontrado</string>
+    <string name="novel_reader_contents">Sumário</string>
+    <string name="novel_reader_highlights">Destaques e notas</string>
+    <string name="novel_reader_highlights_empty">Toque e segure no texto para destacá-lo ou anotar.</string>
+    <string name="novel_reader_export_markdown">Exportar em Markdown</string>
+    <string name="novel_reader_exported">Destaques exportados</string>
+    <string name="novel_reader_export_failed">Não foi possível exportar os destaques</string>
+    <string name="novel_reader_copy">Copiar</string>
+    <string name="novel_reader_note">Nota</string>
+    <string name="novel_reader_add_note">Adicionar nota</string>
+    <string name="novel_reader_edit_highlight">Editar destaque</string>
+    <string name="novel_reader_delete_highlight">Excluir</string>
+    <string name="novel_reader_save">Salvar</string>
+    <string name="novel_reader_cancel">Cancelar</string>
+    <string name="novel_reader_highlight_yellow">Destaque amarelo</string>
+    <string name="novel_reader_highlight_green">Destaque verde</string>
+    <string name="novel_reader_highlight_blue">Destaque azul</string>
+    <string name="novel_reader_highlight_pink">Destaque rosa</string>
 </resources>

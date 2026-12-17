@@ -21,3 +21,18 @@ internal fun extension(
         installedAt = installedAt,
         updatedAt = updatedAt,
     )
+
+internal fun details(
+    info: ExtensionInfo,
+    isShared: Boolean = true,
+    sources: List<ExtensionSourceInfo> = listOf(source(id = 1L, name = info.name)),
+): ExtensionDetails = ExtensionDetails(info = info, packageName = info.id, isShared = isShared, sources = sources)
+
+internal fun source(
+    id: Long,
+    name: String,
+    lang: String = "en",
+    isEnabled: Boolean = true,
+    isConfigurable: Boolean = false,
+): ExtensionSourceInfo =
+    ExtensionSourceInfo(id = id, name = name, lang = lang, isEnabled = isEnabled, isConfigurable = isConfigurable)

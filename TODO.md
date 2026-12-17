@@ -684,8 +684,13 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   instalar/atualizar/Atualizar tudo/confiar/tentar novamente com etapas, plugins LNReader na mesma
   lista, releitura dos repositórios ao abrir; testes `ExtensionSectionsTest`,
   `ExtensionsViewModelTest`, `ExtensionsContentTest`, `ExtensionsScreenshotTest`,
-  `ExtensionCatalogMapperTest`. Falta: detalhes (remover, desconfiar, avisos, fontes), repositórios,
-  modo de instalação, aparelho.
+  `ExtensionCatalogMapperTest`. Fatia (b) detalhes: `ExtensionDetailsRoute` aberto ao tocar numa
+  extensão instalada, cabeçalho com versão/idioma/18+/pacote, atualizar/confiar, desinstalar
+  (remover para cópia privada e plugin) com confirmação via `ExtensionManager.uninstallPrivate` ou o
+  diálogo do Android, informações do app, aviso de obsoleta/não confiável, chave por fonte
+  (`hidden_catalogues`) e configurações da fonte (D-179); testes `ExtensionDetailsViewModelTest`,
+  `ExtensionDetailsContentTest`, `ExtensionDetailsScreenshotTest`, `ExtensionDetailsMapperTest`,
+  `ExtensionManagerRecoveryTest`. Falta: repositórios, modo de instalação, aparelho.
 - **Needs:** A2, A3, A6, D1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:extensions` (§4.7) com

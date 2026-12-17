@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 
@@ -26,13 +27,14 @@ internal fun ExtensionIcon(
     name: String,
     url: String?,
     modifier: Modifier = Modifier,
+    size: Dp = IconSize,
 ) {
     var isLoaded by remember(url) { mutableStateOf(false) }
 
     Box(
         modifier =
             modifier
-                .size(IconSize)
+                .size(size)
                 .clip(IconShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
@@ -50,7 +52,7 @@ internal fun ExtensionIcon(
                 model = url,
                 contentDescription = null,
                 onSuccess = { isLoaded = true },
-                modifier = Modifier.size(IconSize),
+                modifier = Modifier.size(size),
             )
         }
     }

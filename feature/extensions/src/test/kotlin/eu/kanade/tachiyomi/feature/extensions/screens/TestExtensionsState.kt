@@ -13,7 +13,7 @@ private val MANGA_DEX = extension("MangaDex", ExtensionState.HAS_UPDATE, lang = 
 private val KOMGA = extension("Komga", ExtensionState.HAS_UPDATE, lang = "all")
 private val ROGUE = extension("Rogue Scans", ExtensionState.UNTRUSTED)
 private val GONE = extension("Old Reader", ExtensionState.OBSOLETE, lang = "pt")
-private val BATO = extension(name = "Bato.to", state = ExtensionState.INSTALLED, lang = "all", isNsfw = true)
+internal val BATO = extension(name = "Bato.to", state = ExtensionState.INSTALLED, lang = "all", isNsfw = true)
 private val ROYAL_ROAD = extension("Royal Road", lang = "en", kind = ExtensionKind.NOVEL)
 private val UNION = extension("Union Mangás", lang = "pt")
 

@@ -2551,6 +2551,19 @@ WorkManager, notifications and the notified set are wired.
   the sheet can come back once the details and repository screens of D4 exist.
 - **Evidence**: `ExtensionsContentTest`, `ExtensionsScreenshotTest`, `BrowseContentTest`.
 
+### D-179 Extension details ask before uninstalling and link source settings
+
+- **J2K**: Uninstall in the details header removes at once, and each source's preferences are
+  inlined under its switch on the same screen.
+- **Tachi**: Uninstall (Remove for a private copy or a plugin) asks first, since a private copy and
+  a plugin go without Android's own dialog. A configurable source shows a settings button that opens
+  the existing source settings screen. There is no per-extension untrust: trust is kept per signer,
+  so it is revoked for all extensions at once.
+- **Why**: a private removal has no system confirmation; one settings screen serves Browse and the
+  details; revoking one package would leave its signer trusted for the others.
+- **Evidence**: `ExtensionDetailsViewModelTest`, `ExtensionDetailsContentTest`,
+  `ExtensionDetailsScreenshotTest`, `ExtensionDetailsMapperTest`, `ExtensionManagerRecoveryTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

@@ -41,4 +41,17 @@
     </plurals>
     <string name="extensions_install_failed">Não foi possível instalar %1$s</string>
     <string name="extensions_trust_failed">Não foi possível confiar em %1$s</string>
+    <string name="extensions_uninstall_failed">Não foi possível desinstalar %1$s</string>
+    <string name="extensions_version">Versão: %1$s</string>
+    <string name="extensions_language">Idioma: %1$s</string>
+    <string name="extensions_uninstall">Desinstalar</string>
+    <string name="extensions_remove">Remover</string>
+    <string name="extensions_app_info">Informações do app</string>
+    <string name="extensions_sources">Fontes</string>
+    <string name="extensions_source_settings">Configurações de %1$s</string>
+    <string name="extensions_obsolete_warning">Nenhum repositório oferece mais esta extensão. Ela pode parar de funcionar e causar problemas no app, então é recomendado desinstalá-la.</string>
+    <string name="extensions_untrusted_warning">Esta extensão foi assinada com um certificado em que você ainda não confiou, então ela não foi carregada. Uma extensão maliciosa pode ler os logins salvos no app ou executar qualquer código. Confie nela só se aceitar esse risco.</string>
+    <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
+    <string name="extensions_uninstall_message">As fontes dela saem do Explorar. As obras delas continuam na sua biblioteca.</string>
+    <string name="extensions_cancel">Cancelar</string>
 </resources>

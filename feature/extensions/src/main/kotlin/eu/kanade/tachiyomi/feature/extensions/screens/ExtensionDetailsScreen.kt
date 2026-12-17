@@ -1,0 +1,209 @@
+package eu.kanade.tachiyomi.feature.extensions.screens
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.feature.extensions.R
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionDetailsHeader
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSourceRow
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsViewModel
+import java.util.concurrent.atomic.AtomicBoolean
+
+const val EXTENSION_DETAILS_LIST_TAG = "extension_details_list"
+const val EXTENSION_UNINSTALL_CONFIRM_TAG = "extension_uninstall_confirm"
+
+@Composable
+fun ExtensionDetailsScreen(
+    viewModel: ExtensionDetailsViewModel,
+    onBack: () -> Unit,
+    onSourceSettingsClick: (sourceId: Long, name: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    ExtensionDetailsContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onSourceSettingsClick = onSourceSettingsClick,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExtensionDetailsContent(
+    state: ExtensionDetailsUiState,
+    onEvent: (ExtensionDetailsEvent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSourceSettingsClick: (sourceId: Long, name: String) -> Unit = { _, _ -> },
+) {
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    val latestOnEvent by rememberUpdatedState(onEvent)
+    val latestOnBack by rememberUpdatedState(onBack)
+
+    LaunchedEffect(state.message) {
+        val message = state.message
+
+        if (message != null) {
+            latestOnEvent(ExtensionDetailsEvent.MessageShown)
+            snackbar.showSnackbar(message.text(resources))
+        }
+    }
+
+    val hasClosed = remember { AtomicBoolean(false) }
+
+    // J2K closes the screen once the extension is uninstalled, here or elsewhere; only once, since the entry can
+    // compose again while it leaves.
+    SideEffect {
+        if (state.isGone && hasClosed.compareAndSet(false, true)) latestOnBack()
+    }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = state.details?.run { info.name } ?: stringResource(R.string.extensions_title),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.extensions_back),
+                        onClick = onBack,
+                    )
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        val details = state.details
+
+        if (details == null) {
+            LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+        } else {
+            DetailsList(
+                details = details,
+                state = state,
+                onEvent = onEvent,
+                onSourceSettingsClick = onSourceSettingsClick,
+                contentPadding = padding,
+            )
+        }
+    }
+
+    if (state.isConfirmingUninstall && state.details != null) {
+        UninstallDialog(details = state.details, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun DetailsList(
+    details: ExtensionDetails,
+    state: ExtensionDetailsUiState,
+    onEvent: (ExtensionDetailsEvent) -> Unit,
+    onSourceSettingsClick: (sourceId: Long, name: String) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    LazyColumn(
+        contentPadding = contentPadding,
+        modifier = Modifier.fillMaxSize().testTag(EXTENSION_DETAILS_LIST_TAG),
+    ) {
+        item(key = "header", contentType = "header") {
+            ExtensionDetailsHeader(
+                details = details,
+                step = state.step,
+                onUpdate = { onEvent(ExtensionDetailsEvent.UpdateClicked) },
+                onTrust = { onEvent(ExtensionDetailsEvent.TrustClicked) },
+                onUninstall = { onEvent(ExtensionDetailsEvent.UninstallClicked) },
+                onAppInfo = { onEvent(ExtensionDetailsEvent.AppInfoClicked) },
+            )
+        }
+
+        if (details.sources.isNotEmpty()) {
+            item(key = "sources", contentType = "title") {
+                HorizontalDivider()
+                Text(
+                    text = stringResource(R.string.extensions_sources),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 12.dp),
+                )
+            }
+        }
+
+        items(items = details.sources, key = { source -> source.id }, contentType = { "source" }) { source ->
+            ExtensionSourceRow(
+                source = source,
+                onToggle = { isEnabled -> onEvent(ExtensionDetailsEvent.SourceToggled(source.id, isEnabled)) },
+                onSettings = { onSourceSettingsClick(source.id, source.name) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun UninstallDialog(
+    details: ExtensionDetails,
+    onEvent: (ExtensionDetailsEvent) -> Unit,
+) {
+    val confirm = if (details.isShared) R.string.extensions_uninstall else R.string.extensions_remove
+
+    TachiAlertDialog(
+        onDismissRequest = { onEvent(ExtensionDetailsEvent.UninstallDismissed) },
+        title = { Text(text = stringResource(R.string.extensions_uninstall_title, details.info.name)) },
+        text = { Text(text = stringResource(R.string.extensions_uninstall_message)) },
+        confirmButton = {
+            TextButton(
+                onClick = { onEvent(ExtensionDetailsEvent.UninstallConfirmed) },
+                modifier = Modifier.testTag(EXTENSION_UNINSTALL_CONFIRM_TAG),
+            ) {
+                Text(text = stringResource(confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onEvent(ExtensionDetailsEvent.UninstallDismissed) }) {
+                Text(text = stringResource(R.string.extensions_cancel))
+            }
+        },
+    )
+}

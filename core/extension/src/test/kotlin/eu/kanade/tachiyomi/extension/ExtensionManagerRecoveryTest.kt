@@ -154,6 +154,32 @@ class ExtensionManagerRecoveryTest {
             assertFalse(store.hasPrevious(TEST_PACKAGE))
         }
 
+    @Test
+    fun `uninstalling a private copy removes it and its sources`() =
+        runTest {
+            val store = seed(current = "old", previous = "older")
+            val packages = packages(store, mapOf("old" to validPackage()))
+            val manager = manager(packages, store)
+
+            manager.reloadInstalled()
+            val isRemoved = manager.uninstallPrivate(TEST_PACKAGE)
+
+            assertTrue(isRemoved)
+            assertEquals(emptyList<LoadedExtension>(), manager.installed.value)
+            assertEquals(emptyList<String>(), registry.sources.map { it.name })
+            assertFalse(store.file(TEST_PACKAGE).isFile)
+            assertFalse(store.hasPrevious(TEST_PACKAGE))
+        }
+
+    @Test
+    fun `uninstalling a package without a private copy reports nothing removed`() =
+        runTest {
+            val store = store
+            val manager = manager(packages(store, emptyMap()), store)
+
+            assertFalse(manager.uninstallPrivate(TEST_PACKAGE))
+        }
+
     private companion object {
         const val EXTS_DIRECTORY = "exts"
         const val CATALOGUE = ".TestExtensionSources\$Catalogue"

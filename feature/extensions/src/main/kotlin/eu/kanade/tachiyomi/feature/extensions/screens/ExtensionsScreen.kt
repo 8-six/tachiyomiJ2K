@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
-import android.content.res.Resources
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,8 +28,8 @@ import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSectionHeader
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
-import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsMessage
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 
@@ -40,11 +39,18 @@ const val EXTENSIONS_LIST_TAG = "extensions_list"
 fun ExtensionsScreen(
     viewModel: ExtensionsViewModel,
     onBack: () -> Unit,
+    onExtensionClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    ExtensionsContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
+    ExtensionsContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onExtensionClick = onExtensionClick,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -53,6 +59,7 @@ fun ExtensionsContent(
     onEvent: (ExtensionsEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onExtensionClick: (String) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -87,7 +94,12 @@ fun ExtensionsContent(
             }
 
             else -> {
-                ExtensionsList(state = state, onEvent = onEvent, contentPadding = padding)
+                ExtensionsList(
+                    state = state,
+                    onEvent = onEvent,
+                    onExtensionClick = onExtensionClick,
+                    contentPadding = padding,
+                )
             }
         }
     }
@@ -97,6 +109,7 @@ fun ExtensionsContent(
 private fun ExtensionsList(
     state: ExtensionsUiState,
     onEvent: (ExtensionsEvent) -> Unit,
+    onExtensionClick: (String) -> Unit,
     contentPadding: PaddingValues,
 ) {
     LazyColumn(
@@ -123,23 +136,15 @@ private fun ExtensionsList(
                     onInstall = { onEvent(ExtensionsEvent.Install(extension)) },
                     onTrust = { onEvent(ExtensionsEvent.Trust(extension)) },
                     modifier = Modifier.animateItem(),
+                    // J2K opens the details of what is on the device; an extension still to install has none.
+                    onClick =
+                        if (extension.state == ExtensionState.AVAILABLE) {
+                            null
+                        } else {
+                            { onExtensionClick(extension.id) }
+                        },
                 )
             }
         }
     }
 }
-
-private fun ExtensionsMessage.text(resources: Resources): String =
-    when (this) {
-        is ExtensionsMessage.RepositoriesFailed -> {
-            resources.getQuantityString(R.plurals.extensions_repositories_failed, count, count)
-        }
-
-        is ExtensionsMessage.InstallFailed -> {
-            resources.getString(R.string.extensions_install_failed, name)
-        }
-
-        is ExtensionsMessage.TrustFailed -> {
-            resources.getString(R.string.extensions_trust_failed, name)
-        }
-    }

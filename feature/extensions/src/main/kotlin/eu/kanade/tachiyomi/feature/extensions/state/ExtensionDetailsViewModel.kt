@@ -1,0 +1,148 @@
+package eu.kanade.tachiyomi.feature.extensions.state
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.logging.Level
+import java.util.logging.Logger
+
+/**
+ * J2K's extension details: the header, the warnings, uninstall, update and trust, and a switch per source. The
+ * screen closes when the extension is gone, as J2K's presenter does after an uninstall.
+ */
+@Suppress("TooGenericExceptionCaught") // A failed catalog call becomes a snackbar instead of a crash.
+class ExtensionDetailsViewModel(
+    private val id: String,
+    private val details: ExtensionDetailsCatalog,
+    private val catalog: ExtensionsCatalog,
+) : ViewModel() {
+    private val _state = MutableStateFlow(ExtensionDetailsUiState())
+    private val logger = Logger.getLogger(ExtensionDetailsViewModel::class.java.name)
+
+    val state: StateFlow<ExtensionDetailsUiState> = _state.asStateFlow()
+
+    init {
+        watch()
+    }
+
+    fun onEvent(event: ExtensionDetailsEvent) {
+        when (event) {
+            ExtensionDetailsEvent.UninstallClicked -> {
+                _state.update { state -> state.copy(isConfirmingUninstall = true) }
+            }
+
+            ExtensionDetailsEvent.UninstallDismissed -> {
+                _state.update { state -> state.copy(isConfirmingUninstall = false) }
+            }
+
+            ExtensionDetailsEvent.UninstallConfirmed -> {
+                uninstall()
+            }
+
+            ExtensionDetailsEvent.AppInfoClicked -> {
+                details.openAppInfo(id)
+            }
+
+            ExtensionDetailsEvent.UpdateClicked -> {
+                update()
+            }
+
+            ExtensionDetailsEvent.TrustClicked -> {
+                trust()
+            }
+
+            is ExtensionDetailsEvent.SourceToggled -> {
+                viewModelScope.launch { details.setSourceEnabled(event.sourceId, event.isEnabled) }
+            }
+
+            ExtensionDetailsEvent.MessageShown -> {
+                _state.update { state -> state.copy(message = null) }
+            }
+        }
+    }
+
+    private fun watch() {
+        val current =
+            details.details(id).catch { error ->
+                logger.log(Level.WARNING, "The details of $id failed to load", error)
+                emit(null)
+            }
+
+        viewModelScope.launch { current.collect(::show) }
+    }
+
+    private fun show(current: ExtensionDetails?) {
+        _state.update { state -> state.copy(isLoading = false, details = current, isGone = current == null) }
+    }
+
+    private fun uninstall() {
+        _state.update { state -> state.copy(isConfirmingUninstall = false) }
+
+        viewModelScope.launch {
+            try {
+                details.uninstall(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Uninstalling $id failed", e)
+                _state.update { state -> state.copy(message = ExtensionsMessage.UninstallFailed(name())) }
+            }
+        }
+    }
+
+    // A second tap while one runs does nothing; the step clears once the update is installed.
+    private fun update() {
+        if (_state.value.step?.isWorking == true) return
+
+        _state.update { state -> state.copy(step = InstallStep.PENDING) }
+
+        viewModelScope.launch {
+            var last: InstallStep = InstallStep.PENDING
+
+            try {
+                catalog.install(id).collect { step ->
+                    last = step
+                    _state.update { state -> state.copy(step = step) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Updating $id failed", e)
+                last = InstallStep.ERROR
+            }
+
+            if (last == InstallStep.INSTALLED) {
+                _state.update { state -> state.copy(step = null) }
+            } else {
+                _state.update { state ->
+                    state.copy(step = InstallStep.ERROR, message = ExtensionsMessage.InstallFailed(name()))
+                }
+            }
+        }
+    }
+
+    private fun trust() {
+        viewModelScope.launch {
+            try {
+                catalog.trust(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Trusting $id failed", e)
+                _state.update { state -> state.copy(message = ExtensionsMessage.TrustFailed(name())) }
+            }
+        }
+    }
+
+    private fun name(): String {
+        val current = _state.value.details ?: return id
+
+        return current.info.name
+    }
+}

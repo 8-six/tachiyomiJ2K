@@ -1,0 +1,135 @@
+package eu.kanade.tachiyomi.feature.extensions.state
+
+import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ExtensionDetailsViewModelTest {
+    @RegisterExtension
+    @JvmField
+    val main = MainDispatcherExtension()
+
+    private val mangaDex = extension("MangaDex", ExtensionState.HAS_UPDATE, lang = "all")
+    private val details = FakeExtensionDetailsCatalog(details(mangaDex))
+    private val catalog = FakeExtensionsCatalog(listOf(mangaDex))
+
+    @Test
+    fun `the details of the extension load`() =
+        withViewModel { viewModel ->
+            val state = viewModel.state.value
+
+            assertFalse(state.isLoading)
+            assertEquals("MangaDex", state.details?.run { info.name })
+            assertFalse(state.isGone)
+        }
+
+    @Test
+    fun `uninstall asks first and the screen closes once the extension is gone`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionDetailsEvent.UninstallClicked)
+            assertTrue(viewModel.state.value.isConfirmingUninstall)
+            assertEquals(emptyList<String>(), details.uninstalled)
+
+            viewModel.onEvent(ExtensionDetailsEvent.UninstallConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(listOf(mangaDex.id), details.uninstalled)
+            assertFalse(viewModel.state.value.isConfirmingUninstall)
+            assertTrue(viewModel.state.value.isGone)
+        }
+
+    @Test
+    fun `dismissing the dialog keeps the extension`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionDetailsEvent.UninstallClicked)
+            viewModel.onEvent(ExtensionDetailsEvent.UninstallDismissed)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.isConfirmingUninstall)
+            assertEquals(emptyList<String>(), details.uninstalled)
+        }
+
+    @Test
+    fun `a failed uninstall shows a message and keeps the screen`() =
+        withViewModel { viewModel ->
+            details.isUninstallFailing = true
+            viewModel.onEvent(ExtensionDetailsEvent.UninstallConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(ExtensionsMessage.UninstallFailed("MangaDex"), viewModel.state.value.message)
+            assertFalse(viewModel.state.value.isGone)
+
+            viewModel.onEvent(ExtensionDetailsEvent.MessageShown)
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
+    fun `an extension removed elsewhere closes the screen`() =
+        withViewModel { viewModel ->
+            details.current.value = null
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isGone)
+        }
+
+    @Test
+    fun `update runs the install and clears its step at the end`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionDetailsEvent.UpdateClicked)
+            advanceUntilIdle()
+
+            assertEquals(listOf(mangaDex.id), catalog.installed)
+            assertNull(viewModel.state.value.step)
+        }
+
+    @Test
+    fun `a failed update keeps the error step and shows a message`() =
+        withViewModel { viewModel ->
+            catalog.steps = listOf(InstallStep.DOWNLOADING, InstallStep.ERROR)
+            viewModel.onEvent(ExtensionDetailsEvent.UpdateClicked)
+            advanceUntilIdle()
+
+            assertEquals(InstallStep.ERROR, viewModel.state.value.step)
+            assertEquals(ExtensionsMessage.InstallFailed("MangaDex"), viewModel.state.value.message)
+        }
+
+    @Test
+    fun `trust, app info and the source switch reach the catalogs`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionDetailsEvent.TrustClicked)
+            viewModel.onEvent(ExtensionDetailsEvent.AppInfoClicked)
+            viewModel.onEvent(ExtensionDetailsEvent.SourceToggled(sourceId = 1L, isEnabled = false))
+            advanceUntilIdle()
+
+            assertEquals(listOf(mangaDex.id), catalog.trusted)
+            assertEquals(listOf(mangaDex.id), details.appInfos)
+            assertEquals(listOf(1L to false), details.toggles)
+        }
+
+    @Test
+    fun `a failed trust shows a message`() =
+        withViewModel { viewModel ->
+            catalog.isTrustFailing = true
+            viewModel.onEvent(ExtensionDetailsEvent.TrustClicked)
+            advanceUntilIdle()
+
+            assertEquals(ExtensionsMessage.TrustFailed("MangaDex"), viewModel.state.value.message)
+        }
+
+    private fun withViewModel(block: suspend TestScope.(ExtensionDetailsViewModel) -> Unit) =
+        runTest(main.testDispatcher) {
+            val viewModel = ExtensionDetailsViewModel(id = mangaDex.id, details = details, catalog = catalog)
+
+            advanceUntilIdle()
+            block(viewModel)
+        }
+}

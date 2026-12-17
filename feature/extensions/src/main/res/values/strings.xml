@@ -39,4 +39,17 @@
     </plurals>
     <string name="extensions_install_failed">Could not install %1$s</string>
     <string name="extensions_trust_failed">Could not trust %1$s</string>
+    <string name="extensions_uninstall_failed">Could not uninstall %1$s</string>
+    <string name="extensions_version">Version: %1$s</string>
+    <string name="extensions_language">Language: %1$s</string>
+    <string name="extensions_uninstall">Uninstall</string>
+    <string name="extensions_remove">Remove</string>
+    <string name="extensions_app_info">App info</string>
+    <string name="extensions_sources">Sources</string>
+    <string name="extensions_source_settings">Settings of %1$s</string>
+    <string name="extensions_obsolete_warning">No repository offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
+    <string name="extensions_untrusted_warning">This extension is signed with a certificate you have not trusted, so it is not loaded. A malicious extension could read the logins saved in the app or run any code. Trust it only if you accept that risk.</string>
+    <string name="extensions_uninstall_title">Uninstall %1$s?</string>
+    <string name="extensions_uninstall_message">Its sources leave Browse. Entries from them stay in your library.</string>
+    <string name="extensions_cancel">Cancel</string>
 </resources>

@@ -52,7 +52,9 @@ Em execução na PR, com o que falta no `TODO.md` de cada uma:
   tracker, recomendações e aparelho.
 - **D3:** busca global e busca por gênero no cabeçalho; falta aparelho.
 - **D4:** fatia (a), a lista de extensões e plugins LNReader, aberta por Extensões no menu do
-  Explorar (D-178); faltam detalhes, repositórios, modo de instalação e aparelho.
+  Explorar (D-178); fatia (b), os detalhes (`ExtensionDetailsRoute`, desinstalar com confirmação,
+  informações do app, avisos, fontes com chave e configurações, D-179); faltam repositórios, modo de
+  instalação e aparelho.
 - **D1, D2:** fontes, configurações, pastas locais SAF e navegação dentro da fonte; falta aparelho.
 
 Nenhum trabalho fora da PR no momento (sem branches `wip/` pendentes).
@@ -74,5 +76,5 @@ Pendentes, na ordem sugerida: C4, C5, C8 e C9; D5–D8; E3–E9; F1–F5.
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-178. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-179. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

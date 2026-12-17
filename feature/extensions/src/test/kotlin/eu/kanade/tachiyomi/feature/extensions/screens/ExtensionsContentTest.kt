@@ -34,6 +34,7 @@ class ExtensionsContentTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<ExtensionsEvent>()
+    private val opened = mutableListOf<String>()
 
     @Test
     fun `groups, warnings and actions are shown`() {
@@ -92,6 +93,17 @@ class ExtensionsContentTest {
     }
 
     @Test
+    fun `an installed row opens its details and an available one does not`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithText("Bato.to").performClick()
+        composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).performScrollToNode(hasText("Webtoons"))
+        composeRule.onNodeWithText("Webtoons").performClick()
+
+        assertEquals(listOf(BATO.id), opened)
+    }
+
+    @Test
     fun `an empty list says so`() {
         show(ExtensionsUiState(isLoading = false))
 
@@ -101,7 +113,12 @@ class ExtensionsContentTest {
     private fun show(state: ExtensionsUiState) {
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
-                ExtensionsContent(state = state, onEvent = { events += it }, onBack = {})
+                ExtensionsContent(
+                    state = state,
+                    onEvent = { events += it },
+                    onBack = {},
+                    onExtensionClick = { id -> opened += id },
+                )
             }
         }
     }

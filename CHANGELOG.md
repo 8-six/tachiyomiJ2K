@@ -7,6 +7,16 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Entry details have J2K's chapter controls: sort by source, chapter number or upload date, unread,
+  downloaded and bookmarked filters, hidden titles, a scanlator picker with priority and merge, and
+  a chapter menu to mark it or the previous ones read or unread, bookmark it with a color, and
+  download, start, cancel, retry or delete it. The entry can be shared or opened in the browser.
+- A download queue screen, opened from the Recents top bar, lists downloading, queued, failed and
+  recently completed chapters by work, with pause, reorder, move to top or bottom, cancel, retry and
+  cancel all; a storage screen shows the space each work's downloads use and deletes them.
+- Browse has a local folders screen that adds folders through the system picker, keeps each one's
+  permission and shows lost ones; the local source reads EPUB, CBZ, ZIP and image folders from them.
+- Each source and LNReader plugin has a settings screen, opened from its row menu in Browse.
 - Pull down on the library to update the shown category, or the whole library while every category
   shows; each section header also has an update button, and the snackbar can cancel the run.
 - Chapter rows in Recents, History and Updates have J2K's download button (download, cancel, start
@@ -667,6 +677,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `:core:domain` ports J2K's chapter flags, filters, sort and scanlator rules; two new update
+  queries for a work's chapter flags and scanlators, and one that marks a chapter read or unread
+  (unread starts again at page 1). No schema change.
+- New `:feature:downloads` module. `DownloadManager` can reorder the queue, cancel all and delete a
+  work's folders, and `DownloadUsageScanner` measures each download folder.
+- `:source-local` reads through `LocalFile` so the picked folders (storage access trees) and
+  `files/local` share one code path; zips stream from the tree. The app caches each tree's listing.
+- `:core:extension` reads and stores extension source preferences and LNReader plugin settings under
+  the same keys the sources use. The `local_source_folders` preference stores picked folders.
 - New `:feature:browse` module, and `DownloadManager.deleteChapter` deletes one downloaded chapter
   that is no longer queued. The extension loader reads J2K's `show_nsfw_source` key.
 - `SourceChapterSync` writes a source's chapter list in one transaction per work: new chapters get

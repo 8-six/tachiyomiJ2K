@@ -283,15 +283,16 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B2 — Tela Biblioteca completa (exibição, navegação e filtros)
 
-- **Status:** em execução
+- **Status:** verificado
 - **Evidência:** B2a `c73d72a5c` (estado/dados/preferências; revisão final `APROVAR`) integrada em
   `next` (`af60dabb6`). B2b refeita em `feat/complete-migration` (PR #1), commit a commit: grade,
   lista e escalonada J2K, cabeçalho recolhível, busca flutuante com sugestão e pesquisas recentes,
   hopper de categorias, sheets de filtro, agrupamento e exibição, ordenação no cabeçalho, arrastar
   para reordenar e para mover entre categorias com desfazer; D-100 a D-107. `:feature:library`
   quality e 144 testes verdes localmente, com baselines claro/escuro/AMOLED/fonte 1,3 e 2,0/pt-BR.
-  Puxar para atualizar e botão de atualizar no cabeçalho feitos com a B5. Falta: arrastar categorias
-  (fica com o gerenciador de categorias da B3) e validação no aparelho.
+  Puxar para atualizar e botão de atualizar no cabeçalho feitos com a B5. Arrastar categorias feito
+  na tela Editar categorias da B3. CI da PR verde no run `50042756425` (`e0070d538`). Validação no
+  Moto G53 pendente por decisão do dono (2026-12-17: fechar a Fase B só com o CI).
 - **Needs:** A6, A3, B1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/library` (§4.2) com abas de categoria MANGA/NOVEL, categoria
@@ -318,9 +319,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   exibida pela biblioteca via Coil; D-110 a D-113. Desfavoritar é o "Excluir da biblioteca", como no
   J2K (a biblioteca só tem favoritos). Gates de `:core:data`, `:core:ui`, `:feature:library` e
   `:feature:manga` verdes localmente, com baselines claro/escuro/pt-BR dos diálogos; CI do app verde
-  em `ea3b846b4`. Falta: migrar várias obras de uma vez (com a D6), edição em massa e compartilhar
-  da seleção, sincronizar metadados/capa de rastreador e colar capa (D-112), e validação no
-  aparelho.
+  em `ea3b846b4`. Falta: edição em massa e compartilhar da seleção. Migrar várias obras de uma vez
+  fica com a D6, e sincronizar metadados/capa de rastreador e colar capa (D-112) com a fase E.
+  Validação no Moto G53 pendente por decisão do dono.
 - **Needs:** B2, C6
 - **Tipo:** UI
 - **Escopo:** seleção em massa (selecionar tudo/intervalo, adicionar/remover categorias, lido/não
@@ -335,7 +336,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B4 — Recentes, Histórico e Atualizações (UI)
 
-- **Status:** em execução
+- **Status:** verificado
 - **Evidência:** B4 refeita em `feat/complete-migration` (PR #1), commit a commit: dados de Recentes
   em `:core:data` (`RecentsRepository`, `recentsAdded`), módulo `:feature:recents` com Histórico,
   Atualizações e Recentes agrupado/Todos (seções "Novos capítulos", "Continuar lendo" e "Adicionados
@@ -344,8 +345,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   ligadas no app sem placeholders; D-108 e D-109. `:feature:recents` quality e 57 testes verdes
   localmente, com 25 baselines (claro/escuro, fonte 1,3, pt-BR, vazio, carregando); CI do app verde
   em compilação e testes. Botão de download (com "Show download button") em Recentes, Histórico e
-  Atualizações, e atualizar a biblioteca pelas Atualizações, feitos com a B5 (D-119, D-120). Falta:
-  validação no aparelho.
+  Atualizações, e atualizar a biblioteca pelas Atualizações, feitos com a B5 (D-119, D-120). CI da
+  PR verde no run `50042756425` (`e0070d538`). Validação no Moto G53 pendente por decisão do dono
+  (2026-12-17: fechar a Fase B só com o CI).
 - **Needs:** A1, A3, A6, B1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:recents` (§4.3) com Recentes agrupados e sem agrupar (período/data,
@@ -361,7 +363,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B5 — Atualização da biblioteca: worker, notificações e auto-download
 
-- **Status:** em execução
+- **Status:** verificado
 - **Evidência:** feita em `feat/complete-migration` (PR #1): contratos em `:core:domain`
   (`domain/library/update`), sincronização de capítulos e detalhes em uma transação por obra
   (`SourceChapterSync`, 11 testes), motor com regras de categoria/restrição/estratégia, até 5 fontes
@@ -370,8 +372,10 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   capítulos (abre Atualizações) e erros, download automático por categoria e exclusão de downloads
   removidos, fonte local incluída; puxar para atualizar na Biblioteca e nas Atualizações; D-114 a
   D-120. Gates de `:core:data`, `:feature:library` e `:feature:recents` verdes localmente; app
-  compilado e testado no CI. Falta: hook de trackers (E3), contrato de atalhos (F2), merged source
-  nas novidades (D6) e validação no aparelho.
+  compilado e testado no CI. CI da PR verde no run `50042756425` (`e0070d538`). A execução do alvo
+  TRACKING fica com a E3, a atualização de atalhos com a F2 e as fontes mescladas nas novidades com
+  a D6, cada uma no escopo dessas tarefas. Validação no Moto G53 pendente por decisão do dono
+  (2026-12-17: fechar a Fase B só com o CI).
 - **Needs:** A1, A2, B4, C6
 - **Tipo:** backend + integração
 - **Escopo:** `LibraryUpdateJob` em WorkManager (§4.3, §6.1) com `Target` CHAPTERS/DETAILS/TRACKING,
@@ -388,7 +392,11 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B6 — Marco da Fase B
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** B1, B2, B4 e B5 `verificado`; CI da PR verde no run `50042756425` (`e0070d538`).
+  Por decisão do dono (2026-12-17) a fase fecha com o CI da PR, sem o roteiro no Moto G53 (fica
+  pendente) e sem publicar em `next` agora. Falta a B3: edição em massa e compartilhar da seleção,
+  como no menu de seleção do J2K.
 - **Needs:** B1, B2, B3, B4, B5, C6
 - **Tipo:** integração
 - **Done when:** B1–B5 `verificado`; gate completo exit 0 + `checkComposeStability` separado;
@@ -422,7 +430,17 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### C2 — Detalhes da obra completo
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** fatia (a) na PR #1: regras de capítulo do J2K em `:core:domain` (`chapter_flags`,
+  ordenação por fonte/número/data, filtros lido/baixado/favorito, títulos ocultos, scanlator
+  merge/prioridade) e consultas novas sem mudança de esquema; estado e ações de capítulo em
+  `:feature:manga` (lido/não lido, anteriores, favorito com cor, baixar/iniciar/cancelar/retry/
+  remover, categorias), folha de filtro e ordenação, seletor de scanlators, menu do capítulo,
+  compartilhar e abrir no navegador; no app, downloads da obra, links da fonte e repositório de
+  capítulos. `:core:domain` 334 e `:feature:manga` 50 testes verdes localmente, 6 baselines. Faltam:
+  (b) cabeçalho J2K (capa, autor, status, gêneros, descrição, tema da capa) e ações (continuar,
+  migrar, capa inteira, exportar EPUB), (c) seleção em massa, recomendadas, hooks de tracking e
+  fontes mescladas, e validação no aparelho.
 - **Needs:** A3, A6, B1, C1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/manga` (§4.4) com cabeçalho (capa, título, autor/artista, fonte,
@@ -521,7 +539,14 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### C7 — Downloads: tela de fila e armazenamento
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** na PR #1: `DownloadManager` reordena, cancela tudo e apaga pastas, e
+  `DownloadUsageScanner` mede o uso por pasta (`:core:download` 185 testes); módulo
+  `:feature:downloads` com fila em seções Baixando/Na fila/Falhou/Concluídos recentes por obra,
+  progresso, pausar/retomar, mover para o topo ou fim, cancelar, retry, limpar concluídos, cancelar
+  tudo, tutorial de deslizar e vazio/erro, e tela de armazenamento com pasta, uso por obra e
+  exclusão (70 testes, 11 baselines claro/escuro/pt-BR/vazio/erro); botão da fila no topo de
+  Recentes; D-173. Falta: validação no aparelho (baixar, operar a fila, trocar a pasta SAF).
 - **Needs:** A3, A6, C2, C6
 - **Tipo:** UI
 - **Escopo:** criar `:feature:downloads` (§4.8) com `DownloadsRoute`, seções Na
@@ -570,8 +595,13 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   idioma ou repositório, fixadas, último usado, tipo, NSFW, busca, filtro de fontes, pastas SAF e
   detecção de arquivos locais, 70 testes JVM; D-167..D-171. Fatia (b) na PR #1, a partir do patch
   não enviado da sessão anterior, revisado e completado: módulo `:feature:browse` com lista de
-  fontes, filtro de fontes, navegação e DI, 40 testes e 7 baselines Roborazzi; D-172. Pendentes: (c)
-  configuração de fonte e pastas locais, (d) fonte local lendo as pastas SAF.
+  fontes, filtro de fontes, navegação e DI, 40 testes e 7 baselines Roborazzi; D-172. Fatia (c) na
+  PR #1: preferência `local_source_folders`, tela de pastas locais (adicionar pelo seletor do
+  sistema, permissão guardada, pasta perdida), configurações de fonte nativa e de plugin LNReader
+  pelo menu da linha (`:core:extension` grava nas chaves das fontes), 79 testes em `:feature:browse`
+  e 13 baselines. Fatia (d) na PR #1: `:source-local` lê EPUB/CBZ/ZIP/pastas de imagens das árvores
+  SAF por `LocalFile`, com `files/local` como fallback, e o app compartilha as raízes com a
+  atualização da biblioteca e o leitor. Falta: validação no aparelho.
 - **Needs:** A2, A3, A6, C1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:browse` (§4.6) com `BrowseRoute`: fontes Tachiyomi + Local + plugins

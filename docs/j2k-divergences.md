@@ -2490,9 +2490,18 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: grouping is by language only, opening a source browses it, and the overflow menu reaches
   local folders.
 - **Tachi**: grouping by repository is kept in memory only, opening a source shows a placeholder,
-  LNReader plugin sources always show Latest, and local folders are hidden from the overflow menu.
-- **Why**: J2K has no repository grouping to store; browsing a source is D2 and the folder screen is
-  D1c.
+  and LNReader plugin sources always show Latest. Since D1c the overflow menu opens local folders
+  and each row's menu opens the source's settings.
+- **Why**: J2K has no repository grouping to store; browsing a source is D2.
+
+### D-173 The download queue is a screen of its own
+
+- **J2K**: the queue is a bottom sheet over Recents, with the same move, cancel and retry actions.
+- **Tachi**: the Recents top bar opens a download queue screen, grouped by work in Downloading,
+  Queued, Failed and Recently completed sections, with a storage screen beside it.
+- **Why**: §4.8 asks for `DownloadsRoute` with sections and a storage screen; a full screen keeps
+  long queues readable and works with predictive back.
+- **Evidence**: `DownloadsScreenshotTest`, `DownloadsViewModelTest`, `AppDownloadsQueueTest`.
 
 ## Platform
 

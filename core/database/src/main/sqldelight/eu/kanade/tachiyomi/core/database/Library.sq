@@ -278,6 +278,9 @@ WHERE work.source_id = ? AND work.path = ?;
 deleteWorkCustomInfo:
 DELETE FROM work_custom_info WHERE work_id = ?;
 
+updateWorkCustomStatusGenres:
+UPDATE work_custom_info SET status = ?, genres_overridden = ? WHERE work_id = ?;
+
 favoriteCustomInfo:
 SELECT work_custom_info.work_id, work_custom_info.title, work_custom_info.artist,
        work_custom_info.author, work_custom_info.description, work_custom_info.status,
@@ -469,6 +472,9 @@ UPDATE work SET content_type_locked = ? WHERE id = ?;
 
 updateWorkChapterFlags:
 UPDATE work SET chapter_flags = ? WHERE id = ?;
+
+updateWorkViewerFlags:
+UPDATE work SET viewer_flags = ? WHERE id = ?;
 
 updateWorkScanlators:
 UPDATE work SET filtered_scanlators = ?, scanlator_priority = ?, smart_merge_mode = ? WHERE id = ?;

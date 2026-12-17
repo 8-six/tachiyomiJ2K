@@ -42,4 +42,18 @@ class SeriesTypeClassifierTest {
             )
         }
     }
+
+    @Test
+    fun `series tags are found in any case and each type's own tag reads back as that type`() {
+        assertEquals(true, SeriesTypeClassifier.isSeriesTag(" Long Strip "))
+        assertEquals(true, SeriesTypeClassifier.isSeriesTag("Korean"))
+        assertEquals(false, SeriesTypeClassifier.isSeriesTag("Action"))
+
+        for (type in SeriesType.entries) {
+            val tag = SeriesTypeClassifier.tagOf(type)
+
+            assertEquals(true, SeriesTypeClassifier.isSeriesTag(tag))
+            assertEquals(type, SeriesTypeClassifier.classify(tags = listOf(tag), sourceName = "Webtoon"))
+        }
+    }
 }

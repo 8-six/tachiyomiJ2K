@@ -57,6 +57,27 @@ object SeriesTypeClassifier {
         }
     }
 
+    /** Whether [tag] alone says the series type, which J2K's edit swaps when the type changes. */
+    fun isSeriesTag(tag: String): Boolean {
+        val normalized = tag.trim().lowercase(Locale.ROOT)
+
+        return isMangaTag(normalized) ||
+            isManhuaTag(normalized) ||
+            isManhwaTag(normalized) ||
+            isComicTag(normalized) ||
+            isWebtoonTag(normalized)
+    }
+
+    /** The tag J2K adds to set [type]; [classify] reads it back as the same type. */
+    fun tagOf(type: SeriesType): String =
+        when (type) {
+            SeriesType.MANGA -> "Manga"
+            SeriesType.MANHWA -> "Manhwa"
+            SeriesType.MANHUA -> "Manhua"
+            SeriesType.COMIC -> "Comic"
+            SeriesType.WEBTOON -> "Webtoon"
+        }
+
     private fun isMangaTag(tag: String): Boolean = tag in listOf("manga", "манга", "jp") || tag.startsWith("japanese")
 
     private fun isManhuaTag(tag: String): Boolean =

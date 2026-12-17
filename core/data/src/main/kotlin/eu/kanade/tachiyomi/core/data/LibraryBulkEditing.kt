@@ -13,6 +13,7 @@ class LibraryBulkEditing internal constructor(
     private val readMarker = ReadMarker(queries)
     private val categoryAssigner = CategoryAssigner(queries)
     private val remover = LibraryRemover(queries)
+    private val editor = WorkBulkEditor(queries)
 
     /** Marks every chapter of [keys] read or unread; the result undoes it through [restoreChapterReads]. */
     suspend fun setWorksRead(
@@ -54,6 +55,31 @@ class LibraryBulkEditing internal constructor(
     suspend fun restoreWorks(snapshot: MembershipSnapshot) {
         withContext(ioDispatcher) {
             remover.restore(snapshot)
+        }
+    }
+
+    /** What [keys] share for J2K's bulk edit dialog; [sourceNames] by source id tells their series types apart. */
+    suspend fun editState(
+        keys: Collection<WorkKey>,
+        sourceNames: Map<Long, String> = emptyMap(),
+    ): WorkBulkEditState =
+        withContext(ioDispatcher) {
+            editor.state(keys = keys, sourceNames = sourceNames)
+        }
+
+    /** Applies [edit] to [keys] in one transaction; the result undoes it through [restoreWorkEdits]. */
+    suspend fun editWorks(
+        keys: Collection<WorkKey>,
+        edit: WorkBulkEdit,
+        sourceNames: Map<Long, String> = emptyMap(),
+    ): WorkEditSnapshot =
+        withContext(ioDispatcher) {
+            editor.edit(keys = keys, edit = edit, sourceNames = sourceNames)
+        }
+
+    suspend fun restoreWorkEdits(snapshot: WorkEditSnapshot) {
+        withContext(ioDispatcher) {
+            editor.restore(snapshot)
         }
     }
 }

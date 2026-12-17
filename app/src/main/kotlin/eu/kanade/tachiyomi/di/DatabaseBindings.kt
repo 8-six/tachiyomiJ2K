@@ -71,7 +71,7 @@ object DatabaseBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideLibraryEditingRepository(
+    fun provideLibraryEditing(
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryEditingRepository = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher)

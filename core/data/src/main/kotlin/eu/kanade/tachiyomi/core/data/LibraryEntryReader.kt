@@ -194,6 +194,7 @@ internal class LibraryEntryReader(
             chapterNumber = row.chapter_number,
             isBlacklisted = row.blacklisted,
             bookmarkColor = row.bookmark_color.toInt(),
+            dateUpload = row.date_upload,
         )
     }
 

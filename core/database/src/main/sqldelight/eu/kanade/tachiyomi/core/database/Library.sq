@@ -467,6 +467,12 @@ WHERE id = ?;
 updateWorkContentTypeLocked:
 UPDATE work SET content_type_locked = ? WHERE id = ?;
 
+updateWorkChapterFlags:
+UPDATE work SET chapter_flags = ? WHERE id = ?;
+
+updateWorkScanlators:
+UPDATE work SET filtered_scanlators = ?, scanlator_priority = ?, smart_merge_mode = ? WHERE id = ?;
+
 -- A library update writes only what the source reports; the user's flags and custom info stay.
 updateWorkFromSource:
 UPDATE work SET
@@ -527,6 +533,12 @@ WHERE work_id = ? AND path = ?;
 
 setChapterBookmark:
 UPDATE chapter SET bookmarked = ?, bookmark_color = ? WHERE work_id = ? AND path = ?;
+
+-- Unread chapters start again at the first page, as J2K's "Mark as unread" does.
+setChapterRead:
+UPDATE chapter
+SET read = :read, position = CASE WHEN :read THEN position ELSE 0 END
+WHERE work_id = :work_id AND path = :path AND read != :read;
 
 deleteChapter:
 DELETE FROM chapter WHERE work_id = ? AND path = ?;

@@ -22,6 +22,9 @@ class LibraryEditingRepository(
     /** The user's edits of a work's metadata and cover over what the source gives. */
     val custom = WorkCustomEditing(queries = queries, ioDispatcher = ioDispatcher)
 
+    /** The details screen's per-work chapter sort, filters and scanlator choices. */
+    val chapterSettings = WorkChapterSettings(queries = queries, ioDispatcher = ioDispatcher)
+
     suspend fun createCategory(
         name: String,
         kind: MediaKind,

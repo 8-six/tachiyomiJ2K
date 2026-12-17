@@ -56,6 +56,12 @@ sealed interface LibraryEvent {
         val isRead: Boolean,
     ) : ActionEvent
 
+    /** J2K's "Move to categories"; [movedTo] names the one category the works end in, for the snackbar. */
+    data class SelectionCategoriesSet(
+        val change: LibraryCategoryChange,
+        val movedTo: String?,
+    ) : ActionEvent
+
     data class NoticePosted(
         val notice: LibraryNotice,
     ) : ActionEvent

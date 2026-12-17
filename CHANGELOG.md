@@ -11,7 +11,10 @@ All notable changes to Tachi are recorded here. The format follows
   ends the selection). While entries are picked a tap picks or drops one, a long press picks the
   range from the last pick, and each section header shows a circle that picks the whole section.
   Picked covers sit in a secondary container frame with a check. The selection bar takes the search
-  card's place with the count, select all, invert and close; back closes it too.
+  card's place with the count, select all, invert and close; back closes it too. Its menu marks the
+  picked works read or unread, and "Move to categories" checks each category of their kinds (partly
+  checked when only some are in it) and changes only the rows you touch. Both end the selection
+  with a snackbar whose Undo puts the chapters or categories back.
 - J2K Recents display options: the button in the search bar of Recents, History and Updates opens
   the General, History and Updates tabs on the screen's own tab. They hold the reset history button,
   read chapters in Grouped and All, title first, history grouping (by series, week, day or never),

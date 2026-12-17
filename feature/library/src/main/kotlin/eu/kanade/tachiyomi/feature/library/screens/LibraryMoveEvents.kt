@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
+import android.content.res.Resources
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -78,18 +79,13 @@ private fun LibraryNoticeEffect(
     val currentOnEvent by rememberUpdatedState(onEvent)
 
     LaunchedEffect(notice, host) {
-        val message =
-            when (notice) {
-                is LibraryNotice.ReadMarked -> {
-                    if (notice.isRead) R.string.library_marked_as_read else R.string.library_marked_as_unread
-                }
-            }
+        val message = noticeMessage(resources = resources, notice = notice)
 
         host.currentSnackbarData?.dismiss()
 
         val result =
             host.showSnackbar(
-                message = resources.getString(message),
+                message = message,
                 actionLabel = resources.getString(R.string.library_undo),
                 duration = SnackbarDuration.Long,
             )
@@ -103,3 +99,20 @@ private fun LibraryNoticeEffect(
         )
     }
 }
+
+private fun noticeMessage(
+    resources: Resources,
+    notice: LibraryNotice,
+): String =
+    when (notice) {
+        is LibraryNotice.ReadMarked -> {
+            resources.getString(
+                if (notice.isRead) R.string.library_marked_as_read else R.string.library_marked_as_unread,
+            )
+        }
+
+        is LibraryNotice.CategoriesSet -> {
+            notice.movedTo?.let { name -> resources.getString(R.string.library_moved_to, name) }
+                ?: resources.getString(R.string.library_categories_updated)
+        }
+    }

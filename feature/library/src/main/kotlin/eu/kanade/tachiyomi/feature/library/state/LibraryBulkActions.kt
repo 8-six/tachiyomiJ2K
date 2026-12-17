@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.core.data.ChapterReadMark
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
+import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
 /**
@@ -9,18 +10,30 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
  * snackbar's Undo can put it back.
  */
 internal class LibraryBulkActions(
-    private val editing: LibraryEditingRepository,
+    editing: LibraryEditingRepository,
 ) {
+    private val bulk = editing.bulk
     private var readMarks: List<ChapterReadMark> = emptyList()
+    private var memberships = MembershipSnapshot()
     private var noticeId = 0L
 
     suspend fun markRead(
         keys: Set<WorkKey>,
         isRead: Boolean,
     ): LibraryNotice {
-        readMarks = editing.bulk.setWorksRead(keys = keys, read = isRead)
+        readMarks = bulk.setWorksRead(keys = keys, read = isRead)
 
         return LibraryNotice.ReadMarked(id = ++noticeId, isRead = isRead)
+    }
+
+    suspend fun setCategories(
+        keys: Set<WorkKey>,
+        change: LibraryCategoryChange,
+        movedTo: String?,
+    ): LibraryNotice {
+        memberships = bulk.setWorksCategories(keys = keys, added = change.added, removed = change.removed)
+
+        return LibraryNotice.CategoriesSet(id = ++noticeId, movedTo = movedTo)
     }
 
     suspend fun undo(notice: LibraryNotice) {
@@ -29,7 +42,14 @@ internal class LibraryBulkActions(
                 val marks = readMarks
 
                 readMarks = emptyList()
-                editing.bulk.restoreChapterReads(marks)
+                bulk.restoreChapterReads(marks)
+            }
+
+            is LibraryNotice.CategoriesSet -> {
+                val snapshot = memberships
+
+                memberships = MembershipSnapshot()
+                bulk.restoreMemberships(snapshot)
             }
         }
     }

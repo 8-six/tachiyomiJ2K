@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import androidx.compose.ui.state.ToggleableState
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.data.CategoryKey
@@ -1238,6 +1239,67 @@ class LibraryViewModelLibraryTest {
 
                 assertNull(viewModel.state.value.notice)
                 assertEquals(listOf(1, 1), viewModel.state.value.unreadCounts())
+            }
+        }
+
+    @Test
+    fun `moving the picked works between categories ends the selection and undo puts them back`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory("Reading", MediaKind.MANGA, order = 0)
+                val later = fixture.createCategory("Later", MediaKind.MANGA, order = 1)
+                val a = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val b = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+
+                fixture.attach(workId = a, categoryId = reading)
+                fixture.attach(workId = b, categoryId = reading)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha =
+                    viewModel.state.value.sections
+                        .flatMap { section -> section.entries }
+                        .first { item -> item.title == "Alpha" }
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                advanceUntilIdle()
+
+                val picks = viewModel.state.value.categoryPicks()
+
+                assertEquals(
+                    listOf(ToggleableState.On, ToggleableState.Off),
+                    picks.items.map { pick -> pick.state },
+                )
+
+                val laterKey = picks.items[1].key
+                val change = LibraryCategoryChange(added = setOf(laterKey), removed = setOf(picks.items[0].key))
+
+                viewModel.onEvent(LibraryEvent.SelectionCategoriesSet(change = change, movedTo = laterKey.name))
+                advanceUntilIdle()
+
+                val moved = viewModel.state.value
+                val notice = checkNotNull(moved.notice)
+
+                assertEquals(LibraryNotice.CategoriesSet(id = notice.id, movedTo = "Later"), notice)
+                assertFalse(moved.isSelecting)
+                assertEquals(listOf(1, 1), moved.mangaCategories.map { category -> category.itemCount })
+
+                viewModel.onEvent(LibraryEvent.NoticeUndone(notice))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(2, 0),
+                    viewModel.state.value.mangaCategories
+                        .map { category -> category.itemCount },
+                )
+                assertEquals(
+                    later,
+                    viewModel.state.value.mangaCategories[1]
+                        .id,
+                )
             }
         }
 

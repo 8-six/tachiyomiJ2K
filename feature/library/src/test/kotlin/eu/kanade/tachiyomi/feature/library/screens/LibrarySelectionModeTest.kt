@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.feature.library.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -16,12 +19,18 @@ import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryDetails
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryChange
+import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
@@ -123,6 +132,50 @@ class LibrarySelectionModeTest {
                 LibraryEvent.SelectionMarkedRead(isRead = true),
                 LibraryEvent.SelectionMarkedRead(isRead = false),
                 LibraryEvent.SelectionCleared,
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `move to categories checks the picked works' categories and sends only the changed rows`() {
+        val events = mutableListOf<LibraryEvent>()
+        val content =
+            LibraryContentData(
+                entries =
+                    listOf(
+                        LibraryEntry(
+                            work =
+                                Work(
+                                    key = key("Frieren"),
+                                    title = "Frieren",
+                                    kind = MediaKind.MANGA,
+                                    isFavorite = true,
+                                ),
+                            chapters = emptyList(),
+                            details = LibraryDetails(category = reading),
+                        ),
+                    ),
+                mangaCategories = listOf(reading, planned),
+            )
+
+        show(state = selecting.copy(content = content), onEvent = events::add)
+        composeRule.onNodeWithContentDescription("Move to categories").performClick()
+        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onNode(hasText("Reading") and isToggleable()).performClick()
+        composeRule.onNode(hasText("Planned") and isToggleable()).performClick()
+        composeRule.onNodeWithText("Move").performClick()
+
+        assertEquals(
+            listOf(
+                LibraryEvent.SelectionCategoriesSet(
+                    change =
+                        LibraryCategoryChange(
+                            added = setOf(CategoryKey(kind = MediaKind.MANGA, name = "Planned")),
+                            removed = setOf(CategoryKey(kind = MediaKind.MANGA, name = "Reading")),
+                        ),
+                    movedTo = "Planned",
+                ),
             ),
             events,
         )

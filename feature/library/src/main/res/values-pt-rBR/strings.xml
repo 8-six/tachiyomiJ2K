@@ -145,4 +145,9 @@
     <string name="library_search_suggestion_hint">Pesquisar “%1$s”</string>
     <string name="library_search_recent">Pesquisas recentes</string>
     <string name="library_search_history_clear">Limpar histórico</string>
+    <string name="library_move_to_categories">Mover para categorias</string>
+    <string name="library_move">Mover</string>
+    <string name="library_no_categories">Nenhuma categoria ainda</string>
+    <string name="library_kind_manga">Mangás</string>
+    <string name="library_categories_updated">Categorias atualizadas</string>
 </resources>

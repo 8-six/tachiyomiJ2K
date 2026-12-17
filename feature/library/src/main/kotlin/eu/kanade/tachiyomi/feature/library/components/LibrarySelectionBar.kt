@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import eu.kanade.tachiyomi.feature.library.state.categoryPicks
 
 private val BarHeight = 48.dp
 private val BarShape = RoundedCornerShape(24.dp)
@@ -141,7 +142,9 @@ private fun SelectionMenuItem(
 internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit): (@Composable (Modifier) -> Unit)? =
     if (isSelecting) {
         { barModifier ->
-            LibrarySelectionBar(count = selectedKeys.size, onEvent = onEvent, modifier = barModifier)
+            LibrarySelectionBar(count = selectedKeys.size, onEvent = onEvent, modifier = barModifier) {
+                LibraryMoveToCategoriesAction(picks = { categoryPicks() }, onEvent = onEvent)
+            }
         }
     } else {
         null

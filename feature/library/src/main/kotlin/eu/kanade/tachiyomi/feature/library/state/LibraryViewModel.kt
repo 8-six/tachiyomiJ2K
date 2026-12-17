@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -119,12 +120,12 @@ class LibraryViewModel(
     private suspend fun processAction(event: LibraryEvent.ActionEvent) {
         when (event) {
             is LibraryEvent.SelectionMarkedRead -> {
-                val keys = _state.value.selectedKeys
+                runBulk { keys -> bulk.markRead(keys = keys, isRead = event.isRead) }
+            }
 
-                if (keys.isNotEmpty()) {
-                    runAction {
-                        reduceState(LibraryEvent.NoticePosted(bulk.markRead(keys = keys, isRead = event.isRead)))
-                    }
+            is LibraryEvent.SelectionCategoriesSet -> {
+                if (!event.change.isEmpty) {
+                    runBulk { keys -> bulk.setCategories(keys = keys, change = event.change, movedTo = event.movedTo) }
                 }
             }
 
@@ -136,6 +137,14 @@ class LibraryViewModel(
             is LibraryEvent.NoticePosted, is LibraryEvent.NoticeDismissed -> {
                 reduceState(event)
             }
+        }
+    }
+
+    private suspend fun runBulk(action: suspend (Set<WorkKey>) -> LibraryNotice) {
+        val keys = _state.value.selectedKeys
+
+        if (keys.isNotEmpty()) {
+            runAction { reduceState(LibraryEvent.NoticePosted(action(keys))) }
         }
     }
 

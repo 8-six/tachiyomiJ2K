@@ -12,4 +12,10 @@ sealed interface LibraryNotice {
         override val id: Long,
         val isRead: Boolean,
     ) : LibraryNotice
+
+    /** J2K's "Moved to …", or a plain "Categories updated" when the works ended in several, with Undo. */
+    data class CategoriesSet(
+        override val id: Long,
+        val movedTo: String?,
+    ) : LibraryNotice
 }

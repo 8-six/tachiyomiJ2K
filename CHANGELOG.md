@@ -652,6 +652,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `:core:domain` holds the library update contracts (source reads, chapter sync, request, progress
+  and report), so the sync, the update engine and the worker can be built and tested apart.
 - The Compose stability check treats `LibrarySorting` as stable, since it holds only an enum and two
   booleans; the library sort sheet failed the CI check without it.
 - `LibraryEditingRepository.custom` edits a work's overrides and custom cover in one transaction.

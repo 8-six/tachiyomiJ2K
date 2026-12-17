@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibrarySource
 
 // J2K's selection mode over the entries on screen. An entry can sit in more than one section (tags,
 // for example), so the selection holds work keys, not rows.
@@ -46,6 +48,31 @@ internal fun LibraryUiState.reduceBulk(event: LibraryEvent.BulkEvent): LibraryUi
 /** Whether every entry of [section] is picked; the header shows a filled circle then. */
 fun LibraryUiState.isSectionSelected(section: LibrarySection): Boolean =
     section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in selectedKeys }
+
+/** J2K's selection "Edit": every picked work is online, since a local work keeps its details in its files. */
+val LibraryUiState.isBulkEditable: Boolean
+    get() = selectedKeys.isNotEmpty() && selectedSources().none { source -> source.isLocal }
+
+/** J2K's selection "Share": at least one picked work has a source that can give its web address. */
+val LibraryUiState.isShareable: Boolean
+    get() = selectedSources().any { source -> !source.isLocal }
+
+/** The picked works that are not local, in the order they were picked, for "Share". */
+internal fun LibraryUiState.onlineSelectedKeys(): List<WorkKey> {
+    val local = selectedEntries().filter { entry -> entry.details.source.isLocal }.mapTo(HashSet()) { it.work.key }
+
+    return selectedKeys.filter { key -> key !in local }
+}
+
+/** Each picked work's source name by source id, which tells a series type apart as the library shows it. */
+internal fun LibraryUiState.selectedSourceNames(): Map<Long, String> =
+    selectedEntries().associate { entry -> entry.work.key.sourceId to entry.details.source.name }
+
+private fun LibraryUiState.selectedSources(): List<LibrarySource> =
+    selectedEntries().map { entry -> entry.details.source }
+
+private fun LibraryUiState.selectedEntries(): List<LibraryEntry> =
+    content?.entries.orEmpty().filter { entry -> entry.work.key in selectedKeys }
 
 /** Drops picks whose work left the library, so a removed entry never stays counted. */
 internal fun LibraryUiState.withLiveSelection(): LibraryUiState {

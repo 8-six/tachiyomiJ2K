@@ -39,6 +39,7 @@ class LibraryViewModel(
     private val importer: LibraryBackupImporter,
     downloads: LibraryDownloads,
     private val updates: LibraryUpdateStarter,
+    private val links: LibraryLinks,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
@@ -161,6 +162,10 @@ class LibraryViewModel(
                 runBulk { keys -> bulk.downloadUnread(keys) }
             }
 
+            is LibraryEvent.EditEvent -> {
+                processEdit(event)
+            }
+
             // An update's notice counts its own ids, so it never reaches the bulk actions.
             is LibraryEvent.NoticeUndone -> {
                 reduceState(event)
@@ -182,6 +187,58 @@ class LibraryViewModel(
                 reduceState(event)
             }
         }
+    }
+
+    private suspend fun processEdit(event: LibraryEvent.EditEvent) {
+        when (event) {
+            LibraryEvent.SelectionEditClicked -> {
+                openBulkEdit()
+            }
+
+            is LibraryEvent.SelectionEdited -> {
+                reduceState(event)
+                val sourceNames = _state.value.selectedSourceNames()
+
+                if (!event.edit.isEmpty) {
+                    runBulk { keys -> bulk.edit(keys = keys, edit = event.edit, sourceNames = sourceNames) }
+                }
+            }
+
+            LibraryEvent.SelectionShared -> {
+                runAction { share() }
+            }
+
+            is LibraryEvent.BulkEditOpened,
+            is LibraryEvent.BulkEditChanged,
+            LibraryEvent.BulkEditDismissed,
+            is LibraryEvent.ShareReady,
+            LibraryEvent.ShareHandled,
+            -> {
+                reduceState(event)
+            }
+        }
+    }
+
+    // J2K's bulk edit opens only while every picked work is online.
+    private suspend fun openBulkEdit() {
+        val state = _state.value
+
+        if (state.isBulkEditable) {
+            runAction {
+                val edit = editing.bulk.editState(keys = state.selectedKeys, sourceNames = state.selectedSourceNames())
+
+                reduceState(
+                    LibraryEvent.BulkEditOpened(libraryBulkEditForm(count = state.selectedKeys.size, state = edit)),
+                )
+            }
+        }
+    }
+
+    // J2K shares one address a line, skipping works whose source gives none.
+    private suspend fun share() {
+        val urls = _state.value.onlineSelectedKeys().mapNotNull { key -> links.workUrl(key) }
+
+        if (urls.isNotEmpty()) reduceState(LibraryEvent.ShareReady(urls.joinToString(separator = "\n")))
     }
 
     private suspend fun runBulk(action: suspend (Set<WorkKey>) -> LibraryNotice) {

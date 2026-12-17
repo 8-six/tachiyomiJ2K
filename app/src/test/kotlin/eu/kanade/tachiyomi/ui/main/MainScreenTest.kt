@@ -457,6 +457,7 @@ class MainScreenTest {
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
             downloads = UnusedLibraryDownloads,
             updates = UnusedLibraryUpdateStarter,
+            links = { null },
             defaultDispatcher = ioDispatcher,
         )
 

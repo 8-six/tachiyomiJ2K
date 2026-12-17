@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import eu.kanade.tachiyomi.core.data.WorkBulkEdit
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
@@ -91,6 +92,39 @@ sealed interface LibraryEvent {
     ) : ActionEvent
 
     data object SelectionDownloaded : ActionEvent
+
+    /** J2K's selection "Edit" and "Share", and the bulk edit dialog they open. */
+    sealed interface EditEvent : ActionEvent
+
+    /** J2K's selection "Edit": opens the bulk edit with what the picked works share. */
+    data object SelectionEditClicked : EditEvent
+
+    /** The bulk edit is ready to show, filled from the picked works. */
+    data class BulkEditOpened(
+        val form: LibraryBulkEditForm,
+    ) : EditEvent
+
+    /** A pick, chip or reset changed in the open bulk edit. */
+    data class BulkEditChanged(
+        val form: LibraryBulkEditForm,
+    ) : EditEvent
+
+    data object BulkEditDismissed : EditEvent
+
+    /** Save in the bulk edit: [edit] goes to every picked work, with Undo. */
+    data class SelectionEdited(
+        val edit: WorkBulkEdit,
+    ) : EditEvent
+
+    /** J2K's selection "Share": the picked works' web addresses go to the share sheet. */
+    data object SelectionShared : EditEvent
+
+    /** The addresses to share, one a line; the screen opens the share sheet once. */
+    data class ShareReady(
+        val text: String,
+    ) : EditEvent
+
+    data object ShareHandled : EditEvent
 
     data class NoticePosted(
         val notice: LibraryNotice,

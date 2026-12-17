@@ -122,6 +122,10 @@ private fun noticeMessage(
                 ?: resources.getString(R.string.library_categories_updated)
         }
 
+        is LibraryNotice.WorksEdited -> {
+            resources.getString(R.string.library_works_edited)
+        }
+
         is LibraryNotice.Removed -> {
             resources.getString(R.string.library_removed_from_library)
         }

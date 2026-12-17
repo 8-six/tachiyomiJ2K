@@ -194,6 +194,7 @@ fun LibraryContent(
     }
 
     LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
+    LibrarySelectionHost(state = state, onEvent = onEvent)
 }
 
 @Suppress("LongParameterList") // The top bar reads the state and sends search, filter and import actions.

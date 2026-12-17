@@ -41,6 +41,8 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.categoryPicks
+import eu.kanade.tachiyomi.feature.library.state.isBulkEditable
+import eu.kanade.tachiyomi.feature.library.state.isShareable
 import eu.kanade.tachiyomi.feature.library.state.migrationKey
 
 private val BarHeight = 48.dp
@@ -52,12 +54,14 @@ private val CountPadding = 4.dp
  * the overflow with select all, invert and the read marks. Back ends the selection, as the close
  * button does.
  */
+@Suppress("LongParameterList") // The count, covers and menu items describe the picks; the rest is the slot.
 @Composable
 internal fun LibrarySelectionBar(
     count: Int,
     covers: LibraryCovers,
     onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
+    menu: LibrarySelectionMenuItems = LibrarySelectionMenuItems(),
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     BackHandler { onEvent(LibraryEvent.SelectionCleared) }
@@ -88,7 +92,7 @@ internal fun LibrarySelectionBar(
             )
 
             actions()
-            LibrarySelectionMenu(covers = covers, onEvent = onEvent)
+            LibrarySelectionMenu(covers = covers, items = menu, onEvent = onEvent)
         }
     }
 }
@@ -96,6 +100,7 @@ internal fun LibrarySelectionBar(
 @Composable
 private fun LibrarySelectionMenu(
     covers: LibraryCovers,
+    items: LibrarySelectionMenuItems,
     onEvent: (LibraryEvent) -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
@@ -122,6 +127,12 @@ private fun LibrarySelectionMenu(
                 pick(LibraryEvent.SelectionInverted)
             }
 
+            if (items.isEditShown) {
+                SelectionMenuItem(label = R.string.library_edit, icon = R.drawable.ic_edit_24dp) {
+                    pick(LibraryEvent.SelectionEditClicked)
+                }
+            }
+
             SelectionMenuItem(label = R.string.library_download_unread, icon = R.drawable.ic_file_download_24dp) {
                 pick(LibraryEvent.SelectionDownloaded)
             }
@@ -134,6 +145,12 @@ private fun LibrarySelectionMenu(
             SelectionMenuItem(label = R.string.library_mark_as_unread, icon = R.drawable.ic_eye_off_outline_24dp) {
                 isExpanded = false
                 isMarkingRead = false
+            }
+
+            if (items.isShareShown) {
+                SelectionMenuItem(label = R.string.library_share, icon = R.drawable.ic_share_24dp) {
+                    pick(LibraryEvent.SelectionShared)
+                }
             }
         }
     }
@@ -170,9 +187,10 @@ internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit)
         { barModifier ->
             LibrarySelectionBar(
                 count = selectedKeys.size,
-                covers = selectedEntries(),
+                covers = selectedCovers(),
                 onEvent = onEvent,
                 modifier = barModifier,
+                menu = LibrarySelectionMenuItems(isEditShown = isBulkEditable, isShareShown = isShareable),
             ) {
                 LibraryMoveToCategoriesAction(picks = { categoryPicks() }, onEvent = onEvent)
                 LibraryRemoveAction(onEvent = onEvent)
@@ -191,8 +209,8 @@ private fun LibrarySelectionBarPreview() {
     }
 }
 
-// The picked entries in library order, once each, for the read mark's cover stack.
-private fun LibraryUiState.selectedEntries(): LibraryCovers =
+// The picked entries in library order, once each, for the cover stacks of the selection dialogs.
+internal fun LibraryUiState.selectedCovers(): LibraryCovers =
     LibraryCovers(
         sections
             .asSequence()

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
+import eu.kanade.tachiyomi.core.data.WorkBulkEdit
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
 /**
@@ -58,6 +59,18 @@ internal class LibraryBulkActions(
             downloads.deleteDownloads(keys)
             LibraryNotice.DownloadsDeleted(id = ++noticeId)
         }
+    }
+
+    /** J2K's bulk edit of status, series type and tags; [sourceNames] tells the works' series types apart. */
+    suspend fun edit(
+        keys: Set<WorkKey>,
+        edit: WorkBulkEdit,
+        sourceNames: Map<Long, String>,
+    ): LibraryNotice {
+        settle()
+        val snapshot = bulk.editWorks(keys = keys, edit = edit, sourceNames = sourceNames)
+
+        return post(LibraryNotice.WorksEdited(id = ++noticeId)) { bulk.restoreWorkEdits(snapshot) }
     }
 
     suspend fun downloadUnread(keys: Set<WorkKey>): LibraryNotice {

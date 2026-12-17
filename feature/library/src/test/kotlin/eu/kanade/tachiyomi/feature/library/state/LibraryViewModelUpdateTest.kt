@@ -188,6 +188,7 @@ class LibraryViewModelUpdateTest {
                 importer = { Result.failure(IllegalStateException("unused")) },
                 downloads = downloads,
                 updates = updates,
+                links = { null },
                 defaultDispatcher = dispatcher,
             )
 

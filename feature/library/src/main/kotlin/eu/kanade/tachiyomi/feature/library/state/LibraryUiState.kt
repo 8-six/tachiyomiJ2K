@@ -40,6 +40,8 @@ data class LibraryUiState(
     val selectedKeys: Set<WorkKey> = emptySet(),
     val selectionAnchor: WorkKey? = null,
     val notice: LibraryNotice? = null,
+    val bulkEdit: LibraryBulkEditForm? = null,
+    val shareText: String? = null,
 ) {
     val isSelecting: Boolean
         get() = selectedKeys.isNotEmpty()
@@ -98,11 +100,24 @@ private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): Librar
         LibraryEvent.SelectionDownloaded,
         -> this
 
+        is LibraryEvent.EditEvent -> reduceEdit(event)
+
         is LibraryEvent.NoticePosted -> copy(notice = event.notice, selectedKeys = emptySet(), selectionAnchor = null)
 
         is LibraryEvent.NoticeUndone -> withoutNotice(event.notice)
 
         is LibraryEvent.NoticeDismissed -> withoutNotice(event.notice)
+    }
+
+// The bulk edit closes on Save or Cancel; a change after it closed is dropped.
+private fun LibraryUiState.reduceEdit(event: LibraryEvent.EditEvent): LibraryUiState =
+    when (event) {
+        LibraryEvent.SelectionEditClicked, LibraryEvent.SelectionShared -> this
+        is LibraryEvent.BulkEditOpened -> copy(bulkEdit = event.form)
+        is LibraryEvent.BulkEditChanged -> if (bulkEdit == null) this else copy(bulkEdit = event.form)
+        is LibraryEvent.SelectionEdited, LibraryEvent.BulkEditDismissed -> copy(bulkEdit = null)
+        is LibraryEvent.ShareReady -> copy(shareText = event.text)
+        LibraryEvent.ShareHandled -> copy(shareText = null)
     }
 
 // A later notice may already have taken this one's place; that one stays.

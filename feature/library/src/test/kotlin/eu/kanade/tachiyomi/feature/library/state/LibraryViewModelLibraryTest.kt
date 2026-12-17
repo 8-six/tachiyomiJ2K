@@ -1479,6 +1479,7 @@ class LibraryViewModelLibraryTest {
                 importer = importer,
                 downloads = downloads,
                 updates = FakeLibraryUpdateStarter(),
+                links = { null },
                 defaultDispatcher = dispatcher,
             )
 

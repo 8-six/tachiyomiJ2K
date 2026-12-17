@@ -30,6 +30,11 @@ sealed interface LibraryNotice {
         override val id: Long,
     ) : LibraryNotice
 
+    /** J2K's bulk edit saved over the picked works, with Undo. */
+    data class WorksEdited(
+        override val id: Long,
+    ) : LibraryNotice
+
     /** The downloads of the picked works were deleted; nothing to undo. */
     data class DownloadsDeleted(
         override val id: Long,

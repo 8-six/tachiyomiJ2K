@@ -124,6 +124,7 @@ internal fun graphWithLibrary(
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
             downloads = UnusedLibraryDownloads,
             updates = UnusedLibraryUpdateStarter,
+            links = { null },
             defaultDispatcher = dispatcher,
         )
     }

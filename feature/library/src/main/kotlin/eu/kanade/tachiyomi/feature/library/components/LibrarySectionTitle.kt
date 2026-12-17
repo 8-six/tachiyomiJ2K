@@ -49,7 +49,7 @@ internal fun librarySectionTitle(
         }
     }
 
-private fun publicationStatusName(status: PublicationStatus): Int =
+internal fun publicationStatusName(status: PublicationStatus): Int =
     when (status) {
         PublicationStatus.UNKNOWN -> R.string.library_status_unknown
         PublicationStatus.ONGOING -> R.string.library_status_ongoing

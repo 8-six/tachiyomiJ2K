@@ -44,6 +44,7 @@ class LibraryViewModelTest {
                         importer = unusedImporter,
                         downloads = FakeLibraryDownloads(),
                         updates = FakeLibraryUpdateStarter(),
+                        links = { null },
                         defaultDispatcher = dispatcher,
                     )
 
@@ -83,6 +84,7 @@ class LibraryViewModelTest {
                         importer = unusedImporter,
                         downloads = FakeLibraryDownloads(),
                         updates = FakeLibraryUpdateStarter(),
+                        links = { null },
                         defaultDispatcher = dispatcher,
                     )
 

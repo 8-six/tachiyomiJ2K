@@ -194,4 +194,29 @@
     <string name="library_update_named_already_queued">%1$s já está na fila</string>
     <string name="library_update_cancel">Cancelar</string>
     <string name="library_update_section">Atualizar %1$s</string>
+    <string name="library_edit">Editar</string>
+    <string name="library_share">Compartilhar</string>
+    <plurals name="library_edit_series">
+        <item quantity="one">Editar %1$d série</item>
+        <item quantity="other">Editar %1$d séries</item>
+        <item quantity="many">Editar %1$d séries</item>
+    </plurals>
+    <string name="library_edit_status">Status</string>
+    <string name="library_edit_series_type">Tipo de série</string>
+    <string name="library_edit_unchanged">Sem alteração</string>
+    <string name="library_edit_source_default">Padrão da fonte</string>
+    <string name="library_edit_resets_reading_mode">Mudar isto vai redefinir o modo de leitura destas séries</string>
+    <string name="library_edit_shared_tags">Tags em comum</string>
+    <string name="library_edit_add_tag">Adicionar tag</string>
+    <!-- %1$s: the tag's name. -->
+    <string name="library_edit_remove_tag">Remover %1$s</string>
+    <string name="library_edit_reset_tags">Redefinir tags</string>
+    <string name="library_edit_save">Salvar</string>
+    <string name="library_edit_cancel">Cancelar</string>
+    <string name="library_works_edited">Séries editadas</string>
+    <string name="library_series_manga">Mangá</string>
+    <string name="library_series_manhwa">Manhwa</string>
+    <string name="library_series_manhua">Manhua</string>
+    <string name="library_series_comic">Quadrinho</string>
+    <string name="library_series_webtoon">Webtoon</string>
 </resources>

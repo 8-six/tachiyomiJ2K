@@ -188,4 +188,28 @@
     <string name="library_update_named_already_queued">%1$s is already in queue</string>
     <string name="library_update_cancel">Cancel</string>
     <string name="library_update_section">Update %1$s</string>
+    <string name="library_edit">Edit</string>
+    <string name="library_share">Share</string>
+    <plurals name="library_edit_series">
+        <item quantity="one">Edit %1$d series</item>
+        <item quantity="other">Edit %1$d series</item>
+    </plurals>
+    <string name="library_edit_status">Status</string>
+    <string name="library_edit_series_type">Series type</string>
+    <string name="library_edit_unchanged">Unchanged</string>
+    <string name="library_edit_source_default">Source default</string>
+    <string name="library_edit_resets_reading_mode">Changing this will reset the reading mode for these series</string>
+    <string name="library_edit_shared_tags">Shared tags</string>
+    <string name="library_edit_add_tag">Add tag</string>
+    <!-- %1$s: the tag's name. -->
+    <string name="library_edit_remove_tag">Remove %1$s</string>
+    <string name="library_edit_reset_tags">Reset tags</string>
+    <string name="library_edit_save">Save</string>
+    <string name="library_edit_cancel">Cancel</string>
+    <string name="library_works_edited">Series edited</string>
+    <string name="library_series_manga">Manga</string>
+    <string name="library_series_manhwa">Manhwa</string>
+    <string name="library_series_manhua">Manhua</string>
+    <string name="library_series_comic">Comic</string>
+    <string name="library_series_webtoon">Webtoon</string>
 </resources>

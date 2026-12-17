@@ -1,0 +1,437 @@
+package eu.kanade.tachiyomi.feature.browse.state
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import eu.kanade.tachiyomi.core.data.MembershipSnapshot
+import eu.kanade.tachiyomi.domain.catalog.CatalogEvent
+import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
+import eu.kanade.tachiyomi.domain.catalog.CatalogRequest
+import eu.kanade.tachiyomi.domain.catalog.CatalogState
+import eu.kanade.tachiyomi.domain.catalog.reduce
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.logging.Level
+import java.util.logging.Logger
+
+/**
+ * J2K's BrowseSourcePresenter: Popular, Latest and search over one source, a page at a time. A new request cancels the
+ * page in flight, so a late page of an old request never lands in the new list.
+ */
+@Suppress("TooManyFunctions") // One handler per event family plus the pager steps they share.
+class SourceViewModel(
+    private val sourceId: Long,
+    isLatest: Boolean,
+    private val services: SourceServices,
+) : ViewModel() {
+    private val catalog: SourceCatalog? = services.catalogs.catalog(sourceId)
+    private val _state = MutableStateFlow(opened(sourceId = sourceId, catalog = catalog, isLatest = isLatest))
+    private val logger = Logger.getLogger(SourceViewModel::class.java.name)
+    private var loadJob: Job? = null
+    private var removed: MembershipSnapshot? = null
+
+    val state: StateFlow<SourceUiState> = _state.asStateFlow()
+
+    init {
+        if (catalog != null) {
+            viewModelScope.launch {
+                val defaults = catalog.defaultFilters()
+
+                _state.update { state ->
+                    state.copy(isOpening = false, defaultFilters = defaults, appliedFilters = defaults)
+                }
+
+                restart()
+            }
+
+            watchLibrary()
+            watchSettings()
+        }
+    }
+
+    fun onEvent(event: SourceEvent) {
+        when (event) {
+            is SourceEvent.Results -> onResultsEvent(event)
+            is SourceEvent.Filters -> onFiltersEvent(event)
+            is SourceEvent.Entries -> onEntriesEvent(event)
+        }
+    }
+
+    private fun onResultsEvent(event: SourceEvent.Results) {
+        when (event) {
+            SourceEvent.PopularSelected -> base(isLatest = false)
+            SourceEvent.LatestSelected -> base(isLatest = true)
+            SourceEvent.SearchOpened -> _state.update { it.copy(isSearchOpen = true, searchText = it.query) }
+            SourceEvent.SearchClosed -> closeSearch()
+            is SourceEvent.SearchTextChanged -> _state.update { it.copy(searchText = event.text) }
+            SourceEvent.SearchSubmitted -> submitSearch()
+            SourceEvent.NextPageRequested -> page(CatalogEvent.NextPageRequested)
+            SourceEvent.RetryRequested -> page(CatalogEvent.RetryRequested)
+            SourceEvent.DisplayModeToggled -> services.preferences.browseAsList().run { set(!get()) }
+        }
+    }
+
+    private fun onFiltersEvent(event: SourceEvent.Filters) {
+        when (event) {
+            SourceEvent.FilterSheetOpened -> {
+                _state.update { it.copy(draftFilters = it.appliedFilters) }
+            }
+
+            is SourceEvent.FilterChanged -> {
+                _state.update {
+                    it.copy(draftFilters = it.draftFilters?.replaced(event.path, event.filter))
+                }
+            }
+
+            SourceEvent.FiltersReset -> {
+                _state.update { it.copy(draftFilters = it.defaultFilters) }
+            }
+
+            SourceEvent.FiltersApplied -> {
+                applyFilters()
+            }
+
+            is SourceEvent.HistoryEntryClicked -> {
+                runHistoryEntry(event.entry)
+            }
+
+            is SourceEvent.HistoryEntryRemoved -> {
+                services.history.remove(event.entry)
+            }
+
+            SourceEvent.HistoryCleared -> {
+                services.history.clearRecent()
+            }
+
+            SourceEvent.SaveSearchOpened -> {
+                _state.update { it.copy(saveDraft = searchDraft(it)) }
+            }
+
+            is SourceEvent.SearchSaved -> {
+                saveSearch(event)
+            }
+
+            SourceEvent.SaveSearchDismissed -> {
+                _state.update { it.copy(saveDraft = null) }
+            }
+        }
+    }
+
+    private fun onEntriesEvent(event: SourceEvent.Entries) {
+        when (event) {
+            is SourceEvent.EntryClicked -> {
+                launchSafely {
+                    services.library.remember(event.item)
+                    _state.update { it.copy(openedEntry = event.item.key) }
+                }
+            }
+
+            SourceEvent.EntryOpened -> {
+                _state.update { it.copy(openedEntry = null) }
+            }
+
+            is SourceEvent.EntryLongClicked -> {
+                longClick(event)
+            }
+
+            SourceEvent.RemovalConfirmed -> {
+                confirmRemoval()
+            }
+
+            SourceEvent.RemovalDismissed -> {
+                _state.update { it.copy(removal = null) }
+            }
+
+            SourceEvent.RemovalUndone -> {
+                launchSafely { removed?.let { services.library.restore(it) }.also { removed = null } }
+            }
+
+            is SourceEvent.CategoriesPicked -> {
+                pickCategories(event.names)
+            }
+
+            SourceEvent.CategoryPickDismissed -> {
+                _state.update { it.copy(categoryPick = null) }
+            }
+
+            SourceEvent.NoticeShown -> {
+                _state.update { it.copy(notice = null) }
+            }
+        }
+    }
+
+    private fun base(isLatest: Boolean) {
+        val current = _state.value
+
+        if (current.isLatest == isLatest && !current.isFiltered) return
+
+        _state.update { state ->
+            state.copy(
+                isLatest = isLatest && state.hasLatest,
+                query = "",
+                searchText = "",
+                isSearchOpen = false,
+                appliedFilters = state.defaultFilters,
+            )
+        }
+
+        restart()
+    }
+
+    // J2K's closing the search runs the list again without the query, and does not record it.
+    private fun closeSearch() {
+        val hasQuery = _state.value.query.isNotBlank()
+
+        _state.update { it.copy(isSearchOpen = false, searchText = "", query = "") }
+
+        if (hasQuery) restart()
+    }
+
+    private fun submitSearch() {
+        val current = _state.value
+        val query = current.searchText.trim()
+
+        record(query = query, filters = current.appliedFilters.diffFrom(current.defaultFilters))
+        _state.update { it.copy(query = query, searchText = query) }
+
+        if (query != current.query) restart()
+    }
+
+    private fun applyFilters() {
+        val current = _state.value
+        val draft = current.draftFilters ?: return
+
+        _state.update { it.copy(draftFilters = null) }
+
+        if (draft == current.appliedFilters) return
+
+        record(query = current.query, filters = draft.diffFrom(current.defaultFilters))
+        _state.update { it.copy(appliedFilters = draft) }
+        restart()
+    }
+
+    private fun runHistoryEntry(entry: SearchHistoryEntry) {
+        val current = _state.value
+        val (filters, result) = entry.filters.applyTo(current.defaultFilters, isStrict = entry.sourceId == sourceId)
+
+        if (result == FilterApplyResult.NONE && entry.query.isBlank()) {
+            _state.update { it.copy(notice = SourceNotice.NO_FILTERS_APPLIED) }
+
+            return
+        }
+
+        // A recent search moves to the top when it runs again; a saved one keeps its place.
+        if (entry.name == null) record(query = entry.query, filters = entry.filters)
+
+        _state.update { state ->
+            state.copy(
+                query = entry.query,
+                searchText = entry.query,
+                isSearchOpen = entry.query.isNotBlank(),
+                appliedFilters = filters,
+                notice = SourceNotice.SOME_FILTERS_NOT_APPLIED.takeIf { result != FilterApplyResult.ALL },
+            )
+        }
+
+        restart()
+    }
+
+    private fun searchDraft(state: SourceUiState): SearchHistoryEntry =
+        SearchHistoryEntry(
+            id = 0L,
+            query = state.query,
+            filters = (state.draftFilters ?: state.appliedFilters).diffFrom(state.defaultFilters),
+            sourceId = sourceId,
+        )
+
+    private fun saveSearch(event: SourceEvent.SearchSaved) {
+        val draft = _state.value.saveDraft ?: return
+
+        if (event.name.isNotBlank()) {
+            services.history.save(draft = draft, name = event.name, isOnAllSources = event.isOnAllSources)
+        }
+
+        _state.update { it.copy(saveDraft = null) }
+    }
+
+    private fun record(
+        query: String,
+        filters: List<SavedFilter>,
+    ) {
+        val preferences = services.preferences
+        val isIncognito =
+            preferences.incognitoMode().get() ||
+                services.sources.packageOf(sourceId) in preferences.incognitoExtensions().get()
+
+        if (!isIncognito) services.history.record(query = query, filters = filters, sourceId = sourceId)
+    }
+
+    private fun longClick(event: SourceEvent.EntryLongClicked) {
+        val isInLibrary =
+            _state.value.catalog
+                ?.libraryKeys
+                .orEmpty()
+                .contains(event.item.key)
+
+        if (isInLibrary) {
+            _state.update { it.copy(removal = event.item) }
+        } else {
+            launchSafely {
+                val names = services.library.add(event.item)
+
+                _state.update { state ->
+                    if (names == null) {
+                        state.copy(notice = SourceNotice.ADDED)
+                    } else {
+                        state.copy(categoryPick = SourceCategoryPick(item = event.item, names = names))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun confirmRemoval() {
+        val item = _state.value.removal ?: return
+
+        _state.update { it.copy(removal = null) }
+        launchSafely {
+            removed = services.library.remove(item.key)
+            _state.update { it.copy(notice = SourceNotice.REMOVED) }
+        }
+    }
+
+    private fun pickCategories(names: Set<String>) {
+        val pick = _state.value.categoryPick ?: return
+
+        _state.update { it.copy(categoryPick = null) }
+        launchSafely {
+            services.library.addTo(item = pick.item, names = names)
+            _state.update { it.copy(notice = SourceNotice.ADDED) }
+        }
+    }
+
+    private fun restart() {
+        val current = _state.value
+        val source = catalog ?: return
+        val request = CatalogRequest(sourceId = sourceId, kind = source.kind, section = current.section)
+
+        loadJob?.cancel()
+        _state.update { state -> state.copy(catalog = state.catalog?.reduce(CatalogEvent.RequestChanged(request))) }
+        loadPending()
+    }
+
+    private fun page(event: CatalogEvent) {
+        _state.update { state -> state.copy(catalog = state.catalog?.reduce(event)) }
+        loadPending()
+    }
+
+    private fun loadPending() {
+        val current = _state.value
+        val loading = current.catalog?.load as? CatalogLoad.Loading
+        val source = catalog
+
+        if (loading == null || source == null || loadJob?.isActive == true) return
+
+        val section = current.section
+        val filters = current.appliedFilters
+
+        loadJob =
+            viewModelScope.launch {
+                val event =
+                    try {
+                        CatalogEvent.PageLoaded(
+                            page = loading.page,
+                            result = source.page(section = section, page = loading.page, filters = filters),
+                        )
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (
+                        @Suppress("TooGenericExceptionCaught") error: Exception, // A source can throw anything.
+                    ) {
+                        logger.log(Level.WARNING, "Page ${loading.page} of source $sourceId failed", error)
+                        CatalogEvent.PageFailed(page = loading.page, message = error.message.orEmpty())
+                    }
+
+                _state.update { state -> state.copy(catalog = state.catalog?.reduce(event)) }
+            }
+    }
+
+    private fun watchLibrary() {
+        viewModelScope.launch {
+            services.library.keys(sourceId).collect { keys ->
+                _state.update { state ->
+                    state.copy(catalog = state.catalog?.reduce(CatalogEvent.LibraryChanged(keys)))
+                }
+            }
+        }
+    }
+
+    private fun watchSettings() {
+        val preferences = services.preferences
+
+        viewModelScope.launch {
+            combine(
+                flow = preferences.browseAsList().changes(),
+                flow2 = preferences.libraryLayout().changes(),
+                flow3 = preferences.gridSize().changes(),
+                flow4 = preferences.outlineOnCovers().changes(),
+                flow5 = preferences.hideInLibraryItems().changes(),
+            ) { isList, layout, gridSize, isOutlined, isHidden ->
+                SourceDisplay(
+                    isList = isList,
+                    isCompactGrid = layout == COMPACT_GRID,
+                    gridSize = gridSize,
+                    isOutlined = isOutlined,
+                    isInLibraryHidden = isHidden,
+                )
+            }.collect { display -> _state.update { it.copy(display = display) } }
+        }
+
+        viewModelScope.launch {
+            services.history.lists(sourceId).collect { lists -> _state.update { it.copy(history = lists) } }
+        }
+    }
+
+    // The library and the source may fail on a broken database or extension; the screen stays usable.
+    private fun launchSafely(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (
+                @Suppress("TooGenericExceptionCaught") error: Exception, // Logged; the user can try again.
+            ) {
+                logger.log(Level.WARNING, "A library change from source $sourceId failed", error)
+            }
+        }
+    }
+
+    private companion object {
+        /** J2K's `pref_display_mode_library` value of the compact grid. */
+        const val COMPACT_GRID = 1
+
+        fun opened(
+            sourceId: Long,
+            catalog: SourceCatalog?,
+            isLatest: Boolean,
+        ): SourceUiState =
+            if (catalog == null) {
+                SourceUiState(isOpening = false, isUnavailable = true)
+            } else {
+                SourceUiState(
+                    title = catalog.name,
+                    hasLatest = catalog.hasLatest,
+                    isConfigurable = catalog.isConfigurable,
+                    isLocal = catalog.isLocal,
+                    isLatest = isLatest && catalog.hasLatest,
+                    catalog = CatalogState(request = CatalogRequest(sourceId = sourceId, kind = catalog.kind)),
+                )
+            }
+    }
+}

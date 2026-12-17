@@ -5,6 +5,7 @@ import dev.zacsweers.metro.ContributesTo
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsViewModelFactory
+import eu.kanade.tachiyomi.feature.browse.state.SourceViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
 
 /** Merged into the app graph; the navigation entries read the ViewModels from it. */
@@ -14,4 +15,5 @@ interface BrowseGraph {
     val sourcesFilterViewModel: SourcesFilterViewModel
     val localFoldersViewModel: LocalFoldersViewModel
     val sourceSettingsViewModelFactory: SourceSettingsViewModelFactory
+    val sourceViewModelFactory: SourceViewModelFactory
 }

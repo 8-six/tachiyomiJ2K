@@ -1,0 +1,92 @@
+package eu.kanade.tachiyomi.feature.browse.state
+
+import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+
+/** What the browse screen of one source sends its ViewModel. */
+sealed interface SourceEvent {
+    /** What runs and how the results show. */
+    sealed interface Results : SourceEvent
+
+    /** The filter sheet and the search history. */
+    sealed interface Filters : SourceEvent
+
+    /** A result and the library. */
+    sealed interface Entries : SourceEvent
+
+    /** J2K's Popular button: the source's own list, without search or filters. */
+    data object PopularSelected : Results
+
+    data object LatestSelected : Results
+
+    data object SearchOpened : Results
+
+    data object SearchClosed : Results
+
+    data class SearchTextChanged(
+        val text: String,
+    ) : Results
+
+    data object SearchSubmitted : Results
+
+    data object NextPageRequested : Results
+
+    data object RetryRequested : Results
+
+    data object DisplayModeToggled : Results
+
+    data object FilterSheetOpened : Filters
+
+    data class FilterChanged(
+        val path: SourceFilterPath,
+        val filter: SourceFilter,
+    ) : Filters
+
+    data object FiltersReset : Filters
+
+    /** The sheet closed: its filters run when they changed, as J2K's sheet does on dismiss. */
+    data object FiltersApplied : Filters
+
+    data class EntryClicked(
+        val item: CatalogItem,
+    ) : Entries
+
+    data object EntryOpened : Entries
+
+    /** J2K's long press: adds, or asks before removing a work already in the library. */
+    data class EntryLongClicked(
+        val item: CatalogItem,
+    ) : Entries
+
+    data object RemovalConfirmed : Entries
+
+    data object RemovalDismissed : Entries
+
+    data object RemovalUndone : Entries
+
+    data class CategoriesPicked(
+        val names: Set<String>,
+    ) : Entries
+
+    data object CategoryPickDismissed : Entries
+
+    data class HistoryEntryClicked(
+        val entry: SearchHistoryEntry,
+    ) : Filters
+
+    data class HistoryEntryRemoved(
+        val entry: SearchHistoryEntry,
+    ) : Filters
+
+    data object HistoryCleared : Filters
+
+    data object SaveSearchOpened : Filters
+
+    data class SearchSaved(
+        val name: String,
+        val isOnAllSources: Boolean,
+    ) : Filters
+
+    data object SaveSearchDismissed : Filters
+
+    data object NoticeShown : Entries
+}

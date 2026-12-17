@@ -1,0 +1,69 @@
+package eu.kanade.tachiyomi.feature.browse.state
+
+import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
+import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
+import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.domain.catalog.CatalogState
+
+/** The browse screen of one source, as J2K's BrowseSourceController shows it. */
+@Immutable
+data class SourceUiState(
+    val title: String = "",
+    val isOpening: Boolean = true,
+    /** The source is not installed any more. */
+    val isUnavailable: Boolean = false,
+    val hasLatest: Boolean = false,
+    val isConfigurable: Boolean = false,
+    val isLocal: Boolean = false,
+    val catalog: CatalogState? = null,
+    /** J2K's Latest button; a search or a filter runs over it until both are cleared. */
+    val isLatest: Boolean = false,
+    val query: String = "",
+    val defaultFilters: List<SourceFilter> = emptyList(),
+    val appliedFilters: List<SourceFilter> = emptyList(),
+    /** The filters the open sheet edits; null while it is closed. */
+    val draftFilters: List<SourceFilter>? = null,
+    val isSearchOpen: Boolean = false,
+    val searchText: String = "",
+    val display: SourceDisplay = SourceDisplay(),
+    val history: SourceSearchLists = SourceSearchLists(),
+    /** The search the save dialog names; null while it is closed. */
+    val saveDraft: SearchHistoryEntry? = null,
+    val categoryPick: SourceCategoryPick? = null,
+    /** The library work whose removal waits for a confirmation. */
+    val removal: CatalogItem? = null,
+    val notice: SourceNotice? = null,
+    /** A work stored and ready to open; the screen navigates once and reports [SourceEvent.EntryOpened]. */
+    val openedEntry: WorkKey? = null,
+) {
+    /** A query or a changed filter runs a search, as J2K's pager does. */
+    val isFiltered: Boolean
+        get() = query.isNotBlank() || appliedFilters != defaultFilters
+
+    val section: CatalogSection
+        get() =
+            when {
+                isFiltered -> CatalogSection.Search(query)
+                isLatest -> CatalogSection.Latest
+                else -> CatalogSection.Popular
+            }
+
+    val hasFilters: Boolean
+        get() = defaultFilters.isNotEmpty()
+
+    /** The results shown: J2K's `browse_hide_in_library_items` leaves library works out. */
+    val entries: List<CatalogEntry>
+        get() = catalog?.entries.orEmpty().filter { entry -> !display.isInLibraryHidden || !entry.isInLibrary }
+
+    val load: CatalogLoad
+        get() = catalog?.load ?: CatalogLoad.Idle
+
+    val isEndOfList: Boolean
+        get() = catalog?.isEndOfList == true
+
+    val isHistoryShown: Boolean
+        get() = isSearchOpen && searchText.isBlank() && !history.isEmpty
+}

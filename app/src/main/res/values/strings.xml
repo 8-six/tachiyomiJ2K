@@ -11,7 +11,6 @@
     <string name="browse">Browse</string>
     <string name="settings">Settings</string>
     <string name="recents_placeholder">Series you read recently will appear here.</string>
-    <string name="updates_placeholder">New chapters from your library will appear here.</string>
     <string name="browse_placeholder">Sources, extensions and local folders will appear here.</string>
     <string name="expand_side_navigation">Expand side navigation</string>
     <string name="collapse_side_navigation">Collapse side navigation</string>

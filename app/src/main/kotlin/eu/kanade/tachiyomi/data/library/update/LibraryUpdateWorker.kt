@@ -1,0 +1,43 @@
+package eu.kanade.tachiyomi.data.library.update
+
+import android.content.Context
+import android.util.Log
+import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
+
+class LibraryUpdateWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val runner: LibraryUpdateRunner,
+    private val runState: LibraryUpdateRunState,
+    private val notifier: LibraryUpdateNotifier,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val request = inputData.toLibraryUpdateRequest(runState::takeKeys) ?: return Result.success()
+
+        return when (runner.run(request = request, onStart = ::startForeground)) {
+            LibraryUpdateOutcome.DONE -> Result.success()
+            LibraryUpdateOutcome.BUSY -> Result.retry()
+            LibraryUpdateOutcome.NOT_ALLOWED -> Result.failure()
+        }
+    }
+
+    override suspend fun getForegroundInfo(): ForegroundInfo = notifier.foregroundInfo()
+
+    // Android 12 and later refuse a foreground service started from the background; the update then runs without one.
+    private suspend fun startForeground() {
+        try {
+            setForeground(getForegroundInfo())
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: IllegalStateException) {
+            Log.w(TAG, "Cannot run the library update in the foreground", error)
+        }
+    }
+
+    private companion object {
+        const val TAG = "LibraryUpdate"
+    }
+}

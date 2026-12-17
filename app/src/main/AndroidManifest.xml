@@ -17,6 +17,10 @@
     <!-- The extension update notification. Android 13 and later asks the user before it shows. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- A library update runs as a data sync foreground service so it is not stopped after ten minutes. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -51,6 +55,15 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 tools:node="remove" />
         </provider>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <receiver
+            android:name=".data.library.update.LibraryUpdateCancelReceiver"
+            android:exported="false" />
 
         <profileable android:shell="true" />
     </application>

@@ -1,0 +1,40 @@
+package eu.kanade.tachiyomi.data.library.update
+
+import android.content.Context
+import androidx.core.app.NotificationCompat
+import androidx.work.ForegroundInfo
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateFailure
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
+
+internal class FakeLibraryUpdateNotifier(
+    private val context: Context,
+) : LibraryUpdateNotifier {
+    val progress = mutableListOf<LibraryUpdateProgress>()
+    val newChapters = mutableListOf<List<LibraryUpdateNewChapters>>()
+    val failures = mutableListOf<List<LibraryUpdateFailure>>()
+    var dismissals = 0
+
+    override fun foregroundInfo(): ForegroundInfo =
+        ForegroundInfo(FOREGROUND_ID, NotificationCompat.Builder(context, "test").build())
+
+    override fun showProgress(progress: LibraryUpdateProgress) {
+        this.progress.add(progress)
+    }
+
+    override fun dismissProgress() {
+        dismissals++
+    }
+
+    override fun showNewChapters(updates: List<LibraryUpdateNewChapters>) {
+        newChapters.add(updates)
+    }
+
+    override fun showFailures(failures: List<LibraryUpdateFailure>) {
+        this.failures.add(failures)
+    }
+
+    private companion object {
+        const val FOREGROUND_ID = 1
+    }
+}

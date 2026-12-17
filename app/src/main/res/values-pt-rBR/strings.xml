@@ -72,4 +72,27 @@
     <string name="legacy_import_error_missing_schema">Faltam tabelas ou colunas obrigatórias no tachiyomi.db.</string>
     <string name="legacy_import_error_io">Não foi possível acessar os arquivos de banco de dados. Verifique se o arquivo pode ser lido e tente novamente.</string>
     <string name="legacy_import_error_invalid_data">O tachiyomi.db contém dados que não podem ser importados.</string>
+    <string name="library_update_channel_progress">Atualizações da biblioteca</string>
+    <string name="library_update_channel_errors">Erros na atualização da biblioteca</string>
+    <string name="library_update_channel_new_chapters">Novos capítulos</string>
+    <string name="library_update_progress_generic">Atualizando biblioteca</string>
+    <string name="library_update_progress_title">Atualizando biblioteca (%1$d/%2$d)</string>
+    <string name="library_update_cancel">Cancelar</string>
+    <string name="library_update_new_chapters_title">Novos capítulos encontrados</string>
+    <plurals name="library_update_new_chapters_works">
+        <item quantity="one">Em %1$d título</item>
+        <item quantity="many">Em %1$d títulos</item>
+        <item quantity="other">Em %1$d títulos</item>
+    </plurals>
+    <plurals name="library_update_more_chapters">
+        <item quantity="one">e mais %1$d</item>
+        <item quantity="many">e mais %1$d</item>
+        <item quantity="other">e mais %1$d</item>
+    </plurals>
+    <plurals name="library_update_errors_title">
+        <item quantity="one">%1$d atualização falhou</item>
+        <item quantity="many">%1$d atualizações falharam</item>
+        <item quantity="other">%1$d atualizações falharam</item>
+    </plurals>
+    <string name="library_update_error_unknown">Erro desconhecido</string>
 </resources>

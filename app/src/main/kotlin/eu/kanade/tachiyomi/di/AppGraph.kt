@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionRepoClient
@@ -43,6 +44,8 @@ interface AppGraph {
     val downloadManager: DownloadManager
 
     val downloadCoordinator: DownloadCoordinator
+
+    val libraryUpdateScheduler: LibraryUpdateScheduler
 
     val extensionRepoClient: ExtensionRepoClient
 

@@ -67,4 +67,26 @@
     <string name="legacy_import_error_missing_schema">tachiyomi.db is missing required tables or columns.</string>
     <string name="legacy_import_error_io">Could not access the database files. Check that the file is readable and try again.</string>
     <string name="legacy_import_error_invalid_data">tachiyomi.db contains data that cannot be imported.</string>
+    <string name="library_update_channel_progress">Library updates</string>
+    <string name="library_update_channel_errors">Library update errors</string>
+    <string name="library_update_channel_new_chapters">New chapters</string>
+    <string name="library_update_progress_generic">Updating library</string>
+    <string name="library_update_progress_title">Updating library (%1$d/%2$d)</string>
+    <string name="library_update_cancel">Cancel</string>
+    <string name="library_update_new_chapters_title">New chapters found</string>
+    <plurals name="library_update_new_chapters_works">
+        <item quantity="one">For %1$d title</item>
+        <item quantity="other">For %1$d titles</item>
+    </plurals>
+    <string name="library_update_chapters_and_more" translatable="false">%1$s, %2$s</string>
+    <plurals name="library_update_more_chapters">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <plurals name="library_update_errors_title">
+        <item quantity="one">%1$d update failed</item>
+        <item quantity="other">%1$d updates failed</item>
+    </plurals>
+    <string name="library_update_error_line" translatable="false">%1$s: %2$s</string>
+    <string name="library_update_error_unknown">Unknown error</string>
 </resources>

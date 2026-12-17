@@ -19,6 +19,13 @@ import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.download.DownloadNotifier
 import eu.kanade.tachiyomi.data.download.DownloadWorker
 import eu.kanade.tachiyomi.data.download.DownloadWorkerFactory
+import eu.kanade.tachiyomi.data.library.update.FakeLibraryUpdateDownloads
+import eu.kanade.tachiyomi.data.library.update.FakeLibraryUpdateEngine
+import eu.kanade.tachiyomi.data.library.update.FakeLibraryUpdateNotifier
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunState
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunner
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorker
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateInput
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateSource
@@ -47,8 +54,13 @@ class AppWorkerFactoryTest {
         )
 
     @Test
-    fun `composite factory dispatches both download and extension workers`() {
-        val factory = AppWorkerFactory(extensionUpdateFactory = extensionFactory(), downloadFactory = downloadFactory())
+    fun `composite factory dispatches the download, extension and library update workers`() {
+        val factory =
+            AppWorkerFactory(
+                extensionUpdateFactory = extensionFactory(),
+                downloadFactory = downloadFactory(),
+                libraryUpdateFactory = libraryUpdateFactory(),
+            )
 
         val downloadWorker =
             TestListenableWorkerBuilder<DownloadWorker>(application)
@@ -58,9 +70,35 @@ class AppWorkerFactoryTest {
             TestListenableWorkerBuilder<ExtensionUpdateWorker>(application)
                 .setWorkerFactory(factory)
                 .build()
+        val libraryUpdateWorker =
+            TestListenableWorkerBuilder<LibraryUpdateWorker>(application)
+                .setWorkerFactory(factory)
+                .build()
 
         assertEquals(DownloadWorker::class.java, downloadWorker.javaClass)
         assertEquals(ExtensionUpdateWorker::class.java, extensionWorker.javaClass)
+        assertEquals(LibraryUpdateWorker::class.java, libraryUpdateWorker.javaClass)
+    }
+
+    private fun libraryUpdateFactory(): LibraryUpdateWorkerFactory {
+        val runState = LibraryUpdateRunState()
+        val notifier = FakeLibraryUpdateNotifier(application)
+
+        return LibraryUpdateWorkerFactory(
+            runner =
+                lazy {
+                    LibraryUpdateRunner(
+                        engine = FakeLibraryUpdateEngine(),
+                        preferences = preferences,
+                        notifier = notifier,
+                        downloads = FakeLibraryUpdateDownloads(),
+                        runState = runState,
+                        networkStatus = DownloadNetworkStatus { true },
+                    )
+                },
+            runState = runState,
+            notifier = notifier,
+        )
     }
 
     private fun downloadFactory(): DownloadWorkerFactory =

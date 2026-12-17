@@ -69,7 +69,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(listOf("Reading", "Later"), initial.mangaCategories.map { it.name })
                 assertEquals(listOf(1, 1), initial.mangaCategories.map { it.itemCount })
                 assertEquals(listOf("Novels A", "Novels B"), initial.novelCategories.map { it.name })
-                assertEquals(listOf("Manga One", "Manga Two"), initial.rows.map { it.title })
+                assertEquals(listOf("Manga One", "Manga Two"), initial.titles())
                 assertNull(initial.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(later))
@@ -78,7 +78,7 @@ class LibraryViewModelLibraryTest {
                 val laterState = viewModel.state.value
 
                 assertEquals(later, laterState.selectedMangaCategoryId)
-                assertEquals(listOf("Manga Two"), laterState.rows.map { it.title })
+                assertEquals(listOf("Manga Two"), laterState.titles())
                 assertFalse(laterState.isLastUsedCategoryAtTop)
                 assertEquals(1, fixture.store.raw()["last_used_category"])
                 assertEquals(false, fixture.store.raw()["last_used_category_at_top"])
@@ -89,7 +89,7 @@ class LibraryViewModelLibraryTest {
                 val novelState = viewModel.state.value
 
                 assertEquals(MediaKind.NOVEL, novelState.selectedKind)
-                assertEquals(listOf("Novel One", "Novel Two"), novelState.rows.map { it.title })
+                assertEquals(listOf("Novel One", "Novel Two"), novelState.titles())
                 assertNull(novelState.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(novelsB))
@@ -98,7 +98,7 @@ class LibraryViewModelLibraryTest {
                 val novelSelected = viewModel.state.value
 
                 assertEquals(novelsB, novelSelected.selectedNovelCategoryId)
-                assertEquals(listOf("Novel Two"), novelSelected.rows.map { it.title })
+                assertEquals(listOf("Novel Two"), novelSelected.titles())
                 assertEquals(1, fixture.store.raw()["novel_last_used_category"])
                 assertEquals(1, fixture.store.raw()["last_used_category"])
                 assertEquals(false, fixture.store.raw()["novel_last_used_category_at_top"])
@@ -109,8 +109,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(later, viewModel.state.value.selectedMangaCategoryId)
                 assertEquals(
                     listOf("Manga Two"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -148,8 +147,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Alpha", "Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(listOf("Action", "Drama"), viewModel.state.value.filterOptions.tags)
 
@@ -158,8 +156,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertFalse(viewModel.state.value.hasNoResults)
 
@@ -169,8 +166,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(listOf("blue"), viewModel.state.value.searchHistory)
 
@@ -184,8 +180,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Alpha", "Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.FilterChanged(LibraryFilter(tags = listOf("Action"))))
@@ -193,8 +188,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(0, fixture.store.raw()["pref_filter_unread_key"])
 
@@ -204,8 +198,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(1, fixture.store.raw()["pref_filter_unread_key"])
 
@@ -216,8 +209,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period", "Alpha"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(0, fixture.store.raw()["library_sorting_mode"])
                 assertEquals(false, fixture.store.raw()["library_sorting_ascending"])
@@ -227,8 +219,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.FilterReset)
@@ -237,8 +228,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Novel"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -462,8 +452,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(LibraryUnreadBadge.Dot, totals.getValue("Alpha").badge.unread)
                 assertEquals(
                     listOf("Beta", "Alpha"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -498,7 +487,8 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
 
                 assertTrue(
-                    viewModel.state.value.rows
+                    viewModel.state.value
+                        .titles()
                         .isEmpty(),
                 )
 
@@ -511,8 +501,7 @@ class LibraryViewModelLibraryTest {
                 )
                 assertEquals(
                     listOf("Imported"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.ImportPicked("content://bad"))
@@ -521,8 +510,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(LibraryImportStatus.Failed("broken file"), viewModel.state.value.importStatus)
                 assertEquals(
                     listOf("Imported"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.ImportStatusDismissed)
@@ -559,8 +547,7 @@ class LibraryViewModelLibraryTest {
                 assertFalse(viewModel.state.value.isLoading)
                 assertEquals(
                     listOf("Alpha"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -588,7 +575,7 @@ class LibraryViewModelLibraryTest {
                 val state = viewModel.state.value
 
                 assertNull(state.error)
-                assertEquals(listOf("Alpha"), state.rows.map { row -> row.title })
+                assertEquals(listOf("Alpha"), state.titles())
                 assertEquals(LibraryLayout.COMFORTABLE_GRID, state.display.layout)
                 assertEquals(LibrarySort.TITLE, state.sorting.sort)
                 assertEquals(LibraryGrouping.CATEGORY, state.grouping)
@@ -649,7 +636,7 @@ class LibraryViewModelLibraryTest {
                 assertFalse(recovered.isLoading)
                 assertEquals(LibraryLayout.LIST, recovered.display.layout)
                 assertEquals(UnreadFilter.INCLUDE, recovered.filter.unread)
-                assertEquals(listOf("Alpha", "Beta"), recovered.rows.map { row -> row.title })
+                assertEquals(listOf("Alpha", "Beta"), recovered.titles())
 
                 val gamma = fixture.insertWork(path = "/gamma", title = "Gamma", kind = MediaKind.MANGA)
 
@@ -658,8 +645,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Alpha", "Beta", "Gamma"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -694,7 +680,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(listOf("Reading"), filtered.mangaCategories.map { tab -> tab.name })
                 assertEquals(listOf(1), filtered.mangaCategories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Reading"), filtered.sections.map { section -> section.title })
-                assertEquals(listOf("Blue Period"), filtered.rows.map { row -> row.title })
+                assertEquals(listOf("Blue Period"), filtered.titles())
 
                 viewModel.onEvent(LibraryEvent.ShowEmptyCategoriesFilteringChanged(true))
                 viewModel.onEvent(LibraryEvent.CategorySelected(null))
@@ -721,7 +707,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(listOf(0, 1), searched.mangaCategories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Reading", "Later"), searched.sections.map { section -> section.title })
-                assertEquals(listOf("Alpha"), searched.rows.map { row -> row.title })
+                assertEquals(listOf("Alpha"), searched.titles())
 
                 viewModel.onEvent(LibraryEvent.ShowEmptyCategoriesFilteringChanged(false))
                 advanceUntilIdle()
@@ -1022,8 +1008,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(reading, viewModel.state.value.selectedMangaCategoryId)
                 assertEquals(
                     listOf("Inside"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -1041,8 +1026,7 @@ class LibraryViewModelLibraryTest {
                 assertNull(viewModel.state.value.selectedMangaCategoryId)
                 assertEquals(
                     listOf("Alpha"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }

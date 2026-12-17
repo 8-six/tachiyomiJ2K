@@ -34,10 +34,6 @@ sealed interface LibraryEvent {
         val status: LibraryImportStatus,
     ) : ImportEvent
 
-    data class EntriesLoaded(
-        val rows: List<LibraryRow>,
-    ) : LoadEvent
-
     data class LoadFailed(
         val error: LibraryLoadError,
     ) : LoadEvent

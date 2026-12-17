@@ -64,7 +64,6 @@ internal fun buildLibraryUiState(
         )
 
     return current.copy(
-        rows = rowsFor(sections),
         mangaCategories = mangaTabs,
         novelCategories = novelTabs,
         selectedMangaCategoryId = selectedManga,
@@ -217,25 +216,6 @@ private fun compareCategorySections(
         firstCategory.order != secondCategory.order -> firstCategory.order.compareTo(secondCategory.order)
         else -> NaturalOrderComparator.compare(first = firstCategory.name, second = secondCategory.name)
     }
-}
-
-private fun rowsFor(sections: List<LibrarySection>): List<LibraryRow> {
-    val rows =
-        sections
-            .asSequence()
-            .flatMap { section -> section.entries }
-            .distinctBy { item -> item.key }
-            .map { item ->
-                LibraryRow(
-                    key = item.key,
-                    title = item.title,
-                    kind = item.kind,
-                    readCount = item.readCount,
-                    totalCount = item.totalCount,
-                )
-            }
-
-    return rows.toList()
 }
 
 private fun tabs(

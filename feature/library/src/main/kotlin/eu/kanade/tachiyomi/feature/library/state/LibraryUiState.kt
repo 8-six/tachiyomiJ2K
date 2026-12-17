@@ -13,7 +13,6 @@ import eu.kanade.tachiyomi.domain.library.LibrarySorting
 @Immutable
 data class LibraryUiState(
     val isLoading: Boolean = true,
-    val rows: List<LibraryRow> = emptyList(),
     val importStatus: LibraryImportStatus = LibraryImportStatus.Idle,
     val selectedKind: MediaKind = MediaKind.MANGA,
     val mangaCategories: List<LibraryCategoryTab> = emptyList(),
@@ -55,11 +54,15 @@ data class LibraryUiState(
     val isFilterActive: Boolean
         get() = filter.isActive || searchQuery.isNotBlank()
 
+    /** A folded section still counts: its entries are only hidden, not gone. */
+    val hasEntries: Boolean
+        get() = sections.any { section -> section.entries.isNotEmpty() || section.isCollapsed }
+
     val isEmpty: Boolean
-        get() = !isLoading && error == null && rows.isEmpty() && !isFilterActive
+        get() = !isLoading && error == null && !hasEntries && !isFilterActive
 
     val hasNoResults: Boolean
-        get() = !isLoading && error == null && rows.isEmpty() && isFilterActive
+        get() = !isLoading && error == null && !hasEntries && isFilterActive
 }
 
 fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
@@ -83,10 +86,6 @@ private fun LibraryUiState.reduceImport(event: LibraryEvent.ImportEvent): Librar
 
 private fun LibraryUiState.reduceLoad(event: LibraryEvent.LoadEvent): LibraryUiState =
     when (event) {
-        is LibraryEvent.EntriesLoaded -> {
-            copy(isLoading = false, rows = event.rows, error = null)
-        }
-
         is LibraryEvent.LoadFailed -> {
             copy(isLoading = false, error = event.error)
         }

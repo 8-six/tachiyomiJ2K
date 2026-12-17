@@ -128,10 +128,6 @@ class LibraryViewModel(
 
     private suspend fun processLoad(event: LibraryEvent.LoadEvent) {
         when (event) {
-            is LibraryEvent.EntriesLoaded -> {
-                reduceState(event)
-            }
-
             is LibraryEvent.LoadFailed -> {
                 reduceState(event)
             }

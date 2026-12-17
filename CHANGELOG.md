@@ -549,6 +549,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- The library state keeps only its sections. The flat row list that the old screen drew is gone, so
+  a library update builds one list instead of two.
+
 - The CI secret scan reads only the history of the checked-out commit. It used to scan every fetched
   branch, including the old J2K `master` history, and failed on every run of `next`.
 

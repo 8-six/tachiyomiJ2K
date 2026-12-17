@@ -129,7 +129,7 @@ private fun LibraryBody(
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hasEntries = state.sections.any { section -> section.entries.isNotEmpty() || section.isCollapsed }
+    val hasEntries = state.hasEntries
 
     when {
         state.isLoading && !hasEntries -> {

@@ -34,6 +34,11 @@
     <string name="library_selection_close">Fechar seleção</string>
     <string name="library_select_all">Selecionar tudo</string>
     <string name="library_select_inverse">Inverter seleção</string>
+    <string name="library_selection_more">Mais ações da seleção</string>
+    <string name="library_mark_as_read">Marcar como lida</string>
+    <string name="library_mark_as_unread">Marcar como não lida</string>
+    <string name="library_marked_as_read">Marcadas como lidas</string>
+    <string name="library_marked_as_unread">Marcadas como não lidas</string>
     <string name="library_category_default">Padrão</string>
     <string name="library_category_all">Todas</string>
     <string name="library_group_no_tags">Sem tags</string>

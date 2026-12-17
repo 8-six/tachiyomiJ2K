@@ -30,6 +30,11 @@
     <string name="library_selection_close">Close selection</string>
     <string name="library_select_all">Select all</string>
     <string name="library_select_inverse">Invert selection</string>
+    <string name="library_selection_more">More selection actions</string>
+    <string name="library_mark_as_read">Mark as read</string>
+    <string name="library_mark_as_unread">Mark as unread</string>
+    <string name="library_marked_as_read">Marked as read</string>
+    <string name="library_marked_as_unread">Marked as unread</string>
     <string name="library_category_default">Default</string>
     <string name="library_category_all">All</string>
     <string name="library_group_no_tags">No tags</string>

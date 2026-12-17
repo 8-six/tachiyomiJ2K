@@ -1200,6 +1200,54 @@ class LibraryViewModelLibraryTest {
             }
         }
 
+    @Test
+    fun `marking the picked works read ends the selection and undo puts the chapters back`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val a = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val b = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+
+                fixture.insertChapter(a, "/a/1", read = true)
+                fixture.insertChapter(a, "/a/2", read = false)
+                fixture.insertChapter(b, "/b/1", read = false)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha =
+                    viewModel.state.value.sections
+                        .single()
+                        .entries
+                        .first { item -> item.title == "Alpha" }
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionMarkedRead(isRead = true))
+                advanceUntilIdle()
+
+                val marked = viewModel.state.value
+                val notice = checkNotNull(marked.notice)
+
+                assertEquals(LibraryNotice.ReadMarked(id = notice.id, isRead = true), notice)
+                assertFalse(marked.isSelecting)
+                assertEquals(listOf(0, 1), marked.unreadCounts())
+
+                viewModel.onEvent(LibraryEvent.NoticeUndone(notice))
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.notice)
+                assertEquals(listOf(1, 1), viewModel.state.value.unreadCounts())
+            }
+        }
+
+    private fun LibraryUiState.unreadCounts(): List<Int> =
+        sections
+            .single()
+            .entries
+            .sortedBy { item -> item.title }
+            .map { item -> item.unreadCount }
+
     private suspend fun withLibrary(
         testScheduler: TestCoroutineScheduler,
         block: suspend (LibraryFixture) -> Unit,

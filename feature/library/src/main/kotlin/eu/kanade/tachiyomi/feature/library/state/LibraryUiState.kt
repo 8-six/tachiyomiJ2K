@@ -39,6 +39,7 @@ data class LibraryUiState(
     val content: LibraryContentData? = null,
     val selectedKeys: Set<WorkKey> = emptySet(),
     val selectionAnchor: WorkKey? = null,
+    val notice: LibraryNotice? = null,
 ) {
     val isSelecting: Boolean
         get() = selectedKeys.isNotEmpty()
@@ -77,6 +78,7 @@ fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
 private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
     when (event) {
         is LibraryEvent.BulkEvent -> this
+        is LibraryEvent.ActionEvent -> reduceAction(event)
         is LibraryEvent.ImportEvent -> reduceImport(event)
         is LibraryEvent.LoadEvent -> reduceLoad(event)
         is LibraryEvent.PreferencesEvent -> reducePreferences(event)
@@ -86,6 +88,19 @@ private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
         is LibraryEvent.DisplayEvent -> reduceDisplay(event)
         is LibraryEvent.CollapseEvent -> reduceCollapse(event)
     }
+
+// A finished action ends the selection, as in J2K, and its snackbar waits until shown.
+private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): LibraryUiState =
+    when (event) {
+        is LibraryEvent.SelectionMarkedRead -> this
+        is LibraryEvent.NoticePosted -> copy(notice = event.notice, selectedKeys = emptySet(), selectionAnchor = null)
+        is LibraryEvent.NoticeUndone -> withoutNotice(event.notice)
+        is LibraryEvent.NoticeDismissed -> withoutNotice(event.notice)
+    }
+
+// A later notice may already have taken this one's place; that one stays.
+private fun LibraryUiState.withoutNotice(shown: LibraryNotice): LibraryUiState =
+    if (notice == shown) copy(notice = null) else this
 
 private fun LibraryUiState.reduceImport(event: LibraryEvent.ImportEvent): LibraryUiState =
     when (event) {

@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalResources
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.undone
 import kotlinx.coroutines.launch
@@ -36,10 +38,11 @@ internal fun rememberLibraryMoveEvents(
     val scope = rememberCoroutineScope()
     val currentState by rememberUpdatedState(state)
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val host = remember { SnackbarHostState() }
 
-    return remember(resources, scope) {
-        val host = SnackbarHostState()
+    state.notice?.let { notice -> LibraryNoticeEffect(notice = notice, host = host, onEvent = onEvent) }
 
+    return remember(resources, scope, host) {
         LibraryMoveEvents(host = host) { event ->
             currentOnEvent(event)
 
@@ -61,5 +64,42 @@ internal fun rememberLibraryMoveEvents(
                 }
             }
         }
+    }
+}
+
+// The snackbar after a bulk action; Undo sends the notice back, and so does letting it go.
+@Composable
+private fun LibraryNoticeEffect(
+    notice: LibraryNotice,
+    host: SnackbarHostState,
+    onEvent: (LibraryEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(notice, host) {
+        val message =
+            when (notice) {
+                is LibraryNotice.ReadMarked -> {
+                    if (notice.isRead) R.string.library_marked_as_read else R.string.library_marked_as_unread
+                }
+            }
+
+        host.currentSnackbarData?.dismiss()
+
+        val result =
+            host.showSnackbar(
+                message = resources.getString(message),
+                actionLabel = resources.getString(R.string.library_undo),
+                duration = SnackbarDuration.Long,
+            )
+
+        currentOnEvent(
+            if (result == SnackbarResult.ActionPerformed) {
+                LibraryEvent.NoticeUndone(notice)
+            } else {
+                LibraryEvent.NoticeDismissed(notice)
+            },
+        )
     }
 }

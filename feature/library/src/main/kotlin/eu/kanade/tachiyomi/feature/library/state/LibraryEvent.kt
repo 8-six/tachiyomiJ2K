@@ -49,6 +49,25 @@ sealed interface LibraryEvent {
 
     data object SelectionCleared : BulkEvent
 
+    /** What the selection does to the picked works, and its snackbar. */
+    sealed interface ActionEvent : LibraryEvent
+
+    data class SelectionMarkedRead(
+        val isRead: Boolean,
+    ) : ActionEvent
+
+    data class NoticePosted(
+        val notice: LibraryNotice,
+    ) : ActionEvent
+
+    data class NoticeUndone(
+        val notice: LibraryNotice,
+    ) : ActionEvent
+
+    data class NoticeDismissed(
+        val notice: LibraryNotice,
+    ) : ActionEvent
+
     data class ImportPicked(
         val uri: String,
     ) : ImportEvent

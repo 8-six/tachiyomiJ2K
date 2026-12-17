@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
@@ -8,16 +11,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -35,20 +45,18 @@ private val BarShape = RoundedCornerShape(24.dp)
 private val CountPadding = 4.dp
 
 /**
- * J2K's selection mode in the search card's place: close, the count, select all and invert, then
- * the bulk [actions]. Back ends the selection, as the close button does.
+ * J2K's selection mode in the search card's place: close, the count, then the bulk [actions] and
+ * the overflow with select all, invert and the read marks. Back ends the selection, as the close
+ * button does.
  */
-@Suppress("LongParameterList") // The count and each selection action are separate stable inputs.
 @Composable
 internal fun LibrarySelectionBar(
     count: Int,
-    onClose: () -> Unit,
-    onSelectAll: () -> Unit,
-    onInvert: () -> Unit,
+    onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    BackHandler(onBack = onClose)
+    BackHandler { onEvent(LibraryEvent.SelectionCleared) }
 
     Surface(
         modifier = modifier.heightIn(min = BarHeight),
@@ -60,7 +68,7 @@ internal fun LibrarySelectionBar(
             TachiIconButton(
                 icon = Icons.Default.Close,
                 contentDescription = stringResource(R.string.library_selection_close),
-                onClick = onClose,
+                onClick = { onEvent(LibraryEvent.SelectionCleared) },
             )
 
             Text(
@@ -75,32 +83,65 @@ internal fun LibrarySelectionBar(
                         .semantics { liveRegion = LiveRegionMode.Polite },
             )
 
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_select_all_24dp),
-                contentDescription = stringResource(R.string.library_select_all),
-                onClick = onSelectAll,
-            )
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_flip_to_back_24dp),
-                contentDescription = stringResource(R.string.library_select_inverse),
-                onClick = onInvert,
-            )
             actions()
+            LibrarySelectionMenu(onEvent = onEvent)
         }
     }
+}
+
+@Composable
+private fun LibrarySelectionMenu(onEvent: (LibraryEvent) -> Unit) {
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    val pick = { event: LibraryEvent ->
+        isExpanded = false
+        onEvent(event)
+    }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Default.MoreVert,
+            contentDescription = stringResource(R.string.library_selection_more),
+            onClick = { isExpanded = true },
+        )
+
+        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            SelectionMenuItem(label = R.string.library_select_all, icon = R.drawable.ic_select_all_24dp) {
+                pick(LibraryEvent.AllSelected)
+            }
+
+            SelectionMenuItem(label = R.string.library_select_inverse, icon = R.drawable.ic_flip_to_back_24dp) {
+                pick(LibraryEvent.SelectionInverted)
+            }
+
+            SelectionMenuItem(label = R.string.library_mark_as_read, icon = R.drawable.ic_done_all_24dp) {
+                pick(LibraryEvent.SelectionMarkedRead(isRead = true))
+            }
+
+            SelectionMenuItem(label = R.string.library_mark_as_unread, icon = R.drawable.ic_eye_off_outline_24dp) {
+                pick(LibraryEvent.SelectionMarkedRead(isRead = false))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SelectionMenuItem(
+    @StringRes label: Int,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(painter = painterResource(icon), contentDescription = null) },
+        onClick = onClick,
+    )
 }
 
 // J2K's selection mode replaces the search card while entries are picked.
 internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit): (@Composable (Modifier) -> Unit)? =
     if (isSelecting) {
         { barModifier ->
-            LibrarySelectionBar(
-                count = selectedKeys.size,
-                onClose = { onEvent(LibraryEvent.SelectionCleared) },
-                onSelectAll = { onEvent(LibraryEvent.AllSelected) },
-                onInvert = { onEvent(LibraryEvent.SelectionInverted) },
-                modifier = barModifier,
-            )
+            LibrarySelectionBar(count = selectedKeys.size, onEvent = onEvent, modifier = barModifier)
         }
     } else {
         null
@@ -110,6 +151,6 @@ internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit)
 @Composable
 private fun LibrarySelectionBarPreview() {
     TachiTheme(dynamicColor = false) {
-        LibrarySelectionBar(count = 3, onClose = {}, onSelectAll = {}, onInvert = {})
+        LibrarySelectionBar(count = 3, onEvent = {})
     }
 }

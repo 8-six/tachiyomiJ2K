@@ -37,6 +37,7 @@ class LibraryViewModel(
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
+    private val bulk = LibraryBulkActions(editing)
     private val _state = MutableStateFlow(LibraryUiState())
     private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
     private val logger: Logger = Logger.getLogger(LibraryViewModel::class.java.name)
@@ -111,6 +112,41 @@ class LibraryViewModel(
             is LibraryEvent.DisplayEvent -> processDisplay(event)
             is LibraryEvent.CollapseEvent -> processCollapse(event)
             is LibraryEvent.BulkEvent -> reduceState(event)
+            is LibraryEvent.ActionEvent -> processAction(event)
+        }
+    }
+
+    private suspend fun processAction(event: LibraryEvent.ActionEvent) {
+        when (event) {
+            is LibraryEvent.SelectionMarkedRead -> {
+                val keys = _state.value.selectedKeys
+
+                if (keys.isNotEmpty()) {
+                    runAction {
+                        reduceState(LibraryEvent.NoticePosted(bulk.markRead(keys = keys, isRead = event.isRead)))
+                    }
+                }
+            }
+
+            is LibraryEvent.NoticeUndone -> {
+                reduceState(event)
+                runAction { bulk.undo(event.notice) }
+            }
+
+            is LibraryEvent.NoticePosted, is LibraryEvent.NoticeDismissed -> {
+                reduceState(event)
+            }
+        }
+    }
+
+    // A failed bulk write keeps the selection, so the action can be tried again.
+    private suspend fun runAction(action: suspend () -> Unit) {
+        try {
+            action()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
         }
     }
 

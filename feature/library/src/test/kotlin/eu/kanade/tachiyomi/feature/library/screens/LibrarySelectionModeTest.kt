@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import org.junit.Assert.assertEquals
@@ -101,19 +102,28 @@ class LibrarySelectionModeTest {
     }
 
     @Test
-    fun `the selection bar counts the picks and closes, selects all and inverts`() {
+    fun `the selection bar counts the picks and its menu selects, inverts and marks`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(state = selecting, onEvent = events::add)
         composeRule.onNodeWithText("1 selected").assertExists()
         composeRule.onRoot().captureRoboImage()
 
-        composeRule.onNodeWithContentDescription("Select all").performClick()
-        composeRule.onNodeWithContentDescription("Invert selection").performClick()
+        for (item in listOf("Select all", "Invert selection", "Mark as read", "Mark as unread")) {
+            composeRule.onNodeWithContentDescription("More selection actions").performClick()
+            composeRule.onNodeWithText(item).performClick()
+        }
+
         composeRule.onNodeWithContentDescription("Close selection").performClick()
 
         assertEquals(
-            listOf(LibraryEvent.AllSelected, LibraryEvent.SelectionInverted, LibraryEvent.SelectionCleared),
+            listOf(
+                LibraryEvent.AllSelected,
+                LibraryEvent.SelectionInverted,
+                LibraryEvent.SelectionMarkedRead(isRead = true),
+                LibraryEvent.SelectionMarkedRead(isRead = false),
+                LibraryEvent.SelectionCleared,
+            ),
             events,
         )
     }
@@ -131,6 +141,19 @@ class LibrarySelectionModeTest {
             listOf<LibraryEvent>(LibraryEvent.SectionSelectionToggled(LibraryGroupKey.Category(reading))),
             events,
         )
+    }
+
+    @Test
+    fun `a read mark shows its snackbar and undo sends it back`() {
+        val events = mutableListOf<LibraryEvent>()
+        val notice = LibraryNotice.ReadMarked(id = 1L, isRead = true)
+
+        show(state = loaded.copy(notice = notice), onEvent = events::add)
+        composeRule.onNodeWithText("Marked as read").assertExists()
+        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.NoticeUndone(notice)), events)
     }
 
     @Test

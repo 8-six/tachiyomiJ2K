@@ -606,8 +606,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
-- Bulk read marks run as one `setWorkChaptersRead` update per work inside one transaction, and
-  keep each changed chapter's old state so Undo restores it. No schema change.
+- Bulk read marks run as one `setWorkChaptersRead` update per work inside one transaction, and keep
+  each changed chapter's old state so Undo restores it. No schema change.
 - `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
   drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and

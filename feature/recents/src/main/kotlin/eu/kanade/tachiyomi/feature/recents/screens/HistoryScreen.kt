@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
+import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 
@@ -219,6 +220,7 @@ private fun HistoryList(
                 style = style,
                 actions = actions,
                 modifier = Modifier.animateItem(),
+                downloads = state.downloads.forWork(item.work.key),
             )
         }
     }

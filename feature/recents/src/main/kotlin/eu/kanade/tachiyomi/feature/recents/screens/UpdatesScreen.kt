@@ -8,11 +8,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +33,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
@@ -43,6 +47,7 @@ import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesSection
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesUiState
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesViewModel
+import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 
 @Composable
@@ -99,6 +104,8 @@ fun UpdatesContent(
     val snackbar = remember { SnackbarHostState() }
     val swipe = rememberUpdatesReadToggle(host = snackbar, onEvent = onEvent)
 
+    UpdatesLibraryNoticeEffect(notice = state.libraryUpdateNotice, host = snackbar, onEvent = onEvent)
+
     Scaffold(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
         topBar = {
@@ -106,7 +113,14 @@ fun UpdatesContent(
                 title = stringResource(R.string.recents_updates),
                 field = searchField,
                 scrollBehavior = topBarScroll,
-                actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
+                actions = {
+                    TachiIconButton(
+                        icon = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.recents_update_library),
+                        onClick = { onEvent(UpdatesEvent.LibraryUpdateRequested) },
+                    )
+                    onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) }
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -120,17 +134,24 @@ fun UpdatesContent(
                 )
             }
 
-            UpdatesBody(
-                state = state,
-                actions =
-                    UpdatesListActions(
-                        onEvent = onEvent,
-                        onWorkClick = onWorkClick,
-                        onChapterClick = onChapterClick,
-                        onSwipe = swipe,
-                    ),
+            // The update runs in the background and reports in its notification, so the indicator does not stay.
+            PullToRefreshBox(
+                isRefreshing = false,
+                onRefresh = { onEvent(UpdatesEvent.LibraryUpdateRequested) },
                 modifier = Modifier.weight(1f),
-            )
+            ) {
+                UpdatesBody(
+                    state = state,
+                    actions =
+                        UpdatesListActions(
+                            onEvent = onEvent,
+                            onWorkClick = onWorkClick,
+                            onChapterClick = onChapterClick,
+                            onSwipe = swipe,
+                        ),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 }
@@ -220,6 +241,7 @@ private fun LazyListScope.updatesSection(
             style = style,
             actions = actions,
             modifier = Modifier.animateItem(),
+            downloads = state.downloads.forWork(item.work.key),
         )
     }
 }

@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,6 +20,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -105,6 +107,85 @@ class UpdatesViewModelTest {
             assertFalse(fixture.chapter().isRead)
         }
 
+    @Test
+    fun `the download buttons follow the queue and the show option`() =
+        withUpdates { fixture ->
+            val first = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")
+            val second = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b2")
+
+            fixture.work(path = "/blue", title = "Blue Period")
+            fixture.chapters(
+                path = "/blue",
+                ChapterRecord(path = "/b2", title = "Chapter 2", sourceOrder = 0L, dateFetch = NOW - HOUR),
+                ChapterRecord(path = "/b1", title = "Chapter 1", sourceOrder = 1L, dateFetch = NOW - HOUR),
+            )
+            fixture.downloads.queue.value =
+                mapOf(
+                    first to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress = 0.5f),
+                    second to RecentsChapterDownload(RecentsDownloadStatus.NOT_DOWNLOADED),
+                )
+            advanceUntilIdle()
+
+            val buttons =
+                fixture.viewModel.state.value.downloads
+                    .forWork(BLUE_KEY)
+
+            assertEquals(setOf(first, second), fixture.downloads.requestedSets.last())
+            assertEquals(
+                RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress = 0.5f),
+                buttons.button(chapterPath = "/b1", isRead = false),
+            )
+
+            fixture.preferences.showRecentsDownloads().set(ShowRecentsDls.None)
+            val asked = fixture.downloads.requestedSets.size
+
+            advanceUntilIdle()
+
+            assertNull(
+                fixture.viewModel.state.value.downloads
+                    .forWork(BLUE_KEY)
+                    .button(chapterPath = "/b1", isRead = false),
+            )
+            assertEquals(asked, fixture.downloads.requestedSets.size)
+        }
+
+    @Test
+    fun `a download tap goes to the queue`() =
+        withUpdates { fixture ->
+            val request =
+                RecentsDownloadRequest(
+                    chapter = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1"),
+                    action = RecentsDownloadAction.DELETE,
+                )
+
+            fixture.viewModel.onEvent(UpdatesEvent.DownloadRequested(request))
+            advanceUntilIdle()
+
+            assertEquals(listOf(request), fixture.downloads.requests)
+        }
+
+    @Test
+    fun `a pull updates the library and says so when an update already runs`() =
+        withUpdates { fixture ->
+            advanceUntilIdle()
+
+            fixture.viewModel.onEvent(UpdatesEvent.LibraryUpdateRequested)
+
+            assertEquals(UpdatesLibraryNotice.STARTED, fixture.viewModel.state.value.libraryUpdateNotice)
+
+            fixture.viewModel.onEvent(UpdatesEvent.LibraryUpdateNoticeShown)
+            fixture.viewModel.onEvent(UpdatesEvent.LibraryUpdateRequested)
+
+            assertEquals(UpdatesLibraryNotice.ALREADY_RUNNING, fixture.viewModel.state.value.libraryUpdateNotice)
+            assertEquals(2, fixture.libraryUpdates.started.size)
+
+            fixture.viewModel.onEvent(UpdatesEvent.LibraryUpdateNoticeShown)
+            fixture.viewModel.onEvent(UpdatesEvent.LibraryUpdateCancelled)
+
+            assertNull(fixture.viewModel.state.value.libraryUpdateNotice)
+            assertEquals(1, fixture.libraryUpdates.stops)
+        }
+
     private fun withUpdates(block: suspend TestScope.(Fixture) -> Unit) =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -115,6 +196,8 @@ class UpdatesViewModelTest {
                         store = FakePreferenceStore(),
                         defaults = PreferenceDefaults(isDynamicColorAvailable = false),
                     )
+                val downloads = FakeRecentsDownloads()
+                val libraryUpdates = FakeLibraryUpdateStarter()
                 val viewModel =
                     UpdatesViewModel(
                         preferences = preferences,
@@ -126,6 +209,8 @@ class UpdatesViewModelTest {
                                 sourceProvider = { error("No source in this test") },
                                 downloadedChapters = { 0 },
                             ),
+                        downloads = downloads,
+                        libraryUpdates = libraryUpdates,
                         clock = FixedClock,
                         defaultDispatcher = dispatcher,
                     )
@@ -136,6 +221,8 @@ class UpdatesViewModelTest {
                         chapterRepository = ChapterRepository(database = database, ioDispatcher = dispatcher),
                         preferences = preferences,
                         viewModel = viewModel,
+                        downloads = downloads,
+                        libraryUpdates = libraryUpdates,
                     ),
                 )
             }
@@ -146,6 +233,8 @@ class UpdatesViewModelTest {
         val chapterRepository: ChapterRepository,
         val preferences: Preferences,
         val viewModel: UpdatesViewModel,
+        val downloads: FakeRecentsDownloads,
+        val libraryUpdates: FakeLibraryUpdateStarter,
     ) {
         fun titles(): Set<String> {
             val sections = viewModel.state.value.sections

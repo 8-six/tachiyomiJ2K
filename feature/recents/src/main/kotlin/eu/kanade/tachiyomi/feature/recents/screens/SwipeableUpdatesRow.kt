@@ -21,10 +21,13 @@ import eu.kanade.tachiyomi.feature.recents.components.UpdatesRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowAction
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
+import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
 
-@Suppress("LongParameterList") // The date line differs per row in Recents, so it is not part of the shared style.
+@Suppress("LongParameterList") // The date line and download states differ per row, so they are not in the style.
 @Composable
 internal fun SwipeableUpdatesRow(
     item: UpdatesItem,
@@ -33,6 +36,7 @@ internal fun SwipeableUpdatesRow(
     actions: UpdatesListActions,
     modifier: Modifier = Modifier,
     body: UpdatesRowBody = UpdatesRowBody.UpdateDate,
+    downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     val swipeState = rememberSwipeToDismissBoxState()
 
@@ -64,11 +68,26 @@ internal fun SwipeableUpdatesRow(
             style = style,
             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
             body = body,
+            downloads = downloads,
             onAction = { action ->
                 when (action) {
-                    UpdatesRowAction.OpenWork -> actions.onWorkClick(item.work.key)
-                    is UpdatesRowAction.OpenChapter -> actions.onChapterClick(item.work, action.chapterPath)
-                    UpdatesRowAction.ToggleExpanded -> actions.onEvent(UpdatesEvent.ExpandToggled(item.key))
+                    UpdatesRowAction.OpenWork -> {
+                        actions.onWorkClick(item.work.key)
+                    }
+
+                    is UpdatesRowAction.OpenChapter -> {
+                        actions.onChapterClick(item.work, action.chapterPath)
+                    }
+
+                    UpdatesRowAction.ToggleExpanded -> {
+                        actions.onEvent(UpdatesEvent.ExpandToggled(item.key))
+                    }
+
+                    is UpdatesRowAction.Download -> {
+                        val chapter = RecentsDownloadChapter(work = item.work.key, chapterPath = action.chapterPath)
+
+                        actions.onEvent(UpdatesEvent.DownloadRequested(RecentsDownloadRequest(chapter, action.action)))
+                    }
                 }
             },
         )

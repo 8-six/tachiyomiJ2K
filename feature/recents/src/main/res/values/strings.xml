@@ -65,4 +65,20 @@
     <string name="recents_clear">Clear</string>
     <string name="recents_show_updated_time">Show updated time</string>
     <string name="recents_sort_by_fetched">Sort by fetched time</string>
+    <string name="recents_show_download_button">Show download button</string>
+    <string name="recents_downloads_never">Never</string>
+    <string name="recents_downloads_only_unread">Only unread</string>
+    <string name="recents_downloads_only_downloaded">Only downloaded</string>
+    <string name="recents_downloads_unread_or_downloaded">Unread or downloaded</string>
+    <string name="recents_downloads_always">Always</string>
+    <string name="recents_download">Download</string>
+    <string name="recents_download_queued">Queued for download</string>
+    <string name="recents_download_progress">Downloading, %1$d%%</string>
+    <string name="recents_downloaded">Downloaded</string>
+    <string name="recents_download_failed">Download failed, tap to retry</string>
+    <string name="recents_download_start_now">Start downloading now</string>
+    <string name="recents_delete">Delete</string>
+    <string name="recents_update_library">Update library</string>
+    <string name="recents_updating_library">Updating library</string>
+    <string name="recents_library_update_running">The library is already being updated</string>
 </resources>

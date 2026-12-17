@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.preferences.GroupType
+import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptions
@@ -28,6 +29,15 @@ internal fun RecentsGeneralOptions(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
+        RecentsSheetTitle(text = stringResource(R.string.recents_show_download_button))
+        ShowRecentsDls.entries.forEach { mode ->
+            RecentsSheetRadioRow(
+                label = stringResource(mode.labelRes()),
+                isSelected = options.downloadButtons == mode,
+                onClick = { onEvent(RecentsOptionsEvent.DownloadButtonsShown(mode)) },
+            )
+        }
+
         RecentsSheetSwitchRow(
             label = stringResource(R.string.recents_show_reset_button),
             isChecked = options.isRemoveButtonShown,
@@ -137,4 +147,13 @@ private fun GroupType.labelRes(): Int =
         GroupType.ByWeek -> R.string.recents_group_by_week
         GroupType.ByDay -> R.string.recents_group_by_day
         GroupType.Never -> R.string.recents_group_never
+    }
+
+private fun ShowRecentsDls.labelRes(): Int =
+    when (this) {
+        ShowRecentsDls.None -> R.string.recents_downloads_never
+        ShowRecentsDls.OnlyUnread -> R.string.recents_downloads_only_unread
+        ShowRecentsDls.OnlyDownloaded -> R.string.recents_downloads_only_downloaded
+        ShowRecentsDls.UnreadOrDownloaded -> R.string.recents_downloads_unread_or_downloaded
+        ShowRecentsDls.All -> R.string.recents_downloads_always
     }

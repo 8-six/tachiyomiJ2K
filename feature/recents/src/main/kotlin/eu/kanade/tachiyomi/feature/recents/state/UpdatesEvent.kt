@@ -26,4 +26,15 @@ sealed interface UpdatesEvent {
         val chapterPath: String,
         val isRead: Boolean,
     ) : UpdatesEvent
+
+    data class DownloadRequested(
+        val request: RecentsDownloadRequest,
+    ) : UpdatesEvent
+
+    /** J2K's pull to refresh on the Updates view: a manual update of the whole library. */
+    data object LibraryUpdateRequested : UpdatesEvent
+
+    data object LibraryUpdateCancelled : UpdatesEvent
+
+    data object LibraryUpdateNoticeShown : UpdatesEvent
 }

@@ -21,7 +21,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,11 +34,13 @@ import java.util.logging.Logger
 /** Recents tab: J2K's mix of chapters to continue, new chapters and new additions. */
 @Inject
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList") // Its three data sources and downloads, plus the clock and dispatcher tests replace.
 class RecentsViewModel(
     private val preferences: Preferences,
     private val recents: RecentsRepository,
     private val history: HistoryRepository,
     private val library: LibraryRepository,
+    private val downloads: RecentsDownloads,
     private val clock: RecentsClock,
     @param:RecentsDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -79,6 +83,23 @@ class RecentsViewModel(
 
             built.collect { state -> _state.value = state }
         }
+
+        viewModelScope.launch {
+            val chapters =
+                _state
+                    .map { state -> state.sections }
+                    .distinctUntilChanged()
+                    .map { sections ->
+                        sections.flatMapTo(HashSet()) { section ->
+                            section.entries.map { entry -> entry.downloadChapter() }
+                        }
+                    }
+
+            preferences
+                .downloadButtons(downloads = downloads, chapters = chapters)
+                .catch { error -> logger.log(Level.WARNING, "Download states failed to load", error) }
+                .collect { buttons -> _state.update { state -> state.copy(downloads = buttons) } }
+        }
     }
 
     fun onEvent(event: RecentsEvent) {
@@ -109,6 +130,10 @@ class RecentsViewModel(
                     { history.saveHistory(key = event.work, record = event.chapter.toRecord()) }
                 }
 
+                is HistoryEvent.DownloadRequested -> {
+                    { downloads.run(event.request) }
+                }
+
                 is HistoryEvent.QueryChanged,
                 is HistoryEvent.KindFilterChanged,
                 is HistoryEvent.GroupingChanged,
@@ -123,13 +148,32 @@ class RecentsViewModel(
         change?.let { block -> viewModelScope.launch { block() } }
     }
 
-    // New chapter and addition rows only mark their chapter read or unread.
+    // New chapter and addition rows only mark their chapter read or unread and download it.
     private fun onUpdatesChanged(event: UpdatesEvent) {
-        if (event is UpdatesEvent.ReadChanged) {
-            viewModelScope.launch {
-                library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead)
+        val change: (suspend () -> Unit)? =
+            when (event) {
+                is UpdatesEvent.ReadChanged -> {
+                    { library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead) }
+                }
+
+                is UpdatesEvent.DownloadRequested -> {
+                    { downloads.run(event.request) }
+                }
+
+                is UpdatesEvent.QueryChanged,
+                is UpdatesEvent.KindFilterChanged,
+                is UpdatesEvent.ExpandToggled,
+                UpdatesEvent.LoadMore,
+                UpdatesEvent.Resumed,
+                UpdatesEvent.LibraryUpdateRequested,
+                UpdatesEvent.LibraryUpdateCancelled,
+                UpdatesEvent.LibraryUpdateNoticeShown,
+                -> {
+                    null
+                }
             }
-        }
+
+        change?.let { block -> viewModelScope.launch { block() } }
     }
 
     private suspend fun build(request: Request): RecentsUiState {

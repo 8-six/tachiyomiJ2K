@@ -20,15 +20,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
+import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesChapter
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
+import eu.kanade.tachiyomi.feature.recents.state.button
 
 /**
  * A J2K Updates row (`RecentMangaHolder`): the cover opens the series, the row opens the new
  * chapter and the arrow unfolds the other chapters fetched that day. Without "Show updated time"
  * the row is J2K's small one, with a 40dp cover and no date line.
  */
-@Suppress("LongParameterList") // The date line differs per row in Recents, so it is not part of the shared style.
+@Suppress("LongParameterList") // The date line and download states differ per row, so they are not in the style.
 @Composable
 internal fun UpdatesRow(
     item: UpdatesItem,
@@ -37,6 +40,7 @@ internal fun UpdatesRow(
     onAction: (UpdatesRowAction) -> Unit,
     modifier: Modifier = Modifier,
     body: UpdatesRowBody = UpdatesRowBody.UpdateDate,
+    downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     val isSmall = !style.isUpdatedTimeShown
     val coverSize =
@@ -69,6 +73,13 @@ internal fun UpdatesRow(
                 modifier = Modifier.weight(1f).padding(start = RecentsCoverGap, top = 2.dp),
             )
 
+            downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
+                RecentsDownloadButton(
+                    download = download,
+                    onAction = { action -> onAction(UpdatesRowAction.Download(item.chapter.path, action)) },
+                )
+            }
+
             if (item.extraChapters.isNotEmpty()) {
                 RecentsExpandButton(isExpanded = isExpanded, onClick = { onAction(UpdatesRowAction.ToggleExpanded) })
             }
@@ -78,7 +89,8 @@ internal fun UpdatesRow(
             UpdatesExtraChapters(
                 item = item,
                 isSmall = isSmall,
-                onChapterClick = { path -> onAction(UpdatesRowAction.OpenChapter(path)) },
+                downloads = downloads,
+                onAction = onAction,
             )
         }
     }
@@ -130,7 +142,8 @@ private fun UpdatesRowText(
 private fun UpdatesExtraChapters(
     item: UpdatesItem,
     isSmall: Boolean,
-    onChapterClick: (String) -> Unit,
+    downloads: RecentsWorkDownloads,
+    onAction: (UpdatesRowAction) -> Unit,
 ) {
     val (shown, hidden) = foldedChapters(item.extraChapters)
     val cover = if (isSmall) RecentsSmallCover else RecentsCoverWidth
@@ -149,7 +162,8 @@ private fun UpdatesExtraChapters(
                 chapter = chapter,
                 scanlator = chapter.scanlator?.takeIf { hasScanlatorConflict(item = item, chapter = chapter) },
                 startPadding = startPadding,
-                onClick = { onChapterClick(chapter.path) },
+                download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead),
+                onAction = onAction,
             )
         }
     }
@@ -160,32 +174,42 @@ private fun UpdatesExtraChapter(
     chapter: UpdatesChapter,
     scanlator: String?,
     startPadding: Dp,
-    onClick: () -> Unit,
+    download: RecentsChapterDownload?,
+    onAction: (UpdatesRowAction) -> Unit,
 ) {
-    Column(
+    Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clickable(onClick = onClick)
-                .padding(start = startPadding, end = RecentsRowHorizontal, top = 6.dp, bottom = 6.dp),
-        verticalArrangement = Arrangement.Center,
+                .clickable { onAction(UpdatesRowAction.OpenChapter(chapter.path)) }
+                .padding(start = startPadding, end = if (download == null) RecentsRowHorizontal else 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = chapter.title,
-            color = recentsChapterColor(chapter.isRead),
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        if (scanlator != null) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp), verticalArrangement = Arrangement.Center) {
             Text(
-                text = scanlator,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
+                text = chapter.title,
+                color = recentsChapterColor(chapter.isRead),
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+
+            if (scanlator != null) {
+                Text(
+                    text = scanlator,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        download?.let { shown ->
+            RecentsDownloadButton(
+                download = shown,
+                onAction = { action -> onAction(UpdatesRowAction.Download(chapter.path, action)) },
             )
         }
     }

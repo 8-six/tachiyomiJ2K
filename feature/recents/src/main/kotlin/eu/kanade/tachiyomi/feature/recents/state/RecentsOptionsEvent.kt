@@ -1,8 +1,13 @@
 package eu.kanade.tachiyomi.feature.recents.state
 
 import eu.kanade.tachiyomi.core.preferences.GroupType
+import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 
 sealed interface RecentsOptionsEvent {
+    data class DownloadButtonsShown(
+        val mode: ShowRecentsDls,
+    ) : RecentsOptionsEvent
+
     data class RemoveButtonShown(
         val isShown: Boolean,
     ) : RecentsOptionsEvent

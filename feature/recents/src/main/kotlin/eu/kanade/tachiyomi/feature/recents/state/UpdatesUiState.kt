@@ -22,6 +22,9 @@ data class UpdatesUiState(
     val hasMore: Boolean = false,
     /** When [sections] were built; times and day headers are worked out from here. */
     val builtAt: Long = 0L,
+    val downloads: RecentsDownloadButtons = RecentsDownloadButtons(),
+    /** Shown once, then cleared with [UpdatesEvent.LibraryUpdateNoticeShown]. */
+    val libraryUpdateNotice: UpdatesLibraryNotice? = null,
 )
 
 fun UpdatesUiState.isExpanded(item: UpdatesItem): Boolean {

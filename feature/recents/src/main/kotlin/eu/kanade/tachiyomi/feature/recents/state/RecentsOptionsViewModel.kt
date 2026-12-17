@@ -19,16 +19,15 @@ class RecentsOptionsViewModel(
 ) : ViewModel() {
     val options: StateFlow<RecentsOptions> =
         combine(
-            flow = preferences.showRecentsRemHistory().changes(),
-            flow2 = preferences.showReadInAllRecents().changes(),
-            flow3 = preferences.showTitleFirstInRecents().changes(),
-            flow4 = historyOptions(),
-            flow5 = updatesOptions(),
-        ) { removeShown, readShown, titleFirst, history, updates ->
+            flow = generalOptions(),
+            flow2 = historyOptions(),
+            flow3 = updatesOptions(),
+        ) { general, history, updates ->
             updates.copy(
-                isRemoveButtonShown = removeShown,
-                isReadShownInAll = readShown,
-                isTitleFirst = titleFirst,
+                downloadButtons = general.downloadButtons,
+                isRemoveButtonShown = general.isRemoveButtonShown,
+                isReadShownInAll = general.isReadShownInAll,
+                isTitleFirst = general.isTitleFirst,
                 historyGrouping = history.historyGrouping,
                 isHistoryCollapsed = history.isHistoryCollapsed,
             )
@@ -36,6 +35,7 @@ class RecentsOptionsViewModel(
 
     fun onEvent(event: RecentsOptionsEvent) {
         when (event) {
+            is RecentsOptionsEvent.DownloadButtonsShown -> preferences.showRecentsDownloads().set(event.mode)
             is RecentsOptionsEvent.RemoveButtonShown -> preferences.showRecentsRemHistory().set(event.isShown)
             is RecentsOptionsEvent.ReadShownInAll -> preferences.showReadInAllRecents().set(event.isShown)
             is RecentsOptionsEvent.TitleFirst -> preferences.showTitleFirstInRecents().set(event.isFirst)
@@ -47,6 +47,21 @@ class RecentsOptionsViewModel(
             RecentsOptionsEvent.HistoryCleared -> viewModelScope.launch { history.clearHistory() }
         }
     }
+
+    private fun generalOptions() =
+        combine(
+            flow = preferences.showRecentsDownloads().changes(),
+            flow2 = preferences.showRecentsRemHistory().changes(),
+            flow3 = preferences.showReadInAllRecents().changes(),
+            flow4 = preferences.showTitleFirstInRecents().changes(),
+        ) { downloads, removeShown, readShown, titleFirst ->
+            RecentsOptions(
+                downloadButtons = downloads,
+                isRemoveButtonShown = removeShown,
+                isReadShownInAll = readShown,
+                isTitleFirst = titleFirst,
+            )
+        }
 
     private fun historyOptions() =
         combine(

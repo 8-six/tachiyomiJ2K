@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -34,6 +35,7 @@ class HistoryViewModel(
     private val preferences: Preferences,
     private val recents: RecentsRepository,
     private val history: HistoryRepository,
+    private val downloads: RecentsDownloads,
     private val clock: RecentsClock,
     @param:RecentsDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -67,6 +69,19 @@ class HistoryViewModel(
                     }
 
             built.collect { state -> _state.value = state }
+        }
+
+        viewModelScope.launch {
+            val chapters =
+                _state
+                    .map { state -> state.items }
+                    .distinctUntilChanged()
+                    .map { items -> items.flatMapTo(HashSet()) { item -> item.downloadChapters() } }
+
+            preferences
+                .downloadButtons(downloads = downloads, chapters = chapters)
+                .catch { error -> logger.log(Level.WARNING, "Download states failed to load", error) }
+                .collect { buttons -> _state.update { state -> state.copy(downloads = buttons) } }
         }
     }
 
@@ -110,6 +125,10 @@ class HistoryViewModel(
 
             is HistoryEvent.ChapterHistoryRestored -> {
                 restore(event)
+            }
+
+            is HistoryEvent.DownloadRequested -> {
+                viewModelScope.launch { downloads.run(event.request) }
             }
         }
     }

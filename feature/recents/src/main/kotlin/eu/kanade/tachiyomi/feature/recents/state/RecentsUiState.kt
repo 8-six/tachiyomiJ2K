@@ -17,4 +17,5 @@ data class RecentsUiState(
     val hasMore: Boolean = false,
     /** When [sections] were built; the rows say how long ago things happened from here. */
     val builtAt: Long = 0L,
+    val downloads: RecentsDownloadButtons = RecentsDownloadButtons(),
 )

@@ -18,17 +18,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
+import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
+import eu.kanade.tachiyomi.feature.recents.state.button
 import java.text.DecimalFormat
 
 /**
  * A J2K History row (`RecentMangaHolder`): the cover opens the series, the row opens its chapter,
  * the cross removes the read date and the arrow unfolds the other chapters read in the same period.
  */
+@Suppress("LongParameterList") // The download states change on their own, so they are not part of the shared style.
 @Composable
 internal fun HistoryRow(
     item: HistoryItem,
@@ -36,6 +41,7 @@ internal fun HistoryRow(
     style: HistoryRowStyle,
     onAction: (HistoryRowAction) -> Unit,
     modifier: Modifier = Modifier,
+    downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -61,14 +67,21 @@ internal fun HistoryRow(
                 style = style,
                 modifier = Modifier.weight(1f).padding(start = RecentsCoverGap, top = 2.dp),
             )
-            HistoryRowButtons(item = item, isExpanded = isExpanded, style = style, onAction = onAction)
+            HistoryRowButtons(
+                item = item,
+                isExpanded = isExpanded,
+                style = style,
+                downloads = downloads,
+                onAction = onAction,
+            )
         }
 
         if (isExpanded) {
             HistoryExtraChapters(
                 chapters = item,
                 now = style.now,
-                onChapterClick = { path -> onAction(HistoryRowAction.OpenChapter(path)) },
+                downloads = downloads,
+                onAction = onAction,
             )
         }
     }
@@ -119,9 +132,17 @@ private fun HistoryRowButtons(
     item: HistoryItem,
     isExpanded: Boolean,
     style: HistoryRowStyle,
+    downloads: RecentsWorkDownloads,
     onAction: (HistoryRowAction) -> Unit,
 ) {
     Column {
+        downloads.button(chapterPath = item.chapter.path, isRead = item.chapter.isRead)?.let { download ->
+            RecentsDownloadButton(
+                download = download,
+                onAction = { action -> onAction(HistoryRowAction.Download(item.chapter.path, action)) },
+            )
+        }
+
         if (style.isRemoveButtonShown) {
             TachiIconButton(
                 icon = Icons.Default.Close,
@@ -140,7 +161,8 @@ private fun HistoryRowButtons(
 private fun HistoryExtraChapters(
     chapters: HistoryItem,
     now: Long,
-    onChapterClick: (String) -> Unit,
+    downloads: RecentsWorkDownloads,
+    onAction: (HistoryRowAction) -> Unit,
 ) {
     val (shown, hidden) = foldedChapters(chapters.extraChapters)
 
@@ -160,27 +182,56 @@ private fun HistoryExtraChapters(
                 modifier = Modifier.padding(start = startPadding, top = 4.dp, bottom = 4.dp),
             )
         } else {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clickable { onChapterClick(chapter.path) }
-                        .padding(start = startPadding, end = RecentsRowHorizontal, top = 6.dp, bottom = 6.dp),
-            ) {
-                Text(
-                    text = chapter.title,
-                    color = recentsChapterColor(chapter.isRead),
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = timeSpan(label = R.string.recents_read, time = chapter.lastRead, now = now),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            HistoryExtraChapter(
+                chapter = chapter,
+                now = now,
+                startPadding = startPadding,
+                downloads = downloads,
+                onAction = onAction,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HistoryExtraChapter(
+    chapter: HistoryChapter,
+    now: Long,
+    startPadding: Dp,
+    downloads: RecentsWorkDownloads,
+    onAction: (HistoryRowAction) -> Unit,
+) {
+    val download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead)
+
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable { onAction(HistoryRowAction.OpenChapter(chapter.path)) }
+                .padding(start = startPadding, end = if (download == null) RecentsRowHorizontal else 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(
+                text = chapter.title,
+                color = recentsChapterColor(chapter.isRead),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = timeSpan(label = R.string.recents_read, time = chapter.lastRead, now = now),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+
+        download?.let { shown ->
+            RecentsDownloadButton(
+                download = shown,
+                onAction = { action -> onAction(HistoryRowAction.Download(chapter.path, action)) },
+            )
         }
     }
 }

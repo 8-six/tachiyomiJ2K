@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -36,6 +37,7 @@ class RecentsOptionsViewModelTest {
             viewModel.onEvent(RecentsOptionsEvent.HistoryGrouping(GroupType.Never))
             viewModel.onEvent(RecentsOptionsEvent.UpdatesCollapsed(isCollapsed = true))
             viewModel.onEvent(RecentsOptionsEvent.RemoveButtonShown(isShown = false))
+            viewModel.onEvent(RecentsOptionsEvent.DownloadButtonsShown(ShowRecentsDls.OnlyUnread))
             advanceUntilIdle()
 
             val options = viewModel.options.value
@@ -46,6 +48,8 @@ class RecentsOptionsViewModelTest {
             assertEquals(GroupType.Never, options.historyGrouping)
             assertTrue(options.isUpdatesCollapsed)
             assertFalse(options.isRemoveButtonShown)
+            assertEquals(ShowRecentsDls.OnlyUnread, preferences.showRecentsDownloads().get())
+            assertEquals(ShowRecentsDls.OnlyUnread, options.downloadButtons)
         }
 
     @Test

@@ -21,6 +21,7 @@ data class HistoryUiState(
     val hasMore: Boolean = false,
     /** When [items] were built; the rows say how long ago each chapter was read from here. */
     val builtAt: Long = 0L,
+    val downloads: RecentsDownloadButtons = RecentsDownloadButtons(),
 )
 
 /** The read chapter a row stands for, which is folded in when the row offers the next chapter. */

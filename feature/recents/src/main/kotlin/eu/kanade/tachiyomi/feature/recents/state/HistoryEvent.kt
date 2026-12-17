@@ -39,4 +39,8 @@ sealed interface HistoryEvent {
         val work: WorkKey,
         val chapter: HistoryChapter,
     ) : HistoryEvent
+
+    data class DownloadRequested(
+        val request: RecentsDownloadRequest,
+    ) : HistoryEvent
 }

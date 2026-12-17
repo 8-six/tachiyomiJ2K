@@ -68,4 +68,20 @@
     <string name="recents_clear">Limpar</string>
     <string name="recents_show_updated_time">Mostrar horário de atualização</string>
     <string name="recents_sort_by_fetched">Ordenar por data de busca</string>
+    <string name="recents_show_download_button">Mostrar botão de download</string>
+    <string name="recents_downloads_never">Nunca</string>
+    <string name="recents_downloads_only_unread">Apenas não lido</string>
+    <string name="recents_downloads_only_downloaded">Apenas baixado</string>
+    <string name="recents_downloads_unread_or_downloaded">Não lido ou baixado</string>
+    <string name="recents_downloads_always">Sempre</string>
+    <string name="recents_download">Baixar</string>
+    <string name="recents_download_queued">Na fila de download</string>
+    <string name="recents_download_progress">Baixando, %1$d%%</string>
+    <string name="recents_downloaded">Baixado</string>
+    <string name="recents_download_failed">Falha no download, toque para tentar de novo</string>
+    <string name="recents_download_start_now">Iniciar download agora</string>
+    <string name="recents_delete">Excluir</string>
+    <string name="recents_update_library">Atualizar biblioteca</string>
+    <string name="recents_updating_library">Atualizando a biblioteca</string>
+    <string name="recents_library_update_running">A biblioteca já está sendo atualizada</string>
 </resources>

@@ -127,6 +127,35 @@ class HistoryViewModelTest {
             )
         }
 
+    @Test
+    fun `rows ask the queue for their chapters and send download taps to it`() =
+        withHistory { fixture ->
+            val blue = fixture.work(path = "/blue", title = "Blue Period")
+            val next = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b2")
+            val read = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")
+
+            fixture.chapter(workId = blue, path = "/b1", sourceOrder = 1L, isRead = true)
+            fixture.chapter(workId = blue, path = "/b2", sourceOrder = 0L, isRead = false)
+            fixture.read(workId = blue, path = "/b1", lastRead = NOW - HOUR)
+            fixture.downloads.queue.value = mapOf(next to RecentsChapterDownload(RecentsDownloadStatus.QUEUED))
+            advanceUntilIdle()
+
+            assertEquals(setOf(next, read), fixture.downloads.requestedSets.last())
+            assertEquals(
+                RecentsChapterDownload(RecentsDownloadStatus.QUEUED),
+                fixture.viewModel.state.value.downloads
+                    .forWork(BLUE_KEY)
+                    .button(chapterPath = "/b2", isRead = false),
+            )
+
+            val request = RecentsDownloadRequest(chapter = next, action = RecentsDownloadAction.CANCEL)
+
+            fixture.viewModel.onEvent(HistoryEvent.DownloadRequested(request))
+            advanceUntilIdle()
+
+            assertEquals(listOf(request), fixture.downloads.requests)
+        }
+
     private fun withHistory(block: suspend TestScope.(Fixture) -> Unit) =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -137,16 +166,25 @@ class HistoryViewModelTest {
                         store = FakePreferenceStore(),
                         defaults = PreferenceDefaults(isDynamicColorAvailable = false),
                     )
+                val downloads = FakeRecentsDownloads()
                 val viewModel =
                     HistoryViewModel(
                         preferences = preferences,
                         recents = RecentsRepository(database = database, ioDispatcher = dispatcher),
                         history = HistoryRepository(database = database, ioDispatcher = dispatcher),
+                        downloads = downloads,
                         clock = FixedClock,
                         defaultDispatcher = dispatcher,
                     )
 
-                block(Fixture(database = database, preferences = preferences, viewModel = viewModel))
+                block(
+                    Fixture(
+                        database = database,
+                        preferences = preferences,
+                        viewModel = viewModel,
+                        downloads = downloads,
+                    ),
+                )
             }
         }
 
@@ -154,6 +192,7 @@ class HistoryViewModelTest {
         val database: TachiDatabase,
         val preferences: Preferences,
         val viewModel: HistoryViewModel,
+        val downloads: FakeRecentsDownloads,
     ) {
         fun titles(): List<String> =
             viewModel.state.value.items

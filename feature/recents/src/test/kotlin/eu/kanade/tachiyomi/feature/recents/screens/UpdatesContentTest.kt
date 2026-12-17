@@ -19,9 +19,17 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsWork
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.preferences.ShowRecentsDls
+import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadAction
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadStatus
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesChapter
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
+import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesSection
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesUiState
 import org.junit.Assert.assertEquals
@@ -95,6 +103,27 @@ class UpdatesContentTest {
                 ),
         )
 
+    // One chapter in each state: Chapter 14 not downloaded, 15 at 40 %, 13 downloaded, 41 queued, Lord failed.
+    private val withDownloads =
+        loaded.copy(
+            downloads =
+                RecentsDownloadButtons(
+                    mode = ShowRecentsDls.All,
+                    works =
+                        mapOf(
+                            blue.key to
+                                mapOf(
+                                    "/b14" to RecentsChapterDownload(RecentsDownloadStatus.NOT_DOWNLOADED),
+                                    "/b15" to
+                                        RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADING, progress = 0.4f),
+                                    "/b13" to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED),
+                                ),
+                            frieren.key to mapOf("/f41" to RecentsChapterDownload(RecentsDownloadStatus.QUEUED)),
+                            lord.key to mapOf("/l3" to RecentsChapterDownload(RecentsDownloadStatus.ERROR)),
+                        ),
+                ),
+        )
+
     @Test
     fun updatesLight() {
         show(loaded)
@@ -138,6 +167,104 @@ class UpdatesContentTest {
     fun updatesEmpty() {
         show(UpdatesUiState(isLoading = false))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun updatesDownloadStatesLight() {
+        show(withDownloads)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun updatesDownloadStatesDark() {
+        show(withDownloads, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun updatesDownloadStatesPortuguese() {
+        show(withDownloads.copy(isUpdatedTimeShown = true))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `each download state names itself and downloading or retrying happen on tap`() {
+        val events = mutableListOf<UpdatesEvent>()
+
+        show(state = withDownloads, onEvent = { event -> events += event })
+
+        composeRule.onNodeWithContentDescription("Downloading, 40%").assertExists()
+        composeRule.onNodeWithContentDescription("Downloaded").assertExists()
+        composeRule.onNodeWithContentDescription("Queued for download").assertExists()
+        composeRule.onNodeWithContentDescription("Download").performClick()
+        composeRule.onNodeWithContentDescription("Download failed, tap to retry").performClick()
+
+        assertEquals(
+            listOf(
+                download(blue, "/b14", RecentsDownloadAction.DOWNLOAD),
+                download(lord, "/l3", RecentsDownloadAction.RETRY),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `queued, downloading and downloaded chapters ask in a menu first`() {
+        val events = mutableListOf<UpdatesEvent>()
+
+        show(state = withDownloads, onEvent = { event -> events += event })
+
+        composeRule.onNodeWithContentDescription("Queued for download").performClick()
+        composeRule.onNodeWithText("Start downloading now").performClick()
+        composeRule.onNodeWithContentDescription("Downloading, 40%").performClick()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithContentDescription("Downloaded").performClick()
+        composeRule.onNodeWithText("Delete").performClick()
+
+        assertEquals(
+            listOf(
+                download(frieren, "/f41", RecentsDownloadAction.START_NOW),
+                download(blue, "/b15", RecentsDownloadAction.CANCEL),
+                download(blue, "/b13", RecentsDownloadAction.DELETE),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `no download button shows while the option is Never`() {
+        show(withDownloads.copy(downloads = withDownloads.downloads.copy(mode = ShowRecentsDls.None)))
+
+        composeRule.onNodeWithContentDescription("Download").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Downloaded").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the refresh button updates the library`() {
+        val events = mutableListOf<UpdatesEvent>()
+
+        show(state = loaded, onEvent = { event -> events += event })
+        composeRule.onNodeWithContentDescription("Update library").performClick()
+
+        assertEquals(listOf<UpdatesEvent>(UpdatesEvent.LibraryUpdateRequested), events)
+    }
+
+    @Test
+    fun `the updating snackbar shows once and its Cancel stops the update`() {
+        val events = mutableListOf<UpdatesEvent>()
+        val state = loaded.copy(libraryUpdateNotice = UpdatesLibraryNotice.STARTED)
+
+        show(state = state, onEvent = { event -> events += event })
+        composeRule.onNodeWithText("Updating library").assertExists()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(UpdatesEvent.LibraryUpdateCancelled, UpdatesEvent.LibraryUpdateNoticeShown),
+            events,
+        )
     }
 
     @Test
@@ -217,6 +344,18 @@ class UpdatesContentTest {
             }
         }
     }
+
+    private fun download(
+        work: RecentsWork,
+        chapterPath: String,
+        action: RecentsDownloadAction,
+    ): UpdatesEvent =
+        UpdatesEvent.DownloadRequested(
+            RecentsDownloadRequest(
+                chapter = RecentsDownloadChapter(work = work.key, chapterPath = chapterPath),
+                action = action,
+            ),
+        )
 
     private companion object {
         const val COVER_COLOR = 0xFF5B7DB1.toInt()

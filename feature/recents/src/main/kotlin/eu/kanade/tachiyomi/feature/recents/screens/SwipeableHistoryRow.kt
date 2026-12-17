@@ -20,7 +20,11 @@ import eu.kanade.tachiyomi.feature.recents.components.HistoryRowAction
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadChapter
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadRequest
+import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 
+@Suppress("LongParameterList") // The download states change on their own, so they are not part of the shared style.
 @Composable
 internal fun SwipeableHistoryRow(
     item: HistoryItem,
@@ -28,6 +32,7 @@ internal fun SwipeableHistoryRow(
     style: HistoryRowStyle,
     actions: HistoryListActions,
     modifier: Modifier = Modifier,
+    downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     val swipeState = rememberSwipeToDismissBoxState()
 
@@ -55,12 +60,30 @@ internal fun SwipeableHistoryRow(
             isExpanded = isExpanded,
             style = style,
             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+            downloads = downloads,
             onAction = { action ->
                 when (action) {
-                    HistoryRowAction.OpenWork -> actions.onWorkClick(item.work.key)
-                    is HistoryRowAction.OpenChapter -> actions.onChapterClick(item.work, action.chapterPath)
-                    HistoryRowAction.Remove -> actions.onRemoveClick(item)
-                    HistoryRowAction.ToggleExpanded -> actions.onEvent(HistoryEvent.ExpandToggled(item.key))
+                    HistoryRowAction.OpenWork -> {
+                        actions.onWorkClick(item.work.key)
+                    }
+
+                    is HistoryRowAction.OpenChapter -> {
+                        actions.onChapterClick(item.work, action.chapterPath)
+                    }
+
+                    HistoryRowAction.Remove -> {
+                        actions.onRemoveClick(item)
+                    }
+
+                    HistoryRowAction.ToggleExpanded -> {
+                        actions.onEvent(HistoryEvent.ExpandToggled(item.key))
+                    }
+
+                    is HistoryRowAction.Download -> {
+                        val chapter = RecentsDownloadChapter(work = item.work.key, chapterPath = action.chapterPath)
+
+                        actions.onEvent(HistoryEvent.DownloadRequested(RecentsDownloadRequest(chapter, action.action)))
+                    }
                 }
             },
         )

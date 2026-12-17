@@ -44,13 +44,17 @@ import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
+import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEntry
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsSection
 import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
+import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
+import eu.kanade.tachiyomi.feature.recents.state.downloadChapter
+import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 
 /** The Recents tab; [isGrouped] picks J2K's grouped view or its flat "All" list. */
@@ -266,7 +270,7 @@ private fun RecentsList(
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {
         state.sections.forEach { section ->
-            recentsSection(section = section, styles = styles, actions = actions)
+            recentsSection(section = section, styles = styles, downloads = state.downloads, actions = actions)
         }
     }
 }
@@ -274,6 +278,7 @@ private fun RecentsList(
 private fun LazyListScope.recentsSection(
     section: RecentsSection,
     styles: RecentsRowStyles,
+    downloads: RecentsDownloadButtons,
     actions: RecentsListActions,
 ) {
     section.group?.let { group ->
@@ -283,7 +288,13 @@ private fun LazyListScope.recentsSection(
     }
 
     items(items = section.entries, key = { entry -> entry.key }, contentType = { entry -> entry::class }) { entry ->
-        RecentsEntryRow(entry = entry, styles = styles, actions = actions, modifier = Modifier.animateItem())
+        RecentsEntryRow(
+            entry = entry,
+            styles = styles,
+            downloads = downloads.forWork(entry.downloadChapter().work),
+            actions = actions,
+            modifier = Modifier.animateItem(),
+        )
     }
 }
 
@@ -291,6 +302,7 @@ private fun LazyListScope.recentsSection(
 private fun RecentsEntryRow(
     entry: RecentsEntry,
     styles: RecentsRowStyles,
+    downloads: RecentsWorkDownloads,
     actions: RecentsListActions,
     modifier: Modifier = Modifier,
 ) {
@@ -302,6 +314,7 @@ private fun RecentsEntryRow(
                 style = styles.history,
                 actions = actions.history,
                 modifier = modifier,
+                downloads = downloads,
             )
         }
 
@@ -313,6 +326,7 @@ private fun RecentsEntryRow(
                 actions = actions.updates,
                 modifier = modifier,
                 body = UpdatesRowBody.FetchedAndUpdated,
+                downloads = downloads,
             )
         }
 
@@ -324,6 +338,7 @@ private fun RecentsEntryRow(
                 actions = actions.updates,
                 modifier = modifier,
                 body = UpdatesRowBody.Added(entry.dateAdded),
+                downloads = downloads,
             )
         }
     }

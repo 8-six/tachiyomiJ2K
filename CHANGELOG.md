@@ -7,6 +7,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library selection menu can edit several works at once (status, series type and shared tags,
+  with Undo) and share the links of the picked works, as J2K's selection menu does.
+- Entry details show J2K's header above the chapters: the cover (tap for full screen), title, author
+  and artist, status, source, genres, and a description that folds and unfolds with links and
+  optional images. Its In library, Browser and Share buttons replace the top bar ones, and the
+  header takes the cover's colors when "Theme manga details" is on.
+- Opening a source from Browse shows its Popular, Latest and search results with infinite paging and
+  retry, in grid or list; a filter sheet with reset and saved searches, and search history, work for
+  extensions and LNReader plugins. A long press adds a work to the library or removes it.
 - Entry details have J2K's chapter controls: sort by source, chapter number or upload date, unread,
   downloaded and bookmarked filters, hidden titles, a scanlator picker with priority and merge, and
   a chapter menu to mark it or the previous ones read or unread, bookmark it with a color, and
@@ -677,6 +686,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Two new update queries for bulk status and tag overrides and for resetting viewer flags; works
+  browsed from a source are stored as rows outside the library so details can open them. No schema
+  change.
 - `:core:domain` ports J2K's chapter flags, filters, sort and scanlator rules; two new update
   queries for a work's chapter flags and scanlators, and one that marks a chapter read or unread
   (unread starts again at page 1). No schema change.

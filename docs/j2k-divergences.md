@@ -2503,6 +2503,34 @@ WorkManager, notifications and the notified set are wired.
   long queues readable and works with predictive back.
 - **Evidence**: `DownloadsScreenshotTest`, `DownloadsViewModelTest`, `AppDownloadsQueueTest`.
 
+### D-174 Bulk edit keeps mixed values and offers Undo
+
+- **J2K**: the bulk edit dialog labels a mixed value "Default", saves without Undo, and changing the
+  series type sets the reading mode from its preference.
+- **Tachi**: mixed values show as "Unchanged", the edit can be undone from a snackbar, and changing
+  the series type resets the work's viewer flags to the default.
+- **Why**: Undo matches the other bulk actions; the reader does not read per-work viewer flags yet,
+  so the reset keeps them from pointing at an old mode.
+- **Evidence**: `LibraryBulkEditTest`, `LibraryViewModelBulkEditTest`, `LibraryBulkEditDialogTest`.
+
+### D-175 Details header gaps until tracking, global search and the cover cache
+
+- **J2K**: the header has a tracking button, tappable genres that search, a full-screen cover with
+  share and save, a WebView for the browser button, and stores the cover color.
+- **Tachi**: tracking is hidden until E2, genres are not tappable until global search (D3), the
+  full-screen cover only shows it, the browser button opens an outside browser until D7, and the
+  cover color is kept in memory.
+- **Why**: those routes and stores come with later tasks.
+
+### D-176 Browsing a source
+
+- **J2K**: a later page's error shows a snackbar, search history items are removed by swiping, saved
+  searches can be edited, and the WebView and local help actions are in the top bar.
+- **Tachi**: a later page's error shows a retry row, history items have a delete button, saved
+  searches can only be applied and deleted, and the WebView action waits for D7.
+- **Why**: a retry row stays next to the failed page; a button is reachable without a gesture.
+- **Evidence**: `SourceViewModelTest`, `SourceContentTest`, `SourceScreenshotTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

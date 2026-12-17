@@ -308,7 +308,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B3 — Biblioteca: seleção em massa, categorias, edição e capa
 
-- **Status:** em execução
+- **Status:** verificado
 - **Evidência:** feita em `feat/complete-migration` (PR #1), commit a commit: estado de seleção,
   toque longo/intervalo/seção, barra de seleção J2K (fechar, contagem, mover para categorias,
   excluir, migrar, menu com selecionar tudo/inverter/baixar não lidos/marcar lido e não lido com a
@@ -319,9 +319,11 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   exibida pela biblioteca via Coil; D-110 a D-113. Desfavoritar é o "Excluir da biblioteca", como no
   J2K (a biblioteca só tem favoritos). Gates de `:core:data`, `:core:ui`, `:feature:library` e
   `:feature:manga` verdes localmente, com baselines claro/escuro/pt-BR dos diálogos; CI do app verde
-  em `ea3b846b4`. Falta: edição em massa e compartilhar da seleção. Migrar várias obras de uma vez
-  fica com a D6, e sincronizar metadados/capa de rastreador e colar capa (D-112) com a fase E.
-  Validação no Moto G53 pendente por decisão do dono.
+  em `ea3b846b4`. Edição em massa (status, tipo de série e tags compartilhadas, numa transação com
+  desfazer) e compartilhar os links da seleção, como no menu de seleção do J2K; D-174. Migrar várias
+  obras de uma vez fica com a D6, e sincronizar metadados/capa de rastreador e colar capa (D-112)
+  com a fase E. Validação no Moto G53 pendente por decisão do dono (2026-12-17: fechar a Fase B só
+  com o CI).
 - **Needs:** B2, C6
 - **Tipo:** UI
 - **Escopo:** seleção em massa (selecionar tudo/intervalo, adicionar/remover categorias, lido/não
@@ -395,8 +397,8 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 - **Status:** em execução
 - **Evidência:** B1, B2, B4 e B5 `verificado`; CI da PR verde no run `50042756425` (`e0070d538`).
   Por decisão do dono (2026-12-17) a fase fecha com o CI da PR, sem o roteiro no Moto G53 (fica
-  pendente) e sem publicar em `next` agora. Falta a B3: edição em massa e compartilhar da seleção,
-  como no menu de seleção do J2K.
+  pendente) e sem publicar em `next` agora. A B3 fechou com a edição em massa e compartilhar da
+  seleção; falta o CI verde da PR com ela.
 - **Needs:** B1, B2, B3, B4, B5, C6
 - **Tipo:** integração
 - **Done when:** B1–B5 `verificado`; gate completo exit 0 + `checkComposeStability` separado;
@@ -437,10 +439,12 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   `:feature:manga` (lido/não lido, anteriores, favorito com cor, baixar/iniciar/cancelar/retry/
   remover, categorias), folha de filtro e ordenação, seletor de scanlators, menu do capítulo,
   compartilhar e abrir no navegador; no app, downloads da obra, links da fonte e repositório de
-  capítulos. `:core:domain` 334 e `:feature:manga` 50 testes verdes localmente, 6 baselines. Faltam:
-  (b) cabeçalho J2K (capa, autor, status, gêneros, descrição, tema da capa) e ações (continuar,
-  migrar, capa inteira, exportar EPUB), (c) seleção em massa, recomendadas, hooks de tracking e
-  fontes mescladas, e validação no aparelho.
+  capítulos. `:core:domain` 334 e `:feature:manga` 50 testes verdes localmente, 6 baselines. Fatia
+  (b) na PR #1: cabeçalho J2K acima dos capítulos (capa com tela cheia, título, autor/artista,
+  status, fonte, gêneros, descrição que dobra e desdobra com links e imagens opcionais, cores da
+  capa com "Theme manga details") e botões Na biblioteca (toque longo edita categorias), Navegador e
+  Compartilhar; 9 baselines novas; D-175. Faltam: exportar EPUB (com a C8), (c) seleção em massa,
+  recomendadas, hooks de tracking e fontes mescladas, e validação no aparelho.
 - **Needs:** A3, A6, B1, C1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/manga` (§4.4) com cabeçalho (capa, título, autor/artista, fonte,
@@ -619,7 +623,14 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### D2 — Navegar na fonte e filtros
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** na PR #1: `SourceRoute` com Populares/Últimos/Busca para extensões, plugins
+  LNReader (com os filtros do plugin) e fonte local, paginação infinita com cancelamento e linha de
+  erro com retry, estados inicial/vazio/erro, grade e lista, folha de filtros com reset e pesquisas
+  salvas, histórico de busca (chaves do J2K), toque longo adiciona ou remove da biblioteca com
+  escolha de categoria, toque abre os detalhes (obras de fora da biblioteca gravadas como linhas não
+  favoritas); 18 testes de ViewModel com fonte fake, testes de UI e 11 baselines; D-176. Falta:
+  validação no aparelho.
 - **Needs:** C2, D1
 - **Tipo:** UI
 - **Escopo:** `SourceRoute` (§4.6): abas Popular/Últimos/Busca (e equivalentes de catálogo/plugin),

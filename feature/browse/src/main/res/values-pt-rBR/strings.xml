@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="browse_title">Navegar</string>
+    <string name="browse_search">Pesquisar fontes…</string>
+    <string name="browse_search_clear">Limpar pesquisa</string>
+    <string name="browse_filter">Filtrar</string>
+    <string name="browse_more_options">Mais opções</string>
+    <string name="browse_group_by_repository">Agrupar por repositório</string>
+    <string name="browse_local_folders">Pastas locais</string>
+    <string name="browse_settings">Configurações</string>
+    <string name="browse_section_pinned">Fixadas</string>
+    <string name="browse_section_last_used">Usado por último</string>
+    <string name="browse_section_other">Outras</string>
+    <string name="browse_section_all">Todas</string>
+    <string name="browse_section_unknown_repository">Repositório desconhecido</string>
+    <string name="browse_local_source">Fonte local</string>
+    <string name="browse_source_with_language">%1$s (%2$s)</string>
+    <string name="browse_latest">Recentes</string>
+    <string name="browse_pin">Fixar</string>
+    <string name="browse_unpin">Desafixar</string>
+    <string name="browse_source_hidden">Fonte oculta</string>
+    <string name="browse_undo">Desfazer</string>
+    <string name="browse_kind_all">Todos</string>
+    <string name="browse_kind_manga">Mangá</string>
+    <string name="browse_kind_novel">Novel</string>
+    <string name="browse_no_sources">Nenhuma fonte</string>
+    <string name="browse_no_sources_message">Instale extensões ou plugins LNReader, ou ative mais idiomas em Filtrar.</string>
+    <string name="browse_no_results">Nenhuma fonte corresponde à pesquisa</string>
+    <string name="browse_error">Não foi possível carregar as fontes</string>
+    <string name="browse_back">Voltar</string>
+    <string name="browse_sort">Ordenar</string>
+    <string name="browse_sort_alphabetically">Alfabeticamente</string>
+    <string name="browse_sort_enabled">Ativadas</string>
+    <string name="browse_enable_all">Ativar todas</string>
+    <string name="browse_disable_all">Desativar todas</string>
+    <string name="browse_all_sources">Todas as fontes</string>
+    <plurals name="browse_sources_enabled">
+        <item quantity="one">%1$d fonte ativada</item>
+        <item quantity="many">%1$d fontes ativadas</item>
+        <item quantity="other">%1$d fontes ativadas</item>
+    </plurals>
+    <plurals name="browse_sources_disabled">
+        <item quantity="one">%1$d fonte desativada</item>
+        <item quantity="many">%1$d fontes desativadas</item>
+        <item quantity="other">%1$d fontes desativadas</item>
+    </plurals>
+</resources>

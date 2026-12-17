@@ -60,6 +60,7 @@ include(
     ":core:testing",
     ":core:track",
     ":core:ui",
+    ":feature:browse",
     ":feature:library",
     ":feature:manga",
     ":feature:migration",

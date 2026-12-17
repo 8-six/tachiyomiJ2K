@@ -1,0 +1,244 @@
+package eu.kanade.tachiyomi.feature.browse.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.browse.BrowseSection
+import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
+import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
+import eu.kanade.tachiyomi.domain.browse.SourceContentType
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
+import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class BrowseContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val mangaDex = BrowseSource(id = 1L, name = "MangaDex", language = "en", isLatestSupported = true)
+    private val bato = BrowseSource(id = 2L, name = "Bato", language = "en")
+    private val royalRoad = BrowseSource(id = 3L, name = "Royal Road", language = "en", kind = MediaKind.NOVEL)
+    private val local = BrowseSource(id = 0L, name = "Local source", language = "other", isLocal = true)
+
+    private val loaded =
+        BrowseUiState(
+            isLoading = false,
+            groups =
+                listOf(
+                    BrowseSourceGroup(
+                        section = BrowseSection.Pinned,
+                        rows = listOf(BrowseSourceRow(source = mangaDex, isPinned = true, isShowingLanguage = true)),
+                    ),
+                    BrowseSourceGroup(
+                        section = BrowseSection.Language("en"),
+                        rows =
+                            listOf(
+                                BrowseSourceRow(source = bato, isPinned = false, isShowingLanguage = false),
+                                BrowseSourceRow(source = mangaDex, isPinned = true, isShowingLanguage = false),
+                            ),
+                    ),
+                    BrowseSourceGroup(
+                        section = BrowseSection.Language("other"),
+                        rows = listOf(BrowseSourceRow(source = local, isPinned = false, isShowingLanguage = false)),
+                    ),
+                ),
+            enabledLanguages = setOf("en"),
+        )
+
+    @Test
+    fun `sources are listed under their section headers`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("Pinned").assertIsDisplayed()
+        composeRule.onNodeWithText("English").assertIsDisplayed()
+        composeRule.onNodeWithText("MangaDex (EN)").assertIsDisplayed()
+        composeRule.onNodeWithText("Bato").assertIsDisplayed()
+        composeRule.onNodeWithText("Other").assertExists()
+        composeRule.onNodeWithText("Local source").assertExists()
+    }
+
+    @Test
+    fun `the pin button toggles the pin of its source`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(loaded, onEvent = { events += it })
+
+        composeRule.onAllNodesWithContentDescription("Pin").onFirst().performClick()
+
+        assertEquals(listOf(BrowseEvent.PinToggled(bato.id)), events)
+    }
+
+    @Test
+    fun `a source opens its catalogue and latest opens its latest updates`() {
+        val events = mutableListOf<BrowseEvent>()
+        val opened = mutableListOf<Pair<Long, Boolean>>()
+
+        show(
+            state = loaded,
+            onEvent = { events += it },
+            onSourceClick = { source, isLatest -> opened += source.id to isLatest },
+        )
+
+        composeRule.onNodeWithText("Bato").performClick()
+        composeRule.onAllNodesWithText("Latest").onFirst().performClick()
+
+        assertEquals(listOf(bato.id to false, mangaDex.id to true), opened)
+        assertEquals(listOf(BrowseEvent.SourceOpened(bato), BrowseEvent.SourceOpened(mangaDex)), events)
+    }
+
+    @Test
+    fun `the content type chips show only when the list mixes manga and novels`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("Novel").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a content type chip selects its type`() {
+        val events = mutableListOf<BrowseEvent>()
+        val mixed =
+            loaded.copy(
+                isShowingContentTypeFilter = true,
+                groups =
+                    listOf(
+                        BrowseSourceGroup(
+                            section = BrowseSection.Language("en"),
+                            rows =
+                                listOf(
+                                    BrowseSourceRow(source = mangaDex, isPinned = false, isShowingLanguage = false),
+                                    BrowseSourceRow(source = royalRoad, isPinned = false, isShowingLanguage = false),
+                                ),
+                        ),
+                    ),
+            )
+
+        show(mixed, onEvent = { events += it })
+
+        composeRule.onNodeWithText("Manga").assertIsDisplayed()
+        composeRule.onNodeWithText("Novel").performClick()
+
+        assertEquals(listOf(BrowseEvent.ContentTypeSelected(SourceContentType.NOVEL)), events)
+    }
+
+    @Test
+    fun `swiping a source hides it and undo brings it back`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(loaded, onEvent = { events += it })
+
+        composeRule.onNodeWithTag(browseSourceTag(bato.id)).performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Source hidden").assertExists()
+        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(BrowseEvent.SourceHidden(bato.id), BrowseEvent.SourceUnhidden(bato.id)), events)
+    }
+
+    @Test
+    fun `typing in the search pill sends the query`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(loaded, onEvent = { events += it })
+
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performTextInput("bat")
+        composeRule.waitForIdle()
+
+        assertEquals(BrowseEvent.QueryChanged("bat"), events.last())
+    }
+
+    @Test
+    fun `no sources shows the empty state`() {
+        show(BrowseUiState(isLoading = false))
+
+        composeRule.onNodeWithText("No sources").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a search with no match says so`() {
+        show(BrowseUiState(isLoading = false, query = "zzz"))
+
+        composeRule.onNodeWithText("No sources match your search").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failed load offers a retry`() {
+        val events = mutableListOf<BrowseEvent>()
+
+        show(BrowseUiState(isLoading = false, hasError = true), onEvent = { events += it })
+
+        composeRule.onNodeWithText("Sources could not be loaded").assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(listOf(BrowseEvent.Retried), events)
+    }
+
+    @Test
+    fun `the overflow menu opens settings and hides local folders without a callback`() {
+        var isSettingsOpened = false
+
+        show(loaded, onSettingsClick = { isSettingsOpened = true })
+
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_LOCAL_FOLDERS_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+
+        assertTrue(isSettingsOpened)
+    }
+
+    @Test
+    fun `the filter action opens the sources filter`() {
+        var isFilterOpened = false
+
+        show(loaded, onFilterClick = { isFilterOpened = true })
+
+        composeRule.onNodeWithTag(BROWSE_FILTER_TAG).performClick()
+
+        assertTrue(isFilterOpened)
+    }
+
+    private fun show(
+        state: BrowseUiState,
+        onEvent: (BrowseEvent) -> Unit = {},
+        onSourceClick: (BrowseSource, Boolean) -> Unit = { _, _ -> },
+        onFilterClick: () -> Unit = {},
+        onSettingsClick: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                BrowseContent(
+                    state = state,
+                    onEvent = onEvent,
+                    onSourceClick = onSourceClick,
+                    onFilterClick = onFilterClick,
+                    onSettingsClick = onSettingsClick,
+                )
+            }
+        }
+    }
+}

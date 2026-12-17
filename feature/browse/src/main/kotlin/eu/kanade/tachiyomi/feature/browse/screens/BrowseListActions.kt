@@ -1,0 +1,13 @@
+package eu.kanade.tachiyomi.feature.browse.screens
+
+import androidx.compose.runtime.Stable
+import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
+
+/** What a source row can ask for: opening goes to the app, pins and hiding go to the ViewModel. */
+@Stable
+internal data class BrowseListActions(
+    val onEvent: (BrowseEvent) -> Unit,
+    val onOpen: (source: BrowseSource, isLatest: Boolean) -> Unit,
+    val onHide: (BrowseSource) -> Unit,
+)

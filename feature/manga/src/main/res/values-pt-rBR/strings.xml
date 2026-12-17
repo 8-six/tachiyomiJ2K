@@ -119,4 +119,20 @@
         <item quantity="many">Vinculado a %1$d serviços</item>
         <item quantity="other">Vinculado a %1$d serviços</item>
     </plurals>
+    <plurals name="entry_selected_count">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="other">%1$d selecionados</item>
+        <item quantity="many">%1$d selecionados</item>
+    </plurals>
+    <string name="entry_selection_close">Fechar seleção</string>
+    <string name="entry_select">Selecionar</string>
+    <string name="entry_select_all">Selecionar tudo</string>
+    <string name="entry_select_inverse">Inverter seleção</string>
+    <string name="entry_delete_downloads">Apagar downloads</string>
+    <plurals name="entry_delete_downloads_question">
+        <item quantity="one">Apagar o download de %1$d capítulo?</item>
+        <item quantity="other">Apagar os downloads de %1$d capítulos?</item>
+        <item quantity="many">Apagar os downloads de %1$d capítulos?</item>
+    </plurals>
+    <string name="entry_delete">Apagar</string>
 </resources>

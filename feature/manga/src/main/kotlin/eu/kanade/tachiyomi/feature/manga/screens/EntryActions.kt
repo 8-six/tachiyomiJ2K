@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 
 /** What the details screen reports: navigation for the app, events for its view model. */
@@ -15,6 +17,8 @@ data class EntryActions(
     val onWorkEvent: (EntryWorkEvent) -> Unit = {},
     val onChapterEvent: (EntryChapterEvent) -> Unit = {},
     val onListEvent: (EntryListEvent) -> Unit = {},
+    val onSelectionEvent: (EntrySelectionEvent) -> Unit = {},
+    val onBulkAction: (EntryBulkAction) -> Unit = {},
     /** J2K's genre chips: a tap searches the work's source, a long press every source. */
     val onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit = { _, _ -> },
     /** The tracking button, hidden while null. */

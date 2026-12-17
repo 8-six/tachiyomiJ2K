@@ -1,14 +1,16 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
@@ -46,14 +52,23 @@ private val BookmarkColorNames =
         "pink" to R.string.entry_color_pink,
     )
 
+/**
+ * One chapter row. While [isSelecting], a tap picks or unpicks the row and its menu gives way to a checkbox; a long
+ * press starts the selection or extends it to this row.
+ */
+@Suppress("LongParameterList") // The row, how it shows and its three gestures.
 @Composable
 internal fun ChapterItem(
     chapter: EntryChapterRow,
     kind: MediaKind,
     isTitleHidden: Boolean,
+    isSelecting: Boolean,
+    isSelected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onEvent: (EntryChapterEvent) -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
     val color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead) READ_ALPHA else 1f)
     val title =
         chapter.number
@@ -63,7 +78,23 @@ internal fun ChapterItem(
     val details = listOfNotNull(progress(chapter, kind), chapter.scanlator, chapter.download?.let { downloadText(it) })
 
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier =
+            Modifier
+                .semantics { if (isSelecting) selected = isSelected }
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onLongClick()
+                    },
+                    onLongClickLabel = stringResource(R.string.entry_select),
+                ),
+        colors =
+            if (isSelected) {
+                ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            } else {
+                ListItemDefaults.colors()
+            },
         leadingContent =
             if (chapter.isBookmarked) {
                 { BookmarkIcon(color = chapter.bookmarkColor) }
@@ -76,7 +107,14 @@ internal fun ChapterItem(
             } else {
                 { Text(details.joinToString(separator = " • "), color = color) }
             },
-        trailingContent = { ChapterMenu(chapter = chapter, onEvent = onEvent) },
+        trailingContent = {
+            // The checkbox only shows the pick; the whole row takes the tap.
+            if (isSelecting) {
+                Checkbox(checked = isSelected, onCheckedChange = null)
+            } else {
+                ChapterMenu(chapter = chapter, onEvent = onEvent)
+            }
+        },
     ) {
         Text(title, color = color)
     }

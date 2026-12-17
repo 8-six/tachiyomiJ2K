@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,12 +45,15 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
+import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
+import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -94,6 +98,8 @@ fun EntryScreen(
                     onWorkEvent = viewModel::onWorkEvent,
                     onChapterEvent = viewModel::onChapterEvent,
                     onListEvent = viewModel::onListEvent,
+                    onSelectionEvent = viewModel::onEvent,
+                    onBulkAction = viewModel::onBulkAction,
                     tracking = tracking,
                 )
             },
@@ -134,7 +140,7 @@ private fun EntryScaffold(
     Scaffold(
         modifier = modifier,
         topBar = {
-            EntryTopBar(
+            EntryBar(
                 state = state,
                 isTitleShown = isTitleShown || state.isLoading || state.isMissing,
                 actions = actions,
@@ -143,7 +149,8 @@ private fun EntryScaffold(
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = { state.readingTarget?.let { target -> ReadButton(target, actions.onChapterClick) } },
+        floatingActionButton = { EntryFloatingAction(state = state, actions = actions) },
+        floatingActionButtonPosition = if (state.selection.isActive) FabPosition.Center else FabPosition.End,
     ) { padding ->
         EntryDialogs(state = state, actions = actions)
 
@@ -184,6 +191,41 @@ private fun EntryScaffold(
             onCoverClick = { isCoverOpen = true },
             modifier = Modifier.padding(padding),
         )
+    }
+}
+
+// Selection mode swaps the top bar for J2K's action mode.
+@Composable
+private fun EntryBar(
+    state: EntryUiState,
+    isTitleShown: Boolean,
+    actions: EntryActions,
+    onFilter: () -> Unit,
+    onScanlators: () -> Unit,
+) {
+    if (state.selection.isActive) {
+        EntrySelectionBar(count = state.selection.paths.size, onEvent = actions.onSelectionEvent)
+    } else {
+        EntryTopBar(
+            state = state,
+            isTitleShown = isTitleShown,
+            actions = actions,
+            onFilter = onFilter,
+            onScanlators = onScanlators,
+        )
+    }
+}
+
+// The bulk actions take the read button's place while chapters are picked.
+@Composable
+private fun EntryFloatingAction(
+    state: EntryUiState,
+    actions: EntryActions,
+) {
+    if (state.selection.isActive) {
+        EntrySelectionToolbar(state = state, onAction = actions.onBulkAction)
+    } else {
+        state.readingTarget?.let { target -> ReadButton(target, actions.onChapterClick) }
     }
 }
 
@@ -266,12 +308,23 @@ private fun ChapterList(
             }
         }
 
+        val isSelecting = state.selection.isActive
+
         items(state.chapters, key = { it.path }, contentType = { "chapter" }) { chapter ->
             ChapterItem(
                 chapter = chapter,
                 kind = state.kind,
                 isTitleHidden = state.listSettings.shown.isTitleHidden,
-                onClick = { actions.onChapterClick(chapter.path) },
+                isSelecting = isSelecting,
+                isSelected = chapter.path in state.selection.paths,
+                onClick = {
+                    if (isSelecting) {
+                        actions.onSelectionEvent(EntrySelectionEvent.Toggled(chapter.path))
+                    } else {
+                        actions.onChapterClick(chapter.path)
+                    }
+                },
+                onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
                 onEvent = actions.onChapterEvent,
             )
         }

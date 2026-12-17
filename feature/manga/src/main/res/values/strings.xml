@@ -126,4 +126,18 @@
         <item quantity="one">Linked on %1$d tracker</item>
         <item quantity="other">Linked on %1$d trackers</item>
     </plurals>
+    <plurals name="entry_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="entry_selection_close">Close selection</string>
+    <string name="entry_select">Select</string>
+    <string name="entry_select_all">Select all</string>
+    <string name="entry_select_inverse">Invert selection</string>
+    <string name="entry_delete_downloads">Delete downloads</string>
+    <plurals name="entry_delete_downloads_question">
+        <item quantity="one">Delete the download of %1$d chapter?</item>
+        <item quantity="other">Delete the downloads of %1$d chapters?</item>
+    </plurals>
+    <string name="entry_delete">Delete</string>
 </resources>

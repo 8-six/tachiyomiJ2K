@@ -1478,6 +1478,7 @@ class LibraryViewModelLibraryTest {
                 editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                 importer = importer,
                 downloads = downloads,
+                updates = FakeLibraryUpdateStarter(),
                 defaultDispatcher = dispatcher,
             )
 

@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
+import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.robolectric.RuntimeEnvironment
@@ -105,6 +106,7 @@ internal fun graphWithLibrary(
             editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
             downloads = UnusedLibraryDownloads,
+            updates = UnusedLibraryUpdateStarter,
             defaultDispatcher = dispatcher,
         )
     }

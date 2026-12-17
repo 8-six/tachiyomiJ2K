@@ -456,6 +456,7 @@ class MainScreenTest {
             editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
             downloads = UnusedLibraryDownloads,
+            updates = UnusedLibraryUpdateStarter,
             defaultDispatcher = ioDispatcher,
         )
 

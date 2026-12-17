@@ -188,4 +188,10 @@
     <string name="library_category_flag_default">Não definida</string>
     <string name="library_category_flag_included">Incluída</string>
     <string name="library_category_flag_excluded">Excluída</string>
+    <string name="library_updating">Atualizando a biblioteca</string>
+    <string name="library_updating_named">Atualizando %1$s</string>
+    <string name="library_update_already_queued">A atualização da biblioteca já está na fila</string>
+    <string name="library_update_named_already_queued">%1$s já está na fila</string>
+    <string name="library_update_cancel">Cancelar</string>
+    <string name="library_update_section">Atualizar %1$s</string>
 </resources>

@@ -43,6 +43,7 @@ class LibraryViewModelTest {
                         editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
                         downloads = FakeLibraryDownloads(),
+                        updates = FakeLibraryUpdateStarter(),
                         defaultDispatcher = dispatcher,
                     )
 
@@ -81,6 +82,7 @@ class LibraryViewModelTest {
                         editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
                         downloads = FakeLibraryDownloads(),
+                        updates = FakeLibraryUpdateStarter(),
                         defaultDispatcher = dispatcher,
                     )
 

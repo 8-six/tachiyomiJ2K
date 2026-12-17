@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,6 +38,7 @@ class LibraryViewModel(
     private val editing: LibraryEditingRepository,
     private val importer: LibraryBackupImporter,
     downloads: LibraryDownloads,
+    private val updates: LibraryUpdateStarter,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
@@ -47,6 +49,7 @@ class LibraryViewModel(
     private var preferencesJob: Job? = null
     private var entriesJob: Job? = null
     private var isSearchSuggestionChecked = false
+    private var updateNoticeId = 0L
 
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
@@ -116,8 +119,26 @@ class LibraryViewModel(
             is LibraryEvent.CollapseEvent -> processCollapse(event)
             is LibraryEvent.BulkEvent -> reduceState(event)
             is LibraryEvent.ActionEvent -> processAction(event)
+            is LibraryEvent.UpdateEvent -> processUpdate(event)
             is LibraryEvent.NavigationEvent -> Unit
         }
+    }
+
+    // J2K hides the pull's spinner at once and tells what the update covers in a snackbar.
+    private suspend fun processUpdate(event: LibraryEvent.UpdateEvent) {
+        val state = _state.value
+        val pick =
+            when (event) {
+                LibraryEvent.UpdateRequested -> state.pulledUpdate()
+                is LibraryEvent.SectionUpdateRequested -> state.sectionUpdate(key = event.section, name = event.name)
+            } ?: return
+        val isQueued = updates.start(pick.request)
+
+        reduceState(
+            LibraryEvent.NoticePosted(
+                LibraryNotice.UpdateStarted(id = ++updateNoticeId, name = pick.name, isQueued = isQueued),
+            ),
+        )
     }
 
     private suspend fun processAction(event: LibraryEvent.ActionEvent) {
@@ -140,14 +161,21 @@ class LibraryViewModel(
                 runBulk { keys -> bulk.downloadUnread(keys) }
             }
 
+            // An update's notice counts its own ids, so it never reaches the bulk actions.
             is LibraryEvent.NoticeUndone -> {
                 reduceState(event)
-                runAction { bulk.undo(event.notice) }
+
+                if (event.notice is LibraryNotice.UpdateStarted) {
+                    updates.stop()
+                } else {
+                    runAction { bulk.undo(event.notice) }
+                }
             }
 
             is LibraryEvent.NoticeDismissed -> {
                 reduceState(event)
-                runAction { bulk.dismiss(event.notice) }
+
+                if (event.notice !is LibraryNotice.UpdateStarted) runAction { bulk.dismiss(event.notice) }
             }
 
             is LibraryEvent.NoticePosted -> {

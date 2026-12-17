@@ -29,6 +29,9 @@ sealed interface LibraryEvent {
     /** Picking entries for J2K's selection mode; a long press starts it. */
     sealed interface BulkEvent : LibraryEvent
 
+    /** J2K's library update from the pull or a section header's refresh button. */
+    sealed interface UpdateEvent : LibraryEvent
+
     /** Opens another screen; the library screen sends these on and the ViewModel ignores them. */
     sealed interface NavigationEvent : LibraryEvent
 
@@ -39,6 +42,15 @@ sealed interface LibraryEvent {
     data class MigrateClicked(
         val key: WorkKey,
     ) : NavigationEvent
+
+    /** The pull: updates the shown category, or the whole library while every category shows. */
+    data object UpdateRequested : UpdateEvent
+
+    /** A section header's refresh button; [name] is the title the header shows, for the snackbar. */
+    data class SectionUpdateRequested(
+        val section: LibraryGroupKey,
+        val name: String,
+    ) : UpdateEvent
 
     data class EntrySelectionToggled(
         val key: WorkKey,
@@ -84,6 +96,7 @@ sealed interface LibraryEvent {
         val notice: LibraryNotice,
     ) : ActionEvent
 
+    /** The snackbar's action was pressed: Undo, or Cancel for an update. */
     data class NoticeUndone(
         val notice: LibraryNotice,
     ) : ActionEvent

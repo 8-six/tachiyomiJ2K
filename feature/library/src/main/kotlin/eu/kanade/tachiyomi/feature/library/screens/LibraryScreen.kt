@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -143,10 +144,12 @@ fun LibraryContent(
     val hopper = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
     val sortSheet = rememberLibrarySortSheetTarget()
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
+    val pullState = rememberPullToRefreshState()
 
     Scaffold(
         modifier =
             modifier
+                .libraryPullToRefresh(state = pullState, isEnabled = !state.isSelecting, onEvent = onEvent)
                 .nestedScroll(topBarScroll.nestedScrollConnection)
                 .nestedScroll(hopperScroll),
         topBar = {
@@ -162,11 +165,7 @@ fun LibraryContent(
         snackbarHost = { SnackbarHost(moves.host) },
         floatingActionButton = {
             hopper?.let { sections ->
-                LibraryHopperSlot(
-                    sections = sections,
-                    scroller = scroller,
-                    scrollBehavior = hopperScroll,
-                )
+                LibraryHopperSlot(sections = sections, scroller = scroller, scrollBehavior = hopperScroll)
             }
         },
     ) { padding ->
@@ -176,18 +175,21 @@ fun LibraryContent(
                 onDismiss = { onEvent(LibraryEvent.ImportStatusDismissed) },
             )
 
-            LibraryBody(
-                state = state,
-                model = model,
-                scroller = scroller,
-                bottomPadding = if (hopper != null) HopperClearance else GridEdge,
-                onEvent = moves.onEvent,
-                onEntryClick = onEntryClick,
-                onBrowseClick = onBrowseClick,
-                onSortClick = sortSheet::open,
-                searchField = searchField,
-                modifier = Modifier.weight(1f),
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                LibraryBody(
+                    state = state,
+                    model = model,
+                    scroller = scroller,
+                    bottomPadding = if (hopper != null) HopperClearance else GridEdge,
+                    onEvent = moves.onEvent,
+                    onEntryClick = onEntryClick,
+                    onBrowseClick = onBrowseClick,
+                    onSortClick = sortSheet::open,
+                    searchField = searchField,
+                )
+
+                LibraryPullIndicator(state = pullState, modifier = Modifier.align(Alignment.TopCenter))
+            }
         }
     }
 

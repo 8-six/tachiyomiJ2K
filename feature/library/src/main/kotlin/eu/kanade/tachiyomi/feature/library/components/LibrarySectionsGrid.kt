@@ -241,6 +241,7 @@ private class LibraryGridItems(
     @Composable
     private fun Header(section: LibrarySection) {
         val event = section.collapseEvent()
+        val title = librarySectionTitle(section.key, section.title)
 
         LibrarySectionHeader(
             section = section,
@@ -252,6 +253,10 @@ private class LibraryGridItems(
                     .takeIf { model.isSelecting && !section.isCollapsed && section.entries.isNotEmpty() },
             isSelected =
                 section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in model.selectedKeys },
+            // As in J2K, a lone section has no refresh: the pull already updates it.
+            onUpdateClick =
+                { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
+                    .takeIf { !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 },
             modifier = Modifier.fillMaxWidth(),
         )
     }

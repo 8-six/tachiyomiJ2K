@@ -182,4 +182,10 @@
     <string name="library_category_flag_default">Not set</string>
     <string name="library_category_flag_included">Included</string>
     <string name="library_category_flag_excluded">Excluded</string>
+    <string name="library_updating">Updating library</string>
+    <string name="library_updating_named">Updating %1$s</string>
+    <string name="library_update_already_queued">The library update is already in queue</string>
+    <string name="library_update_named_already_queued">%1$s is already in queue</string>
+    <string name="library_update_cancel">Cancel</string>
+    <string name="library_update_section">Update %1$s</string>
 </resources>

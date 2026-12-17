@@ -68,7 +68,7 @@ internal fun rememberLibraryMoveEvents(
     }
 }
 
-// The snackbar after a bulk action; Undo sends the notice back, and so does letting it go.
+// The snackbar after a bulk action or an update; its action sends the notice back, and so does letting it go.
 @Composable
 private fun LibraryNoticeEffect(
     notice: LibraryNotice,
@@ -80,14 +80,20 @@ private fun LibraryNoticeEffect(
 
     LaunchedEffect(notice, host) {
         val message = noticeMessage(resources = resources, notice = notice)
+        val actionLabel =
+            when {
+                notice.isUndoable -> resources.getString(R.string.library_undo)
+                notice.isCancellable -> resources.getString(R.string.library_update_cancel)
+                else -> null
+            }
 
         host.currentSnackbarData?.dismiss()
 
         val result =
             host.showSnackbar(
                 message = message,
-                actionLabel = if (notice.isUndoable) resources.getString(R.string.library_undo) else null,
-                duration = if (notice.isUndoable) SnackbarDuration.Long else SnackbarDuration.Short,
+                actionLabel = actionLabel,
+                duration = if (actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short,
             )
 
         currentOnEvent(
@@ -131,4 +137,23 @@ private fun noticeMessage(
                 resources.getQuantityString(R.plurals.library_downloading_chapters, notice.count, notice.count)
             }
         }
+
+        is LibraryNotice.UpdateStarted -> {
+            updateMessage(resources = resources, notice = notice)
+        }
     }
+
+// J2K's "Updating library" and "Updating <category>"; an update that already waits is named as in the queue.
+private fun updateMessage(
+    resources: Resources,
+    notice: LibraryNotice.UpdateStarted,
+): String {
+    val name = notice.name
+
+    return when {
+        name == null && notice.isQueued -> resources.getString(R.string.library_updating)
+        name == null -> resources.getString(R.string.library_update_already_queued)
+        notice.isQueued -> resources.getString(R.string.library_updating_named, name)
+        else -> resources.getString(R.string.library_update_named_already_queued, name)
+    }
+}

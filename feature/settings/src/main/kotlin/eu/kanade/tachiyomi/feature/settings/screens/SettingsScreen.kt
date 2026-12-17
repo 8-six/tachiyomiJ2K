@@ -7,7 +7,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
-@Suppress("LongParameterList") // Section, state and navigation/import callbacks are stable Compose parameters.
+// Section, state, navigation/import callbacks and the tracking screen, which the app takes from :feature:tracking.
+@Suppress("LongParameterList")
 @Composable
 fun SettingsScreen(
     section: SettingsSection,
@@ -16,6 +17,7 @@ fun SettingsScreen(
     onImportLegacy: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    tracking: @Composable (Modifier) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -44,6 +46,10 @@ fun SettingsScreen(
                 onBack = onBack,
                 modifier = modifier,
             )
+        }
+
+        SettingsSection.TRACKING -> {
+            tracking(modifier)
         }
 
         SettingsSection.ADVANCED -> {

@@ -45,6 +45,50 @@
             </intent-filter>
         </activity>
 
+        <!-- The trackers' OAuth redirects, J2K's addresses, so logins registered for J2K keep working. -->
+        <activity
+            android:name=".ui.track.TrackLoginActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="tachiyomij2k" />
+                <data android:host="anilist-auth" />
+                <data android:host="myanimelist-auth" />
+                <data android:host="bangumi-auth" />
+                <data android:host="hikka-auth" />
+                <data android:host="mangabaka-auth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="shikimori-auth"
+                    android:scheme="tachiyomi" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <!-- ComicK's registered redirect, app.houri:/comick-auth, has no host. -->
+                <data
+                    android:pathPrefix="/comick-auth"
+                    android:scheme="app.houri"
+                    tools:ignore="AppLinkUrlError" />
+            </intent-filter>
+        </activity>
+
         <!-- WorkManager starts from App.workManagerConfiguration, which supplies the update worker factory. -->
         <provider
             android:name="androidx.startup.InitializationProvider"

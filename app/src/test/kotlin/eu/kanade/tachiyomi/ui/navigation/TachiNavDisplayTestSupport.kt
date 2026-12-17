@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.data.ChapterRepository
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.TrackingRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -49,6 +50,11 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerSources
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetViewModelFactory
+import eu.kanade.tachiyomi.feature.tracking.state.WorkTracking
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.browse.testGlobalSearchViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testLocalFoldersViewModel
@@ -151,10 +157,24 @@ internal fun graphWithLibrary(
                 ),
         )
 
+    // No tracker is set up, so the details screen's tracking button counts none.
+    val trackingSheetViewModelFactory =
+        TrackingSheetViewModelFactory(
+            catalog = TrackerCatalog(services = emptyList(), sources = noTrackerSources()),
+            tracking =
+                WorkTracking(
+                    library = library,
+                    history = HistoryRepository(database, dispatcher),
+                    tracking = TrackingRepository(database = database, ioDispatcher = dispatcher),
+                ),
+            ioDispatcher = dispatcher,
+        )
+
     return fakeGraph(
         settingsViewModel = settingsViewModel,
         libraryViewModel = libraryViewModel,
         entryViewModelFactory = { entryViewModelFactory },
+        trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
     )
 }
 
@@ -234,6 +254,7 @@ private fun TachiDatabase.insertFavorite(
     )
 }
 
+@Suppress("LongParameterList") // One stand-in for each graph member a test may reach.
 private fun fakeGraph(
     settingsViewModel: () -> SettingsViewModel = {
         error("Unexpected SettingsGraph.getSettingsViewModel access")
@@ -243,6 +264,9 @@ private fun fakeGraph(
     },
     entryViewModelFactory: () -> EntryViewModelFactory = {
         error("Unexpected EntryGraph.getEntryViewModelFactory access")
+    },
+    trackingSheetViewModelFactory: () -> TrackingSheetViewModelFactory = {
+        error("Unexpected TrackingGraph.getTrackingSheetViewModelFactory access")
     },
     recentsViewModel: () -> RecentsViewModel = ::emptyRecentsViewModel,
     browseSources: List<BrowseSource> = emptyList(),
@@ -257,6 +281,7 @@ private fun fakeGraph(
             RecentsGraph::class.java,
             BrowseGraph::class.java,
             DownloadsGraph::class.java,
+            TrackingGraph::class.java,
         ),
     ) { proxy, method, args ->
         when (method.name) {
@@ -282,6 +307,10 @@ private fun fakeGraph(
 
             "getEntryViewModelFactory" -> {
                 entryViewModelFactory()
+            }
+
+            "getTrackingSheetViewModelFactory" -> {
+                trackingSheetViewModelFactory()
             }
 
             "getRecentsViewModel" -> {
@@ -382,3 +411,10 @@ private object UnusedLibraryDownloads : LibraryDownloads {
 
     override fun deleteDownloadsDetached(keys: Set<WorkKey>) = Unit
 }
+
+private fun noTrackerSources(): TrackerSources =
+    object : TrackerSources {
+        override fun className(sourceId: Long): String? = null
+
+        override fun installedClassNames(): Set<String> = emptySet()
+    }

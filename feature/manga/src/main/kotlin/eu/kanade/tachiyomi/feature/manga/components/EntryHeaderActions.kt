@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
@@ -32,23 +33,29 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 
 const val ENTRY_FAVORITE_BUTTON_TAG = "entry_favorite_button"
+const val ENTRY_TRACKING_BUTTON_TAG = "entry_tracking_button"
 
 private val ActionMinHeight = 64.dp
 private val ActionShape = RoundedCornerShape(20.dp)
 
 /**
- * J2K's header buttons: favorite, web view and share. J2K's tracking button waits for the tracking screen, and the
- * local source has no web page, so its works show the favorite button alone.
+ * J2K's header buttons: favorite, tracking, web view and share. The local source has no web page, so its works show
+ * no web view or share button. The tracking button shows while the app passes [tracking].
  */
+@Suppress("LongParameterList") // The header's own flags, its event sink and the optional tracking button.
 @Composable
 internal fun EntryHeaderActions(
     isFavorite: Boolean,
@@ -56,6 +63,7 @@ internal fun EntryHeaderActions(
     hasCategories: Boolean,
     onWorkEvent: (EntryWorkEvent) -> Unit,
     modifier: Modifier = Modifier,
+    tracking: EntryTracking? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -67,6 +75,8 @@ internal fun EntryHeaderActions(
             onWorkEvent = onWorkEvent,
             modifier = Modifier.weight(1f),
         )
+
+        tracking?.let { button -> TrackingAction(tracking = button, modifier = Modifier.weight(1f)) }
 
         if (!isLocal) {
             HeaderAction(
@@ -83,6 +93,29 @@ internal fun EntryHeaderActions(
             )
         }
     }
+}
+
+// J2K: "Tracking" with the sync icon, or "Tracked" with a check, lit, once a tracker links the work.
+@Composable
+private fun TrackingAction(
+    tracking: EntryTracking,
+    modifier: Modifier = Modifier,
+) {
+    val isTracked = tracking.linkedCount > 0
+    val description =
+        pluralStringResource(
+            id = R.plurals.entry_tracked_count,
+            count = tracking.linkedCount,
+            tracking.linkedCount,
+        )
+
+    HeaderAction(
+        icon = if (isTracked) rememberVectorPainter(Icons.Filled.Check) else painterResource(R.drawable.ic_sync_24dp),
+        label = stringResource(if (isTracked) R.string.entry_tracked else R.string.entry_tracking),
+        onClick = tracking.onClick,
+        modifier = modifier.testTag(ENTRY_TRACKING_BUTTON_TAG).semantics { stateDescription = description },
+        toggle = HeaderActionToggle(isChecked = isTracked),
+    )
 }
 
 // J2K: a tap adds the work, or on a work in the library opens a menu to remove it or edit its categories; a long press

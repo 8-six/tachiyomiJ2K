@@ -43,6 +43,11 @@ fun SettingsMainContent(
                 onClick = { onSectionSelect(SettingsSection.APPEARANCE) },
             )
             SettingsSectionRow(
+                titleRes = R.string.settings_tracking,
+                summaryRes = R.string.settings_tracking_summary,
+                onClick = { onSectionSelect(SettingsSection.TRACKING) },
+            )
+            SettingsSectionRow(
                 titleRes = R.string.settings_advanced,
                 summaryRes = R.string.settings_advanced_summary,
                 onClick = { onSectionSelect(SettingsSection.ADVANCED) },

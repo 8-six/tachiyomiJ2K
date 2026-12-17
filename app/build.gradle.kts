@@ -7,6 +7,19 @@ plugins {
 
 val keystorePath: Provider<String> = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
 
+val trackerSecrets =
+    listOf(
+        "KITSU_CLIENT_ID" to "TACHI_KITSU_CLIENT_ID",
+        "KITSU_CLIENT_SECRET" to "TACHI_KITSU_CLIENT_SECRET",
+        "SHIKIMORI_CLIENT_ID" to "TACHI_SHIKIMORI_CLIENT_ID",
+        "SHIKIMORI_CLIENT_SECRET" to "TACHI_SHIKIMORI_CLIENT_SECRET",
+        "BANGUMI_CLIENT_ID" to "TACHI_BANGUMI_CLIENT_ID",
+        "BANGUMI_CLIENT_SECRET" to "TACHI_BANGUMI_CLIENT_SECRET",
+        "HIKKA_CLIENT_ID" to "TACHI_HIKKA_CLIENT_ID",
+        "HIKKA_CLIENT_SECRET" to "TACHI_HIKKA_CLIENT_SECRET",
+        "COMMIT_SHA" to "TACHI_COMMIT_SHA",
+    )
+
 android {
     namespace = "eu.kanade.tachiyomi"
 
@@ -19,6 +32,15 @@ android {
                 .get()
                 .toInt()
         versionName = providers.environmentVariable("TACHI_VERSION_NAME").orElse("0.1.0").get()
+
+        // Tracker OAuth clients come from the build's environment, never from the source; empty turns the login off.
+        trackerSecrets.forEach { (field, variable) ->
+            buildConfigField("String", field, "\"${providers.environmentVariable(variable).orElse("").get()}\"")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
@@ -95,6 +117,7 @@ dependencies {
     implementation(projects.feature.reader.novel)
     implementation(projects.feature.recents)
     implementation(projects.feature.settings)
+    implementation(projects.feature.tracking)
     implementation(projects.feature.webview)
     implementation(projects.sourceLocal)
 

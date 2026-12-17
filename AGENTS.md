@@ -83,6 +83,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `feature/reader/novel`  | `:feature:reader:novel`  | Novel reader: text view over local EPUB content                                      |
 | `feature/reader/shared` | `:feature:reader:shared` | Shared reader contracts: content loader, errors, chapter bar                         |
 | `feature/settings`      | `:feature:settings`      | Settings shell: General and Appearance screens                                       |
+| `feature/tracking`      | `:feature:tracking`      | Tracking sheet of an entry, tracker login and the Tracking settings screen           |
 | `feature/extensions`    | none yet                 | Extension list, install, update, trust UI                                            |
 | `feature/downloads`     | `:feature:downloads`     | Download queue and download storage screens                                          |
 | `feature/migration`     | `:feature:migration`     | Move entries between sources                                                         |

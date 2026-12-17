@@ -17,4 +17,6 @@ data class EntryActions(
     val onListEvent: (EntryListEvent) -> Unit = {},
     /** J2K's genre chips: a tap searches the work's source, a long press every source. */
     val onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit = { _, _ -> },
+    /** The tracking button, hidden while null. */
+    val tracking: EntryTracking? = null,
 )

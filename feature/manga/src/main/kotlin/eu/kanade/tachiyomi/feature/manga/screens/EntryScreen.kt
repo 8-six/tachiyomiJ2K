@@ -61,6 +61,7 @@ const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
 
 private val ListBottomSpace = 88.dp
 
+@Suppress("LongParameterList") // The app's navigation callbacks and the tracking button it may add.
 @Composable
 fun EntryScreen(
     viewModel: EntryViewModel,
@@ -69,6 +70,7 @@ fun EntryScreen(
     modifier: Modifier = Modifier,
     /** Searches [query] in the work's source by its name, or in every source when the name is null. */
     onSearch: (query: String, sourceName: String?) -> Unit = { _, _ -> },
+    tracking: EntryTracking? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val kind = state.kind
@@ -82,7 +84,7 @@ fun EntryScreen(
     EntryContent(
         state = state,
         actions =
-            remember(viewModel, kind, sourceName, onChapterClick, onMigrate, onSearch) {
+            remember(viewModel, kind, sourceName, onChapterClick, onMigrate, onSearch, tracking) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
                     onMigrate = onMigrate,
@@ -92,6 +94,7 @@ fun EntryScreen(
                     onWorkEvent = viewModel::onWorkEvent,
                     onChapterEvent = viewModel::onChapterEvent,
                     onListEvent = viewModel::onListEvent,
+                    tracking = tracking,
                 )
             },
         modifier = modifier,
@@ -248,9 +251,8 @@ private fun ChapterList(
         item(key = "header", contentType = "header") {
             EntryHeaderItem(
                 state = state,
-                onWorkEvent = actions.onWorkEvent,
+                actions = actions,
                 onCoverClick = onCoverClick,
-                onGenreSearch = actions.onGenreSearch,
             )
         }
 

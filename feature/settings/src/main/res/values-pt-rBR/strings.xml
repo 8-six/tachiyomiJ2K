@@ -43,4 +43,6 @@
     <string name="bottom">Inferior</string>
     <string name="by_default_side_nav_info">Por padrão, a navegação lateral é utilizada para certos celulares e pequenos tablets quando em modo panorama, e sempre ativa em tablets maiores</string>
     <string name="expand_side_navigation">Expandir navegação lateral</string>
+    <string name="settings_tracking">Monitoramento</string>
+    <string name="settings_tracking_summary">Serviços, sincronização do progresso de leitura</string>
 </resources>

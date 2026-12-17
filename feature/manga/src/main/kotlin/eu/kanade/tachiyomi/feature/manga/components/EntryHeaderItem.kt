@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.screens.EntryActions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 
@@ -20,12 +21,12 @@ const val ENTRY_HEADER_TAG = "entry_header"
 @Composable
 internal fun EntryHeaderItem(
     state: EntryUiState,
-    onWorkEvent: (EntryWorkEvent) -> Unit,
+    actions: EntryActions,
     onCoverClick: () -> Unit,
-    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val header = state.header
+    val onWorkEvent = actions.onWorkEvent
     // The cover's color is read only while the setting wants it, each time the cover loads.
     val onAccent: ((Int?) -> Unit)? =
         if (header.isCoverThemed) {
@@ -41,12 +42,13 @@ internal fun EntryHeaderItem(
             isLocal = header.isLocal,
             hasCategories = header.hasCategories,
             onWorkEvent = onWorkEvent,
+            tracking = actions.tracking,
         )
         EntryDescriptionBlock(
             header = header,
             isExpanded = state.isDescriptionExpanded,
             onToggle = { onWorkEvent(EntryWorkEvent.DescriptionToggled) },
-            onGenreSearch = onGenreSearch,
+            onGenreSearch = actions.onGenreSearch,
             modifier = Modifier.padding(top = 4.dp),
         )
         Text(

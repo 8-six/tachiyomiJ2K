@@ -43,4 +43,6 @@
     <string name="bottom">Bottom</string>
     <string name="by_default_side_nav_info">By default, side navigation is used for certain phones and small tablets when in landscape, and always shows on larger tablets</string>
     <string name="expand_side_navigation">Expand side navigation</string>
+    <string name="settings_tracking">Tracking</string>
+    <string name="settings_tracking_summary">Trackers, reading progress sync</string>
 </resources>

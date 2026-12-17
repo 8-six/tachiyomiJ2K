@@ -4,5 +4,6 @@ enum class SettingsSection {
     MAIN,
     GENERAL,
     APPEARANCE,
+    TRACKING,
     ADVANCED,
 }

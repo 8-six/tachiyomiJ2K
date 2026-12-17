@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -12,6 +15,7 @@ import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FAVORITE_BUTTON_TAG
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_TRACKING_BUTTON_TAG
 import eu.kanade.tachiyomi.feature.manga.components.entryGenreTag
 import eu.kanade.tachiyomi.feature.manga.overlays.ENTRY_COVER_VIEWER_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryCover
@@ -106,6 +110,43 @@ class EntryHeaderTest {
         composeRule.onNodeWithTag(entryGenreTag("Drama")).performTouchInput { longClick() }
 
         assertEquals(listOf("Drama" to false, "Drama" to true), searches)
+    }
+
+    @Test
+    fun `the tracking button shows how many trackers link the work and opens the sheet`() {
+        var opened = 0
+
+        composeRule.setContent {
+            EntryWithCover(
+                state = headerState(),
+                actions = EntryActions(tracking = EntryTracking(linkedCount = 2, onClick = { opened++ })),
+            )
+        }
+
+        composeRule.onNodeWithText("Tracking").assertDoesNotExist()
+        composeRule.onNodeWithText("Tracked").assertExists()
+        composeRule
+            .onNodeWithTag(ENTRY_TRACKING_BUTTON_TAG)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Linked on 2 trackers"))
+            .performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `without trackers the button reads Tracking`() {
+        composeRule.setContent {
+            EntryWithCover(state = headerState(), actions = EntryActions(tracking = EntryTracking()))
+        }
+
+        composeRule.onNodeWithText("Tracking").assertExists()
+        composeRule.onNodeWithText("Tracked").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the tracking button is hidden when the app passes none`() {
+        show(headerState())
+        composeRule.onNodeWithTag(ENTRY_TRACKING_BUTTON_TAG).assertDoesNotExist()
     }
 
     @Test

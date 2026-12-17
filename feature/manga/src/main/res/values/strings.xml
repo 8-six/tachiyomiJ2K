@@ -120,4 +120,10 @@
     </plurals>
     <string name="entry_genre_search">Search the source</string>
     <string name="entry_genre_search_all">Search all sources</string>
+    <string name="entry_tracking">Tracking</string>
+    <string name="entry_tracked">Tracked</string>
+    <plurals name="entry_tracked_count">
+        <item quantity="one">Linked on %1$d tracker</item>
+        <item quantity="other">Linked on %1$d trackers</item>
+    </plurals>
 </resources>

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.settings.screens
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -59,11 +60,17 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_tracking)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_advanced)).performClick()
         composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
 
         assertEquals(
-            listOf(SettingsSection.GENERAL, SettingsSection.APPEARANCE, SettingsSection.ADVANCED),
+            listOf(
+                SettingsSection.GENERAL,
+                SettingsSection.APPEARANCE,
+                SettingsSection.TRACKING,
+                SettingsSection.ADVANCED,
+            ),
             sections,
         )
         assertEquals(1, backs)
@@ -227,6 +234,26 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings_import_legacy)).performClick()
 
         assertEquals(1, imports)
+    }
+
+    @Test
+    fun `tracking section shows the screen the app passes`() {
+        val viewModel = SettingsViewModel(preferences)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsScreen(
+                    section = SettingsSection.TRACKING,
+                    viewModel = viewModel,
+                    onSectionSelect = {},
+                    onImportLegacy = {},
+                    onBack = {},
+                    tracking = { modifier -> Text(text = "Trackers", modifier = modifier) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Trackers").assertIsDisplayed()
     }
 
     private fun string(

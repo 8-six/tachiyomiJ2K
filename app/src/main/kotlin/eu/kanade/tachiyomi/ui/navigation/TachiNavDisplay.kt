@@ -25,13 +25,10 @@ import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
-import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
-import eu.kanade.tachiyomi.feature.manga.EntryGraph
-import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
 import eu.kanade.tachiyomi.feature.migration.screens.MigrationScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
@@ -44,6 +41,8 @@ import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
+import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
+import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
 import eu.kanade.tachiyomi.ui.main.MainContent
@@ -331,6 +330,13 @@ private fun EntryProviderScope<NavKey>.shellEntries(
             onImportLegacy = onImportLegacy,
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
+            tracking = { modifier ->
+                TrackersScreen(
+                    viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
+                    onBack = onBack,
+                    modifier = modifier,
+                )
+            },
         )
     }
 }
@@ -340,28 +346,7 @@ private fun EntryProviderScope<NavKey>.detailEntries(
     backStack: NavBackStack<NavKey>,
 ) {
     entry<EntryRoute> { route ->
-        val key = WorkKey(sourceId = route.sourceId, path = route.path)
-
-        EntryScreen(
-            viewModel = viewModel { (graph as EntryGraph).entryViewModelFactory.create(key) },
-            onChapterClick = { chapterPath, kind ->
-                backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
-            },
-            onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
-            modifier = Modifier.fillMaxSize(),
-            onSearch = { query, sourceName ->
-                val search =
-                    sourceName?.let { name ->
-                        SourceRoute(
-                            sourceId = route.sourceId,
-                            name = name,
-                            search = SearchHistoryEntry(id = 0L, query = query, sourceId = route.sourceId),
-                        )
-                    }
-
-                backStack.add(search ?: GlobalSearchRoute(query))
-            },
-        )
+        EntryDestination(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
     }
 
     entry<MangaReaderRoute> { route ->
@@ -416,7 +401,7 @@ private fun EntryProviderScope<NavKey>.migrationEntry(
     }
 }
 
-private fun readerRoute(
+internal fun readerRoute(
     route: EntryRoute,
     chapterPath: String,
     kind: MediaKind,

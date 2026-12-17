@@ -70,6 +70,7 @@ include(
     ":feature:reader:shared",
     ":feature:recents",
     ":feature:settings",
+    ":feature:tracking",
     ":feature:webview",
     ":microbenchmark",
     ":source-api",

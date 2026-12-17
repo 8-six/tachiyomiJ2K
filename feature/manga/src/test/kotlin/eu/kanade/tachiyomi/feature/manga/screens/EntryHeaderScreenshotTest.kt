@@ -88,11 +88,32 @@ class EntryHeaderScreenshotTest {
         capture(loaded.copy(header = sampleHeader().copy(isCoverThemed = true), coverAccent = ACCENT), darkTheme = true)
     }
 
+    @Test
+    fun entryHeaderTracked() {
+        capture(loaded, tracking = EntryTracking(linkedCount = 2))
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun entryHeaderNotTrackedDark() {
+        capture(loaded, darkTheme = true, tracking = EntryTracking())
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun entryHeaderTrackedPtBrFontScale() {
+        capture(loaded, tracking = EntryTracking(linkedCount = 1))
+    }
+
     private fun capture(
         state: EntryUiState,
         darkTheme: Boolean = false,
+        tracking: EntryTracking? = null,
     ) {
-        composeRule.setContent { EntryWithCover(state = state, darkTheme = darkTheme) }
+        composeRule.setContent {
+            EntryWithCover(state = state, actions = EntryActions(tracking = tracking), darkTheme = darkTheme)
+        }
+
         composeRule.onRoot().captureRoboImage()
     }
 

@@ -89,7 +89,7 @@ internal fun SChapter.toSourceChapter(): SourceChapter =
 @Suppress("DEPRECATION")
 private fun SChapter.sourceNumber(): Double? =
     number.trimmedOrNull()?.toDoubleOrNull()
-        ?: chapter_number.takeIf { legacy -> legacy >= 0f }?.toString()?.toDouble()
+        ?: chapter_number.takeIf { legacy -> legacy >= 0f }?.run { toString().toDouble() }
 
 private fun String?.trimmedOrNull(): String? {
     val trimmed = this?.trim()

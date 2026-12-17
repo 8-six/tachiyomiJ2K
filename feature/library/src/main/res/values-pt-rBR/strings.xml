@@ -27,4 +27,9 @@
         <item quantity="other">%1$d de %2$d capítulos lidos</item>
         <item quantity="many">%1$d de %2$d capítulos lidos</item>
     </plurals>
+    <plurals name="library_entry_unread">
+        <item quantity="one">%1$d não lido</item>
+        <item quantity="other">%1$d não lidos</item>
+        <item quantity="many">%1$d não lidos</item>
+    </plurals>
 </resources>

@@ -1,0 +1,101 @@
+package eu.kanade.tachiyomi.feature.library.components
+
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
+
+private val CoverSize = 40.dp
+private val MinHeight = 56.dp
+private val HorizontalPadding = 8.dp
+private val VerticalPadding = 6.dp
+private val TextSpacing = 12.dp
+private val TitleSize = 16.sp
+private const val TITLE_LINES = 2
+
+/** One entry of the library list: a small square cover, the title and author, and the badge. */
+@Composable
+internal fun LibraryListItem(
+    entry: LibraryEntryItem,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    isOutlined: Boolean = true,
+) {
+    val description = libraryEntryDescription(entry)
+    val author = entry.authorText()
+
+    Row(
+        modifier =
+            modifier
+                .heightIn(min = MinHeight)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = HorizontalPadding, vertical = VerticalPadding)
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    role = Role.Button
+                },
+        horizontalArrangement = Arrangement.spacedBy(TextSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LibraryCover(
+            entry = entry,
+            shape = MaterialTheme.shapes.small,
+            isOutlined = isOutlined,
+            isBehindTitleShown = false,
+            isBadgeShown = false,
+            modifier = Modifier.size(CoverSize),
+        )
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.title,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = TitleSize),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            if (author != null) {
+                Text(
+                    text = author,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        LibraryCoverBadge(badge = entry.badge)
+    }
+}
+
+@Preview(widthDp = 360)
+@Composable
+private fun LibraryListItemPreview() {
+    TachiTheme(dynamicColor = false) {
+        LibraryListItem(
+            entry = previewEntry(title = "Blue Period", unread = 12, downloads = 3),
+            onClick = {},
+        )
+    }
+}

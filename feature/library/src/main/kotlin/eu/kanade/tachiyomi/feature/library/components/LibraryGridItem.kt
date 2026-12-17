@@ -1,0 +1,291 @@
+package eu.kanade.tachiyomi.feature.library.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import coil3.compose.AsyncImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryBadge
+import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
+import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
+import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
+import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
+
+/** The J2K uniform cover, 15 wide by 22 tall. */
+internal const val UNIFORM_COVER_ASPECT = 15f / 22f
+
+private const val MIN_COVER_ASPECT = 0.3f
+private const val MAX_COVER_ASPECT = 1.5f
+private const val COMPACT_AUTHOR_ALPHA = 0.7f
+private const val COMPACT_AUTHOR_SIZE = 0.85f
+private const val COMPACT_TITLE_LINES = 2
+private const val COMPACT_TITLE_WITH_AUTHOR_LINES = 3
+private const val BEHIND_TITLE_LINES = 3
+private const val COMFORTABLE_TITLE_LINES = 2
+
+private val ItemPadding = 4.dp
+private val OverlayPadding = 4.dp
+private val ScrimTopPadding = 24.dp
+private val OutlineWidth = 1.dp
+private val SubtitleSpacing = 2.dp
+
+/**
+ * One entry of the library grid in the J2K compact, comfortable or cover-only style. The title
+ * sits behind the cover while it loads, so an entry without a cover still shows its name.
+ */
+@Suppress("LongParameterList") // Entry, layout, clicks and cover shape are separate stable inputs.
+@Composable
+internal fun LibraryGridItem(
+    entry: LibraryEntryItem,
+    layout: LibraryLayout,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    coverAspectRatio: Float = UNIFORM_COVER_ASPECT,
+    isOutlined: Boolean = true,
+    isAuthorShown: Boolean = false,
+) {
+    val description = libraryEntryDescription(entry)
+    val corner = MaterialTheme.shapes.medium
+    val author = entry.authorText()
+
+    Column(
+        modifier =
+            modifier
+                .clip(corner)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(ItemPadding)
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    role = Role.Button
+                },
+    ) {
+        LibraryCover(
+            entry = entry,
+            shape = corner,
+            isOutlined = isOutlined,
+            isBehindTitleShown = layout != LibraryLayout.COMPACT_GRID,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(
+                        coverAspectRatio.coerceIn(minimumValue = MIN_COVER_ASPECT, maximumValue = MAX_COVER_ASPECT),
+                    ),
+        ) {
+            if (layout == LibraryLayout.COMPACT_GRID) {
+                CompactTitle(
+                    title = entry.title,
+                    author = author.takeIf { isAuthorShown },
+                    modifier = Modifier.align(Alignment.BottomStart),
+                )
+            }
+        }
+
+        if (layout == LibraryLayout.COMFORTABLE_GRID) {
+            Text(
+                text = entry.title,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = COMFORTABLE_TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = ItemPadding, start = SubtitleSpacing, end = SubtitleSpacing),
+            )
+
+            if (author != null && isAuthorShown) {
+                Text(
+                    text = author,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = SubtitleSpacing),
+                )
+            }
+        }
+    }
+}
+
+@Suppress("LongParameterList") // The grid and the list share this cover with different parts shown.
+@Composable
+internal fun LibraryCover(
+    entry: LibraryEntryItem,
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    isOutlined: Boolean = true,
+    isBehindTitleShown: Boolean = true,
+    isBadgeShown: Boolean = true,
+    overlay: @Composable BoxScope.() -> Unit = {},
+) {
+    val outline =
+        if (isOutlined) {
+            Modifier.border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape)
+        } else {
+            Modifier
+        }
+
+    Box(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(outline),
+    ) {
+        if (isBehindTitleShown) {
+            Text(
+                text = entry.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = BEHIND_TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.Center).padding(OverlayPadding),
+            )
+        }
+
+        if (entry.coverUrl != null) {
+            AsyncImage(
+                model = entry.coverUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        overlay()
+
+        if (isBadgeShown) {
+            val corner = shape as? RoundedCornerShape
+
+            LibraryCoverBadge(
+                badge = entry.badge,
+                shape = corner?.let(::coverCornerBadgeShape) ?: MaterialTheme.shapes.small,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactTitle(
+    title: String,
+    author: String?,
+    modifier: Modifier = Modifier,
+) {
+    val text =
+        buildAnnotatedString {
+            append(title)
+
+            if (author != null) {
+                append('\n')
+                withStyle(
+                    SpanStyle(
+                        color = TachiCoverOverlay.Text.copy(alpha = COMPACT_AUTHOR_ALPHA),
+                        fontSize = COMPACT_AUTHOR_SIZE.em,
+                    ),
+                ) {
+                    append(author)
+                }
+            }
+        }
+
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium.copy(shadow = TachiCoverOverlay.TextShadow),
+        color = TachiCoverOverlay.Text,
+        maxLines = if (author == null) COMPACT_TITLE_LINES else COMPACT_TITLE_WITH_AUTHOR_LINES,
+        overflow = TextOverflow.Ellipsis,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(TachiCoverOverlay.Scrim)
+                .padding(start = OverlayPadding, end = OverlayPadding, bottom = OverlayPadding, top = ScrimTopPadding),
+    )
+}
+
+/** Width-to-height ratio of an entry's cover: the J2K uniform cover, or its own when the grid is staggered. */
+internal fun coverAspectRatio(
+    storedRatio: Float?,
+    isUniform: Boolean,
+): Float =
+    if (isUniform || storedRatio == null || storedRatio <= 0f) {
+        UNIFORM_COVER_ASPECT
+    } else {
+        (1f / storedRatio).coerceIn(minimumValue = MIN_COVER_ASPECT, maximumValue = MAX_COVER_ASPECT)
+    }
+
+internal fun previewEntry(
+    title: String,
+    unread: Int = 0,
+    downloads: Int = 0,
+): LibraryEntryItem =
+    LibraryEntryItem(
+        id = title.hashCode().toLong(),
+        key = WorkKey(sourceId = 1L, path = "/$title"),
+        title = title,
+        kind = MediaKind.MANGA,
+        author = "Tsubasa Yamaguchi",
+        unreadCount = unread,
+        badge =
+            LibraryBadge(
+                unread = if (unread > 0) LibraryUnreadBadge.Count(unread) else LibraryUnreadBadge.Hidden,
+                download = if (downloads > 0) LibraryDownloadBadge.Count(downloads) else LibraryDownloadBadge.Hidden,
+                languageTag = null,
+            ),
+    )
+
+@Preview(widthDp = 140)
+@Composable
+private fun CompactGridItemPreview() {
+    TachiTheme(dynamicColor = false) {
+        LibraryGridItem(
+            entry = previewEntry(title = "Blue Period", unread = 12, downloads = 3),
+            layout = LibraryLayout.COMPACT_GRID,
+            onClick = {},
+            isAuthorShown = true,
+        )
+    }
+}
+
+@Preview(widthDp = 140)
+@Composable
+private fun ComfortableGridItemPreview() {
+    TachiTheme(dynamicColor = false) {
+        LibraryGridItem(
+            entry = previewEntry(title = "Blue Period", unread = 4),
+            layout = LibraryLayout.COMFORTABLE_GRID,
+            onClick = {},
+            isAuthorShown = true,
+        )
+    }
+}

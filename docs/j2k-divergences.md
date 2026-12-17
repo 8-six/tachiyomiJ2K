@@ -63,6 +63,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-98  | feature:library      | Search suggestion persists but search history is session-only                                | limitation  |
 | D-99  | feature:library      | Publication and tracking collapse keys use stable enum names                                 | correctness |
 | D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All               | feature     |
+| D-101 | feature:library      | Library badge shows the language code instead of a flag picture                              | limitation  |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1834,6 +1835,18 @@ WorkManager, notifications and the notified set are wired.
   overrides. Unit tests and quality checks passed on 2026-12-16. No device run.
 - **Risk**: applying a filter or search can switch the selected category to All; `SearchCleared`
   does not restore it, while `FilterReset` restores the persisted `last_used_category` category.
+
+### D-101 Library badge shows the language code instead of a flag picture
+
+- **J2K**: `unread_download_badge.xml` and `LibraryBadge.kt` draw one card with a flag picture for
+  the source language, the downloaded count on `colorTertiary` and the unread count on
+  `colorPrimary`.
+- **Tachi**: `LibraryCoverBadge` keeps the same pill and colors, and shows the language as its
+  upper-case code (`EN`) on `surfaceContainerHighest`. A local entry shows a download icon on the
+  tertiary color.
+- **Why**: Tachi ships no flag pictures, and a code needs no picture per language.
+- **Evidence**: `LibraryItemsTest` screenshots (light, dark, font scale 2.0). No device run.
+- **Risk**: a user who reads flags faster than codes sees text in its place.
 
 ## core:novel
 

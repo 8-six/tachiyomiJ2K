@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library grid and list items in the J2K style: compact, comfortable and cover-only grids with the
+  unread and download badge on the cover, and a list row with a small cover. Each item reads its
+  title, author and unread count to screen readers.
+
 - `:core:track` brings the J2K tracker contract and the AniList, MyAnimeList and Kitsu clients as a
   pure JVM module. Calls are cancellable, responses are size-capped, failures are typed, OAuth
   logins check the redirect and its `state`, and tokens never reach a log or an exception message.

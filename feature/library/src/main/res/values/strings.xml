@@ -24,4 +24,8 @@
         <item quantity="one">%1$d of %2$d chapter read</item>
         <item quantity="other">%1$d of %2$d chapters read</item>
     </plurals>
+    <plurals name="library_entry_unread">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
 </resources>

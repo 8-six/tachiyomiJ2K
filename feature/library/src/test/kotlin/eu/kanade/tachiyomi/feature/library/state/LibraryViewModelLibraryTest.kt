@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import androidx.compose.ui.state.ToggleableState
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.data.CategoryKey
@@ -1341,6 +1345,33 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(listOf(setOf(alpha.key)), fixture.downloads.deleted)
                 assertEquals(listOf("Beta"), viewModel.state.value.libraryTitles())
+            }
+        }
+
+    @Test
+    fun `a removal still pending when the screen goes deletes its downloads once`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+
+                val store = ViewModelStore()
+                val viewModel =
+                    ViewModelProvider.create(store, viewModelFactory { initializer { fixture.viewModel() } })[
+                        LibraryViewModel::class,
+                    ]
+
+                advanceUntilIdle()
+
+                val alpha = viewModel.state.value.titled("Alpha")
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = true))
+                advanceUntilIdle()
+                store.clear()
+
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.detached)
+                assertEquals(emptyList<Set<WorkKey>>(), fixture.downloads.deleted)
             }
         }
 

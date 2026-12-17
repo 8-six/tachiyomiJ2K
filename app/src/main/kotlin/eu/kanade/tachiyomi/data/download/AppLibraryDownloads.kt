@@ -10,9 +10,12 @@ import eu.kanade.tachiyomi.core.download.DownloadChapter
 import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadWork
+import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.source.local.LocalSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * J2K's library "Download unread" and the download cleanup of "Remove". Local works keep their files,
@@ -24,6 +27,7 @@ class AppLibraryDownloads(
     private val library: LibraryRepository,
     private val sources: SourceRegistry,
     private val downloads: DownloadCoordinator,
+    @param:ApplicationScope private val scope: CoroutineScope,
 ) : LibraryDownloads {
     override suspend fun downloadUnread(keys: Set<WorkKey>): Int {
         val targets = keys.flatMap { key -> unreadTargets(key) }
@@ -33,6 +37,10 @@ class AppLibraryDownloads(
 
     override suspend fun deleteDownloads(keys: Set<WorkKey>): Int =
         keys.sumOf { key -> downloadable(key)?.let { (work, _) -> downloads.removeWork(work) } ?: 0 }
+
+    override fun deleteDownloadsDetached(keys: Set<WorkKey>) {
+        scope.launch { deleteDownloads(keys) }
+    }
 
     // Oldest first, as J2K queues them: a source lists its newest chapter at order 0.
     private suspend fun unreadTargets(key: WorkKey): List<DownloadTarget> {

@@ -599,6 +599,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Removing works from the library now deletes their downloads even when the library screen closes
+  while the Undo snackbar is still showing; before, those downloads stayed on the device.
 - A cover the user set on a work now shows in the library instead of the source thumbnail. The app's
   image loader reads it from the database and keys it by its size, so a replaced cover shows at
   once.

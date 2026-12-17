@@ -8,6 +8,7 @@ internal class FakeLibraryDownloads(
 ) : LibraryDownloads {
     val downloaded = mutableListOf<Set<WorkKey>>()
     val deleted = mutableListOf<Set<WorkKey>>()
+    val detached = mutableListOf<Set<WorkKey>>()
 
     override suspend fun downloadUnread(keys: Set<WorkKey>): Int {
         downloaded += keys
@@ -19,5 +20,9 @@ internal class FakeLibraryDownloads(
         deleted += keys
 
         return 0
+    }
+
+    override fun deleteDownloadsDetached(keys: Set<WorkKey>) {
+        detached += keys
     }
 }

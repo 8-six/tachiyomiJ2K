@@ -9,4 +9,7 @@ interface LibraryDownloads {
 
     /** Cancels the queued chapters of [keys] and deletes their downloaded ones; returns the deleted count. */
     suspend fun deleteDownloads(keys: Set<WorkKey>): Int
+
+    /** Deletes as [deleteDownloads] does, outliving the library screen, so a removal left pending still settles. */
+    fun deleteDownloadsDetached(keys: Set<WorkKey>)
 }

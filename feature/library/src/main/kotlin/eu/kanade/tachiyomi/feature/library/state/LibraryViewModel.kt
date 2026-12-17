@@ -587,4 +587,8 @@ class LibraryViewModel(
         val mangaCategoryOrder: Int,
         val novelCategoryOrder: Int,
     )
+
+    override fun onCleared() {
+        bulk.close()
+    }
 }

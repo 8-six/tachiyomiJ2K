@@ -51,6 +51,7 @@ internal class LibraryBulkActions(
             post(
                 notice = LibraryNotice.Removed(id = ++noticeId),
                 settle = { downloads.deleteDownloads(keys) },
+                detach = { downloads.deleteDownloadsDetached(keys) },
                 undo = { bulk.restoreWorks(snapshot) },
             )
         } else {
@@ -76,6 +77,17 @@ internal class LibraryBulkActions(
         if (pending?.id == notice.id) settle()
     }
 
+    /**
+     * The screen is going with a snackbar still up: J2K settles a dismissed snackbar, so the pending
+     * action keeps its effect and a removal still deletes its downloads, off the closing scope.
+     */
+    fun close() {
+        val shown = pending ?: return
+
+        pending = null
+        shown.detach()
+    }
+
     private suspend fun settle() {
         val shown = pending ?: return
 
@@ -86,9 +98,10 @@ internal class LibraryBulkActions(
     private fun post(
         notice: LibraryNotice,
         settle: suspend () -> Unit = {},
+        detach: () -> Unit = {},
         undo: suspend () -> Unit,
     ): LibraryNotice {
-        pending = Pending(id = notice.id, undo = undo, settle = settle)
+        pending = Pending(id = notice.id, undo = undo, settle = settle, detach = detach)
 
         return notice
     }
@@ -97,5 +110,6 @@ internal class LibraryBulkActions(
         val id: Long,
         val undo: suspend () -> Unit,
         val settle: suspend () -> Unit,
+        val detach: () -> Unit,
     )
 }

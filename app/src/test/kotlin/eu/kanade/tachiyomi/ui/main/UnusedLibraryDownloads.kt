@@ -8,4 +8,6 @@ internal object UnusedLibraryDownloads : LibraryDownloads {
     override suspend fun downloadUnread(keys: Set<WorkKey>): Int = 0
 
     override suspend fun deleteDownloads(keys: Set<WorkKey>): Int = 0
+
+    override fun deleteDownloadsDetached(keys: Set<WorkKey>) = Unit
 }

@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.browse.testLocalFoldersViewModel
+import eu.kanade.tachiyomi.ui.browse.testSourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -267,6 +268,7 @@ private fun fakeGraph(
             "getBrowseViewModel" -> testBrowseViewModel(browsePreferences(), browseSources)
             "getSourcesFilterViewModel" -> testSourcesFilterViewModel(browsePreferences(), browseSources)
             "getLocalFoldersViewModel" -> testLocalFoldersViewModel(browsePreferences())
+            "getSourceSettingsViewModelFactory" -> testSourceSettingsViewModelFactory()
             else -> error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
         }
     } as AppGraph

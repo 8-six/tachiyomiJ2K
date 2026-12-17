@@ -10,20 +10,26 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.LOCAL_FOLDERS_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SETTINGS_SCREEN_TAG
 import eu.kanade.tachiyomi.ui.browse.SOURCE_PLACEHOLDER_BACK_TAG
 import eu.kanade.tachiyomi.ui.browse.SOURCE_PLACEHOLDER_TAG
 import eu.kanade.tachiyomi.ui.browse.TEST_BROWSE_SOURCE
+import eu.kanade.tachiyomi.ui.browse.TEST_CONFIGURABLE_SOURCE
+import eu.kanade.tachiyomi.ui.browse.TEST_SOURCE_SETTING
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
 import eu.kanade.tachiyomi.ui.main.MainUiState
@@ -505,6 +511,36 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+    }
+
+    @Test
+    fun `settings from a browse row's long press menu push the source's settings`() {
+        val graph = graphWithSources(listOf(TEST_CONFIGURABLE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(TEST_CONFIGURABLE_SOURCE.name).performTouchInput { longClick() }
+        composeRule.onNodeWithTag(SOURCE_MENU_SETTINGS_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SOURCE_SETTINGS_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithText(TEST_SOURCE_SETTING.title).assertExists()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
     }
 
     @Test

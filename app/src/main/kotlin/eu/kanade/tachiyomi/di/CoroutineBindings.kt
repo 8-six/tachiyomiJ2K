@@ -24,6 +24,11 @@ object CoroutineBindings {
 
     @Suppress("InjectDispatcher") // Same as above.
     @Provides
+    @MainDispatcher
+    fun provideMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
+
+    @Suppress("InjectDispatcher") // Same as above.
+    @Provides
     @DefaultDispatcher
     fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 

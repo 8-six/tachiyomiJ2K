@@ -71,6 +71,54 @@ internal class EntryChapterActions(
             }
         }
 
+    /** Runs [action] on the chapters picked in [state], each through the same path as the chapter menu's action. */
+    suspend fun runSelected(
+        action: EntryBulkAction,
+        state: EntryUiState,
+    ) {
+        val source = state.source ?: return
+        val picked = source.entry.chapters.filter { chapter -> chapter.path in state.selection.paths }
+        val downloads = state.downloads
+
+        when (action) {
+            EntryBulkAction.MARK_READ, EntryBulkAction.MARK_UNREAD -> {
+                val isRead = action == EntryBulkAction.MARK_READ
+
+                markRead(
+                    chapters = picked.filter { chapter -> chapter.isRead != isRead },
+                    isRead = isRead,
+                    downloads = downloads,
+                )
+            }
+
+            EntryBulkAction.MARK_PREVIOUS_READ -> {
+                picked.singleOrNull()?.let { chapter ->
+                    val event = EntryChapterEvent.PreviousMarked(path = chapter.path, isRead = true)
+
+                    run(event = event, chapter = chapter, source = source, downloads = downloads)
+                }
+            }
+
+            EntryBulkAction.BOOKMARK, EntryBulkAction.REMOVE_BOOKMARK -> {
+                val isBookmarked = action == EntryBulkAction.BOOKMARK
+
+                picked
+                    .filter { chapter -> chapter.isBookmarked != isBookmarked }
+                    .forEach { chapter ->
+                        bookmark(chapter = chapter, isBookmarked = isBookmarked, color = chapter.bookmarkColor)
+                    }
+            }
+
+            EntryBulkAction.DOWNLOAD -> {
+                runDownloads(picked = picked, status = EntryDownloadStatus.NOT_DOWNLOADED, downloads = downloads)
+            }
+
+            EntryBulkAction.DELETE_DOWNLOAD -> {
+                runDownloads(picked = picked, status = EntryDownloadStatus.DOWNLOADED, downloads = downloads)
+            }
+        }
+    }
+
     // J2K's "Remove after marked as read" deletes the downloads of chapters marked read, keeping bookmarked ones
     // unless "Remove bookmarked chapters" is on.
     private suspend fun markRead(
@@ -100,6 +148,19 @@ internal class EntryChapterActions(
         }
 
         return null
+    }
+
+    // Queued, downloading and failed picks keep their state: only the chapter menu cancels or retries them.
+    private suspend fun runDownloads(
+        picked: List<Chapter>,
+        status: EntryDownloadStatus,
+        downloads: Map<String, EntryChapterDownload>,
+    ) {
+        val paths = picked.map { chapter -> chapter.path }.filter { path -> downloads[path]?.status == status }
+        val action =
+            if (status == EntryDownloadStatus.DOWNLOADED) EntryDownloadAction.DELETE else EntryDownloadAction.DOWNLOAD
+
+        if (paths.isNotEmpty()) services.downloads.run(key = key, chapterPaths = paths, action = action)
     }
 
     private suspend fun bookmark(

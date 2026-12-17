@@ -122,6 +122,17 @@ class EntryViewModel(
         }
     }
 
+    /** Runs [action] on the picked chapters and ends the selection, as J2K's action mode closes after an action. */
+    fun onBulkAction(action: EntryBulkAction) {
+        val picked = _state.value
+
+        onEvent(EntrySelectionEvent.Cleared)
+        viewModelScope.launch {
+            chapterActions.runSelected(action = action, state = picked)
+            load()
+        }
+    }
+
     fun onListEvent(event: EntryListEvent) {
         val source = _state.value.source ?: return
 

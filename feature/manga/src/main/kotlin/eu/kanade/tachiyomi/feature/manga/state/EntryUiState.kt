@@ -27,8 +27,10 @@ data class EntryUiState(
     /** What [chapters] were built from, kept so a download change rebuilds them. */
     val source: EntrySource? = null,
     val downloads: Map<String, EntryChapterDownload> = emptyMap(),
+    val selection: EntrySelection = EntrySelection(),
 )
 
+@Suppress("CyclomaticComplexMethod") // One flat branch per event; each family has its own reducer.
 fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
     when (event) {
         is EntryEvent.Loaded -> {
@@ -82,6 +84,10 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
         is EntryHeaderEvent -> {
             reduceHeader(event)
         }
+
+        is EntrySelectionEvent -> {
+            reduceSelection(event)
+        }
     }
 
 private fun EntryUiState.refreshFinished(event: EntryEvent.RefreshFinished): EntryUiState =
@@ -110,5 +116,6 @@ private fun EntryUiState.rebuilt(): EntryUiState {
         readingTarget = list.readingTarget,
         listSettings = list.settings,
         scanlators = list.scanlators,
+        selection = selection.within(list.rows),
     )
 }

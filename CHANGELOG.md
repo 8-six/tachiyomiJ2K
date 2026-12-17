@@ -590,6 +590,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
+  drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and
   chapters the source no longer lists, the chapters library updates fetched, the next unread chapter
   of each work, library works by the date they were added, and removing all of a work's history. The

@@ -91,7 +91,7 @@ fun LibraryScreen(
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
     onEditCategories: (MediaKind) -> Unit = {},
-    onMigrate: (WorkKey) -> Unit = {},
+    onMigrate: (List<WorkKey>) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -112,7 +112,7 @@ fun LibraryScreen(
                 onEditCategories(state.selectedKind)
             } else if (event is LibraryEvent.MigrateClicked) {
                 viewModel.onEvent(LibraryEvent.SelectionCleared)
-                onMigrate(event.key)
+                onMigrate(event.keys)
             } else {
                 viewModel.onEvent(event)
             }

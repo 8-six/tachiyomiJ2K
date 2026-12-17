@@ -43,7 +43,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.categoryPicks
 import eu.kanade.tachiyomi.feature.library.state.isBulkEditable
 import eu.kanade.tachiyomi.feature.library.state.isShareable
-import eu.kanade.tachiyomi.feature.library.state.migrationKey
+import eu.kanade.tachiyomi.feature.library.state.migrationKeys
 
 private val BarHeight = 48.dp
 private val BarShape = RoundedCornerShape(24.dp)
@@ -194,7 +194,9 @@ internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit)
             ) {
                 LibraryMoveToCategoriesAction(picks = { categoryPicks() }, onEvent = onEvent)
                 LibraryRemoveAction(onEvent = onEvent)
-                migrationKey?.let { key -> LibraryMigrateAction(key = key, onEvent = onEvent) }
+                migrationKeys.takeIf { keys -> keys.isNotEmpty() }?.let { keys ->
+                    LibraryMigrateAction(onClick = { onEvent(LibraryEvent.MigrateClicked(keys)) })
+                }
             }
         }
     } else {

@@ -7,7 +7,6 @@ import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class LibraryMigrationTest {
@@ -23,20 +22,22 @@ class LibraryMigrationTest {
         )
 
     @Test
-    fun `one picked online work can migrate`() {
-        assertEquals(online, state.copy(selectedKeys = setOf(online)).migrationKey)
+    fun `picked online works can migrate`() {
+        assertEquals(listOf(online), state.copy(selectedKeys = setOf(online)).migrationKeys)
     }
 
     @Test
-    fun `a local work, several works or none cannot`() {
-        assertNull(state.copy(selectedKeys = setOf(local)).migrationKey)
-        assertNull(state.copy(selectedKeys = setOf(online, local)).migrationKey)
-        assertNull(state.migrationKey)
+    fun `local works are skipped as J2K does`() {
+        assertEquals(listOf(online), state.copy(selectedKeys = setOf(online, local)).migrationKeys)
+        assertEquals(emptyList<WorkKey>(), state.copy(selectedKeys = setOf(local)).migrationKeys)
+        assertEquals(emptyList<WorkKey>(), state.migrationKeys)
     }
 
     @Test
     fun `a pick whose work left the library cannot`() {
-        assertNull(state.copy(selectedKeys = setOf(WorkKey(sourceId = 1L, path = "/gone"))).migrationKey)
+        val gone = WorkKey(sourceId = 1L, path = "/gone")
+
+        assertEquals(emptyList<WorkKey>(), state.copy(selectedKeys = setOf(gone)).migrationKeys)
     }
 
     private fun entry(

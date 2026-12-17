@@ -3,13 +3,17 @@ package eu.kanade.tachiyomi.feature.library.state
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
 /**
- * The work J2K's selection "Migrate" would move: the one picked work, while its source is not the
- * local one. Several works wait for the batch migration screen.
+ * The works J2K's selection "Migrate" would move: every picked work still in the library whose source is not the
+ * local one, in pick order. J2K shows the action while any picked work is online and skips the local ones.
  */
-val LibraryUiState.migrationKey: WorkKey?
+val LibraryUiState.migrationKeys: List<WorkKey>
     get() {
-        val key = selectedKeys.singleOrNull() ?: return null
-        val entry = content?.run { entries.firstOrNull { candidate -> candidate.work.key == key } }
+        val online =
+            content
+                ?.entries
+                .orEmpty()
+                .filterNot { entry -> entry.details.source.isLocal }
+                .mapTo(HashSet()) { entry -> entry.work.key }
 
-        return key.takeIf { entry != null && !entry.details.source.isLocal }
+        return selectedKeys.filter { key -> key in online }
     }

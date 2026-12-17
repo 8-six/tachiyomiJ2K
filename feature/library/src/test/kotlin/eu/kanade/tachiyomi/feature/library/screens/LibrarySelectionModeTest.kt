@@ -268,11 +268,36 @@ class LibrarySelectionModeTest {
         show(state = selecting.copy(content = content), onEvent = events::add)
         composeRule.onNodeWithContentDescription("Migrate").performClick()
 
-        assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(key("Frieren"))), events)
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(listOf(key("Frieren")))), events)
     }
 
     @Test
-    fun `migrate is hidden while several works are picked`() {
+    fun `migrate sends every picked online work for the batch`() {
+        val events = mutableListOf<LibraryEvent>()
+        val picks = listOf("Frieren", "Dandadan")
+        val content =
+            LibraryContentData(
+                entries =
+                    picks.map { title ->
+                        LibraryEntry(
+                            work = Work(key = key(title), title = title, kind = MediaKind.MANGA, isFavorite = true),
+                            chapters = emptyList(),
+                            details = LibraryDetails(category = reading),
+                        )
+                    },
+            )
+
+        show(
+            state = selecting.copy(content = content, selectedKeys = picks.mapTo(LinkedHashSet(), ::key)),
+            onEvent = events::add,
+        )
+        composeRule.onNodeWithContentDescription("Migrate").performClick()
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(picks.map(::key))), events)
+    }
+
+    @Test
+    fun `migrate is hidden while no picked work is in an online source`() {
         show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))))
 
         composeRule.onNodeWithContentDescription("Migrate").assertDoesNotExist()

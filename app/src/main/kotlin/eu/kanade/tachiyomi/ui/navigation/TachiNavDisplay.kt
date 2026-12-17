@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
+import eu.kanade.tachiyomi.feature.migration.screens.BatchMigrationScreen
 import eu.kanade.tachiyomi.feature.migration.screens.MigrationScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
@@ -255,7 +256,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),
             onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
-            onMigrate = { key -> backStack.add(MigrationRoute(sourceId = key.sourceId, path = key.path)) },
+            onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
         )
     }
 
@@ -398,6 +399,15 @@ private fun EntryProviderScope<NavKey>.migrationEntry(
                     backStack.removeLastOrNull()
                 }
             },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<BatchMigrationRoute> { route ->
+        BatchMigrationScreen(
+            viewModel = viewModel { (graph as MigrationGraph).migrationViewModelFactory.createBatch(route.keys) },
+            onDone = { backStack.removeLastOrNull() },
+            onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
         )
     }

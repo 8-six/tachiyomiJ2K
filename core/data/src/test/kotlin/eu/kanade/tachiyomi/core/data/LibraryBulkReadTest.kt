@@ -22,13 +22,13 @@ class LibraryBulkReadTest {
         withLibrary { database, editing, library ->
             seed(database)
 
-            val marks = editing.setWorksRead(keys = listOf(first, second, WorkKey(9L, "/missing")), read = true)
+            val marks = editing.bulk.setWorksRead(keys = listOf(first, second, WorkKey(9L, "/missing")), read = true)
 
             assertEquals(listOf("/a2", "/b1"), marks.map { mark -> mark.path })
             assertEquals(listOf(true, true), readStates(library, first))
             assertEquals(listOf(true), readStates(library, second))
 
-            editing.restoreChapterReads(marks)
+            editing.bulk.restoreChapterReads(marks)
 
             assertEquals(listOf(true, false), readStates(library, first))
             assertEquals(ReadingPosition.Page(3), checkNotNull(library.getWork(first)).chapters[1].position)
@@ -39,14 +39,14 @@ class LibraryBulkReadTest {
         withLibrary { database, editing, library ->
             seed(database)
 
-            val marks = editing.setWorksRead(keys = listOf(first), read = false)
+            val marks = editing.bulk.setWorksRead(keys = listOf(first), read = false)
             val chapters = checkNotNull(library.getWork(first)).chapters
 
             assertEquals(listOf("/a1"), marks.map { mark -> mark.path })
             assertEquals(listOf(false, false), chapters.map { chapter -> chapter.isRead })
             assertEquals(ReadingPosition.Page(0), chapters[0].position)
 
-            editing.restoreChapterReads(marks)
+            editing.bulk.restoreChapterReads(marks)
 
             assertEquals(ReadingPosition.Page(9), checkNotNull(library.getWork(first)).chapters[0].position)
         }

@@ -18,7 +18,7 @@ internal class LibraryBulkActions(
         keys: Set<WorkKey>,
         isRead: Boolean,
     ): LibraryNotice {
-        readMarks = editing.setWorksRead(keys = keys, read = isRead)
+        readMarks = editing.bulk.setWorksRead(keys = keys, read = isRead)
 
         return LibraryNotice.ReadMarked(id = ++noticeId, isRead = isRead)
     }
@@ -29,7 +29,7 @@ internal class LibraryBulkActions(
                 val marks = readMarks
 
                 readMarks = emptyList()
-                editing.restoreChapterReads(marks)
+                editing.bulk.restoreChapterReads(marks)
             }
         }
     }

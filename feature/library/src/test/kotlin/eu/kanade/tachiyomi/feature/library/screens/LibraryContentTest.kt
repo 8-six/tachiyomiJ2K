@@ -374,6 +374,34 @@ class LibraryContentTest {
     }
 
     @Test
+    @Config(qualifiers = "+night")
+    fun libraryAmoled() {
+        show(loaded, darkTheme = true, amoled = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun libraryFontScale13() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun libraryFontScale20() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun libraryPortuguese() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun libraryCompactGrid() {
         show(
             loaded
@@ -404,6 +432,7 @@ class LibraryContentTest {
     private fun show(
         state: LibraryUiState,
         darkTheme: Boolean = false,
+        amoled: Boolean = false,
         onEvent: (LibraryEvent) -> Unit = {},
         onEntryClick: (WorkKey) -> Unit = {},
         onBrowseClick: () -> Unit = {},
@@ -415,7 +444,7 @@ class LibraryContentTest {
                 LocalInspectionMode provides true,
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
-                TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false, amoled = amoled) {
                     LibraryContent(
                         state = state,
                         onEvent = onEvent,

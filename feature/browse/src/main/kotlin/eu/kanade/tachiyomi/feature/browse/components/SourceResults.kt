@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
@@ -65,6 +67,8 @@ internal fun SourceResults(
 ) {
     val gridState = rememberLazyGridState()
     val display = state.display
+    val onClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryClicked(item)) } }
+    val onLongClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryLongClicked(item)) } }
 
     NextPageTrigger(gridState = gridState, state = state, onEvent = onEvent)
 
@@ -93,9 +97,21 @@ internal fun SourceResults(
                 val itemModifier = Modifier.testTag(sourceEntryTag(entry.item.key.path))
 
                 if (display.isList) {
-                    SourceListItem(entry = entry, display = display, onEvent = onEvent, modifier = itemModifier)
+                    SourceListItem(
+                        entry = entry,
+                        display = display,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                        modifier = itemModifier,
+                    )
                 } else {
-                    SourceGridItem(entry = entry, display = display, onEvent = onEvent, modifier = itemModifier)
+                    SourceGridItem(
+                        entry = entry,
+                        display = display,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                        modifier = itemModifier,
+                    )
                 }
             }
 

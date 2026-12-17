@@ -61,6 +61,18 @@ class SourceSearchHistoryTest {
         }
 
     @Test
+    fun `global search lists every recent search, filters included, and records one with no source`() =
+        runTest {
+            history.record(query = "", filters = listOf(SavedFilter.CheckBox("Completed", true)), sourceId = SOURCE)
+            history.record(query = "blue", filters = emptyList(), sourceId = null)
+
+            val recent = history.lists(sourceId = null).first().recent
+
+            assertEquals(listOf("blue", ""), recent.map { entry -> entry.query })
+            assertEquals(listOf(null, SOURCE), recent.map { entry -> entry.sourceId })
+        }
+
+    @Test
     fun `a saved search shows on other sources only when asked to and replaces one of the same name`() =
         runTest {
             val draft = SearchHistoryEntry(id = 0L, query = "blue", sourceId = SOURCE)

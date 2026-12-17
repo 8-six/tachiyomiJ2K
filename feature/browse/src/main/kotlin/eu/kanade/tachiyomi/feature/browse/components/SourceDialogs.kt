@@ -42,22 +42,23 @@ private val CheckGap = 8.dp
 @Composable
 internal fun SourceRemoveDialog(
     item: CatalogItem,
-    onEvent: (SourceEvent) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceEvent.RemovalDismissed) },
+        onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.source_remove_title)) },
         text = { Text(text = item.title) },
         confirmButton = {
             TextButton(
-                onClick = { onEvent(SourceEvent.RemovalConfirmed) },
+                onClick = onConfirm,
                 modifier = Modifier.testTag(SOURCE_REMOVE_CONFIRM_TAG),
             ) {
                 Text(text = stringResource(R.string.source_remove))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(SourceEvent.RemovalDismissed) }) {
+            TextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.source_cancel))
             }
         },
@@ -110,12 +111,13 @@ internal fun SourceSaveSearchDialog(onEvent: (SourceEvent) -> Unit) {
 @Composable
 internal fun SourceCategoryDialog(
     pick: SourceCategoryPick,
-    onEvent: (SourceEvent) -> Unit,
+    onPick: (Set<String>) -> Unit,
+    onDismiss: () -> Unit,
 ) {
     var picked by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     TachiAlertDialog(
-        onDismissRequest = { onEvent(SourceEvent.CategoryPickDismissed) },
+        onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.source_categories_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -130,14 +132,14 @@ internal fun SourceCategoryDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onEvent(SourceEvent.CategoriesPicked(picked.toSet())) },
+                onClick = { onPick(picked.toSet()) },
                 modifier = Modifier.testTag(SOURCE_CATEGORIES_CONFIRM_TAG),
             ) {
                 Text(text = stringResource(R.string.source_categories_add))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(SourceEvent.CategoryPickDismissed) }) {
+            TextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.source_cancel))
             }
         },

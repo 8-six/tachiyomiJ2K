@@ -1,0 +1,47 @@
+package eu.kanade.tachiyomi.feature.browse.components
+
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalResources
+import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.SourceNotice
+
+/** Shows [notice] once in [snackbar]; a removal offers J2K's Undo. */
+@Composable
+internal fun SourceNoticeEffect(
+    notice: SourceNotice,
+    snackbar: SnackbarHostState,
+    onShow: () -> Unit,
+    onUndo: () -> Unit,
+) {
+    val resources = LocalResources.current
+    val latestOnShow by rememberUpdatedState(onShow)
+    val latestOnUndo by rememberUpdatedState(onUndo)
+
+    LaunchedEffect(notice) {
+        latestOnShow()
+
+        val message =
+            when (notice) {
+                SourceNotice.ADDED -> R.string.source_added
+                SourceNotice.REMOVED -> R.string.source_removed
+                SourceNotice.SOME_FILTERS_NOT_APPLIED -> R.string.source_some_filters
+                SourceNotice.NO_FILTERS_APPLIED -> R.string.source_no_filters
+            }
+
+        val action = resources.getString(R.string.browse_undo).takeIf { notice == SourceNotice.REMOVED }
+        val result =
+            snackbar.showSnackbar(
+                message = resources.getString(message),
+                actionLabel = action,
+                duration = SnackbarDuration.Short,
+            )
+
+        if (result == SnackbarResult.ActionPerformed) latestOnUndo()
+    }
+}

@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -26,7 +24,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,14 +43,15 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogState
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceFilterSheet
+import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryActions
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryList
 import eu.kanade.tachiyomi.feature.browse.components.SourceModeToolbar
+import eu.kanade.tachiyomi.feature.browse.components.SourceNoticeEffect
 import eu.kanade.tachiyomi.feature.browse.components.SourceRemoveDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceResults
 import eu.kanade.tachiyomi.feature.browse.components.SourceSaveSearchDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceTopBar
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
-import eu.kanade.tachiyomi.feature.browse.state.SourceNotice
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceViewModel
 import kotlinx.coroutines.flow.mapNotNull
@@ -104,7 +102,15 @@ fun SourceContent(
 ) {
     val snackbar = remember { SnackbarHostState() }
 
-    state.notice?.let { notice -> NoticeEffect(notice = notice, snackbar = snackbar, onEvent = onEvent) }
+    state.notice?.let { notice ->
+        SourceNoticeEffect(
+            notice = notice,
+            snackbar = snackbar,
+            onShow = { onEvent(SourceEvent.NoticeShown) },
+            onUndo = { onEvent(SourceEvent.RemovalUndone) },
+        )
+    }
+
     BackHandler(enabled = state.isSearchOpen) { onEvent(SourceEvent.SearchClosed) }
 
     Scaffold(
@@ -167,7 +173,18 @@ private fun SourceBody(
         }
 
         state.isHistoryShown -> {
-            SourceHistoryList(history = state.history, onEvent = onEvent, contentPadding = padding)
+            SourceHistoryList(
+                history = state.history,
+                actions =
+                    remember(onEvent) {
+                        SourceHistoryActions(
+                            onClick = { entry -> onEvent(SourceEvent.HistoryEntryClicked(entry)) },
+                            onRemove = { entry -> onEvent(SourceEvent.HistoryEntryRemoved(entry)) },
+                            onClear = { onEvent(SourceEvent.HistoryCleared) },
+                        )
+                    },
+                contentPadding = padding,
+            )
         }
 
         hasResults -> {
@@ -203,40 +220,20 @@ private fun SourceOverlays(
 
     if (state.saveDraft != null) SourceSaveSearchDialog(onEvent = onEvent)
 
-    state.removal?.let { item -> SourceRemoveDialog(item = item, onEvent = onEvent) }
+    state.removal?.let { item ->
+        SourceRemoveDialog(
+            item = item,
+            onConfirm = { onEvent(SourceEvent.RemovalConfirmed) },
+            onDismiss = { onEvent(SourceEvent.RemovalDismissed) },
+        )
+    }
 
-    state.categoryPick?.let { pick -> SourceCategoryDialog(pick = pick, onEvent = onEvent) }
-}
-
-@Composable
-private fun NoticeEffect(
-    notice: SourceNotice,
-    snackbar: SnackbarHostState,
-    onEvent: (SourceEvent) -> Unit,
-) {
-    val resources = LocalResources.current
-    val latestOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(notice) {
-        latestOnEvent(SourceEvent.NoticeShown)
-
-        val message =
-            when (notice) {
-                SourceNotice.ADDED -> R.string.source_added
-                SourceNotice.REMOVED -> R.string.source_removed
-                SourceNotice.SOME_FILTERS_NOT_APPLIED -> R.string.source_some_filters
-                SourceNotice.NO_FILTERS_APPLIED -> R.string.source_no_filters
-            }
-
-        val action = resources.getString(R.string.browse_undo).takeIf { notice == SourceNotice.REMOVED }
-        val result =
-            snackbar.showSnackbar(
-                message = resources.getString(message),
-                actionLabel = action,
-                duration = SnackbarDuration.Short,
-            )
-
-        if (result == SnackbarResult.ActionPerformed) latestOnEvent(SourceEvent.RemovalUndone)
+    state.categoryPick?.let { pick ->
+        SourceCategoryDialog(
+            pick = pick,
+            onPick = { names -> onEvent(SourceEvent.CategoriesPicked(names)) },
+            onDismiss = { onEvent(SourceEvent.CategoryPickDismissed) },
+        )
     }
 }
 

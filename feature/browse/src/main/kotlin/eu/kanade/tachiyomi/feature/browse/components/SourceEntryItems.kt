@@ -37,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
+import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
-import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 
 // J2K's uniform cover is 15 wide by 22 tall, and it dims the cover of a work already in the library.
 private const val COVER_ASPECT = 15f / 22f
@@ -63,14 +63,15 @@ private val BadgePadding = 4.dp
 internal fun SourceGridItem(
     entry: CatalogEntry,
     display: SourceDisplay,
-    onEvent: (SourceEvent) -> Unit,
+    onClick: (CatalogItem) -> Unit,
+    onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier =
             modifier
                 .clip(MaterialTheme.shapes.large)
-                .entryClicks(entry = entry, onEvent = onEvent)
+                .entryClicks(entry = entry, onClick = onClick, onLongClick = onLongClick)
                 .padding(ItemPadding),
     ) {
         SourceCover(
@@ -120,7 +121,8 @@ internal fun SourceGridItem(
 internal fun SourceListItem(
     entry: CatalogEntry,
     display: SourceDisplay,
-    onEvent: (SourceEvent) -> Unit,
+    onClick: (CatalogItem) -> Unit,
+    onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
@@ -129,7 +131,7 @@ internal fun SourceListItem(
         modifier =
             modifier
                 .heightIn(min = ListMinHeight)
-                .entryClicks(entry = entry, onEvent = onEvent)
+                .entryClicks(entry = entry, onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = ListHorizontalPadding, vertical = ListVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(ListTextSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +174,8 @@ internal fun SourceListItem(
 @Composable
 private fun Modifier.entryClicks(
     entry: CatalogEntry,
-    onEvent: (SourceEvent) -> Unit,
+    onClick: (CatalogItem) -> Unit,
+    onLongClick: (CatalogItem) -> Unit,
 ): Modifier {
     val description =
         if (entry.isInLibrary) {
@@ -183,8 +186,8 @@ private fun Modifier.entryClicks(
 
     val longClickLabel =
         stringResource(if (entry.isInLibrary) R.string.source_remove_from_library else R.string.source_add_to_library)
-    val open = { onEvent(SourceEvent.EntryClicked(entry.item)) }
-    val toggleLibrary = { onEvent(SourceEvent.EntryLongClicked(entry.item)) }
+    val open = { onClick(entry.item) }
+    val toggleLibrary = { onLongClick(entry.item) }
 
     return combinedClickable(onClick = open, onLongClick = toggleLibrary)
         .clearAndSetSemantics {

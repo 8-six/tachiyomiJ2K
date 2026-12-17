@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
+import eu.kanade.tachiyomi.ui.browse.testGlobalSearchViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testLocalFoldersViewModel
 import eu.kanade.tachiyomi.ui.browse.testSourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourceViewModelFactory
@@ -309,6 +310,7 @@ private fun browseMember(
         "getLocalFoldersViewModel" -> testLocalFoldersViewModel(browsePreferences())
         "getSourceSettingsViewModelFactory" -> testSourceSettingsViewModelFactory()
         "getSourceViewModelFactory" -> testSourceViewModelFactory(browsePreferences(), sources)
+        "getGlobalSearchViewModelFactory" -> testGlobalSearchViewModelFactory(browsePreferences(), sources)
         else -> null
     }
 

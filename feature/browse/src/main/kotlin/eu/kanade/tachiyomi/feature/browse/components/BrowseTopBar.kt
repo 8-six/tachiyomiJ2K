@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,23 +42,29 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.browse.R
 
 const val BROWSE_SEARCH_TAG = "browse_search"
+const val BROWSE_GLOBAL_SEARCH_TAG = "browse_global_search"
 
 private val SearchCardShape = RoundedCornerShape(24.dp)
 private val SearchIconPadding = 12.dp
 
-/** The J2K Browse top bar: the big tab title that scrolls away and the floating search pill. */
+/**
+ * The J2K Browse top bar: the big tab title that scrolls away and the floating search pill. Typing filters the
+ * sources; the keyboard's search key or the arrow runs J2K's global search with the text.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BrowseTopBar(
     field: TextFieldState,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    onGlobalSearch: ((String) -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
         TachiCollapsingTitle(title = stringResource(R.string.browse_title), scrollBehavior = scrollBehavior)
         BrowseSearchCard(
             field = field,
+            onGlobalSearch = onGlobalSearch,
             actions = actions,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
         )
@@ -67,9 +74,22 @@ internal fun BrowseTopBar(
 @Composable
 private fun BrowseSearchCard(
     field: TextFieldState,
+    onGlobalSearch: ((String) -> Unit)?,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focusManager = LocalFocusManager.current
+    val search =
+        onGlobalSearch?.let { open ->
+            {
+                val query = field.text.toString().trim()
+
+                focusManager.clearFocus()
+
+                if (query.isNotEmpty()) open(query)
+            }
+        }
+
     Surface(
         modifier = modifier.heightIn(min = TachiTokens.TouchTarget),
         shape = SearchCardShape,
@@ -82,7 +102,11 @@ private fun BrowseSearchCard(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = SearchIconPadding).size(TachiTokens.Icon),
             )
-            BrowseSearchInput(field = field, modifier = Modifier.weight(1f))
+            BrowseSearchInput(
+                field = field,
+                onSearch = search ?: { focusManager.clearFocus() },
+                modifier = Modifier.weight(1f),
+            )
 
             if (field.text.isNotEmpty()) {
                 TachiIconButton(
@@ -90,6 +114,15 @@ private fun BrowseSearchCard(
                     contentDescription = stringResource(R.string.browse_search_clear),
                     onClick = { field.clearText() },
                 )
+
+                if (search != null) {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = stringResource(R.string.global_search_title),
+                        onClick = search,
+                        modifier = Modifier.testTag(BROWSE_GLOBAL_SEARCH_TAG),
+                    )
+                }
             }
 
             actions()
@@ -100,17 +133,16 @@ private fun BrowseSearchCard(
 @Composable
 private fun BrowseSearchInput(
     field: TextFieldState,
+    onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val focusManager = LocalFocusManager.current
-
     BasicTextField(
         state = field,
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { focusManager.clearFocus() },
+        onKeyboardAction = { onSearch() },
         modifier = modifier.testTag(BROWSE_SEARCH_TAG),
         decorator = { innerTextField ->
             Box(contentAlignment = Alignment.CenterStart) {

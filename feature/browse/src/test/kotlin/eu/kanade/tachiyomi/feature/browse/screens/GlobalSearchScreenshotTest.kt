@@ -1,0 +1,83 @@
+package eu.kanade.tachiyomi.feature.browse.screens
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchUiState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class GlobalSearchScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun globalSearchResultsLight() {
+        show(GlobalSearchContentTest.RESULTS)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun globalSearchResultsDark() {
+        show(GlobalSearchContentTest.RESULTS, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun globalSearchPartial() {
+        show(GlobalSearchContentTest.PARTIAL)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun globalSearchError() {
+        show(GlobalSearchContentTest.ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun globalSearchEmpty() {
+        show(GlobalSearchContentTest.EMPTY)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun globalSearchHistory() {
+        show(GlobalSearchContentTest.HISTORY)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun globalSearchFontScale13() {
+        show(GlobalSearchContentTest.ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun globalSearchPortuguese() {
+        show(GlobalSearchContentTest.PARTIAL)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        state: GlobalSearchUiState,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                GlobalSearchContent(state = state, onEvent = {}, onBack = {}, onSourceClick = { _, _ -> })
+            }
+        }
+    }
+}

@@ -44,8 +44,16 @@ internal class SourceTestFixture(
             sources = FakeBrowseSources(initial = emptyList(), packages = PACKAGES),
         )
 
-    fun viewModel(isLatest: Boolean = false): SourceViewModel =
-        SourceViewModel(sourceId = FakeSourceCatalog.SOURCE_ID, isLatest = isLatest, services = services)
+    fun viewModel(
+        isLatest: Boolean = false,
+        initialSearch: SearchHistoryEntry? = null,
+    ): SourceViewModel =
+        SourceViewModel(
+            sourceId = FakeSourceCatalog.SOURCE_ID,
+            isLatest = isLatest,
+            services = services,
+            initialSearch = initialSearch,
+        )
 
     override fun close() {
         driver.close()

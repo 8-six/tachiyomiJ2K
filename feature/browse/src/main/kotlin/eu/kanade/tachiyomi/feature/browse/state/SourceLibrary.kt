@@ -33,6 +33,13 @@ class SourceLibrary(
             .map { works -> works.mapNotNullTo(mutableSetOf()) { work -> work.key.takeIf { it.sourceId == sourceId } } }
             .distinctUntilChanged()
 
+    /** The library works of every source, for a global search. */
+    fun keys(): Flow<Set<WorkKey>> =
+        library
+            .getLibraryStream()
+            .map { works -> works.mapTo(mutableSetOf()) { work -> work.key } }
+            .distinctUntilChanged()
+
     /** Stores [item] outside the library, so its details screen finds it. */
     suspend fun remember(item: CatalogItem) {
         editing.storeBrowsedWorks(listOf(item.toBrowsedWork()))

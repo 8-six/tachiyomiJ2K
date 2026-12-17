@@ -93,4 +93,20 @@
     <string name="source_categories_add">Add</string>
     <string name="source_add_to_library">Add to library</string>
     <string name="source_remove_from_library">Remove from library</string>
+    <string name="global_search_title">Search all sources</string>
+    <string name="global_search_hint">Search all sources…</string>
+    <string name="global_search_pinned_only">Pinned only</string>
+    <string name="global_search_has_results">Has results</string>
+    <string name="global_search_open_source">Search in %1$s</string>
+    <string name="global_search_no_filters">No filters applied</string>
+    <string name="global_search_searching">Searching</string>
+    <string name="global_search_failed">Search failed</string>
+    <string name="global_search_failed_message">Search failed: %1$s</string>
+    <string name="global_search_empty_query_message">Type a title to look for it in every source at once.</string>
+    <string name="global_search_no_sources">No sources to search</string>
+    <string name="global_search_no_sources_message">Turn off Pinned only, or turn on more languages in Browse\'s Filter.</string>
+    <plurals name="global_search_progress">
+        <item quantity="one">%1$d of %2$d source searched</item>
+        <item quantity="other">%1$d of %2$d sources searched</item>
+    </plurals>
 </resources>

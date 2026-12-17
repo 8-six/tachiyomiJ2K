@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.feature.browse.BrowseClock
+import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.SourceCatalog
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
 import eu.kanade.tachiyomi.feature.browse.state.SourceLibrary
@@ -27,31 +28,46 @@ import org.robolectric.RuntimeEnvironment
 internal const val TEST_SOURCE_WORK = "Test work"
 
 /** Opens [TEST_BROWSE_SOURCE] over an empty in-memory library. */
-@Suppress("MissingUseCall") // The in-memory database outlives each ViewModel; the test process drops it.
-@OptIn(ExperimentalCoroutinesApi::class)
 internal fun testSourceViewModelFactory(
     preferences: Preferences,
     sources: List<BrowseSource>,
-): SourceViewModelFactory {
+): SourceViewModelFactory = SourceViewModelFactory(testSourceServices(preferences, sources))
+
+/** Searches [TEST_BROWSE_SOURCE] over an empty in-memory library. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun testGlobalSearchViewModelFactory(
+    preferences: Preferences,
+    sources: List<BrowseSource>,
+): GlobalSearchViewModelFactory =
+    GlobalSearchViewModelFactory(
+        services = testSourceServices(preferences, sources),
+        clock = BrowseClock { 0L },
+        dispatcher = UnconfinedTestDispatcher(),
+    )
+
+@Suppress("MissingUseCall") // The in-memory database outlives each ViewModel; the test process drops it.
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun testSourceServices(
+    preferences: Preferences,
+    sources: List<BrowseSource>,
+): SourceServices {
     val driver =
         AndroidSqliteDriver(schema = TachiDatabase.Schema, context = RuntimeEnvironment.getApplication(), name = null)
     val database = TachiDatabase(driver)
     val dispatcher = UnconfinedTestDispatcher()
 
-    return SourceViewModelFactory(
-        SourceServices(
-            catalogs = { sourceId -> TestSourceCatalog.takeIf { sourceId == TEST_BROWSE_SOURCE.id } },
-            library =
-                SourceLibrary(
-                    library = LibraryRepository(database, dispatcher),
-                    editing = LibraryEditingRepository(database, dispatcher),
-                    categories = CategoryRepository(database, dispatcher),
-                    preferences = preferences,
-                ),
-            history = SourceSearchHistory(preferences = preferences, clock = BrowseClock { 0L }),
-            preferences = preferences,
-            sources = fixedBrowseSources(sources),
-        ),
+    return SourceServices(
+        catalogs = { sourceId -> TestSourceCatalog.takeIf { sourceId == TEST_BROWSE_SOURCE.id } },
+        library =
+            SourceLibrary(
+                library = LibraryRepository(database, dispatcher),
+                editing = LibraryEditingRepository(database, dispatcher),
+                categories = CategoryRepository(database, dispatcher),
+                preferences = preferences,
+            ),
+        history = SourceSearchHistory(preferences = preferences, clock = BrowseClock { 0L }),
+        preferences = preferences,
+        sources = fixedBrowseSources(sources),
     )
 }
 

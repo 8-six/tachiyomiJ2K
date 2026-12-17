@@ -95,4 +95,21 @@
     <string name="source_categories_add">Adicionar</string>
     <string name="source_add_to_library">Adicionar à biblioteca</string>
     <string name="source_remove_from_library">Remover da biblioteca</string>
+    <string name="global_search_title">Pesquisar em todas as fontes</string>
+    <string name="global_search_hint">Pesquisar em todas as fontes…</string>
+    <string name="global_search_pinned_only">Só fixadas</string>
+    <string name="global_search_has_results">Com resultados</string>
+    <string name="global_search_open_source">Pesquisar em %1$s</string>
+    <string name="global_search_no_filters">Nenhum filtro aplicado</string>
+    <string name="global_search_searching">Pesquisando</string>
+    <string name="global_search_failed">A pesquisa falhou</string>
+    <string name="global_search_failed_message">A pesquisa falhou: %1$s</string>
+    <string name="global_search_empty_query_message">Digite um título para procurá-lo em todas as fontes de uma vez.</string>
+    <string name="global_search_no_sources">Nenhuma fonte para pesquisar</string>
+    <string name="global_search_no_sources_message">Desative Só fixadas ou ative mais idiomas no Filtro de Navegar.</string>
+    <plurals name="global_search_progress">
+        <item quantity="one">%1$d de %2$d fonte pesquisada</item>
+        <item quantity="many">%1$d de %2$d fontes pesquisadas</item>
+        <item quantity="other">%1$d de %2$d fontes pesquisadas</item>
+    </plurals>
 </resources>

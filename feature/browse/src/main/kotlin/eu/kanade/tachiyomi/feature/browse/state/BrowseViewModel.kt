@@ -91,7 +91,7 @@ class BrowseViewModel(
             }
 
             is BrowseEvent.SourceOpened -> {
-                recordLastUsed(event.source)
+                preferences.recordSourceUse(source = event.source, sources = sources, nowMillis = clock.now())
             }
 
             BrowseEvent.Retried -> {
@@ -128,26 +128,6 @@ class BrowseViewModel(
         }.catch { error ->
             logger.log(Level.WARNING, "Browse sources failed to load", error)
             _state.update { state -> state.copy(isLoading = false, hasError = true) }
-        }
-    }
-
-    private fun recordLastUsed(source: BrowseSource) {
-        val isIncognito =
-            preferences.incognitoMode().get() ||
-                sources.packageOf(source.id)?.let { pkgName -> pkgName in preferences.incognitoExtensions().get() } ==
-                true
-        val update =
-            BrowseSourcePreferences.recordLastUsed(
-                lastUsedSources = preferences.lastUsedSources().get(),
-                sourceId = source.id,
-                nowMillis = clock.now(),
-                isLocal = source.isLocal,
-                isIncognito = isIncognito,
-            )
-
-        if (update != null) {
-            preferences.lastUsedCatalogueSource().set(update.lastSourceId)
-            preferences.lastUsedSources().set(update.lastUsedSources)
         }
     }
 

@@ -16,15 +16,21 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.globalSearchOpenTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.GLOBAL_SEARCH_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.LOCAL_FOLDERS_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SCREEN_TAG
@@ -515,6 +521,43 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+    }
+
+    @Test
+    fun `browse's search opens global search, and a source's title opens that source with the query`() {
+        val graph = graphWithSources(listOf(TEST_BROWSE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.waitUntilAtLeastOneExists(hasText(TEST_BROWSE_SOURCE.name, substring = true), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performTextInput("work")
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performImeAction()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(GLOBAL_SEARCH_SCREEN_TAG).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+
+        composeRule.onNodeWithTag(globalSearchOpenTag(TEST_BROWSE_SOURCE.id)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SOURCE_SCREEN_TAG).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+        composeRule.onNode(hasTestTag(SOURCE_SEARCH_TAG) and hasText("work")).assertExists()
+
+        composeRule.onNodeWithContentDescription(string(BrowseR.string.browse_back)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(GLOBAL_SEARCH_SCREEN_TAG).assertExists()
     }
 
     @Test

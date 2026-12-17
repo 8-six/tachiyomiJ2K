@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.screens.BrowseScreen
+import eu.kanade.tachiyomi.feature.browse.screens.GlobalSearchScreen
 import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceSettingsScreen
@@ -31,6 +32,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
             onSourceSettingsClick = { source ->
                 backStack.add(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
+            onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
         )
     }
 
@@ -59,6 +61,26 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
         )
     }
 
+    sourceEntries(graph = graph, backStack = backStack)
+}
+
+// A source's own list and global search, which opens it with the query.
+private fun EntryProviderScope<NavKey>.sourceEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    entry<GlobalSearchRoute> { route ->
+        GlobalSearchScreen(
+            viewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) },
+            onBack = { backStack.removeLastOrNull() },
+            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onSourceClick = { source, search ->
+                backStack.add(SourceRoute(sourceId = source.id, name = source.name, search = search))
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
     entry<SourceRoute> { route ->
         SourceScreen(
             viewModel =
@@ -66,6 +88,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                     (graph as BrowseGraph).sourceViewModelFactory.create(
                         sourceId = route.sourceId,
                         isLatest = route.isLatest,
+                        initialSearch = route.search,
                     )
                 },
             onBack = { backStack.removeLastOrNull() },

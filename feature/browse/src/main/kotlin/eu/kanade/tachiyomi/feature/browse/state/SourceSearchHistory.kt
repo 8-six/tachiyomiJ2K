@@ -21,8 +21,11 @@ class SourceSearchHistory(
 ) {
     private val serializer = ListSerializer(SearchHistoryEntry.serializer())
 
-    /** The saved searches that show on [sourceId], then the recent searches that can run on it. */
-    fun lists(sourceId: Long): Flow<SourceSearchLists> =
+    /**
+     * The saved searches that show on [sourceId], then the recent searches that can run on it. Global search passes
+     * null: every recent search can run there, filters included, and only the saved searches shown on all sources.
+     */
+    fun lists(sourceId: Long?): Flow<SourceSearchLists> =
         combine(
             flow = preferences.browseSearchHistory().changes(),
             flow2 = preferences.savedSearches().changes(),
@@ -35,17 +38,20 @@ class SourceSearchHistory(
                         .sortedByDescending { entry -> entry.id },
                 recent =
                     decode(recent)
-                        .filter { entry -> entry.filters.isEmpty() || entry.sourceId == sourceId }
+                        .filter { entry -> sourceId == null || entry.filters.isEmpty() || entry.sourceId == sourceId }
                         .takeIf { isShown }
                         .orEmpty(),
             )
         }
 
-    /** Puts a search at the top of the history; the same query with the same filters moves up instead. */
+    /**
+     * Puts a search at the top of the history; the same query with the same filters moves up instead. [sourceId] is
+     * null for a global search.
+     */
     fun record(
         query: String,
         filters: List<SavedFilter>,
-        sourceId: Long,
+        sourceId: Long?,
     ) {
         val trimmed = query.trim()
         val isEmpty = trimmed.isBlank() && filters.isEmpty()

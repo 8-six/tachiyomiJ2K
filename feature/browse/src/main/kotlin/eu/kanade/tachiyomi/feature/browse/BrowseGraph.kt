@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.browse
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
+import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.feature.browse.state.SourceViewModelFactory
@@ -16,4 +17,5 @@ interface BrowseGraph {
     val localFoldersViewModel: LocalFoldersViewModel
     val sourceSettingsViewModelFactory: SourceSettingsViewModelFactory
     val sourceViewModelFactory: SourceViewModelFactory
+    val globalSearchViewModelFactory: GlobalSearchViewModelFactory
 }

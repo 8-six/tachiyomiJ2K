@@ -10,5 +10,7 @@ class SourceViewModelFactory(
     fun create(
         sourceId: Long,
         isLatest: Boolean,
-    ): SourceViewModel = SourceViewModel(sourceId = sourceId, isLatest = isLatest, services = services)
+        initialSearch: SearchHistoryEntry? = null,
+    ): SourceViewModel =
+        SourceViewModel(sourceId = sourceId, isLatest = isLatest, services = services, initialSearch = initialSearch)
 }

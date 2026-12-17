@@ -40,7 +40,7 @@ internal fun BrowseContentTypeChips(
     }
 }
 
-private fun SourceContentType.labelRes(): Int =
+internal fun SourceContentType.labelRes(): Int =
     when (this) {
         SourceContentType.ALL -> R.string.browse_kind_all
         SourceContentType.MANGA -> R.string.browse_kind_manga

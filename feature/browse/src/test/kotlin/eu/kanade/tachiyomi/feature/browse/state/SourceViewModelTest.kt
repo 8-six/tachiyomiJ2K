@@ -209,6 +209,35 @@ class SourceViewModelTest {
         }
 
     @Test
+    fun `a search handed over by global search runs at once with its filters and is not remembered again`() =
+        runTest(main.testDispatcher) {
+            val catalog = FakeSourceCatalog(filters = FILTERS)
+
+            SourceTestFixture(catalog = catalog, dispatcher = main.testDispatcher).use { fixture ->
+                val search =
+                    SearchHistoryEntry(
+                        id = 0L,
+                        query = "blue",
+                        filters = listOf(SavedFilter.CheckBox(name = "Completed", isChecked = true)),
+                        sourceId = FakeSourceCatalog.SOURCE_ID,
+                    )
+                val viewModel = fixture.viewModel(initialSearch = search)
+
+                advanceUntilIdle()
+
+                val call = fixture.source.calls.single()
+
+                assertEquals(CatalogSection.Search("blue"), call.section)
+                assertEquals(COMPLETED.copy(isChecked = true), call.filters[1])
+                assertEquals("/search-blue-1-1", viewModel.paths().first())
+                assertTrue(
+                    viewModel.state.value.history.recent
+                        .isEmpty(),
+                )
+            }
+        }
+
+    @Test
     fun `incognito mode remembers no search`() =
         withViewModel { fixture, viewModel ->
             fixture.preferences.incognitoExtensions().set(setOf(SourceTestFixture.PACKAGE))

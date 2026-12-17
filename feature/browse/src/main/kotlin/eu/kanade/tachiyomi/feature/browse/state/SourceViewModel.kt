@@ -28,6 +28,8 @@ class SourceViewModel(
     private val sourceId: Long,
     isLatest: Boolean,
     private val services: SourceServices,
+    /** A search to open with, from global search; its filters fit this source as a remembered search's do. */
+    initialSearch: SearchHistoryEntry? = null,
 ) : ViewModel() {
     private val catalog: SourceCatalog? = services.catalogs.catalog(sourceId)
     private val _state = MutableStateFlow(opened(sourceId = sourceId, catalog = catalog, isLatest = isLatest))
@@ -46,7 +48,9 @@ class SourceViewModel(
                     state.copy(isOpening = false, defaultFilters = defaults, appliedFilters = defaults)
                 }
 
-                restart()
+                val hasRun = initialSearch?.let { search -> runHistoryEntry(entry = search, isRecorded = false) }
+
+                if (hasRun != true) restart()
             }
 
             watchLibrary()
@@ -215,30 +219,35 @@ class SourceViewModel(
         restart()
     }
 
-    private fun runHistoryEntry(entry: SearchHistoryEntry) {
+    // Runs a remembered search; false when it has nothing this source can run, which J2K reports instead.
+    private fun runHistoryEntry(
+        entry: SearchHistoryEntry,
+        isRecorded: Boolean = true,
+    ): Boolean {
         val current = _state.value
         val (filters, result) = entry.filters.applyTo(current.defaultFilters, isStrict = entry.sourceId == sourceId)
+        val isRunnable = result != FilterApplyResult.NONE || entry.query.isNotBlank()
 
-        if (result == FilterApplyResult.NONE && entry.query.isBlank()) {
+        if (isRunnable) {
+            // A recent search moves to the top when it runs again; a saved one keeps its place.
+            if (isRecorded && entry.name == null) record(query = entry.query, filters = entry.filters)
+
+            _state.update { state ->
+                state.copy(
+                    query = entry.query,
+                    searchText = entry.query,
+                    isSearchOpen = entry.query.isNotBlank(),
+                    appliedFilters = filters,
+                    notice = SourceNotice.SOME_FILTERS_NOT_APPLIED.takeIf { result != FilterApplyResult.ALL },
+                )
+            }
+
+            restart()
+        } else {
             _state.update { it.copy(notice = SourceNotice.NO_FILTERS_APPLIED) }
-
-            return
         }
 
-        // A recent search moves to the top when it runs again; a saved one keeps its place.
-        if (entry.name == null) record(query = entry.query, filters = entry.filters)
-
-        _state.update { state ->
-            state.copy(
-                query = entry.query,
-                searchText = entry.query,
-                isSearchOpen = entry.query.isNotBlank(),
-                appliedFilters = filters,
-                notice = SourceNotice.SOME_FILTERS_NOT_APPLIED.takeIf { result != FilterApplyResult.ALL },
-            )
-        }
-
-        restart()
+        return isRunnable
     }
 
     private fun searchDraft(state: SourceUiState): SearchHistoryEntry =

@@ -40,8 +40,8 @@ const val BROWSE_SCREEN_TAG = "browse_screen"
 const val BROWSE_FILTER_TAG = "browse_filter_action"
 
 /**
- * What leaving Browse can lead to: a source, its latest titles, the filter screen, settings, local folders or a
- * source's own settings.
+ * What leaving Browse can lead to: a source, its latest titles, the filter screen, settings, local folders, a
+ * source's own settings or a global search.
  */
 @Suppress("LongParameterList") // The ViewModel and the ways out of the screen.
 @Composable
@@ -53,6 +53,7 @@ fun BrowseScreen(
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
+    onGlobalSearch: ((String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -65,6 +66,7 @@ fun BrowseScreen(
         modifier = modifier,
         onLocalFoldersClick = onLocalFoldersClick,
         onSourceSettingsClick = onSourceSettingsClick,
+        onGlobalSearch = onGlobalSearch,
     )
 }
 
@@ -80,6 +82,7 @@ fun BrowseContent(
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
+    onGlobalSearch: ((String) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -106,6 +109,7 @@ fun BrowseContent(
             BrowseTopBar(
                 field = searchField,
                 scrollBehavior = topBarScroll,
+                onGlobalSearch = onGlobalSearch,
                 actions = {
                     TachiIconButton(
                         icon = ImageVector.vectorResource(R.drawable.ic_rule_24dp),

@@ -31,7 +31,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
-import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceSearchLists
 
 const val SOURCE_HISTORY_TAG = "source_history"
@@ -47,14 +46,14 @@ private val RowGap = 16.dp
 @Composable
 internal fun SourceHistoryList(
     history: SourceSearchLists,
-    onEvent: (SourceEvent) -> Unit,
+    actions: SourceHistoryActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier.fillMaxSize().testTag(SOURCE_HISTORY_TAG), contentPadding = contentPadding) {
         if (history.saved.isNotEmpty()) {
             item(key = "saved_title") { SectionTitle(text = stringResource(R.string.source_history_saved)) }
-            entries(entries = history.saved, icon = R.drawable.ic_bookmark_outline_24dp, onEvent = onEvent)
+            entries(entries = history.saved, icon = R.drawable.ic_bookmark_outline_24dp, actions = actions)
         }
 
         if (history.recent.isNotEmpty()) {
@@ -64,13 +63,13 @@ internal fun SourceHistoryList(
                     TachiIconButton(
                         icon = Icons.Default.Delete,
                         contentDescription = stringResource(R.string.source_history_clear),
-                        onClick = { onEvent(SourceEvent.HistoryCleared) },
+                        onClick = actions.onClear,
                         modifier = Modifier.testTag(SOURCE_HISTORY_CLEAR_TAG),
                     )
                 }
             }
 
-            entries(entries = history.recent, icon = R.drawable.ic_history_24dp, onEvent = onEvent)
+            entries(entries = history.recent, icon = R.drawable.ic_history_24dp, actions = actions)
         }
     }
 }
@@ -78,10 +77,10 @@ internal fun SourceHistoryList(
 private fun LazyListScope.entries(
     entries: List<SearchHistoryEntry>,
     icon: Int,
-    onEvent: (SourceEvent) -> Unit,
+    actions: SourceHistoryActions,
 ) {
     items(items = entries, key = { entry -> sourceHistoryTag(entry) }) { entry ->
-        HistoryRow(entry = entry, icon = icon, onEvent = onEvent, modifier = Modifier.testTag(sourceHistoryTag(entry)))
+        HistoryRow(entry = entry, icon = icon, actions = actions, modifier = Modifier.testTag(sourceHistoryTag(entry)))
     }
 }
 
@@ -102,7 +101,7 @@ private fun SectionTitle(
 private fun HistoryRow(
     entry: SearchHistoryEntry,
     icon: Int,
-    onEvent: (SourceEvent) -> Unit,
+    actions: SourceHistoryActions,
     modifier: Modifier = Modifier,
 ) {
     val title = entry.name ?: entry.query.ifBlank { stringResource(R.string.source_history_filters_only) }
@@ -116,7 +115,7 @@ private fun HistoryRow(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
-                .clickable { onEvent(SourceEvent.HistoryEntryClicked(entry)) }
+                .clickable { actions.onClick(entry) }
                 .padding(start = RowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RowGap),
@@ -150,7 +149,7 @@ private fun HistoryRow(
         TachiIconButton(
             icon = Icons.Default.Close,
             contentDescription = stringResource(R.string.source_history_remove, title),
-            onClick = { onEvent(SourceEvent.HistoryEntryRemoved(entry)) },
+            onClick = { actions.onRemove(entry) },
         )
     }
 }

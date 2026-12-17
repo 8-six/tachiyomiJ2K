@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -19,6 +20,7 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
@@ -176,6 +178,20 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `the search key and the arrow open global search with the typed query`() {
+        val searches = mutableListOf<String>()
+
+        show(loaded, onGlobalSearch = { query -> searches += query })
+
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performTextInput(" frieren ")
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performImeAction()
+        composeRule.onNodeWithTag(BROWSE_GLOBAL_SEARCH_TAG).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("frieren", "frieren"), searches)
+    }
+
+    @Test
     fun `no sources shows the empty state`() {
         show(BrowseUiState(isLoading = false))
 
@@ -259,6 +275,7 @@ class BrowseContentTest {
         onFilterClick: () -> Unit = {},
         onSettingsClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
+        onGlobalSearch: ((String) -> Unit)? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -269,6 +286,7 @@ class BrowseContentTest {
                     onFilterClick = onFilterClick,
                     onSettingsClick = onSettingsClick,
                     onSourceSettingsClick = onSourceSettingsClick,
+                    onGlobalSearch = onGlobalSearch,
                 )
             }
         }

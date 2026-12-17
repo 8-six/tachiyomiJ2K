@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.data.WorkEditResult
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -38,6 +39,9 @@ class EntryViewModel(
         EntryFavorites(editing = editing, categories = services.categories, preferences = services.preferences)
     private var downloadsJob: Job? = null
     private var watchedPaths: Set<String>? = null
+
+    // Read once per open and after each edit: the cover's bytes stay out of the reload after every chapter action.
+    private var coverRevision: CoverRevision? = null
 
     val state: StateFlow<EntryUiState> = _state.asStateFlow()
 
@@ -96,6 +100,18 @@ class EntryViewModel(
             EntryWorkEvent.MessageShown -> {
                 onEvent(EntryEvent.MessageShown)
             }
+
+            EntryWorkEvent.CategoriesEditOpened -> {
+                withWork { work -> favorites.editPick(work) }
+            }
+
+            EntryWorkEvent.DescriptionToggled -> {
+                onEvent(EntryHeaderEvent.DescriptionToggled)
+            }
+
+            is EntryWorkEvent.CoverAccentRead -> {
+                onEvent(EntryHeaderEvent.CoverAccentRead(event.accent))
+            }
         }
     }
 
@@ -134,10 +150,11 @@ class EntryViewModel(
                 onEvent(EntryEvent.Missing)
             } else {
                 val preferences = services.preferences
+                val custom = editing.custom.info(key = key, withCover = false)
                 val source =
                     EntrySource(
                         entry = entry,
-                        title = editing.custom.info(key = key, withCover = false)?.title,
+                        title = custom?.title,
                         chapterFlags = metadata.chapterFlags,
                         scanlators =
                             ScanlatorSettings.fromStored(
@@ -147,6 +164,12 @@ class EntryViewModel(
                             ),
                         defaults = preferences.chapterDefaults(),
                         isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
+                        header =
+                            buildHeader(
+                                key = key,
+                                metadata = metadata,
+                                inputs = headerInputs(kind = entry.work.kind, custom = custom),
+                            ),
                     )
 
                 onEvent(EntryEvent.Loaded(source))
@@ -156,6 +179,36 @@ class EntryViewModel(
                 if (isOpening && (!metadata.isInitialized || entry.chapters.isEmpty())) refresh()
             }
         }
+    }
+
+    private suspend fun headerInputs(
+        kind: MediaKind,
+        custom: WorkCustomInfo?,
+    ): HeaderInputs {
+        val preferences = services.preferences
+        val revision =
+            coverRevision ?: CoverRevision(
+                value =
+                    if (custom?.hasCover ==
+                        true
+                    ) {
+                        editing.custom
+                            .info(key)
+                            ?.cover
+                            ?.run { bytes.size.toLong() }
+                    } else {
+                        null
+                    },
+            ).also { read -> coverRevision = read }
+
+        return HeaderInputs(
+            custom = custom,
+            coverRevision = revision.value,
+            sourceName = services.refresher.sourceName(key.sourceId),
+            hasCategories = services.categories.getLibraryCategories(kind).isNotEmpty(),
+            isCoverThemed = preferences.themeMangaDetails().get(),
+            isShowingImages = preferences.renderDescriptionImages().get(),
+        )
     }
 
     private fun refresh() {
@@ -258,7 +311,13 @@ class EntryViewModel(
 
         when (editing.custom.edit(key = key, info = info, cover = cover)) {
             WorkEditResult.SAVED -> {
-                _state.update { it.copy(edit = null) }
+                val isCoverChanged = cover != CoverChange.Keep
+
+                if (isCoverChanged) coverRevision = null
+                _state.update { state ->
+                    state.copy(edit = null, coverAccent = state.coverAccent.takeUnless { isCoverChanged })
+                }
+
                 load()
             }
 

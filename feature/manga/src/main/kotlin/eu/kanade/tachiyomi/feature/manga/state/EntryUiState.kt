@@ -10,6 +10,11 @@ data class EntryUiState(
     val title: String = "",
     val kind: MediaKind = MediaKind.MANGA,
     val isFavorite: Boolean = false,
+    val header: EntryHeader = EntryHeader(),
+    /** J2K opens the description folded; a tap unfolds it with every genre. */
+    val isDescriptionExpanded: Boolean = false,
+    /** The cover's main color, read once the cover loads; the screen takes its colors when the header asks. */
+    val coverAccent: Int? = null,
     val chapters: List<EntryChapterRow> = emptyList(),
     val readingTarget: EntryReadingTarget? = null,
     val listSettings: EntryListSettings = EntryListSettings(),
@@ -47,7 +52,7 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
         }
 
         is EntryEvent.RefreshFinished -> {
-            copy(isRefreshing = false, message = event.message ?: message)
+            refreshFinished(event)
         }
 
         is EntryEvent.CategoryPickOpened -> {
@@ -73,7 +78,24 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
         EntryEvent.MessageShown -> {
             copy(message = null)
         }
+
+        is EntryHeaderEvent -> {
+            reduceHeader(event)
+        }
     }
+
+private fun EntryUiState.refreshFinished(event: EntryEvent.RefreshFinished): EntryUiState =
+    copy(isRefreshing = false, message = event.message ?: message)
+
+private fun EntryUiState.reduceHeader(event: EntryHeaderEvent): EntryUiState =
+    when (event) {
+        EntryHeaderEvent.DescriptionToggled -> copy(isDescriptionExpanded = !isDescriptionExpanded)
+        is EntryHeaderEvent.CoverAccentRead -> copy(coverAccent = event.accent)
+    }
+
+/** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
+val EntryUiState.themeAccent: Int?
+    get() = coverAccent.takeIf { header.isCoverThemed }
 
 private fun EntryUiState.rebuilt(): EntryUiState {
     val source = source ?: return this
@@ -83,6 +105,7 @@ private fun EntryUiState.rebuilt(): EntryUiState {
         title = source.title ?: source.entry.work.title,
         kind = source.entry.work.kind,
         isFavorite = source.entry.work.isFavorite,
+        header = source.header,
         chapters = list.rows,
         readingTarget = list.readingTarget,
         listSettings = list.settings,

@@ -12,10 +12,11 @@ internal class FakeUpdateSource : LibraryUpdateSource {
     var details = SourceWorkDetails(title = "Blue Period")
     var chapters = emptyList<SourceChapter>()
     var calls = 0
+    var name: String? = "Fake"
 
     override fun isAvailable(sourceId: Long): Boolean = isInstalled
 
-    override fun sourceName(sourceId: Long): String = "Fake"
+    override fun sourceName(sourceId: Long): String? = name
 
     override suspend fun details(key: WorkKey): SourceWorkDetails {
         calls += 1

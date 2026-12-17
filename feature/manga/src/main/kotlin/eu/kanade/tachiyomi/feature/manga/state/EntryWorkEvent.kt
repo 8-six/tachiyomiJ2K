@@ -23,4 +23,15 @@ sealed interface EntryWorkEvent {
     data object LinkHandled : EntryWorkEvent
 
     data object MessageShown : EntryWorkEvent
+
+    /** J2K's long press on the favorite button, or "Edit categories" in its menu: the category sheet for this work. */
+    data object CategoriesEditOpened : EntryWorkEvent
+
+    /** A tap on the description or its More and Less buttons. */
+    data object DescriptionToggled : EntryWorkEvent
+
+    /** The cover loaded and [accent] is its main color, or null when it has none. */
+    data class CoverAccentRead(
+        val accent: Int?,
+    ) : EntryWorkEvent
 }

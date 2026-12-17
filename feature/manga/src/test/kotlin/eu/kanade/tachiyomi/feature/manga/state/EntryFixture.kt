@@ -58,12 +58,15 @@ internal class EntryFixture(
     }
 
     /** Marks the work as fetched once, so opening it does not refresh from the source. */
-    fun markInitialized() {
+    fun markInitialized(
+        artist: String? = null,
+        description: String? = null,
+    ) {
         queries.updateWorkFromSource(
             title = "Blue Period",
-            artist = null,
+            artist = artist,
             author = "Tsubasa Yamaguchi",
-            description = null,
+            description = description,
             status = 1L,
             thumbnail_url = "cover://blue",
             id = workId,

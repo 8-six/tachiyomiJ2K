@@ -36,6 +36,9 @@ class EntryRefresher(
         }
     }
 
+    /** The installed source's name, or null when it is missing. */
+    fun sourceName(sourceId: Long): String? = source.sourceName(sourceId)
+
     // J2K drops the exception class or HTTP prefix some sources put before ": ".
     private fun trimmedReason(message: String): String = if (": " in message) message.substringAfter(": ") else message
 }

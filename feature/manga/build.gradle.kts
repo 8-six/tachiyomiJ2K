@@ -18,11 +18,12 @@ dependencies {
     implementation(projects.core.preferences)
     implementation(projects.core.ui)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.coil.compose)
     implementation(libs.compose.material.icons.core)
+    implementation(libs.jsoup)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     testImplementation(projects.core.testing)
-    testImplementation(libs.coil.compose)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.sqldelight.sqlite.driver)
 }

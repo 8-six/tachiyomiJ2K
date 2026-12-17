@@ -57,4 +57,19 @@
     <string name="library_next_category">Próxima categoria</string>
     <string name="library_categories">Categorias</string>
     <string name="library_title_novels">Novels</string>
+    <string name="library_filter">Filtrar</string>
+    <string name="library_filter_not_started">Não iniciado</string>
+    <string name="library_filter_in_progress">Em progresso</string>
+    <string name="library_filter_unread">Não lido</string>
+    <string name="library_filter_read">Lido</string>
+    <string name="library_filter_downloaded">Baixado</string>
+    <string name="library_filter_not_downloaded">Não baixado</string>
+    <string name="library_filter_completed">Concluído</string>
+    <string name="library_filter_ongoing">Em andamento</string>
+    <string name="library_filter_bookmarked">Com marcador</string>
+    <string name="library_filter_not_bookmarked">Sem marcador</string>
+    <string name="library_filter_tracked">Monitorado</string>
+    <string name="library_filter_not_tracked">Não monitorado</string>
+    <string name="library_expand_all">Expandir todas as categorias</string>
+    <string name="library_collapse_all">Recolher todas as categorias</string>
 </resources>

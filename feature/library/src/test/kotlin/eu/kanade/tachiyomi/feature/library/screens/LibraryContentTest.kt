@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -27,8 +28,11 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
+import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
+import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -201,6 +205,20 @@ class LibraryContentTest {
         show(loaded.copy(sections = loaded.sections.take(1)))
 
         composeRule.onNodeWithContentDescription("Categories").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the filter button opens the filter sheet`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Filter").performClick()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_SHEET_TAG).assertExists()
+        composeRule.onNodeWithText("Unread").performClick()
+        composeRule.onNodeWithText("Collapse all categories").performClick()
+
+        assertTrue(LibraryEvent.FilterChanged(LibraryFilter(unread = UnreadFilter.INCLUDE)) in events)
+        assertTrue(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true) in events)
     }
 
     @Test

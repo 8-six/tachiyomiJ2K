@@ -64,6 +64,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-99  | feature:library      | Publication and tracking collapse keys use stable enum names                                 | correctness |
 | D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All               | feature     |
 | D-101 | feature:library      | Library badge shows the language code instead of a flag picture                              | limitation  |
+| D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1847,6 +1848,23 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: Tachi ships no flag pictures, and a code needs no picture per language.
 - **Evidence**: `LibraryItemsTest` screenshots (light, dark, font scale 2.0). No device run.
 - **Risk**: a user who reads flags faster than codes sees text in its place.
+
+### D-102 Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter
+
+- **J2K**: `FilterBottomSheet` is a persistent sheet under the library. Its peek height shows one
+  row of `FilterTagGroup` pills that scrolls sideways, and dragging it up shows `Group library by`,
+  `Expand all categories` and `Display options`. The tracked group appears only when a tracker is
+  signed in.
+- **Tachi**: the filter button beside the search card opens a Material 3 modal sheet. The same six
+  groups, in J2K's order, wrap onto as many lines as they need as Expressive connected toggle
+  buttons; picking one hides its other choice as J2K does. `Expand all categories` or `Collapse all
+  categories` and `Clear filters` follow below. The tracked group is always shown.
+- **Why**: a modal sheet does not cover the grid while the user scrolls, and wrapped groups show
+  every filter without a sideways scroll. Tracker sign-in is not part of the library state yet.
+- **Evidence**: `LibraryFilterSheetTest` (picking, clearing, expand button, light and dark
+  screenshots), `LibraryFilterGroupTest` and `LibraryContentTest`. No device run.
+- **Risk**: users who open the J2K sheet by dragging find no peeking sheet, and a user with no
+  tracker sees a tracked filter that matches nothing.
 
 ## core:novel
 

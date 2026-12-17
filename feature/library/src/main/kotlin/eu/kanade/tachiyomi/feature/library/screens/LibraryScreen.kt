@@ -24,9 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -48,6 +50,8 @@ import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryHopper
+import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
+import eu.kanade.tachiyomi.feature.library.components.LibraryFilterSheet
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
 import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
@@ -57,6 +61,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
 import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
+import eu.kanade.tachiyomi.feature.library.components.filterSheetState
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
@@ -175,7 +180,7 @@ fun LibraryContent(
     }
 }
 
-@Suppress("LongParameterList") // The top bar reads the state and sends search and import actions.
+@Suppress("LongParameterList") // The top bar reads the state and sends search, filter and import actions.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LibraryScreenTopBar(
@@ -186,6 +191,8 @@ private fun LibraryScreenTopBar(
     onEvent: (LibraryEvent) -> Unit,
     onImportClick: () -> Unit,
 ) {
+    var isFilterSheetShown by rememberSaveable { mutableStateOf(false) }
+
     LibraryTopBar(
         title = stringResource(state.selectedKind.libraryTitle()),
         search =
@@ -196,12 +203,22 @@ private fun LibraryScreenTopBar(
             ),
         scrollBehavior = scrollBehavior,
         actions = {
+            LibraryFilterButton(isActive = state.filter.isActive, onClick = { isFilterSheetShown = true })
             LibraryOverflowMenu(
                 isImportEnabled = state.importStatus != LibraryImportStatus.Running,
                 onImportClick = onImportClick,
             )
         },
     )
+
+    if (isFilterSheetShown) {
+        LibraryFilterSheet(
+            state = state.filterSheetState(),
+            onFilterChange = { filter -> onEvent(LibraryEvent.FilterChanged(filter)) },
+            onExpandAll = { expand -> onEvent(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = !expand)) },
+            onDismiss = { isFilterSheetShown = false },
+        )
+    }
 }
 
 @Composable

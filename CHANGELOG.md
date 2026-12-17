@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K library filters behind the filter button beside the search card: not started or in progress,
+  unread or read, downloaded, completed, bookmarked and tracked, as Material 3 Expressive connected
+  toggle buttons, with clear filters and expand or collapse all categories (D-102). The button turns
+  the primary color while a filter is on.
 - J2K library top bar: a big title that scrolls away and a floating search card that stays, with the
   section on screen as its subtitle. Typing searches the library, and the keyboard action saves the
   search in the history.

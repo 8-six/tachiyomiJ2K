@@ -1,0 +1,215 @@
+package eu.kanade.tachiyomi.feature.library.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.domain.library.FilterState
+import eu.kanade.tachiyomi.domain.library.LibraryFilter
+import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
+import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+
+const val LIBRARY_FILTER_SHEET_TAG = "library_filter_sheet"
+
+private val SheetEdge = 16.dp
+private val ChoiceGap = 8.dp
+
+/**
+ * What the J2K filter sheet shows: the filter groups, and whether every section is expanded so its
+ * expand or collapse button reads right. [areAllExpanded] is null when there is one section, as J2K
+ * hides the button then.
+ */
+@Immutable
+internal data class LibraryFilterSheetState(
+    val filter: LibraryFilter,
+    val areAllExpanded: Boolean?,
+)
+
+/** The J2K library filter sheet, opened from the filter button beside the search card. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun LibraryFilterSheet(
+    state: LibraryFilterSheetState,
+    onFilterChange: (LibraryFilter) -> Unit,
+    onExpandAll: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            ),
+    ) {
+        LibraryFilterSheetContent(state = state, onFilterChange = onFilterChange, onExpandAll = onExpandAll)
+    }
+}
+
+@Composable
+internal fun LibraryFilterSheetContent(
+    state: LibraryFilterSheetState,
+    onFilterChange: (LibraryFilter) -> Unit,
+    onExpandAll: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val filter = state.filter
+
+    Column(
+        modifier = modifier.fillMaxWidth().padding(bottom = SheetEdge).testTag(LIBRARY_FILTER_SHEET_TAG),
+        verticalArrangement = Arrangement.spacedBy(ChoiceGap),
+    ) {
+        FlowRow(
+            modifier = Modifier.padding(horizontal = SheetEdge),
+            horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
+            verticalArrangement = Arrangement.spacedBy(ChoiceGap),
+        ) {
+            LibraryFilterGroup.entries.forEach { group ->
+                LibraryFilterChoice(
+                    labels = group.labels(),
+                    choice = group.choiceIn(filter),
+                    onChoice = { choice -> onFilterChange(group.pick(filter, choice)) },
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.padding(horizontal = SheetEdge),
+            horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            state.areAllExpanded?.let { areAllExpanded ->
+                ExpandAllButton(areAllExpanded = areAllExpanded, onClick = onExpandAll)
+            }
+
+            if (filter.isActive) {
+                TextButton(onClick = { onFilterChange(LibraryFilter()) }) {
+                    Text(stringResource(R.string.library_clear_filters))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandAllButton(
+    areAllExpanded: Boolean,
+    onClick: (Boolean) -> Unit,
+) {
+    // J2K offers to expand while any section is folded, and to collapse once every one is open.
+    OutlinedButton(
+        onClick = { onClick(!areAllExpanded) },
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+    ) {
+        Icon(
+            imageVector = if (areAllExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+            contentDescription = null,
+            modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+        )
+        Text(
+            stringResource(if (areAllExpanded) R.string.library_collapse_all else R.string.library_expand_all),
+        )
+    }
+}
+
+/** The filter button beside the search card; it takes the primary color while a filter is on. */
+@Composable
+internal fun LibraryFilterButton(
+    isActive: Boolean,
+    onClick: () -> Unit,
+) {
+    val tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+
+    IconButton(onClick = onClick) {
+        Icon(
+            painter = painterResource(R.drawable.ic_filter_list_24dp),
+            contentDescription = stringResource(R.string.library_filter),
+            tint = tint,
+        )
+    }
+}
+
+// J2K hides the expand and collapse button when there is a single section to fold.
+internal fun LibraryUiState.filterSheetState(): LibraryFilterSheetState =
+    LibraryFilterSheetState(
+        filter = filter,
+        areAllExpanded = sections.takeIf { it.size > 1 }?.none { section -> section.isCollapsed },
+    )
+
+@Composable
+private fun LibraryFilterGroup.labels(): LibraryFilterLabels =
+    when (this) {
+        LibraryFilterGroup.UNREAD_PROGRESS -> {
+            filterLabels(first = R.string.library_filter_not_started, second = R.string.library_filter_in_progress)
+        }
+
+        LibraryFilterGroup.UNREAD -> {
+            filterLabels(first = R.string.library_filter_unread, second = R.string.library_filter_read)
+        }
+
+        LibraryFilterGroup.DOWNLOADED -> {
+            filterLabels(first = R.string.library_filter_downloaded, second = R.string.library_filter_not_downloaded)
+        }
+
+        LibraryFilterGroup.COMPLETED -> {
+            filterLabels(first = R.string.library_filter_completed, second = R.string.library_filter_ongoing)
+        }
+
+        LibraryFilterGroup.BOOKMARKED -> {
+            filterLabels(first = R.string.library_filter_bookmarked, second = R.string.library_filter_not_bookmarked)
+        }
+
+        LibraryFilterGroup.TRACKED -> {
+            filterLabels(first = R.string.library_filter_tracked, second = R.string.library_filter_not_tracked)
+        }
+    }
+
+@Composable
+private fun filterLabels(
+    first: Int,
+    second: Int,
+): LibraryFilterLabels = LibraryFilterLabels(first = stringResource(first), second = stringResource(second))
+
+@Preview
+@Composable
+private fun LibraryFilterSheetPreview() {
+    TachiTheme(dynamicColor = false) {
+        LibraryFilterSheetContent(
+            state =
+                LibraryFilterSheetState(
+                    filter = LibraryFilter(unread = UnreadFilter.INCLUDE, downloaded = FilterState.EXCLUDE),
+                    areAllExpanded = true,
+                ),
+            onFilterChange = {},
+            onExpandAll = {},
+        )
+    }
+}

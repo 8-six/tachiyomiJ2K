@@ -1,0 +1,72 @@
+package eu.kanade.tachiyomi.feature.reader.manga.state
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+
+private const val MAX_SCALE = 4f
+private const val DOUBLE_TAP_SCALE = 2f
+
+/** Pinch and double tap zoom of one paged item, panned within the zoomed page and reset by the next page. */
+@Stable
+class PageZoomState {
+    var scale by mutableFloatStateOf(1f)
+        private set
+    var offsetX by mutableFloatStateOf(0f)
+        private set
+    var offsetY by mutableFloatStateOf(0f)
+        private set
+
+    val isZoomed: Boolean
+        get() = scale > 1f
+
+    /** Zooms by [factor] around the viewer's center and keeps the page covering the viewer. */
+    fun zoomBy(
+        factor: Float,
+        width: Float,
+        height: Float,
+    ) {
+        scale = (scale * factor).coerceIn(minimumValue = 1f, maximumValue = MAX_SCALE)
+        panBy(dx = 0f, dy = 0f, width = width, height = height)
+    }
+
+    /** Pans by [dx] and [dy] and returns how far it moved horizontally, 0 once the page edge is reached. */
+    fun panBy(
+        dx: Float,
+        dy: Float,
+        width: Float,
+        height: Float,
+    ): Float {
+        val maxX = width * (scale - 1f) / 2f
+        val maxY = height * (scale - 1f) / 2f
+        val before = offsetX
+
+        offsetX = (offsetX + dx).coerceIn(minimumValue = -maxX, maximumValue = maxX)
+        offsetY = (offsetY + dy).coerceIn(minimumValue = -maxY, maximumValue = maxY)
+
+        return offsetX - before
+    }
+
+    /** J2K's double tap: zoom in toward the tapped point, or back out when already zoomed. */
+    fun toggle(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+    ) {
+        if (isZoomed) {
+            scale = 1f
+            offsetX = 0f
+            offsetY = 0f
+        } else {
+            scale = DOUBLE_TAP_SCALE
+            panBy(
+                dx = (width / 2f - x) * (DOUBLE_TAP_SCALE - 1f),
+                dy = (height / 2f - y) * (DOUBLE_TAP_SCALE - 1f),
+                width = width,
+                height = height,
+            )
+        }
+    }
+}

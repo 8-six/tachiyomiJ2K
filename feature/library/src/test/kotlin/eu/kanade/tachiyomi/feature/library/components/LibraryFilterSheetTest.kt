@@ -132,8 +132,7 @@ class LibraryFilterSheetTest {
                             filter = next
                             latest = next
                         },
-                        onExpandAll = {},
-                        onGroupByClick = {},
+                        actions = LibraryFilterSheetActions(),
                     )
                 }
             }
@@ -153,8 +152,7 @@ class LibraryFilterSheetTest {
                     LibraryFilterSheetContent(
                         state = state,
                         onFilterChange = {},
-                        onExpandAll = onExpandAll,
-                        onGroupByClick = onGroupByClick,
+                        actions = LibraryFilterSheetActions(onExpandAll = onExpandAll, onGroupByClick = onGroupByClick),
                     )
                 }
             }

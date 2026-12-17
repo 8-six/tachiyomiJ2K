@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
@@ -239,6 +240,22 @@ class LibraryContentTest {
 
         assertTrue(LibraryEvent.GroupingChanged(LibraryGrouping.TAG) in events)
         composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `display options swap the filter sheet for the display sheet`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Filter").performClick()
+        composeRule.onNodeWithText("Display options").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(LIBRARY_FILTER_SHEET_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
+        composeRule.onNodeWithText("List").performClick()
+
+        assertTrue(events.any { it is LibraryEvent.DisplaySettingsChanged && it.settings.layout == LibraryLayout.LIST })
     }
 
     @Test

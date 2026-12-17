@@ -60,8 +60,7 @@ internal data class LibraryFilterSheetState(
 internal fun LibraryFilterSheet(
     state: LibraryFilterSheetState,
     onFilterChange: (LibraryFilter) -> Unit,
-    onExpandAll: (Boolean) -> Unit,
-    onGroupByClick: () -> Unit,
+    actions: LibraryFilterSheetActions,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -72,12 +71,7 @@ internal fun LibraryFilterSheet(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
     ) {
-        LibraryFilterSheetContent(
-            state = state,
-            onFilterChange = onFilterChange,
-            onExpandAll = onExpandAll,
-            onGroupByClick = onGroupByClick,
-        )
+        LibraryFilterSheetContent(state = state, onFilterChange = onFilterChange, actions = actions)
     }
 }
 
@@ -85,8 +79,7 @@ internal fun LibraryFilterSheet(
 internal fun LibraryFilterSheetContent(
     state: LibraryFilterSheetState,
     onFilterChange: (LibraryFilter) -> Unit,
-    onExpandAll: (Boolean) -> Unit,
-    onGroupByClick: () -> Unit,
+    actions: LibraryFilterSheetActions,
     modifier: Modifier = Modifier,
 ) {
     val filter = state.filter
@@ -109,7 +102,7 @@ internal fun LibraryFilterSheetContent(
             }
         }
 
-        // J2K's second row: group by, expand or collapse, then clear once a filter is on.
+        // J2K's second row: group by, expand or collapse, display options, then clear once filtering.
         FlowRow(
             modifier = Modifier.padding(horizontal = SheetEdge),
             horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
@@ -118,12 +111,18 @@ internal fun LibraryFilterSheetContent(
             SheetActionButton(
                 icon = painterResource(R.drawable.ic_label_outline_24dp),
                 label = stringResource(R.string.library_group_by),
-                onClick = onGroupByClick,
+                onClick = actions.onGroupByClick,
             )
 
             state.areAllExpanded?.let { areAllExpanded ->
-                ExpandAllButton(areAllExpanded = areAllExpanded, onClick = onExpandAll)
+                ExpandAllButton(areAllExpanded = areAllExpanded, onClick = actions.onExpandAll)
             }
+
+            SheetActionButton(
+                icon = painterResource(R.drawable.ic_tune_24dp),
+                label = stringResource(R.string.library_display_options),
+                onClick = actions.onDisplayOptionsClick,
+            )
 
             if (filter.isActive) {
                 TextButton(onClick = { onFilterChange(LibraryFilter()) }) {
@@ -240,8 +239,7 @@ private fun LibraryFilterSheetPreview() {
                     areAllExpanded = true,
                 ),
             onFilterChange = {},
-            onExpandAll = {},
-            onGroupByClick = {},
+            actions = LibraryFilterSheetActions(),
         )
     }
 }

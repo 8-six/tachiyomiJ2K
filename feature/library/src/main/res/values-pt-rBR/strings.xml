@@ -80,4 +80,34 @@
     <string name="library_group_by_author">Autor</string>
     <string name="library_group_by_language">Idioma</string>
     <string name="library_group_by_none">Desagrupado</string>
+    <string name="library_display_options">Opções de exibição</string>
+    <string name="library_display_tab">Exibir</string>
+    <string name="library_badges_tab">Selos</string>
+    <string name="library_display_list">Lista</string>
+    <string name="library_display_compact_grid">Grade compacta</string>
+    <string name="library_display_comfortable_grid">Grade confortável</string>
+    <string name="library_display_cover_only_grid">Grade somente com capas</string>
+    <string name="library_display_grid_size">Tamanho da grade</string>
+    <!-- %1$d: number of covers in a grid row. -->
+    <plurals name="library_display_per_row">
+        <item quantity="one">%1$d por linha</item>
+        <item quantity="many">%1$d por linha</item>
+        <item quantity="other">%1$d por linha</item>
+    </plurals>
+    <string name="library_display_reset">Redefinir</string>
+    <string name="library_display_uniform_covers">Capas em grade uniformes</string>
+    <string name="library_display_staggered_grid">Usar grade intercalada</string>
+    <string name="library_display_staggered_needs_non_uniform">Desative \"Capas em grade uniformes\" para usar</string>
+    <string name="library_display_cover_outline">Mostrar contorno ao redor da capa</string>
+    <string name="library_display_compact_authors">Mostrar autores na grade compacta</string>
+    <string name="library_badge_unread_hidden">Ocultar selos de não lido</string>
+    <string name="library_badge_unread_dot">Mostrar selos de não lido</string>
+    <string name="library_badge_unread_count">Mostrar quantidade de não lido</string>
+    <string name="library_badge_language">Selos de idioma</string>
+    <string name="library_badge_source">Ícone da fonte</string>
+    <string name="library_badge_download">Selos de download</string>
+    <string name="library_badge_item_count">Mostrar o número de itens</string>
+    <string name="library_categories_dynamic_to_bottom">Mover categorias dinâmicas recolhidas para o final</string>
+    <string name="library_categories_dynamic_to_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
+    <string name="library_categories_empty_while_filtering">Mostrar categorias vazias enquanto filtra</string>
 </resources>

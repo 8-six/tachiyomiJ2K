@@ -77,4 +77,33 @@
     <string name="library_group_by_author">Author</string>
     <string name="library_group_by_language">Language</string>
     <string name="library_group_by_none">Ungrouped</string>
+    <string name="library_display_options">Display options</string>
+    <string name="library_display_tab">Display</string>
+    <string name="library_badges_tab">Badges</string>
+    <string name="library_display_list">List</string>
+    <string name="library_display_compact_grid">Compact grid</string>
+    <string name="library_display_comfortable_grid">Comfortable grid</string>
+    <string name="library_display_cover_only_grid">Cover-only grid</string>
+    <string name="library_display_grid_size">Grid size</string>
+    <!-- %1$d: number of covers in a grid row. -->
+    <plurals name="library_display_per_row">
+        <item quantity="one">%1$d per row</item>
+        <item quantity="other">%1$d per row</item>
+    </plurals>
+    <string name="library_display_reset">Reset</string>
+    <string name="library_display_uniform_covers">Uniform grid covers</string>
+    <string name="library_display_staggered_grid">Use staggered grid</string>
+    <string name="library_display_staggered_needs_non_uniform">Turn off \"Uniform grid covers\" to use this</string>
+    <string name="library_display_cover_outline">Show outline around covers</string>
+    <string name="library_display_compact_authors">Show authors in compact grid</string>
+    <string name="library_badge_unread_hidden">Hide unread badges</string>
+    <string name="library_badge_unread_dot">Show unread badges</string>
+    <string name="library_badge_unread_count">Show unread count</string>
+    <string name="library_badge_language">Language badges</string>
+    <string name="library_badge_source">Source icon</string>
+    <string name="library_badge_download">Download badges</string>
+    <string name="library_badge_item_count">Show number of items</string>
+    <string name="library_categories_dynamic_to_bottom">Move collapsed dynamic categories to bottom</string>
+    <string name="library_categories_dynamic_to_bottom_summary">When grouping library by sources, status, etc.</string>
+    <string name="library_categories_empty_while_filtering">Show empty categories while filtering</string>
 </resources>

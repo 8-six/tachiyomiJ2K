@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K `Display options` sheet from the filter sheet, with `Display`, `Badges` and `Categories` tabs:
+  layout, grid size with its per-row count, uniform, staggered and outlined covers, compact grid
+  authors, unread, language, source and download badges, item counts, and the dynamic and empty
+  category switches (D-104).
 - J2K `Group library by…` sheet from the filter sheet: categories, tag, sources, status, author,
   tracking status, language and ungrouped, with J2K's icons and the picked grouping as a filled pill
   (D-103).

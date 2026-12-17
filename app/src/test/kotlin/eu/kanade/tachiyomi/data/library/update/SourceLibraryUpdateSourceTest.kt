@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
+import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SChapter
@@ -24,7 +26,11 @@ class SourceLibraryUpdateSourceTest {
     private val source = FakeSource()
     private val registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(source)) }
     private val updateSource =
-        SourceLibraryUpdateSource(registry = registry, ioDispatcher = UnconfinedTestDispatcher())
+        SourceLibraryUpdateSource(
+            registry = registry,
+            localRoots = LocalRoots { emptyList() },
+            ioDispatcher = UnconfinedTestDispatcher(),
+        )
     private val key = WorkKey(sourceId = SOURCE_ID, path = "/manga/1")
 
     @Test
@@ -32,6 +38,7 @@ class SourceLibraryUpdateSourceTest {
         assertTrue(updateSource.isAvailable(SOURCE_ID))
         assertEquals("Fake", updateSource.sourceName(SOURCE_ID))
         assertFalse(updateSource.isAvailable(SOURCE_ID + 1))
+        assertTrue(updateSource.isAvailable(LocalSource.ID))
         assertNull(updateSource.sourceName(SOURCE_ID + 1))
     }
 

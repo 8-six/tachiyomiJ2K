@@ -10,24 +10,32 @@ import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
+import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /**
- * The installed sources as the library update reads them. The local source is not in [SourceRegistry], so its works
- * read as unavailable: J2K's update also only asks online sources.
+ * The installed sources as the library update reads them, plus the local source, which is not in [SourceRegistry]:
+ * J2K's update rescans local folders as it asks online sources.
  */
 @Inject
 @ContributesBinding(AppScope::class)
 class SourceLibraryUpdateSource(
     private val registry: SourceRegistry,
+    localRoots: LocalRoots,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : LibraryUpdateSource {
-    override fun isAvailable(sourceId: Long): Boolean = registry.get(sourceId) != null
+    private val localSource by lazy {
+        LocalSource(roots = localRoots, ioDispatcher = ioDispatcher)
+    }
 
-    override fun sourceName(sourceId: Long): String? = registry.get(sourceId)?.name
+    override fun isAvailable(sourceId: Long): Boolean = sourceId == LocalSource.ID || registry.get(sourceId) != null
+
+    override fun sourceName(sourceId: Long): String? =
+        if (sourceId == LocalSource.ID) localSource.name else registry.get(sourceId)?.name
 
     override suspend fun details(key: WorkKey): SourceWorkDetails =
         withContext(ioDispatcher) { source(key).getMangaDetails(key.toSManga()).toUpdateDetails() }
@@ -38,7 +46,11 @@ class SourceLibraryUpdateSource(
         }
 
     private fun source(key: WorkKey): Source =
-        checkNotNull(registry.get(key.sourceId)) { "Source ${key.sourceId} is not installed" }
+        if (key.sourceId == LocalSource.ID) {
+            localSource
+        } else {
+            checkNotNull(registry.get(key.sourceId)) { "Source ${key.sourceId} is not installed" }
+        }
 }
 
 private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }

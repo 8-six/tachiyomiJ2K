@@ -7,6 +7,13 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library can update itself: a scheduled or manual run, on WorkManager with the interval, Wi-Fi,
+  charging and battery rules and the category include and exclude lists, fetches each work's
+  chapters from its source (up to five sources at once, one work at a time per source) and its
+  details when new chapters arrive, then posts a notification of new chapters that opens Updates,
+  and one for errors. Local folders are rescanned too.
+- New chapters download on their own when "Download new chapters" is on and the work's categories
+  allow it, and downloads of chapters a source removed go when the preference asks for it.
 - J2K's confirmation before a selection read mark: Mark as read or unread in the selection menu
   first shows the picked covers stacked over "Mark all chapters as read?", and only Confirm marks
   them, still with Undo afterwards.
@@ -652,6 +659,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `SourceChapterSync` writes a source's chapter list in one transaction per work: new chapters get
+  staggered fetch dates, changed ones keep their reading state, and missing ones are deleted with
+  their history. `LibraryUpdater` picks works with J2K's category and skip rules and, when
+  cancelled, returns only the works that finished. New read-only update queries; no schema change.
 - `:core:domain` holds the library update contracts (source reads, chapter sync, request, progress
   and report), so the sync, the update engine and the worker can be built and tested apart.
 - The Compose stability check treats `LibrarySorting` as stable, since it holds only an enum and two

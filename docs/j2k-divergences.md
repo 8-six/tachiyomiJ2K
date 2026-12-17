@@ -2043,6 +2043,50 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: batch migration arrives with D6; until then a single pick reuses the existing migration
   screen instead of silently dropping the other picks.
 
+### D-114 Re-uploaded chapters keep only their read mark
+
+- **J2K**: a chapter removed and added back under a new path with the same number keeps its read
+  mark and fetch date, and is not announced as new.
+- **Tachi**: the same, and its bookmark and history do not follow; an empty genre list from the
+  source keeps the stored genres, and a blank cover URL counts as none sent.
+- **Why**: the contract has no way to say "no genres"; chapter title cleaning, number recognition,
+  "mark duplicate chapters read" and renaming downloads arrive with their own tasks.
+
+### D-115 A picked update skips the restrictions and reports missing sources
+
+- **J2K**: chapter updates of picked works still pass the skip rules, and works whose source is gone
+  are left out silently.
+- **Tachi**: picked works are updated whatever the rules, and a work whose source is not installed
+  is listed among the update errors.
+- **Why**: a pick is an explicit ask, and an error the user can see explains why a work never gets
+  new chapters.
+
+### D-116 Details refresh right after each work's chapters
+
+- **J2K**: details of works that got new chapters are refreshed in a pass at the end; a failure is
+  only logged.
+- **Tachi**: each work's details are refreshed after its own chapter sync; a failure shows among the
+  update errors while its new chapters stay.
+- **Why**: the work is written once while its source is already open, and nothing waits for a second
+  pass.
+
+### D-117 Update errors are a notification, not a log file
+
+- **J2K**: errors are written to a log file the notification opens; there is also a skipped-works
+  notification and a warning for very large queues.
+- **Tachi**: one notification lists the error count and reasons; there are no skipped or queue
+  warnings, cover icons, or mark-as-read and download actions yet.
+- **Why**: a file nobody opens adds storage access for little gain; the actions come with the
+  notification work in F2.
+
+### D-118 A running update takes no extra works
+
+- **J2K**: works added while an update runs join it.
+- **Tachi**: a manual request while one runs is queued after it, and an identical one is dropped;
+  stopping an automatic run moves it one interval later.
+- **Why**: WorkManager runs each request as its own work, which keeps cancellation and restarts
+  simple.
+
 ## core:novel
 
 ### D-121 Novel source failures use a typed exception instead of the plugin exception

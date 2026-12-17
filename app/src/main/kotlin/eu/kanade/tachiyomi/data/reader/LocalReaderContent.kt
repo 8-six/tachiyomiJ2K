@@ -79,8 +79,8 @@ internal class LocalReaderContent(
         }
     }
 
-    private companion object {
-        const val LOCAL_DIR = "local"
+    internal companion object {
+        private const val LOCAL_DIR = "local"
 
         fun localDirectories(application: Application): List<File> =
             listOfNotNull(

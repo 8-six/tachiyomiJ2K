@@ -1,12 +1,21 @@
 package eu.kanade.tachiyomi.di
 
+import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
+import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
+import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
+import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.data.reader.LocalReaderContent
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
+import eu.kanade.tachiyomi.source.local.LocalRoots
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * The core/data side of the library update. The source reader, notifier, downloads and starter bind themselves in
@@ -16,15 +25,31 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
 @BindingContainer
 @ContributesTo(AppScope::class)
 object LibraryUpdateBindings {
-    // B5 integration: construct the core/data LibraryChapterSync here (TachiDatabase and @IoDispatcher).
+    /** The folders the local source reads, the same ones the reader opens local chapters from. */
     @Provides
-    @SingleIn(AppScope::class)
-    fun provideLibraryChapterSync(): LibraryChapterSync = error("B5 integration: LibraryChapterSync is not wired yet")
+    fun provideLocalRoots(application: Application): LocalRoots =
+        LocalRoots { LocalReaderContent.localDirectories(application = application) }
 
-    // B5 integration: construct the core/data LibraryUpdateEngine here (its repository, LibraryUpdateSource,
-    // LibraryChapterSync and @IoDispatcher are all in the graph).
     @Provides
     @SingleIn(AppScope::class)
-    fun provideLibraryUpdateEngine(): LibraryUpdateEngine =
-        error("B5 integration: LibraryUpdateEngine is not wired yet")
+    fun provideLibraryChapterSync(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LibraryChapterSync = SourceChapterSync(database = database, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLibraryUpdateEngine(
+        database: TachiDatabase,
+        source: LibraryUpdateSource,
+        chapterSync: LibraryChapterSync,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LibraryUpdateEngine =
+        LibraryUpdater(
+            source = source,
+            chapterSync = chapterSync,
+            candidateReader = LibraryUpdateCandidateReader(database),
+            clock = System::currentTimeMillis,
+            ioDispatcher = ioDispatcher,
+        )
 }

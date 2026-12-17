@@ -2,6 +2,19 @@ package eu.kanade.tachiyomi.domain.browse.local
 
 /** The SAF trees added as Local roots, in the order the user added them. */
 object LocalFolders {
+    private const val SEPARATOR = '\n'
+
+    /** The `local_source_folders` preference value: one URI per line; blank lines are dropped. */
+    fun decode(stored: String): List<String> =
+        stored
+            .lineSequence()
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .distinct()
+            .toList()
+
+    fun encode(uris: List<String>): String = uris.joinToString(separator = SEPARATOR.toString())
+
     fun add(
         stored: List<String>,
         uri: String,

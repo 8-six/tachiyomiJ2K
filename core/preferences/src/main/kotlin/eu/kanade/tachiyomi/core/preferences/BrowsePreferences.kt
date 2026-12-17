@@ -34,4 +34,7 @@ interface BrowsePreferences {
     fun trustedExtensions(): Preference<Set<String>>
 
     fun extensionUpdatesCount(): Preference<Int>
+
+    /** Storage access tree URIs read by the local source, one per line, in the order they were added. */
+    fun localSourceFolders(): Preference<String>
 }

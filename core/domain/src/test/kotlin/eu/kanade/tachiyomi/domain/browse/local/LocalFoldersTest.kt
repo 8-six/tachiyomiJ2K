@@ -39,6 +39,18 @@ class LocalFoldersTest {
         assertTrue(LocalFolders.reconcile(stored = emptyList(), granted = setOf(FIRST)).isEmpty())
     }
 
+    @Test
+    fun `the stored value keeps the order and drops blank and repeated lines`() {
+        val stored = LocalFolders.encode(listOf(FIRST, SECOND))
+
+        assertEquals(listOf(FIRST, SECOND), LocalFolders.decode(stored))
+        assertEquals(
+            listOf(FIRST, SECOND),
+            LocalFolders.decode(listOf(FIRST, "", " $SECOND ", FIRST).joinToString("\n")),
+        )
+        assertTrue(LocalFolders.decode("").isEmpty())
+    }
+
     private companion object {
         const val FIRST = "content://com.android.externalstorage.documents/tree/primary%3AManga"
         const val SECOND = "content://com.android.externalstorage.documents/tree/1A2B-3C4D%3ABooks"

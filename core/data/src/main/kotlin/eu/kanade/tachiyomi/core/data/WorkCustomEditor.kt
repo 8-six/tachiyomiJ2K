@@ -11,12 +11,15 @@ import eu.kanade.tachiyomi.core.database.Work as WorkRow
 internal class WorkCustomEditor(
     private val queries: LibraryQueries,
 ) {
-    fun read(key: WorkKey): WorkCustomInfo? =
+    fun read(
+        key: WorkKey,
+        withCover: Boolean,
+    ): WorkCustomInfo? =
         queries.transactionWithResult {
             queries
                 .workByKey(source_id = key.sourceId, path = key.path)
                 .executeAsOneOrNull()
-                ?.let { row -> mapCustomInfo(queries = queries, workId = row.id, includeCovers = true) }
+                ?.let { row -> mapCustomInfo(queries = queries, workId = row.id, includeCovers = withCover) }
         }
 
     fun edit(

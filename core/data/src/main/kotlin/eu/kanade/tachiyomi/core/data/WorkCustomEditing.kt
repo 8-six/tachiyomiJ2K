@@ -12,10 +12,16 @@ class WorkCustomEditing internal constructor(
 ) {
     private val editor = WorkCustomEditor(queries)
 
-    /** The user's overrides of the work, with the custom cover bytes, or null when nothing is edited. */
-    suspend fun info(key: WorkKey): WorkCustomInfo? =
+    /**
+     * The user's overrides of the work, or null when nothing is edited. [withCover] false skips the cover
+     * bytes and keeps only [WorkCustomInfo.hasCover].
+     */
+    suspend fun info(
+        key: WorkKey,
+        withCover: Boolean = true,
+    ): WorkCustomInfo? =
         withContext(ioDispatcher) {
-            editor.read(key)
+            editor.read(key = key, withCover = withCover)
         }
 
     /** Only the custom cover bytes, for the image loader; null when the work has none. */

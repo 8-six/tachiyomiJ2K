@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K Edit entry, opened from the pencil on a work's screen. It edits the title, author, artist,
+  description, status and genres, each field hinting the source's value, and changes or resets the
+  cover from the photo picker. The new cover waits for Save, and a file over 4 MiB or one that is
+  not a picture is refused with a message instead of being saved.
 - J2K Edit categories, opened from Add/Edit categories in the library display sheet's Categories
   tab. It lists the open tab's categories under a Create new category row; a row's handle drags it
   to a new place, its buttons rename or delete it, and Delete asks first and offers Undo. A name

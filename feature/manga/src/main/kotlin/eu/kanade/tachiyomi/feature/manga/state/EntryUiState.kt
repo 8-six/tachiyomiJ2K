@@ -11,6 +11,7 @@ data class EntryUiState(
     val title: String = "",
     val kind: MediaKind = MediaKind.MANGA,
     val chapters: List<EntryChapterRow> = emptyList(),
+    val edit: WorkEditState? = null,
 )
 
 // The list shows the newest chapter first, the reverse of the reading order, as the J2K default sort does.
@@ -20,7 +21,7 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
             copy(
                 isLoading = false,
                 isMissing = false,
-                title = event.entry.work.title,
+                title = event.title ?: event.entry.work.title,
                 kind = event.entry.work.kind,
                 chapters =
                     orderedChapters(event.entry.chapters).asReversed().map { chapter ->

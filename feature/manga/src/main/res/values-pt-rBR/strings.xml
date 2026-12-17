@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="entry_migrate">Migrar</string>
+    <string name="entry_missing">Esta obra não está mais na biblioteca.</string>
+    <string name="entry_no_chapters">Sem capítulos. Para uma obra local, adicione os arquivos dos capítulos à pasta dela.</string>
+    <string name="entry_chapter_read">Lido</string>
+    <string name="entry_chapter_page">Página %1$d</string>
+    <string name="entry_chapter_started">Em andamento</string>
+    <string name="entry_edit">Editar</string>
+    <string name="entry_edit_dialog_title">Editar obra</string>
+    <string name="entry_edit_title">Título</string>
+    <string name="entry_edit_author">Autor</string>
+    <string name="entry_edit_artist">Artista</string>
+    <string name="entry_edit_description">Descrição</string>
+    <string name="entry_edit_status">Status</string>
+    <string name="entry_edit_genres">Gêneros</string>
+    <string name="entry_edit_add_genre">Adicionar gênero</string>
+    <string name="entry_edit_remove_genre">Remover %1$s</string>
+    <string name="entry_edit_reset_genres">Restaurar gêneros</string>
+    <string name="entry_edit_change_cover">Trocar capa</string>
+    <string name="entry_edit_reset_cover">Restaurar capa</string>
+    <string name="entry_edit_cover">Capa</string>
+    <string name="entry_edit_cover_too_large">Esta imagem passa de 4 MiB.</string>
+    <string name="entry_edit_cover_unreadable">Este arquivo não é uma imagem que dá para ler.</string>
+    <string name="entry_edit_save">Salvar</string>
+    <string name="entry_edit_cancel">Cancelar</string>
+    <string name="entry_status_unknown">Desconhecido</string>
+    <string name="entry_status_ongoing">Em andamento</string>
+    <string name="entry_status_completed">Completo</string>
+    <string name="entry_status_licensed">Licenciado</string>
+    <string name="entry_status_publishing_finished">Publicação finalizada</string>
+    <string name="entry_status_cancelled">Cancelado</string>
+    <string name="entry_status_on_hiatus">Em hiato</string>
+</resources>

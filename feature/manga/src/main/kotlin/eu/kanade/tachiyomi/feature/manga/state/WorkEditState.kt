@@ -1,0 +1,40 @@
+package eu.kanade.tachiyomi.feature.manga.state
+
+import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.cover.CustomCover
+
+/**
+ * The open edit dialog. [current] fills the fields, [source] gives what each field falls back to, and
+ * [cover] is the pending cover change, saved only with the rest.
+ */
+@Immutable
+data class WorkEditState(
+    val key: WorkKey,
+    val current: WorkEditFields,
+    val source: WorkEditFields,
+    val thumbnailUrl: String? = null,
+    val hasCustomCover: Boolean = false,
+    val coverRevision: Long = 0L,
+    val cover: CoverChange = CoverChange.Keep,
+    val coverProblem: CoverProblem? = null,
+)
+
+/** What the dialog's cover shows: a picked file, the stored custom cover or the source thumbnail. */
+val WorkEditState.coverModel: Any?
+    get() =
+        when (val change = cover) {
+            is CoverChange.Replace -> change.bytes
+            CoverChange.Remove -> thumbnailUrl
+            CoverChange.Keep -> if (hasCustomCover) CustomCover(key = key, revision = coverRevision) else thumbnailUrl
+        }
+
+/** Reset is offered while there is a picked file or a stored custom cover to drop. */
+val WorkEditState.isCoverResettable: Boolean
+    get() =
+        when (cover) {
+            is CoverChange.Replace -> true
+            CoverChange.Keep -> hasCustomCover
+            CoverChange.Remove -> false
+        }

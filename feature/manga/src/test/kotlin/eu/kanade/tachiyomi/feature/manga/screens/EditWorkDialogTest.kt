@@ -1,0 +1,167 @@
+package eu.kanade.tachiyomi.feature.manga.screens
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import coil3.annotation.ExperimentalCoilApi
+import coil3.asImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.PublicationStatus
+import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
+import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
+import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class EditWorkDialogTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val source =
+        WorkEditFields(
+            title = "Blue Period",
+            author = "Tsubasa Yamaguchi",
+            description = "A high school student finds painting.",
+            status = PublicationStatus.ONGOING.ordinal,
+            genres = listOf("Drama", "Art"),
+        )
+    private val edit =
+        WorkEditState(
+            key = WorkKey(sourceId = 1L, path = "/blue"),
+            current = source.copy(title = "Blue Period (edited)"),
+            source = source,
+            thumbnailUrl = "cover://blue",
+        )
+    private val events = mutableListOf<EntryEditEvent>()
+
+    @Test
+    fun `the edit action opens the editor`() {
+        show(EntryUiState(isLoading = false, title = "Blue Period"))
+
+        composeRule.onNodeWithContentDescription("Edit").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Opened), events)
+    }
+
+    @Test
+    fun `save sends the typed fields with a new genre`() {
+        show(EntryUiState(isLoading = false, title = "Blue Period", edit = edit))
+
+        composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
+        composeRule.onNode(hasSetTextAction() and hasText("Add genre")).performTextInput("Slice of life")
+        composeRule.onNodeWithContentDescription("Add genre").performClick()
+        composeRule.onNodeWithContentDescription("Remove Art").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        val expected = source.copy(title = "Ao", genres = listOf("Drama", "Slice of life"))
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Saved(expected)), events)
+    }
+
+    @Test
+    fun `reset cover is offered only when a custom cover is stored or picked`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(hasCustomCover = true)))
+
+        composeRule.onNodeWithText("Reset cover").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Change cover").assertIsEnabled()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverReset), events)
+    }
+
+    @Test
+    fun `reset cover is off without a custom cover`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(cover = CoverChange.Remove, hasCustomCover = true)))
+
+        composeRule.onNodeWithText("Reset cover").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a cover over the limit shows why it was refused`() {
+        show(EntryUiState(isLoading = false, edit = edit.copy(coverProblem = CoverProblem.TOO_LARGE)))
+
+        composeRule.onNodeWithText("This picture is over 4 MiB.").assertIsDisplayed()
+    }
+
+    @Test
+    fun editWorkDialog() {
+        showDialog(darkTheme = false)
+        composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun editWorkDialogDark() {
+        showDialog(darkTheme = true)
+        composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun editWorkDialogPtBr() {
+        showDialog(darkTheme = false, problem = CoverProblem.UNREADABLE)
+        composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
+    // Rendered on its own: a dialog over a pressed screen would capture the ripple behind the scrim.
+    @OptIn(ExperimentalCoilApi::class)
+    private fun showDialog(
+        darkTheme: Boolean,
+        problem: CoverProblem? = null,
+    ) {
+        val cover = Bitmap.createBitmap(10, 15, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
+
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
+            ) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    EditWorkDialog(
+                        state = edit.copy(coverProblem = problem),
+                        onPickCover = {},
+                        onEvent = {},
+                    )
+                }
+            }
+        }
+    }
+
+    private fun show(state: EntryUiState) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryContent(state = state, onChapterClick = {}, onMigrate = {}, onEditEvent = events::add)
+            }
+        }
+    }
+
+    private companion object {
+        const val COVER_COLOR = 0xFF3F6FB5.toInt()
+    }
+}

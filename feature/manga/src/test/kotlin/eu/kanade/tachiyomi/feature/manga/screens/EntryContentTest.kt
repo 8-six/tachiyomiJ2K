@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -110,10 +111,16 @@ class EntryContentTest {
         darkTheme: Boolean = false,
         onChapterClick: (String) -> Unit = {},
         onMigrate: () -> Unit = {},
+        onEditEvent: (EntryEditEvent) -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                EntryContent(state = state, onChapterClick = onChapterClick, onMigrate = onMigrate)
+                EntryContent(
+                    state = state,
+                    onChapterClick = onChapterClick,
+                    onMigrate = onMigrate,
+                    onEditEvent = onEditEvent,
+                )
             }
         }
     }

@@ -7,4 +7,30 @@
     <!-- %1$d: the page number where reading stopped. -->
     <string name="entry_chapter_page">Page %1$d</string>
     <string name="entry_chapter_started">In progress</string>
+    <string name="entry_edit">Edit</string>
+    <string name="entry_edit_dialog_title">Edit entry</string>
+    <string name="entry_edit_title">Title</string>
+    <string name="entry_edit_author">Author</string>
+    <string name="entry_edit_artist">Artist</string>
+    <string name="entry_edit_description">Description</string>
+    <string name="entry_edit_status">Status</string>
+    <string name="entry_edit_genres">Genres</string>
+    <string name="entry_edit_add_genre">Add genre</string>
+    <string name="entry_edit_reset_genres">Reset genres</string>
+    <string name="entry_edit_change_cover">Change cover</string>
+    <string name="entry_edit_reset_cover">Reset cover</string>
+    <string name="entry_edit_cover">Cover</string>
+    <string name="entry_edit_cover_too_large">This picture is over 4 MiB.</string>
+    <string name="entry_edit_cover_unreadable">This file isn\'t a picture that can be read.</string>
+    <string name="entry_edit_save">Save</string>
+    <string name="entry_edit_cancel">Cancel</string>
+    <string name="entry_status_unknown">Unknown</string>
+    <string name="entry_status_ongoing">Ongoing</string>
+    <string name="entry_status_completed">Completed</string>
+    <string name="entry_status_licensed">Licensed</string>
+    <string name="entry_status_publishing_finished">Publishing finished</string>
+    <string name="entry_status_cancelled">Cancelled</string>
+    <string name="entry_status_on_hiatus">On hiatus</string>
+    <!-- %1$s: the genre the button removes. -->
+    <string name="entry_edit_remove_genre">Remove %1$s</string>
 </resources>

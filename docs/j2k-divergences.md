@@ -2025,6 +2025,16 @@ WorkManager, notifications and the notified set are wired.
   `CategoriesContentTest`. No device run; the library update job that reads these lists is B5.
 - **Risk**: none known; the stored keys and their string ids are J2K's.
 
+### D-112 Edit entry covers the work's own fields only
+
+- **J2K**: Edit manga also pulls fields and covers from a tracker, pastes a cover from the clipboard
+  and resets the reading mode, and copies the picked cover into the cover cache folder.
+- **Tachi**: the dialog edits title, author, artist, description, status, genres and the cover. The
+  cover is stored in the database up to 4 MiB, the read stops past that size, and a value equal to
+  the source's is not stored, so later source updates still show.
+- **Why**: the tracker metadata sync and clipboard paste need their own data paths and stay as
+  follow-ups; a bounded cover in the database keeps backups and the library query in step.
+
 ## core:novel
 
 ### D-121 Novel source failures use a typed exception instead of the plugin exception

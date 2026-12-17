@@ -28,7 +28,7 @@ internal fun Project.configureQuality(composeRules: Boolean = false) {
     extensions.configure<DetektExtension> {
         buildUponDefaultConfig.set(true)
         allRules.set(true)
-        parallel.set(true)
+        parallel.set(false)
         failOnSeverity.set(FailOnSeverity.Info)
         config.setFrom(rootDir.file("config/detekt/detekt.yml"))
 

@@ -32,8 +32,10 @@ import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.feature.library.components.LibraryMarkReadDialog
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryChange
 import eu.kanade.tachiyomi.feature.library.state.LibraryContentData
+import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
@@ -210,13 +212,36 @@ class LibrarySelectionModeTest {
         composeRule.onNodeWithContentDescription("More selection actions").performClick()
         composeRule.onNodeWithText("Mark as unread").performClick()
         composeRule.onNodeWithText("Mark all chapters as unread?").assertExists()
-        // Lets the overflow button's ripple fade, so the capture does not depend on timing.
-        composeRule.mainClock.advanceTimeBy(RIPPLE_SETTLE_MILLIS)
-        composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNodeWithText("Cancel").performClick()
 
         composeRule.onNodeWithText("Mark all chapters as unread?").assertDoesNotExist()
         assertEquals(emptyList<LibraryEvent>(), events)
+    }
+
+    // Rendered on its own: over the screen, the overflow button's ripple would make the capture flaky.
+    @OptIn(ExperimentalCoilApi::class)
+    @Test
+    fun `the read mark dialog stacks the picked covers`() {
+        val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
+
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
+            ) {
+                TachiTheme(dynamicColor = false) {
+                    LibraryMarkReadDialog(
+                        isRead = true,
+                        covers = LibraryCovers(listOf("Blue Period", "Frieren", "Dandadan").map(::entry)),
+                        onConfirm = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Mark all chapters as read?").assertExists()
+        composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test
@@ -321,7 +346,6 @@ class LibrarySelectionModeTest {
         )
 
     private companion object {
-        const val RIPPLE_SETTLE_MILLIS = 1_000L
         const val COVER_COLOR = 0xFF3F6FB5.toInt()
     }
 }

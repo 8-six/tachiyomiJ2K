@@ -66,6 +66,7 @@ include(
     ":feature:reader:manga",
     ":feature:reader:novel",
     ":feature:reader:shared",
+    ":feature:recents",
     ":feature:settings",
     ":feature:webview",
     ":microbenchmark",

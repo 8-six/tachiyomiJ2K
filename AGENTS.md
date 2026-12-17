@@ -53,44 +53,45 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 
 ## Modules
 
-| Path                                                                   | Gradle path              | Content                                                                              |
-| ---------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
-| `app`                                                                  | `:app`                   | `App` (Application), `MainActivity`, Metro graph, Navigation 3 shell, main ViewModel |
-| `core/designsystem`                                                    | `:core:designsystem`     | `TachiTheme`: dynamic color, typography, shapes                                      |
-| `benchmark`                                                            | `:benchmark`             | Macrobenchmarks and the baseline profile generator (device only)                     |
-| `tools/ktlint-rules`                                                   | `:tools:ktlint-rules`    | Custom ktlint ruleset `tachi`: blank-line, class-member-order and overload rules     |
-| `microbenchmark`                                                       | `:microbenchmark`        | JVM microbenchmark sample (kotlinx-benchmark)                                        |
-| `build-logic`                                                          | included build           | Convention plugins                                                                   |
-| `core/network`                                                         | `:core:network`          | OkHttp client, DNS-over-HTTPS, cookies, Cloudflare handling                          |
-| `core/backup`                                                          | `:core:backup`           | Legacy J2K backup codec and library backup snapshots                                 |
-| `core/data`                                                            | `:core:data`             | SQLDelight repositories, file preferences, reading progress and restore              |
-| `core/database`                                                        | `:core:database`         | SQLDelight schema, migrations and queries                                            |
-| `core/domain`                                                          | `:core:domain`           | Domain models and library, catalog, session and migration logic                      |
-| `core/preferences`                                                     | `:core:preferences`      | Typed preferences, J2K keys and defaults, source preferences, typed snapshots        |
-| `core/ui`                                                              | `:core:ui`               | Shared Compose components, cover images, cover palette and UI states                 |
-| `core/common`                                                          | none yet                 | Placeholder                                                                          |
-| `core/testing`                                                         | `:core:testing`          | JUnit Jupiter main dispatcher extension for coroutine tests                          |
-| `core/novel`                                                           | `:core:novel`            | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
-| `core/extension`                                                       | `:core:extension`        | Extension loading, installing and trust                                              |
-| `core/download`                                                        | `:core:download`         | Download layout, index, queue, downloader and offline reading for manga and novel    |
-| `core/track`                                                           | `:core:track`            | Tracker clients, OAuth and sync of the nine J2K trackers, as a pure JVM module       |
-| `feature/library`                                                      | `:feature:library`       | Library list and backup import                                                       |
-| `feature/updates`, `feature/history`, `feature/browse`, `feature/more` | none yet                 | Placeholders                                                                         |
-| `feature/manga`                                                        | `:feature:manga`         | Entry details and chapter list                                                       |
-| `feature/reader/manga`                                                 | `:feature:reader:manga`  | Manga reader: paged viewer over local pages                                          |
-| `feature/reader/novel`                                                 | `:feature:reader:novel`  | Novel reader: text view over local EPUB content                                      |
-| `feature/reader/shared`                                                | `:feature:reader:shared` | Shared reader contracts: content loader, errors, chapter bar                         |
-| `feature/settings`                                                     | `:feature:settings`      | Settings shell: General and Appearance screens                                       |
-| `feature/extensions`                                                   | none yet                 | Extension list, install, update, trust UI                                            |
-| `feature/downloads`                                                    | none yet                 | Download queue screen                                                                |
-| `feature/migration`                                                    | `:feature:migration`     | Move entries between sources                                                         |
-| `feature/webview`                                                      | `:feature:webview`       | WebView for source login and Cloudflare challenges                                   |
-| `source-api`                                                           | `:source-api`            | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |
-| `source-local`                                                         | `:source-local`          | Local source: folders, CBZ, ZIP, EPUB                                                |
-| `source-novel-plugins`                                                 | `:source-novel-plugins`  | LNReader-compatible novel plugins (JavaScript runtime)                               |
-| `updater`                                                              | none yet                 | Notify-and-download updater                                                          |
-| `e2e/maestro`                                                          | none                     | Maestro flows                                                                        |
-| `docs`                                                                 | none                     | Project documents, such as `docs/performance.md`                                     |
+| Path                             | Gradle path              | Content                                                                              |
+| -------------------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| `app`                            | `:app`                   | `App` (Application), `MainActivity`, Metro graph, Navigation 3 shell, main ViewModel |
+| `core/designsystem`              | `:core:designsystem`     | `TachiTheme`: dynamic color, typography, shapes                                      |
+| `benchmark`                      | `:benchmark`             | Macrobenchmarks and the baseline profile generator (device only)                     |
+| `tools/ktlint-rules`             | `:tools:ktlint-rules`    | Custom ktlint ruleset `tachi`: blank-line, class-member-order and overload rules     |
+| `microbenchmark`                 | `:microbenchmark`        | JVM microbenchmark sample (kotlinx-benchmark)                                        |
+| `build-logic`                    | included build           | Convention plugins                                                                   |
+| `core/network`                   | `:core:network`          | OkHttp client, DNS-over-HTTPS, cookies, Cloudflare handling                          |
+| `core/backup`                    | `:core:backup`           | Legacy J2K backup codec and library backup snapshots                                 |
+| `core/data`                      | `:core:data`             | SQLDelight repositories, file preferences, reading progress and restore              |
+| `core/database`                  | `:core:database`         | SQLDelight schema, migrations and queries                                            |
+| `core/domain`                    | `:core:domain`           | Domain models and library, catalog, session and migration logic                      |
+| `core/preferences`               | `:core:preferences`      | Typed preferences, J2K keys and defaults, source preferences, typed snapshots        |
+| `core/ui`                        | `:core:ui`               | Shared Compose components, cover images, cover palette and UI states                 |
+| `core/common`                    | none yet                 | Placeholder                                                                          |
+| `core/testing`                   | `:core:testing`          | JUnit Jupiter main dispatcher extension for coroutine tests                          |
+| `core/novel`                     | `:core:novel`            | Novel document model and EPUB parsing, shared by the novel reader and novel sources  |
+| `core/extension`                 | `:core:extension`        | Extension loading, installing and trust                                              |
+| `core/download`                  | `:core:download`         | Download layout, index, queue, downloader and offline reading for manga and novel    |
+| `core/track`                     | `:core:track`            | Tracker clients, OAuth and sync of the nine J2K trackers, as a pure JVM module       |
+| `feature/library`                | `:feature:library`       | Library list and backup import                                                       |
+| `feature/recents`                | `:feature:recents`       | Recents, History and Updates tabs                                                    |
+| `feature/browse`, `feature/more` | none yet                 | Placeholders                                                                         |
+| `feature/manga`                  | `:feature:manga`         | Entry details and chapter list                                                       |
+| `feature/reader/manga`           | `:feature:reader:manga`  | Manga reader: paged viewer over local pages                                          |
+| `feature/reader/novel`           | `:feature:reader:novel`  | Novel reader: text view over local EPUB content                                      |
+| `feature/reader/shared`          | `:feature:reader:shared` | Shared reader contracts: content loader, errors, chapter bar                         |
+| `feature/settings`               | `:feature:settings`      | Settings shell: General and Appearance screens                                       |
+| `feature/extensions`             | none yet                 | Extension list, install, update, trust UI                                            |
+| `feature/downloads`              | none yet                 | Download queue screen                                                                |
+| `feature/migration`              | `:feature:migration`     | Move entries between sources                                                         |
+| `feature/webview`                | `:feature:webview`       | WebView for source login and Cloudflare challenges                                   |
+| `source-api`                     | `:source-api`            | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |
+| `source-local`                   | `:source-local`          | Local source: folders, CBZ, ZIP, EPUB                                                |
+| `source-novel-plugins`           | `:source-novel-plugins`  | LNReader-compatible novel plugins (JavaScript runtime)                               |
+| `updater`                        | none yet                 | Notify-and-download updater                                                          |
+| `e2e/maestro`                    | none                     | Maestro flows                                                                        |
+| `docs`                           | none                     | Project documents, such as `docs/performance.md`                                     |
 
 Rule: **add a module to `settings.gradle.kts` only when its folder has code.** An empty folder holds
 a `.gitkeep` and nothing else. An empty module still costs configuration time in every build.

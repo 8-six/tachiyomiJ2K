@@ -584,6 +584,10 @@ All notable changes to Tachi are recorded here. The format follows
   chapters the source no longer lists, the chapters library updates fetched, the next unread chapter
   of each work, and removing all of a work's history. The queries only read and delete, so the
   schema stays at version 4.
+- New `:feature:recents` module (replaces the empty `feature/history` and `feature/updates`
+  folders). Its History state groups the reading history as J2K does: by day, by rolling week ending
+  today, by series or not at all, offers the next unread chapter in place of a read one, and filters
+  by the Manga/Novel chip and the search.
 - App navigation tests seed a novel for the novels tab and give each library entry its own
   ViewModel, as the app graph does.
 - The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once

@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 fun MainScreen(
     graph: AppGraph,
     modifier: Modifier = Modifier,
+    destinationRequests: MainDestinationRequests = remember { MainDestinationRequests() },
     viewModel: MainViewModel = viewModel { graph.mainViewModel },
     legacyImportViewModel: LegacyImportViewModel = viewModel { graph.legacyImportViewModel },
 ) {
@@ -88,6 +89,7 @@ fun MainScreen(
                 modifier = Modifier.fillMaxSize(),
                 onImportLegacy = { legacyImportViewModel.onEvent(LegacyImportEvent.OpenManually) },
                 libraryReloadEvents = libraryReloadEvents,
+                destinationRequests = destinationRequests.requests,
             )
             LegacyImportDialog(viewModel = legacyImportViewModel)
         }

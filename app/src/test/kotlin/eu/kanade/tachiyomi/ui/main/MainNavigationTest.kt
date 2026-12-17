@@ -28,6 +28,13 @@ import org.junit.jupiter.api.Test
 
 class MainNavigationTest {
     @Test
+    fun `only the updates action opens a tab from an intent`() {
+        assertEquals(MainDestination.UPDATES, destinationForAction(ACTION_OPEN_UPDATES))
+        assertNull(destinationForAction("android.intent.action.MAIN"))
+        assertNull(destinationForAction(null))
+    }
+
+    @Test
     fun `starting tab values map to the J2K destinations`() {
         assertEquals(MainDestination.LIBRARY, startDestinationFor(0))
         assertEquals(MainDestination.LIBRARY, startDestinationFor(-1))

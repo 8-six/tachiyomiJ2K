@@ -390,11 +390,11 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### C1 — `:core:novel`: documento, parser, EPUB, destaques, busca e exportação
 
-- **Status:** em execução
+- **Status:** verificado
 - **Evidência:** refeito em `feat/complete-migration` a partir de `feat/novel-support`:
   `:core:novel` puro JVM com 93 testes JUnit 5, 0 falhas; ktlint e detekt limpos localmente;
-  divergências D-121 a D-124. Falta o gate completo no CI e o cache de layout limitado por memória,
-  que fica com o leitor de novel.
+  divergências D-121 a D-124. Gate Gradle no CI verde (`:core:novel:test`, detekt, ktlint). O cache
+  de layout limitado por memória depende da medição de texto do leitor e passa para o C4 (a).
 - **Needs:** A1
 - **Tipo:** backend
 - **Escopo:** criar `:core:novel` (§4.5.2, §6.3, §9.1) portando de `feat/novel-support:novel/*` o
@@ -461,7 +461,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   destaque/nota 4 cores e lista por obra/exportar Markdown, abrir/exportar ilustração,
   recarregar/retry, links internos/externos, volume keys/keep screen/insets/orientação, estados
   vazio/erro/`novel_chapter_*`, posição por offset/ âncora e `NovelPositionStore`, incógnito e
-  marcar lido conforme modo.
+  marcar lido conforme modo. Inclui o cache de layout limitado por memória vindo do C1.
 - **Done when:** testes JVM de layout/páginas/progresso/posição e testes Compose UI/Roborazzi dos
   controles/sheets; gate exit 0; Moto G53 lê EPUB/HTML local e capítulo remoto/plugin nos modos
   contínuo/capítulo/paginado, muda tema/fonte na hora, busca, destaca/nota, exporta Markdown,
@@ -688,7 +688,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### E1 — `:core:track`: nove trackers, serviços aprimorados e OAuth
 
-- **Status:** em execução
+- **Status:** verificado
 - **Evidência:** fatia (a) na PR #1: contratos, OAuth com `state`/PKCE e AniList, MyAnimeList e
   Kitsu com testes MockWebServer (login, 401, timeout, cancelamento, busca e novel, vínculo, sync,
   erros e token fora de mensagens); ktlint, detekt e compilação JVM limpos; D-141..D-147. Fatia (b)
@@ -699,7 +699,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   capa medindo a imagem) e leitura de recomendações de AniList, MyAnimeList, MangaUpdates e ComicK,
   517 testes JVM no total; D-158..D-161. Fatia (d2) na PR #1: metadados dos nove trackers e
   recomendações de AniList, MyAnimeList, MangaUpdates, MangaBaka e ComicK, 676 testes JVM no total;
-  D-162..D-166. Pendentes: a ligação `TrackMetadataSync` no app (E2) e o gate Gradle no CI.
+  D-162..D-166. Gate Gradle no CI verde em `a435026` (`:core:track:test`, detekt, ktlint, dprint e
+  gitleaks); a ligação `TrackMetadataSync` com banco e cache de capas fica no E3, que já a inclui no
+  escopo.
 - **Needs:** A2
 - **Tipo:** backend
 - **Escopo:** criar `:core:track` (§4.10, §5.4) portando `data/track/*` de master/novel-support:

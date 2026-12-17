@@ -102,6 +102,8 @@ All notable changes to Tachi are recorded here. The format follows
   choice, and the AniList, MyAnimeList, MangaUpdates and ComicK recommendation readers.
 - Each tracker in `:core:track` reads its own work metadata, and AniList, MyAnimeList, MangaUpdates,
   MangaBaka and ComicK read recommendations.
+- Browse logic for the source list: pinned and last used sources, language sections, content type,
+  NSFW, name search, repository grouping, the sources filter and local folders.
 
 - `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
   exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
@@ -605,6 +607,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Opening a source no longer crashes when a stored last used entry is malformed.
 - MyAnimeList and MangaBaka recommendations load instead of always failing.
 - A cancelled metadata refresh on Shikimori or MangaBaka stops instead of going on.
 - Metadata from AniList no longer lists translation staff as artists, Hikka one-shots keep their

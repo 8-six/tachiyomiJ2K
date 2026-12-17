@@ -554,7 +554,12 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### D1 — Navegar: lista de fontes, configuração e pastas locais SAF
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** fatia (a) na PR #1: lógica pura em `:core:domain` (`domain/browse`): lista por
+  idioma ou repositório, fixadas, último usado, tipo, NSFW, busca, filtro de fontes, pastas SAF e
+  detecção de arquivos locais, 70 testes JVM; D-167..D-171. Pendentes: (b) tela e filtro em
+  `:feature:browse` com navegação e DI, (c) configuração de fonte e pastas locais, (d) fonte local
+  lendo as pastas SAF.
 - **Needs:** A2, A3, A6, C1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:browse` (§4.6) com `BrowseRoute`: fontes Tachiyomi + Local + plugins

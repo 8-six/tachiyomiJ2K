@@ -1,0 +1,74 @@
+package eu.kanade.tachiyomi.data.entry
+
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.di.IoDispatcher
+import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
+import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+import java.util.logging.Level
+import java.util.logging.Logger
+
+/**
+ * Web addresses for share and open in browser, as J2K's details screen asks an [HttpSource] for them. Local works and
+ * sources that are not installed or not online have none.
+ */
+@Inject
+@ContributesBinding(AppScope::class)
+class SourceEntryLinks(
+    private val registry: SourceRegistry,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : EntryLinks {
+    private val logger = Logger.getLogger(SourceEntryLinks::class.java.name)
+
+    override suspend fun workUrl(key: WorkKey): String? =
+        withSource(key) { source -> source.getMangaUrl(key.toSManga()) }
+
+    // J2K asks for the chapter's own address first and falls back to the one built from the work's.
+    override suspend fun chapterUrl(
+        key: WorkKey,
+        chapter: EntryLinkChapter,
+    ): String? =
+        withSource(key) { source ->
+            val sChapter = chapter.toSChapter()
+            val own = source.getChapterUrl(sChapter)
+
+            own.ifBlank { source.getChapterUrl(key.toSManga(), sChapter) }
+        }
+
+    @Suppress("TooGenericExceptionCaught") // An extension can throw anything while it builds an address.
+    private suspend fun withSource(
+        key: WorkKey,
+        block: (HttpSource) -> String?,
+    ): String? {
+        val source = registry.get(key.sourceId) as? HttpSource ?: return null
+
+        return withContext(ioDispatcher) {
+            try {
+                block(source)?.takeIf { url -> url.isNotBlank() }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                logger.log(Level.WARNING, "No web address for ${key.sourceId}:${key.path}", error)
+                null
+            }
+        }
+    }
+}
+
+private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
+
+private fun EntryLinkChapter.toSChapter(): SChapter =
+    SChapter.create().also { sChapter ->
+        sChapter.url = path
+        sChapter.name = title
+        sChapter.chapter_number = chapterNumber?.toFloat() ?: -1f
+    }

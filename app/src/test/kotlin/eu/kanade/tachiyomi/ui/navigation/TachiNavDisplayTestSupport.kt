@@ -8,10 +8,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.ChapterRepository
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
+import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -20,6 +22,9 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
+import eu.kanade.tachiyomi.domain.library.update.SourceChapter
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
@@ -29,6 +34,13 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.state.CoverFile
+import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
+import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
+import eu.kanade.tachiyomi.feature.manga.state.EntryDownloads
+import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
+import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
+import eu.kanade.tachiyomi.feature.manga.state.EntryRefresher
+import eu.kanade.tachiyomi.feature.manga.state.EntryServices
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
@@ -40,6 +52,8 @@ import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.robolectric.RuntimeEnvironment
 import java.lang.reflect.Proxy
@@ -116,6 +130,19 @@ internal fun graphWithLibrary(
             library = library,
             editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
             coverReader = { CoverFile.Unreadable },
+            services =
+                EntryServices(
+                    chapters = ChapterRepository(database = database, ioDispatcher = dispatcher),
+                    categories = categories,
+                    preferences = preferences,
+                    downloads = noEntryDownloads(),
+                    links = noEntryLinks(),
+                    refresher =
+                        EntryRefresher(
+                            source = noUpdateSource(),
+                            chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
+                        ),
+                ),
         )
 
     return fakeGraph(
@@ -124,6 +151,42 @@ internal fun graphWithLibrary(
         entryViewModelFactory = { entryViewModelFactory },
     )
 }
+
+// The seeded works have no installed source: the details screen shows them as stored, with nothing to download.
+private fun noEntryDownloads(): EntryDownloads =
+    object : EntryDownloads {
+        override fun states(
+            key: WorkKey,
+            chapterPaths: Set<String>,
+        ): Flow<Map<String, EntryChapterDownload>> = flowOf(emptyMap())
+
+        override suspend fun run(
+            key: WorkKey,
+            chapterPaths: List<String>,
+            action: EntryDownloadAction,
+        ) = Unit
+    }
+
+private fun noEntryLinks(): EntryLinks =
+    object : EntryLinks {
+        override suspend fun workUrl(key: WorkKey): String? = null
+
+        override suspend fun chapterUrl(
+            key: WorkKey,
+            chapter: EntryLinkChapter,
+        ): String? = null
+    }
+
+private fun noUpdateSource(): LibraryUpdateSource =
+    object : LibraryUpdateSource {
+        override fun isAvailable(sourceId: Long): Boolean = false
+
+        override fun sourceName(sourceId: Long): String? = null
+
+        override suspend fun details(key: WorkKey): SourceWorkDetails = error("No source is installed")
+
+        override suspend fun chapters(key: WorkKey): List<SourceChapter> = error("No source is installed")
+    }
 
 /** The manga seeded by [graphWithLibrary]; the library tab shows it. */
 internal const val BLUE_PERIOD = "Blue Period"

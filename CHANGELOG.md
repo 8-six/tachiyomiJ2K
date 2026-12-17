@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K `Group library by…` sheet from the filter sheet: categories, tag, sources, status, author,
+  tracking status, language and ungrouped, with J2K's icons and the picked grouping as a filled pill
+  (D-103).
 - J2K library filters behind the filter button beside the search card: not started or in progress,
   unread or read, downloaded, completed, bookmarked and tracked, as Material 3 Expressive connected
   toggle buttons, with clear filters and expand or collapse all categories (D-102). The button turns

@@ -65,6 +65,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All               | feature     |
 | D-101 | feature:library      | Library badge shows the language code instead of a flag picture                              | limitation  |
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
+| D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1865,6 +1866,21 @@ WorkManager, notifications and the notified set are wired.
   screenshots), `LibraryFilterGroupTest` and `LibraryContentTest`. No device run.
 - **Risk**: users who open the J2K sheet by dragging find no peeking sheet, and a user with no
   tracker sees a tracked filter that matches nothing.
+
+### D-103 The group-by sheet always offers tracking status and replaces the filter sheet
+
+- **J2K**: `showGroupOptions` opens a `MaterialMenuSheet` over the filter sheet. Tracking status is
+  listed only when a tracker is signed in, and `Ungrouped` only when there is more than one
+  category; with one category the default grouping is labelled `Ungrouped`.
+- **Tachi**: `Group library by…` in the filter sheet closes it and opens a Material 3 modal sheet
+  with the same groupings, icons and order. The picked row is a filled Expressive pill with a check
+  mark. The ungrouped rules match J2K; tracking status is always listed.
+- **Why**: Compose shows one modal sheet at a time cleanly, and tracker sign-in is not part of the
+  library state yet (as in D-102).
+- **Evidence**: `LibraryGroupingSheetTest` (order, ungrouped label, picking, light and dark
+  screenshots), `LibraryFilterSheetTest` and `LibraryContentTest`. No device run.
+- **Risk**: closing the grouping sheet does not bring the filter sheet back, and a user with no
+  tracker can group by tracking status and see every entry under `Not tracked`.
 
 ## core:novel
 

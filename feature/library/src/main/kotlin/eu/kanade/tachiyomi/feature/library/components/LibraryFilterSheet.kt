@@ -3,9 +3,9 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +61,7 @@ internal fun LibraryFilterSheet(
     state: LibraryFilterSheetState,
     onFilterChange: (LibraryFilter) -> Unit,
     onExpandAll: (Boolean) -> Unit,
+    onGroupByClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -70,7 +72,12 @@ internal fun LibraryFilterSheet(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
     ) {
-        LibraryFilterSheetContent(state = state, onFilterChange = onFilterChange, onExpandAll = onExpandAll)
+        LibraryFilterSheetContent(
+            state = state,
+            onFilterChange = onFilterChange,
+            onExpandAll = onExpandAll,
+            onGroupByClick = onGroupByClick,
+        )
     }
 }
 
@@ -79,6 +86,7 @@ internal fun LibraryFilterSheetContent(
     state: LibraryFilterSheetState,
     onFilterChange: (LibraryFilter) -> Unit,
     onExpandAll: (Boolean) -> Unit,
+    onGroupByClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val filter = state.filter
@@ -101,11 +109,18 @@ internal fun LibraryFilterSheetContent(
             }
         }
 
-        Row(
+        // J2K's second row: group by, expand or collapse, then clear once a filter is on.
+        FlowRow(
             modifier = Modifier.padding(horizontal = SheetEdge),
             horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
+            SheetActionButton(
+                icon = painterResource(R.drawable.ic_label_outline_24dp),
+                label = stringResource(R.string.library_group_by),
+                onClick = onGroupByClick,
+            )
+
             state.areAllExpanded?.let { areAllExpanded ->
                 ExpandAllButton(areAllExpanded = areAllExpanded, onClick = onExpandAll)
             }
@@ -125,18 +140,34 @@ private fun ExpandAllButton(
     onClick: (Boolean) -> Unit,
 ) {
     // J2K offers to expand while any section is folded, and to collapse once every one is open.
-    OutlinedButton(
+    SheetActionButton(
+        icon =
+            rememberVectorPainter(
+                if (areAllExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+            ),
+        label = stringResource(if (areAllExpanded) R.string.library_collapse_all else R.string.library_expand_all),
         onClick = { onClick(!areAllExpanded) },
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+    )
+}
+
+// J2K sheet actions are icon text buttons in the on-surface color, not the primary one.
+@Composable
+private fun SheetActionButton(
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
         Icon(
-            imageVector = if (areAllExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+            painter = icon,
             contentDescription = null,
-            modifier = Modifier.padding(end = ButtonDefaults.IconSpacing),
+            modifier = Modifier.padding(end = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize),
         )
-        Text(
-            stringResource(if (areAllExpanded) R.string.library_collapse_all else R.string.library_expand_all),
-        )
+        Text(label)
     }
 }
 
@@ -210,6 +241,7 @@ private fun LibraryFilterSheetPreview() {
                 ),
             onFilterChange = {},
             onExpandAll = {},
+            onGroupByClick = {},
         )
     }
 }

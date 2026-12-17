@@ -30,9 +30,11 @@ import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -219,6 +221,24 @@ class LibraryContentTest {
 
         assertTrue(LibraryEvent.FilterChanged(LibraryFilter(unread = UnreadFilter.INCLUDE)) in events)
         assertTrue(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true) in events)
+    }
+
+    @Test
+    fun `group by swaps the filter sheet for the grouping sheet`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Filter").performClick()
+        composeRule.onNodeWithText("Group library by…").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(LIBRARY_FILTER_SHEET_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertExists()
+        composeRule.onNodeWithText("Tag").performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(LibraryEvent.GroupingChanged(LibraryGrouping.TAG) in events)
+        composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertDoesNotExist()
     }
 
     @Test

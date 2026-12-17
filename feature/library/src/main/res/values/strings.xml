@@ -69,4 +69,12 @@
     <string name="library_filter_not_tracked">Not tracked</string>
     <string name="library_expand_all">Expand all categories</string>
     <string name="library_collapse_all">Collapse all categories</string>
+    <string name="library_group_by">Group library by…</string>
+    <string name="library_group_by_tag">Tag</string>
+    <string name="library_group_by_source">Sources</string>
+    <string name="library_group_by_status">Status</string>
+    <string name="library_group_by_tracking">Tracking status</string>
+    <string name="library_group_by_author">Author</string>
+    <string name="library_group_by_language">Language</string>
+    <string name="library_group_by_none">Ungrouped</string>
 </resources>

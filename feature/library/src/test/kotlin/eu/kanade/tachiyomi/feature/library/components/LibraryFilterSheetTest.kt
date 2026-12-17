@@ -87,6 +87,17 @@ class LibraryFilterSheetTest {
     }
 
     @Test
+    fun `group by opens the grouping choice`() {
+        var clicks = 0
+
+        show(LibraryFilterSheetState(filter = LibraryFilter(), areAllExpanded = null), onGroupByClick = { clicks++ })
+
+        composeRule.onNodeWithText("Group library by…").performClick()
+
+        assertEquals(1, clicks)
+    }
+
+    @Test
     fun libraryFilterSheet() {
         show(
             LibraryFilterSheetState(
@@ -122,6 +133,7 @@ class LibraryFilterSheetTest {
                             latest = next
                         },
                         onExpandAll = {},
+                        onGroupByClick = {},
                     )
                 }
             }
@@ -133,11 +145,17 @@ class LibraryFilterSheetTest {
     private fun show(
         state: LibraryFilterSheetState,
         onExpandAll: (Boolean) -> Unit = {},
+        onGroupByClick: () -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    LibraryFilterSheetContent(state = state, onFilterChange = {}, onExpandAll = onExpandAll)
+                    LibraryFilterSheetContent(
+                        state = state,
+                        onFilterChange = {},
+                        onExpandAll = onExpandAll,
+                        onGroupByClick = onGroupByClick,
+                    )
                 }
             }
         }

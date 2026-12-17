@@ -72,4 +72,12 @@
     <string name="library_filter_not_tracked">Não monitorado</string>
     <string name="library_expand_all">Expandir todas as categorias</string>
     <string name="library_collapse_all">Recolher todas as categorias</string>
+    <string name="library_group_by">Agrupar biblioteca por…</string>
+    <string name="library_group_by_tag">Tag</string>
+    <string name="library_group_by_source">Fontes</string>
+    <string name="library_group_by_status">Estado</string>
+    <string name="library_group_by_tracking">Estado de monitoramento</string>
+    <string name="library_group_by_author">Autor</string>
+    <string name="library_group_by_language">Idioma</string>
+    <string name="library_group_by_none">Desagrupado</string>
 </resources>

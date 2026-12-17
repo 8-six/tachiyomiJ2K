@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryHopper
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterSheet
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
+import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingSheet
 import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
 import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
@@ -191,7 +192,7 @@ private fun LibraryScreenTopBar(
     onEvent: (LibraryEvent) -> Unit,
     onImportClick: () -> Unit,
 ) {
-    var isFilterSheetShown by rememberSaveable { mutableStateOf(false) }
+    var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
 
     LibraryTopBar(
         title = stringResource(state.selectedKind.libraryTitle()),
@@ -203,7 +204,7 @@ private fun LibraryScreenTopBar(
             ),
         scrollBehavior = scrollBehavior,
         actions = {
-            LibraryFilterButton(isActive = state.filter.isActive, onClick = { isFilterSheetShown = true })
+            LibraryFilterButton(isActive = state.filter.isActive, onClick = { shownSheet = LibrarySheet.FILTER })
             LibraryOverflowMenu(
                 isImportEnabled = state.importStatus != LibraryImportStatus.Running,
                 onImportClick = onImportClick,
@@ -211,15 +212,35 @@ private fun LibraryScreenTopBar(
         },
     )
 
-    if (isFilterSheetShown) {
-        LibraryFilterSheet(
-            state = state.filterSheetState(),
-            onFilterChange = { filter -> onEvent(LibraryEvent.FilterChanged(filter)) },
-            onExpandAll = { expand -> onEvent(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = !expand)) },
-            onDismiss = { isFilterSheetShown = false },
-        )
+    when (shownSheet) {
+        LibrarySheet.NONE -> {
+            // No sheet is open.
+        }
+
+        LibrarySheet.FILTER -> {
+            LibraryFilterSheet(
+                state = state.filterSheetState(),
+                onFilterChange = { filter -> onEvent(LibraryEvent.FilterChanged(filter)) },
+                onExpandAll = { expand -> onEvent(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = !expand)) },
+                // One sheet at a time: the grouping sheet takes the filter sheet's place, as in J2K.
+                onGroupByClick = { shownSheet = LibrarySheet.GROUPING },
+                onDismiss = { shownSheet = LibrarySheet.NONE },
+            )
+        }
+
+        LibrarySheet.GROUPING -> {
+            LibraryGroupingSheet(
+                grouping = state.grouping,
+                hasCategories = state.currentCategories.size > 1,
+                onGroupingChange = { grouping -> onEvent(LibraryEvent.GroupingChanged(grouping)) },
+                onDismiss = { shownSheet = LibrarySheet.NONE },
+            )
+        }
     }
 }
+
+/** The library sheet on screen; J2K shows one at a time. */
+private enum class LibrarySheet { NONE, FILTER, GROUPING }
 
 @Composable
 private fun rememberLibrarySearchField(

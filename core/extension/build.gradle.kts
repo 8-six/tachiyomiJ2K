@@ -6,6 +6,11 @@ plugins {
 android {
     namespace = "eu.kanade.tachiyomi.core.extension"
 
+    // The Shizuku user service is an AIDL binder, the same interface as J2K's.
+    buildFeatures {
+        aidl = true
+    }
+
     lint {
         // The transitive androidx.preference dependency ships an obsolete lifecycle lint check.
         disable += "ObsoleteLintCustomCheck"
@@ -21,6 +26,8 @@ dependencies {
     api(projects.sourceApi)
     api(projects.sourceNovelPlugins)
     implementation(libs.kotlinx.serialization.protobuf)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)

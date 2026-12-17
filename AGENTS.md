@@ -84,7 +84,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `feature/reader/shared` | `:feature:reader:shared` | Shared reader contracts: content loader, errors, chapter bar                         |
 | `feature/settings`      | `:feature:settings`      | Settings shell: General and Appearance screens                                       |
 | `feature/extensions`    | none yet                 | Extension list, install, update, trust UI                                            |
-| `feature/downloads`     | none yet                 | Download queue screen                                                                |
+| `feature/downloads`     | `:feature:downloads`     | Download queue and download storage screens                                          |
 | `feature/migration`     | `:feature:migration`     | Move entries between sources                                                         |
 | `feature/webview`       | `:feature:webview`       | WebView for source login and Cloudflare challenges                                   |
 | `source-api`            | `:source-api`            | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |

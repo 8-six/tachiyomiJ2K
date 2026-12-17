@@ -1,0 +1,243 @@
+package eu.kanade.tachiyomi.feature.downloads.screens
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.feature.downloads.R
+import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderCard
+import eu.kanade.tachiyomi.feature.downloads.components.StorageFolderRow
+import eu.kanade.tachiyomi.feature.downloads.components.storageSize
+import eu.kanade.tachiyomi.feature.downloads.overlays.StorageDeleteDialog
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadFolderSize
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageEvent
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageNotice
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageUiState
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageViewModel
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
+
+const val STORAGE_DELETE_TAG = "storage_delete_selected"
+const val STORAGE_LIST_TAG = "storage_list"
+
+@Composable
+fun DownloadStorageScreen(
+    viewModel: DownloadStorageViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            viewModel.onEvent(DownloadStorageEvent.FolderPicked(uri?.toString()))
+        }
+
+    DownloadStorageContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onChangeFolder = { picker.launch(null) },
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DownloadStorageContent(
+    state: DownloadStorageUiState,
+    onEvent: (DownloadStorageEvent) -> Unit,
+    onBack: () -> Unit,
+    onChangeFolder: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val snackbar = remember { SnackbarHostState() }
+
+    StorageNoticeEffect(notice = state.notice, snackbar = snackbar, onEvent = onEvent)
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(R.string.storage_title)) },
+                navigationIcon = {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.downloads_back),
+                        onClick = onBack,
+                    )
+                },
+                actions = {
+                    TachiIconButton(
+                        icon = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.storage_refresh),
+                        onClick = { onEvent(DownloadStorageEvent.Refreshed) },
+                        enabled = !state.isLoading && !state.isDeleting,
+                    )
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (state.selected.isNotEmpty()) {
+                Button(
+                    onClick = { onEvent(DownloadStorageEvent.DeleteClicked) },
+                    enabled = !state.isDeleting,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp)
+                            .testTag(STORAGE_DELETE_TAG),
+                ) {
+                    Text(text = stringResource(R.string.storage_delete_selected, storageSize(state.selectedBytes)))
+                }
+            }
+        },
+    ) { padding ->
+        StorageBody(
+            state = state,
+            onEvent = onEvent,
+            onChangeFolder = onChangeFolder,
+            modifier = Modifier.fillMaxSize().padding(padding),
+        )
+    }
+
+    if (state.isConfirmingDelete) {
+        StorageDeleteDialog(
+            count = state.selected.size,
+            sizeText = storageSize(state.selectedBytes),
+            onConfirm = { onEvent(DownloadStorageEvent.DeleteConfirmed) },
+            onDismiss = { onEvent(DownloadStorageEvent.DeleteDismissed) },
+        )
+    }
+}
+
+@Composable
+private fun StorageBody(
+    state: DownloadStorageUiState,
+    onEvent: (DownloadStorageEvent) -> Unit,
+    onChangeFolder: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val totalText =
+        if (state.isLoading) {
+            stringResource(R.string.storage_loading)
+        } else {
+            stringResource(R.string.storage_total, storageSize(state.totalBytes))
+        }
+
+    LazyColumn(modifier = modifier.testTag(STORAGE_LIST_TAG)) {
+        item(key = "folder") {
+            StorageFolderCard(folder = state.folder, totalText = totalText, onChangeFolder = onChangeFolder)
+        }
+
+        when {
+            state.isLoading || state.isDeleting -> {
+                item(key = "loading") { LoadingState(label = stringResource(R.string.storage_loading)) }
+            }
+
+            state.folders.isEmpty() -> {
+                item(key = "empty") {
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        EmptyState(
+                            title = stringResource(R.string.storage_empty),
+                            message = stringResource(R.string.storage_empty_message),
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                items(items = state.folders, key = { folder -> folder.id }) { folder ->
+                    StorageFolderRow(
+                        folder = folder,
+                        isSelected = folder.id in state.selected,
+                        onToggle = { onEvent(DownloadStorageEvent.FolderToggled(folder.id)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StorageNoticeEffect(
+    notice: DownloadStorageNotice?,
+    snackbar: SnackbarHostState,
+    onEvent: (DownloadStorageEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val latestOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            latestOnEvent(DownloadStorageEvent.NoticeShown)
+            snackbar.showSnackbar(resources.getString(notice.message()))
+        }
+    }
+}
+
+private fun DownloadStorageNotice.message(): Int =
+    when (this) {
+        DownloadStorageNotice.DELETED -> R.string.storage_deleted
+        DownloadStorageNotice.DELETE_FAILED -> R.string.storage_delete_failed
+        DownloadStorageNotice.FOLDER_REFUSED -> R.string.storage_folder_refused
+        DownloadStorageNotice.LOAD_FAILED -> R.string.storage_load_failed
+    }
+
+@Preview
+@Composable
+private fun DownloadStorageContentPreview() {
+    TachiTheme(dynamicColor = false) {
+        DownloadStorageContent(
+            state =
+                DownloadStorageUiState(
+                    isLoading = false,
+                    folder = DownloadsFolder(path = "primary:Download/Tachiyomi"),
+                    folders =
+                        listOf(
+                            DownloadFolderSize(
+                                id = "MangaDex/One Piece",
+                                sourceName = "MangaDex",
+                                workName = "One Piece",
+                                bytes = 734_003_200L,
+                            ),
+                        ),
+                ),
+            onEvent = {},
+            onBack = {},
+            onChangeFolder = {},
+        )
+    }
+}

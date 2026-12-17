@@ -1,0 +1,118 @@
+package eu.kanade.tachiyomi.feature.downloads.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.downloads.components.STORAGE_CHANGE_FOLDER_TAG
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadFolderSize
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageEvent
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageUiState
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
+import eu.kanade.tachiyomi.feature.downloads.state.withUsage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class DownloadStorageContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<DownloadStorageEvent>()
+    private var isPickerOpened = false
+    private val loaded = DownloadStorageUiState().withUsage(STORAGE_FOLDERS)
+
+    @Test
+    fun `the folder, total and each work folder are listed`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("App storage (internal)").assertIsDisplayed()
+        composeRule.onNodeWithText("One Piece").assertIsDisplayed()
+        composeRule.onNodeWithText("Naruto").assertIsDisplayed()
+    }
+
+    @Test
+    fun `tapping a row toggles it`() {
+        show(loaded)
+        composeRule.onNodeWithText("Naruto").performClick()
+
+        assertEquals(DownloadStorageEvent.FolderToggled("Bato/Naruto"), events.single())
+    }
+
+    @Test
+    fun `a selection shows the delete button and its dialog confirms`() {
+        show(loaded.copy(selected = setOf("Bato/Naruto"), isConfirmingDelete = true))
+
+        composeRule.onNodeWithText("Delete downloads?").assertIsDisplayed()
+        composeRule.onNodeWithText("Delete").performClick()
+
+        assertEquals(DownloadStorageEvent.DeleteConfirmed, events.single())
+    }
+
+    @Test
+    fun `the delete button asks first`() {
+        show(loaded.copy(selected = setOf("Bato/Naruto")))
+        composeRule.onNodeWithTag(STORAGE_DELETE_TAG).performClick()
+
+        assertEquals(DownloadStorageEvent.DeleteClicked, events.single())
+    }
+
+    @Test
+    fun `selected rows show checked`() {
+        show(loaded.copy(selected = setOf("Bato/Naruto")))
+
+        composeRule.onNodeWithText("Naruto").assertIsOn()
+    }
+
+    @Test
+    fun `change folder opens the picker and a new folder asks for a restart`() {
+        show(loaded.copy(folder = DownloadsFolder(path = "primary:Download/Tachi", isRestartNeeded = true)))
+        composeRule.onNodeWithTag(STORAGE_CHANGE_FOLDER_TAG).performClick()
+
+        assertTrue(isPickerOpened)
+        composeRule.onNodeWithText("primary:Download/Tachi").assertIsDisplayed()
+        composeRule.onNodeWithText("Restart the app to save new downloads in this folder").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an empty folder says no downloads were found`() {
+        show(DownloadStorageUiState(isLoading = false))
+
+        composeRule.onNodeWithText("No downloads found").assertIsDisplayed()
+    }
+
+    private fun show(state: DownloadStorageUiState) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                DownloadStorageContent(
+                    state = state,
+                    onEvent = events::add,
+                    onBack = {},
+                    onChangeFolder = { isPickerOpened = true },
+                )
+            }
+        }
+    }
+}
+
+internal val STORAGE_FOLDERS =
+    listOf(
+        DownloadFolderSize(
+            id = "MangaDex/One Piece",
+            sourceName = "MangaDex",
+            workName = "One Piece",
+            bytes = 734_003_200L,
+        ),
+        DownloadFolderSize(id = "Bato/Naruto", sourceName = "Bato", workName = "Naruto", bytes = 52_428_800L),
+    )

@@ -61,6 +61,7 @@ include(
     ":core:track",
     ":core:ui",
     ":feature:browse",
+    ":feature:downloads",
     ":feature:library",
     ":feature:manga",
     ":feature:migration",

@@ -11,6 +11,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.backup.BackupSourceNameProvider
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseImport
@@ -19,6 +20,7 @@ import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
 import eu.kanade.tachiyomi.core.data.migration.MigrationRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationStore
+import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadSource
@@ -75,6 +77,20 @@ object DatabaseBindings {
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryEditingRepository = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideHistoryRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): HistoryRepository = HistoryRepository(database = database, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideRecentsRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): RecentsRepository = RecentsRepository(database = database, ioDispatcher = ioDispatcher)
 
     @Provides
     @SingleIn(AppScope::class)

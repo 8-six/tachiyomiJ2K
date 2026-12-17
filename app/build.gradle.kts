@@ -91,6 +91,7 @@ dependencies {
     implementation(projects.feature.migration)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
+    implementation(projects.feature.recents)
     implementation(projects.feature.settings)
     implementation(projects.feature.webview)
     implementation(projects.sourceLocal)

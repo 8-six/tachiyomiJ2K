@@ -6,6 +6,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
+import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,11 @@ object CoroutineBindings {
     @Provides
     @LibraryDefaultDispatcher
     fun provideLibraryDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @Suppress("InjectDispatcher") // Recents rows are grouped off the main thread like the library.
+    @Provides
+    @RecentsDefaultDispatcher
+    fun provideRecentsDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
     @Provides
     @SingleIn(AppScope::class)

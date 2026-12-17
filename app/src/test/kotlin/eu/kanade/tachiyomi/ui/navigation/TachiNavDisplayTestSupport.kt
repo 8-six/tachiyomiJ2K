@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
+import eu.kanade.tachiyomi.feature.manga.state.CoverFile
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
@@ -90,7 +91,12 @@ internal fun graphWithLibrary(
         )
     }
 
-    val entryViewModelFactory = EntryViewModelFactory(library = library)
+    val entryViewModelFactory =
+        EntryViewModelFactory(
+            library = library,
+            editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
+            coverReader = { CoverFile.Unreadable },
+        )
 
     return fakeGraph(
         settingsViewModel = settingsViewModel,

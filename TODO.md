@@ -290,8 +290,8 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   hopper de categorias, sheets de filtro, agrupamento e exibição, ordenação no cabeçalho, arrastar
   para reordenar e para mover entre categorias com desfazer; D-100 a D-107. `:feature:library`
   quality e 144 testes verdes localmente, com baselines claro/escuro/AMOLED/fonte 1,3 e 2,0/pt-BR.
-  Falta: puxar para atualizar (depende do job da B5), arrastar categorias (fica com o gerenciador de
-  categorias da B3) e validação no aparelho.
+  Puxar para atualizar e botão de atualizar no cabeçalho feitos com a B5. Falta: arrastar categorias
+  (fica com o gerenciador de categorias da B3) e validação no aparelho.
 - **Needs:** A6, A3, B1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/library` (§4.2) com abas de categoria MANGA/NOVEL, categoria
@@ -343,8 +343,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   de tipo e a folha de opções (Geral/Histórico/Atualizações, limpar histórico); as três rotas
   ligadas no app sem placeholders; D-108 e D-109. `:feature:recents` quality e 57 testes verdes
   localmente, com 25 baselines (claro/escuro, fonte 1,3, pt-BR, vazio, carregando); CI do app verde
-  em compilação e testes. Falta: botão de download e "Show download button" (dependem dos downloads
-  na B5), atualizar biblioteca a partir das Atualizações (job da B5) e validação no aparelho.
+  em compilação e testes. Botão de download (com "Show download button") em Recentes, Histórico e
+  Atualizações, e atualizar a biblioteca pelas Atualizações, feitos com a B5 (D-119, D-120). Falta:
+  validação no aparelho.
 - **Needs:** A1, A3, A6, B1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:recents` (§4.3) com Recentes agrupados e sem agrupar (período/data,
@@ -360,7 +361,17 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B5 — Atualização da biblioteca: worker, notificações e auto-download
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** feita em `feat/complete-migration` (PR #1): contratos em `:core:domain`
+  (`domain/library/update`), sincronização de capítulos e detalhes em uma transação por obra
+  (`SourceChapterSync`, 11 testes), motor com regras de categoria/restrição/estratégia, até 5 fontes
+  em paralelo e cancelamento sem gravação parcial (`LibraryUpdater`, 15 testes), worker WorkManager
+  com agendamento por intervalo e restrições, início manual, notificações de progresso, novos
+  capítulos (abre Atualizações) e erros, download automático por categoria e exclusão de downloads
+  removidos, fonte local incluída; puxar para atualizar na Biblioteca e nas Atualizações; D-114 a
+  D-120. Gates de `:core:data`, `:feature:library` e `:feature:recents` verdes localmente; app
+  compilado e testado no CI. Falta: hook de trackers (E3), contrato de atalhos (F2), merged source
+  nas novidades (D6) e validação no aparelho.
 - **Needs:** A1, A2, B4, C6
 - **Tipo:** backend + integração
 - **Escopo:** `LibraryUpdateJob` em WorkManager (§4.3, §6.1) com `Target` CHAPTERS/DETAILS/TRACKING,
@@ -557,9 +568,10 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 - **Status:** em execução
 - **Evidência:** fatia (a) na PR #1: lógica pura em `:core:domain` (`domain/browse`): lista por
   idioma ou repositório, fixadas, último usado, tipo, NSFW, busca, filtro de fontes, pastas SAF e
-  detecção de arquivos locais, 70 testes JVM; D-167..D-171. Pendentes: (b) tela e filtro em
-  `:feature:browse` com navegação e DI, (c) configuração de fonte e pastas locais, (d) fonte local
-  lendo as pastas SAF.
+  detecção de arquivos locais, 70 testes JVM; D-167..D-171. Fatia (b) na PR #1, a partir do patch
+  não enviado da sessão anterior, revisado e completado: módulo `:feature:browse` com lista de
+  fontes, filtro de fontes, navegação e DI, 40 testes e 7 baselines Roborazzi; D-172. Pendentes: (c)
+  configuração de fonte e pastas locais, (d) fonte local lendo as pastas SAF.
 - **Needs:** A2, A3, A6, C1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:browse` (§4.6) com `BrowseRoute`: fontes Tachiyomi + Local + plugins

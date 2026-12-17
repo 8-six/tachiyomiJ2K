@@ -505,6 +505,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Loading states show the Material 3 Expressive loading indicator in place of the circular spinner.
+
 - The app theme uses the Material 3 Expressive spring motion. With reduced motion on, it keeps the
   standard motion.
 

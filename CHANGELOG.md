@@ -505,6 +505,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The comfortable grid shows the author under the title when the title fits on one line, as in J2K.
+
 - The library draws its sections as the J2K grid or list, with headers, badges and cover ratios. It
   now shows a loading indicator, an error with Retry, an empty library with a Browse button and a
   no-matches message with Clear filters. Import backup moved to the overflow menu, and the Novels

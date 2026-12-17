@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -113,25 +116,49 @@ internal fun LibraryGridItem(
         }
 
         if (layout == LibraryLayout.COMFORTABLE_GRID) {
+            ComfortableText(title = entry.title, author = author)
+        }
+    }
+}
+
+@Composable
+private fun ComfortableText(
+    title: String,
+    author: String?,
+) {
+    Layout(
+        content = {
             Text(
-                text = entry.title,
+                text = title,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = COMFORTABLE_TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = ItemPadding, start = SubtitleSpacing, end = SubtitleSpacing),
             )
 
-            if (author != null && isAuthorShown) {
+            if (author != null) {
                 Text(
                     text = author,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = SubtitleSpacing),
                 )
             }
+        },
+        modifier = Modifier.padding(top = ItemPadding, start = SubtitleSpacing, end = SubtitleSpacing),
+    ) { measurables, constraints ->
+        // As in J2K, the author shows only when the title fits on one line; the baselines tell
+        // that without a second composition.
+        val loose = constraints.copy(minHeight = 0)
+        val titlePlaceable = measurables.first().measure(loose)
+        val isOneLine = titlePlaceable[FirstBaseline] == titlePlaceable[LastBaseline]
+        val authorPlaceable = measurables.getOrNull(1)?.takeIf { isOneLine }?.measure(loose)
+        val height = titlePlaceable.height + (authorPlaceable?.height ?: 0)
+
+        layout(constraints.maxWidth, height) {
+            titlePlaceable.place(x = 0, y = 0)
+            authorPlaceable?.place(x = 0, y = titlePlaceable.height)
         }
     }
 }

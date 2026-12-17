@@ -14,6 +14,10 @@ All notable changes to Tachi are recorded here. The format follows
   Tapping an installed extension opens J2K's details: version, language, 18+ and package, Update or
   Trust, Uninstall (Remove for a private copy or a plugin) after a confirmation, App info, the
   obsolete or untrusted warning, and a switch per source with its settings.
+- Extension stores: a screen opened from the extension list adds, edits, deletes with Undo and turns
+  on or off extension stores, with LNReader plugin repositories in a second tab. A URL is checked
+  before it is saved, each store shows its name and how its last read went, and the list is read
+  again after each change, even if you leave the screen first.
 - Tracking, J2K style: the details header shows Tracking or Tracked with how many trackers link the
   work, and its sheet has one card per tracker for status, chapters, score and reading dates, with
   search and link, private tracking, open in browser, copy link and remove. Settings > Tracking

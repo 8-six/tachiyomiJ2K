@@ -394,11 +394,10 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B6 — Marco da Fase B
 
-- **Status:** em execução
-- **Evidência:** B1, B2, B4 e B5 `verificado`; CI da PR verde no run `50042756425` (`e0070d538`).
-  Por decisão do dono (2026-12-17) a fase fecha com o CI da PR, sem o roteiro no Moto G53 (fica
-  pendente) e sem publicar em `next` agora. A B3 fechou com a edição em massa e compartilhar da
-  seleção; falta o CI verde da PR com ela.
+- **Status:** verificado
+- **Evidência:** B1–B5 `verificado`; CI da PR verde no run `50101996728` (`34183663c`), com o limite
+  do APK em 64 MiB fixado pelo dono. Por decisão do dono (2026-12-17) a fase fecha com o CI da PR: o
+  roteiro no Moto G53 fica pendente e nada foi publicado em `next`.
 - **Needs:** B1, B2, B3, B4, B5, C6
 - **Tipo:** integração
 - **Done when:** B1–B5 `verificado`; gate completo exit 0 + `checkComposeStability` separado;
@@ -690,7 +689,12 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   diálogo do Android, informações do app, aviso de obsoleta/não confiável, chave por fonte
   (`hidden_catalogues`) e configurações da fonte (D-179); testes `ExtensionDetailsViewModelTest`,
   `ExtensionDetailsContentTest`, `ExtensionDetailsScreenshotTest`, `ExtensionDetailsMapperTest`,
-  `ExtensionManagerRecoveryTest`. Falta: repositórios, modo de instalação, aparelho.
+  `ExtensionManagerRecoveryTest`. Fatia (c) repositórios: `ReposRoute` aberto pela lista, abas
+  Extensões e Plugins LNReader, adicionar/editar/remover com desfazer, ativar/desativar, validação
+  da URL antes de salvar com erro no campo, nome dos metadados e resultado da última leitura, e a
+  lista lida de novo após cada mudança (D-180); testes `ReposViewModelTest`, `ReposContentTest`,
+  `ReposScreenshotTest`, `RepoListMapperTest`, `PreferencesExtensionRepoStoreTest`. Falta: modo de
+  instalação (com D5) e aparelho.
 - **Needs:** A2, A3, A6, D1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:extensions` (§4.7) com

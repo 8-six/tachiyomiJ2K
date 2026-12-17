@@ -27,20 +27,18 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
   terminar, sem esperar o lote inteiro.
 - Resumo para o owner a cada ~30 minutos de trabalho, e um aviso em cada marco (B6, C9, D8, E9, F5)
   com quantas das 47 tarefas estão verificadas.
-- B6 (marco da Fase B) fecha só com o CI verde da PR. A validação no Moto G53 de B2–B5 fica pendente
-  por decisão do owner, e nada é publicado em `next` sem pedido explícito dele.
+- B6 (marco da Fase B) fechou só com o CI verde da PR. A validação no Moto G53 de B2–B5 fica
+  pendente por decisão do owner, e nada é publicado em `next` sem pedido explícito dele.
 - Limite de tamanho do APK (`tachi.apkSizeBudgetKiB`): 65.536 KiB (64 MiB), definido pelo owner em
   2026-12-17 quando o universal passou de 19.456 KiB. Não suba nem baixe sem pedido dele.
 
 ## Estado das tarefas
 
-Verificadas (17 de 47): A1–A9, B1, B2, B3, B4, B5, C1, C6, E1. B2–B5 têm a validação no aparelho
-pendente por decisão do owner.
+Verificadas (18 de 47): A1–A9, B1–B6, C1, C6, E1. B6 fechou com o CI verde no run `50101996728`
+(`34183663c`); B2–B5 têm a validação no aparelho pendente por decisão do owner.
 
 Em execução na PR, com o que falta no `TODO.md` de cada uma:
 
-- **B6:** fecha com o CI verde da PR. O único vermelho era o limite de tamanho do APK universal
-  (20.104 KiB); o owner fixou o limite em 64 MiB (`bbe9fe49e`). Confira o CI do último push.
 - **C2:** fatias (a) regras e controles de capítulos e (b) cabeçalho J2K feitas; faltam seleção em
   massa de capítulos, recomendadas, ganchos de tracking e de fontes mescladas, exportar EPUB (C8) e
   aparelho.
@@ -57,7 +55,10 @@ Em execução na PR, com o que falta no `TODO.md` de cada uma:
   instalação e aparelho.
 - **D1, D2:** fontes, configurações, pastas locais SAF e navegação dentro da fonte; falta aparelho.
 
-Nenhum trabalho fora da PR no momento (sem branches `wip/` pendentes).
+Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
+(até 3 de uma vez, cada um em `/home/claude/wt/<tarefa>` no branch `wip/<tarefa>`, regras em
+`/home/claude/wt/RULES.md`) e a sessão integra com cherry-pick ao fim de cada lote. Worktrees
+abertos: `wip/c4-novel-reader` e `wip/d5-shizuku`, ainda sem commits; `wip/d4c-repos` já integrado.
 
 Pendentes, na ordem sugerida: C4, C5, C8 e C9; D5–D8; E3–E9; F1–F5.
 
@@ -76,5 +77,5 @@ Pendentes, na ordem sugerida: C4, C5, C8 e C9; D5–D8; E3–E9; F1–F5.
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-179. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-180. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

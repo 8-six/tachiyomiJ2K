@@ -2564,6 +2564,18 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `ExtensionDetailsViewModelTest`, `ExtensionDetailsContentTest`,
   `ExtensionDetailsScreenshotTest`, `ExtensionDetailsMapperTest`, `ExtensionManagerRecoveryTest`.
 
+### D-180 Extension stores edit in a dialog and manage plugin repositories too
+
+- **J2K**: stores are edited in place in the list, with an edit button per row, and a removed store
+  goes when its snackbar closes.
+- **Tachi**: tapping a row opens a dialog that edits or deletes it; a delete happens at once and the
+  snackbar offers Undo. A second tab manages LNReader plugin repositories, which cannot be switched
+  off because no preference keeps that flag. The last read of a store is kept in memory only, for
+  reads since the app started.
+- **Why**: one dialog shows the URL check and its error in one place; plugin repositories had no
+  screen at all.
+- **Evidence**: `ReposViewModelTest`, `ReposContentTest`, `ReposScreenshotTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

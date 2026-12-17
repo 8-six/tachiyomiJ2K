@@ -227,6 +227,7 @@ private fun LibraryUiState.reduceQuery(event: LibraryEvent.QueryEvent): LibraryU
         // The category changes in the database; the entries stream brings the new order.
         is LibraryEvent.CategorySortChanged,
         is LibraryEvent.CategoryRearranged,
+        is LibraryEvent.EntryMovedToCategory,
         -> {
             this
         }

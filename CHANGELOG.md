@@ -9,7 +9,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - J2K drag to reorder in the library: with the library grouped by category and nothing filtered, a
   long press lifts an entry, the others make room, and letting go saves the category's manual order
-  and switches it to drag and drop (D-107).
+  and switches it to drag and drop. Letting go on an entry of another category moves the entry
+  there, with a "Moved to" snackbar whose Undo puts it back (D-107).
 - J2K library search hint: with search suggestions on, the hint reads `Search "…"` with a source,
   title or tag from the library, changes at most every two hours, and a long press on the search
   icon searches it. The open search card lists this session's recent searches (D-106).

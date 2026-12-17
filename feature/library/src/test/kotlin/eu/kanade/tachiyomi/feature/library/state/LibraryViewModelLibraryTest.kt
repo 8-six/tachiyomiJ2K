@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -799,6 +800,69 @@ class LibraryViewModelLibraryTest {
         }
 
     @Test
+    fun `a drag into another category moves the entry there in place and undo puts it back`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory(name = "Reading", kind = MediaKind.MANGA, order = 0)
+                val planned = fixture.createCategory(name = "Planned", kind = MediaKind.MANGA, order = 1)
+
+                for (
+                (path, title, category) in
+                listOf(
+                    Triple(first = "/a", second = "Alpha", third = reading),
+                    Triple(first = "/b", second = "Beta", third = reading),
+                    Triple(first = "/c", second = "Gamma", third = planned),
+                    Triple(first = "/d", second = "Delta", third = planned),
+                )
+                ) {
+                    fixture.attach(
+                        workId = fixture.insertWork(path = path, title = title, kind = MediaKind.MANGA),
+                        categoryId = category,
+                    )
+                }
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                fun titles() =
+                    viewModel.state.value.sections
+                        .associate { section -> section.title to section.entries.map { item -> item.title } }
+
+                val keys =
+                    viewModel.state.value.sections
+                        .flatMap { section -> section.entries }
+                        .associate { item -> item.title to item.key }
+
+                val move =
+                    LibraryEvent.EntryMovedToCategory(
+                        key = keys.getValue("Alpha"),
+                        fromCategoryId = reading,
+                        toCategoryId = planned,
+                        keys = listOf("Gamma", "Alpha", "Delta").map(keys::getValue),
+                        fromKeys = listOf("Alpha", "Beta").map(keys::getValue),
+                    )
+
+                viewModel.onEvent(move)
+                advanceUntilIdle()
+
+                assertEquals(
+                    mapOf("Reading" to listOf("Beta"), "Planned" to listOf("Gamma", "Alpha", "Delta")),
+                    titles(),
+                )
+
+                viewModel.onEvent(move.undone())
+                advanceUntilIdle()
+
+                assertEquals(
+                    mapOf("Reading" to listOf("Alpha", "Beta"), "Planned" to listOf("Gamma", "Delta")),
+                    titles(),
+                )
+            }
+        }
+
+    @Test
     fun `a drag saves the category order and a second drag is shown too`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
@@ -1179,6 +1243,7 @@ class LibraryViewModelLibraryTest {
                 preferences = preferences,
                 library = library,
                 categories = categories,
+                editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                 importer = importer,
                 defaultDispatcher = dispatcher,
             )

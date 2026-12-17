@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportCheck
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -432,6 +433,7 @@ class MainScreenTest {
                         preferences = preferences,
                         library = repository,
                         categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
+                        editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
                         importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
                         defaultDispatcher = ioDispatcher,
                     )

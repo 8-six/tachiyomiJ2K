@@ -48,6 +48,8 @@
     <string name="library_more_options">More options</string>
     <string name="library_search">Search</string>
     <string name="library_search_hint">Search title, tags, source</string>
+    <string name="library_moved_to">Moved to %1$s</string>
+    <string name="library_undo">Undo</string>
     <string name="library_search_close">Close search</string>
     <string name="library_search_clear">Clear</string>
     <string name="library_previous_category">Previous category</string>

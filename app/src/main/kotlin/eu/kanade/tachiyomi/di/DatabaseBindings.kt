@@ -11,6 +11,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.backup.BackupSourceNameProvider
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseImport
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseSource
@@ -67,6 +68,13 @@ object DatabaseBindings {
         database: TachiDatabase,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): CategoryRepository = CategoryRepository(database = database, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLibraryEditingRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LibraryEditingRepository = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher)
 
     @Provides
     @SingleIn(AppScope::class)

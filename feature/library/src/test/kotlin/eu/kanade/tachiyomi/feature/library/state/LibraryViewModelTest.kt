@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -39,6 +40,7 @@ class LibraryViewModelTest {
                         preferences = fakePreferences(),
                         library = library,
                         categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                        editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
                         defaultDispatcher = dispatcher,
                     )
@@ -75,6 +77,7 @@ class LibraryViewModelTest {
                         preferences = fakePreferences(),
                         library = library,
                         categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                        editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
                         defaultDispatcher = dispatcher,
                     )

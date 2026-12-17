@@ -12,7 +12,9 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
@@ -31,11 +33,13 @@ import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
+import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryTab
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import eu.kanade.tachiyomi.feature.library.state.undone
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -144,6 +148,48 @@ class LibraryReorderTest {
         drag(from = "Blue Period", to = "Dandadan")
 
         assertEquals(emptyList<LibraryEvent>(), events)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h900dp-xhdpi")
+    fun `dragging an entry into another category moves it there and undo puts it back`() {
+        val events = mutableListOf<LibraryEvent>()
+        val planned = LibraryCategory(id = 5L, name = "Planned")
+        val twoCategories =
+            loaded.copy(
+                sections =
+                    loaded.sections.take(1) +
+                        LibrarySection(
+                            key = LibraryGroupKey.Category(planned),
+                            title = planned.name,
+                            collapseKey = "5",
+                            entries = listOf(entry("Dungeon Meshi"), entry("Kaiju No. 8")),
+                        ),
+                mangaCategories =
+                    listOf(
+                        LibraryCategoryTab(id = 4L, name = "Reading", order = 0),
+                        LibraryCategoryTab(id = 5L, name = "Planned", order = 1),
+                    ),
+            )
+        val moved =
+            LibraryEvent.EntryMovedToCategory(
+                key = key("Blue Period"),
+                fromCategoryId = 4L,
+                toCategoryId = 5L,
+                keys = listOf("Blue Period", "Dungeon Meshi", "Kaiju No. 8").map(::key),
+                fromKeys = titles.map(::key),
+            )
+
+        show(state = twoCategories, onEvent = events::add)
+        drag(from = "Blue Period", to = "Dungeon Meshi")
+
+        assertEquals(listOf<LibraryEvent>(moved), events)
+
+        composeRule.onNodeWithText("Moved to Planned").assertExists()
+        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(moved, moved.undone()), events)
     }
 
     @Test

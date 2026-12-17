@@ -141,11 +141,11 @@ private class LibraryGridItems(
 
             if (!section.isCollapsed) {
                 scope.items(
-                    items = reorder.entriesOf(section.entries),
-                    key = { entry -> entryKey(sectionId, entry.key) },
+                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
+                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
                     contentType = { LibraryLayout.LIST },
                 ) { entry ->
-                    val itemKey = entryKey(sectionId, entry.key)
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
 
                     LibraryListItem(
                         entry = entry,
@@ -180,11 +180,11 @@ private class LibraryGridItems(
 
             if (!section.isCollapsed) {
                 scope.items(
-                    items = reorder.entriesOf(section.entries),
-                    key = { entry -> entryKey(sectionId, entry.key) },
+                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
+                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
                     contentType = { display.layout },
                 ) { entry ->
-                    val itemKey = entryKey(sectionId, entry.key)
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
 
                     GridEntry(
                         entry = entry,
@@ -215,11 +215,11 @@ private class LibraryGridItems(
 
             if (!section.isCollapsed) {
                 scope.items(
-                    items = reorder.entriesOf(section.entries),
-                    key = { entry -> entryKey(sectionId, entry.key) },
+                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
+                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
                     contentType = { display.layout },
                 ) { entry ->
-                    val itemKey = entryKey(sectionId, entry.key)
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
 
                     GridEntry(
                         entry = entry,
@@ -289,11 +289,6 @@ private fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
 
 private fun headerKey(sectionId: String): String = "h:$sectionId"
 
-private fun entryKey(
-    sectionId: String,
-    key: WorkKey,
-): String = "$sectionId|${key.sourceId}|${key.path}"
-
 // Only real categories keep a manual order; the default one has no category row to hold it.
 private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
     buildMap {
@@ -306,7 +301,7 @@ private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
                     LibraryDragTarget.Section(sectionId = sectionId, categoryId = categoryId, entries = section.entries)
 
                 for (entry in section.entries) {
-                    put(entryKey(sectionId, entry.key), LibraryDragTarget(section = reorderSection, key = entry.key))
+                    put(reorderSection.itemKey(entry.key), LibraryDragTarget(section = reorderSection, entry = entry))
                 }
             }
         }

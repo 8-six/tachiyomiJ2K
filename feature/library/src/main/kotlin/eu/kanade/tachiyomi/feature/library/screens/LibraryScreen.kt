@@ -18,6 +18,7 @@ import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -134,6 +135,7 @@ fun LibraryContent(
     val model = rememberLibraryGridModel(state)
     val hopper = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
     val sortSheet = rememberLibrarySortSheetTarget()
+    val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
 
     Scaffold(
         modifier =
@@ -150,6 +152,7 @@ fun LibraryContent(
                 onImportClick = onImportClick,
             )
         },
+        snackbarHost = { SnackbarHost(moves.host) },
         floatingActionButton = {
             hopper?.let { sections ->
                 LibraryHopperSlot(
@@ -171,15 +174,11 @@ fun LibraryContent(
                 model = model,
                 scroller = scroller,
                 bottomPadding = if (hopper != null) HopperClearance else GridEdge,
-                onEvent = onEvent,
+                onEvent = moves.onEvent,
                 onEntryClick = onEntryClick,
                 onBrowseClick = onBrowseClick,
                 onSortClick = sortSheet::open,
-                onClearFilters = {
-                    searchField.clearText()
-                    onEvent(LibraryEvent.SearchCleared)
-                    onEvent(LibraryEvent.FilterReset)
-                },
+                searchField = searchField,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -353,7 +352,7 @@ private fun LibraryBody(
     onEntryClick: (WorkKey) -> Unit,
     onBrowseClick: () -> Unit,
     onSortClick: (LibrarySection) -> Unit,
-    onClearFilters: () -> Unit,
+    searchField: TextFieldState,
     modifier: Modifier = Modifier,
 ) {
     val hasEntries = state.hasEntries
@@ -393,7 +392,11 @@ private fun LibraryBody(
                     title = stringResource(R.string.library_no_matches),
                     icon = Icons.Default.Search,
                     actionLabel = stringResource(R.string.library_clear_filters),
-                    onAction = onClearFilters,
+                    onAction = {
+                        searchField.clearText()
+                        onEvent(LibraryEvent.SearchCleared)
+                        onEvent(LibraryEvent.FilterReset)
+                    },
                 )
             }
         }

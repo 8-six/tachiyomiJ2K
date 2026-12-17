@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -31,6 +32,7 @@ class LibraryViewModel(
     preferences: Preferences,
     private val library: LibraryRepository,
     private val categories: CategoryRepository,
+    private val editing: LibraryEditingRepository,
     private val importer: LibraryBackupImporter,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -232,6 +234,10 @@ class LibraryViewModel(
                 rearrangeCategory(event)
             }
 
+            is LibraryEvent.EntryMovedToCategory -> {
+                moveToCategory(event)
+            }
+
             is LibraryEvent.GroupingChanged -> {
                 val state = reduceState(event)
 
@@ -352,9 +358,7 @@ class LibraryViewModel(
     }
 
     private suspend fun rearrangeCategory(event: LibraryEvent.CategoryRearranged) {
-        val state = _state.value
-        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId } ?: return
-        val key = CategoryKey(kind = state.selectedKind, name = tab.name)
+        val key = categoryKey(event.categoryId) ?: return
 
         try {
             // Only positions may change, which the entries stream does not see, so reload here.
@@ -364,6 +368,33 @@ class LibraryViewModel(
         } catch (error: Exception) {
             logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
         }
+    }
+
+    // J2K keeps the dragged order only in a category that is already in manual order.
+    private suspend fun moveToCategory(event: LibraryEvent.EntryMovedToCategory) {
+        val from = categoryKey(event.fromCategoryId) ?: return
+        val to = categoryKey(event.toCategoryId) ?: return
+
+        try {
+            if (editing.moveWork(key = event.key, from = from, to = to)) {
+                if (categories.getCategory(to)?.mangaSort == null) {
+                    categories.rearrangeCategory(key = to, orderedWorkKeys = event.keys)
+                }
+
+                refreshEntries()
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
+    }
+
+    private fun categoryKey(categoryId: Long): CategoryKey? {
+        val state = _state.value
+        val tab = state.currentCategories.firstOrNull { category -> category.id == categoryId } ?: return null
+
+        return CategoryKey(kind = state.selectedKind, name = tab.name)
     }
 
     private suspend fun readPreferences(kind: MediaKind): PreferenceRead? =

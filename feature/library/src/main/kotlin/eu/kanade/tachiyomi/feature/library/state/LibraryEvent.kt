@@ -108,6 +108,18 @@ sealed interface LibraryEvent {
         val keys: List<WorkKey>,
     ) : QueryEvent
 
+    /**
+     * A drag left [key] in another category. [keys] is the new category's order on screen, kept
+     * when that category is in manual order; [fromKeys] is the old one's order before the move.
+     */
+    data class EntryMovedToCategory(
+        val key: WorkKey,
+        val fromCategoryId: Long,
+        val toCategoryId: Long,
+        val keys: List<WorkKey>,
+        val fromKeys: List<WorkKey>,
+    ) : QueryEvent
+
     data class GroupingChanged(
         val grouping: LibraryGrouping,
     ) : QueryEvent
@@ -182,3 +194,7 @@ sealed interface LibraryEvent {
         val isCollapsed: Boolean,
     ) : CollapseEvent
 }
+
+/** The move that puts the entry back in its old category, in its old place there. */
+fun LibraryEvent.EntryMovedToCategory.undone(): LibraryEvent.EntryMovedToCategory =
+    copy(fromCategoryId = toCategoryId, toCategoryId = fromCategoryId, keys = fromKeys, fromKeys = keys)

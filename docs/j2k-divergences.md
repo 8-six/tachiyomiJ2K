@@ -1954,14 +1954,18 @@ WorkManager, notifications and the notified set are wired.
   other entries slide aside, and the grid scrolls near its edges, in the list, grid and staggered
   layouts. Letting go saves the order with `CategoryRepository.rearrangeCategory` (D-84), which also
   switches the category to drag and drop. The Default category has no category row to hold an order,
-  so its entries do not drag. Moving to another category is not part of this change.
+  so its entries do not drag. Dragging onto an entry of another open category that does not hold the
+  work yet moves it there with `LibraryEditingRepository.moveWork`, in the place it was dropped when
+  that category is in manual order, and shows "Moved to …" with Undo, which puts it back in its old
+  place. An empty or collapsed category shows no entry to drop on, so it cannot take a drag.
 - **Why**: the order needs a stored home; adding one for the Default category would need a new
   preference keyed by work, which J2K backups cannot carry (D-76).
 - **Evidence**: `LibraryReorderTest` (grid and list drag, long press without moving opens nothing,
-  Default category and filtered library stay put, screenshot of a lifted entry) and
-  `LibraryViewModelLibraryTest` (saved order shows, also when only positions change). No device run.
+  Default category and filtered library stay put, move into another category and its Undo,
+  screenshot of a lifted entry) and `LibraryViewModelLibraryTest` (saved order shows, also when only
+  positions change; a move lands in place and Undo restores both orders). No device run.
 - **Risk**: a library with no categories cannot be reordered by hand; the drag has no TalkBack
-  action yet.
+  action yet; an empty category cannot take a dragged entry.
 
 ## core:novel
 

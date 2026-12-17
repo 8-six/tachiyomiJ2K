@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -73,6 +74,7 @@ internal fun graphWithLibrary(
             preferences = preferences,
             library = library,
             categories = categories,
+            editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
             defaultDispatcher = dispatcher,
         )

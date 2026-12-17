@@ -428,6 +428,7 @@ class LibraryContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Suppress("LongParameterList") // The state, two theme switches and the three callbacks the screen takes.
     @OptIn(ExperimentalCoilApi::class)
     private fun show(
         state: LibraryUiState,

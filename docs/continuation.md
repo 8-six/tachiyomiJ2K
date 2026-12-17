@@ -41,7 +41,7 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 O `TODO.md` foi refeito em 2026-12-17 a pedido do owner: o plano por fases (A1–F5) virou blocos por
 módulo que fecham inteiros e entram na PR um a um, sem ordem de fases. A validação no Moto G53 de
 todos os blocos fica junta no bloco `Q2` (por decisão do owner ao fechar B6 só com o CI). Contagem
-para o owner: 28 de 58 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
+para o owner: 29 de 58 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
 
 Blocos em curso, com trabalho salvo em commit local no branch do ajudante (sem push):
 

@@ -18,6 +18,10 @@ All notable changes to Tachi are recorded here. The format follows
   on or off extension stores, with LNReader plugin repositories in a second tab. A URL is checked
   before it is saved, each store shows its name and how its last read went, and the list is read
   again after each change, even if you leave the screen first.
+- Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
+  from the details screen or the library, linked trackers get the new chapter count when it is
+  higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
+  stops reading. Library updates can also sync read progress from the trackers, as in J2K.
 - Settings, J2K style: the main page lists the sections with optional icons and a search over the
   title and summary of every setting. A changed setting shows a mark and a button that restores its
   default. General adds the start screen, back to start, date format, shortcuts and language, and

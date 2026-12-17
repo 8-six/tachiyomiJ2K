@@ -2517,9 +2517,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: the header has a tracking button, tappable genres that search, a full-screen cover with
   share and save, a WebView for the browser button, and stores the cover color.
-- **Tachi**: tracking is hidden until E2, genres are not tappable until global search (D3), the
-  full-screen cover only shows it, the browser button opens an outside browser until D7, and the
-  cover color is kept in memory.
+- **Tachi**: tracking is hidden until E2, the full-screen cover only shows it, the browser button
+  opens an outside browser until D7, and the cover color is kept in memory.
 - **Why**: those routes and stores come with later tasks.
 
 ### D-176 Browsing a source
@@ -2530,6 +2529,17 @@ WorkManager, notifications and the notified set are wired.
   searches can only be applied and deleted, and the WebView action waits for D7.
 - **Why**: a retry row stays next to the failed page; a button is reachable without a gesture.
 - **Evidence**: `SourceViewModelTest`, `SourceContentTest`, `SourceScreenshotTest`.
+
+### D-177 Global search asks five sources at a time
+
+- **J2K**: global search asks every chosen source at once and shows a source's row only after its
+  first page loads.
+- **Tachi**: at most five sources are asked at a time, every row shows its progress, error or empty
+  state from the start, and each failed source has its own retry.
+- **Why**: asking dozens of sources at once slows the phone and the network; a row per source shows
+  what is still loading.
+- **Evidence**: `GlobalSearchCoordinatorTest`, `GlobalSearchViewModelTest`,
+  `GlobalSearchScreenshotTest`.
 
 ## Platform
 

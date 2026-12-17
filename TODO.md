@@ -656,7 +656,15 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### D3 — Busca global
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** `GlobalSearchRoute` na PR #1: fontes dos idiomas ativos, fixadas primeiro, filtros
+  Pinned only e Has results, tipo de conteúdo mangá/novel; no máximo cinco fontes por vez, cada
+  linha preenche quando sua fonte responde, nova busca e saída cancelam as pendentes, erro com retry
+  por fonte, até dez capas por fonte; histórico e buscas lembradas (fora do modo anônimo); toque
+  abre Detalhes, toque longo favorita com confirmação e desfazer; gêneros do cabeçalho buscam na
+  fonte (toque) ou em todas (toque longo). Testes `GlobalSearchCoordinatorTest`,
+  `GlobalSearchViewModelTest`, `GlobalSearchContentTest`, `EntryHeaderTest` e baselines
+  claro/escuro/fonte 1,3/pt-BR/parcial/erro/vazio/histórico. Falta a validação no aparelho.
 - **Needs:** A2, D2
 - **Tipo:** UI
 - **Escopo:** `GlobalSearchRoute` (§4.6): seleção de fontes conforme `only_search_pinned`,

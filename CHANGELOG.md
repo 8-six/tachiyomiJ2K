@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Global search looks for a title in every enabled source, J2K style, with one row of covers per
+  source, Pinned only and Has results filters, the manga or novel type, a retry for a failed source
+  and a search history. A tap on a genre in the details header searches the work's source, and a
+  long press searches every source.
 - The manga reader has J2K's reading modes (left to right, right to left, vertical, webtoon and
   continuous vertical, per work or by default), its top and bottom bars with the page slider and
   buttons, tap zones per mode, volume and keyboard keys, rotation, keep screen on and full screen,

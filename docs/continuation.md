@@ -45,16 +45,15 @@ Em execução na PR, com o que falta no `TODO.md` de cada uma:
   rotação, transições); faltam página dupla, corte de bordas, brilho e filtro de cor, auto-scroll,
   LUT/HDR, salvar/compartilhar página e aparelho.
 - **C7:** fila de downloads e tela de armazenamento; falta aparelho.
+- **D3:** busca global e busca por gênero no cabeçalho; falta aparelho.
 - **D1, D2:** fontes, configurações, pastas locais SAF e navegação dentro da fonte; falta aparelho.
 
 Lote em andamento, fora da PR (branches locais do worktree, só na máquina atual):
 
-- **D3, busca global:** pronta em `wip/d3` (`8859b431a` e `7ff0b4736`, gêneros do cabeçalho abrem a
-  busca); falta o gate da sessão principal, docs e push.
-- **E2, tracking:** incompleta em `wip/e2` (`9b80c1542`, commit de trabalho em andamento): módulo
-  `:feature:tracking`, sheet de tracking nos detalhes e lista de trackers nas configurações; testes
-  do app ainda falhavam quando o trabalho parou. Se esses branches não estiverem disponíveis, refaça
-  a partir do `TODO.md`.
+- **E2, tracking:** incompleta em `wip/e2` (`848385a7c`, commit de trabalho em andamento, já sobre o
+  D3): módulo `:feature:tracking`, sheet de tracking nos detalhes e lista de trackers nas
+  configurações; testes do app ainda falhavam quando o trabalho parou. Se esses branches não
+  estiverem disponíveis, refaça a partir do `TODO.md`.
 
 Pendentes, na ordem sugerida: C4, C5, C8 e C9; D4–D8; E3–E9; F1–F5.
 
@@ -73,5 +72,5 @@ Pendentes, na ordem sugerida: C4, C5, C8 e C9; D4–D8; E3–E9; F1–F5.
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-176. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-177. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

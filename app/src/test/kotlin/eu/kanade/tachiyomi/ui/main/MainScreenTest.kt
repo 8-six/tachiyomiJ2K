@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -25,17 +26,20 @@ import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.browse.BrowseGraph
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.importlegacy.FakeLegacyImport
 import eu.kanade.tachiyomi.ui.importlegacy.FakePreferenceStore
 import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
-import eu.kanade.tachiyomi.ui.main.screens.BROWSE_SETTINGS_TAG
+import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -225,7 +229,7 @@ class MainScreenTest {
 
         showMainScreen()
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(R.string.browse_placeholder)),
+            hasTestTag(BROWSE_SCREEN_TAG),
             timeoutMillis = 5_000,
         )
         navigateToAdvancedSettings()
@@ -263,7 +267,7 @@ class MainScreenTest {
 
         showMainScreen()
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(R.string.browse_placeholder)),
+            hasTestTag(BROWSE_SCREEN_TAG),
             timeoutMillis = 5_000,
         )
         navigateToAdvancedSettings()
@@ -317,7 +321,7 @@ class MainScreenTest {
     }
 
     private fun navigateToAdvancedSettings() {
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.openSettingsFromBrowse()
         composeRule.waitUntilAtLeastOneExists(
             hasText(string(SettingsR.string.settings_general)),
             timeoutMillis = 5_000,
@@ -385,6 +389,7 @@ class MainScreenTest {
                 AppGraph::class.java,
                 SettingsGraph::class.java,
                 LibraryGraph::class.java,
+                BrowseGraph::class.java,
             )
 
         return Proxy.newProxyInstance(
@@ -429,15 +434,11 @@ class MainScreenTest {
                 }
 
                 "getLibraryViewModel" -> {
-                    LibraryViewModel(
-                        preferences = preferences,
-                        library = repository,
-                        categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
-                        editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
-                        importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
-                        downloads = UnusedLibraryDownloads,
-                        defaultDispatcher = ioDispatcher,
-                    )
+                    libraryViewModel()
+                }
+
+                "getBrowseViewModel" -> {
+                    testBrowseViewModel(preferences = preferences)
                 }
 
                 else -> {
@@ -446,6 +447,17 @@ class MainScreenTest {
             }
         } as AppGraph
     }
+
+    private fun libraryViewModel(): LibraryViewModel =
+        LibraryViewModel(
+            preferences = preferences,
+            library = repository,
+            categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
+            editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
+            importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+            downloads = UnusedLibraryDownloads,
+            defaultDispatcher = ioDispatcher,
+        )
 
     private fun string(
         @StringRes id: Int,

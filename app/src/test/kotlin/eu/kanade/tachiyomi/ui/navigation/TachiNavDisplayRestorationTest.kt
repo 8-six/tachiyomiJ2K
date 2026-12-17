@@ -18,12 +18,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.manga.screens.ENTRY_CHAPTERS_TAG
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.ui.main.MainDestination
@@ -34,7 +34,6 @@ import eu.kanade.tachiyomi.ui.main.NovelAvailability
 import eu.kanade.tachiyomi.ui.main.components.BOTTOM_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.reduce
-import eu.kanade.tachiyomi.ui.main.screens.BROWSE_SETTINGS_TAG
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -84,14 +83,14 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
 
             initialStartingTab = 0
             restorationTester.emulateSavedInstanceStateRestore()
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
             composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertDoesNotExist()
@@ -138,8 +137,8 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
-            composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
+            composeRule.openSettingsFromBrowse()
             composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
 
             initialStartingTab = 0
@@ -159,7 +158,7 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
 
@@ -539,13 +538,13 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
 
             restorationTester.emulateSavedInstanceStateRestore()
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()

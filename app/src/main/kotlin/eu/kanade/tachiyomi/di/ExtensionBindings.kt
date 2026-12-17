@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
-import android.content.Context
 import android.content.pm.PackageManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.extension.AndroidExtensionPackages
 import eu.kanade.tachiyomi.extension.ChildFirstPathClassLoader
 import eu.kanade.tachiyomi.extension.ExtensionLoader
@@ -27,23 +27,18 @@ import kotlinx.coroutines.CoroutineScope
 @BindingContainer
 @ContributesTo(AppScope::class)
 object ExtensionBindings {
-    private const val EXTENSION_SETTINGS = "extension_settings"
-    private const val SHOW_NSFW_KEY = "show_nsfw_sources"
-
     @Provides
     @SingleIn(AppScope::class)
     fun provideExtensionLoader(
         application: Application,
         trust: ExtensionTrust,
+        preferences: Preferences,
     ): ExtensionLoader =
         ExtensionLoader(
             trust = trust,
             classLoaderFactory = { extension -> application.classLoaderOf(extension) },
-            isNsfwAllowed = {
-                application
-                    .getSharedPreferences(EXTENSION_SETTINGS, Context.MODE_PRIVATE)
-                    .getBoolean(SHOW_NSFW_KEY, true)
-            },
+            // J2K's ExtensionLoader reads show_nsfw_source, the key of the "Show NSFW sources" setting.
+            isNsfwAllowed = { preferences.showNsfwSources().get() },
         )
 
     @Provides

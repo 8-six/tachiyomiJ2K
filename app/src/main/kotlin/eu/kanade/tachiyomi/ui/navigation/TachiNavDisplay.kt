@@ -53,7 +53,6 @@ import eu.kanade.tachiyomi.ui.main.backDecision
 import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
 import eu.kanade.tachiyomi.ui.main.routeFor
-import eu.kanade.tachiyomi.ui.main.screens.BrowseScreen
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -319,12 +318,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
         )
     }
 
-    entry<BrowseRoute> {
-        BrowseScreen(
-            onSettingsClick = { backStack.add(SettingsRoute()) },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+    browseEntries(graph = graph, backStack = backStack)
 
     entry<SettingsRoute> { route ->
         SettingsScreen(

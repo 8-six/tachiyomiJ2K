@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.ui.navigation
 import android.app.Application
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.HistoryRepository
@@ -16,6 +19,10 @@ import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.feature.browse.BrowseGraph
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
@@ -29,6 +36,8 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
+import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.robolectric.RuntimeEnvironment
@@ -38,6 +47,12 @@ import eu.kanade.tachiyomi.feature.recents.R as RecentsR
 internal fun string(
     @StringRes id: Int,
 ): String = RuntimeEnvironment.getApplication().getString(id)
+
+/** Opens Settings from the Browse overflow menu. */
+internal fun SemanticsNodeInteractionsProvider.openSettingsFromBrowse() {
+    onNodeWithTag(BROWSE_MORE_TAG).performClick()
+    onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+}
 
 internal fun withDatabase(block: (TachiDatabase) -> Unit) {
     val application = RuntimeEnvironment.getApplication() as Application
@@ -61,6 +76,9 @@ internal fun unusedGraph(): AppGraph =
     fakeGraph(
         settingsViewModel = { error("Unexpected SettingsGraph.getSettingsViewModel access") },
     )
+
+/** A graph whose Browse tab lists [sources]; nothing else in it is used. */
+internal fun graphWithSources(sources: List<BrowseSource>): AppGraph = fakeGraph(browseSources = sources)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun graphWithLibrary(
@@ -156,6 +174,7 @@ private fun fakeGraph(
         error("Unexpected EntryGraph.getEntryViewModelFactory access")
     },
     recentsViewModel: () -> RecentsViewModel = ::emptyRecentsViewModel,
+    browseSources: List<BrowseSource> = emptyList(),
 ): AppGraph =
     Proxy.newProxyInstance(
         AppGraph::class.java.classLoader,
@@ -165,6 +184,7 @@ private fun fakeGraph(
             LibraryGraph::class.java,
             EntryGraph::class.java,
             RecentsGraph::class.java,
+            BrowseGraph::class.java,
         ),
     ) { proxy, method, args ->
         when (method.name) {
@@ -176,6 +196,8 @@ private fun fakeGraph(
             "getEntryViewModelFactory" -> entryViewModelFactory()
             "getRecentsViewModel" -> recentsViewModel()
             "getRecentsOptionsViewModel" -> emptyRecentsOptionsViewModel()
+            "getBrowseViewModel" -> testBrowseViewModel(browsePreferences(), browseSources)
+            "getSourcesFilterViewModel" -> testSourcesFilterViewModel(browsePreferences(), browseSources)
             else -> error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
         }
     } as AppGraph
@@ -227,6 +249,15 @@ private fun recentsPreferences(): Preferences {
         RuntimeEnvironment
             .getApplication()
             .getSharedPreferences("nav-recents-${System.nanoTime()}", Context.MODE_PRIVATE)
+
+    return Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
+}
+
+private fun browsePreferences(): Preferences {
+    val shared =
+        RuntimeEnvironment
+            .getApplication()
+            .getSharedPreferences("nav-browse-${System.nanoTime()}", Context.MODE_PRIVATE)
 
     return Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
 }

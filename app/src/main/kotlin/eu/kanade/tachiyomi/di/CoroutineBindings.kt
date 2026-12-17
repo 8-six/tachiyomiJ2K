@@ -5,6 +5,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.feature.browse.BrowseDefaultDispatcher
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -35,6 +36,11 @@ object CoroutineBindings {
     @Provides
     @RecentsDefaultDispatcher
     fun provideRecentsDispatcher(): CoroutineDispatcher = Dispatchers.Default
+
+    @Suppress("InjectDispatcher") // Browse sections are built off the main thread like the library.
+    @Provides
+    @BrowseDefaultDispatcher
+    fun provideBrowseDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
     @Provides
     @SingleIn(AppScope::class)

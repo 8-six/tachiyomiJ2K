@@ -3,29 +3,46 @@ package eu.kanade.tachiyomi.feature.manga.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
-import eu.kanade.tachiyomi.core.data.WorkCustomEditing
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.data.WorkEditResult
+import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.chapter.ChapterFilterFlags
+import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
+import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// One handler per event family; the work itself lives in the Entry*Actions helpers.
+@Suppress("TooManyFunctions")
 class EntryViewModel(
     private val key: WorkKey,
     private val library: LibraryRepository,
-    private val editing: WorkCustomEditing,
+    private val editing: LibraryEditingRepository,
     private val coverReader: CoverFileReader,
+    private val services: EntryServices,
 ) : ViewModel() {
     private val _state = MutableStateFlow(EntryUiState())
+    private val chapterActions = EntryChapterActions(key = key, services = services)
+    private val listActions =
+        EntryListActions(key = key, settings = editing.chapterSettings, preferences = services.preferences)
+    private val favorites =
+        EntryFavorites(editing = editing, categories = services.categories, preferences = services.preferences)
+    private var downloadsJob: Job? = null
+    private var watchedPaths: Set<String>? = null
 
     val state: StateFlow<EntryUiState> = _state.asStateFlow()
 
     init {
-        load()
+        load(isOpening = true)
     }
 
     fun onEvent(event: EntryEvent) {
@@ -33,6 +50,69 @@ class EntryViewModel(
 
         // The reader saves progress while this screen stays in the back stack.
         if (event == EntryEvent.Resumed) load()
+    }
+
+    fun onWorkEvent(event: EntryWorkEvent) {
+        when (event) {
+            EntryWorkEvent.FavoriteToggled -> {
+                withWork { work -> favorites.toggle(work) }
+            }
+
+            is EntryWorkEvent.CategoriesPicked -> {
+                onEvent(EntryEvent.CategoryPickClosed)
+                withWork { work ->
+                    favorites.addTo(work = work, names = event.names)
+                    null
+                }
+            }
+
+            EntryWorkEvent.CategoryPickDismissed -> {
+                onEvent(EntryEvent.CategoryPickClosed)
+            }
+
+            EntryWorkEvent.RemovalUndone -> {
+                withWork {
+                    favorites.undoRemoval()
+                    null
+                }
+            }
+
+            EntryWorkEvent.Refreshed -> {
+                refresh()
+            }
+
+            EntryWorkEvent.Shared -> {
+                workLink(isShare = true)
+            }
+
+            EntryWorkEvent.OpenedInBrowser -> {
+                workLink(isShare = false)
+            }
+
+            EntryWorkEvent.LinkHandled -> {
+                onEvent(EntryEvent.LinkHandled)
+            }
+
+            EntryWorkEvent.MessageShown -> {
+                onEvent(EntryEvent.MessageShown)
+            }
+        }
+    }
+
+    fun onChapterEvent(event: EntryChapterEvent) {
+        viewModelScope.launch {
+            chapterActions.run(event = event, state = _state.value)?.let(::onEvent)
+            load()
+        }
+    }
+
+    fun onListEvent(event: EntryListEvent) {
+        val source = _state.value.source ?: return
+
+        viewModelScope.launch {
+            listActions.run(event = event, source = source)
+            load()
+        }
     }
 
     fun onEditEvent(event: EntryEditEvent) {
@@ -45,12 +125,76 @@ class EntryViewModel(
         }
     }
 
-    private fun load() {
+    private fun load(isOpening: Boolean = false) {
         viewModelScope.launch {
             val entry = library.getWork(key)
-            val title = entry?.let { editing.info(key = key, withCover = false)?.title }
+            val metadata = library.getWorkMetadata(key)
 
-            onEvent(entry?.let { EntryEvent.Loaded(entry = it, title = title) } ?: EntryEvent.Missing)
+            if (entry == null || metadata == null) {
+                onEvent(EntryEvent.Missing)
+            } else {
+                val preferences = services.preferences
+                val source =
+                    EntrySource(
+                        entry = entry,
+                        title = editing.custom.info(key = key, withCover = false)?.title,
+                        chapterFlags = metadata.chapterFlags,
+                        scanlators =
+                            ScanlatorSettings.fromStored(
+                                hidden = metadata.filteredScanlators,
+                                priority = metadata.scanlatorPriority,
+                                mergeMode = metadata.smartMergeMode,
+                            ),
+                        defaults = preferences.chapterDefaults(),
+                        isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
+                    )
+
+                onEvent(EntryEvent.Loaded(source))
+                watchDownloads(entry.chapters.mapTo(mutableSetOf()) { chapter -> chapter.path })
+
+                // J2K fetches a work it has never fetched when its page opens.
+                if (isOpening && (!metadata.isInitialized || entry.chapters.isEmpty())) refresh()
+            }
+        }
+    }
+
+    private fun refresh() {
+        if (_state.value.isRefreshing) return
+
+        onEvent(EntryEvent.RefreshStarted)
+        viewModelScope.launch {
+            val message = services.refresher.refresh(key)
+
+            onEvent(EntryEvent.RefreshFinished(message))
+            load()
+        }
+    }
+
+    private fun watchDownloads(paths: Set<String>) {
+        if (paths == watchedPaths) return
+
+        watchedPaths = paths
+        downloadsJob?.cancel()
+        downloadsJob =
+            viewModelScope.launch {
+                services.downloads.states(key = key, chapterPaths = paths).collect { downloads ->
+                    onEvent(EntryEvent.DownloadsChanged(downloads))
+                }
+            }
+    }
+
+    private fun withWork(action: suspend (Work) -> EntryEvent?) {
+        val work = _state.value.source?.run { entry.work } ?: return
+
+        viewModelScope.launch {
+            action(work)?.let(::onEvent)
+            load()
+        }
+    }
+
+    private fun workLink(isShare: Boolean) {
+        viewModelScope.launch {
+            onEvent(linkEvent(url = services.links.workUrl(key), isShare = isShare))
         }
     }
 
@@ -61,7 +205,7 @@ class EntryViewModel(
         if (work == null || metadata == null) {
             onEvent(EntryEvent.Missing)
         } else {
-            val custom = editing.info(key)
+            val custom = editing.custom.info(key)
             val source =
                 WorkEditFields(
                     title = work.title,
@@ -112,7 +256,7 @@ class EntryViewModel(
                 status = fields.status,
             )
 
-        when (editing.edit(key = key, info = info, cover = cover)) {
+        when (editing.custom.edit(key = key, info = info, cover = cover)) {
             WorkEditResult.SAVED -> {
                 _state.update { it.copy(edit = null) }
                 load()
@@ -132,6 +276,17 @@ class EntryViewModel(
         _state.update { state -> state.edit?.let { state.copy(edit = transform(it)) } ?: state }
     }
 }
+
+// The global defaults of J2K's chapter sheet, read each time the list loads so "Set as default" shows at once.
+private fun Preferences.chapterDefaults(): ChapterListSettings =
+    ChapterListSettings(
+        sort = ChapterSortOrder.fromFlag(sortChapterOrder().get()),
+        isDescending = chaptersDescAsDefault().get(),
+        unread = ChapterFilterFlags.unread(filterChapterByRead().get()),
+        downloaded = ChapterFilterFlags.downloaded(filterChapterByDownloaded().get()),
+        bookmarked = ChapterFilterFlags.bookmarked(filterChapterByBookmarked().get()),
+        isTitleHidden = hideChapterTitlesByDefault().get(),
+    )
 
 // A field the user left at the source value shows the source value, as J2K's dialog fills it.
 private fun WorkEditFields.overriddenBy(custom: WorkCustomInfo?): WorkEditFields =

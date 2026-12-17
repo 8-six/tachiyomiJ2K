@@ -1,17 +1,11 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.CoverChange
-import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
-import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.WorkCustomEditing
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
-import eu.kanade.tachiyomi.core.database.TachiDatabase
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -165,41 +159,12 @@ class EntryViewModelEditTest {
         scope: TestScope,
         block: suspend (EntryViewModel, WorkCustomEditing) -> Unit,
     ) {
-        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
-            val database = TachiDatabase(driver)
-            val dispatcher = StandardTestDispatcher(scope.testScheduler)
-            val queries = database.libraryQueries
-
-            queries.insertWork(
-                source_id = key.sourceId,
-                path = key.path,
-                title = "Blue Period",
-                kind = MediaKind.MANGA.name,
-                favorite = true,
-                artist = null,
-                author = "Tsubasa Yamaguchi",
-                description = null,
-                status = 1L,
-                thumbnail_url = "cover://blue",
-                date_added = 0L,
-                chapter_flags = 0L,
-                viewer_flags = 0L,
-            )
-            val workId = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne().id
-
-            queries.insertWorkGenre(work_id = workId, position = 0L, name = "Drama")
-
-            val editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher).custom
-            val viewModel =
-                EntryViewModel(
-                    key = key,
-                    library = LibraryRepository(database, dispatcher),
-                    editing = editing,
-                    coverReader = { uri -> files.getValue(uri) },
-                )
-
-            scope.advanceUntilIdle()
-            block(viewModel, editing)
+        withFixture(scope) {
+            insertGenre("Drama")
+            // No chapters makes the screen refresh on open; a missing source leaves the stored details as they are.
+            source.isInstalled = false
+            files.putAll(this@EntryViewModelEditTest.files)
+            block(viewModel(), editing.custom)
         }
     }
 }

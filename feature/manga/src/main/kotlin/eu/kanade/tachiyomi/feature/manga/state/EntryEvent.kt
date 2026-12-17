@@ -1,15 +1,43 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
-import eu.kanade.tachiyomi.core.domain.WorkChapters
-
+/**
+ * What the ViewModel feeds the reducer; the screen sends [EntryWorkEvent], [EntryChapterEvent] and [EntryListEvent].
+ */
 sealed interface EntryEvent {
-    /** [title] is the user's edited title, shown in place of the source one. */
     data class Loaded(
-        val entry: WorkChapters,
-        val title: String? = null,
+        val source: EntrySource,
+    ) : EntryEvent
+
+    data class DownloadsChanged(
+        val downloads: Map<String, EntryChapterDownload>,
     ) : EntryEvent
 
     data object Missing : EntryEvent
 
     data object Resumed : EntryEvent
+
+    data object RefreshStarted : EntryEvent
+
+    /** [message] is null when the refresh worked. */
+    data class RefreshFinished(
+        val message: EntryMessage?,
+    ) : EntryEvent
+
+    data class CategoryPickOpened(
+        val pick: EntryCategoryPick,
+    ) : EntryEvent
+
+    data class LinkReady(
+        val link: EntryLink,
+    ) : EntryEvent
+
+    data class MessageRaised(
+        val message: EntryMessage,
+    ) : EntryEvent
+
+    data object CategoryPickClosed : EntryEvent
+
+    data object LinkHandled : EntryEvent
+
+    data object MessageShown : EntryEvent
 }

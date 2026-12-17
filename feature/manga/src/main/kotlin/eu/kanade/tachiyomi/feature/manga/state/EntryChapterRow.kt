@@ -1,8 +1,17 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+/**
+ * One chapter as the list shows it. [number] is the formatted chapter number, shown in place of [title] when titles
+ * are hidden; [download] is null when the chapter cannot be downloaded.
+ */
 data class EntryChapterRow(
     val path: String,
     val title: String,
     val isRead: Boolean,
     val position: Long,
+    val isBookmarked: Boolean = false,
+    val bookmarkColor: Int = 0,
+    val scanlator: String? = null,
+    val number: String? = null,
+    val download: EntryChapterDownload? = null,
 )

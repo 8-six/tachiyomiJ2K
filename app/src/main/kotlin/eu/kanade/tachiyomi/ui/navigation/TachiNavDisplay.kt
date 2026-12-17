@@ -287,6 +287,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
                 backStack.add(readerRoute(route = entry, chapterPath = chapterPath, kind = work.kind))
             },
             modifier = Modifier.fillMaxSize(),
+            onDownloadsClick = { backStack.add(DownloadsRoute) },
         )
     }
 
@@ -319,6 +320,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     }
 
     browseEntries(graph = graph, backStack = backStack)
+    downloadsEntries(graph = graph, backStack = backStack)
 
     entry<SettingsRoute> { route ->
         SettingsScreen(

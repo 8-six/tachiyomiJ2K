@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.downloads.DownloadsGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
@@ -250,6 +251,7 @@ private fun fakeGraph(
             EntryGraph::class.java,
             RecentsGraph::class.java,
             BrowseGraph::class.java,
+            DownloadsGraph::class.java,
         ),
     ) { proxy, method, args ->
         when (method.name) {

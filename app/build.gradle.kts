@@ -87,6 +87,7 @@ dependencies {
     implementation(projects.core.ui)
     implementation(projects.core.preferences)
     implementation(projects.feature.browse)
+    implementation(projects.feature.downloads)
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
     implementation(projects.feature.migration)

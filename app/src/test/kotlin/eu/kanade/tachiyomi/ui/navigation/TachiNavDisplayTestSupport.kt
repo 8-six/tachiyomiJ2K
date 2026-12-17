@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerSources
@@ -93,6 +94,7 @@ internal fun graphWithSettings(): AppGraph {
     val settingsViewModel =
         SettingsViewModel(
             Preferences(AndroidPreferenceStore(shared), PreferenceDefaults()),
+            ShizukuInstallCheck { true },
         )
 
     return fakeGraph(settingsViewModel = { settingsViewModel })

@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
+import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
 internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
@@ -83,6 +84,7 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
             onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
             onReposClick = { backStack.add(ReposRoute) },
             modifier = Modifier.fillMaxSize(),
+            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
         )
     }
 

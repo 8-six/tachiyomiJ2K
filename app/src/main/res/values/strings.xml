@@ -88,4 +88,7 @@
     </plurals>
     <string name="library_update_error_line" translatable="false">%1$s: %2$s</string>
     <string name="library_update_error_unknown">Unknown error</string>
+    <string name="ext_installer_shizuku_fallback_not_installed">Shizuku is not installed. Installing with the package installer instead.</string>
+    <string name="ext_installer_shizuku_fallback_not_running">Shizuku is not running. Installing with the package installer instead.</string>
+    <string name="ext_installer_shizuku_fallback_denied">Shizuku permission denied. Installing with the package installer instead.</string>
 </resources>

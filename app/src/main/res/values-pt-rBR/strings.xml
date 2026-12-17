@@ -94,4 +94,7 @@
         <item quantity="other">%1$d atualizações falharam</item>
     </plurals>
     <string name="library_update_error_unknown">Erro desconhecido</string>
+    <string name="ext_installer_shizuku_fallback_not_installed">O Shizuku não está instalado. A instalação usa o instalador de pacotes.</string>
+    <string name="ext_installer_shizuku_fallback_not_running">O Shizuku não está em execução. A instalação usa o instalador de pacotes.</string>
+    <string name="ext_installer_shizuku_fallback_denied">Permissão do Shizuku negada. A instalação usa o instalador de pacotes.</string>
 </resources>

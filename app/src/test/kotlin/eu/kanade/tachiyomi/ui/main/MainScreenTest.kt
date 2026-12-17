@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.importlegacy.FakeLegacyImport
 import eu.kanade.tachiyomi.ui.importlegacy.FakePreferenceStore
@@ -430,7 +431,7 @@ class MainScreenTest {
                 }
 
                 "getSettingsViewModel" -> {
-                    SettingsViewModel(preferences)
+                    SettingsViewModel(preferences, ShizukuInstallCheck { true })
                 }
 
                 "getLibraryViewModel" -> {

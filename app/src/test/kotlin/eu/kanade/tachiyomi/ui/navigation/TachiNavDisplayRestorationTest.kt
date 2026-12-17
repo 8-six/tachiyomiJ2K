@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.manga.screens.ENTRY_CHAPTERS_TAG
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
 import eu.kanade.tachiyomi.ui.main.MainUiState
@@ -110,6 +111,7 @@ class TachiNavDisplayRestorationTest {
             val settingsViewModel =
                 SettingsViewModel(
                     Preferences(AndroidPreferenceStore(shared), PreferenceDefaults()),
+                    ShizukuInstallCheck { true },
                 )
             val graph = graphWithLibrary(database, settingsViewModel = { settingsViewModel })
             val restorationTester = StateRestorationTester(composeRule)

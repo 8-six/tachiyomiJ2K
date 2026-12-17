@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -40,10 +41,11 @@ class LibraryViewModel(
     downloads: LibraryDownloads,
     private val updates: LibraryUpdateStarter,
     private val links: LibraryLinks,
+    tracking: TrackProgressSync,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
-    private val bulk = LibraryBulkActions(editing = editing, downloads = downloads)
+    private val bulk = LibraryBulkActions(editing = editing, downloads = downloads, tracking = tracking)
     private val _state = MutableStateFlow(LibraryUiState())
     private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
     private val logger: Logger = Logger.getLogger(LibraryViewModel::class.java.name)

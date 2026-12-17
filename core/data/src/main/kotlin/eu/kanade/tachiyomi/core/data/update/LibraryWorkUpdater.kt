@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateWork
+import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -13,6 +14,7 @@ import kotlinx.coroutines.withContext
 internal class LibraryWorkUpdater(
     private val source: LibraryUpdateSource,
     private val chapterSync: LibraryChapterSync,
+    private val tracking: LibraryTrackSync,
     private val clock: () -> Long,
 ) {
     suspend fun updateChapters(
@@ -46,6 +48,10 @@ internal class LibraryWorkUpdater(
             }
 
         collector.synced(work = work, chapters = newChapters, removedPaths = result.removed)
+
+        // J2K asks the trackers about a work with new chapters before it downloads them, since the tracker may
+        // already be past them; the downloads, which run after the update, skip chapters that end up read.
+        if (newChapters != null) tracking.syncProgress(work.key)
 
         // J2K refreshes the details of the works that got new chapters when covers are refreshed too.
         if (isRefreshingCovers && newChapters != null) updateDetails(work)

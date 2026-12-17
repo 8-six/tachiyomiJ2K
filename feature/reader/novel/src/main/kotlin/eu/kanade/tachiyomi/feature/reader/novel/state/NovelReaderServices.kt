@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
@@ -15,5 +16,6 @@ data class NovelReaderServices(
     val content: ReaderContentLoader,
     val exitProgress: ReaderExitProgress,
     val preferences: Preferences,
+    val tracking: TrackProgressSync,
     @param:NovelReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunState
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunner
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
+import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateWorkerFactory
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateInput
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateSource
@@ -60,6 +61,8 @@ class AppWorkerFactoryTest {
                 extensionUpdateFactory = extensionFactory(),
                 downloadFactory = downloadFactory(),
                 libraryUpdateFactory = libraryUpdateFactory(),
+                // Lazy, so building the other workers never builds the tracker sync.
+                trackingUpdateFactory = DelayedTrackingUpdateWorkerFactory(lazy { error("unused") }),
             )
 
         val downloadWorker =

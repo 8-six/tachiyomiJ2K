@@ -189,6 +189,7 @@ class LibraryViewModelUpdateTest {
                 downloads = downloads,
                 updates = updates,
                 links = { null },
+                tracking = FakeTrackProgressSync(),
                 defaultDispatcher = dispatcher,
             )
 

@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
@@ -459,6 +460,7 @@ class MainScreenTest {
             downloads = UnusedLibraryDownloads,
             updates = UnusedLibraryUpdateStarter,
             links = { null },
+            tracking = FakeTrackProgressSync(),
             defaultDispatcher = ioDispatcher,
         )
 

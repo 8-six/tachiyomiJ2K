@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    api(projects.core.data)
     api(projects.core.domain)
     api(libs.kotlinx.coroutines.core)
     api(libs.okhttp)
@@ -11,4 +12,5 @@ dependencies {
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.sqldelight.sqlite.driver)
 }

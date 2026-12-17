@@ -1244,6 +1244,16 @@ class LibraryViewModelLibraryTest {
 
                 assertNull(viewModel.state.value.notice)
                 assertEquals(listOf(1, 1), viewModel.state.value.unreadCounts())
+                assertTrue(fixture.tracking.markedRead.isEmpty())
+
+                // A mark that stays reaches the trackers once its snackbar goes.
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionMarkedRead(isRead = true))
+                advanceUntilIdle()
+                viewModel.onEvent(LibraryEvent.NoticeDismissed(checkNotNull(viewModel.state.value.notice)))
+                advanceUntilIdle()
+
+                assertEquals(listOf(listOf("/a/2")), fixture.tracking.markedRead)
             }
         }
 
@@ -1467,6 +1477,7 @@ class LibraryViewModelLibraryTest {
             )
         val categories = CategoryRepository(database = database, ioDispatcher = dispatcher)
         val downloads = FakeLibraryDownloads(queued = 2)
+        val tracking = FakeTrackProgressSync()
 
         fun viewModel(
             importer: LibraryBackupImporter = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
@@ -1480,6 +1491,7 @@ class LibraryViewModelLibraryTest {
                 downloads = downloads,
                 updates = FakeLibraryUpdateStarter(),
                 links = { null },
+                tracking = tracking,
                 defaultDispatcher = dispatcher,
             )
 

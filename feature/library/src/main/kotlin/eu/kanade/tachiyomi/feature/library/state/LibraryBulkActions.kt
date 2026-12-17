@@ -1,16 +1,20 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import eu.kanade.tachiyomi.core.data.ChapterReadMark
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.WorkBulkEdit
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 
 /**
  * The library selection's bulk actions. The last one keeps its undo until its snackbar goes; then,
- * or when the next action starts, it settles, which is when "Remove" deletes the downloads.
+ * or when the next action starts, it settles, which is when "Remove" deletes the downloads and a
+ * read mark reaches the trackers.
  */
 internal class LibraryBulkActions(
     editing: LibraryEditingRepository,
     private val downloads: LibraryDownloads,
+    private val tracking: TrackProgressSync,
 ) {
     private val bulk = editing.bulk
     private var noticeId = 0L
@@ -22,8 +26,14 @@ internal class LibraryBulkActions(
     ): LibraryNotice {
         settle()
         val marks = bulk.setWorksRead(keys = keys, read = isRead)
+        val tracked = if (isRead) marks else emptyList()
 
-        return post(LibraryNotice.ReadMarked(id = ++noticeId, isRead = isRead)) { bulk.restoreChapterReads(marks) }
+        return post(
+            notice = LibraryNotice.ReadMarked(id = ++noticeId, isRead = isRead),
+            settle = { track(tracked) },
+            detach = { track(tracked) },
+            undo = { bulk.restoreChapterReads(marks) },
+        )
     }
 
     suspend fun setCategories(
@@ -106,6 +116,12 @@ internal class LibraryBulkActions(
 
         pending = null
         shown.settle()
+    }
+
+    private fun track(marks: List<ChapterReadMark>) {
+        marks
+            .groupBy(keySelector = { mark -> mark.work }, valueTransform = { mark -> mark.path })
+            .forEach { (key, paths) -> tracking.chaptersMarkedRead(key = key, chapterPaths = paths) }
     }
 
     private fun post(

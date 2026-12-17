@@ -3,12 +3,13 @@ package eu.kanade.tachiyomi.feature.tracking.state
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
-import eu.kanade.tachiyomi.core.data.TrackingRecord
 import eu.kanade.tachiyomi.core.data.TrackingRepository
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.track.NewTrackInfo
 import eu.kanade.tachiyomi.core.track.Track
+import eu.kanade.tachiyomi.core.track.sync.toRecord
+import eu.kanade.tachiyomi.core.track.sync.toTrack
 
 /** The tracks of a work in the library, and what the library knows to start a new one. */
 @Inject
@@ -38,12 +39,12 @@ class WorkTracking(
         )
     }
 
-    suspend fun tracks(key: WorkKey): List<Track> = tracking.getTracking(key).map(::toTrack)
+    suspend fun tracks(key: WorkKey): List<Track> = tracking.getTracking(key).map { record -> record.toTrack() }
 
     suspend fun save(
         key: WorkKey,
         track: Track,
-    ): Boolean = tracking.saveTracking(key, toRecord(track))
+    ): Boolean = tracking.saveTracking(key, track.toRecord())
 
     suspend fun delete(
         key: WorkKey,
@@ -59,39 +60,6 @@ class WorkTracking(
             ?.takeIf { it >= 0 }
             ?.toFloat()
             ?: 0f
-
-    private fun toTrack(record: TrackingRecord): Track =
-        Track(
-            syncId = record.syncId,
-            mediaId = record.mediaId,
-            // The table has no null library id; J2K's null is stored as 0.
-            libraryId = record.libraryId.takeIf { it != 0L },
-            title = record.title,
-            lastChapterRead = record.lastChapterRead,
-            totalChapters = record.totalChapters,
-            score = record.score,
-            status = record.status,
-            startedReadingDate = record.startedReadingDate,
-            finishedReadingDate = record.finishedReadingDate,
-            trackingUrl = record.trackingUrl,
-            isPrivate = record.isPrivate,
-        )
-
-    private fun toRecord(track: Track): TrackingRecord =
-        TrackingRecord(
-            syncId = track.syncId,
-            libraryId = track.libraryId ?: 0L,
-            mediaId = track.mediaId,
-            trackingUrl = track.trackingUrl,
-            title = track.title,
-            lastChapterRead = track.lastChapterRead,
-            totalChapters = track.totalChapters,
-            score = track.score,
-            status = track.status,
-            startedReadingDate = track.startedReadingDate,
-            finishedReadingDate = track.finishedReadingDate,
-            isPrivate = track.isPrivate,
-        )
 
     private companion object {
         // SManga.COMPLETED, the status the work table keeps from the source.

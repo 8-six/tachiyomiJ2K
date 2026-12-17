@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -23,11 +25,28 @@ internal fun TestScope.novelServices(
     content: ReaderContentLoader,
     preferences: Preferences = testPreferences(),
     exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
+    tracking: TrackProgressSync = NoTracking,
 ): NovelReaderServices =
     NovelReaderServices(
         library = library,
         content = content,
         exitProgress = exitProgress,
         preferences = preferences,
+        tracking = tracking,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
+
+/** A tracker sync that keeps every session's progress and sends nothing. */
+internal object NoTracking : TrackProgressSync {
+    override suspend fun isProgressKept(key: WorkKey): Boolean = true
+
+    override fun chapterRead(
+        key: WorkKey,
+        chapterPath: String,
+    ) = Unit
+
+    override fun chaptersMarkedRead(
+        key: WorkKey,
+        chapterPaths: Collection<String>,
+    ) = Unit
+}

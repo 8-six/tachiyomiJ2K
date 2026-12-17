@@ -101,6 +101,8 @@ class EntryViewModelTest {
                     viewModel.state.value.readingTarget
                         ?.chapterPath,
                 )
+                // Only marks that make chapters read reach the trackers.
+                assertEquals(listOf(listOf("/3"), listOf("/1", "/2")), tracking.markedRead)
             }
         }
 

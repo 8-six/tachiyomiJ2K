@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
+import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
 import kotlinx.coroutines.CoroutineDispatcher
 
 /**
@@ -35,12 +36,14 @@ object LibraryUpdateBindings {
         database: TachiDatabase,
         source: LibraryUpdateSource,
         chapterSync: LibraryChapterSync,
+        tracking: LibraryTrackSync,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryUpdateEngine =
         LibraryUpdater(
             source = source,
             chapterSync = chapterSync,
             candidateReader = LibraryUpdateCandidateReader(database),
+            tracking = tracking,
             clock = System::currentTimeMillis,
             ioDispatcher = ioDispatcher,
         )

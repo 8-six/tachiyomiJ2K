@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkChapters
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -42,7 +43,12 @@ class ApplicationReaderExitProgressTest {
                         isRead = false,
                         isBookmarked = false,
                     )
-                val saver = ApplicationReaderExitProgress(library = library, scope = appScope)
+                val saver =
+                    ApplicationReaderExitProgress(
+                        library = library,
+                        tracking = FakeTrackProgressSync(),
+                        scope = appScope,
+                    )
 
                 try {
                     library.restoreMissing(
@@ -95,7 +101,12 @@ class ApplicationReaderExitProgressTest {
                         isRead = true,
                         isBookmarked = false,
                     )
-                val saver = ApplicationReaderExitProgress(library = library, scope = appScope)
+                val saver =
+                    ApplicationReaderExitProgress(
+                        library = library,
+                        tracking = FakeTrackProgressSync(),
+                        scope = appScope,
+                    )
 
                 try {
                     library.restoreMissing(
@@ -112,6 +123,57 @@ class ApplicationReaderExitProgressTest {
                         key = key,
                         progress = ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = true),
                         previous = ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = true),
+                    )
+                    advanceUntilIdle()
+
+                    val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                    assertEquals(ReadingPosition.Page(0), stored.position)
+                    assertEquals(false, stored.isRead)
+                } finally {
+                    appScope.cancel()
+                }
+            }
+        }
+
+    @Test
+    fun `an incognito session saves nothing on exit for a work without trackers`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val dispatcher = StandardTestDispatcher(testScheduler)
+                val appScope = CoroutineScope(SupervisorJob() + dispatcher)
+                val library = LibraryRepository(TachiDatabase(driver), dispatcher)
+                val key = WorkKey(sourceId = 1L, path = "/work")
+                val chapter =
+                    Chapter(
+                        path = "/chapter",
+                        title = "Chapter",
+                        sourceOrder = 0,
+                        position = ReadingPosition.Page(0),
+                        isRead = false,
+                        isBookmarked = false,
+                    )
+                val saver =
+                    ApplicationReaderExitProgress(
+                        library = library,
+                        tracking = FakeTrackProgressSync(isKept = false),
+                        scope = appScope,
+                    )
+
+                try {
+                    library.restoreMissing(
+                        listOf(
+                            WorkChapters(
+                                work = Work(key = key, title = "Work", kind = MediaKind.MANGA, isFavorite = true),
+                                chapters = listOf(chapter),
+                            ),
+                        ),
+                    )
+
+                    saver.save(
+                        key = key,
+                        progress = ProgressSnapshot("/chapter", ReadingPosition.Page(4), isRead = true),
+                        previous = null,
                     )
                     advanceUntilIdle()
 

@@ -46,7 +46,13 @@ class MangaReaderViewModel(
     private val progress =
         ReaderProgressTracker(
             key = key,
-            recorder = ReadingProgressRecorder(library = services.library, key = key, kind = kind),
+            recorder =
+                ReadingProgressRecorder(
+                    library = services.library,
+                    key = key,
+                    kind = kind,
+                    tracking = services.tracking,
+                ),
             exitProgress = services.exitProgress,
             scope = viewModelScope,
         )

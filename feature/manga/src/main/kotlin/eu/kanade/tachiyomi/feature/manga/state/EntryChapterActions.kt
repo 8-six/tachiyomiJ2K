@@ -128,7 +128,11 @@ internal class EntryChapterActions(
     ): EntryEvent? {
         val preferences = services.preferences
 
-        services.chapters.setChaptersRead(key = key, paths = chapters.map { chapter -> chapter.path }, isRead = isRead)
+        val paths = chapters.map { chapter -> chapter.path }
+
+        services.chapters.setChaptersRead(key = key, paths = paths, isRead = isRead)
+
+        if (isRead) services.tracking.chaptersMarkedRead(key = key, chapterPaths = paths)
 
         if (isRead && preferences.removeAfterMarkedAsRead().get()) {
             val isRemovingBookmarked = preferences.removeBookmarkedChapters().get()

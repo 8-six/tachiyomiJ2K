@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -213,6 +214,98 @@ class ReadingProgressRecorderTest {
                 assertEquals(ProgressSnapshot("/c1", ReadingPosition.Page(0), isRead = false), returned)
                 assertEquals(ReadingPosition.Page(0), stored.position)
                 assertEquals(false, stored.isRead)
+            }
+        }
+
+    @Test
+    fun `a chapter that ends read goes to the trackers, read again too, and a move inside it does not`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val tracking = FakeTrackProgressSync()
+                val recorder =
+                    ReadingProgressRecorder(
+                        library = library,
+                        key = key,
+                        kind = MediaKind.MANGA,
+                        tracking = tracking,
+                    )
+
+                database.libraryQueries.insertChapter(
+                    work_id =
+                        database.libraryQueries.insertWorkRow(
+                            WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.MANGA),
+                        ),
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 0,
+                    read = false,
+                    bookmarked = false,
+                )
+
+                val moved =
+                    recorder.record(
+                        saved = start,
+                        candidate = start.copy(position = ReadingPosition.Page(3)),
+                        isAtChapterEnd = false,
+                        isForced = true,
+                    )
+                val finished =
+                    recorder.record(
+                        saved = moved,
+                        candidate = start.copy(position = ReadingPosition.Page(5)),
+                        isAtChapterEnd = true,
+                    )
+
+                recorder.record(saved = finished, candidate = finished.copy(isRead = false), isAtChapterEnd = true)
+
+                assertEquals(listOf("/c1", "/c1"), tracking.read)
+                assertEquals(1, tracking.keptQuestions)
+            }
+        }
+
+    @Test
+    fun `a session that keeps no progress writes nothing and sends nothing`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val tracking = FakeTrackProgressSync(isKept = false)
+                val recorder =
+                    ReadingProgressRecorder(
+                        library = library,
+                        key = key,
+                        kind = MediaKind.MANGA,
+                        tracking = tracking,
+                    )
+
+                database.libraryQueries.insertChapter(
+                    work_id =
+                        database.libraryQueries.insertWorkRow(
+                            WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.MANGA),
+                        ),
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 0,
+                    read = false,
+                    bookmarked = false,
+                )
+
+                val returned =
+                    recorder.record(
+                        saved = start,
+                        candidate = start.copy(position = ReadingPosition.Page(5)),
+                        isAtChapterEnd = true,
+                    )
+                val stored = checkNotNull(library.getWork(key)).chapters.single()
+
+                assertEquals(start, returned)
+                assertEquals(ReadingPosition.Page(0), stored.position)
+                assertEquals(false, stored.isRead)
+                assertTrue(tracking.read.isEmpty())
             }
         }
 }

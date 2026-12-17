@@ -33,6 +33,7 @@ internal class EntryFixture(
     val chapters = ChapterRepository(database = database, ioDispatcher = dispatcher)
     val downloads = FakeEntryDownloads()
     val links = FakeEntryLinks()
+    val tracking = FakeTrackProgressSync()
     val source = FakeUpdateSource()
     val files = mutableMapOf<String, CoverFile>()
 
@@ -143,6 +144,7 @@ internal class EntryFixture(
                                 source = source,
                                 chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
                             ),
+                        tracking = tracking,
                     ),
             )
 

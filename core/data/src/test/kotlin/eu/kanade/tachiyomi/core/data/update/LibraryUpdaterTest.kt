@@ -30,6 +30,7 @@ class LibraryUpdaterTest {
     private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema)
     private val library = UpdateLibrary(driver)
     private val sync = FakeChapterSync()
+    private val tracking = FakeLibraryTrackSync()
     private val settings = LibraryUpdateSettings(isRefreshingCovers = false)
 
     @AfterEach
@@ -155,15 +156,40 @@ class LibraryUpdaterTest {
         }
 
     @Test
-    fun `a tracking run returns an empty report`() =
+    fun `a tracking run asks the trackers about every selected work, its source installed or not`() =
         runTest {
-            library.work(UpdateWorkSeed(path = "/a"))
+            val completed = library.work(UpdateWorkSeed(path = "/a", status = 2L))
+            val orphan = library.work(UpdateWorkSeed(path = "/b", sourceId = MISSING_SOURCE))
+            val source = FakeUpdateSource(missingSources = setOf(MISSING_SOURCE))
+            val progress = mutableListOf<LibraryUpdateProgress>()
 
             val report =
-                updater(FakeUpdateSource()).run(LibraryUpdateRequest(target = LibraryUpdateTarget.TRACKING), settings)
+                updater(source).run(
+                    request = LibraryUpdateRequest(target = LibraryUpdateTarget.TRACKING),
+                    settings = settings.copy(isSkippingCompleted = true),
+                ) { update -> progress += update }
 
+            assertEquals(listOf(completed, orphan), tracking.refreshed)
             assertEquals(LibraryUpdateReport(target = LibraryUpdateTarget.TRACKING), report)
+            assertEquals(2, progress.last().done)
             assertTrue(sync.written.isEmpty())
+        }
+
+    @Test
+    fun `only works with new chapters get their progress synced with the trackers`() =
+        runTest {
+            val fresh = library.work(UpdateWorkSeed(path = "/a"))
+            val same = library.work(UpdateWorkSeed(path = "/b"))
+            val source = FakeUpdateSource()
+
+            source.chapterLists[fresh] = listOf(SourceChapter(path = "/c2", title = "Two"))
+            source.chapterLists[same] = listOf(SourceChapter(path = "/c1", title = "One"))
+            sync.results[same] = ChapterSyncResult(added = emptyList(), removed = emptyList())
+
+            updater(source).run(LibraryUpdateRequest(), settings)
+
+            assertEquals(listOf(fresh), tracking.synced)
+            assertTrue(tracking.refreshed.isEmpty())
         }
 
     @Test
@@ -221,6 +247,7 @@ class LibraryUpdaterTest {
         source = source,
         chapterSync = chapterSync,
         candidateReader = library.reader,
+        tracking = tracking,
         clock = { CLOCK },
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )

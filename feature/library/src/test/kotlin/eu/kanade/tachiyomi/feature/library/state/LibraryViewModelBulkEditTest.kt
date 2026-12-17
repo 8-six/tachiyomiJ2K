@@ -209,6 +209,7 @@ class LibraryViewModelBulkEditTest {
                     downloads = FakeLibraryDownloads(),
                     updates = FakeLibraryUpdateStarter(),
                     links = links,
+                    tracking = FakeTrackProgressSync(),
                     defaultDispatcher = dispatcher,
                 )
 

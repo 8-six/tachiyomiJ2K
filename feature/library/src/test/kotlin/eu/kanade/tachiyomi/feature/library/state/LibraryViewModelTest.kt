@@ -45,6 +45,7 @@ class LibraryViewModelTest {
                         downloads = FakeLibraryDownloads(),
                         updates = FakeLibraryUpdateStarter(),
                         links = { null },
+                        tracking = FakeTrackProgressSync(),
                         defaultDispatcher = dispatcher,
                     )
 
@@ -85,6 +86,7 @@ class LibraryViewModelTest {
                         downloads = FakeLibraryDownloads(),
                         updates = FakeLibraryUpdateStarter(),
                         links = { null },
+                        tracking = FakeTrackProgressSync(),
                         defaultDispatcher = dispatcher,
                     )
 

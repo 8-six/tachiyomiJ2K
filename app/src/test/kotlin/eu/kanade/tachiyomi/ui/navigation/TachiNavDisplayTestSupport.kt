@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
@@ -63,6 +64,7 @@ import eu.kanade.tachiyomi.ui.browse.testSourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourceViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -135,6 +137,7 @@ internal fun graphWithLibrary(
             downloads = UnusedLibraryDownloads,
             updates = UnusedLibraryUpdateStarter,
             links = { null },
+            tracking = FakeTrackProgressSync(),
             defaultDispatcher = dispatcher,
         )
     }
@@ -156,21 +159,11 @@ internal fun graphWithLibrary(
                             source = noUpdateSource(),
                             chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
                         ),
+                    tracking = FakeTrackProgressSync(),
                 ),
         )
 
-    // No tracker is set up, so the details screen's tracking button counts none.
-    val trackingSheetViewModelFactory =
-        TrackingSheetViewModelFactory(
-            catalog = TrackerCatalog(services = emptyList(), sources = noTrackerSources()),
-            tracking =
-                WorkTracking(
-                    library = library,
-                    history = HistoryRepository(database, dispatcher),
-                    tracking = TrackingRepository(database = database, ioDispatcher = dispatcher),
-                ),
-            ioDispatcher = dispatcher,
-        )
+    val trackingSheetViewModelFactory = noTrackingSheet(library, database, dispatcher)
 
     return fakeGraph(
         settingsViewModel = settingsViewModel,
@@ -420,3 +413,20 @@ private fun noTrackerSources(): TrackerSources =
 
         override fun installedClassNames(): Set<String> = emptySet()
     }
+
+// No tracker is set up, so the details screen's tracking button counts none.
+private fun noTrackingSheet(
+    library: LibraryRepository,
+    database: TachiDatabase,
+    dispatcher: CoroutineDispatcher,
+): TrackingSheetViewModelFactory =
+    TrackingSheetViewModelFactory(
+        catalog = TrackerCatalog(services = emptyList(), sources = noTrackerSources()),
+        tracking =
+            WorkTracking(
+                library = library,
+                history = HistoryRepository(database, dispatcher),
+                tracking = TrackingRepository(database = database, ioDispatcher = dispatcher),
+            ),
+        ioDispatcher = dispatcher,
+    )

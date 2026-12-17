@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSettings
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateTarget
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateWork
+import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
@@ -21,7 +22,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 /**
- * Runs J2K's library update over the database: up to five sources at once, one work at a time per source.
+ * Runs J2K's library update over the database: up to five sources at once, one work at a time per source. A tracking
+ * run asks [tracking] for one work at a time instead, sources installed or not, as J2K's tracking update does.
  *
  * Cancelling the caller stops the run before the next work, and before the write of a work whose fetch was under
  * way; a write that started finishes, so the report matches the database. [run] then returns the report of the
@@ -33,10 +35,12 @@ class LibraryUpdater(
     private val source: LibraryUpdateSource,
     chapterSync: LibraryChapterSync,
     private val candidateReader: LibraryUpdateCandidateReader,
+    private val tracking: LibraryTrackSync,
     clock: () -> Long,
     private val ioDispatcher: CoroutineDispatcher,
 ) : LibraryUpdateEngine {
-    private val workUpdater = LibraryWorkUpdater(source = source, chapterSync = chapterSync, clock = clock)
+    private val workUpdater =
+        LibraryWorkUpdater(source = source, chapterSync = chapterSync, tracking = tracking, clock = clock)
 
     // The contract returns a cancelled run's report instead of throwing; see the class KDoc.
     @Suppress("SuspendFunSwallowedCancellation")
@@ -45,9 +49,6 @@ class LibraryUpdater(
         settings: LibraryUpdateSettings,
         onProgress: suspend (LibraryUpdateProgress) -> Unit,
     ): LibraryUpdateReport {
-        // Tracker refresh is wired with the trackers; until then a tracking run has nothing to do.
-        if (request.target == LibraryUpdateTarget.TRACKING) return LibraryUpdateReport(target = request.target)
-
         val collector = LibraryUpdateCollector(request.target)
 
         return try {
@@ -71,6 +72,14 @@ class LibraryUpdater(
         onProgress: suspend (LibraryUpdateProgress) -> Unit,
     ) {
         val plan = LibraryUpdateSelector.select(candidateReader.candidates(), request, settings)
+
+        if (request.target == LibraryUpdateTarget.TRACKING) {
+            collector.begin(plan = plan, total = plan.works.size)
+            plan.works.forEach { work -> runWork(work, collector, onProgress) { tracking.refresh(work.key) } }
+
+            return
+        }
+
         val (available, missing) = plan.works.partition { work -> source.isAvailable(work.key.sourceId) }
 
         collector.begin(plan = plan, total = available.size)
@@ -87,7 +96,7 @@ class LibraryUpdater(
                 }
 
                 LibraryUpdateTarget.TRACKING -> {
-                    error("A tracking run returns before it selects works")
+                    error("A tracking run doesn't go by source")
                 }
             }
         }

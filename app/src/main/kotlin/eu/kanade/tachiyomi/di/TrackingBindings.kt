@@ -1,19 +1,31 @@
 package eu.kanade.tachiyomi.di
 
+import android.app.Application
+import androidx.work.WorkManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.data.ChapterRepository
+import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.TrackingRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.track.EnhancedSourceSettings
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
+import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
+import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.track.AppTrackers
 import eu.kanade.tachiyomi.data.track.PreferenceTrackStore
+import eu.kanade.tachiyomi.data.track.PreferenceTrackSyncConditions
 import eu.kanade.tachiyomi.data.track.RegistryTrackerSources
+import eu.kanade.tachiyomi.data.track.WorkTrackBacklog
+import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
 import eu.kanade.tachiyomi.feature.tracking.TrackingIoDispatcher
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginSessions
@@ -74,4 +86,37 @@ object TrackingBindings {
         @ApplicationScope scope: CoroutineScope,
         @IoDispatcher dispatcher: CoroutineDispatcher,
     ): TrackerLoginSessions = TrackerLoginSessions(catalog = catalog, scope = scope, ioDispatcher = dispatcher)
+
+    // One syncer for the app, so a reader's update, a mark from the list and a library update share its lock.
+    @Provides
+    @SingleIn(AppScope::class)
+    @Suppress("LongParameterList") // The syncer's collaborators, each from the graph.
+    fun provideTrackSyncer(
+        application: Application,
+        catalog: TrackerCatalog,
+        preferences: Preferences,
+        network: DownloadNetworkStatus,
+        sources: BrowseSources,
+        library: LibraryRepository,
+        chapters: ChapterRepository,
+        tracking: TrackingRepository,
+        @ApplicationScope scope: CoroutineScope,
+    ): TrackSyncer =
+        TrackSyncer(
+            trackers = catalog.services,
+            works = TrackedWorks(library = library, chapters = chapters, tracking = tracking),
+            conditions = PreferenceTrackSyncConditions(preferences = preferences, network = network, sources = sources),
+            backlog =
+                WorkTrackBacklog(
+                    preferences = preferences,
+                    workManager = { WorkManager.getInstance(application) },
+                ),
+            scope = scope,
+        )
+
+    @Provides
+    fun provideTrackProgressSync(syncer: TrackSyncer): TrackProgressSync = syncer
+
+    @Provides
+    fun provideLibraryTrackSync(syncer: TrackSyncer): LibraryTrackSync = syncer
 }

@@ -2378,6 +2378,51 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `AnilistMetadataApiTest`, `MangaBakaMetadataTest`, `MangaUpdatesMetadataTest`.
 - **Risk**: the app wiring must pass the user's options, or the defaults apply.
 
+### D-167 Browse hides NSFW sources in the list instead of not loading them
+
+- **J2K**: with `show_nsfw_source` off, NSFW extensions were never loaded (`ExtensionLoader`).
+- **Tachi**: the source list, the Last used row, the content-type count and the sources filter
+  screen drop NSFW sources while the setting is off.
+- **Why**: the setting changes the list at once, without reloading extensions.
+- **Evidence**: `BrowseSourceListBuilderTest`, `SourcesFilterBuilderTest`.
+
+### D-168 Browse filters sources by name and can group them by repository
+
+- **J2K**: the Browse search opened global search, and sources were grouped by language only
+  (`SourcePresenter`).
+- **Tachi**: a name query, trimmed and case-insensitive, filters every section, Pinned and Last used
+  included. An optional grouping puts sources under their extension or plugin repository, then an
+  unknown repository section, then Local. KMK source categories are not ported.
+- **Why**: §4.6 asks for source search and grouping by repository.
+- **Evidence**: `BrowseSourceListBuilderTest`.
+- **Risk**: global search from Browse arrives with D3.
+
+### D-169 A malformed last used entry no longer crashes opening a source
+
+- **J2K**: `BrowseController.openCatalogue` read `last_used_sources` entries with `toLong()`, so an
+  entry such as `5:abc` made opening any source crash.
+- **Tachi**: malformed entries are dropped and at most two valid entries are kept; Local and
+  incognito still record nothing.
+- **Why**: one bad stored value blocked every source.
+- **Evidence**: `BrowseSourcePreferencesTest`.
+
+### D-170 The sources filter screen lists only matching sources
+
+- **J2K**: `SettingsSourcesController` kept every row and hid the ones that did not match.
+- **Tachi**: the screen model has only the matching rows, with a trimmed query; enable or disable
+  all still acts only on enabled languages and on what matches.
+- **Why**: the Compose list gets a smaller model to draw.
+- **Evidence**: `SourcesFilterBuilderTest`.
+
+### D-171 Local folders come from storage access trees
+
+- **J2K**: the local source read only the `Tachiyomi/local` folder.
+- **Tachi**: the user can add folders through the storage access picker; each folder is stored once,
+  in order, and shows as lost when its permission is gone. `files/local` stays the fallback.
+- **Why**: §4.6 asks for local folders without `MANAGE_EXTERNAL_STORAGE`.
+- **Evidence**: `LocalFoldersTest`, `SafTreeLabelTest`, `LocalEntryKindTest`.
+- **Risk**: reading those folders in the local source comes in a later slice of D1.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

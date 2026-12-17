@@ -44,4 +44,13 @@
         <item quantity="many">%1$d fontes desativadas</item>
         <item quantity="other">%1$d fontes desativadas</item>
     </plurals>
+    <string name="local_folders_add">Adicionar pasta</string>
+    <string name="local_folders_remove">Remover %1$s</string>
+    <string name="local_folders_empty">Nenhuma pasta adicionada</string>
+    <string name="local_folders_empty_message">Adicione uma pasta com uma pasta por obra, com imagens ou arquivos CBZ, ZIP, RAR ou EPUB. As obras da pasta local do próprio app continuam sendo lidas.</string>
+    <string name="local_folders_internal_storage">Armazenamento interno</string>
+    <string name="local_folders_volume">Armazenamento %1$s</string>
+    <string name="local_folders_volume_root">Armazenamento inteiro</string>
+    <string name="local_folders_access_lost">Acesso perdido. Adicione a pasta de novo para lê-la.</string>
+    <string name="local_folders_add_failed">Não foi possível manter a pasta. Escolha-a de novo.</string>
 </resources>

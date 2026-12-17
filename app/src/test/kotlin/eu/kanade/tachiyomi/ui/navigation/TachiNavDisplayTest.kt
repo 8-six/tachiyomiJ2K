@@ -15,8 +15,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.LOCAL_FOLDERS_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_SCREEN_TAG
 import eu.kanade.tachiyomi.ui.browse.SOURCE_PLACEHOLDER_BACK_TAG
 import eu.kanade.tachiyomi.ui.browse.SOURCE_PLACEHOLDER_TAG
@@ -502,5 +505,37 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+    }
+
+    @Test
+    fun `local folders from the browse overflow menu pushes its route`() {
+        val graph = graphWithSources(listOf(TEST_BROWSE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_LOCAL_FOLDERS_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(LOCAL_FOLDERS_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
     }
 }

@@ -42,4 +42,13 @@
         <item quantity="one">Disabled %1$d source</item>
         <item quantity="other">Disabled %1$d sources</item>
     </plurals>
+    <string name="local_folders_add">Add folder</string>
+    <string name="local_folders_remove">Remove %1$s</string>
+    <string name="local_folders_empty">No folders added</string>
+    <string name="local_folders_empty_message">Add a folder that holds one folder per title, with images, CBZ, ZIP, RAR or EPUB files. Titles in the app\'s own local folder are still read.</string>
+    <string name="local_folders_internal_storage">Internal storage</string>
+    <string name="local_folders_volume">Storage %1$s</string>
+    <string name="local_folders_volume_root">Whole storage</string>
+    <string name="local_folders_access_lost">Access lost. Add the folder again to read it.</string>
+    <string name="local_folders_add_failed">The folder could not be kept. Pick it again.</string>
 </resources>

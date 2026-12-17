@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.screens.BrowseScreen
+import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
 import eu.kanade.tachiyomi.ui.browse.SourcePlaceholderScreen
 
@@ -24,6 +25,15 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
             },
             onFilterClick = { backStack.add(SourcesFilterRoute) },
             onSettingsClick = { backStack.add(SettingsRoute()) },
+            modifier = Modifier.fillMaxSize(),
+            onLocalFoldersClick = { backStack.add(LocalFoldersRoute) },
+        )
+    }
+
+    entry<LocalFoldersRoute> {
+        LocalFoldersScreen(
+            viewModel = viewModel { (graph as BrowseGraph).localFoldersViewModel },
+            onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
         )
     }

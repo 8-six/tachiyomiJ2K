@@ -6,6 +6,8 @@ import eu.kanade.tachiyomi.feature.browse.BrowseClock
 import eu.kanade.tachiyomi.feature.browse.state.BrowseSourceIcons
 import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
 import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
+import eu.kanade.tachiyomi.feature.browse.state.LocalFolderAccess
+import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
 import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +42,25 @@ internal fun testSourcesFilterViewModel(
         sources = fixedBrowseSources(sources),
         defaultDispatcher = UnconfinedTestDispatcher(),
     )
+
+/** Local folders with no stored folder and no grant. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun testLocalFoldersViewModel(preferences: Preferences): LocalFoldersViewModel =
+    LocalFoldersViewModel(
+        preferences = preferences,
+        access = NoLocalFolderAccess,
+        defaultDispatcher = UnconfinedTestDispatcher(),
+    )
+
+private object NoLocalFolderAccess : LocalFolderAccess {
+    override fun grantedTrees(): Set<String> = emptySet()
+
+    override fun keep(uri: String): Boolean = false
+
+    override fun release(uri: String) = Unit
+
+    override fun documentId(uri: String): String? = null
+}
 
 private fun fixedBrowseSources(list: List<BrowseSource>): BrowseSources =
     object : BrowseSources {

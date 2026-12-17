@@ -180,7 +180,11 @@ internal val NO_RECENTS: String
 @Suppress("MissingUseCall") // The driver lives as long as the ViewModel, which closes it.
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun emptyRecentsViewModel(): RecentsViewModel {
-    val driver = AndroidSqliteDriver(TachiDatabase.Schema, RuntimeEnvironment.getApplication(), null)
+    val driver = AndroidSqliteDriver(
+        schema = TachiDatabase.Schema,
+        context = RuntimeEnvironment.getApplication(),
+        name = null,
+    )
     val database = TachiDatabase(driver)
     val dispatcher = UnconfinedTestDispatcher()
 
@@ -197,7 +201,11 @@ private fun emptyRecentsViewModel(): RecentsViewModel {
 @Suppress("MissingUseCall") // The driver lives as long as the ViewModel, which closes it.
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun emptyRecentsOptionsViewModel(): RecentsOptionsViewModel {
-    val driver = AndroidSqliteDriver(TachiDatabase.Schema, RuntimeEnvironment.getApplication(), null)
+    val driver = AndroidSqliteDriver(
+        schema = TachiDatabase.Schema,
+        context = RuntimeEnvironment.getApplication(),
+        name = null,
+    )
     val history = HistoryRepository(TachiDatabase(driver), UnconfinedTestDispatcher())
 
     return RecentsOptionsViewModel(preferences = recentsPreferences(), history = history).apply { addCloseable(driver) }

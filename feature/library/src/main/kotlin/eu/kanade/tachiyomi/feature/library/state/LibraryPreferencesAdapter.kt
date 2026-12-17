@@ -159,6 +159,19 @@ internal class LibraryPreferencesAdapter(
         library.librarySearchSuggestion().set(suggestion.orEmpty())
     }
 
+    /** Whether J2K would pick a new search hint now: hints are on and the last is two hours old. */
+    fun isSearchSuggestionDue(nowMillis: Long): Boolean =
+        library.showLibrarySearchSuggestions().get() &&
+            nowMillis >= library.lastLibrarySuggestion().get() + SEARCH_SUGGESTION_INTERVAL_MILLIS
+
+    fun saveSearchSuggestion(
+        suggestion: String,
+        nowMillis: Long,
+    ) {
+        library.librarySearchSuggestion().set(suggestion)
+        library.lastLibrarySuggestion().set(nowMillis)
+    }
+
     fun setBadgeSettings(settings: LibraryBadgeSettings) {
         library.unreadBadgeType().set(settings.unreadMode.ordinal)
         library.downloadBadge().set(settings.isDownloadBadgeShown)

@@ -68,6 +68,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
 | D-105 | feature:library      | Header sort saves on categories and the default category follows the library sort            | correctness |
+| D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1921,6 +1922,25 @@ WorkManager, notifications and the notified set are wired.
   two screenshots), `LibrarySectionHeaderTest`, `LibraryContentTest`, and
   `LibraryViewModelLibraryTest` (the saved sort reorders only its section). No device run.
 - **Risk**: users who sorted the default category on its own in J2K see it follow the library sort.
+
+### D-106 Library search shows recent searches and avoids J2K tag-pair hint hang
+
+- **J2K**: with library search suggestions on, the library picks a new hint at most every two hours,
+  seeded by the hour: a random source, a random title, one of the eight tags read most, or a pair of
+  short tags (the second sometimes negated). The search title reads `Search "hint"` and a long press
+  on the search action searches it. The library keeps no list of past searches. With seven distinct
+  tags the pair draw has one choice and loops forever.
+- **Tachi**: the same hint, timing, seed and long press; tags come from the 50 works read last. A
+  pair needs two choices or more, otherwise a popular tag is used, and the second pick never repeats
+  the first. Opening the empty search card shows this session's recent searches (D-98) as chips with
+  `Clear history`.
+- **Why**: the recent searches give the spec's library search history a place without saving
+  queries; the pair rule removes a hang on small libraries.
+- **Evidence**: `LibrarySearchSuggestionTest` (each kind, word cut, pair rule, hour seed, two-hour
+  rule) and `LibraryContentTest` (hint, long press, history chips, clear, screenshot). No device
+  run.
+- **Risk**: the hint changes at the same rate as J2K's, so it may still repeat on very small
+  libraries.
 
 ## core:novel
 

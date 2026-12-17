@@ -40,6 +40,7 @@ class LibraryViewModel(
     private val logger: Logger = Logger.getLogger(LibraryViewModel::class.java.name)
     private var preferencesJob: Job? = null
     private var entriesJob: Job? = null
+    private var isSearchSuggestionChecked = false
 
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
@@ -154,6 +155,7 @@ class LibraryViewModel(
 
             is LibraryEvent.StreamEntries -> {
                 loadEntries { event.entries }
+                refreshSearchSuggestion(event.entries)
             }
         }
     }
@@ -303,6 +305,29 @@ class LibraryViewModel(
                 selectedNovelCategoryId = novelSelected,
             ),
         )
+    }
+
+    // J2K picks the search hint when the library opens, at most every two hours.
+    private suspend fun refreshSearchSuggestion(entries: List<LibraryEntry>) {
+        if (isSearchSuggestionChecked) return
+
+        isSearchSuggestionChecked = true
+
+        try {
+            withContext(defaultDispatcher) {
+                val now = System.currentTimeMillis()
+
+                if (adapter.isSearchSuggestionDue(now)) {
+                    val suggestion = librarySearchSuggestion(entries = entries, random = searchSuggestionRandom(now))
+
+                    adapter.saveSearchSuggestion(suggestion = suggestion, nowMillis = now)
+                }
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.PREFERENCES, throwable = error)
+        }
     }
 
     private suspend fun saveCategorySort(event: LibraryEvent.CategorySortChanged) {

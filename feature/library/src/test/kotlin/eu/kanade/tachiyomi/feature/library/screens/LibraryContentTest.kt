@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -38,6 +40,7 @@ import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_HISTORY_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
@@ -170,6 +173,47 @@ class LibraryContentTest {
 
         assertTrue(LibraryEvent.SearchQueryChanged("blue") in events)
         assertTrue(LibraryEvent.SearchSubmitted("blue") in events)
+    }
+
+    @Test
+    fun `the search hint shows the library suggestion and a long press searches it`() {
+        val events = mutableListOf<LibraryEvent>()
+        val suggested =
+            loaded.copy(searchSuggestion = "Drama", display = LibraryDisplaySettings(isShowingSearchSuggestions = true))
+
+        show(suggested, onEvent = { events += it })
+        composeRule.onNodeWithText("Search “Drama”").assertExists()
+        composeRule.onNodeWithContentDescription("Search").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+
+        assertTrue(LibraryEvent.SearchSubmitted("Drama") in events)
+    }
+
+    @Test
+    fun `the open search card offers this session's searches`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded.copy(searchHistory = listOf("blue", "frieren")), onEvent = { events += it })
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_HISTORY_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Search title, tags, source").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_HISTORY_TAG).assertExists()
+        composeRule.onNodeWithText("Clear history").performClick()
+        composeRule.onNodeWithText("frieren").performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(LibraryEvent.SearchHistoryCleared in events)
+        assertTrue(LibraryEvent.SearchSubmitted("frieren") in events)
+        composeRule.onNodeWithTag(LIBRARY_SEARCH_HISTORY_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun librarySearchHistory() {
+        show(loaded.copy(searchHistory = listOf("blue period", "isekai, -harem", "Frieren")))
+        composeRule.onNodeWithText("Search title, tags, source").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test

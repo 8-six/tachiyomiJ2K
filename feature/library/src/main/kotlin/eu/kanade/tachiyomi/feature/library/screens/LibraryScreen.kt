@@ -208,6 +208,9 @@ private fun LibraryScreenTopBar(
                 field = searchField,
                 subtitle = subtitle,
                 onSubmit = { query -> onEvent(LibraryEvent.SearchSubmitted(query)) },
+                suggestion = state.searchSuggestion.takeIf { state.display.isShowingSearchSuggestions },
+                history = state.searchHistory,
+                onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
             ),
         scrollBehavior = scrollBehavior,
         actions = {

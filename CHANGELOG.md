@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K library search hint: with search suggestions on, the hint reads `Search "…"` with a source,
+  title or tag from the library, changes at most every two hours, and a long press on the search
+  icon searches it. The open search card lists this session's recent searches (D-106).
 - J2K sort label on section headers: the sort's name and direction arrow open `Sort by`, which stays
   open, flips the direction of the current sort and saves the choice on the category; the default
   category and dynamic groups change the library sort (D-105).

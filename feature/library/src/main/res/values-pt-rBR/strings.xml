@@ -126,4 +126,7 @@
     <string name="library_sort_random">Aleatório</string>
     <string name="library_sort_ascending">Crescente</string>
     <string name="library_sort_descending">Decrescente</string>
+    <string name="library_search_suggestion_hint">Pesquisar “%1$s”</string>
+    <string name="library_search_recent">Pesquisas recentes</string>
+    <string name="library_search_history_clear">Limpar histórico</string>
 </resources>

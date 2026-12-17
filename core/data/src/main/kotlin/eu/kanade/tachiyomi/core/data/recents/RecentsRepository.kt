@@ -35,7 +35,7 @@ class RecentsRepository(
             .map { rows -> rows.map(::historyEntry) }
     }
 
-    /** Chapters of library works that an update fetched, newest fetch first. */
+    /** Chapters an update fetched after the work joined the library, newest fetch first, as J2K. */
     fun updatesStream(limit: Int): Flow<List<RecentsUpdate>> {
         require(limit >= 0) { "limit must be >= 0, was $limit" }
 

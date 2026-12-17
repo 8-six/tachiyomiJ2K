@@ -553,7 +553,8 @@ SELECT
 FROM chapter
 JOIN work ON work.id = chapter.work_id
 LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
-WHERE work.favorite = 1 AND chapter.date_fetch > 0 AND chapter.blacklisted = 0
+WHERE work.favorite = 1 AND chapter.date_fetch > 0 AND chapter.date_fetch > work.date_added
+    AND chapter.blacklisted = 0
 ORDER BY chapter.date_fetch DESC, chapter.date_upload DESC, work.id, chapter.source_order
 LIMIT :limit;
 

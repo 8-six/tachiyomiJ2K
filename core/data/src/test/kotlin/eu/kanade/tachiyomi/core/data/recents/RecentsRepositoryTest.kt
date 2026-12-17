@@ -80,6 +80,22 @@ class RecentsRepositoryTest {
         }
 
     @Test
+    fun `updates leave out chapters fetched before the work joined the library`() =
+        withRecents { fixture ->
+            fixture.work(path = "/blue", title = "Blue Period", dateAdded = 150L)
+            fixture.chapters(
+                path = "/blue",
+                ChapterRecord(path = "/b1", title = "Chapter 1", sourceOrder = 2L, dateFetch = 100L),
+                ChapterRecord(path = "/b2", title = "Chapter 2", sourceOrder = 1L, dateFetch = 150L),
+                ChapterRecord(path = "/b3", title = "Chapter 3", sourceOrder = 0L, dateFetch = 200L),
+            )
+
+            val updates = fixture.repository.updatesStream(limit = 10).first()
+
+            assertEquals(listOf("/b3"), updates.map { update -> update.chapter.path })
+        }
+
+    @Test
     fun `the next chapter is the first unread one in reading order`() =
         withRecents { fixture ->
             val blue = fixture.work(path = "/blue", title = "Blue Period")
@@ -129,9 +145,17 @@ class RecentsRepositoryTest {
             title: String,
             kind: MediaKind = MediaKind.MANGA,
             isFavorite: Boolean = true,
+            dateAdded: Long = 0L,
         ): Long =
             database.libraryQueries.insertWorkRow(
-                WorkSeed(sourceId = 1L, path = path, title = title, kind = kind, isFavorite = isFavorite),
+                WorkSeed(
+                    sourceId = 1L,
+                    path = path,
+                    title = title,
+                    kind = kind,
+                    isFavorite = isFavorite,
+                    dateAdded = dateAdded,
+                ),
             )
 
         suspend fun chapters(

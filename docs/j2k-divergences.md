@@ -2087,6 +2087,24 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: WorkManager runs each request as its own work, which keeps cancellation and restarts
   simple.
 
+### D-119 Library and Updates refresh never wait on the run
+
+- **J2K**: a pull while an update runs is ignored, a category pull says "Updating library", and the
+  refresh spinner follows the job.
+- **Tachi**: a pull while one runs queues or reports it as queued, a category pull names the
+  category, the spinner hides at once, and the whole-library pull also updates novels. The Default
+  category updates by its works. Updates gets a Refresh button beside the pull, for TalkBack.
+- **Why**: the starter has no running-state stream yet, and updating category 0 by id would take the
+  other media kind's uncategorized works too.
+
+### D-120 Recents download buttons show on every listed chapter
+
+- **J2K**: the button shows a static icon while queued, the option is a dropdown, and only the main
+  chapter of a row has one.
+- **Tachi**: a queued chapter shows a spinning ring, the option is a list of radio rows, and the
+  extra chapters in History and Updates rows get a button too (grouped Recents keeps one per row).
+- **Why**: M3 progress indicators and sheets; each listed chapter can be acted on directly.
+
 ## core:novel
 
 ### D-121 Novel source failures use a typed exception instead of the plugin exception
@@ -2466,6 +2484,15 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: §4.6 asks for local folders without `MANAGE_EXTERNAL_STORAGE`.
 - **Evidence**: `LocalFoldersTest`, `SafTreeLabelTest`, `LocalEntryKindTest`.
 - **Risk**: reading those folders in the local source comes in a later slice of D1.
+
+### D-172 Browse screen gaps until D1c and D2
+
+- **J2K**: grouping is by language only, opening a source browses it, and the overflow menu reaches
+  local folders.
+- **Tachi**: grouping by repository is kept in memory only, opening a source shows a placeholder,
+  LNReader plugin sources always show Latest, and local folders are hidden from the overflow menu.
+- **Why**: J2K has no repository grouping to store; browsing a source is D2 and the folder screen is
+  D1c.
 
 ## Platform
 

@@ -7,6 +7,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Pull down on the library to update the shown category, or the whole library while every category
+  shows; each section header also has an update button, and the snackbar can cancel the run.
+- Chapter rows in Recents, History and Updates have J2K's download button (download, cancel, start
+  now, delete, retry, with progress), shown by the "Show download button" option.
+- Updates can start a library update by pulling down or with its Refresh button.
+- The Browse tab lists extension, LNReader plugin and local sources by language, with Pinned and
+  Last used sections, search, All / Manga / Novel chips, pin, swipe to hide with undo and Latest; a
+  sources filter screen enables languages and sources in the J2K keys.
 - The library can update itself: a scheduled or manual run, on WorkManager with the interval, Wi-Fi,
   charging and battery rules and the category include and exclude lists, fetches each work's
   chapters from its source (up to five sources at once, one work at a time per source) and its
@@ -659,6 +667,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- New `:feature:browse` module, and `DownloadManager.deleteChapter` deletes one downloaded chapter
+  that is no longer queued. The extension loader reads J2K's `show_nsfw_source` key.
 - `SourceChapterSync` writes a source's chapter list in one transaction per work: new chapters get
   staggered fetch dates, changed ones keep their reading state, and missing ones are deleted with
   their history. `LibraryUpdater` picks works with J2K's category and skip rules and, when

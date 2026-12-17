@@ -13,8 +13,8 @@ All notable changes to Tachi are recorded here. The format follows
   Picked covers sit in a secondary container frame with a check. The selection bar takes the search
   card's place with the count, select all, invert and close; back closes it too. Its menu marks the
   picked works read or unread, and "Move to categories" checks each category of their kinds (partly
-  checked when only some are in it) and changes only the rows you touch. Both end the selection
-  with a snackbar whose Undo puts the chapters or categories back.
+  checked when only some are in it) and changes only the rows you touch. Both end the selection with
+  a snackbar whose Undo puts the chapters or categories back.
 - J2K Recents display options: the button in the search bar of Recents, History and Updates opens
   the General, History and Updates tabs on the screen's own tab. They hold the reset history button,
   read chapters in Grouped and All, title first, history grouping (by series, week, day or never),
@@ -611,8 +611,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Bulk read marks run as one `setWorkChaptersRead` update per work inside one transaction, and keep
   each changed chapter's old state so Undo restores it. No schema change.
-- The library's bulk edits moved to `LibraryEditingRepository.bulk`. Setting categories for many works
-  runs in one transaction and keeps each changed work's old categories and positions for Undo.
+- The library's bulk edits moved to `LibraryEditingRepository.bulk`. Setting categories for many
+  works runs in one transaction and keeps each changed work's old categories and positions for Undo.
 - `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
   drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and

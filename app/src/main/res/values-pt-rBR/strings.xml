@@ -10,7 +10,6 @@
     <string name="browse">Navegar</string>
     <string name="settings">Configurações</string>
     <string name="recents_placeholder">As séries que você leu recentemente aparecerão aqui.</string>
-    <string name="source_placeholder">Navegar nesta fonte chega em uma versão futura.</string>
     <string name="source_back">Voltar</string>
     <string name="expand_side_navigation">Expandir navegação lateral</string>
     <string name="collapse_side_navigation">Recolher navegação lateral</string>

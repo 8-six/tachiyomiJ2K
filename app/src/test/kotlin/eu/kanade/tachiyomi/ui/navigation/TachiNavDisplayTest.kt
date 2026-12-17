@@ -8,9 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,13 +22,13 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.LOCAL_FOLDERS_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SETTINGS_SCREEN_TAG
-import eu.kanade.tachiyomi.ui.browse.SOURCE_PLACEHOLDER_BACK_TAG
-import eu.kanade.tachiyomi.ui.browse.SOURCE_PLACEHOLDER_TAG
 import eu.kanade.tachiyomi.ui.browse.TEST_BROWSE_SOURCE
 import eu.kanade.tachiyomi.ui.browse.TEST_CONFIGURABLE_SOURCE
 import eu.kanade.tachiyomi.ui.browse.TEST_SOURCE_SETTING
@@ -45,6 +47,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.feature.browse.R as BrowseR
 import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
 @RunWith(RobolectricTestRunner::class)
@@ -491,10 +494,11 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithText(TEST_BROWSE_SOURCE.name, substring = true).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(SOURCE_PLACEHOLDER_TAG).assertExists()
+        composeRule.onNodeWithTag(SOURCE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
 
-        composeRule.onNodeWithTag(SOURCE_PLACEHOLDER_BACK_TAG).performClick()
+        composeRule.onNodeWithContentDescription(string(BrowseR.string.browse_back)).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()

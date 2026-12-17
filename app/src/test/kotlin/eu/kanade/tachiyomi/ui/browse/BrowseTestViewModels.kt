@@ -87,7 +87,7 @@ private object NoLocalFolderAccess : LocalFolderAccess {
     override fun documentId(uri: String): String? = null
 }
 
-private fun fixedBrowseSources(list: List<BrowseSource>): BrowseSources =
+internal fun fixedBrowseSources(list: List<BrowseSource>): BrowseSources =
     object : BrowseSources {
         override val sources: Flow<List<BrowseSource>> = flowOf(list)
 

@@ -1,0 +1,176 @@
+package eu.kanade.tachiyomi.data.browse
+
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.catalog.CatalogPage
+import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.SManga
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.IOException
+
+// Robolectric, because a failed filter list is logged through android.util.Log.
+@RunWith(RobolectricTestRunner::class)
+@OptIn(ExperimentalCoroutinesApi::class)
+class SourceCatalogAdapterTest {
+    private val source = FakeSource()
+    private val catalog =
+        SourceCatalogAdapter(source = source, isConfigurable = true, ioDispatcher = UnconfinedTestDispatcher())
+
+    @Test
+    fun `the source's name, latest support and kind come through`() {
+        assertEquals("Fake", catalog.name)
+        assertTrue(catalog.hasLatest)
+        assertEquals(MediaKind.MANGA, catalog.kind)
+        assertFalse(catalog.isLocal)
+        assertTrue(catalog.isConfigurable)
+    }
+
+    @Test
+    fun `a page maps the works once each, trimmed, with legacy genres split`() =
+        runTest {
+            assertEquals(
+                CatalogPage(
+                    items =
+                        listOf(
+                            CatalogItem(
+                                key = WorkKey(sourceId = SOURCE_ID, path = "/w/1"),
+                                title = "One",
+                                kind = MediaKind.MANGA,
+                                author = "Author",
+                                genres = listOf("Action", "Drama"),
+                                thumbnailUrl = "https://example.org/1.jpg",
+                            ),
+                            CatalogItem(
+                                key = WorkKey(sourceId = SOURCE_ID, path = "/w/2"),
+                                title = "Two",
+                                kind = MediaKind.MANGA,
+                            ),
+                        ),
+                    hasMore = true,
+                ),
+                catalog.page(section = CatalogSection.Popular, page = 1, filters = emptyList()),
+            )
+            assertEquals(listOf("popular 1"), source.calls)
+        }
+
+    @Test
+    fun `latest and search reach their own source calls`() =
+        runTest {
+            catalog.page(section = CatalogSection.Latest, page = 2, filters = emptyList())
+            catalog.page(section = CatalogSection.Search(""), page = 3, filters = emptyList())
+
+            assertEquals(listOf("latest 2", "search 3 ''"), source.calls)
+        }
+
+    @Test
+    fun `a search sends the sheet's values on a fresh filter list`() =
+        runTest {
+            val filters =
+                catalog.defaultFilters().toMutableList().apply {
+                    set(3, SourceFilter.CheckBox(name = "Completed", isChecked = true))
+                }
+
+            catalog.page(section = CatalogSection.Search("one"), page = 1, filters = filters)
+
+            assertEquals(filters, source.lastFilters.toSourceFilters())
+            assertEquals(2, source.filterLists)
+        }
+
+    @Test
+    fun `filters that fail to load read as none, while a failed page throws`() =
+        runTest {
+            source.failure = IOException("offline")
+
+            assertEquals(emptyList<SourceFilter>(), catalog.defaultFilters())
+            val failure =
+                try {
+                    catalog.page(section = CatalogSection.Popular, page = 1, filters = emptyList())
+                    null
+                } catch (error: IOException) {
+                    error
+                }
+
+            assertEquals("offline", failure?.message)
+        }
+
+    @Suppress("DEPRECATION") // The fake fills the legacy genre string older extensions still use.
+    private class FakeSource : Source {
+        val calls = mutableListOf<String>()
+        var failure: Exception? = null
+        var lastFilters = FilterList()
+        var filterLists = 0
+
+        override val id: Long = SOURCE_ID
+        override val name: String = "Fake"
+        override val supportsLatest: Boolean = true
+
+        override fun getFilterList(): FilterList {
+            failure?.let { error -> throw error }
+            filterLists++
+
+            return testFilterList()
+        }
+
+        override suspend fun getPopularManga(page: Int): MangasPage {
+            failure?.let { error -> throw error }
+            calls.add("popular $page")
+
+            return MangasPage(
+                mangas =
+                    listOf(
+                        work(url = "/w/1", title = " One ").also { manga ->
+                            manga.author = "Author"
+                            manga.genre = "Action, Drama"
+                            manga.thumbnail_url = "https://example.org/1.jpg"
+                        },
+                        work(url = "/w/2", title = "Two"),
+                        work(url = "/w/1", title = "One again"),
+                    ),
+                hasNextPage = true,
+            )
+        }
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage {
+            calls.add("latest $page")
+
+            return MangasPage(emptyList(), false)
+        }
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage {
+            calls.add("search $page '$query'")
+            lastFilters = filters
+
+            return MangasPage(emptyList(), false)
+        }
+
+        private fun work(
+            url: String,
+            title: String,
+        ): SManga =
+            SManga.create().also { manga ->
+                manga.url = url
+                manga.title = title
+            }
+    }
+
+    private companion object {
+        const val SOURCE_ID = 42L
+    }
+}

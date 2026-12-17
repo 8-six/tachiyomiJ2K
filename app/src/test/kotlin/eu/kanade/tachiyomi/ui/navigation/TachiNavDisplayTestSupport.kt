@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.browse.testLocalFoldersViewModel
 import eu.kanade.tachiyomi.ui.browse.testSourceSettingsViewModelFactory
+import eu.kanade.tachiyomi.ui.browse.testSourceViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -258,21 +259,58 @@ private fun fakeGraph(
         ),
     ) { proxy, method, args ->
         when (method.name) {
-            "equals" -> proxy === args?.firstOrNull()
-            "hashCode" -> System.identityHashCode(proxy)
-            "toString" -> "FakeAppGraph"
-            "getSettingsViewModel" -> settingsViewModel()
-            "getLibraryViewModel" -> libraryViewModel()
-            "getEntryViewModelFactory" -> entryViewModelFactory()
-            "getRecentsViewModel" -> recentsViewModel()
-            "getRecentsOptionsViewModel" -> emptyRecentsOptionsViewModel()
-            "getBrowseViewModel" -> testBrowseViewModel(browsePreferences(), browseSources)
-            "getSourcesFilterViewModel" -> testSourcesFilterViewModel(browsePreferences(), browseSources)
-            "getLocalFoldersViewModel" -> testLocalFoldersViewModel(browsePreferences())
-            "getSourceSettingsViewModelFactory" -> testSourceSettingsViewModelFactory()
-            else -> error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
+            "equals" -> {
+                proxy === args?.firstOrNull()
+            }
+
+            "hashCode" -> {
+                System.identityHashCode(proxy)
+            }
+
+            "toString" -> {
+                "FakeAppGraph"
+            }
+
+            "getSettingsViewModel" -> {
+                settingsViewModel()
+            }
+
+            "getLibraryViewModel" -> {
+                libraryViewModel()
+            }
+
+            "getEntryViewModelFactory" -> {
+                entryViewModelFactory()
+            }
+
+            "getRecentsViewModel" -> {
+                recentsViewModel()
+            }
+
+            "getRecentsOptionsViewModel" -> {
+                emptyRecentsOptionsViewModel()
+            }
+
+            else -> {
+                browseMember(name = method.name, sources = browseSources)
+                    ?: error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
+            }
         }
     } as AppGraph
+
+// The BrowseGraph members, each over its own preferences; null for a member of another graph.
+private fun browseMember(
+    name: String,
+    sources: List<BrowseSource>,
+): Any? =
+    when (name) {
+        "getBrowseViewModel" -> testBrowseViewModel(browsePreferences(), sources)
+        "getSourcesFilterViewModel" -> testSourcesFilterViewModel(browsePreferences(), sources)
+        "getLocalFoldersViewModel" -> testLocalFoldersViewModel(browsePreferences())
+        "getSourceSettingsViewModelFactory" -> testSourceSettingsViewModelFactory()
+        "getSourceViewModelFactory" -> testSourceViewModelFactory(browsePreferences(), sources)
+        else -> null
+    }
 
 /** Shown by the Recents tab of a graph with no recent reading, updates or additions. */
 internal val NO_RECENTS: String

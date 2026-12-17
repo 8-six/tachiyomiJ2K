@@ -39,9 +39,12 @@ Verificadas (18 de 47): A1–A9, B1–B6, C1, C6, E1. B6 fechou com o CI verde n
 
 Em execução na PR, com o que falta no `TODO.md` de cada uma:
 
-- **C2:** fatias (a) regras e controles de capítulos e (b) cabeçalho J2K feitas; faltam seleção em
-  massa de capítulos, recomendadas, ganchos de tracking e de fontes mescladas, exportar EPUB (C8) e
-  aparelho.
+- **C2:** fatias (a) regras e controles de capítulos, (b) cabeçalho J2K e (c) seleção em massa
+  (D-181) feitas; faltam recomendadas, ganchos de tracking e de fontes mescladas, exportar EPUB (C8)
+  e aparelho.
+- **C4:** fatia (a) do leitor de novel: três modos, janela de capítulos, painel de ajustes, slider e
+  posição por offset (D-182); faltam seleção/destaques, busca, auto-scroll, fontes importadas,
+  blocos, sumário, teclas e aparelho (lista completa no `TODO.md`).
 - **C3:** primeira fatia do leitor de mangá integrada (modos, barras, zonas de toque, teclas,
   rotação, transições); faltam página dupla, corte de bordas, brilho e filtro de cor, auto-scroll,
   LUT/HDR, salvar/compartilhar página e aparelho.
@@ -49,18 +52,18 @@ Em execução na PR, com o que falta no `TODO.md` de cada uma:
 - **E2:** sheet de tracking nos Detalhes e Configurações > Tracking; faltam a tela de detalhes do
   tracker, recomendações e aparelho.
 - **D3:** busca global e busca por gênero no cabeçalho; falta aparelho.
-- **D4:** fatia (a), a lista de extensões e plugins LNReader, aberta por Extensões no menu do
-  Explorar (D-178); fatia (b), os detalhes (`ExtensionDetailsRoute`, desinstalar com confirmação,
-  informações do app, avisos, fontes com chave e configurações, D-179); faltam repositórios, modo de
-  instalação e aparelho.
+- **D4:** lista (D-178), detalhes (D-179) e repositórios (D-180) feitos; o seletor do modo de
+  instalação veio com a D5; falta aparelho.
+- **D5:** modo Shizuku com volta ao instalador do sistema (D-183) e seção Navegar nas Configurações;
+  falta instalação real com Shizuku/Sui e o fallback no aparelho.
 - **D1, D2:** fontes, configurações, pastas locais SAF e navegação dentro da fonte; falta aparelho.
 
 Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
 (até 3 de uma vez, cada um em `/home/claude/wt/<tarefa>` no branch `wip/<tarefa>`, regras em
-`/home/claude/wt/RULES.md`) e a sessão integra com cherry-pick ao fim de cada lote. Worktrees
-abertos: `wip/c4-novel-reader` e `wip/d5-shizuku`, ainda sem commits; `wip/d4c-repos` já integrado.
+`/home/claude/wt/RULES.md`) e a sessão integra com cherry-pick ao fim de cada lote. Lote integrado:
+`wip/c2-chapters`, `wip/d5-shizuku`, `wip/c4-novel-reader`.
 
-Pendentes, na ordem sugerida: C4, C5, C8 e C9; D5–D8; E3–E9; F1–F5.
+Pendentes, na ordem sugerida: C5, C8 e C9; D6–D8; E3–E9; F1–F5.
 
 ## Como verificar
 
@@ -77,5 +80,5 @@ Pendentes, na ordem sugerida: C4, C5, C8 e C9; D5–D8; E3–E9; F1–F5.
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-180. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-183. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

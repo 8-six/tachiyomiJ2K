@@ -442,8 +442,12 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   (b) na PR #1: cabeçalho J2K acima dos capítulos (capa com tela cheia, título, autor/artista,
   status, fonte, gêneros, descrição que dobra e desdobra com links e imagens opcionais, cores da
   capa com "Theme manga details") e botões Na biblioteca (toque longo edita categorias), Navegador e
-  Compartilhar; 9 baselines novas; D-175. Faltam: exportar EPUB (com a C8), (c) seleção em massa,
-  recomendadas, hooks de tracking e fontes mescladas, e validação no aparelho.
+  Compartilhar; 9 baselines novas; D-175. Fatia (c) na PR #1: seleção em massa por toque longo,
+  intervalo com segundo toque longo, selecionar tudo/inverter, voltar limpa, barra flutuante com
+  lido/não lido, anteriores como lidos (uma escolha), favoritar/desfavoritar, baixar e apagar
+  downloads com confirmação, reaproveitando as ações de um capítulo (D-181); testes
+  `EntryViewModelSelectionTest` (9), `EntrySelectionContentTest` e 4 baselines. Faltam: exportar
+  EPUB (com a C8), recomendadas, hooks de tracking e fontes mescladas, e validação no aparelho.
 - **Needs:** A3, A6, B1, C1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/manga` (§4.4) com cabeçalho (capa, título, autor/artista, fonte,
@@ -490,7 +494,17 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### C4 — Leitor de novel completo
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** fatia (a) na PR #1: modos contínuo, capítulo e paginado (`NovelPaginator` com
+  linhas inteiras por página, toques nos terços laterais, `novel_page_animation`), janela de
+  capítulos no contínuo (um atrás, dois à frente), botões de capítulo anterior/próximo, `%` com
+  slider, menu de modo por obra, painel de tema/cores/fonte (sistema, serifada, mono,
+  Nunito)/tamanho/entrelinha/espaçamento/recuo/margens/alinhamento sobre as preferências existentes,
+  posição salva por offset com `NovelProgressTracker` (D-182); testes JVM de páginas, progresso,
+  janela e ajustes, 23 de ViewModel, Compose e 11 baselines. Faltam: seleção/destaques/notas, busca,
+  auto-scroll, fontes importadas, biônico, hifenização, espaço entre parágrafos, temas salvos,
+  blocos (imagens, tabelas, ruby, vertical), sumário, ilustrações, links, teclas de volume/
+  orientação/tela cheia, cache de layout limitado, `pages_left`, incógnito e aparelho.
 - **Needs:** A2, A3, A6, C1
 - **Tipo:** UI
 - **Escopo:** ampliar `feature/reader/novel` (§4.5.2, §6.2) sobre `:core:novel`: modos 0 contínuo /
@@ -693,8 +707,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   Extensões e Plugins LNReader, adicionar/editar/remover com desfazer, ativar/desativar, validação
   da URL antes de salvar com erro no campo, nome dos metadados e resultado da última leitura, e a
   lista lida de novo após cada mudança (D-180); testes `ReposViewModelTest`, `ReposContentTest`,
-  `ReposScreenshotTest`, `RepoListMapperTest`, `PreferencesExtensionRepoStoreTest`. Falta: modo de
-  instalação (com D5) e aparelho.
+  `ReposScreenshotTest`, `RepoListMapperTest`, `PreferencesExtensionRepoStoreTest`. Modo de
+  instalação: seletor na seção Navegar das Configurações, aberto também pela lista (com a D5).
+  Falta: aparelho.
 - **Needs:** A2, A3, A6, D1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:extensions` (§4.7) com
@@ -714,7 +729,15 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### D5 — Modo Shizuku de instalação
 
-- **Status:** pendente
+- **Status:** em execução (falta aparelho)
+- **Evidência:** na PR #1: `ExtensionInstallerMode` 0/1/2 relido a cada instalação, `ShizukuBridge`
+  (falso nos testes) e `AndroidShizukuBridge` com Sui, pedido de permissão e o user service AIDL do
+  J2K, `ShizukuExtensionInstaller`, `PreferredExtensionInstaller` com volta ao instalador do sistema
+  e aviso quando o Shizuku falta, parou ou a permissão é negada, provider
+  `rikka.shizuku.ShizukuProvider`, Shizuku 13.1.5 no catálogo; seção Navegar nas Configurações com o
+  seletor e o diálogo "Shizuku ausente" do J2K, aberta pela lista de extensões (D-183); testes JVM
+  dos três modos, fallback, permissão e erros, ViewModel/conteúdo/navegação das Configurações e
+  baselines. Falta: instalação real com Shizuku/Sui e o fallback no Moto G53.
 - **Needs:** D4
 - **Tipo:** backend + integração
 - **Escopo:** implementar `ExtensionInstaller`/`ShizukuInstaller` (§5.2) nos modos

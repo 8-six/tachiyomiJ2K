@@ -2576,6 +2576,37 @@ WorkManager, notifications and the notified set are wired.
   screen at all.
 - **Evidence**: `ReposViewModelTest`, `ReposContentTest`, `ReposScreenshotTest`.
 
+### D-181 Bulk chapter selection is free and uses a floating toolbar
+
+- **J2K**: a long press on a chapter opens a menu, and bulk work goes through a start-chapter and
+  end-chapter range mode in the toolbar's action mode.
+- **Tachi**: a long press starts a free selection; a second long press selects the range, and the
+  top bar offers select all and invert. The actions sit on an M3 Expressive floating toolbar and
+  show only when they would change something. Bulk download queues only chapters that are not
+  downloaded; cancel and retry stay in the chapter menu.
+- **Why**: free selection covers the range mode and single picks with one gesture set, and the
+  floating toolbar keeps the list visible.
+- **Evidence**: `EntryViewModelSelectionTest`, `EntrySelectionContentTest`.
+
+### D-182 Novel reader stores and keys
+
+- **J2K**: the novel reader of `feat/novel-support` keeps its own keys for theme and mode.
+- **Tachi**: `novel_theme` is stored as LIGHT 0, SEPIA 1, DARK 2, BLACK 3, CUSTOM 4 (SPEC), the
+  per-series mode key is `${sourceId}_${path}`, letter spacing is kept in hundredths of an em, and
+  scrolling past a chapter in the continuous mode marks it read.
+- **Why**: these follow SPEC §4.5.2; a J2K backup restores them through the preference mapping.
+- **Evidence**: `NovelReaderSettingsTest`, `NovelReaderViewModelTest`.
+
+### D-183 Shizuku falls back to the system installer
+
+- **J2K**: with Shizuku chosen and unavailable, the install does not start; Sui is never
+  initialized; the user service keeps a queue.
+- **Tachi**: the system installer takes over and a message says why, `Sui.init` runs so Sui is
+  found, and each install binds and removes the user service, one at a time.
+- **Why**: an install the user asked for should not silently stop; one bound service per install
+  leaves nothing running between installs.
+- **Evidence**: `PreferredExtensionInstallerTest`, `ShizukuExtensionInstallerTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

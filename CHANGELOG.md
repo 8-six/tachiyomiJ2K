@@ -18,6 +18,16 @@ All notable changes to Tachi are recorded here. The format follows
   on or off extension stores, with LNReader plugin repositories in a second tab. A URL is checked
   before it is saved, each store shows its name and how its last read went, and the list is read
   again after each change, even if you leave the screen first.
+- Shizuku install mode for extensions: Settings > Browse picks Default, Shizuku or Private as in
+  J2K, and the extension list opens it. When Shizuku is missing, not running or its permission is
+  denied, the install goes through the system installer and a message says why.
+- Bulk chapter selection on the details screen: a long press starts it, a second long press selects
+  the range, and the top bar selects all or inverts. The floating toolbar marks read or unread,
+  marks previous as read, bookmarks, downloads or deletes downloads (after a confirmation) for the
+  picked chapters, using the same actions as a single chapter.
+- Novel reader: continuous, one-chapter and paged modes chosen per series, with an optional
+  page-turn animation; previous and next chapter buttons and a progress slider; a settings sheet for
+  theme, custom colours, font, size, line height, letter spacing, indent, margins and alignment.
 - Tracking, J2K style: the details header shows Tracking or Tracked with how many trackers link the
   work, and its sheet has one card per tracker for status, chapters, score and reading dates, with
   search and link, private tracking, open in browser, copy link and remove. Settings > Tracking
@@ -710,6 +720,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Shizuku 13.1.5 and its AIDL user service in `:core:extension`; in Default mode an extension that
+  has a private copy is updated privately, as in J2K. The novel reader saves its position as a text
+  offset and keeps at most four chapters in memory in the continuous mode.
 - A work's reader viewer flags are saved with one new update query; no schema change. The manga
   reader loads pages off the main thread and keeps only the nearby pages in memory.
 - Two new update queries for bulk status and tag overrides and for resetting viewer flags; works

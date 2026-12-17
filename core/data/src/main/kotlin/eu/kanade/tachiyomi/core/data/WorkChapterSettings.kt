@@ -6,7 +6,7 @@ import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-/** The chapter list choices the details screen saves per work; each returns false when the work is not stored. */
+/** The per-work choices J2K keeps on the work row; each returns false when the work is not stored. */
 class WorkChapterSettings internal constructor(
     private val queries: LibraryQueries,
     private val ioDispatcher: CoroutineDispatcher,
@@ -21,6 +21,21 @@ class WorkChapterSettings internal constructor(
                 val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
 
                 if (work != null) queries.updateWorkChapterFlags(chapter_flags = flags.toLong(), id = work.id)
+
+                work != null
+            }
+        }
+
+    /** Writes J2K's `viewer_flags`: the reader's reading mode and orientation for this work. */
+    suspend fun setViewerFlags(
+        key: WorkKey,
+        flags: Int,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+                if (work != null) queries.updateWorkViewerFlags(viewer_flags = flags.toLong(), id = work.id)
 
                 work != null
             }

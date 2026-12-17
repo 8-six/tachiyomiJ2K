@@ -58,7 +58,7 @@ import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 
 /** The Recents tab; [isGrouped] picks J2K's grouped view or its flat "All" list. */
-@Suppress("LongParameterList") // Both ViewModels, the mode and the two ways out of the screen.
+@Suppress("LongParameterList") // Both ViewModels, the mode and the ways out of the screen.
 @Composable
 fun RecentsScreen(
     viewModel: RecentsViewModel,
@@ -67,6 +67,7 @@ fun RecentsScreen(
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
+    onDownloadsClick: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -86,6 +87,7 @@ fun RecentsScreen(
         onChapterClick = onChapterClick,
         modifier = modifier,
         onOptionsClick = { isOptionsShown = true },
+        onDownloadsClick = onDownloadsClick,
     )
 
     if (isOptionsShown) {
@@ -98,7 +100,7 @@ fun RecentsScreen(
     }
 }
 
-@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
+@Suppress("LongParameterList") // The state, its events, the ways out and the top bar buttons.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecentsContent(
@@ -108,6 +110,7 @@ fun RecentsContent(
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     onOptionsClick: (() -> Unit)? = null,
+    onDownloadsClick: (() -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -132,7 +135,7 @@ fun RecentsContent(
                 title = stringResource(R.string.recents_title),
                 field = searchField,
                 scrollBehavior = topBarScroll,
-                actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
+                actions = { RecentsTopBarButtons(onDownloads = onDownloadsClick, onOptions = onOptionsClick) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

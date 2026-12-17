@@ -161,6 +161,27 @@ class RecentsContentTest {
     }
 
     @Test
+    fun `the download queue button opens the queue`() {
+        var opened = 0
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                RecentsContent(
+                    state = RecentsUiState(isLoading = false),
+                    onEvent = {},
+                    onWorkClick = {},
+                    onChapterClick = { _, _ -> },
+                    onDownloadsClick = { opened++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Download queue").performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
     fun `covers open the series and rows open their chapters`() {
         val opened = mutableListOf<String>()
 

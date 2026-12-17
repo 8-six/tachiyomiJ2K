@@ -53,6 +53,7 @@
     <string name="recents_no_recents">Nenhuma série lida ou atualizada recentemente</string>
     <string name="recents_error">Não foi possível carregar os recentes</string>
     <string name="recents_display_options">Opções de exibição</string>
+    <string name="recents_download_queue">Fila de downloads</string>
     <string name="recents_options_general">Geral</string>
     <string name="recents_show_reset_button">Mostrar botão de limpar histórico</string>
     <string name="recents_show_read_in_all">Mostrar capítulos lidos em Agrupados e Todos</string>

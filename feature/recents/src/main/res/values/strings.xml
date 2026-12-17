@@ -50,6 +50,7 @@
     <string name="recents_no_recents">No recently read or updated series</string>
     <string name="recents_error">Recents could not be loaded</string>
     <string name="recents_display_options">Display options</string>
+    <string name="recents_download_queue">Download queue</string>
     <string name="recents_options_general">General</string>
     <string name="recents_show_reset_button">Show reset history button</string>
     <string name="recents_show_read_in_all">Show read chapters in Grouped and All</string>

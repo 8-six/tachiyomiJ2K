@@ -25,7 +25,11 @@ internal val LibraryUpdateRequest.isKeysInline: Boolean
         return bytes <= INLINE_KEYS_MAX_BYTES
     }
 
-/** [keysTicket] names keys held in memory because they do not fit in the input; null keeps them in the input. */
+/**
+ * [keysTicket] names keys held in memory because they do not fit in the input; null keeps them in the input.
+ * Unnamed arguments: `Data.Builder` may be Java, where Kotlin cannot name them.
+ */
+@Suppress("UnnamedParameterUse")
 internal fun LibraryUpdateRequest.toInputData(keysTicket: String? = null): Data {
     val builder =
         Data
@@ -66,7 +70,7 @@ internal fun Data.toLibraryUpdateRequest(heldKeys: (String) -> Set<WorkKey>?): L
 
 private fun Data.inlineKeys(): Set<WorkKey> {
     val sources = getLongArray(KEY_SOURCES) ?: LongArray(0)
-    val paths = getStringArray(KEY_PATHS) ?: emptyArray()
+    val paths = getStringArray(KEY_PATHS).orEmpty()
 
     return sources.zip(paths).mapTo(linkedSetOf()) { (sourceId, path) -> WorkKey(sourceId = sourceId, path = path) }
 }

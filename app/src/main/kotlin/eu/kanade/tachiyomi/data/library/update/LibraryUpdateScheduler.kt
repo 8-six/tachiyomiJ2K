@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 
 /**
@@ -110,10 +111,8 @@ class LibraryUpdateScheduler(
         isDelayed: Boolean,
     ): PeriodicWorkRequest =
         PeriodicWorkRequestBuilder<LibraryUpdateWorker>(
-            intervalHours,
-            TimeUnit.HOURS,
-            FLEX_MINUTES,
-            TimeUnit.MINUTES,
+            repeatInterval = Duration.ofHours(intervalHours),
+            flexTimeInterval = Duration.ofMinutes(FLEX_MINUTES),
         ).addTag(TAG)
             .setConstraints(libraryUpdateConstraints(preferences.libraryUpdateDeviceRestriction().get()))
             .setInputData(LibraryUpdateRequest(isAutomatic = true).toInputData())

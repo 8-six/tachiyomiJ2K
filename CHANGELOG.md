@@ -505,6 +505,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The library draws its sections as the J2K grid or list, with headers, badges and cover ratios. It
+  now shows a loading indicator, an error with Retry, an empty library with a Browse button and a
+  no-matches message with Clear filters. Import backup moved to the overflow menu, and the Novels
+  tab opens the novel library.
+
 - Loading states show the Material 3 Expressive loading indicator in place of the circular spinner.
 
 - The app theme uses the Material 3 Expressive spring motion. With reduced motion on, it keeps the

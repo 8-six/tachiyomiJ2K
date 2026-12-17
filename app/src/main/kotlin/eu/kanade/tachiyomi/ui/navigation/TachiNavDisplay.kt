@@ -126,6 +126,7 @@ fun TachiNavDisplay(
                         onBack = handleBack,
                         onImportLegacy = onImportLegacy,
                         libraryReloadEvents = libraryReloadEvents,
+                        onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                     )
                 },
         )
@@ -202,14 +203,21 @@ private fun navigateBack(
     }
 }
 
+@Suppress("LongParameterList") // Each navigation callback comes from the shell that owns the back stack.
 private fun EntryProviderScope<NavKey>.tachiEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
     libraryReloadEvents: Flow<Unit>,
+    onBrowseClick: () -> Unit,
 ) {
-    libraryEntry(graph = graph, backStack = backStack, libraryReloadEvents = libraryReloadEvents)
+    libraryEntry(
+        graph = graph,
+        backStack = backStack,
+        libraryReloadEvents = libraryReloadEvents,
+        onBrowseClick = onBrowseClick,
+    )
     shellEntries(
         graph = graph,
         backStack = backStack,
@@ -223,9 +231,14 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     libraryReloadEvents: Flow<Unit>,
+    onBrowseClick: () -> Unit,
 ) {
-    entry<LibraryRoute> {
+    entry<LibraryRoute> { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
+
+        LaunchedEffect(route.kind, libraryViewModel) {
+            libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
+        }
 
         LaunchedEffect(libraryReloadEvents, libraryViewModel) {
             libraryReloadEvents.collect {
@@ -236,6 +249,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
         LibraryScreen(
             viewModel = libraryViewModel,
             onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),
         )
     }

@@ -1,17 +1,35 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import coil3.annotation.ExperimentalCoilApi
+import coil3.asImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryBadge
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
+import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
+import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
-import eu.kanade.tachiyomi.feature.library.state.LibraryRow
+import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
+import eu.kanade.tachiyomi.feature.library.state.LibraryLoadError
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -28,72 +46,129 @@ class LibraryContentTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val reading = LibraryCategory(id = 4L, name = "Reading")
+
     private val loaded =
         LibraryUiState(
             isLoading = false,
-            rows =
+            sections =
                 listOf(
-                    LibraryRow(
-                        key = WorkKey(sourceId = 1L, path = "/a"),
-                        title = "Blue Period",
-                        kind = MediaKind.MANGA,
-                        readCount = 3,
-                        totalCount = 60,
+                    LibrarySection(
+                        key = LibraryGroupKey.Category(reading),
+                        title = reading.name,
+                        collapseKey = "4",
+                        entries =
+                            listOf(
+                                entry(title = "Blue Period", unread = 12, downloads = 3, cover = "cover://blue"),
+                                entry(title = "Frieren", unread = 0, cover = "cover://frieren"),
+                                entry(title = "A Will Eternal", unread = 1, kind = MediaKind.NOVEL),
+                            ),
                     ),
-                    LibraryRow(
-                        key = WorkKey(sourceId = 2L, path = "/b"),
-                        title = "A Will Eternal",
-                        kind = MediaKind.NOVEL,
-                        readCount = 1,
-                        totalCount = 1,
+                    LibrarySection(
+                        key = LibraryGroupKey.Category(null),
+                        collapseKey = "0",
+                        entries = listOf(entry(title = "Dungeon Meshi", unread = 4, cover = "cover://meshi")),
                     ),
                 ),
-            importStatus = LibraryImportStatus.Done(works = 2, chapters = 61, skipped = 0),
         )
 
     @Test
-    fun rowsShowKindAndProgressAndTheImportResult() {
-        show(loaded)
+    fun `sections show their headers and entries open on click`() {
+        val clicked = mutableListOf<WorkKey>()
 
-        composeRule.onNodeWithText("Manga · 3 of 60 chapters read").assertExists()
-        composeRule.onNodeWithText("Novel · 1 of 1 chapter read").assertExists()
-        composeRule.onNodeWithText("Restored 2 entries and 61 chapters. Skipped items: 0.").assertExists()
+        show(loaded, onEntryClick = { clicked += it })
+
+        composeRule.onNodeWithText("Reading").assertExists()
+        composeRule.onNodeWithText("Default").assertExists()
+        composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").performClick()
+
+        assertEquals(listOf(WorkKey(sourceId = 1L, path = "/Blue Period")), clicked)
+    }
+
+    @Test
+    fun `tapping a category header folds it`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithText("Reading").performClick()
+
+        assertEquals(listOf(LibraryEvent.CategoryCollapsedToggled(4L)), events)
+    }
+
+    @Test
+    fun `a folded section hides its entries`() {
+        show(loaded.copy(sections = listOf(loaded.sections.first().copy(isCollapsed = true))))
+
+        composeRule.onNode(isHeading()).assertExists()
+        composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").assertDoesNotExist()
+    }
+
+    @Test
+    fun `empty library offers browse`() {
+        var browseClicks = 0
+
+        show(LibraryUiState(isLoading = false), onBrowseClick = { browseClicks++ })
+
+        composeRule
+            .onNodeWithText("Your library is empty, add series to your library from the browse tab.")
+            .assertExists()
+        composeRule.onNodeWithText("Browse").performClick()
+
+        assertEquals(1, browseClicks)
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
-    fun `brazilian portuguese shows translated texts`() {
-        show(loaded)
+    fun `empty library reads in brazilian portuguese`() {
+        show(LibraryUiState(isLoading = false))
 
-        composeRule.onNodeWithText("Mangá · 3 de 60 capítulos lidos").assertExists()
-        composeRule.onNodeWithText("Novel · 1 de 1 capítulo lido").assertExists()
-        composeRule.onNodeWithText("Restaurado 2 entradas e 61 capítulos. Itens ignorados: 0.").assertExists()
+        composeRule
+            .onNodeWithText("Sua biblioteca está vazia, adicione séries à sua biblioteca na aba Navegar.")
+            .assertExists()
+        composeRule.onNodeWithText("Navegar").assertExists()
     }
 
     @Test
-    fun dismissingTheResultSendsAnEvent() {
+    fun `search without matches clears the search and the filters`() {
         val events = mutableListOf<LibraryEvent>()
 
-        show(loaded, onEvent = { events += it })
+        show(LibraryUiState(isLoading = false, searchQuery = "zzz"), onEvent = { events += it })
+        composeRule.onNodeWithText("No matches found for your current filters").assertExists()
+        composeRule.onNodeWithText("Clear filters").performClick()
+
+        assertEquals(listOf(LibraryEvent.SearchCleared, LibraryEvent.FilterReset), events)
+    }
+
+    @Test
+    fun `load error retries`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(LibraryUiState(isLoading = false, error = LibraryLoadError.LIBRARY), onEvent = { events += it })
+        composeRule.onNodeWithText("Could not load the library").assertExists()
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(listOf(LibraryEvent.RetryRequested), events)
+    }
+
+    @Test
+    fun `import result can be dismissed`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(
+            loaded.copy(importStatus = LibraryImportStatus.Done(works = 2, chapters = 61, skipped = 0)),
+            onEvent = { events += it },
+        )
+        composeRule.onNodeWithText("Restored 2 entries and 61 chapters. Skipped items: 0.").assertExists()
         composeRule.onNodeWithText("Dismiss").performClick()
 
         assertEquals(listOf(LibraryEvent.ImportStatusDismissed), events)
     }
 
     @Test
-    fun clickingARowOpensTheEntry() {
-        val clicked = mutableListOf<WorkKey>()
-
-        show(loaded, onEntryClick = { clicked += it })
-        composeRule.onNodeWithText("Blue Period").performClick()
-
-        assertEquals(listOf(WorkKey(sourceId = 1L, path = "/a")), clicked)
-    }
-
-    @Test
-    fun importIsDisabledWhileAnImportRuns() {
+    fun `import is disabled while an import runs`() {
         show(LibraryUiState(isLoading = false, importStatus = LibraryImportStatus.Running))
 
+        composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Import backup").assertIsNotEnabled()
     }
 
@@ -110,16 +185,92 @@ class LibraryContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun libraryCompactGrid() {
+        show(
+            loaded
+                .copy(
+                    display =
+                        LibraryDisplaySettings(
+                            layout = LibraryLayout.COMPACT_GRID,
+                            isCategoryItemCountShown = true,
+                        ),
+                ),
+        )
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryList() {
+        show(loaded.copy(display = LibraryDisplaySettings(layout = LibraryLayout.LIST)))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryLoading() {
+        show(LibraryUiState())
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @OptIn(ExperimentalCoilApi::class)
     private fun show(
         state: LibraryUiState,
         darkTheme: Boolean = false,
         onEvent: (LibraryEvent) -> Unit = {},
         onEntryClick: (WorkKey) -> Unit = {},
+        onBrowseClick: () -> Unit = {},
     ) {
+        val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
+
         composeRule.setContent {
-            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                LibraryContent(state = state, onEvent = onEvent, onEntryClick = onEntryClick, onImportClick = {})
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
+            ) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    LibraryContent(
+                        state = state,
+                        onEvent = onEvent,
+                        onEntryClick = onEntryClick,
+                        onImportClick = {},
+                        onBrowseClick = onBrowseClick,
+                    )
+                }
             }
         }
+    }
+
+    private fun entry(
+        title: String,
+        unread: Int,
+        downloads: Int = 0,
+        cover: String? = null,
+        kind: MediaKind = MediaKind.MANGA,
+    ): LibraryEntryItem =
+        LibraryEntryItem(
+            id = title.hashCode().toLong(),
+            key = WorkKey(sourceId = 1L, path = "/$title"),
+            title = title,
+            kind = kind,
+            author = "Tsubasa Yamaguchi",
+            coverUrl = cover,
+            unreadCount = unread,
+            badge =
+                LibraryBadge(
+                    unread = if (unread > 0) LibraryUnreadBadge.Count(unread) else LibraryUnreadBadge.Hidden,
+                    download =
+                        if (downloads >
+                            0
+                        ) {
+                            LibraryDownloadBadge.Count(downloads)
+                        } else {
+                            LibraryDownloadBadge.Hidden
+                        },
+                    languageTag = null,
+                ),
+        )
+
+    private companion object {
+        const val COVER_COLOR = 0xFF3F6FB5.toInt()
     }
 }

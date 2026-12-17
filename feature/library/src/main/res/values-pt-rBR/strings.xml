@@ -2,12 +2,8 @@
 <resources>
     <string name="library_title">Biblioteca</string>
     <string name="library_import_backup">Importar backup</string>
-    <string name="library_empty">Sua biblioteca está vazia. Importe um backup para adicionar entradas.</string>
+    <string name="library_empty">Sua biblioteca está vazia, adicione séries à sua biblioteca na aba Navegar.</string>
     <string name="library_dismiss">Dispensar</string>
-    <string name="library_kind_manga">Mangá</string>
-    <string name="library_kind_novel">Novel</string>
-    <!-- %1$s: "Mangá" ou "Novel". %2$s: progresso de leitura, por exemplo "3 de 60 capítulos lidos". -->
-    <string name="library_row_supporting">%1$s · %2$s</string>
     <!-- %1$s: número de entradas. %2$s: número de capítulos. %3$d: número de itens ignorados. -->
     <string name="library_import_done">Restaurado %1$s e %2$s. Itens ignorados: %3$d.</string>
     <!-- %1$s: o motivo da falha na importação. -->
@@ -21,11 +17,6 @@
         <item quantity="one">%1$d capítulo</item>
         <item quantity="other">%1$d capítulos</item>
         <item quantity="many">%1$d capítulos</item>
-    </plurals>
-    <plurals name="library_progress">
-        <item quantity="one">%1$d de %2$d capítulo lido</item>
-        <item quantity="other">%1$d de %2$d capítulos lidos</item>
-        <item quantity="many">%1$d de %2$d capítulos lidos</item>
     </plurals>
     <plurals name="library_entry_unread">
         <item quantity="one">%1$d não lido</item>
@@ -53,4 +44,9 @@
     <string name="library_tracking_on_hold">Em espera</string>
     <string name="library_tracking_completed">Completo</string>
     <string name="library_tracking_dropped">Abandonado</string>
+    <string name="library_error">Não foi possível carregar a biblioteca</string>
+    <string name="library_no_matches">Nenhum resultado corresponde aos seus filtros atuais</string>
+    <string name="library_clear_filters">Limpar filtros</string>
+    <string name="library_browse">Navegar</string>
+    <string name="library_more_options">Mais opções</string>
 </resources>

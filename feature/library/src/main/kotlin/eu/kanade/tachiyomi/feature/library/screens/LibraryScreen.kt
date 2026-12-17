@@ -2,45 +2,53 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
+import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
+import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
-import eu.kanade.tachiyomi.feature.library.state.LibraryRow
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
-
-const val LIBRARY_LIST_TAG = "library_list"
 
 // The system picker does not know the .tachibk type, so every file is offered.
 private val BACKUP_MIME_TYPES = arrayOf("*/*")
@@ -49,6 +57,7 @@ private val BACKUP_MIME_TYPES = arrayOf("*/*")
 fun LibraryScreen(
     viewModel: LibraryViewModel,
     onEntryClick: (WorkKey) -> Unit,
+    onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,10 +77,12 @@ fun LibraryScreen(
         onEvent = viewModel::onEvent,
         onEntryClick = onEntryClick,
         onImportClick = { picker.launch(BACKUP_MIME_TYPES) },
+        onBrowseClick = onBrowseClick,
         modifier = modifier,
     )
 }
 
+@Suppress("LongParameterList") // State, events and the three navigation callbacks are stable inputs.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryContent(
@@ -80,6 +91,7 @@ fun LibraryContent(
     onEntryClick: (WorkKey) -> Unit,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onBrowseClick: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -87,9 +99,10 @@ fun LibraryContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.library_title)) },
                 actions = {
-                    TextButton(onClick = onImportClick, enabled = state.importStatus != LibraryImportStatus.Running) {
-                        Text(stringResource(R.string.library_import_backup))
-                    }
+                    LibraryOverflowMenu(
+                        isImportEnabled = state.importStatus != LibraryImportStatus.Running,
+                        onImportClick = onImportClick,
+                    )
                 },
             )
         },
@@ -97,29 +110,119 @@ fun LibraryContent(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             ImportStatus(status = state.importStatus, onDismiss = { onEvent(LibraryEvent.ImportStatusDismissed) })
 
-            when {
-                state.isLoading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+            LibraryBody(
+                state = state,
+                onEvent = onEvent,
+                onEntryClick = onEntryClick,
+                onBrowseClick = onBrowseClick,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
 
-                state.rows.isEmpty() -> {
-                    Text(
-                        text = stringResource(R.string.library_empty),
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.bodyLarge,
+@Composable
+private fun LibraryBody(
+    state: LibraryUiState,
+    onEvent: (LibraryEvent) -> Unit,
+    onEntryClick: (WorkKey) -> Unit,
+    onBrowseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hasEntries = state.sections.any { section -> section.entries.isNotEmpty() || section.isCollapsed }
+
+    when {
+        state.isLoading && !hasEntries -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                LoadingState()
+            }
+        }
+
+        state.error != null && !hasEntries -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                ErrorState(
+                    title = stringResource(R.string.library_error),
+                    onRetry = { onEvent(LibraryEvent.RetryRequested) },
+                )
+            }
+        }
+
+        hasEntries -> {
+            val model =
+                remember(state.sections, state.display, state.coverRatios, state.grouping) {
+                    LibraryGridModel(
+                        sections = state.sections,
+                        display = state.display,
+                        coverRatios = state.coverRatios,
+                        isHeaderShown = state.isSectionHeaderShown(),
                     )
                 }
 
-                else -> {
-                    LazyColumn(modifier = Modifier.testTag(LIBRARY_LIST_TAG)) {
-                        items(state.rows, key = { row -> "${row.key.sourceId}:${row.key.path}" }) { row ->
-                            LibraryRowItem(row = row, onClick = { onEntryClick(row.key) })
-                        }
-                    }
-                }
+            LibrarySectionsGrid(
+                model = model,
+                onEntryClick = onEntryClick,
+                onEvent = onEvent,
+                modifier = modifier.fillMaxSize(),
+            )
+        }
+
+        state.isFilterActive -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    title = stringResource(R.string.library_no_matches),
+                    icon = Icons.Default.Search,
+                    actionLabel = stringResource(R.string.library_clear_filters),
+                    onAction = {
+                        onEvent(LibraryEvent.SearchCleared)
+                        onEvent(LibraryEvent.FilterReset)
+                    },
+                )
             }
+        }
+
+        else -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    title = stringResource(R.string.library_empty),
+                    actionLabel = stringResource(R.string.library_browse),
+                    onAction = onBrowseClick,
+                )
+            }
+        }
+    }
+}
+
+private fun LibraryUiState.isSectionHeaderShown(): Boolean {
+    // J2K hides the header when the library is one ungrouped list with nothing to fold.
+    val isSingleUngroupedList =
+        grouping == LibraryGrouping.UNGROUPED && sections.singleOrNull()?.key == LibraryGroupKey.All
+
+    return !isSingleUngroupedList
+}
+
+@Composable
+private fun LibraryOverflowMenu(
+    isImportEnabled: Boolean,
+    onImportClick: () -> Unit,
+) {
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Default.MoreVert,
+            contentDescription = stringResource(R.string.library_more_options),
+            onClick = { isExpanded = true },
+        )
+
+        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.library_import_backup)) },
+                enabled = isImportEnabled,
+                onClick = {
+                    isExpanded = false
+                    onImportClick()
+                },
+            )
         }
     }
 }
@@ -185,38 +288,6 @@ private fun StatusMessage(
     }
 }
 
-@Composable
-private fun LibraryRowItem(
-    row: LibraryRow,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val kind =
-        when (row.kind) {
-            MediaKind.MANGA -> stringResource(R.string.library_kind_manga)
-            MediaKind.NOVEL -> stringResource(R.string.library_kind_novel)
-        }
-
-    ListItem(
-        modifier = modifier.clickable(onClick = onClick),
-        supportingContent = {
-            Text(
-                stringResource(
-                    R.string.library_row_supporting,
-                    kind,
-                    pluralStringResource(
-                        id = R.plurals.library_progress,
-                        count = row.totalCount,
-                        formatArgs = arrayOf<Any>(row.readCount, row.totalCount),
-                    ),
-                ),
-            )
-        },
-    ) {
-        Text(row.title)
-    }
-}
-
 @Preview
 @Composable
 private fun LibraryContentPreview() {
@@ -225,24 +296,17 @@ private fun LibraryContentPreview() {
             state =
                 LibraryUiState(
                     isLoading = false,
-                    rows =
+                    sections =
                         listOf(
-                            LibraryRow(
-                                key = WorkKey(sourceId = 1L, path = "/a"),
-                                title = "Blue Period",
-                                kind = MediaKind.MANGA,
-                                readCount = 3,
-                                totalCount = 60,
-                            ),
-                            LibraryRow(
-                                key = WorkKey(sourceId = 2L, path = "/b"),
-                                title = "Lord of Mysteries",
-                                kind = MediaKind.NOVEL,
-                                readCount = 0,
-                                totalCount = 1,
+                            LibrarySection(
+                                key = LibraryGroupKey.All,
+                                entries =
+                                    listOf(
+                                        previewEntry(title = "Blue Period", unread = 3),
+                                        previewEntry(title = "A Will Eternal"),
+                                    ),
                             ),
                         ),
-                    importStatus = LibraryImportStatus.Done(works = 2, chapters = 61, skipped = 0),
                 ),
             onEvent = {},
             onEntryClick = {},

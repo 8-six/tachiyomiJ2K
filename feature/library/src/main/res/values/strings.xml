@@ -2,12 +2,8 @@
 <resources>
     <string name="library_title">Library</string>
     <string name="library_import_backup">Import backup</string>
-    <string name="library_empty">Your library is empty. Import a backup to add entries.</string>
+    <string name="library_empty">Your library is empty, add series to your library from the browse tab.</string>
     <string name="library_dismiss">Dismiss</string>
-    <string name="library_kind_manga">Manga</string>
-    <string name="library_kind_novel">Novel</string>
-    <!-- %1$s: "Manga" or "Novel". %2$s: reading progress, for example "3 of 60 chapters read". -->
-    <string name="library_row_supporting">%1$s · %2$s</string>
     <!-- %1$s: number of entries. %2$s: number of chapters. %3$d: number of skipped items. -->
     <string name="library_import_done">Restored %1$s and %2$s. Skipped items: %3$d.</string>
     <!-- %1$s: the reason the import failed. -->
@@ -19,10 +15,6 @@
     <plurals name="library_chapters">
         <item quantity="one">%1$d chapter</item>
         <item quantity="other">%1$d chapters</item>
-    </plurals>
-    <plurals name="library_progress">
-        <item quantity="one">%1$d of %2$d chapter read</item>
-        <item quantity="other">%1$d of %2$d chapters read</item>
     </plurals>
     <plurals name="library_entry_unread">
         <item quantity="one">%1$d unread</item>
@@ -49,4 +41,9 @@
     <string name="library_tracking_on_hold">On hold</string>
     <string name="library_tracking_completed">Completed</string>
     <string name="library_tracking_dropped">Dropped</string>
+    <string name="library_error">Could not load the library</string>
+    <string name="library_no_matches">No matches found for your current filters</string>
+    <string name="library_clear_filters">Clear filters</string>
+    <string name="library_browse">Browse</string>
+    <string name="library_more_options">More options</string>
 </resources>

@@ -285,10 +285,13 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 - **Status:** em execução
 - **Evidência:** B2a `c73d72a5c` (estado/dados/preferências; revisão final `APROVAR`) integrada em
-  `next` (`af60dabb6`); B2b (UI/previews/screenshots/aparelho) interrompida em 2026-12-16 sem commit
-  (worktree local `feat/phase-b-library`): `feature:library:quality` verde, 79 testes na última
-  rodada antes de edições de lint; baselines novos, testes do app, docs, revisão e aparelho
-  pendentes. Estado detalhado em `docs/continuation.md`.
+  `next` (`af60dabb6`). B2b refeita em `feat/complete-migration` (PR #1), commit a commit: grade,
+  lista e escalonada J2K, cabeçalho recolhível, busca flutuante com sugestão e pesquisas recentes,
+  hopper de categorias, sheets de filtro, agrupamento e exibição, ordenação no cabeçalho, arrastar
+  para reordenar e para mover entre categorias com desfazer; D-100 a D-107. `:feature:library`
+  quality e 144 testes verdes localmente, com baselines claro/escuro/AMOLED/fonte 1,3 e 2,0/pt-BR.
+  Falta: puxar para atualizar (depende do job da B5), arrastar categorias (fica com o gerenciador de
+  categorias da B3) e validação no aparelho.
 - **Needs:** A6, A3, B1
 - **Tipo:** UI
 - **Escopo:** reescrever `feature/library` (§4.2) com abas de categoria MANGA/NOVEL, categoria

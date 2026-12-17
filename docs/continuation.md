@@ -61,6 +61,10 @@ Briefs e logs originais (locais, fora do Git; só na máquina original):
 
 ### B2b — UI completa da Biblioteca (interrompida)
 
+> Atualização de 2026-12-17: a B2b foi refeita em `feat/complete-migration` (PR #1) a partir de
+> `next`, sem o worktree original. O estado atual está em `TODO.md` (B2); o texto abaixo descreve só
+> o worktree interrompido e fica como histórico.
+
 - **Worktree/branch/base:** worktree `../tachi-next-phase-b-library`, branch `feat/phase-b-library`,
   HEAD `c73d72a5c` (B1+B2a).
 - **Estado local:** 13 modificados, 1 removido (`feature/library/.../state/LibraryRow.kt`) e 15

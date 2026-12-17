@@ -24,6 +24,7 @@ internal class DocumentTreeFile(
     override fun children(): List<LocalFile> =
         if (entry.isDirectory) tree.children(entry.documentId).map { DocumentTreeFile(tree, it) } else emptyList()
 
+    @Suppress("MissingUseCall") // The caller owns and closes the stream.
     override fun openStream(): InputStream? = if (entry.isDirectory) null else tree.open(entry.documentId)
 
     override fun asDiskFile(): File? = if (entry.isDirectory) null else tree.copy(entry)

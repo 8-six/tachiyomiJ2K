@@ -66,9 +66,12 @@ class SourceEntryLinks(
 
 private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
 
+// Older extensions read chapter_number, with -1 for no number, so both fields are filled.
+@Suppress("DEPRECATION")
 private fun EntryLinkChapter.toSChapter(): SChapter =
     SChapter.create().also { sChapter ->
         sChapter.url = path
         sChapter.name = title
+        sChapter.number = chapterNumber?.toString()
         sChapter.chapter_number = chapterNumber?.toFloat() ?: -1f
     }

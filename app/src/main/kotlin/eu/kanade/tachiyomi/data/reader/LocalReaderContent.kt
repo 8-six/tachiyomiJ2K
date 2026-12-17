@@ -65,8 +65,7 @@ internal class LocalReaderContent(
                 val bytes =
                     epub.file
                         .asDiskFile()
-                        ?.let { file -> EpubBook.open(file) }
-                        ?.use { book -> book.readBytes(section) }
+                        ?.let { file -> EpubBook.open(file)?.use { book -> book.readBytes(section) } }
 
                 val paragraphs = bytes?.let(::htmlParagraphs).orEmpty()
 

@@ -33,7 +33,8 @@ class AppLocalRootsTest {
 
             override fun release(uri: String) = Unit
 
-            override fun documentId(uri: String) = uri.substringAfterLast("tree/").replace("%3A", ":")
+            override fun documentId(uri: String) =
+                uri.substringAfterLast("tree/").replace(oldValue = "%3A", newValue = ":")
         }
 
     private val roots =

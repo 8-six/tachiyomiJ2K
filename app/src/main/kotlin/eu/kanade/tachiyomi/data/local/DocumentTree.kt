@@ -37,6 +37,7 @@ internal class DocumentTree(
         }
     }
 
+    @Suppress("MissingUseCall") // The caller owns and closes the stream.
     fun open(documentId: String): InputStream? =
         try {
             resolver.openInputStream(uri(documentId))
@@ -48,6 +49,7 @@ internal class DocumentTree(
             null
         }
 
+    @Suppress("MissingUseCall") // The cache closes the stream after copying it.
     fun copy(entry: DocumentEntry): File? = cache.copy(uri(entry.documentId), entry) { open(entry.documentId) }
 
     private fun entries(cursor: Cursor): List<DocumentEntry> =

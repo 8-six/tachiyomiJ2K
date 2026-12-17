@@ -62,8 +62,10 @@ class DocumentTreeCache(
             directory
                 .listFiles()
                 .orEmpty()
+                .asSequence()
                 .filter { it.isFile && it != keep }
                 .sortedBy { it.lastModified() }
+                .toList()
 
         var total = files.sumOf { it.length() } + keep.length()
 

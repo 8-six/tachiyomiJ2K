@@ -38,9 +38,9 @@ class PluginSourceSettings(
 
     // The plugin's id and the settings it declares.
     private fun declared(sourceId: Long): Pair<String, JsonObject>? {
-        val plugin = plugins.installed.value.firstOrNull { installed -> installed.entry.sourceId == sourceId }
-        val declared = plugin?.meta?.pluginSettings
+        val plugin =
+            plugins.installed.value.firstOrNull { installed -> installed.entry.sourceId == sourceId } ?: return null
 
-        return if (plugin == null || declared == null) null else plugin.id to declared
+        return plugin.meta.pluginSettings?.let { declared -> plugin.id to declared }
     }
 }

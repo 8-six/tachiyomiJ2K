@@ -613,6 +613,8 @@ All notable changes to Tachi are recorded here. The format follows
   each changed chapter's old state so Undo restores it. No schema change.
 - The library's bulk edits moved to `LibraryEditingRepository.bulk`. Setting categories for many
   works runs in one transaction and keeps each changed work's old categories and positions for Undo.
+- Removing many works from the library runs in one transaction and keeps their categories, so Undo
+  puts them back in the library where they were.
 - `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
   drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and

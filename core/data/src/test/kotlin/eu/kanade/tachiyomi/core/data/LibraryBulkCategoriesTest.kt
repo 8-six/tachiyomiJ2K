@@ -56,6 +56,45 @@ class LibraryBulkCategoriesTest {
             assertEquals(listOf("Later", "Reading"), categoryNames(database, second))
         }
 
+    @Test
+    fun `removing works takes them out of the library and undo brings them back with their categories`() =
+        withLibrary { database, editing ->
+            seed(database, editing)
+            database.libraryQueries.updateWorkFavorite(favorite = false, id = workId(database, novel))
+
+            val snapshot = editing.bulk.removeWorks(keys = listOf(first, second, novel))
+
+            assertEquals(setOf(first, second), snapshot.memberships.keys)
+            assertEquals(listOf(false, false), listOf(first, second).map { key -> isFavorite(database, key) })
+            assertEquals(emptyList<String>(), categoryNames(database, second))
+
+            editing.bulk.restoreWorks(snapshot)
+
+            assertEquals(
+                listOf(true, true, false),
+                listOf(first, second, novel).map { key -> isFavorite(database, key) },
+            )
+            assertEquals(listOf("Later", "Reading"), categoryNames(database, second))
+        }
+
+    private fun workId(
+        database: TachiDatabase,
+        key: WorkKey,
+    ): Long =
+        database.libraryQueries
+            .workByKey(source_id = key.sourceId, path = key.path)
+            .executeAsOne()
+            .id
+
+    private fun isFavorite(
+        database: TachiDatabase,
+        key: WorkKey,
+    ): Boolean =
+        database.libraryQueries
+            .workByKey(source_id = key.sourceId, path = key.path)
+            .executeAsOne()
+            .favorite
+
     private fun categoryNames(
         database: TachiDatabase,
         key: WorkKey,

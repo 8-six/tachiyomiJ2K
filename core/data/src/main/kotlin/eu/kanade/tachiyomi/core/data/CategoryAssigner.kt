@@ -45,32 +45,38 @@ internal class CategoryAssigner(
 
     /** Puts each work back in the categories [snapshot] recorded; categories gone since then are skipped. */
     fun restore(snapshot: MembershipSnapshot) {
-        queries.transaction {
-            snapshot.memberships.forEach { (key, held) ->
-                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+        queries.transaction { queries.restoreMemberships(snapshot) }
+    }
 
-                if (work != null) {
-                    queries.deleteWorkMemberships(work_id = work.id)
+    private fun memberships(workId: Long): List<WorkMembership> = queries.membershipsOf(workId)
+}
 
-                    for (membership in held) {
-                        queries.findCategory(membership.category)?.let { row ->
-                            queries.insertWorkCategoryWithPosition(
-                                work_id = work.id,
-                                category_id = row.id,
-                                position = membership.position,
-                            )
-                        }
-                    }
+/** The categories work [workId] sits in, with its manual position in each. */
+internal fun LibraryQueries.membershipsOf(workId: Long): List<WorkMembership> =
+    categoriesByWork(workId).executeAsList().map { row ->
+        WorkMembership(
+            category = CategoryKey(kind = MediaKind.valueOf(row.kind), name = row.name),
+            position = row.position,
+        )
+    }
+
+/** Replaces each recorded work's categories with the ones [snapshot] kept; call inside a transaction. */
+internal fun LibraryQueries.restoreMemberships(snapshot: MembershipSnapshot) {
+    snapshot.memberships.forEach { (key, held) ->
+        val work = workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+        if (work != null) {
+            deleteWorkMemberships(work_id = work.id)
+
+            for (membership in held) {
+                findCategory(membership.category)?.let { row ->
+                    insertWorkCategoryWithPosition(
+                        work_id = work.id,
+                        category_id = row.id,
+                        position = membership.position,
+                    )
                 }
             }
         }
     }
-
-    private fun memberships(workId: Long): List<WorkMembership> =
-        queries.categoriesByWork(workId).executeAsList().map { row ->
-            WorkMembership(
-                category = CategoryKey(kind = MediaKind.valueOf(row.kind), name = row.name),
-                position = row.position,
-            )
-        }
 }

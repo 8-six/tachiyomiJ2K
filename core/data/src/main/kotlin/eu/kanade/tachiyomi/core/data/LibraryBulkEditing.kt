@@ -12,6 +12,7 @@ class LibraryBulkEditing internal constructor(
 ) {
     private val readMarker = ReadMarker(queries)
     private val categoryAssigner = CategoryAssigner(queries)
+    private val remover = LibraryRemover(queries)
 
     /** Marks every chapter of [keys] read or unread; the result undoes it through [restoreChapterReads]. */
     suspend fun setWorksRead(
@@ -41,6 +42,18 @@ class LibraryBulkEditing internal constructor(
     suspend fun restoreMemberships(snapshot: MembershipSnapshot) {
         withContext(ioDispatcher) {
             categoryAssigner.restore(snapshot)
+        }
+    }
+
+    /** Takes [keys] out of the library; the result undoes it through [restoreWorks]. */
+    suspend fun removeWorks(keys: Collection<WorkKey>): MembershipSnapshot =
+        withContext(ioDispatcher) {
+            remover.remove(keys)
+        }
+
+    suspend fun restoreWorks(snapshot: MembershipSnapshot) {
+        withContext(ioDispatcher) {
+            remover.restore(snapshot)
         }
     }
 }

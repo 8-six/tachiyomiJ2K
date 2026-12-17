@@ -14,4 +14,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.compose.material.icons.core)
+
+    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -590,6 +590,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A cover the user set on a work now shows in the library instead of the source thumbnail. The app's
+  image loader reads it from the database and keys it by its size, so a replaced cover shows at
+  once.
 - The library now shows a work's edited title, author, artist, description, status and genres
   instead of the source values, and updates when they change.
 - A new manual order in a library category now shows at once, also when only the positions changed

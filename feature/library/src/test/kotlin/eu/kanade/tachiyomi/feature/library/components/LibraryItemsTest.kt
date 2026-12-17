@@ -24,6 +24,7 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -65,6 +66,25 @@ class LibraryItemsTest {
             .performClick()
 
         assertEquals(1, clicks)
+    }
+
+    @Test
+    fun `a custom cover is loaded instead of the source thumbnail`() {
+        val requested = mutableListOf<Any>()
+        val custom = withCover.copy(hasCustomCover = true, customCoverRevision = 7L)
+
+        show(onCoverRequest = requested::add) {
+            LibraryGridItem(
+                entry = custom,
+                layout = LibraryLayout.COMPACT_GRID,
+                onClick = {},
+                modifier = Modifier.width(120.dp),
+            )
+        }
+
+        composeRule.waitForIdle()
+
+        assertEquals(listOf<Any>(CustomCover(key = custom.key, revision = 7L)), requested.distinct())
     }
 
     @Test
@@ -143,6 +163,7 @@ class LibraryItemsTest {
     @OptIn(ExperimentalCoilApi::class)
     private fun show(
         darkTheme: Boolean = false,
+        onCoverRequest: (Any) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
@@ -150,7 +171,11 @@ class LibraryItemsTest {
         composeRule.setContent {
             CompositionLocalProvider(
                 LocalInspectionMode provides true,
-                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
+                LocalAsyncImagePreviewHandler provides
+                    AsyncImagePreviewHandler { request ->
+                        onCoverRequest(request.data)
+                        cover
+                    },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
                     Surface(color = MaterialTheme.colorScheme.background) {

@@ -92,12 +92,15 @@ class WorkCustomEditingTest {
                 editing.edit(key = key, info = WorkCustomInfo(), cover = CoverChange.Replace(bytes))
                 editing.edit(key = key, info = WorkCustomInfo(title = "Edited"))
                 val kept = editing.info(key)
+                val keptBytes = editing.cover(key)
 
                 editing.edit(key = key, info = WorkCustomInfo(), cover = CoverChange.Remove)
 
                 assertArrayEquals(bytes, kept?.cover?.bytes)
                 assertEquals("Edited", kept?.title)
+                assertArrayEquals(bytes, keptBytes)
                 assertNull(editing.info(key))
+                assertNull(editing.cover(key))
             }
         }
 

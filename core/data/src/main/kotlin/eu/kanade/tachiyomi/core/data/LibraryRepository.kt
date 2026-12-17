@@ -546,11 +546,15 @@ class LibraryRepository(
     private fun LibraryEntry.withDisplayMetadata(rows: List<MetadataRow>): LibraryEntry {
         val positions = rows.mapNotNull { row -> row.categoryPosition() }.toMap()
         val hasCustomCover = rows.any { row -> row.has_cover != 0L }
+        val coverRevision = rows.maxOfOrNull { row -> row.cover_size } ?: 0L
         val categoryId = details.category?.id
 
         return copy(
             categoryPosition = categoryId?.let(positions::get),
-            details = details.copy(cover = details.cover.copy(hasCustomCover = hasCustomCover)),
+            details =
+                details.copy(
+                    cover = details.cover.copy(hasCustomCover = hasCustomCover, customCoverRevision = coverRevision),
+                ),
         )
     }
 }

@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
@@ -215,9 +216,11 @@ internal fun LibraryCover(
             )
         }
 
-        if (entry.coverUrl != null) {
+        val cover = coverModel(entry)
+
+        if (cover != null) {
             AsyncImage(
-                model = entry.coverUrl,
+                model = cover,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -331,3 +334,7 @@ private fun ComfortableGridItemPreview() {
         )
     }
 }
+
+// The user's own cover wins over the source thumbnail, as J2K shows it.
+internal fun coverModel(entry: LibraryEntryItem): Any? =
+    if (entry.hasCustomCover) CustomCover(key = entry.key, revision = entry.customCoverRevision) else entry.coverUrl

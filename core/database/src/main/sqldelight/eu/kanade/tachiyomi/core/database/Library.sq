@@ -230,7 +230,8 @@ favoriteDisplayMetadata:
 SELECT work.id AS work_id,
        work_category.category_id AS category_id,
        work_category.position AS position,
-       CASE WHEN work_custom_info.cover IS NULL THEN 0 ELSE 1 END AS has_cover
+       CASE WHEN work_custom_info.cover IS NULL THEN 0 ELSE 1 END AS has_cover,
+       COALESCE(length(work_custom_info.cover), 0) AS cover_size
 FROM work
 LEFT JOIN work_category ON work_category.work_id = work.id
 LEFT JOIN category ON category.id = work_category.category_id
@@ -268,6 +269,11 @@ insertWorkCustomInfo:
 INSERT OR REPLACE INTO work_custom_info(
     work_id, title, artist, author, description, status, genres_overridden, cover
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+customCoverByWorkKey:
+SELECT work_custom_info.cover FROM work_custom_info
+JOIN work ON work.id = work_custom_info.work_id
+WHERE work.source_id = ? AND work.path = ?;
 
 deleteWorkCustomInfo:
 DELETE FROM work_custom_info WHERE work_id = ?;

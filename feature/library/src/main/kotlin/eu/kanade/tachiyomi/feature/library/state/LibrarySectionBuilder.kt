@@ -289,6 +289,7 @@ private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
                 artist = entry.details.credits.artist,
                 coverUrl = entry.details.cover.thumbnailUrl,
                 hasCustomCover = entry.details.cover.hasCustomCover,
+                customCoverRevision = entry.details.cover.customCoverRevision,
                 category = entry.details.category,
                 categoryPosition = entry.categoryPosition,
                 position = index,

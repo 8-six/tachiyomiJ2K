@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
@@ -56,6 +57,8 @@ interface AppGraph {
     val sourceRegistry: SourceRegistry
 
     val legacyImport: LegacyImport
+
+    val libraryEditing: LibraryEditingRepository
 
     @DependencyGraph.Factory
     fun interface Factory {

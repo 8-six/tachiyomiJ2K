@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 
 /** J2K's "Edit" of a work: title, credits, description, status, genres and a custom cover. */
 class WorkCustomEditing internal constructor(
-    queries: LibraryQueries,
+    private val queries: LibraryQueries,
     private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val editor = WorkCustomEditor(queries)
@@ -16,6 +16,12 @@ class WorkCustomEditing internal constructor(
     suspend fun info(key: WorkKey): WorkCustomInfo? =
         withContext(ioDispatcher) {
             editor.read(key)
+        }
+
+    /** Only the custom cover bytes, for the image loader; null when the work has none. */
+    suspend fun cover(key: WorkKey): ByteArray? =
+        withContext(ioDispatcher) {
+            queries.customCoverByWorkKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()?.cover
         }
 
     /**

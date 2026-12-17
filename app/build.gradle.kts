@@ -82,9 +82,9 @@ baselineProfile {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.download)
-    implementation(projects.core.preferences)
     implementation(projects.core.extension)
     implementation(projects.core.network)
+    implementation(projects.core.ui)
     implementation(projects.core.preferences)
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
@@ -97,6 +97,7 @@ dependencies {
     implementation(projects.sourceLocal)
 
     implementation(libs.sqldelight.android.driver)
+    implementation(libs.coil.compose)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

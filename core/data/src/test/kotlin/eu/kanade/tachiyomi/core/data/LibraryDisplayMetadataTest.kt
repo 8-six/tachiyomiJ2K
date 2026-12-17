@@ -69,6 +69,14 @@ class LibraryDisplayMetadataTest {
                 )
                 assertEquals(4, enriched.getValue("/first").categoryPosition)
                 assertEquals(
+                    3L,
+                    enriched
+                        .getValue("/first")
+                        .details
+                        .cover
+                        .customCoverRevision,
+                )
+                assertEquals(
                     categoryId,
                     enriched
                         .getValue("/first")

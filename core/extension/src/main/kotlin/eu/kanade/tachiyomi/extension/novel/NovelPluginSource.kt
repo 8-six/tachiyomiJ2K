@@ -29,8 +29,9 @@ import java.util.Locale
  * library entries survive a change of the plugin's domain. The chapter is text: read it with [getChapterText];
  * [getPageList] returns one page that carries the chapter path.
  *
- * Not mapped to [Source]: plugin filters, plugin settings, `resolveUrl`, and the reader script and CSS of the
- * plugin. Search with an empty query browses without filters.
+ * The plugin's filters are [getFilterList]: a search with an empty query browses with them, as LNReader does, and a
+ * search with a query ignores them, since LNReader's `searchNovels` takes none. Not mapped to [Source]: plugin
+ * settings, `resolveUrl`, and the reader script and CSS of the plugin.
  *
  * [lang] is an ISO language code. The plugin metadata has none: the host reads it from the repository index.
  */
@@ -45,6 +46,8 @@ class NovelPluginSource(
     override val name: String = meta.name.ifBlank { meta.id }
     override val supportsLatest: Boolean = true
 
+    override fun getFilterList(): FilterList = NovelPluginFilters.filterList(meta.filters)
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         withPlugin { api -> api.popularNovels(page, showLatestNovels = false).toPage() }
 
@@ -58,7 +61,7 @@ class NovelPluginSource(
     ): MangasPage =
         withPlugin { api ->
             when {
-                query.isBlank() -> api.popularNovels(page).toPage()
+                query.isBlank() -> api.popularNovels(page, filters = NovelPluginFilters.values(filters)).toPage()
                 meta.has("searchNovels") -> api.searchNovels(query.trim(), page).toPage()
                 else -> MangasPage(emptyList(), false)
             }

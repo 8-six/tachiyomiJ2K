@@ -1,0 +1,186 @@
+package eu.kanade.tachiyomi.feature.browse.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
+import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
+import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlin.math.max
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+const val SOURCE_RESULTS_TAG = "source_results"
+const val SOURCE_PAGE_RETRY_TAG = "source_page_retry"
+
+/** The tag of a result. */
+fun sourceEntryTag(path: String): String = "source_entry_$path"
+
+// The next page loads while this many results are still below the last one shown, as J2K's pager does.
+private const val PREFETCH_DISTANCE = 6
+private const val GRID_SIZE_BASE = 1.5f
+private const val COLUMN_WIDTH_STEP = 25f
+private const val PERCENT = 100f
+private const val FOOTER_KEY = "footer"
+
+private val FooterPadding = 16.dp
+private val GridPadding = 4.dp
+
+/** The results of a source, as a grid or a list, with the next page loading at the end. */
+@Composable
+internal fun SourceResults(
+    state: SourceUiState,
+    onEvent: (SourceEvent) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val gridState = rememberLazyGridState()
+    val display = state.display
+
+    NextPageTrigger(gridState = gridState, state = state, onEvent = onEvent)
+
+    BoxWithConstraints(modifier = modifier) {
+        val columns =
+            if (display.isList) {
+                1
+            } else {
+                sourceGridColumns(
+                    widthDp = maxWidth.value,
+                    gridSize = display.gridSize,
+                )
+            }
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            state = gridState,
+            contentPadding = contentPadding,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = if (display.isList) 0.dp else GridPadding)
+                    .testTag(SOURCE_RESULTS_TAG),
+        ) {
+            items(items = state.entries, key = { entry -> entry.item.key.path }) { entry ->
+                val itemModifier = Modifier.testTag(sourceEntryTag(entry.item.key.path))
+
+                if (display.isList) {
+                    SourceListItem(entry = entry, display = display, onEvent = onEvent, modifier = itemModifier)
+                } else {
+                    SourceGridItem(entry = entry, display = display, onEvent = onEvent, modifier = itemModifier)
+                }
+            }
+
+            item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                SourcePageFooter(load = state.load, onEvent = onEvent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextPageTrigger(
+    gridState: LazyGridState,
+    state: SourceUiState,
+    onEvent: (SourceEvent) -> Unit,
+) {
+    val latestState by rememberUpdatedState(state)
+    val latestOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(gridState) {
+        snapshotFlow {
+            val layout = gridState.layoutInfo
+            val last = layout.visibleItemsInfo.lastOrNull()?.index ?: 0
+            val current = latestState
+
+            current.load == CatalogLoad.Idle &&
+                !current.isEndOfList &&
+                last >= layout.totalItemsCount - 1 - PREFETCH_DISTANCE
+        }.distinctUntilChanged()
+            .filter { isNeeded -> isNeeded }
+            .collect { latestOnEvent(SourceEvent.NextPageRequested) }
+    }
+}
+
+@Composable
+private fun SourcePageFooter(
+    load: CatalogLoad,
+    onEvent: (SourceEvent) -> Unit,
+) {
+    val modifier = Modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget).padding(FooterPadding)
+
+    when (load) {
+        is CatalogLoad.Loading -> {
+            Row(modifier = modifier, horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
+        }
+
+        is CatalogLoad.Failed -> {
+            Row(
+                modifier = modifier,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.source_page_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = { onEvent(SourceEvent.RetryRequested) },
+                    modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_PAGE_RETRY_TAG),
+                ) {
+                    Text(text = stringResource(R.string.source_retry))
+                }
+            }
+        }
+
+        // The end of the list, or a page that waits for the next scroll.
+        CatalogLoad.Idle -> {}
+    }
+}
+
+/**
+ * Number of grid columns for a width, with J2K's `grid_size_float` formula: each step of the preference makes a
+ * column 1.5 times wider, rounded to a quarter of 100 dp.
+ */
+internal fun sourceGridColumns(
+    widthDp: Float,
+    gridSize: Float,
+): Int {
+    val size = GRID_SIZE_BASE.pow(gridSize)
+    val columnWidth = COLUMN_WIDTH_STEP * (size * PERCENT / COLUMN_WIDTH_STEP).roundToInt() / PERCENT
+    val width = (widthDp / PERCENT).roundToInt()
+
+    if (columnWidth <= 0f) return 1
+
+    return max(a = 1, b = (width / columnWidth).roundToInt())
+}

@@ -1,0 +1,267 @@
+package eu.kanade.tachiyomi.feature.browse.components
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
+import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
+import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
+import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
+
+// J2K's uniform cover is 15 wide by 22 tall, and it dims the cover of a work already in the library.
+private const val COVER_ASPECT = 15f / 22f
+private const val IN_LIBRARY_ALPHA = 0.34f
+private const val TITLE_LINES = 2
+private const val BEHIND_TITLE_LINES = 3
+
+private val ItemPadding = 4.dp
+private val OverlayPadding = 4.dp
+private val ScrimTopPadding = 24.dp
+private val OutlineWidth = 1.dp
+private val ListCoverSize = 48.dp
+private val ListMinHeight = 64.dp
+private val ListHorizontalPadding = 16.dp
+private val ListVerticalPadding = 8.dp
+private val ListTextSpacing = 16.dp
+private val BadgePadding = 4.dp
+
+/** A result in J2K's compact or comfortable grid: the cover, the title, and the In library badge. */
+@Composable
+internal fun SourceGridItem(
+    entry: CatalogEntry,
+    display: SourceDisplay,
+    onEvent: (SourceEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .clip(MaterialTheme.shapes.large)
+                .entryClicks(entry = entry, onEvent = onEvent)
+                .padding(ItemPadding),
+    ) {
+        SourceCover(
+            entry = entry,
+            shape = MaterialTheme.shapes.medium,
+            isOutlined = display.isOutlined,
+            isTitleBehind = !display.isCompactGrid,
+            modifier = Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT),
+        ) {
+            if (display.isCompactGrid) {
+                Text(
+                    text = entry.item.title,
+                    style = MaterialTheme.typography.labelMedium.copy(shadow = TachiCoverOverlay.TextShadow),
+                    color = TachiCoverOverlay.Text,
+                    maxLines = TITLE_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .background(TachiCoverOverlay.Scrim)
+                            .padding(
+                                start = OverlayPadding,
+                                end = OverlayPadding,
+                                bottom = OverlayPadding,
+                                top = ScrimTopPadding,
+                            ),
+                )
+            }
+        }
+
+        if (!display.isCompactGrid) {
+            Text(
+                text = entry.item.title,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = ItemPadding),
+            )
+        }
+    }
+}
+
+/** A result in J2K's browse list: a small cover, the title and the author. */
+@Composable
+internal fun SourceListItem(
+    entry: CatalogEntry,
+    display: SourceDisplay,
+    onEvent: (SourceEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
+
+    Row(
+        modifier =
+            modifier
+                .heightIn(min = ListMinHeight)
+                .entryClicks(entry = entry, onEvent = onEvent)
+                .padding(horizontal = ListHorizontalPadding, vertical = ListVerticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(ListTextSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SourceCover(
+            entry = entry,
+            shape = MaterialTheme.shapes.small,
+            isOutlined = display.isOutlined,
+            isBadgeShown = false,
+            isTitleBehind = false,
+            modifier = Modifier.size(ListCoverSize),
+        )
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.item.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            if (author.isNotBlank()) {
+                Text(
+                    text = author,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        if (entry.isInLibrary) InLibraryBadge()
+    }
+}
+
+// The long press adds or removes, as in J2K; TalkBack offers it as a named action.
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.entryClicks(
+    entry: CatalogEntry,
+    onEvent: (SourceEvent) -> Unit,
+): Modifier {
+    val description =
+        if (entry.isInLibrary) {
+            stringResource(R.string.source_entry_in_library, entry.item.title)
+        } else {
+            entry.item.title
+        }
+
+    val longClickLabel =
+        stringResource(if (entry.isInLibrary) R.string.source_remove_from_library else R.string.source_add_to_library)
+    val open = { onEvent(SourceEvent.EntryClicked(entry.item)) }
+    val toggleLibrary = { onEvent(SourceEvent.EntryLongClicked(entry.item)) }
+
+    return combinedClickable(onClick = open, onLongClick = toggleLibrary)
+        .clearAndSetSemantics {
+            contentDescription = description
+            role = Role.Button
+            onClick {
+                open()
+                true
+            }
+
+            onLongClick(label = longClickLabel) {
+                toggleLibrary()
+                true
+            }
+        }
+}
+
+@Suppress("LongParameterList") // The grid and the list share this cover with different parts shown.
+@Composable
+private fun SourceCover(
+    entry: CatalogEntry,
+    shape: Shape,
+    isOutlined: Boolean,
+    isTitleBehind: Boolean,
+    modifier: Modifier = Modifier,
+    isBadgeShown: Boolean = true,
+    overlay: @Composable BoxScope.() -> Unit = {},
+) {
+    val outline =
+        if (isOutlined) Modifier.border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier
+
+    Box(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(outline),
+    ) {
+        Box(modifier = Modifier.fillMaxSize().alpha(if (entry.isInLibrary) IN_LIBRARY_ALPHA else 1f)) {
+            // The title stays readable behind a cover that is missing or still loading.
+            if (isTitleBehind) {
+                Text(
+                    text = entry.item.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = BEHIND_TITLE_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(OverlayPadding),
+                )
+            }
+
+            entry.item.thumbnailUrl?.let { url ->
+                CoverImage(model = url, contentDescription = null, modifier = Modifier.fillMaxSize(), shape = shape)
+            }
+        }
+
+        overlay()
+
+        if (isBadgeShown && entry.isInLibrary) {
+            InLibraryBadge(modifier = Modifier.align(Alignment.TopStart).padding(BadgePadding))
+        }
+    }
+}
+
+@Composable
+private fun InLibraryBadge(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
+    ) {
+        Text(
+            text = stringResource(R.string.source_in_library),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = BadgePadding, vertical = 1.dp),
+        )
+    }
+}

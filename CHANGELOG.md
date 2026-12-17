@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The manga reader has J2K's reading modes (left to right, right to left, vertical, webtoon and
+  continuous vertical, per work or by default), its top and bottom bars with the page slider and
+  buttons, tap zones per mode, volume and keyboard keys, rotation, keep screen on and full screen,
+  and J2K's page between chapters that warns about missing chapters.
 - The library selection menu can edit several works at once (status, series type and shared tags,
   with Undo) and share the links of the picked works, as J2K's selection menu does.
 - Entry details show J2K's header above the chapters: the cover (tap for full screen), title, author
@@ -686,6 +690,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- A work's reader viewer flags are saved with one new update query; no schema change. The manga
+  reader loads pages off the main thread and keeps only the nearby pages in memory.
 - Two new update queries for bulk status and tag overrides and for resetting viewer flags; works
   browsed from a source are stored as rows outside the library so details can open them. No schema
   change.

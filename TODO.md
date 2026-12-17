@@ -462,7 +462,17 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### C3 — Leitor de mangá completo
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** primeira fatia na PR #1: modos paginado LTR/RTL, vertical, webtoon e vertical
+  contínuo com o padrão do J2K e os `viewer_flags` por obra (consulta nova em `:core:data`), barras
+  superior e inferior do J2K com seekbar, número da página e botões, zonas de toque por modo, teclas
+  de volume e teclado, tela sempre ligada, tela cheia e recorte, rotação, página de transição com
+  capítulo anterior/próximo e aviso de capítulos faltando, posição salva no histórico; carregamento
+  de páginas fora da thread principal com pré-carga limitada; testes de navegação, teclas,
+  transições e sessão, e baselines da barra e da transição (claro, escuro, fonte 1,3, pt-BR).
+  Faltam: página dupla/divisão/inversão, corte de bordas, margens e zoom, brilho e filtro de cor,
+  nitidez/LUT/HDR, auto-scroll e auto-flip, salvar/compartilhar página, flash de transição, e
+  validação no aparelho.
 - **Needs:** A2, A3, A6
 - **Tipo:** UI
 - **Escopo:** ampliar `feature/reader/manga` e `feature/reader/shared` (§4.5.1, §6.2) sobre o

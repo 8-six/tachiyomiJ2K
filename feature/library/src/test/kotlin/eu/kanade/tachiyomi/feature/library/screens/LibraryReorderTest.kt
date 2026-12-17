@@ -88,10 +88,12 @@ class LibraryReorderTest {
 
         assertEquals(
             listOf(
+                LibraryEvent.EntrySelectionToggled(key("Blue Period")),
                 LibraryEvent.CategoryRearranged(
                     categoryId = 4L,
                     keys = listOf("Frieren", "Dandadan", "Blue Period", "Sakamoto Days").map(::key),
                 ),
+                LibraryEvent.SelectionCleared,
             ),
             events,
         )
@@ -113,19 +115,19 @@ class LibraryReorderTest {
                     keys = listOf("Blue Period", "Sakamoto Days", "Frieren", "Dandadan").map(::key),
                 ),
             ),
-            events,
+            events.withoutSelection(),
         )
     }
 
     @Test
-    fun `a long press without moving neither opens the entry nor saves an order`() {
+    fun `a long press without moving picks the entry and saves no order`() {
         val events = mutableListOf<LibraryEvent>()
         val opened = mutableListOf<WorkKey>()
 
         show(state = loaded, onEvent = events::add, onEntryClick = opened::add)
         drag(from = "Frieren", to = "Frieren")
 
-        assertEquals(emptyList<LibraryEvent>(), events)
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Frieren"))), events)
         assertEquals(emptyList<WorkKey>(), opened)
     }
 
@@ -137,7 +139,7 @@ class LibraryReorderTest {
         show(state = loaded, onEvent = events::add)
         drag(from = "Dungeon Meshi", to = "Blue Period")
 
-        assertEquals(emptyList<LibraryEvent>(), events)
+        assertEquals(emptyList<LibraryEvent>(), events.withoutSelection())
     }
 
     @Test
@@ -147,7 +149,7 @@ class LibraryReorderTest {
         show(state = loaded.copy(filter = LibraryFilter(unread = UnreadFilter.INCLUDE)), onEvent = events::add)
         drag(from = "Blue Period", to = "Dandadan")
 
-        assertEquals(emptyList<LibraryEvent>(), events)
+        assertEquals(emptyList<LibraryEvent>(), events.withoutSelection())
     }
 
     @Test
@@ -183,13 +185,13 @@ class LibraryReorderTest {
         show(state = twoCategories, onEvent = events::add)
         drag(from = "Blue Period", to = "Dungeon Meshi")
 
-        assertEquals(listOf<LibraryEvent>(moved), events)
+        assertEquals(listOf<LibraryEvent>(moved), events.withoutSelection())
 
         composeRule.onNodeWithText("Moved to Planned").assertExists()
         composeRule.onNodeWithText("Undo").performClick()
         composeRule.waitForIdle()
 
-        assertEquals(listOf(moved, moved.undone()), events)
+        assertEquals(listOf(moved, moved.undone()), events.withoutSelection())
     }
 
     @Test
@@ -280,6 +282,10 @@ class LibraryReorderTest {
                     languageTag = null,
                 ),
         )
+
+    // The long press that starts a drag also picks the entry; these tests look at the order only.
+    private fun List<LibraryEvent>.withoutSelection(): List<LibraryEvent> =
+        filterNot { event -> event is LibraryEvent.BulkEvent }
 
     private object NoRipple : IndicationNodeFactory {
         override fun create(interactionSource: InteractionSource): DelegatableNode = object : Modifier.Node() {}

@@ -69,6 +69,7 @@ import eu.kanade.tachiyomi.feature.library.components.displaySheetState
 import eu.kanade.tachiyomi.feature.library.components.filterSheetState
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
+import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -212,6 +213,7 @@ private fun LibraryScreenTopBar(
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
             ),
         scrollBehavior = scrollBehavior,
+        selectionBar = state.librarySelectionBar(onEvent),
         actions = {
             LibraryFilterButton(isActive = state.filter.isActive, onClick = { shownSheet = LibrarySheet.FILTER })
             LibraryOverflowMenu(
@@ -305,13 +307,21 @@ private fun rememberHopperSections(
 
 @Composable
 private fun rememberLibraryGridModel(state: LibraryUiState): LibraryGridModel =
-    remember(state.sections, state.display, state.coverRatios, state.grouping, state.isFilterActive) {
+    remember(
+        state.sections,
+        state.display,
+        state.coverRatios,
+        state.grouping,
+        state.isFilterActive,
+        state.selectedKeys,
+    ) {
         LibraryGridModel(
             sections = state.sections,
             display = state.display,
             coverRatios = state.coverRatios,
             isHeaderShown = state.isSectionHeaderShown(),
             isReorderable = state.grouping == LibraryGrouping.CATEGORY && !state.isFilterActive,
+            selectedKeys = state.selectedKeys,
         )
     }
 

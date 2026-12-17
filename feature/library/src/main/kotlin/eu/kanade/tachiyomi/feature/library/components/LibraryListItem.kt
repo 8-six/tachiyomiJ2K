@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,6 +34,7 @@ private val TitleSize = 16.sp
 private const val TITLE_LINES = 2
 
 /** One entry of the library list: a small square cover, the title and author, and the badge. */
+@Suppress("LongParameterList") // Entry, the two clicks and the cover flags are separate stable inputs.
 @Composable
 internal fun LibraryListItem(
     entry: LibraryEntryItem,
@@ -39,19 +42,24 @@ internal fun LibraryListItem(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     isOutlined: Boolean = true,
+    isSelected: Boolean = false,
 ) {
     val description = libraryEntryDescription(entry)
     val author = entry.authorText()
+    val frame =
+        if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
 
     Row(
         modifier =
             modifier
                 .heightIn(min = MinHeight)
+                .then(frame)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = HorizontalPadding, vertical = VerticalPadding)
                 .clearAndSetSemantics {
                     contentDescription = description
                     role = Role.Button
+                    selected = isSelected
                 },
         horizontalArrangement = Arrangement.spacedBy(TextSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -59,9 +67,10 @@ internal fun LibraryListItem(
         LibraryCover(
             entry = entry,
             shape = MaterialTheme.shapes.small,
-            isOutlined = isOutlined,
+            isOutlined = isOutlined || isSelected,
             isBehindTitleShown = false,
             isBadgeShown = false,
+            isSelected = isSelected,
             modifier = Modifier.size(CoverSize),
         )
 

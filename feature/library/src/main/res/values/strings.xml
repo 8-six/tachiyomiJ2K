@@ -22,6 +22,14 @@
     </plurals>
     <string name="library_section_collapsed">Collapsed</string>
     <string name="library_section_expanded">Expanded</string>
+    <string name="library_select_section">Select every entry in this section</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="library_selection_close">Close selection</string>
+    <string name="library_select_all">Select all</string>
+    <string name="library_select_inverse">Invert selection</string>
     <string name="library_category_default">Default</string>
     <string name="library_category_all">All</string>
     <string name="library_group_no_tags">No tags</string>

@@ -22,7 +22,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -59,7 +58,7 @@ internal fun LibrarySectionsGrid(
     val reorder = rememberLibraryReorderState(scroller)
     val gestures =
         if (model.isReorderable) {
-            Modifier.libraryReorderGestures(state = reorder, haptics = LocalHapticFeedback.current, onDrop = onEvent)
+            Modifier.libraryReorderGestures(state = reorder, onDrop = onEvent)
         } else {
             Modifier
         }
@@ -81,6 +80,7 @@ internal fun LibrarySectionsGrid(
     SideEffect {
         scroller.kind = kind
         reorder.targets = items.dragTargets
+        reorder.isSelecting = model.isSelecting
     }
 
     LibraryReorderAutoScroll(state = reorder, scroller = scroller)
@@ -149,8 +149,10 @@ private class LibraryGridItems(
 
                     LibraryListItem(
                         entry = entry,
-                        onClick = { onEntryClick(entry.key) },
+                        onClick = { click(entry.key) },
+                        onLongClick = { longClick(entry.key) },
                         isOutlined = display.isOutlineOnCovers,
+                        isSelected = entry.key in model.selectedKeys,
                         modifier =
                             Modifier
                                 .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = placement(itemKey))
@@ -245,6 +247,11 @@ private class LibraryGridItems(
             isItemCountShown = display.isCategoryItemCountShown,
             onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
             onSortClick = onSortClick?.let { open -> { open(section) } },
+            onSelectClick =
+                { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
+                    .takeIf { model.isSelecting && !section.isCollapsed && section.entries.isNotEmpty() },
+            isSelected =
+                section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in model.selectedKeys },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -270,7 +277,8 @@ private class LibraryGridItems(
         LibraryGridItem(
             entry = entry,
             layout = display.layout,
-            onClick = { onEntryClick(entry.key) },
+            onClick = { click(entry.key) },
+            onLongClick = { longClick(entry.key) },
             modifier =
                 modifier.libraryDraggedItem(
                     state = reorder,
@@ -281,6 +289,19 @@ private class LibraryGridItems(
             coverAspectRatio = coverAspectRatio(storedRatio = ratio, isUniform = display.isUniformGrid),
             isOutlined = display.isOutlineOnCovers,
             isAuthorShown = display.isCompactGridAuthors,
+            isSelected = entry.key in model.selectedKeys,
+        )
+    }
+
+    // While entries are picked a tap picks or drops one instead of opening it.
+    private fun click(key: WorkKey) {
+        if (model.isSelecting) onEvent(LibraryEvent.EntrySelectionToggled(key)) else onEntryClick(key)
+    }
+
+    // J2K: a long press starts the selection, and while selecting it picks the range up to the entry.
+    private fun longClick(key: WorkKey) {
+        onEvent(
+            if (model.isSelecting) LibraryEvent.EntryRangeSelected(key) else LibraryEvent.EntrySelectionToggled(key),
         )
     }
 }

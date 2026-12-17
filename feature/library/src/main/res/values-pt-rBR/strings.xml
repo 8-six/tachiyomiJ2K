@@ -25,6 +25,15 @@
     </plurals>
     <string name="library_section_collapsed">Recolhida</string>
     <string name="library_section_expanded">Expandida</string>
+    <string name="library_select_section">Selecionar todas as obras desta seção</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d selecionada</item>
+        <item quantity="other">%1$d selecionadas</item>
+        <item quantity="many">%1$d selecionadas</item>
+    </plurals>
+    <string name="library_selection_close">Fechar seleção</string>
+    <string name="library_select_all">Selecionar tudo</string>
+    <string name="library_select_inverse">Inverter seleção</string>
     <string name="library_category_default">Padrão</string>
     <string name="library_category_all">Todas</string>
     <string name="library_group_no_tags">Sem tags</string>

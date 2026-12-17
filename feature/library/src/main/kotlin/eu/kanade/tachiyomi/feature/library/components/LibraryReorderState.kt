@@ -57,6 +57,9 @@ internal class LibraryReorderState(
 
     var targets: Map<Any, LibraryDragTarget> = emptyMap()
 
+    /** Set from the grid: a long press while entries are picked extends the pick and starts no drag. */
+    var isSelecting: Boolean = false
+
     private var drag by mutableStateOf<Drag?>(null)
     private var previews by mutableStateOf<Map<String, Preview>>(emptyMap())
     private var previewsBefore: Map<String, Preview> = emptyMap()

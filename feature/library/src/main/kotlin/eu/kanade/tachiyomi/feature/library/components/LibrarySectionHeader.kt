@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,8 +51,10 @@ private val SortPadding = 8.dp
 /**
  * The J2K category header: a collapse arrow, the category title, its item count and, when
  * [onSortClick] is set, the sort at the end. A tap on the row folds the section when
- * [onToggleCollapse] is set; dynamic "All" sections have none.
+ * [onToggleCollapse] is set; dynamic "All" sections have none. While entries are picked, J2K's
+ * circle takes the sort's place when [onSelectClick] is set and picks the whole section.
  */
+@Suppress("LongParameterList") // Section, display flag and the three header actions are separate inputs.
 @Composable
 internal fun LibrarySectionHeader(
     section: LibrarySection,
@@ -59,6 +62,8 @@ internal fun LibrarySectionHeader(
     isItemCountShown: Boolean = false,
     onToggleCollapse: (() -> Unit)? = null,
     onSortClick: (() -> Unit)? = null,
+    onSelectClick: (() -> Unit)? = null,
+    isSelected: Boolean = false,
 ) {
     val title = librarySectionTitle(section.key, section.title)
     val stateText =
@@ -106,9 +111,42 @@ internal fun LibrarySectionHeader(
             modifier = Modifier.weight(1f),
         )
 
-        if (onSortClick != null) {
-            SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
+        when {
+            onSelectClick != null -> {
+                SectionSelectButton(isSelected = isSelected, onClick = onSelectClick)
+            }
+
+            onSortClick != null -> {
+                SectionSortButton(
+                    sorting = section.sorting,
+                    isDynamic = section.isDynamic(),
+                    onClick = onSortClick,
+                )
+            }
         }
+    }
+}
+
+// J2K's circle: filled in the primary color once every entry of the section is picked.
+@Composable
+private fun SectionSelectButton(
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    IconToggleButton(
+        checked = isSelected,
+        onCheckedChange = { onClick() },
+        modifier = Modifier.size(TachiTokens.TouchTarget),
+    ) {
+        Icon(
+            painter =
+                painterResource(
+                    if (isSelected) R.drawable.ic_check_circle_24dp else R.drawable.ic_radio_button_unchecked_24dp,
+                ),
+            contentDescription = stringResource(R.string.library_select_section),
+            tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(TachiTokens.Icon),
+        )
     }
 }
 

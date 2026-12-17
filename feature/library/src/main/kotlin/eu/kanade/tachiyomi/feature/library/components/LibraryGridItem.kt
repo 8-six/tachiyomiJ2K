@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -78,26 +79,33 @@ internal fun LibraryGridItem(
     coverAspectRatio: Float = UNIFORM_COVER_ASPECT,
     isOutlined: Boolean = true,
     isAuthorShown: Boolean = false,
+    isSelected: Boolean = false,
 ) {
     val description = libraryEntryDescription(entry)
     val corner = MaterialTheme.shapes.medium
     val author = entry.authorText()
+    // A picked tile sits in a soft secondary container frame, as in J2K.
+    val frame =
+        if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
 
     Column(
         modifier =
             modifier
-                .clip(corner)
+                .clip(MaterialTheme.shapes.large)
+                .then(frame)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(ItemPadding)
                 .clearAndSetSemantics {
                     contentDescription = description
                     role = Role.Button
+                    selected = isSelected
                 },
     ) {
         LibraryCover(
             entry = entry,
             shape = corner,
-            isOutlined = isOutlined,
+            isOutlined = isOutlined || isSelected,
+            isSelected = isSelected,
             isBehindTitleShown = layout != LibraryLayout.COMPACT_GRID,
             modifier =
                 Modifier
@@ -112,6 +120,10 @@ internal fun LibraryGridItem(
                     author = author.takeIf { isAuthorShown },
                     modifier = Modifier.align(Alignment.BottomStart),
                 )
+            }
+
+            if (isSelected) {
+                LibrarySelectedCheck()
             }
         }
 
@@ -172,11 +184,14 @@ internal fun LibraryCover(
     isOutlined: Boolean = true,
     isBehindTitleShown: Boolean = true,
     isBadgeShown: Boolean = true,
+    isSelected: Boolean = false,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
     val outline =
         if (isOutlined) {
-            Modifier.border(OutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape)
+            val color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+
+            Modifier.border(OutlineWidth, color, shape)
         } else {
             Modifier
         }

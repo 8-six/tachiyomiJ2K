@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 
@@ -13,4 +14,9 @@ internal data class LibraryGridModel(
     val isHeaderShown: Boolean,
     /** J2K drags entries only while the library is grouped by category and nothing is filtered. */
     val isReorderable: Boolean = false,
-)
+    /** The picked works of J2K's selection mode. */
+    val selectedKeys: Set<WorkKey> = emptySet(),
+) {
+    val isSelecting: Boolean
+        get() = selectedKeys.isNotEmpty()
+}

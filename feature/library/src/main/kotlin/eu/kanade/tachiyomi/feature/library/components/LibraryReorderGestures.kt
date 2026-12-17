@@ -14,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
@@ -32,24 +30,27 @@ private val AutoScrollEdge = 64.dp
 
 /**
  * A long press on an entry the [state] knows starts a drag; letting go sends the new order. The
- * drag takes every pointer change first, so the entry's click and the grid's scroll stay out.
+ * drag takes every pointer change first, so the entry's click and the grid's scroll stay out. The
+ * same press picks the entry, as in J2K, so a real move ends that selection; while entries are
+ * already picked a long press only picks, with no drag.
  */
 internal fun Modifier.libraryReorderGestures(
     state: LibraryReorderState,
-    haptics: HapticFeedback,
     onDrop: (LibraryEvent) -> Unit,
 ): Modifier =
-    pointerInput(state, haptics, onDrop) {
+    pointerInput(state, onDrop) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             val longPress = awaitLongPressOrCancellation(down.id)
 
-            if (longPress != null && state.start(longPress.position)) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (longPress != null && !state.isSelecting && state.start(longPress.position)) {
                 longPress.consume()
 
                 if (followDrag(state = state, pointerId = longPress.id)) {
-                    state.drop()?.let(onDrop)
+                    state.drop()?.let { event ->
+                        onDrop(event)
+                        onDrop(LibraryEvent.SelectionCleared)
+                    }
                 } else {
                     state.cancel()
                 }

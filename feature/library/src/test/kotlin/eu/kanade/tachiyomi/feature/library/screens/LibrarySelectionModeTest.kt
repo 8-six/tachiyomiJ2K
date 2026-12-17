@@ -1,0 +1,178 @@
+package eu.kanade.tachiyomi.feature.library.screens
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import coil3.annotation.ExperimentalCoilApi
+import coil3.asImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryCategory
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
+import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
+import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class LibrarySelectionModeTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val reading = LibraryCategory(id = 4L, name = "Reading")
+    private val planned = LibraryCategory(id = 5L, name = "Planned")
+
+    private val loaded =
+        LibraryUiState(
+            isLoading = false,
+            grouping = LibraryGrouping.CATEGORY,
+            sections =
+                listOf(
+                    LibrarySection(
+                        key = LibraryGroupKey.Category(reading),
+                        title = reading.name,
+                        collapseKey = "4",
+                        entries = listOf("Blue Period", "Frieren", "Dandadan").map(::entry),
+                    ),
+                    LibrarySection(
+                        key = LibraryGroupKey.Category(planned),
+                        title = planned.name,
+                        collapseKey = "5",
+                        entries = listOf(entry("Dungeon Meshi")),
+                    ),
+                ),
+        )
+
+    private val selecting = loaded.copy(selectedKeys = setOf(key("Frieren")), selectionAnchor = key("Frieren"))
+
+    @Test
+    fun `a long press on an entry starts the selection without opening it`() {
+        val events = mutableListOf<LibraryEvent>()
+        val opened = mutableListOf<WorkKey>()
+
+        show(state = loaded.copy(grouping = LibraryGrouping.UNGROUPED), onEvent = events::add, onOpen = opened::add)
+        composeRule.onNodeWithContentDescription("Dandadan", substring = true).performTouchInput { longClick() }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Dandadan"))), events)
+        assertEquals(emptyList<WorkKey>(), opened)
+    }
+
+    @Test
+    fun `while selecting a tap picks an entry and a long press picks the range`() {
+        val events = mutableListOf<LibraryEvent>()
+        val opened = mutableListOf<WorkKey>()
+
+        show(state = selecting, onEvent = events::add, onOpen = opened::add)
+        composeRule.onNodeWithContentDescription("Blue Period", substring = true).performClick()
+        composeRule.onNodeWithContentDescription("Dungeon Meshi", substring = true).performTouchInput { longClick() }
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(
+                LibraryEvent.EntrySelectionToggled(key("Blue Period")),
+                LibraryEvent.EntryRangeSelected(key("Dungeon Meshi")),
+            ),
+            events,
+        )
+        assertEquals(emptyList<WorkKey>(), opened)
+    }
+
+    @Test
+    fun `the selection bar counts the picks and closes, selects all and inverts`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(state = selecting, onEvent = events::add)
+        composeRule.onNodeWithText("1 selected").assertExists()
+        composeRule.onRoot().captureRoboImage()
+
+        composeRule.onNodeWithContentDescription("Select all").performClick()
+        composeRule.onNodeWithContentDescription("Invert selection").performClick()
+        composeRule.onNodeWithContentDescription("Close selection").performClick()
+
+        assertEquals(
+            listOf(LibraryEvent.AllSelected, LibraryEvent.SelectionInverted, LibraryEvent.SelectionCleared),
+            events,
+        )
+    }
+
+    @Test
+    fun `the section circle picks the whole section`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(state = selecting, onEvent = events::add)
+        composeRule
+            .onAllNodesWithContentDescription("Select every entry in this section", useUnmergedTree = true)[0]
+            .performClick()
+
+        assertEquals(
+            listOf<LibraryEvent>(LibraryEvent.SectionSelectionToggled(LibraryGroupKey.Category(reading))),
+            events,
+        )
+    }
+
+    @Test
+    fun `picked entries read in the dark theme`() {
+        show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))), isDark = true)
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @OptIn(ExperimentalCoilApi::class)
+    private fun show(
+        state: LibraryUiState,
+        onEvent: (LibraryEvent) -> Unit = {},
+        onOpen: (WorkKey) -> Unit = {},
+        isDark: Boolean = false,
+    ) {
+        val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
+
+        composeRule.setContent {
+            CompositionLocalProvider(
+                LocalInspectionMode provides true,
+                LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
+            ) {
+                TachiTheme(darkTheme = isDark, dynamicColor = false) {
+                    LibraryContent(state = state, onEvent = onEvent, onEntryClick = onOpen, onImportClick = {})
+                }
+            }
+        }
+    }
+
+    private fun key(title: String): WorkKey = WorkKey(sourceId = 1L, path = "/$title")
+
+    private fun entry(title: String): LibraryEntryItem =
+        LibraryEntryItem(
+            id = title.hashCode().toLong(),
+            key = key(title),
+            title = title,
+            kind = MediaKind.MANGA,
+            coverUrl = "cover://$title",
+        )
+
+    private companion object {
+        const val COVER_COLOR = 0xFF3F6FB5.toInt()
+    }
+}

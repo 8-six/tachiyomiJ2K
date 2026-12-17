@@ -63,6 +63,7 @@ private val SubtitleSize = 12.sp
  * card that stays. The card shows the section on screen under its hint, and [actions] sit at its
  * end.
  */
+@Suppress("LongParameterList") // Title, search, scroll, the selection bar and the actions are separate slots.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryTopBar(
@@ -70,6 +71,7 @@ internal fun LibraryTopBar(
     search: LibrarySearchBarState,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    selectionBar: (@Composable (Modifier) -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
@@ -79,7 +81,12 @@ internal fun LibraryTopBar(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LibrarySearchCard(searchState = search, modifier = Modifier.weight(1f), actions = actions)
+            // J2K's selection mode takes the search card's place while entries are picked.
+            if (selectionBar != null) {
+                selectionBar(Modifier.weight(1f))
+            } else {
+                LibrarySearchCard(searchState = search, modifier = Modifier.weight(1f), actions = actions)
+            }
         }
     }
 }

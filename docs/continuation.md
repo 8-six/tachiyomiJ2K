@@ -96,6 +96,10 @@ Briefs e logs originais (locais, fora do Git; só na máquina original):
 
 ### B4 — Recentes, Histórico e Atualizações (interrompida)
 
+> Atualização de 2026-12-17: a B4 foi refeita em `feat/complete-migration` (PR #1) a partir de
+> `next`, sem o worktree original. O estado atual está em `TODO.md` (B4); o texto abaixo descreve só
+> o worktree interrompido e fica como histórico.
+
 - **Worktree/branch/base:** worktree `../tachi-next-phase-b-recents`, branch `feat/phase-b-recents`,
   HEAD `aaed5c082` (B1+C6).
 - **Estado local:** 7 modificados, 3 removidos (placeholders do app `HistoryScreen.kt`,

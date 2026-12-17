@@ -323,9 +323,15 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 ### B4 — Recentes, Histórico e Atualizações (UI)
 
 - **Status:** em execução
-- **Evidência:** B4 interrompida em 2026-12-16 sem commit (worktree local `feat/phase-b-recents`,
-  base `aaed5c082`): `:feature:recents:compileDebugKotlin` verde; testes/quality/Roborazzi/app/docs/
-  revisão/aparelho pendentes. Estado detalhado em `docs/continuation.md`.
+- **Evidência:** B4 refeita em `feat/complete-migration` (PR #1), commit a commit: dados de Recentes
+  em `:core:data` (`RecentsRepository`, `recentsAdded`), módulo `:feature:recents` com Histórico,
+  Atualizações e Recentes agrupado/Todos (seções "Novos capítulos", "Continuar lendo" e "Adicionados
+  recentemente" com a lógica do `RecentsPresenter` do J2K), swipe, reset com diálogo, busca, chips
+  de tipo e a folha de opções (Geral/Histórico/Atualizações, limpar histórico); as três rotas
+  ligadas no app sem placeholders; D-108 e D-109. `:feature:recents` quality e 57 testes verdes
+  localmente, com 25 baselines (claro/escuro, fonte 1,3, pt-BR, vazio, carregando); CI do app verde
+  em compilação e testes. Falta: botão de download e "Show download button" (dependem dos downloads
+  na B5), atualizar biblioteca a partir das Atualizações (job da B5) e validação no aparelho.
 - **Needs:** A1, A3, A6, B1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:recents` (§4.3) com Recentes agrupados e sem agrupar (período/data,

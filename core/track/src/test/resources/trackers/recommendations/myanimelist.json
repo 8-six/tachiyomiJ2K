@@ -1,0 +1,24 @@
+{
+  "id": 2,
+  "title": "Berserk",
+  "recommendations": [
+    {
+      "node": {
+        "id": 13,
+        "title": "One Piece",
+        "main_picture": { "medium": "https://cdn/m.jpg", "large": "https://cdn/l.jpg" }
+      },
+      "num_recommendations": 5
+    },
+    { "node": { "id": 14 } },
+    {
+      "node": {
+        "id": 15,
+        "title": "Vagabond",
+        "main_picture": { "medium": "https://cdn/v.jpg" }
+      }
+    },
+    { "node": { "title": "No id" } },
+    { "num_recommendations": 1 }
+  ]
+}

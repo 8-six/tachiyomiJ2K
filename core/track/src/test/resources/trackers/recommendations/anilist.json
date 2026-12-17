@@ -1,0 +1,41 @@
+{
+  "data": {
+    "Media": {
+      "id": 30013,
+      "recommendations": {
+        "nodes": [
+          {
+            "mediaRecommendation": {
+              "id": 30026,
+              "type": "MANGA",
+              "title": { "userPreferred": "HUNTER×HUNTER" },
+              "coverImage": { "large": "https://img/1.jpg" },
+              "siteUrl": "https://anilist.co/manga/30026"
+            }
+          },
+          { "mediaRecommendation": null },
+          {
+            "mediaRecommendation": {
+              "id": 1,
+              "type": "ANIME",
+              "title": { "userPreferred": "An anime" }
+            }
+          },
+          {
+            "mediaRecommendation": {
+              "id": 2,
+              "title": { "userPreferred": "No type" }
+            }
+          },
+          {
+            "mediaRecommendation": {
+              "id": 3,
+              "type": "MANGA",
+              "title": { "userPreferred": " " }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

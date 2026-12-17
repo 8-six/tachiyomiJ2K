@@ -1,0 +1,13 @@
+{
+  "text": "Title",
+  "blank": " ",
+  "nothing": null,
+  "number": 42,
+  "big": 9000000000,
+  "decimal": 8.5,
+  "numeric_text": "7",
+  "flag": true,
+  "flag_text": "yes",
+  "object": { "inner": "value" },
+  "list": [1, 2]
+}

@@ -2279,6 +2279,49 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `SuwayomiTest`.
 - **Risk**: syncing with nothing read still fails unless the server has a chapter 0, as in J2K.
 
+### D-158 Tracker metadata uses one model and names without the manga prefix
+
+- **J2K**: `TrackMangaMetadata`, `getMangaMetadata` and `getRecommendations` on each tracker, with
+  the publishing status taken from `SManga` constants; the option flags were plain booleans named
+  after the old preferences.
+- **Tachi**: `TrackWorkMetadata`, `TrackService.metadata(track)` and
+  `TrackService.recommendations(track)`, with `WorkPublishingStatus` in `:core:track` and named
+  `MetadataOptions`, because the module serves novels too and has no `source-api` dependency. A
+  tracker without metadata says so through `supportsMetadata` and its `metadata` throws
+  `UnsupportedOperationException`.
+- **Why**: the module stays pure JVM and the names fit manga and novels.
+- **Evidence**: `TrackServiceMetadataTest`, `TrackWorkMetadataTest`, `WorkPublishingStatusTest`.
+- **Risk**: the app wiring (`TrackMetadataSync`) maps the new names back to the stored values.
+
+### D-159 Cover size is measured from the first 64 KiB
+
+- **J2K**: cover candidates were compared by the size the tracker reported, and a candidate with no
+  size lost to any other.
+- **Tachi**: `ImageDimensions.measure` asks for the first 64 KiB with a `Range` header and reads the
+  size from the PNG, JPEG, GIF or WebP header, so a candidate without a reported size can still win.
+  A failed or oversized read leaves the size unknown.
+- **Why**: some trackers report no cover size, and the larger cover was dropped.
+- **Evidence**: `ImageDimensionsTest`, `CoverChooserTest`.
+- **Risk**: one small extra request per cover without a size.
+
+### D-160 Descriptions decode entities once
+
+- **J2K**: the description cleaner decoded `&amp;` before the other entities, so an escaped entity
+  such as `&amp;lt;` became `<`.
+- **Tachi**: `&amp;` is decoded last, so the text keeps `&lt;` as written by the tracker.
+- **Why**: descriptions that quote markup showed the wrong characters.
+- **Evidence**: `MetadataTextTest`.
+
+### D-161 ComicK recommendations link to comick.dev and skip a bad vote total
+
+- **J2K**: recommendation links pointed at `comick.io`, which the rest of the ComicK tracker had
+  already left for `comick.dev`, and a `total` that was an object or an array threw while sorting.
+- **Tachi**: links use `comick.dev`, and a `total` that is not a number sorts last instead of
+  failing the whole list.
+- **Why**: the old links redirect, and one malformed entry dropped every recommendation.
+- **Evidence**: `TrackRecommendationsTest`.
+- **Risk**: ComicK may move domains again; the base is one constant.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

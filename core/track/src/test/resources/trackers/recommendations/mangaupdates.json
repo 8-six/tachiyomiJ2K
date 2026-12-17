@@ -1,0 +1,27 @@
+{
+  "series_id": 55099564912,
+  "title": "Solo Leveling",
+  "recommendations": [
+    {
+      "series_name": "Tower of God &amp; More",
+      "series_url": "https://www.mangaupdates.com/series/abc/tower-of-god",
+      "series_id": 13400000001,
+      "series_image": { "url": { "original": "https://cdn.mangaupdates.com/image/i1.jpg" } },
+      "weight": 10
+    },
+    {
+      "series_name": "Solo Leveling (Novel)",
+      "series_url": "https://www.mangaupdates.com/series/def/solo-leveling-novel",
+      "series_id": 13400000002
+    }
+  ],
+  "category_recommendations": [
+    {
+      "series_name": "The Gamer",
+      "series_url": "https://www.mangaupdates.com/series/ghi/the-gamer",
+      "series_id": 13400000003,
+      "series_image": { "url": { "thumb": "https://cdn.mangaupdates.com/image/thumb/i3.jpg" } }
+    },
+    "not an object"
+  ]
+}

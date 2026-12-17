@@ -5,6 +5,7 @@
 
 package eu.kanade.tachiyomi.core.track
 
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.domain.library.TrackingStatus
 
 /**
@@ -29,6 +30,15 @@ abstract class TrackService(
 
     /** Whether an entry can be deleted from the user's list on the tracker. */
     open val canRemoveFromService: Boolean = false
+
+    /** Whether [metadata] is implemented by this tracker. */
+    open val supportsMetadata: Boolean = false
+
+    /** Whether [search] and [metadata] also work without an account, so details can be synced when not logged in. */
+    open val supportsAnonymousMetadata: Boolean = false
+
+    /** Whether [recommendations] is implemented by this tracker. */
+    open val supportsRecommendations: Boolean = false
 
     /** The statuses in the order the picker shows them. */
     abstract val statuses: List<Int>
@@ -85,6 +95,15 @@ abstract class TrackService(
     ): List<TrackSearch> = search(query)
 
     abstract suspend fun refresh(track: Track): Track
+
+    /** The series the tracker recommends for [track], for the work page's suggestions. Works without an account. */
+    open suspend fun recommendations(track: Track): List<TrackSearch> = emptyList()
+
+    /**
+     * The series information of a tracked entry, so the work's details can be filled in or synced. Only trackers
+     * that [supportsMetadata] implement it; the others throw [UnsupportedOperationException].
+     */
+    open suspend fun metadata(track: Track): TrackWorkMetadata = throw UnsupportedOperationException()
 
     abstract suspend fun login(
         username: String,

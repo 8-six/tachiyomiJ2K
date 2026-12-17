@@ -98,6 +98,8 @@ All notable changes to Tachi are recorded here. The format follows
 - `:core:track` adds the Shikimori, Bangumi, MangaUpdates, Hikka, MangaBaka and ComicK clients.
 - `:core:track` adds the Komga, Kavita and Suwayomi trackers, which follow a work from its own
   source without searching.
+- `:core:track` adds the shared tracker metadata model with title, description, tag and cover
+  choice, and the AniList, MyAnimeList, MangaUpdates and ComicK recommendation readers.
 
 - `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
   exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure

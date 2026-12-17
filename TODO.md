@@ -695,7 +695,10 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   na PR #1: Shikimori, Bangumi, MangaUpdates, Hikka, MangaBaka e ComicK com os mesmos testes, 361
   testes JVM no total; D-148..D-153. Fatia (c) na PR #1: serviços aprimorados Komga, Kavita e
   Suwayomi com `EnhancedTrackService` e `EnhancedSourceSettings`, 443 testes JVM no total;
-  D-154..D-157. Pendentes: metadados (`TrackMetadataSync`) e recomendações, e o gate Gradle no CI.
+  D-154..D-157. Fatia (d1) na PR #1: modelo comum de metadados (título, descrição, tags, escolha de
+  capa medindo a imagem) e leitura de recomendações de AniList, MyAnimeList, MangaUpdates e ComicK,
+  517 testes JVM no total; D-158..D-161. Pendentes: metadados de cada tracker, a ligação
+  `TrackMetadataSync` no app e o gate Gradle no CI.
 - **Needs:** A2
 - **Tipo:** backend
 - **Escopo:** criar `:core:track` (§4.10, §5.4) portando `data/track/*` de master/novel-support:

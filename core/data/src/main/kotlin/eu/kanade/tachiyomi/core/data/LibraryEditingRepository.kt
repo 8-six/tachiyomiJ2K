@@ -35,9 +35,15 @@ class LibraryEditingRepository(
             categoryEditor.renameCategory(key = key, newName = newName)
         }
 
-    suspend fun removeCategory(key: CategoryKey): Boolean =
+    /** Deletes the category and returns it whole for [restoreCategory], or null when it is missing. */
+    suspend fun removeCategory(key: CategoryKey): RemovedCategory? =
         withContext(ioDispatcher) {
             categoryEditor.removeCategory(key)
+        }
+
+    suspend fun restoreCategory(removed: RemovedCategory): Boolean =
+        withContext(ioDispatcher) {
+            categoryEditor.restoreCategory(removed)
         }
 
     suspend fun reorderCategories(

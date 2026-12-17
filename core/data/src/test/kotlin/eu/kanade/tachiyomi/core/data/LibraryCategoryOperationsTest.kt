@@ -134,15 +134,48 @@ class LibraryCategoryOperationsTest {
                 val categoryId = queries.insertCategoryRow(name = "Reading", kind = kind)
 
                 queries.attachCategory(workId = workId, categoryId = categoryId)
-                val isRemoved = editor.removeCategory(CategoryKey(kind = kind, name = "Reading"))
-                val isRemovedAgain = editor.removeCategory(CategoryKey(kind = kind, name = "Reading"))
+                val removed = editor.removeCategory(CategoryKey(kind = kind, name = "Reading"))
+                val removedAgain = editor.removeCategory(CategoryKey(kind = kind, name = "Reading"))
                 val entry = LibraryRepository(database, dispatcher).getLibraryEntries().single()
 
-                assertTrue(isRemoved)
-                assertFalse(isRemovedAgain)
+                assertEquals(CategoryKey(kind = kind, name = "Reading"), removed?.key)
+                assertNull(removedAgain)
                 assertEquals(0L, queries.workCategoryCount(work_id = workId, category_id = categoryId).executeAsOne())
                 assertEquals(0, queries.categories().executeAsList().size)
                 assertNull(entry.details.category)
+            }
+        }
+
+    @ParameterizedTest
+    @EnumSource(MediaKind::class)
+    fun `restoring a removed category brings back its id, order, settings and works`(kind: MediaKind) =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val editor = LibraryEditingRepository(database, dispatcher)
+                val workId = queries.insertWorkRow(WorkSeed(kind = kind))
+
+                queries.insertCategoryRow(name = "First", kind = kind)
+                val categoryId = queries.insertCategoryRow(name = "Reading", kind = kind)
+                val key = CategoryKey(kind = kind, name = "Reading")
+
+                queries.attachCategory(workId = workId, categoryId = categoryId)
+                queries.updateWorkCategoryPosition(position = 4L, work_id = workId, category_id = categoryId)
+                queries.updateCategoryOrder(sort_order = 7L, id = categoryId)
+                val before = queries.categoryByNameKind(name = "Reading", kind = kind.name).executeAsOne()
+                val removed = requireNotNull(editor.removeCategory(key))
+                val isRestored = editor.restoreCategory(removed)
+                val isRestoredTwice = editor.restoreCategory(removed)
+                val after = queries.categoryByNameKind(name = "Reading", kind = kind.name).executeAsOne()
+                val members = queries.categoryMembers(category_id = categoryId).executeAsList()
+
+                assertTrue(isRestored)
+                assertFalse(isRestoredTwice)
+                assertEquals(before, after)
+                assertEquals(listOf(workId to 4L), members.map { it.work_id to it.position })
             }
         }
 

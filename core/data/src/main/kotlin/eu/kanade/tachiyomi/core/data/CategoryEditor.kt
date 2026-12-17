@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 
 internal class CategoryEditor(
     private val queries: LibraryQueries,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     fun createCategory(
         name: String,
@@ -25,8 +26,8 @@ internal class CategoryEditor(
                     parent_name = null,
                     tracker_status = 0,
                     update_interval = 0,
-                    date_added = 0,
-                    date_modified = 0,
+                    date_added = now(),
+                    date_modified = now(),
                 )
                 true
             }
@@ -47,24 +48,62 @@ internal class CategoryEditor(
             if (existing == null || hasNameConflict) {
                 false
             } else {
-                queries.renameCategory(name = newName, id = existing.id)
+                queries.renameCategory(name = newName, date_modified = now(), id = existing.id)
                 true
             }
         }
     }
 
-    fun removeCategory(key: CategoryKey): Boolean =
+    fun removeCategory(key: CategoryKey): RemovedCategory? =
         queries.transactionWithResult {
-            val existing = queries.findCategory(key)
+            queries.findCategory(key)?.let { existing ->
+                val members =
+                    queries
+                        .categoryMembers(category_id = existing.id)
+                        .executeAsList()
+                        .map { CategoryMember(workId = it.work_id, position = it.position) }
 
-            if (existing == null) {
-                false
-            } else {
                 queries.deleteCategoryMemberships(category_id = existing.id)
                 queries.deleteCategory(id = existing.id)
-                true
+                RemovedCategory(row = existing, members = members)
             }
         }
+
+    /** Puts a deleted category back with its id, order and works; false when the name is taken again. */
+    fun restoreCategory(removed: RemovedCategory): Boolean =
+        queries.transactionWithResult {
+            val isTaken = queries.findCategory(removed.key) != null
+
+            if (!isTaken) insertRemoved(removed)
+            !isTaken
+        }
+
+    private fun insertRemoved(removed: RemovedCategory) {
+        val row = removed.row
+
+        queries.restoreCategoryRow(
+            id = row.id,
+            name = row.name,
+            kind = row.kind,
+            sort_order = row.sort_order,
+            flags = row.flags,
+            manga_sort = row.manga_sort,
+            parent_name = row.parent_name,
+            tracker_status = row.tracker_status,
+            update_interval = row.update_interval,
+            update_last_run = row.update_last_run,
+            date_added = row.date_added,
+            date_modified = row.date_modified,
+        )
+
+        for (member in removed.members) {
+            queries.insertWorkCategoryWithPosition(
+                work_id = member.workId,
+                category_id = row.id,
+                position = member.position,
+            )
+        }
+    }
 
     fun reorderCategories(
         kind: MediaKind,

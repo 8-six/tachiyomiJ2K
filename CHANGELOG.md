@@ -620,6 +620,9 @@ All notable changes to Tachi are recorded here. The format follows
   puts them back in the library where they were.
 - `LibraryDownloads` is the library's port into the download queue; the app implements it with
   `DownloadCoordinator`, skipping local works and filtered-out chapters.
+- Deleting a category returns it whole (id, order, settings, works and their positions), so Undo
+  restores it with the same id and the preferences that name it keep working. New categories record
+  when they were added, and renames record when they changed. Two new queries, no schema change.
 - `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
   drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and

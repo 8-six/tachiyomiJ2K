@@ -388,13 +388,22 @@ favoriteWorks:
 SELECT * FROM work WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 
 renameCategory:
-UPDATE category SET name = ? WHERE id = ?;
+UPDATE category SET name = ?, date_modified = ? WHERE id = ?;
 
 updateCategoryOrder:
 UPDATE category SET sort_order = ? WHERE id = ?;
 
 deleteCategory:
 DELETE FROM category WHERE id = ?;
+
+categoryMembers:
+SELECT work_id, position FROM work_category WHERE category_id = ?;
+
+restoreCategoryRow:
+INSERT OR IGNORE INTO category(
+    id, name, kind, sort_order, flags, manga_sort, parent_name,
+    tracker_status, update_interval, update_last_run, date_added, date_modified
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 deleteCategoryMemberships:
 DELETE FROM work_category WHERE category_id = ?;

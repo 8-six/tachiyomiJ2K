@@ -3,7 +3,6 @@
 package eu.kanade.tachiyomi.source.local
 
 import java.io.File
-import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files
@@ -14,10 +13,13 @@ private const val COVER_NAME = "cover.jpg"
 internal class LocalCovers(
     private val roots: LocalRoots,
 ) {
-    /** The cover.* image of the title in the first root that has one. */
-    fun find(mangaUrl: String): File? = roots.mangaDirectories(mangaUrl).firstNotNullOfOrNull { coverIn(it) }
+    /** The cover.* image of the title in the first root that has one, picked folders first. */
+    fun find(mangaUrl: String): LocalFile? = roots.mangaFolders(mangaUrl).firstNotNullOfOrNull { coverIn(it) }
 
-    /** Stores [input] as the cover of the title in the first root and returns the file, or null when it fails. */
+    /**
+     * Stores [input] as the cover of the title in the first folder on disk and returns the file, or null when it
+     * fails. A title from a picked folder gets its cover there too, since a picked folder is only read.
+     */
     fun write(
         mangaUrl: String,
         input: InputStream,
@@ -37,17 +39,17 @@ internal class LocalCovers(
             pages.coverName?.let { name -> pages.open(name) }?.let { stream -> write(mangaUrl, stream) }
         }
 
-    private fun coverIn(directory: File): File? =
-        directory.listInside().firstOrNull { file ->
-            file.isFile && file.nameWithoutExtension == "cover" &&
-                ImageFiles.isImage(file.name) { FileInputStream(file) }
+    private fun coverIn(directory: LocalFile): LocalFile? =
+        directory.children().firstOrNull { file ->
+            !file.isDirectory && file.nameWithoutExtension == "cover" &&
+                ImageFiles.isImage(file.name) { file.openStream() }
         }
 
     private fun store(
         directory: File,
         input: InputStream,
     ): File? {
-        val target = coverIn(directory) ?: File(directory, COVER_NAME)
+        val target = coverIn(DiskFile(directory))?.diskFile ?: File(directory, COVER_NAME)
         val temp = File(directory, "$COVER_NAME.tmp")
 
         return try {

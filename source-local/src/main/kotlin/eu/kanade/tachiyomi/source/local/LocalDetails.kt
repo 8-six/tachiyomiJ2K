@@ -35,14 +35,19 @@ internal class LocalDetails(
 
     fun language(mangaUrl: String): String = read(mangaUrl)?.lang ?: DEFAULT_LANGUAGE
 
-    /** Writes the details of [manga] next to its chapters. False when the title has no folder or the write fails. */
+    /**
+     * Writes the details of [manga] next to its chapters, or for a title only in a picked folder, which is only
+     * read, in a folder of the same name on disk. False when the title has no folder or the write fails.
+     */
     @Suppress("DEPRECATION") // genre is deprecated in the extension ABI but still what the host stores.
     fun write(
         manga: SManga,
         language: String?,
     ): Boolean {
-        val directory = roots.mangaDirectories(manga.url).firstOrNull() ?: return false
-        val target = directory.listInside().firstOrNull { it.isDetailsFile() } ?: File(directory, DEFAULT_DETAILS_FILE)
+        val directory = roots.mangaDirectories(manga.url).firstOrNull() ?: diskCopyFolder(manga.url) ?: return false
+        val target =
+            directory.listInside().firstOrNull { it.isFile && it.extension.equals("json", ignoreCase = true) }
+                ?: File(directory, DEFAULT_DETAILS_FILE)
         val details =
             MangaJson(
                 title = manga.title,
@@ -57,13 +62,20 @@ internal class LocalDetails(
         return replaceFile(target, writer.encodeToString(details).toByteArray())
     }
 
-    private fun decode(file: File): MangaJson? {
-        val bytes = file.inputStream().use { it.readAtMost(LocalLimits.METADATA_BYTES) }
+    private fun diskCopyFolder(mangaUrl: String): File? =
+        roots
+            .directories()
+            .firstOrNull()
+            ?.resolveInside(mangaUrl)
+            ?.takeIf { folder -> roots.mangaFolders(mangaUrl).isNotEmpty() && (folder.isDirectory || folder.mkdirs()) }
+
+    private fun decode(file: LocalFile): MangaJson? {
+        val bytes = file.openStream()?.use { it.readAtMost(LocalLimits.METADATA_BYTES) }
 
         return bytes?.let { reader.decodeFromString<MangaJson>(String(it, Charsets.UTF_8)) }
     }
 
-    private fun File.isDetailsFile(): Boolean = isFile && extension.equals("json", ignoreCase = true)
+    private fun LocalFile.isDetailsFile(): Boolean = !isDirectory && extension.equals("json", ignoreCase = true)
 }
 
 /** Writes beside the file and moves it over, so a failed write keeps the old content. */

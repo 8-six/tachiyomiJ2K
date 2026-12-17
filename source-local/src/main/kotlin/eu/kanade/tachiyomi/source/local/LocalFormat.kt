@@ -4,33 +4,41 @@ package eu.kanade.tachiyomi.source.local
 
 import java.io.File
 
-/** How a chapter is stored. */
+/** How a chapter is stored. Archives in a picked folder are read through [LocalFile.asDiskFile]. */
 sealed interface LocalFormat {
-    val file: File
+    val file: LocalFile
 
     data class Directory(
-        override val file: File,
-    ) : LocalFormat
+        override val file: LocalFile,
+    ) : LocalFormat {
+        constructor(file: File) : this(DiskFile(file))
+    }
 
     data class Zip(
-        override val file: File,
-    ) : LocalFormat
+        override val file: LocalFile,
+    ) : LocalFormat {
+        constructor(file: File) : this(DiskFile(file))
+    }
 
     data class Rar(
-        override val file: File,
-    ) : LocalFormat
+        override val file: LocalFile,
+    ) : LocalFormat {
+        constructor(file: File) : this(DiskFile(file))
+    }
 
     data class Epub(
-        override val file: File,
-    ) : LocalFormat
+        override val file: LocalFile,
+    ) : LocalFormat {
+        constructor(file: File) : this(DiskFile(file))
+    }
 
     /** The pages of the chapter file, or null when the file cannot be read. The caller closes them. */
     fun openPages(): ChapterPages? =
         when (this) {
             is Directory -> DirectoryPages(file)
-            is Zip -> ZipPages.open(file)
-            is Rar -> RarPages.open(file)
-            is Epub -> EpubBook.open(file)?.let(::EpubPages)
+            is Zip -> file.asDiskFile()?.let(ZipPages::open)
+            is Rar -> file.asDiskFile()?.let(RarPages::open)
+            is Epub -> file.asDiskFile()?.let { EpubBook.open(it) }?.let(::EpubPages)
         }
 
     companion object {
@@ -39,7 +47,10 @@ sealed interface LocalFormat {
         private val RAR_EXTENSIONS = setOf("rar", "cbr")
 
         /** The format of [file], or null when it is not a folder, ZIP, CBZ, RAR, CBR or EPUB. */
-        fun detect(file: File): LocalFormat? =
+        fun detect(file: File): LocalFormat? = detect(DiskFile(file))
+
+        /** The format of [file], or null when it is not a folder, ZIP, CBZ, RAR, CBR or EPUB. */
+        fun detect(file: LocalFile): LocalFormat? =
             when {
                 file.isDirectory -> Directory(file)
                 file.extension.lowercase() in ZIP_EXTENSIONS -> Zip(file)

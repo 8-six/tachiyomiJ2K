@@ -32,16 +32,16 @@ internal object ImageFiles {
     /** A known extension, or else the first bytes of the file: pages without a usable extension still load. */
     fun isImage(
         name: String,
-        open: () -> InputStream,
+        open: () -> InputStream?,
     ): Boolean = name.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS || sniff(open)
 
-    private fun sniff(open: () -> InputStream): Boolean {
+    private fun sniff(open: () -> InputStream?): Boolean {
         val header =
             try {
-                open().use { it.readPrefix(HEADER_SIZE) }
+                open()?.use { it.readPrefix(HEADER_SIZE) }
             } catch (_: IOException) {
-                return false
-            }
+                null
+            } ?: return false
 
         val isWebp = header.startsWith(RIFF) && header.hasAt(RIFF_FORMAT_OFFSET, WEBP)
 

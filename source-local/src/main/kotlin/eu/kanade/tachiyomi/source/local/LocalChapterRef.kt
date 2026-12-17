@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.source.local
 
-import java.io.File
-
 /** A chapter url resolved to its file. [section] is the part after # of an EPUB section url, or null. */
 data class LocalChapterRef(
     val format: LocalFormat,
@@ -26,5 +24,5 @@ private fun LocalRoots.resolveSection(url: String): LocalChapterRef? =
         (book as? LocalFormat.Epub)?.let { LocalChapterRef(it, url.substring(index + 1)) }
     }
 
-private fun LocalRoots.findFile(path: String): File? =
-    directories().firstNotNullOfOrNull { root -> root.resolveInside(path)?.takeIf { it.exists() } }
+private fun LocalRoots.findFile(path: String): LocalFile? =
+    readRoots().firstNotNullOfOrNull { root -> root.resolveInside(path) }

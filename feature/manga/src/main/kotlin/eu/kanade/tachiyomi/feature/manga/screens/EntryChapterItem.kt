@@ -1,0 +1,232 @@
+package eu.kanade.tachiyomi.feature.manga.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
+import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
+import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
+import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
+
+private const val READ_ALPHA = 0.6f
+private const val PERCENT = 100
+
+// The colors J2K's bookmark menu offers, by the names the library filter also reads.
+private val BookmarkColorNames =
+    listOf(
+        "red" to R.string.entry_color_red,
+        "orange" to R.string.entry_color_orange,
+        "yellow" to R.string.entry_color_yellow,
+        "green" to R.string.entry_color_green,
+        "blue" to R.string.entry_color_blue,
+        "purple" to R.string.entry_color_purple,
+        "pink" to R.string.entry_color_pink,
+    )
+
+@Composable
+internal fun ChapterItem(
+    chapter: EntryChapterRow,
+    kind: MediaKind,
+    isTitleHidden: Boolean,
+    onClick: () -> Unit,
+    onEvent: (EntryChapterEvent) -> Unit,
+) {
+    val color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead) READ_ALPHA else 1f)
+    val title =
+        chapter.number
+            ?.takeIf { isTitleHidden }
+            ?.let { number -> stringResource(R.string.entry_chapter_number, number) }
+            ?: chapter.title
+    val details = listOfNotNull(progress(chapter, kind), chapter.scanlator, chapter.download?.let { downloadText(it) })
+
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent =
+            if (chapter.isBookmarked) {
+                { BookmarkIcon(color = chapter.bookmarkColor) }
+            } else {
+                null
+            },
+        supportingContent =
+            if (details.isEmpty()) {
+                null
+            } else {
+                { Text(details.joinToString(separator = " • "), color = color) }
+            },
+        trailingContent = { ChapterMenu(chapter = chapter, onEvent = onEvent) },
+    ) {
+        Text(title, color = color)
+    }
+}
+
+@Composable
+@ReadOnlyComposable
+private fun progress(
+    chapter: EntryChapterRow,
+    kind: MediaKind,
+): String? =
+    when {
+        chapter.isRead -> stringResource(R.string.entry_chapter_read)
+        chapter.position == 0L -> null
+        kind == MediaKind.MANGA -> stringResource(R.string.entry_chapter_page, chapter.position + 1)
+        else -> stringResource(R.string.entry_chapter_started)
+    }
+
+@Composable
+@ReadOnlyComposable
+private fun downloadText(download: EntryChapterDownload): String? =
+    when (download.status) {
+        EntryDownloadStatus.NOT_DOWNLOADED -> {
+            null
+        }
+
+        EntryDownloadStatus.QUEUED -> {
+            stringResource(R.string.entry_download_queued)
+        }
+
+        EntryDownloadStatus.DOWNLOADING -> {
+            stringResource(
+                R.string.entry_downloading,
+                (download.progress * PERCENT).toInt(),
+            )
+        }
+
+        EntryDownloadStatus.DOWNLOADED -> {
+            stringResource(R.string.entry_downloaded)
+        }
+
+        EntryDownloadStatus.ERROR -> {
+            stringResource(R.string.entry_download_error)
+        }
+    }
+
+@Composable
+private fun BookmarkIcon(color: Int) {
+    Icon(
+        painter = painterResource(R.drawable.ic_bookmark_24dp),
+        contentDescription = stringResource(R.string.entry_bookmarked),
+        tint = if (color == 0) MaterialTheme.colorScheme.primary else Color(color),
+    )
+}
+
+@Composable
+private fun ChapterMenu(
+    chapter: EntryChapterRow,
+    onEvent: (EntryChapterEvent) -> Unit,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    var isPickingColor by remember { mutableStateOf(false) }
+    val path = chapter.path
+    val send = { event: EntryChapterEvent ->
+        isOpen = false
+        isPickingColor = false
+        onEvent(event)
+    }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Filled.MoreVert,
+            contentDescription = stringResource(R.string.entry_chapter_menu),
+            onClick = { isOpen = true },
+        )
+
+        DropdownMenu(
+            expanded = isOpen,
+            onDismissRequest = {
+                isOpen = false
+                isPickingColor = false
+            },
+        ) {
+            if (isPickingColor) {
+                BookmarkColorItems(onPick = { color -> send(EntryChapterEvent.BookmarkColorSet(path, color)) })
+            } else {
+                MenuItem(
+                    label = if (chapter.isRead) R.string.entry_mark_unread else R.string.entry_mark_read,
+                    onClick = { send(EntryChapterEvent.ReadToggled(path)) },
+                )
+                MenuItem(
+                    label = R.string.entry_mark_previous_read,
+                    onClick = { send(EntryChapterEvent.PreviousMarked(path = path, isRead = true)) },
+                )
+                MenuItem(
+                    label = R.string.entry_mark_previous_unread,
+                    onClick = { send(EntryChapterEvent.PreviousMarked(path = path, isRead = false)) },
+                )
+                MenuItem(
+                    label = if (chapter.isBookmarked) R.string.entry_remove_bookmark else R.string.entry_bookmark,
+                    onClick = { send(EntryChapterEvent.BookmarkToggled(path)) },
+                )
+                MenuItem(label = R.string.entry_bookmark_color, onClick = { isPickingColor = true })
+
+                chapter.download?.actions.orEmpty().forEach { action ->
+                    MenuItem(
+                        label = action.label(),
+                        onClick = { send(EntryChapterEvent.DownloadRequested(path = path, action = action)) },
+                    )
+                }
+
+                HorizontalDivider()
+                MenuItem(label = R.string.entry_share, onClick = { send(EntryChapterEvent.Shared(path)) })
+                MenuItem(
+                    label = R.string.entry_open_in_browser,
+                    onClick = { send(EntryChapterEvent.OpenedInBrowser(path)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BookmarkColorItems(onPick: (Int) -> Unit) {
+    MenuItem(label = R.string.entry_bookmark, onClick = { onPick(0) })
+
+    BookmarkColorNames.forEach { (name, label) ->
+        val color = LibraryBookmarkColors.colorForName(name) ?: 0
+
+        DropdownMenuItem(
+            text = { Text(stringResource(label)) },
+            leadingIcon = { BookmarkIcon(color = color) },
+            onClick = { onPick(color) },
+        )
+    }
+}
+
+@Composable
+private fun MenuItem(
+    label: Int,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
+}
+
+private fun EntryDownloadAction.label(): Int =
+    when (this) {
+        EntryDownloadAction.DOWNLOAD -> R.string.entry_download
+        EntryDownloadAction.START_NOW -> R.string.entry_download_start_now
+        EntryDownloadAction.CANCEL -> R.string.entry_download_cancel
+        EntryDownloadAction.DELETE -> R.string.entry_download_delete
+        EntryDownloadAction.RETRY -> R.string.entry_download_retry
+    }

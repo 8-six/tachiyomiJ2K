@@ -156,7 +156,7 @@ class EditWorkDialogTest {
     private fun show(state: EntryUiState) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                EntryContent(state = state, onChapterClick = {}, onMigrate = {}, onEditEvent = events::add)
+                EntryContent(state = state, actions = EntryActions(onEditEvent = events::add))
             }
         }
     }

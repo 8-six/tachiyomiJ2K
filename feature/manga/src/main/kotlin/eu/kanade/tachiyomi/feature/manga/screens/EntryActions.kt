@@ -1,0 +1,18 @@
+package eu.kanade.tachiyomi.feature.manga.screens
+
+import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+
+/** What the details screen reports: navigation for the app, events for its view model. */
+@Immutable
+data class EntryActions(
+    val onChapterClick: (chapterPath: String) -> Unit = {},
+    val onMigrate: () -> Unit = {},
+    val onEditEvent: (EntryEditEvent) -> Unit = {},
+    val onWorkEvent: (EntryWorkEvent) -> Unit = {},
+    val onChapterEvent: (EntryChapterEvent) -> Unit = {},
+    val onListEvent: (EntryListEvent) -> Unit = {},
+)

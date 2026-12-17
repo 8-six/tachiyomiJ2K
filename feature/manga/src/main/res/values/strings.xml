@@ -33,4 +33,73 @@
     <string name="entry_status_on_hiatus">On hiatus</string>
     <!-- %1$s: the genre the button removes. -->
     <string name="entry_edit_remove_genre">Remove %1$s</string>
+    <string name="entry_add_to_library">Add to library</string>
+    <string name="entry_remove_from_library">Remove from library</string>
+    <string name="entry_removed_from_library">Removed from library</string>
+    <string name="entry_undo">Undo</string>
+    <string name="entry_more">More options</string>
+    <string name="entry_refresh">Refresh</string>
+    <string name="entry_share">Share</string>
+    <string name="entry_open_in_browser">Open in browser</string>
+    <string name="entry_scanlators">Scanlators</string>
+    <string name="entry_filter_and_sort">Filter and sort</string>
+    <string name="entry_start_reading">Start reading</string>
+    <!-- %1$s: the chapter number, such as 12 or 12.5. -->
+    <string name="entry_continue_chapter">Continue: chapter %1$s</string>
+    <!-- %1$s: the chapter number, such as 12 or 12.5. -->
+    <string name="entry_read_chapter">Read chapter %1$s</string>
+    <string name="entry_continue_reading">Continue reading</string>
+    <!-- %1$s: the chapter number, shown in place of a hidden chapter title. -->
+    <string name="entry_chapter_number">Chapter %1$s</string>
+    <string name="entry_chapter_menu">Chapter options</string>
+    <string name="entry_mark_read">Mark as read</string>
+    <string name="entry_mark_unread">Mark as unread</string>
+    <string name="entry_mark_previous_read">Mark previous as read</string>
+    <string name="entry_mark_previous_unread">Mark previous as unread</string>
+    <string name="entry_bookmark">Bookmark</string>
+    <string name="entry_remove_bookmark">Remove bookmark</string>
+    <string name="entry_bookmark_color">Bookmark color</string>
+    <string name="entry_bookmarked">Bookmarked</string>
+    <string name="entry_download">Download</string>
+    <string name="entry_download_start_now">Start downloading now</string>
+    <string name="entry_download_cancel">Cancel download</string>
+    <string name="entry_download_delete">Delete download</string>
+    <string name="entry_download_retry">Retry download</string>
+    <string name="entry_downloaded">Downloaded</string>
+    <string name="entry_download_queued">Queued</string>
+    <string name="entry_download_error">Download failed</string>
+    <!-- %1$d: how much of the chapter has downloaded, from 0 to 100. -->
+    <string name="entry_downloading">Downloading %1$d%%</string>
+    <string name="entry_sort">Sort</string>
+    <string name="entry_sort_source">By source</string>
+    <string name="entry_sort_number">By chapter number</string>
+    <string name="entry_sort_upload_date">By upload date</string>
+    <string name="entry_sort_descending">Descending</string>
+    <string name="entry_filter">Filter</string>
+    <string name="entry_filter_unread">Unread</string>
+    <string name="entry_filter_downloaded">Downloaded</string>
+    <string name="entry_filter_bookmarked">Bookmarked</string>
+    <string name="entry_hide_titles">Hide chapter titles</string>
+    <string name="entry_set_as_default">Set as default</string>
+    <string name="entry_reset">Reset to default</string>
+    <string name="entry_merge_follow_global">Follow the global setting</string>
+    <string name="entry_merge_enabled">Merge chapters of several groups</string>
+    <string name="entry_merge_disabled">Show every group\'s chapters</string>
+    <!-- %1$s: the scanlator group the button moves up the priority list. -->
+    <string name="entry_scanlator_move_up">Move %1$s up</string>
+    <string name="entry_scanlator_priority_reset">Reset priority</string>
+    <string name="entry_categories">Add to categories</string>
+    <string name="entry_ok">OK</string>
+    <string name="entry_source_unavailable">The source of this entry isn\'t installed.</string>
+    <string name="entry_link_unavailable">This source has no web page for it.</string>
+    <string name="entry_refresh_failed">Couldn\'t refresh this entry.</string>
+    <!-- %1$s: the error the source gave. -->
+    <string name="entry_refresh_failed_reason">Couldn\'t refresh this entry: %1$s</string>
+    <string name="entry_color_red">Red</string>
+    <string name="entry_color_orange">Orange</string>
+    <string name="entry_color_yellow">Yellow</string>
+    <string name="entry_color_green">Green</string>
+    <string name="entry_color_blue">Blue</string>
+    <string name="entry_color_purple">Purple</string>
+    <string name="entry_color_pink">Pink</string>
 </resources>

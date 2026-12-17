@@ -18,6 +18,11 @@ All notable changes to Tachi are recorded here. The format follows
   on or off extension stores, with LNReader plugin repositories in a second tab. A URL is checked
   before it is saved, each store shows its name and how its last read went, and the list is read
   again after each change, even if you leave the screen first.
+- Settings, J2K style: the main page lists the sections with optional icons and a search over the
+  title and summary of every setting. A changed setting shows a mark and a button that restores its
+  default. General adds the start screen, back to start, date format, shortcuts and language, and
+  Appearance adds J2K's light and dark theme pickers, pure black, contrast, style and details page
+  options.
 - Shizuku install mode for extensions: Settings > Browse picks Default, Shizuku or Private as in
   J2K, and the extension list opens it. When Shizuku is missing, not running or its permission is
   denied, the install goes through the system installer and a message says why.

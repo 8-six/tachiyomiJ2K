@@ -24,6 +24,7 @@ data class NovelReaderUiState(
     val settings: NovelReaderSettings = NovelReaderSettings(),
     val isMenuVisible: Boolean = false,
     val isSettingsSheetVisible: Boolean = false,
+    val tools: NovelTextToolsState = NovelTextToolsState(),
 ) {
     val currentChapter: NovelChapterText?
         get() = chapters.firstOrNull { chapter -> chapter.path == currentChapterPath }
@@ -67,6 +68,10 @@ fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
             reduceDisplay(event)
         }
 
+        is NovelReaderToolEvent -> {
+            reduceTools(event)
+        }
+
         NovelReaderEvent.EndReached,
         NovelReaderEvent.StartReached,
         NovelReaderEvent.ContentFitsViewport,
@@ -101,7 +106,7 @@ private fun NovelReaderUiState.loaded(event: NovelReaderEvent.ChapterLoaded): No
         jump = jumpTo(chapterPath = event.chapter.path, offset = event.initialOffset),
         hasPreviousChapter = event.hasPreviousChapter,
         hasNextChapter = event.hasNextChapter,
-    )
+    ).withSearchRefreshed()
 
 private fun NovelReaderUiState.reduceWindow(event: NovelReaderWindowEvent): NovelReaderUiState =
     when (event) {
@@ -197,7 +202,7 @@ private fun NovelReaderUiState.reduceDisplay(event: NovelReaderDisplayEvent): No
 private fun NovelReaderUiState.repositioned(): NovelJump? =
     if (currentChapter == null) jump else jumpTo(chapterPath = currentChapterPath, offset = offset)
 
-private fun NovelReaderUiState.jumpTo(
+internal fun NovelReaderUiState.jumpTo(
     chapterPath: String,
     offset: Long,
 ): NovelJump = NovelJump(chapterPath = chapterPath, offset = offset, id = (jump?.id ?: 0L) + 1)

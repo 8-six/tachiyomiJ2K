@@ -1,0 +1,101 @@
+package eu.kanade.tachiyomi.feature.reader.novel.state
+
+import eu.kanade.tachiyomi.core.data.HighlightRecord
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+/**
+ * The side effects of the text tools: highlights saved through [store], and chapters outside the window opened
+ * through [openChapter]. The reducer already applied each event to the state.
+ */
+internal class NovelTextTools(
+    private val key: WorkKey,
+    private val store: NovelHighlightStore,
+    private val scope: CoroutineScope,
+    private val state: () -> NovelReaderUiState,
+    private val onEvent: (NovelReaderEvent) -> Unit,
+    private val openChapter: (chapterPath: String, offset: Long) -> Unit,
+) {
+    fun load() {
+        scope.launch { onEvent(NovelReaderToolEvent.HighlightsLoaded(store.highlights(key))) }
+    }
+
+    fun handle(event: NovelReaderToolEvent) {
+        when (event) {
+            is NovelReaderToolEvent.HighlightRequested -> save(color = event.color, note = event.note)
+
+            is NovelReaderToolEvent.HighlightEdited -> update(event)
+
+            is NovelReaderToolEvent.HighlightDeleted -> delete(event.id)
+
+            is NovelReaderToolEvent.HighlightOpened -> openHighlight(event.id)
+
+            is NovelReaderToolEvent.ContentsEntrySelected -> openIfNotLoaded(event.chapterPath, 0L)
+
+            is NovelReaderToolEvent.HighlightsLoaded,
+            is NovelReaderToolEvent.ContentsLoaded,
+            is NovelReaderToolEvent.SelectionStarted,
+            is NovelReaderToolEvent.SelectionExtended,
+            NovelReaderToolEvent.SelectionCleared,
+            is NovelReaderToolEvent.HighlightTapped,
+            NovelReaderToolEvent.HighlightEditorDismissed,
+            is NovelReaderToolEvent.SheetChanged,
+            is NovelReaderToolEvent.SearchVisibilityChanged,
+            is NovelReaderToolEvent.SearchQueryChanged,
+            NovelReaderToolEvent.SearchNext,
+            NovelReaderToolEvent.SearchPrevious,
+            -> Unit
+        }
+    }
+
+    private fun save(
+        color: NovelHighlightColor,
+        note: String?,
+    ) {
+        val current = state()
+        val selection = current.tools.selection ?: return
+        val text = current.chapters.firstOrNull { it.path == selection.chapterPath }?.text ?: return
+        val record =
+            HighlightRecord(
+                workKey = key,
+                chapterPath = selection.chapterPath,
+                start = selection.start,
+                end = selection.end,
+                text = text.substring(startIndex = selection.start, endIndex = selection.end),
+                color = color.ordinal,
+                note = cleanNote(note),
+                dateCreated = System.currentTimeMillis(),
+            )
+
+        onEvent(NovelReaderToolEvent.SelectionCleared)
+        scope.launch {
+            store.add(record)
+            onEvent(NovelReaderToolEvent.HighlightsLoaded(store.highlights(key)))
+        }
+    }
+
+    private fun update(event: NovelReaderToolEvent.HighlightEdited) {
+        val note = cleanNote(event.note)
+
+        scope.launch { store.update(id = event.id, color = event.color.ordinal, note = note) }
+    }
+
+    private fun delete(id: Long) {
+        scope.launch { store.delete(id) }
+    }
+
+    private fun openHighlight(id: Long) {
+        val highlight = state().tools.highlights.firstOrNull { record -> record.id == id } ?: return
+
+        openIfNotLoaded(chapterPath = highlight.chapterPath, offset = highlight.start.toLong())
+    }
+
+    private fun openIfNotLoaded(
+        chapterPath: String,
+        offset: Long,
+    ) {
+        if (state().chapters.none { chapter -> chapter.path == chapterPath }) openChapter(chapterPath, offset)
+    }
+}

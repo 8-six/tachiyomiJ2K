@@ -34,6 +34,7 @@ class NovelReaderViewModel(
     private val services: NovelReaderServices,
 ) : ViewModel() {
     private val _state = MutableStateFlow(NovelReaderUiState())
+    private var openingOffset: Long? = null
 
     val state: StateFlow<NovelReaderUiState> = _state.asStateFlow()
 
@@ -75,6 +76,16 @@ class NovelReaderViewModel(
             onEvent = ::onEvent,
         )
 
+    private val tools =
+        NovelTextTools(
+            key = key,
+            store = services.highlights,
+            scope = viewModelScope,
+            state = { _state.value },
+            onEvent = ::onEvent,
+            openChapter = { path, offset -> moveChapter(offset = offset) { current -> current.movedTo(path) } },
+        )
+
     private val textLength: Int
         get() = _state.value.text.length
 
@@ -92,6 +103,8 @@ class NovelReaderViewModel(
 
     fun onEvent(event: NovelReaderEvent) {
         val before = _state.value
+        val hasNext = before.hasNextChapter
+        val hasPrevious = before.hasPreviousChapter
 
         _state.update { it.reduce(event) }
 
@@ -108,9 +121,11 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.PauseRequested -> progress.saveOnExit()
 
-            NovelReaderEvent.NextChapterRequested -> moveChapter(next = true)
+            NovelReaderEvent.NextChapterRequested -> moveChapter(isAllowed = hasNext) { it.movedToNext() }
 
-            NovelReaderEvent.PreviousChapterRequested -> moveChapter(next = false)
+            NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
+
+            is NovelReaderToolEvent -> tools.handle(event)
 
             is NovelReaderEvent.SettingsChanged,
             is NovelReaderEvent.ReadingModeSelected,
@@ -204,6 +219,7 @@ class NovelReaderViewModel(
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.ENTRY_MISSING))
             } else {
                 workTitle = entry.work.title
+                tools.load()
 
                 when (
                     val opened =
@@ -219,6 +235,7 @@ class NovelReaderViewModel(
 
                     is ReadingSessionResult.Ready -> {
                         session = opened.session
+                        onEvent(NovelReaderToolEvent.ContentsLoaded(opened.session.contents()))
                         loadCurrentChapter()
                     }
                 }
@@ -251,10 +268,15 @@ class NovelReaderViewModel(
         result: ChapterContentResult<String>,
     ) {
         val text = (result as? ChapterContentResult.Ready)?.content
+        val requested = openingOffset
         val offset =
-            text?.takeIf { it.isNotBlank() }?.let {
-                resumedOffset(chapter = chapter, kind = kind, length = it.length)
+            text?.takeIf { content -> content.isNotBlank() }?.let { content ->
+                // A chapter opened from the contents or a highlight starts there, not at its saved position.
+                requested?.coerceIn(minimumValue = 0L, maximumValue = content.length.toLong())
+                    ?: resumedOffset(chapter = chapter, kind = kind, length = content.length)
             }
+
+        openingOffset = null
 
         when {
             result is ChapterContentResult.Failed -> {
@@ -319,11 +341,12 @@ class NovelReaderViewModel(
         progress.record(chapterPath = chapterPath, offset = offset, isEnd = false)
     }
 
-    private fun moveChapter(next: Boolean) {
-        val state = _state.value
-        val hasTarget = if (next) state.hasNextChapter else state.hasPreviousChapter
-
-        if (!state.isReady || !hasTarget) return
+    private fun moveChapter(
+        isAllowed: Boolean = true,
+        offset: Long? = null,
+        target: (ReadingSession) -> ReadingSessionResult,
+    ) {
+        if (!_state.value.isReady || !isAllowed) return
 
         preloader.reset()
         window.cancel()
@@ -337,9 +360,10 @@ class NovelReaderViewModel(
             } else {
                 val updated = stored?.let { saved -> current.withSavedProgress(saved) } ?: current
 
-                when (val moved = if (next) updated.movedToNext() else updated.movedToPrevious()) {
+                when (val moved = target(updated)) {
                     is ReadingSessionResult.Ready -> {
                         session = moved.session
+                        openingOffset = offset
                         loadCurrentChapter()
                     }
 
@@ -351,6 +375,9 @@ class NovelReaderViewModel(
         }
     }
 }
+
+private fun ReadingSession.contents(): List<NovelTocEntry> =
+    visibleChapters.map { chapter -> NovelTocEntry(chapterPath = chapter.path, title = chapter.title) }
 
 private fun resumedOffset(
     chapter: Chapter,

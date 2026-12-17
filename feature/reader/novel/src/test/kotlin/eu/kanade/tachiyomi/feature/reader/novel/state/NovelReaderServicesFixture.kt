@@ -20,12 +20,14 @@ internal fun testPreferences(
 }
 
 /** Services for a reader in the one chapter mode unless [preferences] says otherwise. */
+@Suppress("LongParameterList") // Every service but the library and content has a default.
 internal fun TestScope.novelServices(
     library: LibraryRepository,
     content: ReaderContentLoader,
     preferences: Preferences = testPreferences(),
     exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
     tracking: TrackProgressSync = NoTracking,
+    highlights: NovelHighlightStore = InMemoryHighlightStore(),
 ): NovelReaderServices =
     NovelReaderServices(
         library = library,
@@ -33,6 +35,7 @@ internal fun TestScope.novelServices(
         exitProgress = exitProgress,
         preferences = preferences,
         tracking = tracking,
+        highlights = highlights,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 

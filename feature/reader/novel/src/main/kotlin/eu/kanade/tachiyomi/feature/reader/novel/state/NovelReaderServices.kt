@@ -17,5 +17,6 @@ data class NovelReaderServices(
     val exitProgress: ReaderExitProgress,
     val preferences: Preferences,
     val tracking: TrackProgressSync,
+    val highlights: NovelHighlightStore,
     @param:NovelReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

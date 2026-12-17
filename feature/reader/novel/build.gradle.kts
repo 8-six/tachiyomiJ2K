@@ -15,6 +15,7 @@ android {
 dependencies {
     api(projects.feature.reader.shared)
     implementation(projects.core.designsystem)
+    implementation(projects.core.novel)
     implementation(projects.core.preferences)
     implementation(projects.core.ui)
     implementation(libs.compose.material.icons.core)

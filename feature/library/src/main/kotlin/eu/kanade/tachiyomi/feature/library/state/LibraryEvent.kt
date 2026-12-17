@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.state
 
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -99,6 +100,12 @@ sealed interface LibraryEvent {
     data class CategorySortChanged(
         val categoryId: Long,
         val sorting: LibrarySorting,
+    ) : QueryEvent
+
+    /** A drag left [keys] as the category's manual order, which also switches it to drag and drop. */
+    data class CategoryRearranged(
+        val categoryId: Long,
+        val keys: List<WorkKey>,
     ) : QueryEvent
 
     data class GroupingChanged(

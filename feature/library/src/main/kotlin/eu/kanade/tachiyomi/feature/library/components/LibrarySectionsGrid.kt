@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,17 +16,23 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
+import eu.kanade.tachiyomi.feature.library.state.UNCATEGORIZED_CATEGORY_ID
 import eu.kanade.tachiyomi.feature.library.state.collapseEvent
 
 const val LIBRARY_GRID_TAG = "library_grid"
@@ -47,15 +56,34 @@ internal fun LibrarySectionsGrid(
     onSortClick: ((LibrarySection) -> Unit)? = null,
 ) {
     val display = model.display
-    val gridModifier = modifier.testTag(LIBRARY_GRID_TAG)
+    val reorder = rememberLibraryReorderState(scroller)
+    val gestures =
+        if (model.isReorderable) {
+            Modifier.libraryReorderGestures(state = reorder, haptics = LocalHapticFeedback.current, onDrop = onEvent)
+        } else {
+            Modifier
+        }
+
+    val gridModifier = modifier.testTag(LIBRARY_GRID_TAG).then(gestures)
     val items =
-        remember(model, onEntryClick, onEvent, onSortClick) {
-            LibraryGridItems(model = model, onEntryClick = onEntryClick, onEvent = onEvent, onSortClick = onSortClick)
+        remember(model, onEntryClick, onEvent, onSortClick, reorder) {
+            LibraryGridItems(
+                model = model,
+                onEntryClick = onEntryClick,
+                onEvent = onEvent,
+                onSortClick = onSortClick,
+                reorder = reorder,
+            )
         }
 
     val kind = model.scrollKind()
 
-    SideEffect { scroller.kind = kind }
+    SideEffect {
+        scroller.kind = kind
+        reorder.targets = items.dragTargets
+    }
+
+    LibraryReorderAutoScroll(state = reorder, scroller = scroller)
 
     when (kind) {
         LibraryScrollKind.LIST -> {
@@ -97,8 +125,11 @@ private class LibraryGridItems(
     private val onEntryClick: (WorkKey) -> Unit,
     private val onEvent: (LibraryEvent) -> Unit,
     private val onSortClick: ((LibrarySection) -> Unit)?,
+    private val reorder: LibraryReorderState,
 ) {
     private val display = model.display
+
+    val dragTargets: Map<Any, LibraryDragTarget> = if (model.isReorderable) model.dragTargets() else emptyMap()
 
     fun listContent(scope: LazyListScope) {
         model.sections.forEach { section ->
@@ -110,14 +141,25 @@ private class LibraryGridItems(
 
             if (!section.isCollapsed) {
                 scope.items(
-                    items = section.entries,
-                    key = { entry -> entryKey(sectionId, entry) },
+                    items = reorder.entriesOf(section.entries),
+                    key = { entry -> entryKey(sectionId, entry.key) },
                     contentType = { LibraryLayout.LIST },
                 ) { entry ->
+                    val itemKey = entryKey(sectionId, entry.key)
+
                     LibraryListItem(
                         entry = entry,
                         onClick = { onEntryClick(entry.key) },
                         isOutlined = display.isOutlineOnCovers,
+                        modifier =
+                            Modifier
+                                .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = placement(itemKey))
+                                .libraryDraggedItem(
+                                    state = reorder,
+                                    itemKey = itemKey,
+                                    shape = RectangleShape,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ),
                     )
                 }
             }
@@ -138,10 +180,23 @@ private class LibraryGridItems(
 
             if (!section.isCollapsed) {
                 scope.items(
-                    items = section.entries,
-                    key = { entry -> entryKey(sectionId, entry) },
+                    items = reorder.entriesOf(section.entries),
+                    key = { entry -> entryKey(sectionId, entry.key) },
                     contentType = { display.layout },
-                ) { entry -> GridEntry(entry) }
+                ) { entry ->
+                    val itemKey = entryKey(sectionId, entry.key)
+
+                    GridEntry(
+                        entry = entry,
+                        itemKey = itemKey,
+                        modifier =
+                            Modifier.animateItem(
+                                fadeInSpec = null,
+                                fadeOutSpec = null,
+                                placementSpec = placement(itemKey),
+                            ),
+                    )
+                }
             }
         }
     }
@@ -160,10 +215,23 @@ private class LibraryGridItems(
 
             if (!section.isCollapsed) {
                 scope.items(
-                    items = section.entries,
-                    key = { entry -> entryKey(sectionId, entry) },
+                    items = reorder.entriesOf(section.entries),
+                    key = { entry -> entryKey(sectionId, entry.key) },
                     contentType = { display.layout },
-                ) { entry -> GridEntry(entry) }
+                ) { entry ->
+                    val itemKey = entryKey(sectionId, entry.key)
+
+                    GridEntry(
+                        entry = entry,
+                        itemKey = itemKey,
+                        modifier =
+                            Modifier.animateItem(
+                                fadeInSpec = null,
+                                fadeOutSpec = null,
+                                placementSpec = placement(itemKey),
+                            ),
+                    )
+                }
             }
         }
     }
@@ -181,14 +249,35 @@ private class LibraryGridItems(
         )
     }
 
+    // Other entries slide to their new places during a drag; the dragged one follows the finger.
+    private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset>? =
+        if (reorder.isDragging &&
+            !reorder.isDragged(itemKey)
+        ) {
+            spring(visibilityThreshold = IntOffset.VisibilityThreshold)
+        } else {
+            null
+        }
+
     @Composable
-    private fun GridEntry(entry: LibraryEntryItem) {
+    private fun GridEntry(
+        entry: LibraryEntryItem,
+        itemKey: String,
+        modifier: Modifier = Modifier,
+    ) {
         val ratio = entry.id?.let(model.coverRatios::get)
 
         LibraryGridItem(
             entry = entry,
             layout = display.layout,
             onClick = { onEntryClick(entry.key) },
+            modifier =
+                modifier.libraryDraggedItem(
+                    state = reorder,
+                    itemKey = itemKey,
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
             coverAspectRatio = coverAspectRatio(storedRatio = ratio, isUniform = display.isUniformGrid),
             isOutlined = display.isOutlineOnCovers,
             isAuthorShown = display.isCompactGridAuthors,
@@ -202,5 +291,23 @@ private fun headerKey(sectionId: String): String = "h:$sectionId"
 
 private fun entryKey(
     sectionId: String,
-    entry: LibraryEntryItem,
-): String = "$sectionId|${entry.key.sourceId}|${entry.key.path}"
+    key: WorkKey,
+): String = "$sectionId|${key.sourceId}|${key.path}"
+
+// Only real categories keep a manual order; the default one has no category row to hold it.
+private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
+    buildMap {
+        for (section in sections) {
+            val categoryId = (section.key as? LibraryGroupKey.Category)?.category?.id
+
+            if (categoryId != null && categoryId != UNCATEGORIZED_CATEGORY_ID && !section.isCollapsed) {
+                val sectionId = section.sectionId()
+                val reorderSection =
+                    LibraryDragTarget.Section(sectionId = sectionId, categoryId = categoryId, entries = section.entries)
+
+                for (entry in section.entries) {
+                    put(entryKey(sectionId, entry.key), LibraryDragTarget(section = reorderSection, key = entry.key))
+                }
+            }
+        }
+    }

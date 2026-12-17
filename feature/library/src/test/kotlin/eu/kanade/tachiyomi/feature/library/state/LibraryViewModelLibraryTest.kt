@@ -799,6 +799,67 @@ class LibraryViewModelLibraryTest {
         }
 
     @Test
+    fun `a drag saves the category order and a second drag is shown too`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory(name = "Reading", kind = MediaKind.MANGA, order = 0)
+
+                for ((path, title) in listOf("/a" to "Alpha", "/b" to "Beta", "/c" to "Gamma")) {
+                    fixture.attach(
+                        workId = fixture.insertWork(path = path, title = title, kind = MediaKind.MANGA),
+                        categoryId = reading,
+                    )
+                }
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                fun titles() =
+                    viewModel.state.value.sections
+                        .single()
+                        .entries
+                        .map { item -> item.title }
+
+                fun rearrange(vararg titles: String) {
+                    val keys =
+                        viewModel.state.value.sections
+                            .single()
+                            .entries
+                            .associate { item -> item.title to item.key }
+
+                    viewModel.onEvent(
+                        LibraryEvent.CategoryRearranged(categoryId = reading, keys = titles.map(keys::getValue)),
+                    )
+                }
+
+                rearrange("Gamma", "Alpha", "Beta")
+                advanceUntilIdle()
+
+                assertEquals(listOf("Gamma", "Alpha", "Beta"), titles())
+                assertEquals(
+                    LibrarySort.DRAG_AND_DROP,
+                    viewModel.state.value.sections
+                        .single()
+                        .sorting
+                        .sort,
+                )
+
+                rearrange("Beta", "Gamma", "Alpha")
+                advanceUntilIdle()
+
+                assertEquals(listOf("Beta", "Gamma", "Alpha"), titles())
+                assertEquals(
+                    null,
+                    fixture.categories
+                        .getCategory(CategoryKey(kind = MediaKind.MANGA, name = "Reading"))
+                        ?.mangaSort,
+                )
+            }
+        }
+
+    @Test
     fun `publication and tracking collapse keys are stable and restore collapse`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->

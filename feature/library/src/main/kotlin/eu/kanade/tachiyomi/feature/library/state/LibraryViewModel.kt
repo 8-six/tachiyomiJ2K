@@ -228,6 +228,10 @@ class LibraryViewModel(
                 saveCategorySort(event)
             }
 
+            is LibraryEvent.CategoryRearranged -> {
+                rearrangeCategory(event)
+            }
+
             is LibraryEvent.GroupingChanged -> {
                 val state = reduceState(event)
 
@@ -340,6 +344,21 @@ class LibraryViewModel(
             val record = categories.getCategory(key) ?: return
 
             categories.saveCategory(key, record.copy(mangaSort = sortValue))
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
+    }
+
+    private suspend fun rearrangeCategory(event: LibraryEvent.CategoryRearranged) {
+        val state = _state.value
+        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId } ?: return
+        val key = CategoryKey(kind = state.selectedKind, name = tab.name)
+
+        try {
+            // Only positions may change, which the entries stream does not see, so reload here.
+            if (categories.rearrangeCategory(key = key, orderedWorkKeys = event.keys)) refreshEntries()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {

@@ -306,12 +306,13 @@ private fun rememberHopperSections(
 
 @Composable
 private fun rememberLibraryGridModel(state: LibraryUiState): LibraryGridModel =
-    remember(state.sections, state.display, state.coverRatios, state.grouping) {
+    remember(state.sections, state.display, state.coverRatios, state.grouping, state.isFilterActive) {
         LibraryGridModel(
             sections = state.sections,
             display = state.display,
             coverRatios = state.coverRatios,
             isHeaderShown = state.isSectionHeaderShown(),
+            isReorderable = state.grouping == LibraryGrouping.CATEGORY && !state.isFilterActive,
         )
     }
 

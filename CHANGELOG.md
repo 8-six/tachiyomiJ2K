@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K drag to reorder in the library: with the library grouped by category and nothing filtered, a
+  long press lifts an entry, the others make room, and letting go saves the category's manual order
+  and switches it to drag and drop (D-107).
 - J2K library search hint: with search suggestions on, the hint reads `Search "…"` with a source,
   title or tag from the library, changes at most every two hours, and a long press on the search
   icon searches it. The open search card lists this session's recent searches (D-106).
@@ -545,6 +548,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A new manual order in a library category now shows at once, also when only the positions changed
+  and the entries stream saw nothing new.
 - MangaBaka scores are saved as the chosen value instead of its position in the list.
 - A forged ComicK or Hikka login redirect no longer signs the user out.
 - Library screen strings (`:feature:library`) are translated to Brazilian Portuguese for the empty

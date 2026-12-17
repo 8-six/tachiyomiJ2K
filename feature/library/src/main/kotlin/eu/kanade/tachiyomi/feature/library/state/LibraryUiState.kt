@@ -224,8 +224,10 @@ private fun LibraryUiState.reduceQuery(event: LibraryEvent.QueryEvent): LibraryU
             copy(sorting = event.sorting).withDerived()
         }
 
-        // The category row changes in the database; the entries stream brings the new order.
-        is LibraryEvent.CategorySortChanged -> {
+        // The category changes in the database; the entries stream brings the new order.
+        is LibraryEvent.CategorySortChanged,
+        is LibraryEvent.CategoryRearranged,
+        -> {
             this
         }
 

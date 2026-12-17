@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -12,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
 /**
@@ -34,6 +37,63 @@ internal class LibraryScroller(
                 LibraryScrollKind.STAGGERED -> staggered.firstVisibleItemIndex
             }
 
+    /** Bounds of the items on screen, in the grid's own coordinates, content padding included. */
+    val visibleItems: List<LibraryVisibleItem>
+        get() =
+            when (kind) {
+                LibraryScrollKind.LIST -> {
+                    val info = list.layoutInfo
+                    val width = info.viewportSize.width
+
+                    info.visibleItemsInfo.map { item ->
+                        val top = item.offset - info.viewportStartOffset
+
+                        LibraryVisibleItem(
+                            key = item.key,
+                            bounds = IntRect(left = 0, top = top, right = width, bottom = top + item.size),
+                        )
+                    }
+                }
+
+                LibraryScrollKind.GRID -> {
+                    val info = grid.layoutInfo
+
+                    info.visibleItemsInfo.map { item ->
+                        LibraryVisibleItem(
+                            key = item.key,
+                            bounds = IntRect(item.offset.withMainStart(info.viewportStartOffset), item.size),
+                        )
+                    }
+                }
+
+                LibraryScrollKind.STAGGERED -> {
+                    val info = staggered.layoutInfo
+
+                    info.visibleItemsInfo.map { item ->
+                        LibraryVisibleItem(
+                            key = item.key,
+                            bounds = IntRect(item.offset.withMainStart(info.viewportStartOffset), item.size),
+                        )
+                    }
+                }
+            }
+
+    val viewportHeight: Int
+        get() =
+            when (kind) {
+                LibraryScrollKind.LIST -> list.layoutInfo.viewportSize.height
+                LibraryScrollKind.GRID -> grid.layoutInfo.viewportSize.height
+                LibraryScrollKind.STAGGERED -> staggered.layoutInfo.viewportSize.height
+            }
+
+    suspend fun scrollBy(pixels: Float) {
+        when (kind) {
+            LibraryScrollKind.LIST -> list.scrollBy(pixels)
+            LibraryScrollKind.GRID -> grid.scrollBy(pixels)
+            LibraryScrollKind.STAGGERED -> staggered.scrollBy(pixels)
+        }
+    }
+
     suspend fun scrollTo(index: Int) {
         when (kind) {
             LibraryScrollKind.LIST -> list.animateScrollToItem(index)
@@ -42,6 +102,9 @@ internal class LibraryScroller(
         }
     }
 }
+
+// Lazy offsets start after the top content padding; pointer positions start at the grid's edge.
+private fun IntOffset.withMainStart(viewportStartOffset: Int): IntOffset = copy(y = y - viewportStartOffset)
 
 @Composable
 internal fun rememberLibraryScroller(): LibraryScroller {

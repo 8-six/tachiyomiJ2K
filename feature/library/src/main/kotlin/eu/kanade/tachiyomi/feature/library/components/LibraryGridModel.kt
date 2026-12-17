@@ -11,4 +11,6 @@ internal data class LibraryGridModel(
     val display: LibraryDisplaySettings,
     val coverRatios: Map<Long, Float>,
     val isHeaderShown: Boolean,
+    /** J2K drags entries only while the library is grouped by category and nothing is filtered. */
+    val isReorderable: Boolean = false,
 )

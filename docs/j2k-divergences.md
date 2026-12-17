@@ -69,6 +69,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
 | D-105 | feature:library      | Header sort saves on categories and the default category follows the library sort            | correctness |
 | D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
+| D-107 | feature:library      | Library drag reorders real categories only; default category keeps its sort                  | feature     |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1941,6 +1942,26 @@ WorkManager, notifications and the notified set are wired.
   run.
 - **Risk**: the hint changes at the same rate as J2K's, so it may still repeat on very small
   libraries.
+
+### D-107 Library drag reorders real categories only; default category keeps its sort
+
+- **J2K**: with the library grouped by category and no filter or search, a long press on an entry
+  starts an `ItemTouchHelper` drag (`LibraryController.canDrag`). Letting go inside the same
+  category calls `LibraryPresenter.rearrangeCategory`, which sets `manga_sort = null` and saves the
+  order; the Default category keeps its order in the `default_manga_order` preference. Letting go in
+  another category moves the manga there with an undo snackbar.
+- **Tachi**: the same long press and rules lift the entry (5% larger, shadow, haptic tick), the
+  other entries slide aside, and the grid scrolls near its edges, in the list, grid and staggered
+  layouts. Letting go saves the order with `CategoryRepository.rearrangeCategory` (D-84), which also
+  switches the category to drag and drop. The Default category has no category row to hold an order,
+  so its entries do not drag. Moving to another category is not part of this change.
+- **Why**: the order needs a stored home; adding one for the Default category would need a new
+  preference keyed by work, which J2K backups cannot carry (D-76).
+- **Evidence**: `LibraryReorderTest` (grid and list drag, long press without moving opens nothing,
+  Default category and filtered library stay put, screenshot of a lifted entry) and
+  `LibraryViewModelLibraryTest` (saved order shows, also when only positions change). No device run.
+- **Risk**: a library with no categories cannot be reordered by hand; the drag has no TalkBack
+  action yet.
 
 ## core:novel
 

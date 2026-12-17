@@ -1,0 +1,58 @@
+package eu.kanade.tachiyomi.feature.reader.manga.state
+
+import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.preferences.TappingInvertMode
+
+/** The reader preferences one session reads when it opens, with J2K's keys and defaults. */
+@Immutable
+data class MangaReaderSettings(
+    val defaultReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,
+    val defaultOrientation: Int = ReaderOrientation.FREE.flagValue,
+    val pagerNavigation: Int = 0,
+    val webtoonNavigation: Int = 0,
+    val pagerInvert: TappingInvertMode = TappingInvertMode.NONE,
+    val webtoonInvert: TappingInvertMode = TappingInvertMode.NONE,
+    val isVolumeKeysEnabled: Boolean = false,
+    val isVolumeKeysInverted: Boolean = false,
+    val isPageNumberShown: Boolean = true,
+    val isFullscreen: Boolean = true,
+    val isKeepScreenOn: Boolean = true,
+    val isPageTransitionAnimated: Boolean = true,
+    val bottomButtons: List<ReaderBottomButton> = emptyList(),
+    val hideThreshold: Int = PreferenceValues.ReaderHideThreshold.LOW.threshold,
+    val webtoonSidePadding: Int = 0,
+    val webtoonPageGap: Int = 0,
+    val cutoutBehavior: CutoutBehavior = CutoutBehavior.PAD,
+    val background: ReaderBackground = ReaderBackground.THEME,
+    val pageScale: PageScale = PageScale.FIT_SCREEN,
+    val isReadSkipped: Boolean = false,
+) {
+    companion object {
+        /** Reads SharedPreferences, so call it off the main thread. */
+        fun read(preferences: Preferences): MangaReaderSettings =
+            MangaReaderSettings(
+                defaultReadingMode = preferences.defaultReadingMode().get(),
+                defaultOrientation = preferences.defaultOrientationType().get(),
+                pagerNavigation = preferences.navigationModePager().get(),
+                webtoonNavigation = preferences.navigationModeWebtoon().get(),
+                pagerInvert = preferences.pagerNavInverted().get(),
+                webtoonInvert = preferences.webtoonNavInverted().get(),
+                isVolumeKeysEnabled = preferences.readWithVolumeKeys().get(),
+                isVolumeKeysInverted = preferences.readWithVolumeKeysInverted().get(),
+                isPageNumberShown = preferences.showPageNumber().get(),
+                isFullscreen = preferences.fullscreen().get(),
+                isKeepScreenOn = preferences.keepScreenOn().get(),
+                isPageTransitionAnimated = preferences.pageTransitions().get(),
+                bottomButtons = ReaderBottomButton.fromPreference(preferences.readerBottomButtons().get()),
+                hideThreshold = preferences.webtoonReaderHideThreshold().get().threshold,
+                webtoonSidePadding = preferences.webtoonSidePadding().get(),
+                webtoonPageGap = preferences.webtoonPageGap().get(),
+                cutoutBehavior = CutoutBehavior.fromPreference(preferences.pagerCutoutBehavior().get()),
+                background = ReaderBackground.fromPreference(preferences.readerTheme().get()),
+                pageScale = PageScale.fromPreference(preferences.imageScaleType().get()),
+                isReadSkipped = preferences.skipRead().get(),
+            )
+    }
+}

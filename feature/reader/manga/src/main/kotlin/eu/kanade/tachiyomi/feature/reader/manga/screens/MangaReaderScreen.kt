@@ -1,94 +1,186 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.components.MangaPagedViewer
+import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderBottomBar
+import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
+import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
+import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
+import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
+import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
+import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
-import eu.kanade.tachiyomi.feature.reader.shared.ReaderChapterBar
-import eu.kanade.tachiyomi.feature.reader.shared.ReaderChapterBarState
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
+import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
-import kotlinx.coroutines.flow.distinctUntilChanged
 
-const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
+const val MANGA_READER_ROOT_TAG = "manga_reader_root"
 
 @Composable
 fun MangaReaderScreen(
     viewModel: MangaReaderViewModel,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val settings = state.settings
 
     LifecycleResumeEffect(Unit) {
         onPauseOrDispose { viewModel.onEvent(MangaReaderEvent.PauseRequested) }
     }
 
-    MangaReaderContent(state = state, onEvent = viewModel::onEvent, modifier = modifier)
+    ReaderWindowEffects(
+        isKeepScreenOn = settings.isKeepScreenOn,
+        isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
+        cutoutBehavior = settings.cutoutBehavior,
+        orientation = state.orientation,
+    )
+
+    MangaReaderContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MangaReaderContent(
     state: MangaReaderUiState,
     onEvent: (MangaReaderEvent) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = state.chapterTitle.ifEmpty { state.title },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
-        },
-        bottomBar = {
-            ReaderChapterBar(
-                state =
-                    ReaderChapterBarState(
-                        isEnabled = !state.isLoading && state.error == null,
-                        hasPreviousChapter = state.hasPreviousChapter,
-                        hasNextChapter = state.hasNextChapter,
-                    ),
-                onPrevious = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
-                onNext = { onEvent(MangaReaderEvent.NextChapterRequested) },
-            )
-        },
-    ) { padding ->
-        MangaReaderBody(state = state, onEvent = onEvent, contentPadding = padding)
+    val focusRequester = remember { FocusRequester() }
+    val currentState by rememberUpdatedState(state)
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val isChromeVisible = state.isMenuVisible || state.error != null
+
+    // Focus can only move to the reader once it is laid out, a frame after it enters the composition.
+    LaunchedEffect(focusRequester) {
+        withFrameNanos {}
+        focusRequester.requestFocus()
+    }
+
+    val onKeyEvent: (KeyEvent) -> Boolean = { event ->
+        val key = readerKeyOf(event.nativeKeyEvent.keyCode)
+        val result =
+            key?.let { pressed ->
+                currentState.keyResult(
+                    key = pressed,
+                    isDown = event.type == KeyEventType.KeyDown,
+                    isRepeat = event.nativeKeyEvent.repeatCount > 0,
+                )
+            }
+
+        result?.action?.let { action -> currentOnEvent(MangaReaderEvent.ActionRequested(action)) }
+        result?.isHandled == true
+    }
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(state.settings.background.color())
+                .testTag(MANGA_READER_ROOT_TAG)
+                .focusRequester(focusRequester)
+                .onPreviewKeyEvent(onKeyEvent)
+                .focusable(),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
+            MangaReaderBody(state = state, onEvent = onEvent)
+        }
+
+        ReaderChrome(state = state, isVisible = isChromeVisible, onEvent = onEvent, onBack = onBack)
+
+        if (state.isSettingsSheetVisible) ReaderSettingsSheet(viewerFlags = state.viewerFlags, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun BoxScope.ReaderChrome(
+    state: MangaReaderUiState,
+    isVisible: Boolean,
+    onEvent: (MangaReaderEvent) -> Unit,
+    onBack: () -> Unit,
+) {
+    val isPageNumberVisible =
+        !isVisible && state.settings.isPageNumberShown && state.pages.isNotEmpty() && state.shownTransition == null
+
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        enter = slideInVertically { height -> -height } + fadeIn(),
+        exit = slideOutVertically { height -> -height } + fadeOut(),
+    ) {
+        MangaReaderTopBar(state = state, onBack = onBack)
+    }
+
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+        enter = slideInVertically { height -> height } + fadeIn(),
+        exit = slideOutVertically { height -> height } + fadeOut(),
+    ) {
+        MangaReaderBottomBar(state = state, onEvent = onEvent)
+    }
+
+    if (isPageNumberVisible) {
+        PageNumberLabel(
+            state = state,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(LocalTachiSpacing.current.small),
+        )
     }
 }
 
@@ -96,73 +188,75 @@ fun MangaReaderContent(
 private fun MangaReaderBody(
     state: MangaReaderUiState,
     onEvent: (MangaReaderEvent) -> Unit,
-    contentPadding: PaddingValues,
 ) {
+    val spacing = LocalTachiSpacing.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val error = state.error
+
     when {
         state.isLoading -> {
-            Box(
-                modifier = Modifier.padding(contentPadding).fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
 
-        state.error != null -> {
-            Box(
-                modifier = Modifier.padding(contentPadding).padding(24.dp).fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
+        error != null -> {
+            Box(modifier = Modifier.fillMaxSize().padding(spacing.large), contentAlignment = Alignment.Center) {
                 Text(
-                    text = readerErrorMessage(error = state.error),
+                    text = readerErrorMessage(error = error),
                     style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
 
         else -> {
-            MangaPages(state = state, onEvent = onEvent, contentPadding = contentPadding)
+            val cutoutPadding =
+                if (state.settings.cutoutBehavior == CutoutBehavior.PAD) {
+                    Modifier.windowInsetsPadding(WindowInsets.displayCutout)
+                } else {
+                    Modifier
+                }
+
+            val taps =
+                Modifier.pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        currentOnEvent(MangaReaderEvent.Tapped(x = offset.x / size.width, y = offset.y / size.height))
+                    }
+                }
+
+            val viewerModifier = Modifier.fillMaxSize().then(cutoutPadding).then(taps)
+
+            // A new chapter or reading mode starts a fresh viewer at the current position.
+            key(state.chapterTitle, state.pages, state.readingMode) {
+                if (state.readingMode.isPaged) {
+                    MangaPagedViewer(state = state, onEvent = onEvent, modifier = viewerModifier)
+                } else {
+                    MangaWebtoonViewer(state = state, onEvent = onEvent, modifier = viewerModifier)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun MangaPages(
-    state: MangaReaderUiState,
-    onEvent: (MangaReaderEvent) -> Unit,
-    contentPadding: PaddingValues,
-) {
-    val pagerState = rememberPagerState(initialPage = state.currentPage, pageCount = { state.pages.size })
-    val currentOnEvent by rememberUpdatedState(onEvent)
-
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }
-            .distinctUntilChanged()
-            .collect { page -> currentOnEvent(MangaReaderEvent.PageShown(page)) }
+@ReadOnlyComposable
+private fun ReaderBackground.color(): Color =
+    when (this) {
+        ReaderBackground.WHITE -> Color.White
+        ReaderBackground.BLACK -> Color.Black
+        ReaderBackground.GRAY -> Color.DarkGray
+        ReaderBackground.THEME -> MaterialTheme.colorScheme.background
     }
 
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.targetPage }
-            .distinctUntilChanged()
-            .collect { page -> currentOnEvent(MangaReaderEvent.PagePrefetchRequested(page)) }
+@Composable
+@ReadOnlyComposable
+private fun ReaderBackground.contentColor(): Color =
+    when (this) {
+        ReaderBackground.WHITE -> Color.Black
+        ReaderBackground.BLACK, ReaderBackground.GRAY -> Color.White
+        ReaderBackground.THEME -> MaterialTheme.colorScheme.onBackground
     }
-
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.padding(contentPadding).fillMaxSize().testTag(MANGA_READER_PAGER_TAG),
-    ) { page ->
-        val bitmap = state.bitmap
-
-        if (page == state.currentPage && bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = stringResource(R.string.manga_reader_page, page + 1, state.pages.size),
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-            )
-        }
-    }
-}
 
 @Preview
 @Composable
@@ -175,11 +269,16 @@ private fun MangaReaderContentPreview() {
                     title = "Blue Period",
                     chapterTitle = "Chapter 3",
                     pages = listOf("1", "2"),
-                    bitmap = ImageBitmap(width = 240, height = 360),
+                    pageImages = mapOf(0 to ImageBitmap(width = 240, height = 360)),
                     hasPreviousChapter = true,
-                    hasNextChapter = false,
+                    isMenuVisible = true,
+                    settings =
+                        MangaReaderSettings(
+                            bottomButtons = listOf(ReaderBottomButton.READING_MODE, ReaderBottomButton.ROTATION),
+                        ),
                 ),
             onEvent = {},
+            onBack = {},
         )
     }
 }

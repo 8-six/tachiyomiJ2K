@@ -4,23 +4,36 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -34,42 +47,148 @@ class MangaReaderContentTest {
             isLoading = false,
             title = "Blue Period",
             chapterTitle = "Chapter 3",
-            pages = listOf("1", "2"),
-            bitmap = page(color = 0xFF336699.toInt()),
-            currentPage = 0,
+            pages = listOf("1", "2", "3"),
+            pageImages = mapOf(1 to page(color = 0xFF336699.toInt())),
+            currentPage = 1,
             hasPreviousChapter = true,
             hasNextChapter = false,
+            previousTransition =
+                ChapterTransition(
+                    side = TransitionSide.PREVIOUS,
+                    fromTitle = "Chapter 3",
+                    toTitle = "Chapter 2",
+                    missingChapters = 0,
+                ),
+            nextTransition =
+                ChapterTransition(
+                    side = TransitionSide.NEXT,
+                    fromTitle = "Chapter 3",
+                    toTitle = null,
+                    missingChapters = 0,
+                ),
+            isMenuVisible = true,
+            settings =
+                MangaReaderSettings(
+                    background = ReaderBackground.BLACK,
+                    bottomButtons = listOf(ReaderBottomButton.READING_MODE, ReaderBottomButton.ROTATION),
+                ),
+        )
+
+    private val transition =
+        loaded.copy(
+            hasNextChapter = true,
+            shownTransition = TransitionSide.NEXT,
+            isMenuVisible = false,
+            settings = MangaReaderSettings(),
+            nextTransition =
+                ChapterTransition(
+                    side = TransitionSide.NEXT,
+                    fromTitle = "Chapter 3",
+                    toTitle = "Chapter 6",
+                    missingChapters = 2,
+                ),
         )
 
     @Test
-    fun pageShowsChapterTitleAndPageDescription() {
-        show(loaded)
+    fun chromeShowsTheWorkChapterAndShownPage() {
+        var isBackPressed = false
 
+        show(loaded, onBack = { isBackPressed = true })
+
+        composeRule.onNodeWithText("Blue Period").assertExists()
         composeRule.onNodeWithText("Chapter 3").assertExists()
-        composeRule.onNodeWithContentDescription("Page 1 of 2").assertExists()
+        composeRule.onNodeWithContentDescription("Page 2 of 3").assertExists()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertTrue(isBackPressed)
     }
 
     @Test
-    fun enabledChapterButtonsSendEvents() {
+    fun chapterButtonsSendEventsWhenTheChapterExists() {
         val events = mutableListOf<MangaReaderEvent>()
 
         show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithText("Previous chapter").performClick()
-        composeRule.onNodeWithText("Next chapter").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Previous chapter").performClick()
+        composeRule.onNodeWithContentDescription("Next chapter").assertIsNotEnabled()
+
+        assertTrue(MangaReaderEvent.PreviousChapterRequested in events)
+    }
+
+    @Test
+    fun aTapReportsWhereItLanded() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(loaded.copy(isMenuVisible = false), onEvent = { events += it })
+        composeRule.onNodeWithTag(MANGA_READER_PAGER_TAG).performTouchInput { click(center) }
+
+        val tap = events.filterIsInstance<MangaReaderEvent.Tapped>().single()
+
+        assertTrue(abs(tap.x - 0.5f) < 0.05f && abs(tap.y - 0.5f) < 0.05f)
+    }
+
+    @Test
+    fun hiddenChromeLeavesThePageNumber() {
+        show(loaded.copy(isMenuVisible = false))
+
+        composeRule.onNodeWithText("2 / 3").assertExists()
+        composeRule.onNodeWithText("Blue Period").assertDoesNotExist()
+    }
+
+    @Test
+    fun theReadingModeShortcutPicksAModeForTheSeries() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Reading mode").performClick()
+        composeRule.onNodeWithText("Paged (vertical)").performClick()
+
+        assertTrue(MangaReaderEvent.ReadingModeSelected(ReadingMode.VERTICAL) in events)
+    }
+
+    @Test
+    fun theSettingsSheetPicksTheSeriesModeAndDefault() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(loaded.copy(isSettingsSheetVisible = true), onEvent = { events += it })
+        composeRule.onNodeWithText("Long strip").performClick()
+
+        assertTrue(MangaReaderEvent.ReadingModeSelected(ReadingMode.WEBTOON) in events)
+    }
+
+    @Test
+    fun theTransitionPageWarnsAboutMissingChaptersAndOpensTheNextOne() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(transition, onEvent = { events += it })
+        composeRule.onNodeWithText("Finished:").assertExists()
+        composeRule.onNodeWithText("Chapter 6").assertExists()
+        composeRule
+            .onNodeWithText("Skipping 2 chapters, either the source is missing them or they have been filtered out")
+            .assertExists()
+        composeRule.onNodeWithText("Next chapter").performClick()
 
         assertEquals(
-            listOf(MangaReaderEvent.PreviousChapterRequested),
-            events.filterIsInstance<MangaReaderEvent.PreviousChapterRequested>(),
+            listOf(MangaReaderEvent.NextChapterRequested),
+            events.filterIsInstance<MangaReaderEvent.NextChapterRequested>(),
         )
     }
 
     @Test
-    fun errorShowsItsMessage() {
+    fun aLongStripShowsItsPages() {
+        show(loaded.copy(viewerFlags = ReadingMode.WEBTOON.flagValue))
+
+        composeRule.onNodeWithTag(MANGA_READER_STRIP_TAG).assertExists()
+        composeRule.onNodeWithContentDescription("Page 2 of 3").assertExists()
+    }
+
+    @Test
+    fun errorShowsItsMessageAndTheWayBack() {
         show(MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_FILE_MISSING))
 
         composeRule
             .onNodeWithText("Chapter file not found. This reader opens local folders, ZIP, CBZ and EPUB files.")
             .assertExists()
+        composeRule.onNodeWithContentDescription("Back").assertExists()
     }
 
     @Test
@@ -82,6 +201,53 @@ class MangaReaderContentTest {
     @Config(qualifiers = "+night")
     fun mangaReaderDark() {
         show(loaded, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun mangaReaderFontScale() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaReaderPortuguese() {
+        show(loaded.copy(viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun mangaReaderPageNumber() {
+        show(loaded.copy(isMenuVisible = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun mangaReaderTransitionLight() {
+        show(transition)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun mangaReaderTransitionDark() {
+        show(transition, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun mangaReaderTransitionFontScale() {
+        show(transition)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaReaderTransitionPortuguese() {
+        show(transition)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -101,10 +267,11 @@ class MangaReaderContentTest {
         state: MangaReaderUiState,
         darkTheme: Boolean = false,
         onEvent: (MangaReaderEvent) -> Unit = {},
+        onBack: () -> Unit = {},
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                MangaReaderContent(state = state, onEvent = onEvent)
+                MangaReaderContent(state = state, onEvent = onEvent, onBack = onBack)
             }
         }
     }

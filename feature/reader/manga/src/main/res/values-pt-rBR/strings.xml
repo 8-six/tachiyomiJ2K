@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manga_reader_page">Página %1$d de %2$d</string>
+    <string name="manga_reader_page_number">%1$d / %2$d</string>
+    <string name="manga_reader_back">Voltar</string>
+    <string name="manga_reader_page_slider">Página</string>
+    <string name="manga_reader_previous_chapter">Capítulo anterior</string>
+    <string name="manga_reader_next_chapter">Próximo capítulo</string>
+    <string name="manga_reader_settings">Configurações do leitor</string>
+    <string name="manga_reader_for_this_series">Para esta série</string>
+    <string name="manga_reader_reading_mode">Modo de leitura</string>
+    <string name="manga_reader_rotation">Rotação</string>
+    <string name="manga_reader_default">Padrão</string>
+    <string name="manga_reader_mode_left_to_right">Paginado (esquerda para direita)</string>
+    <string name="manga_reader_mode_right_to_left">Paginado (direita para esquerda)</string>
+    <string name="manga_reader_mode_vertical">Paginado (vertical)</string>
+    <string name="manga_reader_mode_webtoon">Faixa longa</string>
+    <string name="manga_reader_mode_continuous_vertical">Faixa longa com espaços</string>
+    <string name="manga_reader_rotation_free">Livre</string>
+    <string name="manga_reader_rotation_portrait">Retrato</string>
+    <string name="manga_reader_rotation_landscape">Paisagem</string>
+    <string name="manga_reader_rotation_locked_portrait">Retrato travado</string>
+    <string name="manga_reader_rotation_locked_landscape">Paisagem travada</string>
+    <string name="manga_reader_transition_previous">Anterior:</string>
+    <string name="manga_reader_transition_current">Atual:</string>
+    <string name="manga_reader_transition_finished">Concluído:</string>
+    <string name="manga_reader_transition_next">Próximo:</string>
+    <string name="manga_reader_no_previous_chapter">Não há capítulo anterior</string>
+    <string name="manga_reader_no_next_chapter">Não há próximo capítulo</string>
+    <plurals name="manga_reader_missing_chapters">
+        <item quantity="one">Pulando %d capítulo, ou ele está faltando na fonte, ou ele foi filtrado</item>
+        <item quantity="many">Pulando %d capítulos, ou eles estão faltando na fonte, ou eles foram filtrados</item>
+        <item quantity="other">Pulando %d capítulos, ou eles estão faltando na fonte, ou eles foram filtrados</item>
+    </plurals>
+</resources>

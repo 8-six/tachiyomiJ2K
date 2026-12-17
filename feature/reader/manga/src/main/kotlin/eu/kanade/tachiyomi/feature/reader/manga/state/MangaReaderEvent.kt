@@ -6,6 +6,11 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 sealed interface MangaReaderEvent {
     data object Loading : MangaReaderEvent
 
+    data class SettingsLoaded(
+        val settings: MangaReaderSettings,
+        val viewerFlags: Int,
+    ) : MangaReaderEvent
+
     data class ChapterLoaded(
         val title: String,
         val chapterTitle: String,
@@ -13,11 +18,13 @@ sealed interface MangaReaderEvent {
         val page: Int,
         val hasPreviousChapter: Boolean,
         val hasNextChapter: Boolean,
+        val previousTransition: ChapterTransition? = null,
+        val nextTransition: ChapterTransition? = null,
     ) : MangaReaderEvent
 
-    data class PageLoaded(
-        val index: Int,
-        val bitmap: ImageBitmap,
+    /** The decoded pages kept for the shown page and its neighbors; every other page was released. */
+    data class PageImagesChanged(
+        val images: Map<Int, ImageBitmap>,
     ) : MangaReaderEvent
 
     data class LoadFailed(
@@ -26,11 +33,59 @@ sealed interface MangaReaderEvent {
 
     data class PageShown(
         val index: Int,
+    ) : MangaReaderViewerEvent
+
+    data class TransitionShown(
+        val side: TransitionSide,
+    ) : MangaReaderViewerEvent
+
+    /** The pages a long strip shows on screen, first and last included. */
+    data class VisiblePagesChanged(
+        val first: Int,
+        val last: Int,
     ) : MangaReaderEvent
 
     data class PagePrefetchRequested(
         val index: Int,
     ) : MangaReaderEvent
+
+    /** A tap at [x] and [y], fractions of the reader's width and height. */
+    data class Tapped(
+        val x: Float,
+        val y: Float,
+    ) : MangaReaderEvent
+
+    data class ActionRequested(
+        val action: ReaderAction,
+    ) : MangaReaderViewerEvent
+
+    /** The page slider moved to [page]. */
+    data class PageSelected(
+        val page: Int,
+    ) : MangaReaderViewerEvent
+
+    /** A long strip scrolled by [delta] pixels while the menu was shown. */
+    data class Scrolled(
+        val delta: Float,
+    ) : MangaReaderViewerEvent
+
+    data class MenuVisibilityChanged(
+        val isVisible: Boolean,
+    ) : MangaReaderViewerEvent
+
+    data class SettingsSheetVisibilityChanged(
+        val isVisible: Boolean,
+    ) : MangaReaderViewerEvent
+
+    /** Null returns the work to the default reading mode. */
+    data class ReadingModeSelected(
+        val mode: ReadingMode?,
+    ) : MangaReaderViewerEvent
+
+    /** Null returns the work to the default orientation. */
+    data class OrientationSelected(
+        val orientation: ReaderOrientation?,
+    ) : MangaReaderViewerEvent
 
     data object PauseRequested : MangaReaderEvent
 

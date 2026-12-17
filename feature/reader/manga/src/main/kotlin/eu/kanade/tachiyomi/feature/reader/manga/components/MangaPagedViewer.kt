@@ -1,0 +1,120 @@
+package eu.kanade.tachiyomi.feature.reader.manga.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
+
+/** J2K's pager viewers: left to right, right to left (a reversed pager) and vertical, one page per screen. */
+@Composable
+internal fun MangaPagedViewer(
+    state: MangaReaderUiState,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pagerState = rememberPagerState(initialPage = state.currentItem) { state.lastItem + 1 }
+    val currentState by rememberUpdatedState(state)
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    // A move made before this pager existed is already reflected in its initial page.
+    val initialMoveId = remember { state.move?.id }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { item -> currentOnEvent(currentState.itemShownEvent(item)) }
+    }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.targetPage }
+            .distinctUntilChanged()
+            .collect { item ->
+                if (item in 1..currentState.pages.size) currentOnEvent(MangaReaderEvent.PagePrefetchRequested(item - 1))
+            }
+    }
+
+    LaunchedEffect(state.move) {
+        val move = state.move
+
+        if (move is ReaderMove.ToItem && move.id != initialMoveId) pagerState.moveTo(move)
+    }
+
+    val pageModifier = Modifier.fillMaxSize().testTag(MANGA_READER_PAGER_TAG)
+
+    if (state.readingMode == ReadingMode.VERTICAL) {
+        VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
+            PagerItem(state = state, item = item, onEvent = onEvent)
+        }
+    } else {
+        HorizontalPager(
+            state = pagerState,
+            modifier = modifier.then(pageModifier),
+            reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
+        ) { item ->
+            PagerItem(state = state, item = item, onEvent = onEvent)
+        }
+    }
+}
+
+private suspend fun PagerState.moveTo(move: ReaderMove.ToItem) {
+    if (move.isAnimated) animateScrollToPage(move.item) else scrollToPage(move.item)
+}
+
+@Composable
+private fun PagerItem(
+    state: MangaReaderUiState,
+    item: Int,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        when (item) {
+            0 -> {
+                state.previousTransition?.let { transition ->
+                    ChapterTransitionPage(
+                        transition = transition,
+                        onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                    )
+                }
+            }
+
+            state.lastItem -> {
+                state.nextTransition?.let { transition ->
+                    ChapterTransitionPage(
+                        transition = transition,
+                        onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
+                    )
+                }
+            }
+
+            else -> {
+                MangaPage(
+                    image = state.pageImages[item - 1],
+                    contentDescription = stringResource(R.string.manga_reader_page, item, state.pages.size),
+                    contentScale = state.settings.pageScale.contentScale(),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+}

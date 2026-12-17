@@ -2,4 +2,36 @@
 <resources>
     <!-- %1$d: current page number. %2$d: total pages. -->
     <string name="manga_reader_page">Page %1$d of %2$d</string>
+    <!-- %1$d: current page number. %2$d: total pages. -->
+    <string name="manga_reader_page_number">%1$d / %2$d</string>
+    <string name="manga_reader_back">Back</string>
+    <string name="manga_reader_page_slider">Page</string>
+    <string name="manga_reader_previous_chapter">Previous chapter</string>
+    <string name="manga_reader_next_chapter">Next chapter</string>
+    <string name="manga_reader_settings">Reader settings</string>
+    <string name="manga_reader_for_this_series">For this series</string>
+    <string name="manga_reader_reading_mode">Reading mode</string>
+    <string name="manga_reader_rotation">Rotation</string>
+    <string name="manga_reader_default">Default</string>
+    <string name="manga_reader_mode_left_to_right">Paged (left to right)</string>
+    <string name="manga_reader_mode_right_to_left">Paged (right to left)</string>
+    <string name="manga_reader_mode_vertical">Paged (vertical)</string>
+    <string name="manga_reader_mode_webtoon">Long strip</string>
+    <string name="manga_reader_mode_continuous_vertical">Long strip with gaps</string>
+    <string name="manga_reader_rotation_free">Free</string>
+    <string name="manga_reader_rotation_portrait">Portrait</string>
+    <string name="manga_reader_rotation_landscape">Landscape</string>
+    <string name="manga_reader_rotation_locked_portrait">Locked portrait</string>
+    <string name="manga_reader_rotation_locked_landscape">Locked landscape</string>
+    <string name="manga_reader_transition_previous">Previous:</string>
+    <string name="manga_reader_transition_current">Current:</string>
+    <string name="manga_reader_transition_finished">Finished:</string>
+    <string name="manga_reader_transition_next">Next:</string>
+    <string name="manga_reader_no_previous_chapter">There\'s no previous chapter</string>
+    <string name="manga_reader_no_next_chapter">There\'s no next chapter</string>
+    <!-- %d: chapters between the two chapters that the source lacks or a filter hides. -->
+    <plurals name="manga_reader_missing_chapters">
+        <item quantity="one">Skipping %d chapter, either the source is missing it or it has been filtered out</item>
+        <item quantity="other">Skipping %d chapters, either the source is missing them or they have been filtered out</item>
+    </plurals>
 </resources>

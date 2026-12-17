@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import kotlin.math.abs
 
 @Immutable
 data class MangaReaderUiState(
@@ -10,12 +11,41 @@ data class MangaReaderUiState(
     val title: String = "",
     val chapterTitle: String = "",
     val pages: List<String> = emptyList(),
-    val bitmap: ImageBitmap? = null,
+    val pageImages: Map<Int, ImageBitmap> = emptyMap(),
     val currentPage: Int = 0,
+    val shownTransition: TransitionSide? = null,
     val hasPreviousChapter: Boolean = false,
     val hasNextChapter: Boolean = false,
+    val previousTransition: ChapterTransition? = null,
+    val nextTransition: ChapterTransition? = null,
     val error: ReaderError? = null,
-)
+    val settings: MangaReaderSettings = MangaReaderSettings(),
+    val viewerFlags: Int = 0,
+    val isMenuVisible: Boolean = false,
+    val isSettingsSheetVisible: Boolean = false,
+    val move: ReaderMove? = null,
+) {
+    val bitmap: ImageBitmap?
+        get() = pageImages[currentPage]
+
+    val readingMode: ReadingMode
+        get() = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode)
+
+    val orientation: ReaderOrientation
+        get() = ReaderOrientation.resolve(viewerFlags = viewerFlags, defaultFlag = settings.defaultOrientation)
+
+    val lastItem: Int
+        get() = pages.size + 1
+
+    /** The viewer position: the previous chapter transition is item 0 and the next one comes after the pages. */
+    val currentItem: Int
+        get() =
+            when (shownTransition) {
+                TransitionSide.PREVIOUS -> 0
+                TransitionSide.NEXT -> lastItem
+                null -> currentPage + 1
+            }
+}
 
 fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
     when (event) {
@@ -24,10 +54,14 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
                 isLoading = true,
                 error = null,
                 pages = emptyList(),
-                bitmap = null,
+                pageImages = emptyMap(),
                 currentPage = 0,
+                shownTransition = null,
                 hasPreviousChapter = false,
                 hasNextChapter = false,
+                previousTransition = null,
+                nextTransition = null,
+                move = null,
             )
         }
 
@@ -38,32 +72,36 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
                 title = event.title,
                 chapterTitle = event.chapterTitle,
                 pages = event.pages,
-                bitmap = null,
+                pageImages = emptyMap(),
                 currentPage = event.page,
+                shownTransition = null,
                 hasPreviousChapter = event.hasPreviousChapter,
                 hasNextChapter = event.hasNextChapter,
+                previousTransition = event.previousTransition,
+                nextTransition = event.nextTransition,
+                move = null,
             )
         }
 
-        is MangaReaderEvent.PageLoaded -> {
-            if (event.index == currentPage) copy(bitmap = event.bitmap) else this
+        is MangaReaderEvent.SettingsLoaded -> {
+            copy(settings = event.settings, viewerFlags = event.viewerFlags)
+        }
+
+        is MangaReaderEvent.PageImagesChanged -> {
+            if (pages.isEmpty()) this else copy(pageImages = event.images)
         }
 
         is MangaReaderEvent.LoadFailed -> {
-            copy(isLoading = false, error = event.error, pages = emptyList(), bitmap = null)
+            copy(isLoading = false, error = event.error, pages = emptyList(), pageImages = emptyMap())
         }
 
-        is MangaReaderEvent.PageShown -> {
-            if (pages.isEmpty()) {
-                this
-            } else {
-                val page = event.index.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex)
-
-                if (page == currentPage) this else copy(currentPage = page, bitmap = null)
-            }
+        is MangaReaderViewerEvent -> {
+            reduceViewer(event)
         }
 
+        is MangaReaderEvent.VisiblePagesChanged,
         is MangaReaderEvent.PagePrefetchRequested,
+        is MangaReaderEvent.Tapped,
         MangaReaderEvent.PauseRequested,
         MangaReaderEvent.PreviousChapterRequested,
         MangaReaderEvent.NextChapterRequested,
@@ -71,3 +109,123 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             this
         }
     }
+
+private fun MangaReaderUiState.reduceViewer(event: MangaReaderViewerEvent): MangaReaderUiState =
+    when (event) {
+        is MangaReaderEvent.PageShown -> {
+            showPage(event.index)
+        }
+
+        is MangaReaderEvent.TransitionShown -> {
+            // J2K shows the menu at the end of the last chapter, where only the chrome can lead somewhere.
+            val isLastChapterEnd = event.side == TransitionSide.NEXT && !hasNextChapter
+
+            if (pages.isEmpty()) {
+                this
+            } else {
+                copy(shownTransition = event.side, isMenuVisible = isMenuVisible || isLastChapterEnd)
+            }
+        }
+
+        is MangaReaderEvent.ActionRequested -> {
+            applyTarget(navigationTarget(event.action))
+        }
+
+        is MangaReaderEvent.PageSelected -> {
+            selectPage(event.page)
+        }
+
+        is MangaReaderEvent.Scrolled -> {
+            if (isMenuVisible && abs(event.delta) > settings.hideThreshold) copy(isMenuVisible = false) else this
+        }
+
+        is MangaReaderEvent.MenuVisibilityChanged,
+        is MangaReaderEvent.SettingsSheetVisibilityChanged,
+        is MangaReaderEvent.ReadingModeSelected,
+        is MangaReaderEvent.OrientationSelected,
+        -> {
+            reduceChoice(event)
+        }
+    }
+
+private fun MangaReaderUiState.showPage(index: Int): MangaReaderUiState =
+    if (pages.isEmpty()) {
+        this
+    } else {
+        copy(currentPage = index.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex), shownTransition = null)
+    }
+
+private fun MangaReaderUiState.selectPage(page: Int): MangaReaderUiState =
+    if (pages.isEmpty()) {
+        this
+    } else {
+        withMove(item = page.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex) + 1, isAnimated = false)
+    }
+
+private fun MangaReaderUiState.reduceChoice(event: MangaReaderViewerEvent): MangaReaderUiState =
+    when (event) {
+        is MangaReaderEvent.MenuVisibilityChanged -> {
+            copy(isMenuVisible = event.isVisible)
+        }
+
+        is MangaReaderEvent.SettingsSheetVisibilityChanged -> {
+            copy(isSettingsSheetVisible = event.isVisible)
+        }
+
+        is MangaReaderEvent.ReadingModeSelected -> {
+            copy(viewerFlags = ReadingMode.withMode(viewerFlags = viewerFlags, mode = event.mode))
+        }
+
+        is MangaReaderEvent.OrientationSelected -> {
+            copy(
+                viewerFlags =
+                    ReaderOrientation
+                        .withOrientation(viewerFlags = viewerFlags, orientation = event.orientation),
+            )
+        }
+
+        is MangaReaderEvent.PageShown,
+        is MangaReaderEvent.TransitionShown,
+        is MangaReaderEvent.ActionRequested,
+        is MangaReaderEvent.PageSelected,
+        is MangaReaderEvent.Scrolled,
+        -> {
+            this
+        }
+    }
+
+private fun MangaReaderUiState.applyTarget(target: NavigationTarget): MangaReaderUiState =
+    when (target) {
+        NavigationTarget.ToggleMenu -> {
+            copy(isMenuVisible = !isMenuVisible)
+        }
+
+        is NavigationTarget.Item -> {
+            withMove(item = target.index, isAnimated = settings.isPageTransitionAnimated)
+        }
+
+        is NavigationTarget.Scroll -> {
+            copy(
+                move =
+                    ReaderMove.Scroll(
+                        id = nextMoveId(),
+                        direction = target.direction,
+                        isAnimated = settings.isPageTransitionAnimated,
+                    ),
+            )
+        }
+
+        NavigationTarget.None,
+        NavigationTarget.NextChapter,
+        NavigationTarget.PreviousChapter,
+        -> {
+            this
+        }
+    }
+
+private fun MangaReaderUiState.withMove(
+    item: Int,
+    isAnimated: Boolean,
+): MangaReaderUiState = copy(move = ReaderMove.ToItem(id = nextMoveId(), item = item, isAnimated = isAnimated))
+
+private fun MangaReaderUiState.nextMoveId(): Long = (move?.id ?: 0L) + 1L

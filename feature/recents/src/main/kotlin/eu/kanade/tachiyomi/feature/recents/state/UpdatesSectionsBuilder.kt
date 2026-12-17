@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.recents.state
 
-import eu.kanade.tachiyomi.core.data.recents.RecentsChapter
 import eu.kanade.tachiyomi.core.data.recents.RecentsUpdate
 import java.time.Instant
 import java.time.LocalDate
@@ -59,16 +58,4 @@ internal object UpdatesSectionsBuilder {
         millis: Long,
         zone: ZoneId,
     ): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
-
-    private fun RecentsChapter.toUpdatesChapter(): UpdatesChapter =
-        UpdatesChapter(
-            path = path,
-            title = title,
-            number = number,
-            scanlator = scanlator,
-            isRead = isRead,
-            isBookmarked = isBookmarked,
-            dateFetch = dateFetch,
-            dateUpload = dateUpload,
-        )
 }

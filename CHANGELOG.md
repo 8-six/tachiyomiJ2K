@@ -594,6 +594,10 @@ All notable changes to Tachi are recorded here. The format follows
   chapters the source no longer lists, the chapters library updates fetched, the next unread chapter
   of each work, library works by the date they were added, and removing all of a work's history. The
   queries only read and delete, so the schema stays at version 4.
+- The Recents state follows J2K's mix of activity: the chapter to continue after the last one read,
+  the first chapter of the newest update and the first unread chapter of a new addition, newest
+  first. Grouped, it keeps J2K's 25 newest with 4 new chapters, up to 9 rows with reading and 4
+  additions; the flat list and searches page through all of them.
 - New `:feature:recents` module (replaces the empty `feature/history` and `feature/updates`
   folders). Its History state groups the reading history as J2K does: by day, by rolling week ending
   today, by series or not at all, offers the next unread chapter in place of a read one, and filters

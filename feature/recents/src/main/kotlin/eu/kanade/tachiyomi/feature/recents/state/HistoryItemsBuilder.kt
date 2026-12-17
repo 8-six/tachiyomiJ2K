@@ -108,16 +108,4 @@ internal object HistoryItemsBuilder {
         millis: Long,
         zone: ZoneId,
     ): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
-
-    private fun RecentsChapter.toHistoryChapter(entry: RecentsHistoryEntry?): HistoryChapter =
-        HistoryChapter(
-            path = path,
-            title = title,
-            number = number,
-            isRead = isRead,
-            isBookmarked = isBookmarked,
-            pagesLeft = pagesLeft,
-            lastRead = entry?.lastRead ?: 0L,
-            readDuration = entry?.readDuration ?: 0L,
-        )
 }

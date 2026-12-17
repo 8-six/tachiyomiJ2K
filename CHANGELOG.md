@@ -623,6 +623,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Deleting a category returns it whole (id, order, settings, works and their positions), so Undo
   restores it with the same id and the preferences that name it keep working. New categories record
   when they were added, and renames record when they changed. Two new queries, no schema change.
+- Category names are unique per tab ignoring case, as in J2K: "reading" can't be created next to
+  "Reading", while a category can still change the case of its own name.
 - `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
   drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and

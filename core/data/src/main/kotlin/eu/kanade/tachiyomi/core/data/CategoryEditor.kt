@@ -14,7 +14,7 @@ internal class CategoryEditor(
         if (name.isBlank()) return false
 
         return queries.transactionWithResult {
-            if (queries.findCategory(CategoryKey(kind = kind, name = name)) != null) {
+            if (isNameTaken(kind = kind, name = name)) {
                 false
             } else {
                 queries.insertCategory(
@@ -42,8 +42,7 @@ internal class CategoryEditor(
 
         return queries.transactionWithResult {
             val existing = queries.findCategory(key)
-            val hasNameConflict =
-                newName != key.name && queries.findCategory(CategoryKey(kind = key.kind, name = newName)) != null
+            val hasNameConflict = isNameTaken(kind = key.kind, name = newName, exceptId = existing?.id)
 
             if (existing == null || hasNameConflict) {
                 false
@@ -72,11 +71,22 @@ internal class CategoryEditor(
     /** Puts a deleted category back with its id, order and works; false when the name is taken again. */
     fun restoreCategory(removed: RemovedCategory): Boolean =
         queries.transactionWithResult {
-            val isTaken = queries.findCategory(removed.key) != null
+            val isTaken = isNameTaken(kind = removed.key.kind, name = removed.row.name)
 
             if (!isTaken) insertRemoved(removed)
             !isTaken
         }
+
+    // Names are unique per kind ignoring case, as J2K checks them; a row may still change its own casing.
+    private fun isNameTaken(
+        kind: MediaKind,
+        name: String,
+        exceptId: Long? = null,
+    ): Boolean =
+        queries
+            .categories()
+            .executeAsList()
+            .any { row -> row.kind == kind.name && row.id != exceptId && row.name.equals(name, ignoreCase = true) }
 
     private fun insertRemoved(removed: RemovedCategory) {
         val row = removed.row

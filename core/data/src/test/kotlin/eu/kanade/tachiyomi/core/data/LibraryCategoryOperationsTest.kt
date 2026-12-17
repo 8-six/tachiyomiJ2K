@@ -30,12 +30,14 @@ class LibraryCategoryOperationsTest {
                 val editor = LibraryEditingRepository(database, dispatcher)
                 val isCreated = editor.createCategory("Reading", kind)
                 val hasDuplicate = editor.createCategory("Reading", kind)
+                val hasCaseDuplicate = editor.createCategory("rEADING", kind)
                 val isBlank = editor.createCategory("  ", kind)
                 val isSecondCreated = editor.createCategory("Later", kind)
                 val categories = database.libraryQueries.categories().executeAsList()
 
                 assertTrue(isCreated)
                 assertFalse(hasDuplicate)
+                assertFalse(hasCaseDuplicate)
                 assertFalse(isBlank)
                 assertTrue(isSecondCreated)
                 assertEquals(listOf("Reading", "Later"), categories.map { it.name })
@@ -94,6 +96,10 @@ class LibraryCategoryOperationsTest {
                         key = CategoryKey(kind = kind, name = "Started"),
                         newName = "Later",
                     )
+                val hasCaseConflict =
+                    editor.renameCategory(key = CategoryKey(kind = kind, name = "Started"), newName = "later")
+                val isRecased =
+                    editor.renameCategory(key = CategoryKey(kind = kind, name = "Later"), newName = "LATER")
                 val isMissing =
                     editor.renameCategory(key = CategoryKey(kind = kind, name = "Missing"), newName = "Other")
                 val isBlank =
@@ -107,11 +113,13 @@ class LibraryCategoryOperationsTest {
 
                 assertTrue(isRenamed)
                 assertFalse(hasConflict)
+                assertFalse(hasCaseConflict)
+                assertTrue(isRecased)
                 assertFalse(isMissing)
                 assertFalse(isBlank)
                 assertEquals("Started", category?.name)
                 assertEquals(
-                    listOf("Started", "Later"),
+                    listOf("Started", "LATER"),
                     queries
                         .categories()
                         .executeAsList()

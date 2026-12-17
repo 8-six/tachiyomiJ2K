@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REPOS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
@@ -35,6 +36,7 @@ class ExtensionsContentTest {
 
     private val events = mutableListOf<ExtensionsEvent>()
     private val opened = mutableListOf<String>()
+    private var reposOpened = 0
 
     @Test
     fun `groups, warnings and actions are shown`() {
@@ -110,6 +112,15 @@ class ExtensionsContentTest {
         composeRule.onNodeWithText("No extensions found").assertIsDisplayed()
     }
 
+    @Test
+    fun `the stores action opens the repositories`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_REPOS_TAG).performClick()
+
+        assertEquals(1, reposOpened)
+    }
+
     private fun show(state: ExtensionsUiState) {
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
@@ -118,6 +129,7 @@ class ExtensionsContentTest {
                     onEvent = { events += it },
                     onBack = {},
                     onExtensionClick = { id -> opened += id },
+                    onReposClick = { reposOpened++ },
                 )
             }
         }

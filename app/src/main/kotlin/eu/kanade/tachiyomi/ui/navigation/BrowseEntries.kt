@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
 import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
+import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
 
 internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
@@ -40,23 +41,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
         )
     }
 
-    entry<ExtensionsRoute> {
-        ExtensionsScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
-            onBack = { backStack.removeLastOrNull() },
-            onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
-
-    entry<ExtensionDetailsRoute> { route ->
-        ExtensionDetailsScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).extensionDetailsViewModelFactory.create(route.id) },
-            onBack = { backStack.removeLastOrNull() },
-            onSourceSettingsClick = { sourceId, name -> backStack.add(SourceSettingsRoute(sourceId, name)) },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+    extensionEntries(graph = graph, backStack = backStack)
 
     entry<SourceSettingsRoute> { route ->
         SourceSettingsScreen(
@@ -84,6 +69,39 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
     }
 
     sourceEntries(graph = graph, backStack = backStack)
+}
+
+// The extension list, an extension's details and the repositories, all opened from Browse.
+private fun EntryProviderScope<NavKey>.extensionEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    entry<ExtensionsRoute> {
+        ExtensionsScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
+            onReposClick = { backStack.add(ReposRoute) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<ReposRoute> {
+        ReposScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<ExtensionDetailsRoute> { route ->
+        ExtensionDetailsScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).extensionDetailsViewModelFactory.create(route.id) },
+            onBack = { backStack.removeLastOrNull() },
+            onSourceSettingsClick = { sourceId, name -> backStack.add(SourceSettingsRoute(sourceId, name)) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 // A source's own list and global search, which opens it with the query.

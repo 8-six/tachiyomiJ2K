@@ -54,4 +54,45 @@
     <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
     <string name="extensions_uninstall_message">As fontes dela saem do Explorar. As obras delas continuam na sua biblioteca.</string>
     <string name="extensions_cancel">Cancelar</string>
+    <string name="repos_title">Lojas de extensões</string>
+    <string name="repos_tab_extensions">Extensões</string>
+    <string name="repos_tab_plugins">Plugins LNReader</string>
+    <string name="repos_info_extensions">Adicione lojas extras ao Tachiyomi. Deve ser a URL do arquivo de índice da loja</string>
+    <string name="repos_info_plugins">Adicione repositórios de plugins LNReader. Deve ser a URL do arquivo de índice de plugins do repositório</string>
+    <string name="repos_add">Adicionar loja</string>
+    <string name="repos_add_plugin">Adicionar repositório</string>
+    <string name="repos_edit">Editar loja</string>
+    <string name="repos_edit_plugin">Editar repositório</string>
+    <string name="repos_url">URL</string>
+    <string name="repos_save">Salvar</string>
+    <string name="repos_delete">Excluir</string>
+    <string name="repos_checking">Verificando…</string>
+    <string name="repos_error_blank">A URL não pode ficar em branco</string>
+    <string name="repos_error_invalid">URL de loja inválida. Ela deve começar com https://</string>
+    <string name="repos_error_duplicate">Esta loja já existe!</string>
+    <string name="repos_error_unreachable">Não foi possível acessar ou ler esta loja</string>
+    <string name="repos_delete_title">Excluir loja</string>
+    <string name="repos_delete_message">Deseja excluir a loja \"%1$s\"?</string>
+    <string name="repos_deleted">Loja excluída</string>
+    <string name="repos_undo">Desfazer</string>
+    <string name="repos_change_failed">Não foi possível alterar as lojas</string>
+    <string name="repos_enable">Ativar repositório</string>
+    <string name="repos_disable">Desativar repositório</string>
+    <string name="repos_disabled">Desativada</string>
+    <string name="repos_website">Site de %1$s</string>
+    <string name="repos_discord">Discord de %1$s</string>
+    <string name="repos_empty">Nenhuma loja ainda</string>
+    <string name="repos_empty_plugins">Nenhum repositório de plugins ainda</string>
+    <string name="repos_failed">Não foi possível carregar as lojas</string>
+    <plurals name="repos_extension_count">
+        <item quantity="one">%d extensão</item>
+        <item quantity="many">%d extensões</item>
+        <item quantity="other">%d extensões</item>
+    </plurals>
+    <plurals name="repos_plugin_count">
+        <item quantity="one">%d plugin</item>
+        <item quantity="many">%d plugins</item>
+        <item quantity="other">%d plugins</item>
+    </plurals>
+    <string name="repos_check_failed">Não pôde ser lida na última vez</string>
 </resources>

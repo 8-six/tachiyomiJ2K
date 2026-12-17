@@ -40,6 +40,7 @@ fun ExtensionsScreen(
     viewModel: ExtensionsViewModel,
     onBack: () -> Unit,
     onExtensionClick: (String) -> Unit,
+    onReposClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -49,10 +50,13 @@ fun ExtensionsScreen(
         onEvent = viewModel::onEvent,
         onBack = onBack,
         onExtensionClick = onExtensionClick,
+        onReposClick = onReposClick,
         modifier = modifier,
     )
 }
 
+// The list's state, its events and the three places it leads to.
+@Suppress("LongParameterList")
 @Composable
 fun ExtensionsContent(
     state: ExtensionsUiState,
@@ -60,6 +64,7 @@ fun ExtensionsContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onExtensionClick: (String) -> Unit = {},
+    onReposClick: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -76,7 +81,9 @@ fun ExtensionsContent(
 
     Scaffold(
         modifier = modifier,
-        topBar = { ExtensionsTopBar(state = state, onEvent = onEvent, onBack = onBack) },
+        topBar = {
+            ExtensionsTopBar(state = state, onEvent = onEvent, onBack = onBack, onReposClick = onReposClick)
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         when {

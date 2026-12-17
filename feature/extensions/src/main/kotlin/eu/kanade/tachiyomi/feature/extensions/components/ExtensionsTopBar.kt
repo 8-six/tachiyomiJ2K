@@ -16,8 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
@@ -30,14 +32,19 @@ import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 
 const val EXTENSIONS_REFRESH_TAG = "extensions_refresh"
 const val EXTENSIONS_SEARCH_TAG = "extensions_search"
+const val EXTENSIONS_REPOS_TAG = "extensions_repos"
 
-/** Back, title and refresh, then J2K's extension search and, with both kinds present, the type chips. */
+/**
+ * Back, title, J2K's stores action and refresh, then J2K's extension search and, with both kinds present, the type
+ * chips.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExtensionsTopBar(
     state: ExtensionsUiState,
     onEvent: (ExtensionsEvent) -> Unit,
     onBack: () -> Unit,
+    onReposClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -51,6 +58,12 @@ internal fun ExtensionsTopBar(
                 )
             },
             actions = {
+                TachiIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.ic_extension_repos_24dp),
+                    contentDescription = stringResource(R.string.repos_title),
+                    onClick = onReposClick,
+                    modifier = Modifier.testTag(EXTENSIONS_REPOS_TAG),
+                )
                 TachiIconButton(
                     icon = Icons.Default.Refresh,
                     contentDescription = stringResource(R.string.extensions_refresh),

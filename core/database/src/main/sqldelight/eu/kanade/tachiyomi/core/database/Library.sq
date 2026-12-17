@@ -467,6 +467,15 @@ WHERE id = ?;
 updateWorkContentTypeLocked:
 UPDATE work SET content_type_locked = ? WHERE id = ?;
 
+-- A library update writes only what the source reports; the user's flags and custom info stay.
+updateWorkFromSource:
+UPDATE work SET
+    title = ?, artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?, initialized = 1
+WHERE id = ?;
+
+updateWorkLastUpdate:
+UPDATE work SET last_update = ? WHERE id = ?;
+
 updateRestoredWork:
 UPDATE work SET
     title = ?, kind = ?, favorite = ?,
@@ -508,6 +517,12 @@ UPDATE chapter SET
     title = ?, source_order = ?, position = ?, read = ?, bookmarked = ?,
     scanlator = ?, bookmark_color = ?, blacklisted = ?, date_fetch = ?,
     date_upload = ?, pages_left = ?, chapter_number = ?, memo = ?
+WHERE work_id = ? AND path = ?;
+
+-- Reading state (read, bookmark, pages left, blacklist, memo) belongs to the user and stays.
+updateChapterFromSource:
+UPDATE chapter SET
+    title = ?, scanlator = ?, chapter_number = ?, date_upload = ?, source_order = ?
 WHERE work_id = ? AND path = ?;
 
 setChapterBookmark:

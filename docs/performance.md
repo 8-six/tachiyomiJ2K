@@ -93,6 +93,7 @@ Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkR
 
 | Date       | Commit    | Universal | arm64-v8a | Budget    | Notes                                               |
 | ---------- | --------- | --------- | --------- | --------- | --------------------------------------------------- |
+| 2026-12-17 | 8f5cee901 | 20104 KiB | 15189 KiB | 22528 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-17 | d4319910e | 17431 KiB | 12516 KiB | 19456 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-14 | next      | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-13 | bootstrap | 2473 KiB  | 2424 KiB  | 3072 KiB  | Release, R8 full mode, resource shrinking, unsigned |
@@ -109,6 +110,15 @@ KiB once the library moved to the J2K grid. Between `1f95cd777` and `d4319910e` 
 by 328 KiB outside the native libraries, mostly because the screen now uses the Material 3
 Expressive loading indicator and its shape library, the staggered grid and the new section and cover
 code. The new budget is the measured size plus about 10 %.
+
+Why the budget rose from 19456 KiB to 22528 KiB: between `d4319910e` and `8f5cee901` the migration
+added the manga reader, source browsing with filters and global search, the download queue and
+storage screens, recents and the tracking sheet with tracker settings. No native library or new
+third-party library came with them; every split APK grew by about 2.6 MiB of app code and resources,
+measured from the CI log of `:app:checkReleaseApkSize`, after the launcher icons moved to WebP saved
+478 KiB. The split APKs stay at about 15 MiB; the universal one carries every ABI's native
+libraries. The size was not broken down per module. The new budget is the measured size plus about
+10 %.
 
 ## Microbenchmarks
 

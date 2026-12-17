@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.domain.library.SmartMergeMode
 import eu.kanade.tachiyomi.domain.library.UpdateStrategy
 import eu.kanade.tachiyomi.core.database.Chapter as ChapterRow
 import eu.kanade.tachiyomi.core.database.FavoriteCategories as CategoryRow
+import eu.kanade.tachiyomi.core.database.FavoriteCustomInfo as CustomInfoRow
 import eu.kanade.tachiyomi.core.database.History as HistoryRow
 import eu.kanade.tachiyomi.core.database.Tracking as TrackingRow
 import eu.kanade.tachiyomi.core.database.Work as WorkRow
@@ -35,13 +36,18 @@ internal class LibraryEntryReader(
     fun entries(): List<LibraryEntry> {
         val rows = queries.transactionWithResult { readRows() }
 
-        return rows.workRows.flatMap { row ->
+        return rows.workRows.flatMap { sourceRow ->
+            val custom = rows.customByWork[sourceRow.id]
+            val row = custom?.let { info -> sourceRow.withOverrides(info) } ?: sourceRow
+            val sourceGenres = rows.genresByWork[row.id].orEmpty()
+            val isGenresEdited = custom != null && custom.genres_overridden != 0L
+
             entriesForWork(
                 row = row,
                 relations =
                     WorkRelations(
                         chapterRows = rows.chaptersByWork[row.id].orEmpty(),
-                        genres = rows.genresByWork[row.id].orEmpty(),
+                        genres = if (isGenresEdited) rows.customGenresByWork[row.id].orEmpty() else sourceGenres,
                         history = rows.historyByWork[row.id].orEmpty(),
                         tracking = rows.trackingByWork[row.id].orEmpty(),
                         categories = rows.categoriesByWork[row.id].orEmpty(),
@@ -62,6 +68,22 @@ internal class LibraryEntryReader(
             historyByWork = queries.favoriteHistory().executeAsList().groupBy(HistoryRow::work_id),
             trackingByWork = queries.favoriteTracking().executeAsList().groupBy(TrackingRow::work_id),
             categoriesByWork = queries.favoriteCategories().executeAsList().groupBy(CategoryRow::work_id),
+            customByWork = queries.favoriteCustomInfo().executeAsList().associateBy(CustomInfoRow::work_id),
+            customGenresByWork =
+                queries
+                    .favoriteCustomGenres()
+                    .executeAsList()
+                    .groupBy(keySelector = { genre -> genre.work_id }, valueTransform = { genre -> genre.name }),
+        )
+
+    // The user's edits win over the source, as J2K shows the edited title, credits and status.
+    private fun WorkRow.withOverrides(info: CustomInfoRow): WorkRow =
+        copy(
+            title = info.title ?: title,
+            author = info.author ?: author,
+            artist = info.artist ?: artist,
+            description = info.description ?: description,
+            status = info.status ?: status,
         )
 
     private fun entriesForWork(
@@ -207,6 +229,8 @@ internal class LibraryEntryReader(
         val historyByWork: Map<Long, List<HistoryRow>>,
         val trackingByWork: Map<Long, List<TrackingRow>>,
         val categoriesByWork: Map<Long, List<CategoryRow>>,
+        val customByWork: Map<Long, CustomInfoRow>,
+        val customGenresByWork: Map<Long, List<String>>,
     )
 
     private data class WorkRelations(

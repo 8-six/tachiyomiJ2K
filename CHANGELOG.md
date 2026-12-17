@@ -590,6 +590,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The library now shows a work's edited title, author, artist, description, status and genres
+  instead of the source values, and updates when they change.
 - A new manual order in a library category now shows at once, also when only the positions changed
   and the entries stream saw nothing new.
 - MangaBaka scores are saved as the chosen value instead of its position in the list.
@@ -621,6 +623,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `LibraryEditingRepository.custom` edits a work's overrides and custom cover in one transaction.
+  Values equal to the source fall back to it, a cover over 4 MiB is refused before any write, and a
+  row left empty is deleted. No schema change; the library stream also watches the custom tables.
 - Bulk read marks run as one `setWorkChaptersRead` update per work inside one transaction, and keep
   each changed chapter's old state so Undo restores it. No schema change.
 - The library's bulk edits moved to `LibraryEditingRepository.bulk`. Setting categories for many

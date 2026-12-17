@@ -189,7 +189,9 @@ WHERE EXISTS (SELECT 1 FROM work WHERE favorite = 1)
    OR EXISTS (SELECT 1 FROM category)
    OR EXISTS (SELECT 1 FROM work_genre)
    OR EXISTS (SELECT 1 FROM history)
-   OR EXISTS (SELECT 1 FROM tracking);
+   OR EXISTS (SELECT 1 FROM tracking)
+   OR EXISTS (SELECT 1 FROM work_custom_info)
+   OR EXISTS (SELECT 1 FROM work_custom_genre);
 
 favoriteChapters:
 SELECT chapter.* FROM chapter
@@ -266,6 +268,23 @@ insertWorkCustomInfo:
 INSERT OR REPLACE INTO work_custom_info(
     work_id, title, artist, author, description, status, genres_overridden, cover
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteWorkCustomInfo:
+DELETE FROM work_custom_info WHERE work_id = ?;
+
+favoriteCustomInfo:
+SELECT work_custom_info.work_id, work_custom_info.title, work_custom_info.artist,
+       work_custom_info.author, work_custom_info.description, work_custom_info.status,
+       work_custom_info.genres_overridden
+FROM work_custom_info
+JOIN work ON work.id = work_custom_info.work_id
+WHERE work.favorite = 1;
+
+favoriteCustomGenres:
+SELECT work_custom_genre.* FROM work_custom_genre
+JOIN work ON work.id = work_custom_genre.work_id
+WHERE work.favorite = 1
+ORDER BY work_custom_genre.work_id, work_custom_genre.position;
 
 deleteWorkCustomGenres:
 DELETE FROM work_custom_genre WHERE work_id = ?;

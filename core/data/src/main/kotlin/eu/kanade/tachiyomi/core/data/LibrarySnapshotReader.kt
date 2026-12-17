@@ -160,7 +160,7 @@ internal class LibrarySnapshotReader(
     }
 }
 
-private fun mapCustomInfo(
+internal fun mapCustomInfo(
     queries: LibraryQueries,
     workId: Long,
     includeCovers: Boolean,

@@ -45,4 +45,11 @@
     <string name="expand_side_navigation">Expandir navegação lateral</string>
     <string name="settings_tracking">Monitoramento</string>
     <string name="settings_tracking_summary">Serviços, sincronização do progresso de leitura</string>
+    <string name="settings_browse_summary">Extensões, instalador</string>
+    <string name="settings_extensions">Extensões</string>
+    <string name="ext_installer_pref">Instalador</string>
+    <string name="ext_installer_default">Padrão</string>
+    <string name="ext_installer_summary">Permite instalar extensões sem a necessidade de confirmação do usuário e ativa atualizações automáticas para dispositivos anteriores ao Android 12</string>
+    <string name="ext_installer_shizuku_unavailable_dialog">Instale e inicie o Shizuku para utilizá-lo como o instalador de extensões.</string>
+    <string name="ext_installer_shizuku_download">Baixar</string>
 </resources>

@@ -48,6 +48,15 @@ fun SettingsScreen(
             )
         }
 
+        SettingsSection.BROWSE -> {
+            SettingsBrowseContent(
+                state = state,
+                onEvent = viewModel::onEvent,
+                onBack = onBack,
+                modifier = modifier,
+            )
+        }
+
         SettingsSection.TRACKING -> {
             tracking(modifier)
         }

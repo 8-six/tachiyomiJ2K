@@ -29,13 +29,21 @@ data class SettingsUiState(
     val font: ThemeFont = ThemeFont.SYSTEM,
     val density: ThemeDensity = ThemeDensity.SPACIOUS,
     val isReduceMotion: Boolean = false,
-)
+    val extensionInstaller: Int = EXTENSION_INSTALLER_PACKAGE_INSTALLER,
+    val isShizukuDialogVisible: Boolean = false,
+    val isBelowAndroid12: Boolean = false,
+) {
+    // Below Android 12 only Shizuku and private installs update extensions without a prompt, as J2K explains there.
+    val isSilentInstallNoteVisible: Boolean
+        get() = isBelowAndroid12 && extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
+}
 
 fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
     when (event) {
         is SettingsEvent.General -> reduceGeneral(event)
         is SettingsEvent.Navigation -> reduceNavigation(event)
         is SettingsEvent.Appearance -> reduceAppearance(event)
+        is SettingsEvent.Browse -> reduceBrowse(event)
     }
 
 private fun SettingsUiState.reduceGeneral(event: SettingsEvent.General): SettingsUiState =
@@ -79,4 +87,11 @@ private fun SettingsUiState.reduceAppearance(event: SettingsEvent.Appearance): S
         is SettingsEvent.FontChanged -> copy(font = event.font)
         is SettingsEvent.DensityChanged -> copy(density = event.density)
         is SettingsEvent.ReduceMotionChanged -> copy(isReduceMotion = event.isEnabled)
+    }
+
+private fun SettingsUiState.reduceBrowse(event: SettingsEvent.Browse): SettingsUiState =
+    when (event) {
+        is SettingsEvent.ExtensionInstallerChanged -> copy(extensionInstaller = event.value)
+        SettingsEvent.ShizukuMissing -> copy(isShizukuDialogVisible = true)
+        SettingsEvent.ShizukuDialogDismissed -> copy(isShizukuDialogVisible = false)
     }

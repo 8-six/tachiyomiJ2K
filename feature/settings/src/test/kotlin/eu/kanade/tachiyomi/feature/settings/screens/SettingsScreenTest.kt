@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -60,6 +61,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_browse_summary)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_tracking)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_advanced)).performClick()
         composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
@@ -68,6 +70,7 @@ class SettingsScreenTest {
             listOf(
                 SettingsSection.GENERAL,
                 SettingsSection.APPEARANCE,
+                SettingsSection.BROWSE,
                 SettingsSection.TRACKING,
                 SettingsSection.ADVANCED,
             ),
@@ -78,7 +81,7 @@ class SettingsScreenTest {
 
     @Test
     fun `general screen edits starting tab back behavior and language`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         show(section = SettingsSection.GENERAL, viewModel = viewModel)
 
@@ -135,7 +138,7 @@ class SettingsScreenTest {
 
     @Test
     fun `appearance screen edits theme preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
@@ -157,7 +160,7 @@ class SettingsScreenTest {
 
     @Test
     fun `appearance screen edits style preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
@@ -182,7 +185,10 @@ class SettingsScreenTest {
     fun `appearance screen normalizes an ineligible stored dark theme`() {
         preferences.darkTheme().set(Themes.YOTSUBA.name)
 
-        show(section = SettingsSection.APPEARANCE, viewModel = SettingsViewModel(preferences))
+        show(
+            section = SettingsSection.APPEARANCE,
+            viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true }),
+        )
 
         composeRule
             .onNodeWithText(string(DesignSystemR.string.a_calmer_you))
@@ -192,7 +198,7 @@ class SettingsScreenTest {
 
     @Test
     fun `appearance screen edits navigation preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
@@ -238,7 +244,7 @@ class SettingsScreenTest {
 
     @Test
     fun `tracking section shows the screen the app passes`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -298,7 +304,7 @@ class SettingsScreenTest {
 
     private fun show(
         section: SettingsSection,
-        viewModel: SettingsViewModel = SettingsViewModel(preferences),
+        viewModel: SettingsViewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true }),
         onSectionSelect: (SettingsSection) -> Unit = {},
         onImportLegacy: () -> Unit = {},
         onBack: () -> Unit = {},

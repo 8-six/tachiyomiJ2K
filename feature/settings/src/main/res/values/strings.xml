@@ -45,4 +45,13 @@
     <string name="expand_side_navigation">Expand side navigation</string>
     <string name="settings_tracking">Tracking</string>
     <string name="settings_tracking_summary">Trackers, reading progress sync</string>
+    <string name="settings_browse_summary">Extensions, installer</string>
+    <string name="settings_extensions">Extensions</string>
+    <string name="ext_installer_pref">Installer</string>
+    <string name="ext_installer_default">Default</string>
+    <string name="ext_installer_shizuku" translatable="false">Shizuku</string>
+    <string name="ext_installer_private" translatable="false">Private</string>
+    <string name="ext_installer_summary">Allows extensions to be installed without user prompts and enables automatic updates for devices under Android 12</string>
+    <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
+    <string name="ext_installer_shizuku_download">Download</string>
 </resources>

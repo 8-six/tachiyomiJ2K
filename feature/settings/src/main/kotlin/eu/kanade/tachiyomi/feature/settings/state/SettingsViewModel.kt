@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
@@ -20,15 +21,25 @@ import kotlinx.coroutines.flow.update
 @Inject
 class SettingsViewModel(
     private val preferences: Preferences,
+    private val shizuku: ShizukuInstallCheck,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(load())
 
     val state: StateFlow<SettingsUiState> = mutableState.asStateFlow()
 
     fun onEvent(event: SettingsEvent) {
-        mutableState.update { it.reduce(event) }
-        persist(event)
+        val applied = checkShizuku(event)
+
+        mutableState.update { it.reduce(applied) }
+        persist(applied)
     }
+
+    private fun checkShizuku(event: SettingsEvent): SettingsEvent =
+        if (event == SettingsEvent.ExtensionInstallerChanged(EXTENSION_INSTALLER_SHIZUKU) && !shizuku.isInstalled()) {
+            SettingsEvent.ShizukuMissing
+        } else {
+            event
+        }
 
     private fun load(): SettingsUiState =
         SettingsUiState(
@@ -49,6 +60,8 @@ class SettingsViewModel(
             font = ThemeFont.fromLevel(preferences.appFont().get()),
             density = ThemeDensity.fromLevel(preferences.uiDensity().get()),
             isReduceMotion = preferences.reduceMotion().get(),
+            extensionInstaller = preferences.extensionInstaller().get(),
+            isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
         )
 
     private fun resolveTheme(preference: Preference<String>): Themes =
@@ -64,6 +77,13 @@ class SettingsViewModel(
             is SettingsEvent.General -> persistGeneral(event)
             is SettingsEvent.Navigation -> persistNavigation(event)
             is SettingsEvent.Appearance -> persistAppearance(event)
+            is SettingsEvent.Browse -> persistBrowse(event)
+        }
+    }
+
+    private fun persistBrowse(event: SettingsEvent.Browse) {
+        if (event is SettingsEvent.ExtensionInstallerChanged) {
+            preferences.extensionInstaller().set(event.value)
         }
     }
 

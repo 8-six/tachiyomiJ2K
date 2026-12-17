@@ -16,6 +16,8 @@ sealed interface SettingsEvent {
 
     sealed interface Appearance : SettingsEvent
 
+    sealed interface Browse : SettingsEvent
+
     data class StartingTabChanged(
         val value: Int,
     ) : General
@@ -83,4 +85,14 @@ sealed interface SettingsEvent {
     data class ReduceMotionChanged(
         val isEnabled: Boolean,
     ) : Appearance
+
+    /** [value] is J2K's stored installer, one of the `EXTENSION_INSTALLER_*` values. */
+    data class ExtensionInstallerChanged(
+        val value: Int,
+    ) : Browse
+
+    /** The user picked Shizuku while it is not on the device: J2K keeps the installer and explains instead. */
+    data object ShizukuMissing : Browse
+
+    data object ShizukuDialogDismissed : Browse
 }

@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
-import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
@@ -114,9 +113,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
 
@@ -213,9 +211,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
 
@@ -239,9 +236,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(79L))
@@ -272,9 +268,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(80L))
@@ -298,9 +293,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(80L))
@@ -328,9 +322,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(80L))
@@ -356,9 +349,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(79L))
@@ -386,9 +378,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(0L))
@@ -416,9 +407,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.ContentFitsViewport)
@@ -467,9 +457,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.EndReached)
@@ -518,9 +507,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(80L))
@@ -566,9 +554,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(80L))
@@ -613,9 +600,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.EndReached)
@@ -656,9 +642,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(80L))
@@ -704,9 +689,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.EndReached)
@@ -756,9 +740,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.OffsetShown(10L))
@@ -820,9 +803,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.EndReached)
@@ -866,9 +848,8 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = novelServices(library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(NovelReaderEvent.EndReached)
@@ -885,130 +866,4 @@ class NovelReaderViewModelTest {
                 assertEquals(1, content.novelPrefetchCalls.count { pair -> pair.first == "/c2" })
             }
         }
-
-    private fun seedChapters(
-        database: TachiDatabase,
-        workId: Long,
-        paths: List<String>,
-    ) {
-        paths.forEachIndexed { index, path ->
-            insertChapter(
-                database = database,
-                workId = workId,
-                path = path,
-                title = "Chapter ${index + 1}",
-                sourceOrder = (paths.size - 1 - index).toLong(),
-            )
-        }
-    }
-
-    private fun insertNovelWork(database: TachiDatabase): Long {
-        database.libraryQueries.insertWork(
-            source_id = 7L,
-            path = "/work",
-            title = "Work",
-            kind = MediaKind.NOVEL.name,
-            favorite = true,
-            artist = null,
-            author = null,
-            description = null,
-            status = 0,
-            thumbnail_url = null,
-            date_added = 0,
-            chapter_flags = 0,
-            viewer_flags = 0,
-        )
-
-        return database.libraryQueries
-            .workByKey(7L, "/work")
-            .executeAsOne()
-            .id
-    }
-
-    private fun insertChapter(
-        database: TachiDatabase,
-        workId: Long,
-        path: String,
-        title: String,
-        sourceOrder: Long,
-    ) {
-        database.libraryQueries.insertChapter(
-            work_id = workId,
-            path = path,
-            title = title,
-            source_order = sourceOrder,
-            position = 0,
-            read = false,
-            bookmarked = false,
-        )
-    }
-
-    private class RecordingContentLoader(
-        private val textsByChapter: Map<String, String> = emptyMap(),
-        private val prefetchNovelResult: suspend (String) -> Boolean = { true },
-        private val chapterDownloadedResult: (suspend (String) -> Boolean)? = null,
-    ) : ReaderContentLoader {
-        var isDownloaded: Boolean = false
-        var isOnline: Boolean = true
-        val novelPrefetchCalls = mutableListOf<Pair<String, ContentOrigin>>()
-        var chapterDownloadedChecks: Int = 0
-            private set
-        var networkAvailableChecks: Int = 0
-            private set
-
-        override suspend fun mangaPageNames(
-            key: WorkKey,
-            chapterPath: String,
-        ): ChapterContentResult<List<String>> = ChapterContentResult.Failed(ChapterContentFailure.UNSUPPORTED_SOURCE)
-
-        override suspend fun mangaPage(
-            key: WorkKey,
-            chapterPath: String,
-            name: String,
-        ): ChapterContentResult<ImageBitmap> = ChapterContentResult.Failed(ChapterContentFailure.UNSUPPORTED_SOURCE)
-
-        override suspend fun prefetchMangaPage(
-            key: WorkKey,
-            chapterPath: String,
-            name: String,
-        ) = Unit
-
-        override suspend fun novelText(
-            key: WorkKey,
-            chapterPath: String,
-        ): ChapterContentResult<String> = ChapterContentResult.Ready(textsByChapter[chapterPath] ?: "text")
-
-        override suspend fun isChapterDownloaded(
-            key: WorkKey,
-            chapterPath: String,
-        ): Boolean {
-            chapterDownloadedChecks += 1
-
-            val customResult = chapterDownloadedResult
-
-            return if (customResult != null) customResult(chapterPath) else isDownloaded
-        }
-
-        override suspend fun isNetworkAvailable(key: WorkKey): Boolean {
-            networkAvailableChecks += 1
-
-            return isOnline
-        }
-
-        override suspend fun prefetchMangaChapter(
-            key: WorkKey,
-            chapterPath: String,
-            origin: ContentOrigin,
-        ): Boolean = false
-
-        override suspend fun prefetchNovelChapter(
-            key: WorkKey,
-            chapterPath: String,
-            origin: ContentOrigin,
-        ): Boolean {
-            novelPrefetchCalls += chapterPath to origin
-
-            return prefetchNovelResult(chapterPath)
-        }
-    }
 }

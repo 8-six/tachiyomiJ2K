@@ -8,6 +8,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.feature.browse.BrowseDefaultDispatcher
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderIoDispatcher
+import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,11 @@ object CoroutineBindings {
     @Provides
     @MangaReaderIoDispatcher
     fun provideMangaReaderDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+    @Suppress("InjectDispatcher") // The novel reader reads and writes its preferences off the main thread.
+    @Provides
+    @NovelReaderIoDispatcher
+    fun provideNovelReaderDispatcher(): CoroutineDispatcher = Dispatchers.IO
 
     @Provides
     @SingleIn(AppScope::class)

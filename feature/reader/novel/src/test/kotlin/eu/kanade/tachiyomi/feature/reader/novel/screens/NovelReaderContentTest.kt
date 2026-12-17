@@ -2,17 +2,31 @@ package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
+import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_PAGER_TAG
+import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_SLIDER_TAG
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelJump
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,38 +43,112 @@ class NovelReaderContentTest {
 
     private val text = "The first paragraph.\n\nThe second paragraph."
 
-    private val longText = "Long paragraph line.\n".repeat(200)
+    private val longText =
+        (1..60).joinToString(separator = "\n\n") { index ->
+            "Paragraph $index. The rain kept falling on the old road while the travellers talked about the city."
+        }
 
     private val loaded =
         NovelReaderUiState(
             isLoading = false,
             title = "Book",
-            chapterTitle = "Chapter 1",
-            text = text,
+            chapters = listOf(NovelChapterText(path = "/c1", title = "Chapter 1", text = text)),
+            currentChapterPath = "/c1",
             hasPreviousChapter = false,
             hasNextChapter = true,
         )
 
+    private val reading =
+        loaded.copy(
+            chapters = listOf(NovelChapterText(path = "/c1", title = "Chapter 1", text = longText)),
+            offset = longText.length / 4L,
+            jump = NovelJump(chapterPath = "/c1", offset = longText.length / 4L, id = 1L),
+            isMenuVisible = true,
+        )
+
     @Test
-    fun textShowsWithTheChapterTitle() {
+    fun textShowsWithoutTheChrome() {
         show(loaded)
 
-        composeRule.onNodeWithText("Chapter 1").assertExists()
         composeRule.onNodeWithText(text, substring = true).assertExists()
+        composeRule.onNodeWithText("Chapter 1").assertDoesNotExist()
     }
 
     @Test
-    fun enabledChapterButtonsSendEvents() {
+    fun tappingTheTextTogglesTheMenu() {
         val events = mutableListOf<NovelReaderEvent>()
 
         show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithText("Next chapter").performClick()
-        composeRule.onNodeWithText("Previous chapter").assertIsNotEnabled()
+        composeRule.onNodeWithTag(NOVEL_READER_LIST_TAG).performTouchInput { click(center) }
+
+        assertTrue(NovelReaderEvent.MenuToggled in events)
+    }
+
+    @Test
+    fun chromeShowsTheChapterAndSendsEvents() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.copy(isMenuVisible = true), onEvent = { events += it })
+        composeRule.onNodeWithText("Chapter 1").assertExists()
+        composeRule.onNodeWithContentDescription("Next chapter").performClick()
+        composeRule.onNodeWithContentDescription("Previous chapter").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Reader settings").performClick()
+
+        assertTrue(NovelReaderEvent.NextChapterRequested in events)
+        assertTrue(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = true) in events)
+        assertTrue(NovelReaderEvent.PreviousChapterRequested !in events)
+    }
+
+    @Test
+    fun theSliderSelectsAProgress() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(reading, onEvent = { events += it })
+        composeRule.onNodeWithText("${reading.progressPercent}%").assertExists()
+        composeRule
+            .onNodeWithTag(NOVEL_READER_SLIDER_TAG)
+            .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> check(setProgress(0.5f)) }
 
         assertEquals(
-            listOf(NovelReaderEvent.NextChapterRequested),
-            events.filterIsInstance<NovelReaderEvent.NextChapterRequested>(),
+            NovelReaderEvent.ProgressSelected(0.5f),
+            events.filterIsInstance<NovelReaderEvent.ProgressSelected>().last(),
         )
+    }
+
+    @Test
+    fun theReadingModeMenuSelectsAMode() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.copy(isMenuVisible = true), onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Reading mode").performClick()
+        composeRule.onNodeWithText("Paged").performClick()
+
+        assertTrue(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.PAGED) in events)
+    }
+
+    @Test
+    fun thePagedModeTurnsPagesWithTaps() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(reading.copy(offset = 0L, jump = null, isMenuVisible = false).paged(), onEvent = { events += it })
+        composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { click(centerRight) }
+        composeRule.waitForIdle()
+
+        val shown = events.filterIsInstance<NovelReaderEvent.OffsetShown>().map { it.offset }
+
+        assertEquals(0L, shown.first())
+        assertTrue(shown.last() > 0L)
+        assertTrue(NovelReaderEvent.MenuToggled !in events)
+    }
+
+    @Test
+    fun aShortPagedChapterReportsThatItFits() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(loaded.paged(), onEvent = { events += it })
+        composeRule.waitForIdle()
+
+        assertEquals(1, events.count { it == NovelReaderEvent.ContentFitsViewport })
     }
 
     @Test
@@ -86,7 +174,6 @@ class NovelReaderContentTest {
     @Test
     fun changingTextFromShortToLongReportsViewportFitOnce() {
         val events = mutableListOf<NovelReaderEvent>()
-
         val textState = showText(initialText = text, onEvent = { events += it })
 
         composeRule.waitForIdle()
@@ -99,21 +186,6 @@ class NovelReaderContentTest {
     }
 
     @Test
-    fun changingTextToAnotherShortTextReportsViewportFitAgain() {
-        val events = mutableListOf<NovelReaderEvent>()
-
-        val textState = showText(initialText = text, onEvent = { events += it })
-
-        composeRule.waitForIdle()
-        assertEquals(1, events.count { it == NovelReaderEvent.ContentFitsViewport })
-
-        composeRule.runOnIdle { textState.value = "Another short chapter." }
-        composeRule.waitForIdle()
-
-        assertEquals(2, events.count { it == NovelReaderEvent.ContentFitsViewport })
-    }
-
-    @Test
     fun errorShowsItsMessage() {
         show(NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY))
 
@@ -122,14 +194,34 @@ class NovelReaderContentTest {
 
     @Test
     fun novelReaderLight() {
-        show(loaded)
+        show(reading)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "+night")
     fun novelReaderDark() {
-        show(loaded, darkTheme = true)
+        show(reading.withTheme(NovelReaderTheme.DARK), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun novelReaderFontScale() {
+        show(reading)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun novelReaderPortuguese() {
+        show(reading)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun novelReaderPagedSepia() {
+        show(reading.copy(isMenuVisible = false).withTheme(NovelReaderTheme.SEPIA).paged())
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -145,6 +237,12 @@ class NovelReaderContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    private fun chapter(text: String) = NovelChapterText(path = "/c1", title = "Chapter 1", text = text)
+
+    private fun NovelReaderUiState.paged() = copy(settings = settings.copy(seriesReadingMode = NovelReadingMode.PAGED))
+
+    private fun NovelReaderUiState.withTheme(theme: NovelReaderTheme) = copy(settings = settings.copy(theme = theme))
+
     private fun show(
         state: NovelReaderUiState,
         darkTheme: Boolean = false,
@@ -152,7 +250,7 @@ class NovelReaderContentTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                NovelReaderContent(state = state, onEvent = onEvent)
+                NovelReaderContent(state = state, onEvent = onEvent, onBack = {})
             }
         }
     }
@@ -165,7 +263,11 @@ class NovelReaderContentTest {
 
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
-                NovelReaderContent(state = loaded.copy(text = textState.value), onEvent = onEvent)
+                NovelReaderContent(
+                    state = loaded.copy(chapters = listOf(chapter(textState.value))),
+                    onEvent = onEvent,
+                    onBack = {},
+                )
             }
         }
 

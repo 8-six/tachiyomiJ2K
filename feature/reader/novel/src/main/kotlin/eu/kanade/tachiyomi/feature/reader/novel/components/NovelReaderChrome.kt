@@ -1,0 +1,280 @@
+package eu.kanade.tachiyomi.feature.reader.novel.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+
+const val NOVEL_READER_SLIDER_TAG = "novel_reader_slider"
+
+private val PercentWidth = 48.dp
+
+/** J2K's reader toolbar: back, the work's title and the open chapter. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun NovelReaderTopBar(
+    state: NovelReaderUiState,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
+        TopAppBar(
+            title = {
+                Column {
+                    Text(
+                        text = state.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = state.chapterTitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
+            navigationIcon = {
+                TachiIconButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.novel_reader_back),
+                    onClick = onBack,
+                )
+            },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+        )
+    }
+}
+
+/** J2K's bottom chrome: chapter buttons around the chapter progress, then the reading mode and settings. */
+@Composable
+internal fun NovelReaderBottomBar(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(
+            modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(spacing.small),
+            verticalArrangement = Arrangement.spacedBy(spacing.small),
+        ) {
+            ProgressRow(state = state, onEvent = onEvent)
+            ShortcutRow(state = state, onEvent = onEvent)
+        }
+    }
+}
+
+@Composable
+private fun ProgressRow(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(spacing.small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChapterButton(
+            painter = painterResource(R.drawable.ic_novel_skip_previous_24dp),
+            description = stringResource(R.string.novel_reader_previous_chapter),
+            isEnabled = state.isReady && state.hasPreviousChapter,
+            onClick = { onEvent(NovelReaderEvent.PreviousChapterRequested) },
+        )
+        Surface(
+            modifier = Modifier.weight(1f),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(spacing.small),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.novel_reader_percent, state.progressPercent),
+                    modifier = Modifier.widthIn(min = PercentWidth),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
+                ProgressSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
+            }
+        }
+
+        ChapterButton(
+            painter = painterResource(R.drawable.ic_novel_skip_next_24dp),
+            description = stringResource(R.string.novel_reader_next_chapter),
+            isEnabled = state.isReady && state.hasNextChapter,
+            onClick = { onEvent(NovelReaderEvent.NextChapterRequested) },
+        )
+    }
+}
+
+@Composable
+private fun ProgressSlider(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val description = stringResource(R.string.novel_reader_progress)
+    val length = state.text.length
+    val shown = if (length > 0) (state.offset.toFloat() / length).coerceIn(minimumValue = 0f, maximumValue = 1f) else 0f
+    val fraction by rememberUpdatedState(shown)
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val slider = remember { SliderState(shown) }
+
+    LaunchedEffect(slider) {
+        snapshotFlow { fraction }.collect { value -> slider.value = value }
+    }
+
+    // Like J2K's seekbar, the text follows the thumb while it is dragged.
+    Slider(
+        state = slider,
+        onValueChange = { value ->
+            slider.value = value
+            currentOnEvent(NovelReaderEvent.ProgressSelected(value))
+        },
+        modifier =
+            modifier
+                .sizeIn(minHeight = TachiTokens.TouchTarget)
+                .testTag(NOVEL_READER_SLIDER_TAG)
+                .semantics { contentDescription = description },
+        enabled = state.isReady && length > 0,
+    )
+}
+
+@Composable
+private fun ChapterButton(
+    painter: Painter,
+    description: String,
+    isEnabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        modifier = modifier.sizeIn(minWidth = TachiTokens.TouchTarget, minHeight = TachiTokens.TouchTarget),
+        enabled = isEnabled,
+    ) {
+        Icon(painter = painter, contentDescription = description)
+    }
+}
+
+@Composable
+private fun ShortcutRow(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    ) {
+        Row(horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            ReadingModeShortcut(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                TachiIconButton(
+                    icon = Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.novel_reader_settings),
+                    onClick = { onEvent(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = true)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReadingModeShortcut(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var isExpanded by remember { mutableStateOf(false) }
+    val series = state.settings.seriesReadingMode
+    val description = stringResource(R.string.novel_reader_reading_mode)
+
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        TextButton(
+            onClick = { isExpanded = true },
+            modifier =
+                Modifier.sizeIn(minHeight = TachiTokens.TouchTarget).semantics {
+                    contentDescription = description
+                },
+        ) {
+            Text(text = stringResource(state.settings.readingMode.labelRes()), maxLines = 1)
+            Icon(imageVector = Icons.Filled.ArrowDropDown, contentDescription = null)
+        }
+
+        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            (listOf(null) + NovelReadingMode.entries).forEach { mode ->
+                DropdownMenuItem(
+                    text = { Text(text = stringResource(mode.labelRes())) },
+                    onClick = {
+                        isExpanded = false
+                        onEvent(NovelReaderEvent.ReadingModeSelected(mode))
+                    },
+                    trailingIcon = {
+                        if (mode == series) Icon(imageVector = Icons.Filled.Check, contentDescription = null)
+                    },
+                )
+            }
+        }
+    }
+}

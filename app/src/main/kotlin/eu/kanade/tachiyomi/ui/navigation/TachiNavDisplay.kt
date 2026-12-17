@@ -374,6 +374,7 @@ private fun EntryProviderScope<NavKey>.detailEntries(
                         chapterPath = route.chapterPath,
                     )
                 },
+            onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
         )
     }

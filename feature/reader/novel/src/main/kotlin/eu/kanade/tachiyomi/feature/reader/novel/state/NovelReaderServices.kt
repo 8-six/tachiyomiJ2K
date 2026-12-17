@@ -1,0 +1,19 @@
+package eu.kanade.tachiyomi.feature.reader.novel.state
+
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderIoDispatcher
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import kotlinx.coroutines.CoroutineDispatcher
+
+/** What a novel reader session reads and writes beyond its own state. */
+@Inject
+data class NovelReaderServices(
+    val library: LibraryRepository,
+    val content: ReaderContentLoader,
+    val exitProgress: ReaderExitProgress,
+    val preferences: Preferences,
+    @param:NovelReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
+)

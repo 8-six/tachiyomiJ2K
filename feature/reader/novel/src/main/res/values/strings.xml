@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="novel_reader_back">Back</string>
+    <string name="novel_reader_previous_chapter">Previous chapter</string>
+    <string name="novel_reader_next_chapter">Next chapter</string>
+    <string name="novel_reader_progress">Chapter progress</string>
+    <!-- %1$d: how much of the chapter is read, from 0 to 100. -->
+    <string name="novel_reader_percent">%1$d%%</string>
+    <string name="novel_reader_settings">Reader settings</string>
+    <string name="novel_reader_retry">Retry</string>
+    <string name="novel_reader_reading_mode">Reading mode</string>
+    <string name="novel_reader_for_this_series">For this series</string>
+    <string name="novel_reader_mode_default">Default</string>
+    <string name="novel_reader_mode_continuous">Continuous</string>
+    <string name="novel_reader_mode_chapter">One chapter</string>
+    <string name="novel_reader_mode_paged">Paged</string>
+    <string name="novel_reader_page_animation">Animate page turns</string>
+    <string name="novel_reader_theme">Theme</string>
+    <string name="novel_reader_theme_light">Light</string>
+    <string name="novel_reader_theme_sepia">Sepia</string>
+    <string name="novel_reader_theme_dark">Dark</string>
+    <string name="novel_reader_theme_black">Black</string>
+    <string name="novel_reader_theme_custom">Custom</string>
+    <!-- Sample text drawn in each reading theme's colors. -->
+    <string name="novel_reader_theme_sample">Aa</string>
+    <string name="novel_reader_background">Background</string>
+    <string name="novel_reader_text_color">Text color</string>
+    <string name="novel_reader_text_color_auto">Automatic</string>
+    <!-- %1$d: position of the color in the list, from 1. -->
+    <string name="novel_reader_color">Color %1$d</string>
+    <string name="novel_reader_font">Font</string>
+    <string name="novel_reader_font_system">System</string>
+    <string name="novel_reader_font_serif">Serif</string>
+    <string name="novel_reader_font_monospace">Monospace</string>
+    <string name="novel_reader_font_nunito">Nunito</string>
+    <string name="novel_reader_text_size">Text size</string>
+    <!-- %1$d: text size in scaled pixels. -->
+    <string name="novel_reader_text_size_value">%1$d sp</string>
+    <string name="novel_reader_line_height">Line height</string>
+    <!-- %1$.1f: line height as a multiple of the text size. -->
+    <string name="novel_reader_line_height_value">%1$.1f×</string>
+    <string name="novel_reader_letter_spacing">Letter spacing</string>
+    <!-- %1$.2f: spacing in em, the width of the letter M. -->
+    <string name="novel_reader_letter_spacing_value">%1$.2f em</string>
+    <string name="novel_reader_indent">Paragraph indent</string>
+    <!-- %1$.1f: indent in em, the width of the letter M. -->
+    <string name="novel_reader_indent_value">%1$.1f em</string>
+    <string name="novel_reader_horizontal_margin">Side margins</string>
+    <string name="novel_reader_vertical_margin">Top and bottom margins</string>
+    <!-- %1$d: margin in density-independent pixels. -->
+    <string name="novel_reader_margin_value">%1$d dp</string>
+    <string name="novel_reader_alignment">Alignment</string>
+    <string name="novel_reader_align_left">Left</string>
+    <string name="novel_reader_align_center">Center</string>
+    <string name="novel_reader_align_right">Right</string>
+    <string name="novel_reader_align_justify">Justify</string>
+</resources>

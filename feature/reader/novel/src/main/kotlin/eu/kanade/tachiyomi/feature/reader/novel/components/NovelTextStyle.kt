@@ -1,0 +1,77 @@
+package eu.kanade.tachiyomi.feature.reader.novel.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextAlign
+import eu.kanade.tachiyomi.core.designsystem.R as DesignR
+
+private const val TENTHS = 10f
+private const val HUNDREDTHS = 100f
+
+private val NunitoFamily = FontFamily(Font(DesignR.font.nunito_variable))
+
+internal fun NovelReaderSettings.paper(): NovelPaper =
+    when (theme) {
+        NovelReaderTheme.LIGHT -> {
+            NovelPapers.Light
+        }
+
+        NovelReaderTheme.SEPIA -> {
+            NovelPapers.Sepia
+        }
+
+        NovelReaderTheme.DARK -> {
+            NovelPapers.Dark
+        }
+
+        NovelReaderTheme.BLACK -> {
+            NovelPapers.Black
+        }
+
+        NovelReaderTheme.CUSTOM -> {
+            val background = Color(customBackground)
+
+            NovelPaper(
+                background = background,
+                text = if (customText == 0) NovelPapers.textFor(background) else Color(customText),
+            )
+        }
+    }
+
+internal fun NovelFont.family(): FontFamily =
+    when (this) {
+        NovelFont.SYSTEM -> FontFamily.Default
+        NovelFont.SERIF -> FontFamily.Serif
+        NovelFont.MONOSPACE -> FontFamily.Monospace
+        NovelFont.NUNITO -> NunitoFamily
+    }
+
+internal fun NovelReaderSettings.textStyle(color: Color): TextStyle =
+    TextStyle(
+        color = color,
+        fontFamily = font.family(),
+        fontSize = textSize.sp,
+        lineHeight = (lineHeightTenths / TENTHS).em,
+        letterSpacing = (letterSpacing / HUNDREDTHS).em,
+        textAlign = alignment.textAlign(),
+        textIndent = TextIndent(firstLine = (indentTenths / TENTHS).em),
+    )
+
+private fun NovelTextAlign.textAlign(): TextAlign =
+    when (this) {
+        NovelTextAlign.LEFT -> TextAlign.Left
+        NovelTextAlign.CENTER -> TextAlign.Center
+        NovelTextAlign.RIGHT -> TextAlign.Right
+        NovelTextAlign.JUSTIFY -> TextAlign.Justify
+    }

@@ -1,0 +1,205 @@
+package eu.kanade.tachiyomi.feature.extensions.state
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.logging.Level
+import java.util.logging.Logger
+
+/**
+ * J2K's extension sheet (`ExtensionBottomPresenter`): the grouped list, installs and updates with their steps, Update
+ * all, trust, and reading the repositories again.
+ */
+@Inject
+@Suppress("TooGenericExceptionCaught") // A failed catalog call becomes a snackbar instead of a crash.
+class ExtensionsViewModel(
+    private val catalog: ExtensionsCatalog,
+    private val preferences: Preferences,
+) : ViewModel() {
+    private val _state = MutableStateFlow(ExtensionsUiState())
+    private val search = MutableStateFlow(Search())
+    private val logger = Logger.getLogger(ExtensionsViewModel::class.java.name)
+
+    val state: StateFlow<ExtensionsUiState> = _state.asStateFlow()
+
+    // J2K reads the repositories each time the sheet opens, so the list starts fresh.
+    init {
+        watch()
+        refresh()
+    }
+
+    fun onEvent(event: ExtensionsEvent) {
+        when (event) {
+            is ExtensionsEvent.QueryChanged -> {
+                search.update { current -> current.copy(query = event.query) }
+                _state.update { state -> state.copy(query = event.query) }
+            }
+
+            is ExtensionsEvent.KindPicked -> {
+                search.update { current -> current.copy(kind = event.kind) }
+                _state.update { state -> state.copy(kind = event.kind) }
+            }
+
+            is ExtensionsEvent.OrderPicked -> {
+                preferences.installedExtensionsOrder().set(event.order.value)
+            }
+
+            is ExtensionsEvent.Install -> {
+                install(event.extension)
+            }
+
+            ExtensionsEvent.UpdateAll -> {
+                _state.value.sections
+                    .filterIsInstance<ExtensionSection.Updates>()
+                    .flatMap { section -> section.items }
+                    .forEach(::install)
+            }
+
+            is ExtensionsEvent.Trust -> {
+                trust(event.extension)
+            }
+
+            ExtensionsEvent.Refreshed -> {
+                refresh()
+            }
+
+            ExtensionsEvent.MessageShown -> {
+                _state.update { state -> state.copy(message = null) }
+            }
+        }
+    }
+
+    private fun watch() {
+        val filters =
+            combine(
+                flow = search,
+                flow2 = preferences.enabledLanguages().changes(),
+                flow3 = preferences.showNsfwSources().changes(),
+                flow4 = preferences.installedExtensionsOrder().changes(),
+            ) { current, languages, isShowingNsfw, order ->
+                ExtensionListFilter(
+                    query = current.query,
+                    kind = current.kind,
+                    enabledLanguages = languages,
+                    isShowingNsfw = isShowingNsfw,
+                    order = InstalledOrder.fromStored(order),
+                )
+            }
+
+        viewModelScope.launch {
+            combine(flow = catalog.extensions, flow2 = filters) { extensions, filter ->
+                Listed(
+                    sections = ExtensionSections.build(extensions = extensions, filter = filter),
+                    isShowingKinds = extensions.map { extension -> extension.kind }.distinct().size > 1,
+                )
+            }.catch { error ->
+                logger.log(Level.WARNING, "The extension list failed to load", error)
+                emit(Listed())
+            }.collect { listed ->
+                _state.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        sections = listed.sections,
+                        isShowingKinds = listed.isShowingKinds,
+                    )
+                }
+            }
+        }
+    }
+
+    // A second tap while one runs does nothing; a failed install keeps its error until it is tried again.
+    private fun install(extension: ExtensionInfo) {
+        if (_state.value.steps[extension.id]?.isWorking == true) return
+
+        setStep(id = extension.id, step = InstallStep.PENDING)
+
+        viewModelScope.launch {
+            var last: InstallStep = InstallStep.PENDING
+
+            try {
+                catalog.install(extension.id).collect { step ->
+                    last = step
+                    setStep(id = extension.id, step = step)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Installing ${extension.id} failed", e)
+                last = InstallStep.ERROR
+            }
+
+            if (last == InstallStep.INSTALLED) {
+                setStep(id = extension.id, step = null)
+            } else {
+                setStep(id = extension.id, step = InstallStep.ERROR)
+                _state.update { state -> state.copy(message = ExtensionsMessage.InstallFailed(extension.name)) }
+            }
+        }
+    }
+
+    private fun trust(extension: ExtensionInfo) {
+        viewModelScope.launch {
+            try {
+                catalog.trust(extension.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Trusting ${extension.id} failed", e)
+                _state.update { state -> state.copy(message = ExtensionsMessage.TrustFailed(extension.name)) }
+            }
+        }
+    }
+
+    private fun refresh() {
+        if (_state.value.isRefreshing) return
+
+        _state.update { state -> state.copy(isRefreshing = true) }
+
+        viewModelScope.launch {
+            val failed =
+                try {
+                    catalog.refresh()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logger.log(Level.WARNING, "Reading the repositories failed", e)
+                    1
+                }
+
+            _state.update { state ->
+                state.copy(
+                    isRefreshing = false,
+                    message = if (failed > 0) ExtensionsMessage.RepositoriesFailed(failed) else state.message,
+                )
+            }
+        }
+    }
+
+    private fun setStep(
+        id: String,
+        step: InstallStep?,
+    ) {
+        _state.update { state ->
+            state.copy(steps = if (step == null) state.steps - id else state.steps + (id to step))
+        }
+    }
+
+    private data class Search(
+        val query: String = "",
+        val kind: KindFilter = KindFilter.ALL,
+    )
+
+    private data class Listed(
+        val sections: List<ExtensionSection> = emptyList(),
+        val isShowingKinds: Boolean = false,
+    )
+}

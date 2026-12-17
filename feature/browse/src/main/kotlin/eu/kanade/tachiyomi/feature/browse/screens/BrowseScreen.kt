@@ -54,6 +54,7 @@ fun BrowseScreen(
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
+    onExtensionsClick: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -67,6 +68,7 @@ fun BrowseScreen(
         onLocalFoldersClick = onLocalFoldersClick,
         onSourceSettingsClick = onSourceSettingsClick,
         onGlobalSearch = onGlobalSearch,
+        onExtensionsClick = onExtensionsClick,
     )
 }
 
@@ -83,6 +85,7 @@ fun BrowseContent(
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
+    onExtensionsClick: (() -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -122,6 +125,7 @@ fun BrowseContent(
                         onGroupingClick = { onEvent(BrowseEvent.GroupingToggled) },
                         onSettingsClick = onSettingsClick,
                         onLocalFoldersClick = onLocalFoldersClick,
+                        onExtensionsClick = onExtensionsClick,
                     )
                 },
             )

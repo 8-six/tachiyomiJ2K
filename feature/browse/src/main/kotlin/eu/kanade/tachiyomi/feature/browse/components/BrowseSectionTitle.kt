@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.domain.browse.BrowseSection
 import eu.kanade.tachiyomi.feature.browse.R
-import java.util.Locale
 
 private const val ALL_LANGUAGES = "all"
 private const val OTHER_LANGUAGE = "other"
@@ -37,16 +37,3 @@ internal fun languageTitle(code: String): String =
 @ReadOnlyComposable
 private fun repositoryTitle(url: String?): String =
     url?.substringAfter(URL_SCHEME_SEPARATOR) ?: stringResource(R.string.browse_section_unknown_repository)
-
-// "en" reads as "English" in the app language; an unknown tag stays as it is.
-private fun languageName(
-    languageTag: String,
-    displayLocale: Locale,
-): String {
-    val name = Locale.forLanguageTag(languageTag).getDisplayName(displayLocale)
-
-    return name
-        .takeIf { displayName -> displayName.isNotBlank() && displayName != languageTag }
-        ?.replaceFirstChar { first -> first.titlecase(displayLocale) }
-        ?: languageTag
-}

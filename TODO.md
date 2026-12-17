@@ -678,7 +678,14 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### D4 — Extensões, plugins LNReader e repositórios (UI)
 
-- **Status:** pendente
+- **Status:** em execução. Feito: fatia (a) lista, com `:feature:extensions`, `ExtensionsRoute`
+  aberto pelo menu do Explorar (D-178), grupos do J2K (atualizações, instaladas, por idioma),
+  ordenação `installed_extensions_order`, busca, chip de tipo, filtro NSFW/idioma,
+  instalar/atualizar/Atualizar tudo/confiar/tentar novamente com etapas, plugins LNReader na mesma
+  lista, releitura dos repositórios ao abrir; testes `ExtensionSectionsTest`,
+  `ExtensionsViewModelTest`, `ExtensionsContentTest`, `ExtensionsScreenshotTest`,
+  `ExtensionCatalogMapperTest`. Falta: detalhes (remover, desconfiar, avisos, fontes), repositórios,
+  modo de instalação, aparelho.
 - **Needs:** A2, A3, A6, D1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:extensions` (§4.7) com

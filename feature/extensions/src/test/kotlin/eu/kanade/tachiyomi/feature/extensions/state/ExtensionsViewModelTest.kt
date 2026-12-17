@@ -1,0 +1,168 @@
+package eu.kanade.tachiyomi.feature.extensions.state
+
+import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.RegisterExtension
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ExtensionsViewModelTest {
+    @RegisterExtension
+    @JvmField
+    val main = MainDispatcherExtension()
+
+    private val mangaDex = extension("MangaDex", ExtensionState.HAS_UPDATE, lang = "all")
+    private val komga = extension("Komga", ExtensionState.HAS_UPDATE, lang = "all")
+    private val bato = extension("Bato.to", ExtensionState.INSTALLED, lang = "all")
+    private val rogue = extension("Rogue", ExtensionState.UNTRUSTED)
+    private val webtoons = extension("Webtoons")
+    private val catalog = FakeExtensionsCatalog(listOf(mangaDex, komga, bato, rogue, webtoons))
+    private val store = FakePreferenceStore()
+    private val preferences =
+        Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false)).apply {
+            enabledLanguages().set(setOf("all", "en"))
+        }
+
+    @Test
+    fun `the catalog fills the sections`() =
+        withViewModel { viewModel ->
+            val state = viewModel.state.value
+
+            assertFalse(state.isLoading)
+            assertEquals(listOf("updates", "installed", "available:en"), state.sections.map { section -> section.key })
+            assertFalse(state.isShowingKinds)
+            assertEquals(1, catalog.refreshes)
+            assertFalse(state.isRefreshing)
+        }
+
+    @Test
+    fun `a novel plugin shows the kind chips and the kind filters the list`() =
+        withViewModel { viewModel ->
+            catalog.list.value = catalog.list.value + extension("Royal Road", kind = ExtensionKind.NOVEL)
+            advanceUntilIdle()
+            assertTrue(viewModel.state.value.isShowingKinds)
+
+            viewModel.onEvent(ExtensionsEvent.KindPicked(KindFilter.NOVEL))
+            advanceUntilIdle()
+
+            assertEquals(KindFilter.NOVEL, viewModel.state.value.kind)
+            val names =
+                viewModel.state.value.sections
+                    .flatMap { section -> section.items }
+                    .map { item -> item.name }
+
+            assertEquals(listOf("Royal Road"), names)
+        }
+
+    @Test
+    fun `the query filters the list`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.QueryChanged("web"))
+            advanceUntilIdle()
+
+            assertEquals("web", viewModel.state.value.query)
+            assertEquals(
+                listOf(webtoons),
+                viewModel.state.value.sections
+                    .flatMap { it.items },
+            )
+        }
+
+    @Test
+    fun `picking an order saves it and resorts the installed group`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.OrderPicked(InstalledOrder.RECENTLY_INSTALLED))
+            advanceUntilIdle()
+
+            assertEquals(InstalledOrder.RECENTLY_INSTALLED.value, preferences.installedExtensionsOrder().get())
+            val installed =
+                viewModel.state.value.sections
+                    .first { it is ExtensionSection.Installed }
+
+            assertEquals(InstalledOrder.RECENTLY_INSTALLED, (installed as ExtensionSection.Installed).order)
+        }
+
+    @Test
+    fun `an install that finishes clears its step`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.Install(webtoons))
+            advanceUntilIdle()
+
+            assertEquals(listOf(webtoons.id), catalog.installed)
+            assertNull(viewModel.state.value.steps[webtoons.id])
+        }
+
+    @Test
+    fun `a failed install keeps its error and reports it`() =
+        withViewModel { viewModel ->
+            catalog.steps = listOf(InstallStep.DOWNLOADING, InstallStep.ERROR)
+            viewModel.onEvent(ExtensionsEvent.Install(webtoons))
+            advanceUntilIdle()
+
+            assertEquals(InstallStep.ERROR, viewModel.state.value.steps[webtoons.id])
+            assertEquals(ExtensionsMessage.InstallFailed("Webtoons"), viewModel.state.value.message)
+
+            viewModel.onEvent(ExtensionsEvent.MessageShown)
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
+    fun `an install that throws ends in an error`() =
+        withViewModel { viewModel ->
+            catalog.isInstallThrowing = true
+            viewModel.onEvent(ExtensionsEvent.Install(webtoons))
+            advanceUntilIdle()
+
+            assertEquals(InstallStep.ERROR, viewModel.state.value.steps[webtoons.id])
+        }
+
+    @Test
+    fun `update all installs every pending update`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+            advanceUntilIdle()
+
+            assertEquals(setOf(mangaDex.id, komga.id), catalog.installed.toSet())
+        }
+
+    @Test
+    fun `trust reaches the catalog and a failure is reported`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.Trust(rogue))
+            advanceUntilIdle()
+            assertEquals(listOf(rogue.id), catalog.trusted)
+
+            catalog.isTrustFailing = true
+            viewModel.onEvent(ExtensionsEvent.Trust(rogue))
+            advanceUntilIdle()
+            assertEquals(ExtensionsMessage.TrustFailed("Rogue"), viewModel.state.value.message)
+        }
+
+    @Test
+    fun `a refresh reports the repositories that failed`() =
+        withViewModel { viewModel ->
+            catalog.failedRepositories = 2
+            viewModel.onEvent(ExtensionsEvent.Refreshed)
+            advanceUntilIdle()
+
+            assertFalse(viewModel.state.value.isRefreshing)
+            assertEquals(ExtensionsMessage.RepositoriesFailed(2), viewModel.state.value.message)
+        }
+
+    private fun withViewModel(block: suspend TestScope.(ExtensionsViewModel) -> Unit) =
+        runTest(main.testDispatcher) {
+            val viewModel = ExtensionsViewModel(catalog = catalog, preferences = preferences)
+
+            advanceUntilIdle()
+            block(viewModel)
+        }
+}

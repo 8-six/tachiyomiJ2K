@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_EXTENSIONS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
@@ -231,6 +232,18 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `the extensions entry opens the extension list`() {
+        var isExtensionsOpened = false
+
+        show(loaded, onExtensionsClick = { isExtensionsOpened = true })
+
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_EXTENSIONS_TAG).performClick()
+
+        assertTrue(isExtensionsOpened)
+    }
+
+    @Test
     fun `a long press offers the pin and the settings of a configurable source`() {
         val events = mutableListOf<BrowseEvent>()
         val configured = mutableListOf<Long>()
@@ -276,6 +289,7 @@ class BrowseContentTest {
         onSettingsClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
+        onExtensionsClick: (() -> Unit)? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -287,6 +301,7 @@ class BrowseContentTest {
                     onSettingsClick = onSettingsClick,
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
+                    onExtensionsClick = onExtensionsClick,
                 )
             }
         }

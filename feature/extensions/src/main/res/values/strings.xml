@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extensions_title">Extensions</string>
+    <string name="extensions_back">Back</string>
+    <string name="extensions_search">Search extensions…</string>
+    <string name="extensions_search_clear">Clear search</string>
+    <string name="extensions_refresh">Refresh</string>
+    <string name="extensions_kind_all">All</string>
+    <string name="extensions_kind_manga">Manga</string>
+    <string name="extensions_kind_novel">Novel</string>
+    <plurals name="extensions_updates_pending">
+        <item quantity="one">%d update pending</item>
+        <item quantity="other">%d updates pending</item>
+    </plurals>
+    <string name="extensions_installed">Installed</string>
+    <string name="extensions_other">Other</string>
+    <string name="extensions_all_languages">All</string>
+    <string name="extensions_update_all">Update all</string>
+    <string name="extensions_sort_by">Sort by</string>
+    <string name="extensions_order_name">Name</string>
+    <string name="extensions_order_recently_updated">Recently updated</string>
+    <string name="extensions_order_recently_installed">Recently installed</string>
+    <string name="extensions_order_language">Language</string>
+    <string name="extensions_install">Install</string>
+    <string name="extensions_update">Update</string>
+    <string name="extensions_trust">Trust</string>
+    <string name="extensions_retry">Retry</string>
+    <string name="extensions_pending">Pending</string>
+    <string name="extensions_downloading">Downloading</string>
+    <string name="extensions_installing">Installing</string>
+    <string name="extensions_obsolete">Obsolete</string>
+    <string name="extensions_untrusted">Untrusted</string>
+    <string name="extensions_nsfw">18+</string>
+    <string name="extensions_plugin">LNReader plugin</string>
+    <string name="extensions_empty">No extensions found</string>
+    <plurals name="extensions_repositories_failed">
+        <item quantity="one">%d repository could not be read</item>
+        <item quantity="other">%d repositories could not be read</item>
+    </plurals>
+    <string name="extensions_install_failed">Could not install %1$s</string>
+    <string name="extensions_trust_failed">Could not trust %1$s</string>
+</resources>

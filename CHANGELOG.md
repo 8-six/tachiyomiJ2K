@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Extensions, J2K style: Extensions in the Browse menu lists pending updates with Update all, the
+  installed extensions with J2K's sort menu, then the available ones by language. Each row installs,
+  updates, trusts or retries in place and shows its download and install step. LNReader plugins sit
+  in the same list behind a type chip, and the repositories are read again when the list opens.
 - Tracking, J2K style: the details header shows Tracking or Tracked with how many trackers link the
   work, and its sheet has one card per tracker for status, chapters, score and reading dates, with
   search and link, private tracking, open in browser, copy link and remove. Settings > Tracking

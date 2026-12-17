@@ -22,15 +22,17 @@ import eu.kanade.tachiyomi.feature.browse.R
 const val BROWSE_MORE_TAG = "browse_more_action"
 const val BROWSE_GROUPING_TAG = "browse_grouping_action"
 const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
+const val BROWSE_EXTENSIONS_TAG = "browse_extensions_action"
 const val BROWSE_SETTINGS_TAG = "browse_settings_action"
 
-/** The overflow at the end of the search pill: grouping, local folders and settings. */
+/** The overflow at the end of the search pill: grouping, extensions, local folders and settings. */
 @Composable
 internal fun BrowseOverflowMenu(
     isGroupedByRepository: Boolean,
     onGroupingClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onLocalFoldersClick: (() -> Unit)?,
+    onExtensionsClick: (() -> Unit)? = null,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -57,6 +59,17 @@ internal fun BrowseOverflowMenu(
                 },
                 modifier = Modifier.testTag(BROWSE_GROUPING_TAG),
             )
+
+            if (onExtensionsClick != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.browse_extensions)) },
+                    onClick = {
+                        isExpanded = false
+                        onExtensionsClick()
+                    },
+                    modifier = Modifier.testTag(BROWSE_EXTENSIONS_TAG),
+                )
+            }
 
             if (onLocalFoldersClick != null) {
                 DropdownMenuItem(

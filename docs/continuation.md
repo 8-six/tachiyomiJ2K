@@ -39,9 +39,8 @@ pendente por decisão do owner.
 
 Em execução na PR, com o que falta no `TODO.md` de cada uma:
 
-- **B6:** fecha com o CI verde da PR. O run do commit `88946b836` passou em tudo, menos no limite de
-  tamanho do APK universal (19.570 KiB para 19.456 KiB); os ícones do launcher viraram WebP
-  (`4af3d450f`), cerca de 478 KiB a menos.
+- **B6:** fecha com o CI verde da PR. O único vermelho era o limite de tamanho do APK universal
+  (20.104 KiB); o owner fixou o limite em 64 MiB (`bbe9fe49e`). Confira o CI do último push.
 - **C2:** fatias (a) regras e controles de capítulos e (b) cabeçalho J2K feitas; faltam seleção em
   massa de capítulos, recomendadas, ganchos de tracking e de fontes mescladas, exportar EPUB (C8) e
   aparelho.
@@ -52,11 +51,13 @@ Em execução na PR, com o que falta no `TODO.md` de cada uma:
 - **E2:** sheet de tracking nos Detalhes e Configurações > Tracking; faltam a tela de detalhes do
   tracker, recomendações e aparelho.
 - **D3:** busca global e busca por gênero no cabeçalho; falta aparelho.
+- **D4:** fatia (a), a lista de extensões e plugins LNReader, aberta por Extensões no menu do
+  Explorar (D-178); faltam detalhes, repositórios, modo de instalação e aparelho.
 - **D1, D2:** fontes, configurações, pastas locais SAF e navegação dentro da fonte; falta aparelho.
 
 Nenhum trabalho fora da PR no momento (sem branches `wip/` pendentes).
 
-Pendentes, na ordem sugerida: C4, C5, C8 e C9; D4–D8; E3–E9; F1–F5.
+Pendentes, na ordem sugerida: C4, C5, C8 e C9; D5–D8; E3–E9; F1–F5.
 
 ## Como verificar
 
@@ -73,5 +74,5 @@ Pendentes, na ordem sugerida: C4, C5, C8 e C9; D4–D8; E3–E9; F1–F5.
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-177. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-178. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

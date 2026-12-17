@@ -14,6 +14,8 @@ import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourceSettingsScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
+import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
+import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
 
 internal fun EntryProviderScope<NavKey>.browseEntries(
     graph: AppGraph,
@@ -33,6 +35,15 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.add(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+            onExtensionsClick = { backStack.add(ExtensionsRoute) },
+        )
+    }
+
+    entry<ExtensionsRoute> {
+        ExtensionsScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 

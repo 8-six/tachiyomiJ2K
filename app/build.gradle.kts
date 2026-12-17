@@ -110,6 +110,7 @@ dependencies {
     implementation(projects.core.preferences)
     implementation(projects.feature.browse)
     implementation(projects.feature.downloads)
+    implementation(projects.feature.extensions)
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
     implementation(projects.feature.migration)

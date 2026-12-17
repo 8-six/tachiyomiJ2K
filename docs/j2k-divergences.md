@@ -2541,6 +2541,16 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `GlobalSearchCoordinatorTest`, `GlobalSearchViewModelTest`,
   `GlobalSearchScreenshotTest`.
 
+### D-178 Extensions open as a screen from the Browse menu
+
+- **J2K**: the extension list is a bottom sheet under the Browse tab, which slides up over the
+  sources.
+- **Tachi**: the list opens as its own screen from Extensions in the Browse menu. It keeps J2K's
+  groups, sort menu, Update all, Trust and Retry, and adds a type chip for LNReader plugins.
+- **Why**: a screen keeps the source list's scrolling and search apart from the extension list's;
+  the sheet can come back once the details and repository screens of D4 exist.
+- **Evidence**: `ExtensionsContentTest`, `ExtensionsScreenshotTest`, `BrowseContentTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

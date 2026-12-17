@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extensions_title">Extensões</string>
+    <string name="extensions_back">Voltar</string>
+    <string name="extensions_search">Pesquisar extensões…</string>
+    <string name="extensions_search_clear">Limpar pesquisa</string>
+    <string name="extensions_refresh">Atualizar lista</string>
+    <string name="extensions_kind_all">Todos</string>
+    <string name="extensions_kind_manga">Mangá</string>
+    <string name="extensions_kind_novel">Novel</string>
+    <plurals name="extensions_updates_pending">
+        <item quantity="one">%d atualização pendente</item>
+        <item quantity="many">%d atualizações pendentes</item>
+        <item quantity="other">%d atualizações pendentes</item>
+    </plurals>
+    <string name="extensions_installed">Instaladas</string>
+    <string name="extensions_other">Outro</string>
+    <string name="extensions_all_languages">Todos</string>
+    <string name="extensions_update_all">Atualizar tudo</string>
+    <string name="extensions_sort_by">Ordenar por</string>
+    <string name="extensions_order_name">Nome</string>
+    <string name="extensions_order_recently_updated">Atualizado recentemente</string>
+    <string name="extensions_order_recently_installed">Instalado recentemente</string>
+    <string name="extensions_order_language">Idioma</string>
+    <string name="extensions_install">Instalar</string>
+    <string name="extensions_update">Atualizar</string>
+    <string name="extensions_trust">Confiar</string>
+    <string name="extensions_retry">Tentar novamente</string>
+    <string name="extensions_pending">Pendente</string>
+    <string name="extensions_downloading">Baixando</string>
+    <string name="extensions_installing">Instalando</string>
+    <string name="extensions_obsolete">Obsoleta</string>
+    <string name="extensions_untrusted">Não confiável</string>
+    <string name="extensions_nsfw">+18</string>
+    <string name="extensions_plugin">Plugin LNReader</string>
+    <string name="extensions_empty">Nenhuma extensão encontrada</string>
+    <plurals name="extensions_repositories_failed">
+        <item quantity="one">%d repositório não pôde ser lido</item>
+        <item quantity="many">%d repositórios não puderam ser lidos</item>
+        <item quantity="other">%d repositórios não puderam ser lidos</item>
+    </plurals>
+    <string name="extensions_install_failed">Não foi possível instalar %1$s</string>
+    <string name="extensions_trust_failed">Não foi possível confiar em %1$s</string>
+</resources>

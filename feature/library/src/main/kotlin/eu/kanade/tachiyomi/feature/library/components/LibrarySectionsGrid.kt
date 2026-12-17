@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -34,42 +35,52 @@ private val GridPadding = 4.dp
  * The library sections as the J2K list, uniform grid or staggered grid. Each section starts with
  * its header across the full width, and a folded section shows only its header.
  */
+@Suppress("LongParameterList") // Model, callbacks, scroll state and padding are separate stable inputs.
 @Composable
 internal fun LibrarySectionsGrid(
     model: LibraryGridModel,
     onEntryClick: (WorkKey) -> Unit,
     onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
+    scroller: LibraryScroller = rememberLibraryScroller(),
     contentPadding: PaddingValues = PaddingValues(GridPadding),
 ) {
     val display = model.display
     val gridModifier = modifier.testTag(LIBRARY_GRID_TAG)
-    val items =
-        LibraryGridItems(
-            model = model,
-            onEntryClick = onEntryClick,
-            onEvent = onEvent,
-        )
+    val items = remember(model, onEntryClick, onEvent) { LibraryGridItems(model, onEntryClick, onEvent) }
+    val kind = model.scrollKind()
 
-    when {
-        display.layout == LibraryLayout.LIST -> {
-            LazyColumn(modifier = gridModifier, contentPadding = contentPadding) {
+    SideEffect { scroller.kind = kind }
+
+    when (kind) {
+        LibraryScrollKind.LIST -> {
+            LazyColumn(modifier = gridModifier, state = scroller.list, contentPadding = contentPadding) {
                 items.listContent(this)
             }
         }
 
-        display.isStaggeredGrid && !display.isUniformGrid -> {
+        LibraryScrollKind.STAGGERED -> {
             val columns = remember(display.gridSize) { LibraryStaggeredCells(display.gridSize) }
 
-            LazyVerticalStaggeredGrid(columns = columns, modifier = gridModifier, contentPadding = contentPadding) {
+            LazyVerticalStaggeredGrid(
+                columns = columns,
+                modifier = gridModifier,
+                state = scroller.staggered,
+                contentPadding = contentPadding,
+            ) {
                 items.staggeredContent(this)
             }
         }
 
-        else -> {
+        LibraryScrollKind.GRID -> {
             val columns = remember(display.gridSize) { LibraryGridCells(display.gridSize) }
 
-            LazyVerticalGrid(columns = columns, modifier = gridModifier, contentPadding = contentPadding) {
+            LazyVerticalGrid(
+                columns = columns,
+                modifier = gridModifier,
+                state = scroller.grid,
+                contentPadding = contentPadding,
+            ) {
                 items.gridContent(this)
             }
         }

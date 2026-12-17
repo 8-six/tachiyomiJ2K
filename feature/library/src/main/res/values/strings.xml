@@ -46,4 +46,12 @@
     <string name="library_clear_filters">Clear filters</string>
     <string name="library_browse">Browse</string>
     <string name="library_more_options">More options</string>
+    <string name="library_search">Search</string>
+    <string name="library_search_hint">Search title, tags, source</string>
+    <string name="library_search_close">Close search</string>
+    <string name="library_search_clear">Clear</string>
+    <string name="library_previous_category">Previous category</string>
+    <string name="library_next_category">Next category</string>
+    <string name="library_categories">Categories</string>
+    <string name="library_title_novels">Novels</string>
 </resources>

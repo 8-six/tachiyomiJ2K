@@ -3,13 +3,19 @@ package eu.kanade.tachiyomi.feature.library.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -32,6 +38,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLoadError
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,7 +85,7 @@ class LibraryContentTest {
 
         show(loaded, onEntryClick = { clicked += it })
 
-        composeRule.onNodeWithText("Reading").assertExists()
+        composeRule.onNode(hasText("Reading") and isHeading()).assertExists()
         composeRule.onNodeWithText("Default").assertExists()
         composeRule.onNodeWithContentDescription("Blue Period, Tsubasa Yamaguchi, 12 unread").performClick()
 
@@ -90,7 +97,7 @@ class LibraryContentTest {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithText("Reading").performClick()
+        composeRule.onNode(hasText("Reading") and isHeading()).performClick()
 
         assertEquals(listOf(LibraryEvent.CategoryCollapsedToggled(4L)), events)
     }
@@ -136,7 +143,64 @@ class LibraryContentTest {
         composeRule.onNodeWithText("No matches found for your current filters").assertExists()
         composeRule.onNodeWithText("Clear filters").performClick()
 
-        assertEquals(listOf(LibraryEvent.SearchCleared, LibraryEvent.FilterReset), events)
+        composeRule.waitForIdle()
+
+        assertTrue(events.containsAll(listOf(LibraryEvent.SearchCleared, LibraryEvent.FilterReset)))
+        composeRule.onNodeWithText("zzz").assertDoesNotExist()
+    }
+
+    @Test
+    fun `typing in the search card searches the library and the keyboard action saves it`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithText("Search title, tags, source").performTextInput("blue")
+        composeRule.onNodeWithText("blue").performImeAction()
+        composeRule.waitForIdle()
+
+        assertTrue(LibraryEvent.SearchQueryChanged("blue") in events)
+        assertTrue(LibraryEvent.SearchSubmitted("blue") in events)
+    }
+
+    @Test
+    fun `search card shows the section on screen`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("Search title, tags, source").assertExists()
+        composeRule.onAllNodesWithText("Reading").assertCountEquals(2)
+    }
+
+    @Test
+    fun `hopper menu jumps to a section`() {
+        val long =
+            loaded.copy(
+                sections =
+                    loaded.sections.map { section ->
+                        section
+                            .copy(
+                                entries =
+                                    (1..12).map { index ->
+                                        entry(title = "${section.title ?: "Default"} $index", unread = 0)
+                                    },
+                            )
+                    },
+            )
+
+        show(long)
+
+        composeRule.onNodeWithContentDescription("Previous category").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Categories").performClick()
+        composeRule.onAllNodesWithText("Default").onLast().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Next category").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a library with one section has no hopper`() {
+        show(loaded.copy(sections = loaded.sections.take(1)))
+
+        composeRule.onNodeWithContentDescription("Categories").assertDoesNotExist()
     }
 
     @Test

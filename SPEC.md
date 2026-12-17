@@ -349,14 +349,15 @@ nas chaves copiadas; textos novos estão explicitados ou têm chave criada em in
 
 Referência: `master:ui/library/*` e `feat/novel-support:ui/library/*`.
 
-- **Conteúdo:** abas de categoria do tipo selecionado (`kind = MANGA` ou `NOVEL`), com categoria
-  Padrão, categoria selecionada persistida (`last_used_category`/`novel_last_used_category`) e ordem
-  da categoria no topo (`last_used_category_at_top`). Dentro de cada categoria, obras em lista,
-  grade ou grade escalonada conforme `pref_display_library_layout` do tipo; tamanho de grade
-  (`grid_size_float`), grade uniforme (`uniform_grid`), contorno de capa (`outline_on_covers`),
-  autor compacto (`compact_grid_authors`), razão/cor da capa (`cover_ratio`, `cover_colors`), itens
-  não lidos, selos e número de itens da categoria (`display_number_of_items`) seguem as preferências
-  do J2K.
+- **Conteúdo:** seções de categoria do tipo selecionado (`kind = MANGA` ou `NOVEL`), percorridas
+  pelo hopper do J2K (categoria anterior, lista de categorias, próxima categoria) e com o nome da
+  seção visível como subtítulo da busca flutuante, com categoria Padrão, categoria selecionada
+  persistida (`last_used_category`/`novel_last_used_category`) e ordem da categoria no topo
+  (`last_used_category_at_top`). Dentro de cada categoria, obras em lista, grade ou grade escalonada
+  conforme `pref_display_library_layout` do tipo; tamanho de grade (`grid_size_float`), grade
+  uniforme (`uniform_grid`), contorno de capa (`outline_on_covers`), autor compacto
+  (`compact_grid_authors`), razão/cor da capa (`cover_ratio`, `cover_colors`), itens não lidos,
+  selos e número de itens da categoria (`display_number_of_items`) seguem as preferências do J2K.
 - **Cabeçalhos e gestos:** categorias recolhíveis/expansíveis; arrastar para reordenar obras dentro
   da categoria quando a ordenação é manual; arrastar categorias no seletor/gerenciador;
   pull-to-refresh atualiza a biblioteca; toque abre `EntryRoute`; toque longo inicia seleção em

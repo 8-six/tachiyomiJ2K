@@ -7,6 +7,12 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K library top bar: a big title that scrolls away and a floating search card that stays, with the
+  section on screen as its subtitle. Typing searches the library, and the keyboard action saves the
+  search in the history.
+- J2K category hopper on a Material 3 Expressive floating toolbar: previous section, a menu of all
+  sections and next section. It hides while scrolling down and returns on the way up.
+
 - Library section headers in the J2K style: a collapse arrow, the category or group name and the
   item count. A tap folds the section, and screen readers hear it as a heading with its state.
 

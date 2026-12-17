@@ -25,8 +25,12 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 - Paralelizar com no máximo 3 subagents, cada um no seu worktree; só a sessão principal integra,
   roda o gate, commita e faz push na PR. Subagents rodam em segundo plano; integre cada um assim que
   terminar, sem esperar o lote inteiro.
-- Resumo para o owner a cada ~30 minutos de trabalho, e um aviso em cada marco (B6, C9, D8, E9, F5)
-  com quantas das 47 tarefas estão verificadas.
+- Plano em blocos (2026-12-17): o owner pediu para refazer as tarefas só a partir da SPEC, na ordem
+  mais rápida. Primeiro os blocos adiantados, depois os restos de tarefas meio feitas, depois o
+  resto por trilha livre; nada fica meio feito na PR.
+- Resumo para o owner a cada ~30 minutos de trabalho, com a primeira linha "X de 58 unidades
+  prontas" e o % que falta, uma tabela Bloco | Estado | Detalhe (com os ajudantes rodando) e uma
+  tabela Trilha | Ainda por fazer.
 - B6 (marco da Fase B) fechou só com o CI verde da PR. A validação no Moto G53 de B2–B5 fica
   pendente por decisão do owner, e nada é publicado em `next` sem pedido explícito dele.
 - Limite de tamanho do APK (`tachi.apkSizeBudgetKiB`): 65.536 KiB (64 MiB), definido pelo owner em
@@ -34,36 +38,27 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 
 ## Estado das tarefas
 
-Verificadas (18 de 47): A1–A9, B1–B6, C1, C6, E1. B6 fechou com o CI verde no run `50101996728`
-(`34183663c`); B2–B5 têm a validação no aparelho pendente por decisão do owner.
+O `TODO.md` foi refeito em 2026-12-17 a pedido do owner: o plano por fases (A1–F5) virou blocos por
+módulo que fecham inteiros e entram na PR um a um, sem ordem de fases. A validação no Moto G53 de
+todos os blocos fica junta no bloco `Q2` (por decisão do owner ao fechar B6 só com o CI). Contagem
+para o owner: 28 de 58 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
 
-Em execução na PR, com o que falta no `TODO.md` de cada uma:
+Blocos em curso, com trabalho salvo em commit local no branch do ajudante (sem push):
 
-- **C2:** fatias (a) regras e controles de capítulos, (b) cabeçalho J2K e (c) seleção em massa
-  (D-181) feitas; faltam recomendadas, ganchos de tracking e de fontes mescladas, exportar EPUB (C8)
-  e aparelho.
-- **C4:** fatia (a) do leitor de novel: três modos, janela de capítulos, painel de ajustes, slider e
-  posição por offset (D-182); faltam seleção/destaques, busca, auto-scroll, fontes importadas,
-  blocos, sumário, teclas e aparelho (lista completa no `TODO.md`).
-- **C3:** primeira fatia do leitor de mangá integrada (modos, barras, zonas de toque, teclas,
-  rotação, transições); faltam página dupla, corte de bordas, brilho e filtro de cor, auto-scroll,
-  LUT/HDR, salvar/compartilhar página e aparelho.
-- **C7:** fila de downloads e tela de armazenamento; falta aparelho.
-- **E2:** sheet de tracking nos Detalhes e Configurações > Tracking; faltam a tela de detalhes do
-  tracker, recomendações e aparelho.
-- **D3:** busca global e busca por gênero no cabeçalho; falta aparelho.
-- **D4:** lista (D-178), detalhes (D-179) e repositórios (D-180) feitos; o seletor do modo de
-  instalação veio com a D5; falta aparelho.
-- **D5:** modo Shizuku com volta ao instalador do sistema (D-183) e seção Navegar nas Configurações;
-  falta instalação real com Shizuku/Sui e o fallback no aparelho.
-- **D1, D2:** fontes, configurações, pastas locais SAF e navegação dentro da fonte; falta aparelho.
+- **T1** sincronização automática de trackers: `/home/claude/wt/e3-track-sync`, branch
+  `wip/e3-track-sync`, commit `wip: e3-track-sync`; faltavam os checks finais.
+- **S1** Configurações (principal, busca, restaurar padrão, Geral, Aparência):
+  `/home/claude/wt/e4-settings`, branch `wip/e4-settings`, commit `wip: e4-settings`; faltavam os
+  checks finais.
+- **N1** migração por obra e lote: `/home/claude/wt/d6-migration`, branch `wip/d6-migration`, um
+  commit de domínio e um `wip: d6-migration`; faltam a tela, a ligação no app e os testes de UI.
+
+Esses branches existem só na máquina original. Numa máquina nova, refaça os blocos a partir do
+`TODO.md`.
 
 Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
-(até 3 de uma vez, cada um em `/home/claude/wt/<tarefa>` no branch `wip/<tarefa>`, regras em
-`/home/claude/wt/RULES.md`) e a sessão integra com cherry-pick ao fim de cada lote. Lote integrado:
-`wip/c2-chapters`, `wip/d5-shizuku`, `wip/c4-novel-reader`.
-
-Pendentes, na ordem sugerida: C5, C8 e C9; D6–D8; E3–E9; F1–F5.
+de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira bloco novo. Regras em
+`/home/claude/wt/RULES.md`; integração por cherry-pick, gate e push a cada bloco.
 
 ## Como verificar
 

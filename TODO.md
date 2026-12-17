@@ -1,85 +1,161 @@
 # TODO: migração completa da UI e recursos do TachiyomiJ2K
 
-Spec: [SPEC.md](SPEC.md). Documento público versionado na raiz do projeto; journals e artefatos
-privados ficam em `.agents/docs/` (local, não versionado). Entradas antigas locais, se presentes:
-`.agents/docs/done/SPEC_DONE.md` e `.agents/docs/done/TODO_DONE.md`. Status permitidos: `pendente`,
-`em execução`, `bloqueado`, `verificado`.
+Spec: [SPEC.md](SPEC.md). Este arquivo é a fonte de verdade do progresso da PR #1
+(`feat/complete-migration` → `next`). Refeito em 2026-12-17 a pedido do owner: o plano antigo por
+fases (A1–F5, com marcos) virou blocos por módulo, que fecham inteiros e entram na PR um a um. A
+ordem das fases não importa; vale o que deixa a SPEC pronta mais rápido. O escopo e a evidência das
+tarefas antigas continuam no apêndice, como referência.
 
-**Próxima ação:** `next` contém a Fase A (`d0e861f2c`) e a integração das fatias aprovadas B1
-(`b24edeeaf`), B2a (`c73d72a5c`), C6a (`04f52bcac`) e C6b (`aaed5c082`), via merges `af60dabb6` e
-`89f7dc871`; `SPEC.md` e `TODO.md` são públicos na raiz, e `docs/continuation.md` registra o
-handoff. Gate integrado verde em 2026-12-16 (`ktlintFormat quality unitTest`: 1701 testes, 0 falhas,
-1 skip pré-existente; `checkComposeStability -Ptachi.composeReports=true`; `:app:assembleDebug`). Os
-subagents de B2b, B4 e C1 foram interrompidos a pedido do owner em 2026-12-16; não há
-subagents/processos ativos e as alterações não commitadas ficaram nos worktrees locais da máquina
-original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes em
-`docs/continuation.md`.
+## Como o trabalho anda
 
-## Regras de execução
+- **Bloco:** um pedaço da SPEC num módulo (ou num grupo pequeno de módulos), do tamanho de uma
+  rodada de ajudante. Fecha inteiro: código, testes JVM/Compose/Roborazzi, strings EN e pt-BR,
+  `CHANGELOG.md` e `docs/j2k-divergences.md` quando houver.
+- **Estados:** `pendente`, `em curso`, `pronto` (gate local exit 0 e CI da PR verde no commit que o
+  fecha). A validação no Moto G53 de todos os blocos fica junta no bloco `Q2`, por decisão do owner
+  (2026-12-17, ao fechar B6 só com o CI); ela não segura nenhum outro bloco.
+- **Prioridade:** 1) blocos já adiantados em branch local; 2) restos de tarefas meio feitas na
+  PR; 3) o resto, em qualquer ordem, pela trilha livre; 4) `Q1` e `Q2` por último.
+- **Trilhas:** blocos da mesma trilha mexem nos mesmos módulos e rodam um de cada vez; trilhas
+  diferentes rodam em paralelo sem conflito. No máximo 3 ajudantes ao mesmo tempo, cada um em
+  `/home/claude/wt/<bloco>` no branch `wip/<bloco>`, com as regras de `/home/claude/wt/RULES.md`.
+- **Tempo por ajudante:** cerca de 35 minutos. Ao fim, o ajudante commita o que fechou e relata o
+  que falta; a sessão principal integra o que voltou no mesmo turno e envia. O que sobrar vira um
+  bloco novo logo abaixo, em vez de deixar o bloco aberto pela metade.
+- **Envio:** só a sessão principal integra (cherry-pick), roda o gate dos módulos tocados e o do
+  app, commita (Conventional Commits, só assunto) e faz push na PR a cada bloco. Nada vai para
+  `next` sem pedido explícito do owner.
+- **Contagem para o owner:** unidades prontas sobre o total (tabela abaixo). As 18 tarefas antigas
+  verificadas e as partes antigas já prontas contam como unidades feitas.
 
-- Cada tarefa tem ID, dependências (`Needs`) e critério `Done when` verificável; só marque
-  `verificado` com a evidência registrada no journal da fase/rodada.
-- Tarefas de backend fecham com JVM/fixtures e `Done when` local. Tarefas de UI fecham com gate
-  JVM/Robolectric/Roborazzi e validação no Moto G53 (`phone -s moto`, nunca `adb` direto; evidência
-  no journal; encerrar com `phone -s moto unlock`).
-- Gate de tarefa/marco: `systemd-run --user --scope --quiet -p MemoryMax=6G -p MemorySwapMax=0 flock
-  -w 1200 /tmp/claude-1000/gradle-build.lock ./gradlew ktlintFormat quality unitTest --build-cache
-  --max-workers=3` (2 se faltar memória), exit 0, com `JAVA_HOME`/`ANDROID_HOME`/`GRADLE_USER_HOME`
-  do ambiente; encerrar apenas daemons/workers próprios ao fim. `checkComposeStability
-  -Ptachi.composeReports=true` roda em comando separado; `:app:assembleDebug` quando a tarefa gerar
-  mudança instalável para o aparelho.
-- **Push em `next` (decisão do owner, 2026-12-16):** a partir do marco A8, antes de qualquer push em
-  `next`, o orquestrador para, mostra o gate verde e o que vai entrar, e espera confirmação
-  explícita do owner. O push de `next` próprio continua proibido até essa confirmação.
-- **Ajuste de fluxo autorizado pelo owner em 2026-12-16 (Fase A):** o gate completo `ktlintFormat
-  quality unitTest`, `checkComposeStability` e `:app:assembleDebug` rodam por lote de integração
-  (ex.: A4–A6, depois A6+A7/A8), não a cada tarefa; na tarefa, o implementador roda
-  `ktlintFormat`/dprint cedo, testes direcionados dos módulos tocados e lint direcionado. Usar
-  `--max-workers=3` no wrapper (lock e `MemoryMax=6G` mantidos; cair para 2 se estourar memória).
-  Correções de revisão reutilizam o implementador original; reviewer read-only pode sobrepor a
-  próxima tarefa. Briefs devem trazer trechos da referência J2K e APIs A1–A3. Validação no Moto G53
-  de A6 e A7 pode ser feita numa única sessão após a integração, cobrindo os dois roteiros.
-- Todo commit atualiza `CHANGELOG.md` (grupo adequado em `Unreleased`), registra divergências novas
-  em `docs/j2k-divergences.md` (D-71+) e cita evidência no journal. Code change passa por reviewer
-  `Review` de contexto limpo antes do commit, como manda `AGENTS.md`.
-- O branch de cada fase parte de `next`; ao passar o marco, o orquestrador integra o branch em
-  `next` e publica. Releases continuam desabilitados (`RELEASES_ENABLED` inalterado). Nunca usar
-  contas/tokens reais em teste ou aparelho.
+## Feito (28 unidades)
 
-- **Modelo dos subagents (owner, 2026-12-16):** todo subagent usa `opencode-go/deepseek-v4.1-flash`
-  (DeepSeek V4.1 Flash 1214), informado em `model`. Variante `#low` (Low effort) por decisão do
-  owner em 2026-12-16, inclusive nos três subagents que já rodavam.
-- **`C6` roda na Fase B:** `B3` (baixar em massa) e `B5` (auto-download) usam o `DownloadManager`
-  criado em `C6`. O ID não muda; o marco `B6` passa a exigir `C6`.
-- **Execução por dependência (owner, 2026-12-16):** uma tarefa começa quando seus `Needs` estão
-  integrados, mesmo antes do marco da fase anterior, em worktree e branch próprios. A fase mais
-  antiga tem prioridade de agente, build e aparelho. Os marcos continuam integrados e publicados em
-  ordem; código adiantado não entra no branch de uma fase anterior. No máximo 3 subagents ao mesmo
-  tempo. Primeiras adiantadas, nesta ordem: `B1`, `C6`, `C1`, `E1`.
-- **Fatias (owner, 2026-12-16):** cada fatia tem implementador, revisão e commit próprios. A tarefa
-  só fica `verificado` com todas as fatias prontas e o `Done when` inteiro atendido.
-  - `C2`: (a) estado, ViewModel e ações; (b) cabeçalho e lista; (c) seleção, capa e sugestões.
-  - `C3`: (a) modos, direção e gestos; (b) imagem, cor, LUT e HDR; (c) chrome, auto-scroll e
-    transições.
-  - `C4`: (a) layout, modos e posição; (b) temas, fontes e tipografia; (c) busca, sumário, seleção e
-    destaques.
-  - `C6`: (a) motor persistente, concorrência e políticas em `:core:download`; (b) worker,
-    notificações, fontes reais e SAF em `:app`.
-  - `D4`: (a) extensões e detalhes; (b) plugins LNReader; (c) repositórios.
-  - `D6`: (a) migração por obra e lote; (b) `MergedSource` no backend; (c) UI de merge.
-  - `E1`: (a) contratos, OAuth e AniList/MyAnimeList/Kitsu; (b) Shikimori, Bangumi, MangaUpdates,
-    Hikka, MangaBaka e ComicK; (c) Komga, Kavita, Suwayomi, metadados e recomendações.
-  - `E5`: (a) Biblioteca; (b) Leitor Mangá; (c) Leitor Novel; (d) Downloads e Navegar.
-  - `E8`: (a) dados e `ClearDatabase`; (b) rede e segundo plano; (c) telas de debug.
-- **`CHANGELOG.md` curto:** poucas frases por tarefa, com o que mudou e por quê. Contagens de teste,
-  caminhos de log e nomes de classes de teste ficam no journal. No `A8`, condensar as entradas
-  longas já integradas da Fase A.
-- **Moto G53 por lote (owner, 2026-12-16):** uma sessão por lote integrado cobre o roteiro de cada
-  tarefa de UI do lote, com evidência separada por tarefa no journal.
+| Unidade | O que cobre                                                                          | Estado          |
+| ------- | ------------------------------------------------------------------------------------ | --------------- |
+| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual | verificado      |
+| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização | verificado (CI) |
+| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                 | verificado      |
+| C6      | Downloads: fila persistente, worker, políticas, notificações                         | verificado      |
+| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                            | verificado      |
+| C7      | Tela da fila de downloads e armazenamento                                            | pronto          |
+| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                            | pronto          |
+| D2      | Navegar dentro da fonte e filtros                                                    | pronto          |
+| D3      | Busca global                                                                         | pronto          |
+| D4      | Extensões, plugins LNReader, detalhes e repositórios                                 | pronto          |
+| D5      | Modo Shizuku de instalação e seletor                                                 | pronto          |
+| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                 | pronto          |
+| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                           | pronto          |
+| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                  | pronto          |
+| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                              | pronto          |
 
-## Fase A — Fundação
+## Blocos (30 a fazer)
 
-### A1 — Schema SQLDelight v4, migração e repositórios
+| Bloco | Trilha        | SPEC              | O que fecha                                                                                                                                              | Ex-tarefa                   | Estado                         |
+| ----- | ------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------ |
+| T1    | Trackers      | §6.1, §6.2, §4.10 | Sincronização automática ao ler, marcar lido e atualizar a biblioteca                                                                                    | E3                          | em curso (`wip/e3-track-sync`) |
+| S1    | Configurações | §4.9              | Tela principal, busca, restaurar padrão, Geral e Aparência                                                                                               | E4                          | em curso (`wip/e4-settings`)   |
+| N1    | Fontes        | §6.4, §4.4        | Migração por obra e em lote                                                                                                                              | D6a                         | em curso (`wip/d6-migration`)  |
+| R1    | Leitor mangá  | §4.5.1            | Página dupla, divisão, inversão, corte de bordas, margens, escala e zoom                                                                                 | C3                          | pendente                       |
+| R2    | Leitor mangá  | §4.5.1            | Brilho, filtro de cor, presets, cinza, inversão, nitidez, LUT `.cube`, HDR                                                                               | C3                          | pendente                       |
+| R3    | Leitor mangá  | §4.5.1, §6.2      | Auto-scroll, auto-flip, salvar e compartilhar página, flash de transição                                                                                 | C3                          | pendente                       |
+| R4    | Leitor novel  | §4.5.2            | Seleção de texto, destaques e notas, lista por obra, exportar Markdown, busca, sumário                                                                   | C4                          | pendente                       |
+| R5    | Leitor novel  | §4.5.2            | Blocos (imagens, tabelas, ruby, vertical), ilustrações, links                                                                                            | C4                          | pendente                       |
+| R6    | Leitor novel  | §4.5.2            | Auto-scroll, fontes importadas, biônico, hifenização, parágrafos, temas salvos, teclas, orientação, tela cheia, cache de layout, `pages_left`, incógnito | C4                          | pendente                       |
+| M1    | Detalhes      | §4.4              | Sugestões e recomendadas nos Detalhes                                                                                                                    | C2                          | pendente                       |
+| T2    | Trackers      | §4.10, §4.9       | Detalhes do tracker (`TrackPreferences`) e recomendações                                                                                                 | E2                          | pendente                       |
+| R7    | Conteúdo      | §6.2, §6.3, §5.3  | Conteúdo do leitor: offline primeiro, EPUB local, script de plugin, erros tipados, prefetch                                                              | C5                          | pendente                       |
+| R8    | Conteúdo      | §6.3, §4.4        | Exportar EPUB dos Detalhes, EPUB como livro ou quadrinho, leitura offline integrada                                                                      | C8                          | pendente (depois de R7)        |
+| N2    | Fontes        | §6.4              | `MergedSource` no backend: capítulos, atualizações, backup, sem órfãos                                                                                   | D6b                         | pendente                       |
+| N3    | Fontes        | §6.4, §4.4        | Merge na UI: buscar para mesclar, fontes, reordenar, unmerge, gancho nos Detalhes                                                                        | D6c                         | pendente (depois de N2)        |
+| N4    | Fontes        | §4.12, §5.3, §6.6 | WebView, sessão de plugin, login e Cloudflare                                                                                                            | D7                          | pendente                       |
+| S2    | Configurações | §4.9              | Configurações > Biblioteca                                                                                                                               | E5a                         | pendente                       |
+| S3    | Configurações | §4.9              | Configurações > Leitor > Mangá                                                                                                                           | E5b                         | pendente                       |
+| S4    | Configurações | §4.9              | Configurações > Leitor > Novel                                                                                                                           | E5c                         | pendente                       |
+| S5    | Configurações | §4.9              | Configurações > Downloads e Navegar                                                                                                                      | E5d                         | pendente                       |
+| S6    | Configurações | §4.9, §6.5        | Backup: criar, restaurar, exportar banco, automático                                                                                                     | E6                          | pendente                       |
+| S7    | Configurações | §6.6, §4.9        | Segurança, bloqueio e incógnito                                                                                                                          | E7                          | pendente                       |
+| S8    | Configurações | §4.15             | Avançado: dados, limpar cache e `ClearDatabase`                                                                                                          | E8a                         | pendente                       |
+| S9    | Configurações | §4.15             | Avançado: rede, segundo plano e bateria                                                                                                                  | E8b                         | pendente                       |
+| S10   | Configurações | §4.15             | Debug, logs e workers                                                                                                                                    | E8c                         | pendente                       |
+| X1    | Extras        | §4.11, §6.7       | Mais, Sobre e Estatísticas                                                                                                                               | F1                          | pendente                       |
+| X2    | Extras        | §4.14             | Widgets, atalhos e deep links                                                                                                                            | F2                          | pendente                       |
+| X3    | Extras        | §4.13, §5.5       | Updater in-app                                                                                                                                           | F3                          | pendente                       |
+| Q1    | Fechamento    | §10               | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                              | F4                          | pendente (por último)          |
+| Q2    | Fechamento    | §10.3, §13.3      | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                                | F5 e os aparelhos pendentes | pendente (por último)          |
+
+Próximo lote: T1, S1 e N1 (já adiantados). Depois R1, R4 e M1; em seguida R2, R5 e T2; e assim por
+diante, uma trilha livre por ajudante.
+
+## Detalhe dos blocos
+
+Cada bloco segue a seção da SPEC indicada, com a referência J2K em `origin/master` (ou
+`origin/feat/novel-support` para novel). Testes pedidos em todo bloco: ViewModel/redutores e lógica
+em JVM, Compose content tests e Roborazzi (claro, escuro, pt-BR, fonte 1,3) nas telas novas.
+
+- **T1:** após o fim de um capítulo nos dois leitores e ao marcar lido nos Detalhes ou na
+  Biblioteca, atualiza os trackers vinculados quando o número é maior (`track_marked_as_read`,
+  `pref_tracking_for_online`, incógnito com a exceção `hasTrackers`); `DelayedTrackingUpdateJob` com
+  fila offline e retry; atualização da biblioteca com `Target.TRACKING` e sync de progresso a partir
+  dos trackers; erro por serviço nunca bloqueia a leitura.
+- **S1:** lista de seções com ícones, busca por título e resumo de todas as seções, marca de valor
+  alterado com restaurar padrão; Geral (aba inicial, voltar ao início, data, atalhos, idioma
+  en/pt-BR e demais chaves J2K); Aparência (temas claro/escuro do J2K, `night_mode`, AMOLED, `ui_*`,
+  `use_large_toolbar`, detalhes, navegação e aba Novel).
+- **N1:** `MigrationRoute` e `BatchMigrationRoute`: fonte de destino, busca de candidato, flags
+  (capítulos, histórico, tracking D-67, categorias, metadados/capa, downloads), plano com conflitos,
+  confirmação, aplicação transacional, reassociação de downloads (D-63) e relatório; entradas nos
+  Detalhes e na seleção da Biblioteca.
+- **R1–R3:** o que falta do leitor de mangá em §4.5.1 sobre o backend D-64/D-65/D-69/D-70, dividido
+  em imagem (R1), cor (R2) e extras (R3); fecha a antiga C3.
+- **R4–R6:** o que falta do leitor de novel em §4.5.2 sobre `:core:novel`, dividido em texto e
+  destaques (R4), blocos e links (R5) e conforto e leitura (R6); fecha a antiga C4.
+- **M1:** sugestões e recomendadas nos Detalhes, como no J2K. O gancho de tracking já existe (E2-a);
+  o de fontes mescladas vai em N3 e exportar EPUB em R8.
+- **T2:** tela de detalhes do tracker (campos de sync, ordem de metadados, capa) e
+  `TrackRecommendations`; fecha a antiga E2.
+- **R7:** `ReaderContentLoader`/`OfflineReaderContent` com `content.html` e imagens locais, EPUB por
+  spine sob demanda, `NovelReaderScript` com fallback ao HTML, erros de plugin/rede/limite/timeout/
+  capítulo vazio em `ReaderError`, prefetch sem rede desnecessária offline.
+- **R8:** `NovelEpubExporter` a partir dos Detalhes (SAF, progresso, erro, resultado), EPUB local
+  como livro ou quadrinho com `content_type_locked`, leitura offline com fallback online,
+  marcar/remover download ao ler conforme as preferências.
+- **N2:** `MergedSource` (`MERGED_SOURCE_ID=6969L`), `merged_member`, capítulos agregados por
+  prioridade com deduplicação, atualização só dos membros com `get_chapter_updates`, backup e
+  restauração de `mergedMembers`, limpeza sem órfãos.
+- **N3:** `MergeSearchRoute`, mostrar fontes, reordenar, escolher fonte dos detalhes, alternar
+  atualizações e unmerge com confirmação, a partir dos Detalhes.
+- **N4:** `WebViewRoute` com barra, progresso, erro e retry, abrir no navegador, copiar link,
+  recarregar, limpar dados; sessão de plugin (`NovelWebSession`) com limites e sem log/backup;
+  `fetchViaWebview`; login e Cloudflare que repetem a operação uma vez ao voltar.
+- **S2–S5:** as seções Biblioteca, Leitor Mangá, Leitor Novel (inclui importar fonte e LUT com
+  validação), Downloads e Navegar de §4.9, ligadas às chaves J2K existentes.
+- **S6:** criar backup com as flags do J2K, restaurar com relatório de ignorados, exportar banco,
+  backup automático (`backup_slots`, pasta `automatic/`, retenção) e aviso de dados sensíveis.
+- **S7:** `LockGate` com biometria e `lock_after`, `secure_screen_v2`, `hide_notification_content`,
+  incógnito global e por extensão, bloqueio que preserva a rota.
+- **S8–S10:** Avançado de §4.15: dados e `ClearDatabase` (S8); rede, DoH, FlareSolverr, user agent,
+  bateria e segundo plano (S9); `DebugController`, logs e `WorkerInfoController` (S10).
+- **X1:** `:feature:more` com Mais, Sobre (versão, links do fork, licenças) e Estatísticas com
+  gráficos Compose.
+- **X2:** widget Glance de atualizações com estado bloqueado, atalhos dinâmicos e deep links com
+  cold start.
+- **X3:** `:updater` com `GITHUB_REPO="8-six/tachiyomiJ2K"`, canais, asset por ABI, diálogo,
+  download e instalação, checagem automática; releases do CI continuam desligados.
+- **Q1:** auditoria de §10: TalkBack, alvos de 48 dp, fonte 1,3/2,0, contraste, rotação,
+  `checkComposeStability`, baseline profile e `docs/performance.md`, paridade de strings e checklist
+  §4–§7.
+- **Q2:** uma sessão no Moto G53 cobrindo o roteiro de cada bloco de UI (os antigos `Done when`),
+  com evidência por bloco; gate final completo; documentação fechada. Publicar em `next` só com
+  pedido do owner.
+
+## Apêndice: tarefas antigas A1–F5
+
+Escopo detalhado, `Done when` e evidência das tarefas do plano anterior. Os blocos acima mandam; use
+este apêndice para o detalhe de escopo e para o roteiro de aparelho de `Q2`.
+
+### Fase A — Fundação
+
+#### A1 — Schema SQLDelight v4, migração e repositórios
 
 - **Status:** verificado
 - **Evidência:** commit `d970d68d1` em `feat/phase-a-foundation`; gate `ktlintFormat quality
@@ -97,7 +173,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   obras/capítulos/categorias/custom info; testes JUnit dos repositórios exercitam as tabelas/índices
   novos; `AGENTS.md`/`settings.gradle.kts` coerentes com módulos; gate exit 0.
 
-### A2 — Módulo `:core:preferences` e paridade de chaves J2K
+#### A2 — Módulo `:core:preferences` e paridade de chaves J2K
 
 - **Status:** verificado
 - **Evidência:** commit `a4c79c7d5` em `feat/phase-a-foundation`; `:core:preferences` com 283 chaves
@@ -117,7 +193,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   arquivos de referência ausente; `AGENTS.md` tabela de módulos e `settings.gradle.kts` atualizados;
   gate exit 0.
 
-### A3 — Tema, tipografia, ícones e componentes em `:core:ui`
+#### A3 — Tema, tipografia, ícones e componentes em `:core:ui`
 
 - **Status:** verificado
 - **Evidência:** commit `211b771c1` em `feat/phase-a-foundation`; 28 testes em `:core:designsystem`
@@ -136,7 +212,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   contraste, botões de ≥48 dp, contraste AA e font scale 1,3/2,0; gate exit 0; validação no Moto G53
   com roteiro de tema/fonte registrada no journal e `phone -s moto unlock`.
 
-### A4 — Backup/restauração J2K total (backend)
+#### A4 — Backup/restauração J2K total (backend)
 
 - **Status:** verificado
 - **Evidência:** commit `515d6ba91` em `feat/phase-a-foundation` (cherry-pick de `e2dab6fbb` em
@@ -159,7 +235,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   campos/flags, os três casos de conversão, itens ignorados/duplicados, privacidade e ausência de
   sessão no payload; escrita só altera o banco na transação; gate exit 0.
 
-### A5 — Importador de banco legado `tachiyomi.db` v29/v30
+#### A5 — Importador de banco legado `tachiyomi.db` v29/v30
 
 - **Status:** verificado
 - **Evidência:** commit `3089953d8` em `feat/phase-a-foundation` (cherry-pick de `79a469bd4` em
@@ -183,7 +259,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   relatório, reexecução idempotente e que o arquivo/hash de `tachiyomi.db` não muda; banco
   bloqueado/corrompido/versão >30 vira erro tipado sem alterar `tachi.db`; gate exit 0.
 
-### A6 — Shell de navegação, tema aplicado e Configurações essenciais
+#### A6 — Shell de navegação, tema aplicado e Configurações essenciais
 
 - **Status:** verificado
 - **Evidência:** `1290c4f13` (+ `0bac9a1b6`), integrado em `feat/phase-a-foundation`; gate da Fase A
@@ -206,7 +282,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   1,3/2,0; gate exit 0; Moto G53 abre na aba configurada, troca tema/idioma e mostra a aba Novel
   conforme regra, com evidência no journal e `phone -s moto unlock`.
 
-### A7 — Diálogo de importação legada na primeira abertura
+#### A7 — Diálogo de importação legada na primeira abertura
 
 - **Status:** verificado
 - **Evidência:** parte 1 `20ddcf23e`, parte 2 `574473876` e fixes `910be86d8`/`2d4463755`,
@@ -226,7 +302,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   sintético v29/v30 semeado importa, relata contagem/ignorados e preserva o arquivo antigo, com
   evidência no journal e `phone -s moto unlock`.
 
-### A9 — Ordem manual das obras por categoria (complemento de A1/A5)
+#### A9 — Ordem manual das obras por categoria (complemento de A1/A5)
 
 - **Status:** verificado
 - **Evidência:** `b5d5e157f`, integrado em `feat/phase-a-foundation`; testes de migração/importação/
@@ -240,7 +316,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 - **Done when:** testes de migração, importação v29/v30, gravação e preservação da ordem; revisão
   aprovada e gate do lote exit 0.
 
-### A8 — Marco da Fase A
+#### A8 — Marco da Fase A
 
 - **Status:** verificado
 - **Evidência:** todos A1–A7/A9 `verificado`; gate completo verde no HEAD `d0e861f2c` (1439 testes,
@@ -260,9 +336,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   `docs/j2k-divergences.md`, este TODO e journal atualizados; branch da fase integrado e publicado
   em `next`.
 
-## Fase B — Biblioteca e histórico
+### Fase B — Biblioteca e histórico
 
-### B1 — Domínio da biblioteca, busca, filtros, agrupamento e smart merge
+#### B1 — Domínio da biblioteca, busca, filtros, agrupamento e smart merge
 
 - **Status:** verificado
 - **Evidência:** `b24edeeaf` integrado em `next` (`af60dabb6`); testes `:core:domain` 252 e
@@ -281,7 +357,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   parser de busca, badges, smart merge e categorias dinâmicas; snapshots de consultas reativos; gate
   exit 0.
 
-### B2 — Tela Biblioteca completa (exibição, navegação e filtros)
+#### B2 — Tela Biblioteca completa (exibição, navegação e filtros)
 
 - **Status:** verificado
 - **Evidência:** B2a `c73d72a5c` (estado/dados/preferências; revisão final `APROVAR`) integrada em
@@ -306,7 +382,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   Biblioteca, rola grade/lista, alterna categoria, busca/filtra/ordena, testa tema/fonte e registra
   evidência no journal + `phone -s moto unlock`.
 
-### B3 — Biblioteca: seleção em massa, categorias, edição e capa
+#### B3 — Biblioteca: seleção em massa, categorias, edição e capa
 
 - **Status:** verificado
 - **Evidência:** feita em `feat/complete-migration` (PR #1), commit a commit: estado de seleção,
@@ -336,7 +412,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   executa seleção em massa, cria/edita categoria, edita obra/capa e desfaz exclusão, com evidência
   no journal e `phone -s moto unlock`.
 
-### B4 — Recentes, Histórico e Atualizações (UI)
+#### B4 — Recentes, Histórico e Atualizações (UI)
 
 - **Status:** verificado
 - **Evidência:** B4 refeita em `feat/complete-migration` (PR #1), commit a commit: dados de Recentes
@@ -363,7 +439,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   agrupamentos, filtros e swipe; gate exit 0; Moto G53 abre Recentes/Histórico/Atualizações, alterna
   filtros, remove item e registra evidência no journal + `phone -s moto unlock`.
 
-### B5 — Atualização da biblioteca: worker, notificações e auto-download
+#### B5 — Atualização da biblioteca: worker, notificações e auto-download
 
 - **Status:** verificado
 - **Evidência:** feita em `feat/complete-migration` (PR #1): contratos em `:core:domain`
@@ -392,7 +468,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   real via fonte fake/plugin local; gate exit 0; Moto G53 dispara atualização, vê capítulos novos em
   Atualizações, notificação e auto-download, com evidência no journal + `phone -s moto unlock`.
 
-### B6 — Marco da Fase B
+#### B6 — Marco da Fase B
 
 - **Status:** verificado
 - **Evidência:** B1–B5 `verificado`; CI da PR verde no run `50101996728` (`34183663c`), com o limite
@@ -406,9 +482,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   `CHANGELOG.md`, `docs/j2k-divergences.md`, TODO e journal atualizados; branch da fase integrado e
   publicado em `next`.
 
-## Fase C — Detalhes, leitores e downloads
+### Fase C — Detalhes, leitores e downloads
 
-### C1 — `:core:novel`: documento, parser, EPUB, destaques, busca e exportação
+#### C1 — `:core:novel`: documento, parser, EPUB, destaques, busca e exportação
 
 - **Status:** verificado
 - **Evidência:** refeito em `feat/complete-migration` a partir de `feat/novel-support`:
@@ -429,7 +505,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   tabelas, imagens, entidades), busca, seleção, destaques/notas/exportação Markdown, EPUB
   writer/reader/fontes e limites de memória/tamanho; nenhum tipo Android em testes JVM; gate exit 0.
 
-### C2 — Detalhes da obra completo
+#### C2 — Detalhes da obra completo
 
 - **Status:** em execução
 - **Evidência:** fatia (a) na PR #1: regras de capítulo do J2K em `:core:domain` (`chapter_flags`,
@@ -463,7 +539,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   rola/filtra capítulos, alterna lido/favorito, abre capa, copia link/compartilha e registra
   evidência no journal + `phone -s moto unlock`.
 
-### C3 — Leitor de mangá completo
+#### C3 — Leitor de mangá completo
 
 - **Status:** em execução
 - **Evidência:** primeira fatia na PR #1: modos paginado LTR/RTL, vertical, webtoon e vertical
@@ -492,7 +568,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   remoto/fake e offline em paged e webtoon, vira página, ajusta brilho/zoom/página dupla, testa
   auto-scroll e transição de capítulo, com evidência no journal + `phone -s moto unlock`.
 
-### C4 — Leitor de novel completo
+#### C4 — Leitor de novel completo
 
 - **Status:** em execução
 - **Evidência:** fatia (a) na PR #1: modos contínuo, capítulo e paginado (`NovelPaginator` com
@@ -523,7 +599,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   contínuo/capítulo/paginado, muda tema/fonte na hora, busca, destaca/nota, exporta Markdown,
   recarrega e registra evidência no journal + `phone -s moto unlock`.
 
-### C5 — Leitores: conteúdo baixado/EPUB local/plugin e erros
+#### C5 — Leitores: conteúdo baixado/EPUB local/plugin e erros
 
 - **Status:** pendente
 - **Needs:** C3, C4
@@ -540,7 +616,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   abre capítulo de plugin com fallback/erro visível, com evidência no journal + `phone -s moto
   unlock`.
 
-### C6 — Downloads: fila persistente, worker, políticas e notificações
+#### C6 — Downloads: fila persistente, worker, políticas e notificações
 
 - **Status:** verificado
 - **Evidência:** C6a aprovada (rodada 3) `04f52bcac` + C6b aprovada (rodada 2) `aaed5c082`
@@ -564,7 +640,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   mangá/novel contra servidor fake em storage interno e SAF; testes WorkManager para
   agendamento/restrições; nunca toca arquivo fora do índice; gate exit 0.
 
-### C7 — Downloads: tela de fila e armazenamento
+#### C7 — Downloads: tela de fila e armazenamento
 
 - **Status:** em execução
 - **Evidência:** na PR #1: `DownloadManager` reordena, cancela tudo e apaga pastas, e
@@ -587,7 +663,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   (pausa/retry/mover/remover), troca pasta SAF e vê uso/tamanho, com evidência no journal + `phone
   -s moto unlock`.
 
-### C8 — Exportação EPUB e leitura offline integrada
+#### C8 — Exportação EPUB e leitura offline integrada
 
 - **Status:** pendente
 - **Needs:** C1, C2, C4, C5, C6
@@ -602,7 +678,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   capítulos baixados, abre o arquivo exportado no leitor local, alterna livro/quadrinho e lê offline
   em modo avião, com evidência no journal + `phone -s moto unlock`.
 
-### C9 — Marco da Fase C
+#### C9 — Marco da Fase C
 
 - **Status:** pendente
 - **Needs:** C1, C2, C3, C4, C5, C6, C7, C8
@@ -613,9 +689,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   evidência no journal + `phone -s moto unlock`; `CHANGELOG.md`, divergências, TODO e journal
   atualizados; branch da fase integrado e publicado em `next`.
 
-## Fase D — Navegar, extensões, migração e merge
+### Fase D — Navegar, extensões, migração e merge
 
-### D1 — Navegar: lista de fontes, configuração e pastas locais SAF
+#### D1 — Navegar: lista de fontes, configuração e pastas locais SAF
 
 - **Status:** em execução
 - **Evidência:** fatia (a) na PR #1: lógica pura em `:core:domain` (`domain/browse`): lista por
@@ -644,7 +720,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   exit 0; Moto G53 lista fontes/plugins, fixa/oculta, configura uma fonte, adiciona pasta SAF com
   EPUB/CBZ e lê os arquivos, com evidência no journal + `phone -s moto unlock`.
 
-### D2 — Navegar na fonte e filtros
+#### D2 — Navegar na fonte e filtros
 
 - **Status:** em execução
 - **Evidência:** na PR #1: `SourceRoute` com Populares/Últimos/Busca para extensões, plugins
@@ -667,7 +743,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   real/pública, aplica filtros/configuração de plugin, pagina, favorita e abre Detalhes, com
   evidência no journal + `phone -s moto unlock`.
 
-### D3 — Busca global
+#### D3 — Busca global
 
 - **Status:** em execução
 - **Evidência:** `GlobalSearchRoute` na PR #1: fontes dos idiomas ativos, fixadas primeiro, filtros
@@ -689,7 +765,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   busca termo em múltiplas fontes instaladas, cancela e refaz, favorita resultado e abre Detalhes,
   com evidência no journal + `phone -s moto unlock`.
 
-### D4 — Extensões, plugins LNReader e repositórios (UI)
+#### D4 — Extensões, plugins LNReader e repositórios (UI)
 
 - **Status:** em execução. Feito: fatia (a) lista, com `:feature:extensions`, `ExtensionsRoute`
   aberto pelo menu do Explorar (D-178), grupos do J2K (atualizações, instaladas, por idioma),
@@ -727,7 +803,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   LNReader, adiciona/valida/remove repositório, atualiza lista e abre detalhes, com evidência no
   journal + `phone -s moto unlock`.
 
-### D5 — Modo Shizuku de instalação
+#### D5 — Modo Shizuku de instalação
 
 - **Status:** em execução (falta aparelho)
 - **Evidência:** na PR #1: `ExtensionInstallerMode` 0/1/2 relido a cada instalação, `ShizukuBridge`
@@ -750,7 +826,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   instalado, vê fallback/mensagem correta (sem crash), com evidência no journal + `phone -s moto
   unlock`.
 
-### D6 — Migração por obra/lote e merge de fontes (`MergedSource`)
+#### D6 — Migração por obra/lote e merge de fontes (`MergedSource`)
 
 - **Status:** pendente
 - **Needs:** A1, A2, A4, B2, C2, D1
@@ -769,7 +845,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   Compose UI/Roborazzi das telas; gate exit 0; Moto G53 migra obra e lote entre fontes/fake e faz
   merge/unmerge com atualização de detalhes, com evidência no journal + `phone -s moto unlock`.
 
-### D7 — WebView, sessão de plugin e login/Cloudflare
+#### D7 — WebView, sessão de plugin e login/Cloudflare
 
 - **Status:** pendente
 - **Needs:** C4, C5, D2, D4
@@ -788,7 +864,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   página de login/Cloudflare local servida pelo aparelho/reverse, captura/limpa sessão e retoma
   leitura/capítulo, com evidência no journal + `phone -s moto unlock`.
 
-### D8 — Marco da Fase D
+#### D8 — Marco da Fase D
 
 - **Status:** pendente
 - **Needs:** D1, D2, D3, D4, D5, D6, D7
@@ -799,9 +875,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   com evidência no journal + `phone -s moto unlock`; `CHANGELOG.md`, divergências, TODO e journal
   atualizados; branch da fase integrado e publicado em `next`.
 
-## Fase E — Configurações, backup, trackers e segurança
+### Fase E — Configurações, backup, trackers e segurança
 
-### E1 — `:core:track`: nove trackers, serviços aprimorados e OAuth
+#### E1 — `:core:track`: nove trackers, serviços aprimorados e OAuth
 
 - **Status:** verificado
 - **Evidência:** fatia (a) na PR #1: contratos, OAuth com `state`/PKCE e AniList, MyAnimeList e
@@ -831,7 +907,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   login/refresh/401/timeout/cancelamento, busca, vínculo, sync, novel e erros; token nunca aparece
   em log; gate exit 0.
 
-### E2 — UI de tracking e configurações de trackers
+#### E2 — UI de tracking e configurações de trackers
 
 - **Status:** em execução
 - **Evidência:** `:feature:tracking` na PR #1. Botão Tracking/Tracked no cabeçalho de Detalhes com o
@@ -860,7 +936,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   pré-estado semeado, vincula/edita/desvincula obra e altera opções de metadados, com evidência no
   journal + `phone -s moto unlock`.
 
-### E3 — Sincronização automática de trackers na leitura/biblioteca
+#### E3 — Sincronização automática de trackers na leitura/biblioteca
 
 - **Status:** pendente
 - **Needs:** B5, C3, C4, E1
@@ -877,7 +953,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   `hasTrackers`); gate exit 0; Moto G53 com tracker fake local lê capítulo e vê progresso/status
   sincronizado no servidor fake, com evidência no journal + `phone -s moto unlock`.
 
-### E4 — Configurações: shell, busca, reset, Geral e Aparência
+#### E4 — Configurações: shell, busca, reset, Geral e Aparência
 
 - **Status:** pendente
 - **Needs:** A2, A3, A6
@@ -892,7 +968,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   preferências (tema/idioma/aba Novel/barra) e restaura padrão, com evidência no journal + `phone -s
   moto unlock`.
 
-### E5 — Configurações: Biblioteca, Leitor (Mangá|Novel), Downloads e Navegar
+#### E5 — Configurações: Biblioteca, Leitor (Mangá|Novel), Downloads e Navegar
 
 - **Status:** pendente
 - **Needs:** A2, E4
@@ -909,7 +985,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   Moto G53 altera preferências de biblioteca/leitor mangá e novel/downloads/navegar e vê efeito
   imediato, com evidência no journal + `phone -s moto unlock`.
 
-### E6 — Backup/restauração: UI, automático e banco
+#### E6 — Backup/restauração: UI, automático e banco
 
 - **Status:** pendente
 - **Needs:** A4, E4
@@ -925,7 +1001,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   G53 cria backup `.tachibk` em SAF, restaura em banco limpo com relatório, agenda/executa backup
   automático e exporta banco, com evidência no journal + `phone -s moto unlock`.
 
-### E7 — Segurança, bloqueio e incógnito
+#### E7 — Segurança, bloqueio e incógnito
 
 - **Status:** pendente
 - **Needs:** A3, A6, E4
@@ -941,7 +1017,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   bloqueia/desbloqueia com credencial do aparelho (ou valida fallback/erro sem credencial), testa
   tela segura/incógnito e limpeza WebView, com evidência no journal + `phone -s moto unlock`.
 
-### E8 — Configurações avançadas, debug e manutenção
+#### E8 — Configurações avançadas, debug e manutenção
 
 - **Status:** pendente
 - **Needs:** A5, B5, D4, E4, E6
@@ -962,7 +1038,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   destrutiva com confirmação (incluindo limpar não-biblioteca), vê workers/schema/logs e importa
   banco legado manualmente, com evidência no journal + `phone -s moto unlock`.
 
-### E9 — Marco da Fase E
+#### E9 — Marco da Fase E
 
 - **Status:** pendente
 - **Needs:** E1, E2, E3, E4, E5, E6, E7, E8
@@ -974,9 +1050,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   `CHANGELOG.md`, divergências, TODO e journal atualizados; branch da fase integrado e publicado em
   `next`.
 
-## Fase F — Extras e fechamento
+### Fase F — Extras e fechamento
 
-### F1 — Mais, Sobre e Estatísticas
+#### F1 — Mais, Sobre e Estatísticas
 
 - **Status:** pendente
 - **Needs:** A1, A3, A6
@@ -991,7 +1067,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   More/About/Stats/detalhes; gate exit 0; Moto G53 abre Mais/Sobre/Estatísticas, vê gráficos/filtros
   e licenças/links, com evidência no journal + `phone -s moto unlock`.
 
-### F2 — Widgets Glance, atalhos dinâmicos e deep links
+#### F2 — Widgets Glance, atalhos dinâmicos e deep links
 
 - **Status:** pendente
 - **Needs:** A1, A6, B4, C2, D2
@@ -1007,7 +1083,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   confere atualização/bloqueio, cria/abre atalho e abre deep link em cold start, com evidência no
   journal + `phone -s moto unlock`.
 
-### F3 — Updater in-app (`:updater`)
+#### F3 — Updater in-app (`:updater`)
 
 - **Status:** pendente
 - **Needs:** A2, A6, E4, F1
@@ -1023,7 +1099,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   Moto G53 verifica atualização contra stub local, mostra versão/notas e baixa instala, sem baixar
   APK real, com evidência no journal + `phone -s moto unlock`.
 
-### F4 — Acessibilidade, desempenho, baseline e auditoria final
+#### F4 — Acessibilidade, desempenho, baseline e auditoria final
 
 - **Status:** pendente
 - **Needs:** F1, F2, F3
@@ -1041,7 +1117,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   leitura/biblioteca/downloads/backup/configurações) com evidência no journal e `phone -s moto
   unlock`; gate exit 0; `CHANGELOG.md`/TODO/docs atualizados.
 
-### F5 — Marco final
+#### F5 — Marco final
 
 - **Status:** pendente
 - **Needs:** F1, F2, F3, F4
@@ -1056,7 +1132,7 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   `.agents/docs/TODO.md` e journals atualizados; branch final integrado e publicado em `next` com
   `RELEASES_ENABLED` inalterado.
 
-## Critério de pronto global
+### Critério de pronto global
 
 - Todos os 40 itens de tarefa (A1–A7, A9, B1–B5, C1–C8, D1–D7, E1–E8, F1–F4) `verificado` e os 6
   marcos (A8, B6, C9, D8, E9, F5) integrados em `next`, com as evidências no journal.

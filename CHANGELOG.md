@@ -720,6 +720,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Detekt analyzes the files of a module one at a time, because its parallel mode crashed once in CI
+  on an unchanged file; Gradle still runs modules in parallel.
 - Shizuku 13.1.5 and its AIDL user service in `:core:extension`; in Default mode an extension that
   has a private copy is updated privately, as in J2K. The novel reader saves its position as a text
   offset and keeps at most four chapters in memory in the continuous mode.

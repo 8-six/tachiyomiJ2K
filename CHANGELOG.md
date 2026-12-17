@@ -580,6 +580,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and
+  chapters the source no longer lists, the chapters library updates fetched, the next unread chapter
+  of each work, and removing all of a work's history. The queries only read and delete, so the
+  schema stays at version 4.
 - App navigation tests seed a novel for the novels tab and give each library entry its own
   ViewModel, as the app graph does.
 - The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once

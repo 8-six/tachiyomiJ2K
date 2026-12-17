@@ -502,6 +502,85 @@ LEFT JOIN chapter ON chapter.work_id = history.work_id AND chapter.path = histor
 ORDER BY history.last_read DESC, work.id, history.chapter_path
 LIMIT :limit;
 
+recentsHistory:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    history.chapter_path AS chapter_path,
+    history.last_read AS last_read,
+    history.read_duration AS read_duration,
+    chapter.title AS chapter_title,
+    chapter.chapter_number AS chapter_number,
+    chapter.source_order AS source_order,
+    chapter.read AS chapter_read,
+    chapter.bookmarked AS bookmarked,
+    chapter.scanlator AS scanlator,
+    chapter.date_fetch AS date_fetch,
+    chapter.date_upload AS date_upload,
+    chapter.pages_left AS pages_left
+FROM history
+JOIN work ON work.id = history.work_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+LEFT JOIN chapter ON chapter.work_id = history.work_id AND chapter.path = history.chapter_path
+WHERE history.last_read > 0
+ORDER BY history.last_read DESC, work.id, history.chapter_path
+LIMIT :limit;
+
+recentsUpdates:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    chapter.path AS chapter_path,
+    chapter.title AS chapter_title,
+    chapter.chapter_number AS chapter_number,
+    chapter.source_order AS source_order,
+    chapter.read AS chapter_read,
+    chapter.bookmarked AS bookmarked,
+    chapter.scanlator AS scanlator,
+    chapter.date_fetch AS date_fetch,
+    chapter.date_upload AS date_upload,
+    chapter.pages_left AS pages_left
+FROM chapter
+JOIN work ON work.id = chapter.work_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1 AND chapter.date_fetch > 0 AND chapter.blacklisted = 0
+ORDER BY chapter.date_fetch DESC, chapter.date_upload DESC, work.id, chapter.source_order
+LIMIT :limit;
+
+nextUnreadChapters:
+SELECT
+    chapter.work_id AS work_id,
+    chapter.path AS chapter_path,
+    chapter.title AS chapter_title,
+    chapter.chapter_number AS chapter_number,
+    chapter.source_order AS source_order,
+    chapter.read AS chapter_read,
+    chapter.bookmarked AS bookmarked,
+    chapter.scanlator AS scanlator,
+    chapter.date_fetch AS date_fetch,
+    chapter.date_upload AS date_upload,
+    chapter.pages_left AS pages_left
+FROM chapter
+WHERE chapter.work_id IN :workIds AND chapter.read = 0 AND chapter.blacklisted = 0
+    AND chapter.source_order = (
+        SELECT MAX(next.source_order) FROM chapter AS next
+        WHERE next.work_id = chapter.work_id AND next.read = 0 AND next.blacklisted = 0
+    )
+ORDER BY chapter.work_id, chapter.path;
+
+deleteWorkHistory:
+DELETE FROM history WHERE work_id = ?;
+
 updateTracking:
 UPDATE tracking SET
     library_id = ?, media_id = ?, tracking_url = ?, title = ?,

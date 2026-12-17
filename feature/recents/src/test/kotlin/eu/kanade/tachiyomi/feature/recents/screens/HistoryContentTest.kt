@@ -234,6 +234,7 @@ class HistoryContentTest {
                         onEvent = onEvent,
                         onWorkClick = onWorkClick,
                         onChapterClick = onChapterClick,
+                        onOptionsClick = {},
                     )
                 }
             }

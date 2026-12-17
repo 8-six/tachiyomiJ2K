@@ -52,4 +52,20 @@
     <string name="recents_added">Adicionado %1$s</string>
     <string name="recents_no_recents">Nenhuma série lida ou atualizada recentemente</string>
     <string name="recents_error">Não foi possível carregar os recentes</string>
+    <string name="recents_display_options">Opções de exibição</string>
+    <string name="recents_options_general">Geral</string>
+    <string name="recents_show_reset_button">Mostrar botão de limpar histórico</string>
+    <string name="recents_show_read_in_all">Mostrar capítulos lidos em Agrupados e Todos</string>
+    <string name="recents_show_title_first">Mostrar título primeiro</string>
+    <string name="recents_group_chapters">Agrupar capítulos</string>
+    <string name="recents_group_by_series">Por série</string>
+    <string name="recents_group_by_week">Por semana</string>
+    <string name="recents_group_by_day">Por dia</string>
+    <string name="recents_group_never">Nunca</string>
+    <string name="recents_collapse_grouped">Recolher capítulos agrupados</string>
+    <string name="recents_clear_history">Limpar histórico</string>
+    <string name="recents_clear_history_message">Tem certeza? Todo o histórico será perdido.</string>
+    <string name="recents_clear">Limpar</string>
+    <string name="recents_show_updated_time">Mostrar horário de atualização</string>
+    <string name="recents_sort_by_fetched">Ordenar por data de busca</string>
 </resources>

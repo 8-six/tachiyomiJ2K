@@ -15,7 +15,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -29,10 +32,13 @@ import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesDayHeader
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
+import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesSection
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesUiState
@@ -42,11 +48,14 @@ import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 @Composable
 fun UpdatesScreen(
     viewModel: UpdatesViewModel,
+    optionsViewModel: RecentsOptionsViewModel,
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by optionsViewModel.options.collectAsStateWithLifecycle()
+    var isOptionsShown by rememberSaveable { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.onEvent(UpdatesEvent.Resumed)
@@ -59,9 +68,20 @@ fun UpdatesScreen(
         onWorkClick = onWorkClick,
         onChapterClick = onChapterClick,
         modifier = modifier,
+        onOptionsClick = { isOptionsShown = true },
     )
+
+    if (isOptionsShown) {
+        RecentsOptionsSheet(
+            options = options,
+            initialTab = RecentsOptionsTab.UPDATES,
+            onEvent = optionsViewModel::onEvent,
+            onDismiss = { isOptionsShown = false },
+        )
+    }
 }
 
+@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatesContent(
@@ -70,6 +90,7 @@ fun UpdatesContent(
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
+    onOptionsClick: (() -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -85,6 +106,7 @@ fun UpdatesContent(
                 title = stringResource(R.string.recents_updates),
                 field = searchField,
                 scrollBehavior = topBarScroll,
+                actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

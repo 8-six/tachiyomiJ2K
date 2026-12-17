@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K Recents display options: the button in the search bar of Recents, History and Updates opens
+  the General, History and Updates tabs on the screen's own tab. They hold the reset history button,
+  read chapters in Grouped and All, title first, history grouping (by series, week, day or never),
+  collapsed groups, clearing the history after a confirmation, the updated time and the sort by
+  fetched time. The download button option comes with downloads in Recents.
 - J2K Recents tab: the grouped view shows "New chapters", "Continue reading" and "Newly added"
   sections (4, up to 9 and 4 rows, as in J2K), and the All view lists the same rows newest first
   with more loaded at the end. Reading rows offer the next unread chapter and the X button with the

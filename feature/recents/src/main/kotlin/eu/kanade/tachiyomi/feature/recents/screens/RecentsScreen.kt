@@ -18,6 +18,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -35,6 +36,8 @@ import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.RecentsGroupHeader
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
@@ -43,6 +46,7 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEntry
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEvent
+import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsSection
 import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
@@ -50,15 +54,19 @@ import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 
 /** The Recents tab; [isGrouped] picks J2K's grouped view or its flat "All" list. */
+@Suppress("LongParameterList") // Both ViewModels, the mode and the two ways out of the screen.
 @Composable
 fun RecentsScreen(
     viewModel: RecentsViewModel,
+    optionsViewModel: RecentsOptionsViewModel,
     isGrouped: Boolean,
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by optionsViewModel.options.collectAsStateWithLifecycle()
+    var isOptionsShown by rememberSaveable { mutableStateOf(false) }
 
     SideEffect { viewModel.onEvent(RecentsEvent.ModeSet(isGrouped)) }
 
@@ -73,9 +81,20 @@ fun RecentsScreen(
         onWorkClick = onWorkClick,
         onChapterClick = onChapterClick,
         modifier = modifier,
+        onOptionsClick = { isOptionsShown = true },
     )
+
+    if (isOptionsShown) {
+        RecentsOptionsSheet(
+            options = options,
+            initialTab = RecentsOptionsTab.GENERAL,
+            onEvent = optionsViewModel::onEvent,
+            onDismiss = { isOptionsShown = false },
+        )
+    }
 }
 
+@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecentsContent(
@@ -84,6 +103,7 @@ fun RecentsContent(
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
+    onOptionsClick: (() -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -108,6 +128,7 @@ fun RecentsContent(
                 title = stringResource(R.string.recents_title),
                 field = searchField,
                 scrollBehavior = topBarScroll,
+                actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

@@ -211,6 +211,7 @@ class UpdatesContentTest {
                         onEvent = onEvent,
                         onWorkClick = onWorkClick,
                         onChapterClick = onChapterClick,
+                        onOptionsClick = {},
                     )
                 }
             }

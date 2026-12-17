@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -32,23 +33,29 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
+import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 
 @Composable
 fun HistoryScreen(
     viewModel: HistoryViewModel,
+    optionsViewModel: RecentsOptionsViewModel,
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by optionsViewModel.options.collectAsStateWithLifecycle()
+    var isOptionsShown by rememberSaveable { mutableStateOf(false) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.onEvent(HistoryEvent.Resumed)
@@ -61,9 +68,20 @@ fun HistoryScreen(
         onWorkClick = onWorkClick,
         onChapterClick = onChapterClick,
         modifier = modifier,
+        onOptionsClick = { isOptionsShown = true },
     )
+
+    if (isOptionsShown) {
+        RecentsOptionsSheet(
+            options = options,
+            initialTab = RecentsOptionsTab.HISTORY,
+            onEvent = optionsViewModel::onEvent,
+            onDismiss = { isOptionsShown = false },
+        )
+    }
 }
 
+@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryContent(
@@ -72,6 +90,7 @@ fun HistoryContent(
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
+    onOptionsClick: (() -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -88,6 +107,7 @@ fun HistoryContent(
                 title = stringResource(R.string.recents_history),
                 field = searchField,
                 scrollBehavior = topBarScroll,
+                actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

@@ -1996,6 +1996,20 @@ WorkManager, notifications and the notified set are wired.
   screenshots) and `RecentsEntriesBuilderTest`. No device run.
 - **Risk**: one screen with two swipe results; the snackbar names what changed.
 
+### D-110 Edit categories renames in a dialog and drags by the handle
+
+- **J2K**: Edit categories edits a name in place on its row, saves on the keyboard's done key and
+  starts a drag from the handle or a long press on the row.
+- **Tachi**: the row's edit button (or a tap on the row) opens a name dialog that shows a taken or
+  blank name before Save is enabled; only the handle drags, and screen readers get Move up and Move
+  down. Delete asks first, then Undo in the snackbar brings the category back with its id, order,
+  settings and works. Names are compared ignoring case, as J2K does.
+- **Why**: an inline field in a reorderable list fights the drag gesture and the keyboard; a dialog
+  keeps one editing state and is easier to reach with TalkBack.
+- **Evidence**: `CategoriesContentTest` (create, rename, delete, Move down, screenshots),
+  `CategoriesViewModelTest` and `LibraryCategoryOperationsTest`. No device run.
+- **Risk**: one more tap to rename than J2K.
+
 ## core:novel
 
 ### D-121 Novel source failures use a typed exception instead of the plugin exception

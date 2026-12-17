@@ -116,6 +116,7 @@ class LibraryViewModel(
             is LibraryEvent.CollapseEvent -> processCollapse(event)
             is LibraryEvent.BulkEvent -> reduceState(event)
             is LibraryEvent.ActionEvent -> processAction(event)
+            is LibraryEvent.NavigationEvent -> Unit
         }
     }
 

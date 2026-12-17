@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K Edit categories, opened from Add/Edit categories in the library display sheet's Categories
+  tab. It lists the open tab's categories under a Create new category row; a row's handle drags it
+  to a new place, its buttons rename or delete it, and Delete asks first and offers Undo. A name
+  already used in the tab, in any case, or a blank name can't be saved (D-110).
 - J2K library selection: a long press picks an entry and, in a category, still drags it (a real move
   ends the selection). While entries are picked a tap picks or drops one, a long press picks the
   range from the last pick, and each section header shows a circle that picks the whole section.

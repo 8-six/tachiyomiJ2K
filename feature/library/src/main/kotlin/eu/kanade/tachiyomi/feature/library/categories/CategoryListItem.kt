@@ -1,0 +1,90 @@
+package eu.kanade.tachiyomi.feature.library.categories
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.feature.library.R
+
+/** J2K's first row, "Create new category". */
+@Composable
+internal fun CreateCategoryItem(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ListItem(
+        modifier = modifier.clickable(role = Role.Button, onClick = onClick),
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        },
+    ) {
+        Text(
+            text = stringResource(R.string.library_create_new_category),
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+/**
+ * A category row: the drag handle, the name (a press manages it) and the delete button. [handleModifier]
+ * carries the drag gesture so a scroll on the rest of the row still scrolls the list.
+ */
+@Composable
+internal fun CategoryListItem(
+    row: CategoryRow,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    handleModifier: Modifier = Modifier,
+) {
+    ListItem(
+        modifier = modifier.clickable(onClick = onEdit),
+        leadingContent = {
+            Box(modifier = handleModifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_drag_handle_24dp),
+                    contentDescription = stringResource(R.string.library_drag_handle),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_edit_24dp),
+                        contentDescription = stringResource(R.string.library_manage_category),
+                    )
+                }
+
+                IconButton(onClick = onDelete, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_delete_24dp),
+                        contentDescription = stringResource(R.string.library_delete),
+                    )
+                }
+            }
+        },
+    ) {
+        Text(text = row.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}

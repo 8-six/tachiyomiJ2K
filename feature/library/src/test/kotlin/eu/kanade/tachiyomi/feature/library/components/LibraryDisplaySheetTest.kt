@@ -36,6 +36,7 @@ class LibraryDisplaySheetTest {
     val composeRule = createComposeRule()
 
     private lateinit var latest: LibraryDisplaySheetState
+    private var editCategoriesClicks = 0
 
     @Test
     fun `grid size steps follow the j2k slider`() {
@@ -107,6 +108,15 @@ class LibraryDisplaySheetTest {
     }
 
     @Test
+    fun `categories tab opens edit categories`() {
+        showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()), initialTab = 2)
+
+        composeRule.onNodeWithText("Add/Edit categories").performClick()
+
+        assertEquals(1, editCategoriesClicks)
+    }
+
+    @Test
     fun libraryDisplaySheet() {
         showSheet(
             LibraryDisplaySheetState(
@@ -162,6 +172,7 @@ class LibraryDisplaySheetTest {
                             latest = state
                         },
                         initialTab = initialTab,
+                        onEditCategories = { editCategoriesClicks++ },
                     )
                 }
             }

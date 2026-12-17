@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
+import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
@@ -249,6 +250,16 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             viewModel = libraryViewModel,
             onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onBrowseClick = onBrowseClick,
+            modifier = Modifier.fillMaxSize(),
+            onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
+        )
+    }
+
+    entry<CategoriesRoute> { route ->
+        CategoriesScreen(
+            viewModel = viewModel { (graph as LibraryGraph).categoriesViewModel },
+            kind = route.kind,
+            onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
         )
     }

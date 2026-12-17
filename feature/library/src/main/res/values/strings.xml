@@ -156,4 +156,22 @@
         <item quantity="one">Downloading %1$d chapter</item>
         <item quantity="other">Downloading %1$d chapters</item>
     </plurals>
+    <string name="library_edit_categories">Edit categories</string>
+    <string name="library_add_edit_categories">Add/Edit categories</string>
+    <string name="library_create_new_category">Create new category</string>
+    <string name="library_new_category">New category</string>
+    <string name="library_manage_category">Manage category</string>
+    <string name="library_category_name">Category</string>
+    <string name="library_category_blank">Category name cannot be blank</string>
+    <string name="library_category_exists">A category with that name already exists</string>
+    <string name="library_delete_category">Delete category?</string>
+    <string name="library_delete_category_message">Entries in this category will move to the default category.</string>
+    <string name="library_category_deleted">Category deleted</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_save">Save</string>
+    <string name="library_back">Back</string>
+    <string name="library_drag_handle">Drag to reorder</string>
+    <string name="library_move_up">Move up</string>
+    <string name="library_move_down">Move down</string>
+    <string name="library_no_categories_yet">No categories yet. Create one above to sort your library into groups.</string>
 </resources>

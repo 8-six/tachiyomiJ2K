@@ -77,7 +77,7 @@ fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
 
 private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
     when (event) {
-        is LibraryEvent.BulkEvent -> this
+        is LibraryEvent.BulkEvent, is LibraryEvent.NavigationEvent -> this
         is LibraryEvent.ActionEvent -> reduceAction(event)
         is LibraryEvent.ImportEvent -> reduceImport(event)
         is LibraryEvent.LoadEvent -> reduceLoad(event)

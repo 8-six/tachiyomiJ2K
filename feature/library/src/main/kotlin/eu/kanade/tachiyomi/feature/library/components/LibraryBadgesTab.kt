@@ -1,11 +1,20 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.UnreadBadgeMode
 import eu.kanade.tachiyomi.feature.library.R
@@ -65,6 +74,7 @@ internal fun LibraryCategoriesTab(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
+    onEditCategories: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         LibrarySheetSwitchRow(
@@ -80,6 +90,14 @@ internal fun LibraryCategoriesTab(
                 onDisplayChange(display.copy(isShowingEmptyCategoriesWhileFiltering = isOn))
             },
         )
+        TextButton(
+            onClick = onEditCategories,
+            modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin - 12.dp),
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = stringResource(R.string.library_add_edit_categories))
+        }
     }
 }
 

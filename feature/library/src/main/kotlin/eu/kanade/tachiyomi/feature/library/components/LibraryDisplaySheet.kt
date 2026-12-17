@@ -53,6 +53,7 @@ internal fun LibraryDisplaySheet(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
     onDismiss: () -> Unit,
+    onEditCategories: () -> Unit = {},
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -62,10 +63,16 @@ internal fun LibraryDisplaySheet(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             ),
     ) {
-        LibraryDisplaySheetContent(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
+        LibraryDisplaySheetContent(
+            state = state,
+            onDisplayChange = onDisplayChange,
+            onBadgesChange = onBadgesChange,
+            onEditCategories = onEditCategories,
+        )
     }
 }
 
+@Suppress("LongParameterList") // The tabs' state, their callbacks and the opening tab.
 @Composable
 internal fun LibraryDisplaySheetContent(
     state: LibraryDisplaySheetState,
@@ -73,6 +80,7 @@ internal fun LibraryDisplaySheetContent(
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
     modifier: Modifier = Modifier,
     initialTab: Int = 0,
+    onEditCategories: () -> Unit = {},
 ) {
     val pagerState = rememberPagerState(initialPage = initialTab) { TabTitles.size }
     val scope = rememberCoroutineScope()
@@ -92,9 +100,21 @@ internal fun LibraryDisplaySheetContent(
         // Pages keep their own heights; the sheet follows the tallest page on screen.
         HorizontalPager(state = pagerState, verticalAlignment = Alignment.Top) { page ->
             when (page) {
-                0 -> LibraryDisplayTab(display = state.display, onDisplayChange = onDisplayChange)
-                1 -> LibraryBadgesTab(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
-                else -> LibraryCategoriesTab(display = state.display, onDisplayChange = onDisplayChange)
+                0 -> {
+                    LibraryDisplayTab(display = state.display, onDisplayChange = onDisplayChange)
+                }
+
+                1 -> {
+                    LibraryBadgesTab(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
+                }
+
+                else -> {
+                    LibraryCategoriesTab(
+                        display = state.display,
+                        onDisplayChange = onDisplayChange,
+                        onEditCategories = onEditCategories,
+                    )
+                }
             }
         }
     }

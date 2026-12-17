@@ -29,6 +29,12 @@ sealed interface LibraryEvent {
     /** Picking entries for J2K's selection mode; a long press starts it. */
     sealed interface BulkEvent : LibraryEvent
 
+    /** Opens another screen; the library screen sends these on and the ViewModel ignores them. */
+    sealed interface NavigationEvent : LibraryEvent
+
+    /** J2K's "Add/Edit categories" in the Categories tab of the display options. */
+    data object EditCategoriesClicked : NavigationEvent
+
     data class EntrySelectionToggled(
         val key: WorkKey,
     ) : BulkEvent

@@ -1,0 +1,156 @@
+package eu.kanade.tachiyomi.feature.library.categories
+
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.feature.library.R
+
+private val DragElevation = 6.dp
+private const val CREATE_KEY = "create"
+private const val EMPTY_KEY = "empty"
+
+/**
+ * "Create new category" and then the categories in their order. Dragging a handle reorders them;
+ * screen readers get Move up and Move down on each row instead.
+ */
+@Composable
+internal fun CategoriesList(
+    categories: CategoryRows,
+    onAction: (CategoryAction) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    val reorder = remember(listState) { CategoryReorderState(listState) }
+    val order = remember(categories) { CategoryOrder(categories) }
+
+    LazyColumn(modifier = modifier, state = listState, contentPadding = contentPadding) {
+        item(key = CREATE_KEY) {
+            CreateCategoryItem(onClick = { onAction(CategoryAction.Create) })
+        }
+
+        if (order.rows.isEmpty()) {
+            item(key = EMPTY_KEY) {
+                Text(
+                    text = stringResource(R.string.library_no_categories_yet),
+                    modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 24.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        itemsIndexed(order.rows, key = { _, row -> row.id }) { index, row ->
+            ReorderableCategoryItem(row = row, index = index, order = order, reorder = reorder, onAction = onAction)
+        }
+    }
+}
+
+@Composable
+private fun LazyItemScope.ReorderableCategoryItem(
+    row: CategoryRow,
+    index: Int,
+    order: CategoryOrder,
+    reorder: CategoryReorderState,
+    onAction: (CategoryAction) -> Unit,
+) {
+    // The drag outlives recompositions, so it reads the newest order and callback through these.
+    val currentOrder by rememberUpdatedState(order)
+    val currentOnAction by rememberUpdatedState(onAction)
+    val reordered: (List<Long>?) -> Unit = { ids -> if (ids != null) currentOnAction(CategoryAction.Reorder(ids)) }
+    val isDragged = reorder.draggedId == row.id
+    val placement = if (isDragged) Modifier.dragged(reorder) else Modifier.animateItem()
+    val moveLabels = stringResource(R.string.library_move_up) to stringResource(R.string.library_move_down)
+
+    Surface(
+        modifier =
+            placement.moveActions(labels = moveLabels, index = index, lastIndex = order.rows.lastIndex) { to ->
+                reordered(order.move(index = index, to = to))
+            },
+        shadowElevation = if (isDragged) DragElevation else 0.dp,
+    ) {
+        CategoryListItem(
+            row = row,
+            onEdit = { onAction(CategoryAction.Edit(row.id)) },
+            onDelete = { onAction(CategoryAction.Delete(row.id)) },
+            handleModifier =
+                Modifier.categoryDrag(
+                    id = row.id,
+                    reorder = reorder,
+                    onMove = { from, to -> currentOrder.trade(from = from, to = to) },
+                    onEnd = { isDropped -> if (isDropped) reordered(currentOrder.drop()) else currentOrder.cancel() },
+                ),
+        )
+    }
+}
+
+private fun Modifier.dragged(reorder: CategoryReorderState): Modifier =
+    zIndex(1f).graphicsLayer { translationY = reorder.offset }
+
+// Screen readers move a row one place at a time; the first and last rows offer only the way they can go.
+private fun Modifier.moveActions(
+    labels: Pair<String, String>,
+    index: Int,
+    lastIndex: Int,
+    onMove: (Int) -> Unit,
+): Modifier =
+    semantics {
+        customActions =
+            listOfNotNull(
+                CustomAccessibilityAction(labels.first) {
+                    onMove(index - 1)
+                    true
+                }.takeIf { index > 0 },
+                CustomAccessibilityAction(labels.second) {
+                    onMove(index + 1)
+                    true
+                }.takeIf { index < lastIndex },
+            )
+    }
+
+// onEnd tells a drop from a cancelled drag.
+private fun Modifier.categoryDrag(
+    id: Long,
+    reorder: CategoryReorderState,
+    onMove: (from: Long, to: Long) -> Unit,
+    onEnd: (Boolean) -> Unit,
+): Modifier =
+    pointerInput(id) {
+        detectDragGestures(
+            onDragStart = { reorder.start(id) },
+            onDrag = { change, amount ->
+                change.consume()
+                reorder.drag(delta = amount.y, onMove = onMove)
+            },
+            onDragEnd = {
+                reorder.end()
+                onEnd(true)
+            },
+            onDragCancel = {
+                reorder.end()
+                onEnd(false)
+            },
+        )
+    }

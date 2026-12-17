@@ -162,4 +162,22 @@
         <item quantity="other">Baixando %1$d capítulos</item>
         <item quantity="many">Baixando %1$d capítulos</item>
     </plurals>
+    <string name="library_edit_categories">Editar categorias</string>
+    <string name="library_add_edit_categories">Adicionar/Editar categorias</string>
+    <string name="library_create_new_category">Criar nova categoria</string>
+    <string name="library_new_category">Nova categoria</string>
+    <string name="library_manage_category">Gerenciar categoria</string>
+    <string name="library_category_name">Categoria</string>
+    <string name="library_category_blank">O nome da categoria não pode ficar vazio</string>
+    <string name="library_category_exists">Já existe uma categoria com este nome</string>
+    <string name="library_delete_category">Excluir categoria?</string>
+    <string name="library_delete_category_message">Os itens nesta categoria serão movidos para a categoria padrão.</string>
+    <string name="library_category_deleted">Categoria excluída</string>
+    <string name="library_delete">Excluir</string>
+    <string name="library_save">Salvar</string>
+    <string name="library_back">Voltar</string>
+    <string name="library_drag_handle">Arraste para reordenar</string>
+    <string name="library_move_up">Mover para cima</string>
+    <string name="library_move_down">Mover para baixo</string>
+    <string name="library_no_categories_yet">Nenhuma categoria ainda. Crie uma acima para organizar sua biblioteca em grupos.</string>
 </resources>

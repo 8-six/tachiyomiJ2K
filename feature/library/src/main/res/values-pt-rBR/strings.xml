@@ -150,6 +150,7 @@
     <string name="library_no_categories">Nenhuma categoria ainda</string>
     <string name="library_kind_manga">Mangás</string>
     <string name="library_categories_updated">Categorias atualizadas</string>
+    <string name="library_migrate">Migrar</string>
     <string name="library_remove">Excluir</string>
     <string name="library_remove_downloads">Excluir downloads</string>
     <string name="library_remove_from_library">Remover da biblioteca</string>

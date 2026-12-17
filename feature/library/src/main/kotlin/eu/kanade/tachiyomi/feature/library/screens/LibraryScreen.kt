@@ -82,6 +82,7 @@ private val GridEdge = 4.dp
 // Room below the last row so the hopper never covers it: the toolbar plus its margin.
 private val HopperClearance = 96.dp
 
+@Suppress("LongParameterList") // The view model and the screens the library opens.
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
@@ -89,6 +90,7 @@ fun LibraryScreen(
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
     onEditCategories: (MediaKind) -> Unit = {},
+    onMigrate: (WorkKey) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -105,11 +107,13 @@ fun LibraryScreen(
     LibraryContent(
         state = state,
         onEvent = { event ->
-            if (event is LibraryEvent.EditCategoriesClicked) {
+            if (event == LibraryEvent.EditCategoriesClicked) {
                 onEditCategories(state.selectedKind)
+            } else if (event is LibraryEvent.MigrateClicked) {
+                viewModel.onEvent(LibraryEvent.SelectionCleared)
+                onMigrate(event.key)
             } else {
-                viewModel
-                    .onEvent(event)
+                viewModel.onEvent(event)
             }
         },
         onEntryClick = onEntryClick,

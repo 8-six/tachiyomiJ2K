@@ -200,6 +200,40 @@ class LibrarySelectionModeTest {
     }
 
     @Test
+    fun `migrate sends the one picked online work`() {
+        val events = mutableListOf<LibraryEvent>()
+        val content =
+            LibraryContentData(
+                entries =
+                    listOf(
+                        LibraryEntry(
+                            work =
+                                Work(
+                                    key = key("Frieren"),
+                                    title = "Frieren",
+                                    kind = MediaKind.MANGA,
+                                    isFavorite = true,
+                                ),
+                            chapters = emptyList(),
+                            details = LibraryDetails(category = reading),
+                        ),
+                    ),
+            )
+
+        show(state = selecting.copy(content = content), onEvent = events::add)
+        composeRule.onNodeWithContentDescription("Migrate").performClick()
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.MigrateClicked(key("Frieren"))), events)
+    }
+
+    @Test
+    fun `migrate is hidden while several works are picked`() {
+        show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))))
+
+        composeRule.onNodeWithContentDescription("Migrate").assertDoesNotExist()
+    }
+
+    @Test
     fun `the section circle picks the whole section`() {
         val events = mutableListOf<LibraryEvent>()
 

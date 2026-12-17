@@ -252,6 +252,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),
             onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
+            onMigrate = { key -> backStack.add(MigrationRoute(sourceId = key.sourceId, path = key.path)) },
         )
     }
 

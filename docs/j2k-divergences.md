@@ -2035,6 +2035,14 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the tracker metadata sync and clipboard paste need their own data paths and stay as
   follow-ups; a bounded cover in the database keeps backups and the library query in step.
 
+### D-113 Selection Migrate takes one work for now
+
+- **J2K**: Migrate shows while any picked work is online and sends every online pick to the batch
+  migration screen.
+- **Tachi**: Migrate shows only while one online work is picked and opens migration for it.
+- **Why**: batch migration arrives with D6; until then a single pick reuses the existing migration
+  screen instead of silently dropping the other picks.
+
 ## core:novel
 
 ### D-121 Novel source failures use a typed exception instead of the plugin exception

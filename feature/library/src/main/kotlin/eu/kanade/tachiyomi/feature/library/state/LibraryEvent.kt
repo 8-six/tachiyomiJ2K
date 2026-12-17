@@ -35,6 +35,11 @@ sealed interface LibraryEvent {
     /** J2K's "Add/Edit categories" in the Categories tab of the display options. */
     data object EditCategoriesClicked : NavigationEvent
 
+    /** J2K's selection "Migrate"; the screen ends the selection and opens migration for [key]. */
+    data class MigrateClicked(
+        val key: WorkKey,
+    ) : NavigationEvent
+
     data class EntrySelectionToggled(
         val key: WorkKey,
     ) : BulkEvent

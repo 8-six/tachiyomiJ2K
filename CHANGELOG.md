@@ -561,6 +561,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- App navigation tests seed a novel for the novels tab and give each library entry its own
+  ViewModel, as the app graph does.
 - The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once
   the library moved to the Material 3 Expressive grid; `docs/performance.md` records the
   measurement.

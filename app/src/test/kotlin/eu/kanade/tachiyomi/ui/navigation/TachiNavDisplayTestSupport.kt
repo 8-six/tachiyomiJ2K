@@ -58,11 +58,52 @@ internal fun graphWithLibrary(
         error("Unexpected SettingsGraph.getSettingsViewModel access")
     },
 ): AppGraph {
-    database.libraryQueries.insertWork(
+    database.insertFavorite(path = "/blue", title = BLUE_PERIOD, kind = MediaKind.MANGA)
+    database.insertFavorite(path = "/mysteries", title = LORD_OF_MYSTERIES, kind = MediaKind.NOVEL)
+
+    val dispatcher = UnconfinedTestDispatcher()
+    val library = LibraryRepository(database, dispatcher)
+    val categories = CategoryRepository(database = database, ioDispatcher = dispatcher)
+    val context = RuntimeEnvironment.getApplication()
+    val shared = context.getSharedPreferences("nav-library-${System.nanoTime()}", Context.MODE_PRIVATE)
+    val preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
+    // Like the app graph, every library entry gets its own ViewModel, so leaving one clears only it.
+    val libraryViewModel = {
+        LibraryViewModel(
+            preferences = preferences,
+            library = library,
+            categories = categories,
+            importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+            defaultDispatcher = dispatcher,
+        )
+    }
+
+    val entryViewModelFactory = EntryViewModelFactory(library = library)
+
+    return fakeGraph(
+        settingsViewModel = settingsViewModel,
+        libraryViewModel = libraryViewModel,
+        entryViewModelFactory = { entryViewModelFactory },
+    )
+}
+
+/** The manga seeded by [graphWithLibrary]; the library tab shows it. */
+internal const val BLUE_PERIOD = "Blue Period"
+
+/** The novel seeded by [graphWithLibrary]; only the novels tab shows it. */
+internal const val LORD_OF_MYSTERIES = "Lord of Mysteries"
+
+// A favorite work with one unread chapter.
+private fun TachiDatabase.insertFavorite(
+    path: String,
+    title: String,
+    kind: MediaKind,
+) {
+    libraryQueries.insertWork(
         source_id = 1L,
-        path = "/blue",
-        title = "Blue Period",
-        kind = MediaKind.MANGA.name,
+        path = path,
+        title = title,
+        kind = kind.name,
         favorite = true,
         artist = null,
         author = null,
@@ -73,42 +114,16 @@ internal fun graphWithLibrary(
         chapter_flags = 0,
         viewer_flags = 0,
     )
-    val workId =
-        database.libraryQueries
-            .workByKey(source_id = 1L, path = "/blue")
-            .executeAsOne()
-            .id
+    val workId = libraryQueries.workByKey(source_id = 1L, path = path).executeAsOne().id
 
-    database.libraryQueries.insertChapter(
+    libraryQueries.insertChapter(
         work_id = workId,
-        path = "/blue/1",
+        path = "$path/1",
         title = "Chapter 1",
         source_order = 0L,
         position = 0,
         read = false,
         bookmarked = false,
-    )
-
-    val dispatcher = UnconfinedTestDispatcher()
-    val library = LibraryRepository(database, dispatcher)
-    val categories = CategoryRepository(database = database, ioDispatcher = dispatcher)
-    val context = RuntimeEnvironment.getApplication()
-    val shared = context.getSharedPreferences("nav-library-${System.nanoTime()}", Context.MODE_PRIVATE)
-    val preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
-    val libraryViewModel =
-        LibraryViewModel(
-            preferences = preferences,
-            library = library,
-            categories = categories,
-            importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
-            defaultDispatcher = dispatcher,
-        )
-    val entryViewModelFactory = EntryViewModelFactory(library = library)
-
-    return fakeGraph(
-        settingsViewModel = settingsViewModel,
-        libraryViewModel = { libraryViewModel },
-        entryViewModelFactory = { entryViewModelFactory },
     )
 }
 

@@ -166,7 +166,10 @@ class TachiNavDisplayTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription(BLUE_PERIOD, substring = true),
+                timeoutMillis = 5_000,
+            )
         }
     }
 

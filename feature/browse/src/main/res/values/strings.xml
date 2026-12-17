@@ -51,4 +51,7 @@
     <string name="local_folders_volume_root">Whole storage</string>
     <string name="local_folders_access_lost">Access lost. Add the folder again to read it.</string>
     <string name="local_folders_add_failed">The folder could not be kept. Pick it again.</string>
+    <string name="source_settings_empty">This source has no settings</string>
+    <string name="source_settings_unavailable">The settings of this source could not be loaded</string>
+    <string name="source_settings_save_failed">The setting could not be saved</string>
 </resources>

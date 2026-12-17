@@ -39,8 +39,11 @@ import eu.kanade.tachiyomi.feature.browse.state.BrowseViewModel
 const val BROWSE_SCREEN_TAG = "browse_screen"
 const val BROWSE_FILTER_TAG = "browse_filter_action"
 
-/** What leaving Browse can lead to: a source, its latest titles, the filter screen, settings or local folders. */
-@Suppress("LongParameterList") // The ViewModel and the four ways out of the screen.
+/**
+ * What leaving Browse can lead to: a source, its latest titles, the filter screen, settings, local folders or a
+ * source's own settings.
+ */
+@Suppress("LongParameterList") // The ViewModel and the ways out of the screen.
 @Composable
 fun BrowseScreen(
     viewModel: BrowseViewModel,
@@ -49,6 +52,7 @@ fun BrowseScreen(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
+    onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -60,10 +64,11 @@ fun BrowseScreen(
         onSettingsClick = onSettingsClick,
         modifier = modifier,
         onLocalFoldersClick = onLocalFoldersClick,
+        onSourceSettingsClick = onSourceSettingsClick,
     )
 }
 
-@Suppress("LongParameterList") // The state, its events and the four ways out of the screen.
+@Suppress("LongParameterList") // The state, its events and the ways out of the screen.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseContent(
@@ -74,6 +79,7 @@ fun BrowseContent(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
+    onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -82,7 +88,7 @@ fun BrowseContent(
     val snackbar = remember { SnackbarHostState() }
     val onHide = rememberBrowseSourceHiding(host = snackbar, onEvent = onEvent)
     val actions =
-        remember(onEvent, onSourceClick, onHide) {
+        remember(onEvent, onSourceClick, onHide, onSourceSettingsClick) {
             BrowseListActions(
                 onEvent = onEvent,
                 onOpen = { source, isLatest ->
@@ -90,6 +96,7 @@ fun BrowseContent(
                     onSourceClick(source, isLatest)
                 },
                 onHide = onHide,
+                onSettings = onSourceSettingsClick,
             )
         }
 

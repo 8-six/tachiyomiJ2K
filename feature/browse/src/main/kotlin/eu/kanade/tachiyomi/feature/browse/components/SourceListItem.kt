@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,9 +33,9 @@ private val RowSpacing = 16.dp
 
 /**
  * One J2K source row: the icon, the name with its language when the row sits outside its language section,
- * "Latest" when the source has it, and the pin.
+ * "Latest" when the source has it, and the pin. A long press opens the row's menu.
  */
-@Suppress("LongParameterList") // The row, its icon and the three actions a row offers.
+@Suppress("LongParameterList") // The row, its icon and the four actions a row offers.
 @Composable
 internal fun SourceListItem(
     row: BrowseSourceRow,
@@ -44,6 +44,7 @@ internal fun SourceListItem(
     onLatestClick: () -> Unit,
     onPinClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val name = sourceName(row)
 
@@ -52,7 +53,7 @@ internal fun SourceListItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = RowHeight)
-                .clickable(onClick = onClick)
+                .combinedClickable(onLongClick = onLongClick, onClick = onClick)
                 .padding(start = TachiTokens.ListHorizontalMargin, end = TachiTokens.Spacing),
         horizontalArrangement = Arrangement.spacedBy(RowSpacing),
         verticalAlignment = Alignment.CenterVertically,

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.browse.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -22,6 +23,8 @@ import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import org.junit.Assert.assertEquals
@@ -41,7 +44,7 @@ class BrowseContentTest {
     val composeRule = createComposeRule()
 
     private val mangaDex = BrowseSource(id = 1L, name = "MangaDex", language = "en", isLatestSupported = true)
-    private val bato = BrowseSource(id = 2L, name = "Bato", language = "en")
+    private val bato = BrowseSource(id = 2L, name = "Bato", language = "en", isConfigurable = true)
     private val royalRoad = BrowseSource(id = 3L, name = "Royal Road", language = "en", kind = MediaKind.NOVEL)
     private val local = BrowseSource(id = 0L, name = "Local source", language = "other", isLocal = true)
 
@@ -212,6 +215,32 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `a long press offers the pin and the settings of a configurable source`() {
+        val events = mutableListOf<BrowseEvent>()
+        val configured = mutableListOf<Long>()
+
+        show(loaded, onEvent = { events += it }, onSourceSettingsClick = { source -> configured += source.id })
+
+        composeRule.onNodeWithText("Bato").performTouchInput { longClick() }
+        composeRule.onNodeWithTag(SOURCE_MENU_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithText("Bato").performTouchInput { longClick() }
+        composeRule.onNodeWithTag(SOURCE_MENU_PIN_TAG).performClick()
+
+        assertEquals(listOf(bato.id), configured)
+        assertEquals(listOf(BrowseEvent.PinToggled(bato.id)), events)
+    }
+
+    @Test
+    fun `a source without settings offers only the pin on a long press`() {
+        show(loaded, onSourceSettingsClick = {})
+
+        composeRule.onNodeWithText("MangaDex (EN)").performTouchInput { longClick() }
+
+        composeRule.onNodeWithTag(SOURCE_MENU_PIN_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(SOURCE_MENU_SETTINGS_TAG).assertDoesNotExist()
+    }
+
+    @Test
     fun `the filter action opens the sources filter`() {
         var isFilterOpened = false
 
@@ -222,12 +251,14 @@ class BrowseContentTest {
         assertTrue(isFilterOpened)
     }
 
+    @Suppress("LongParameterList") // One default per way out of the screen, so each test sets only its own.
     private fun show(
         state: BrowseUiState,
         onEvent: (BrowseEvent) -> Unit = {},
         onSourceClick: (BrowseSource, Boolean) -> Unit = { _, _ -> },
         onFilterClick: () -> Unit = {},
         onSettingsClick: () -> Unit = {},
+        onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -237,6 +268,7 @@ class BrowseContentTest {
                     onSourceClick = onSourceClick,
                     onFilterClick = onFilterClick,
                     onSettingsClick = onSettingsClick,
+                    onSourceSettingsClick = onSourceSettingsClick,
                 )
             }
         }

@@ -367,6 +367,39 @@ class DownloadManagerTest {
         }
 
     @Test
+    fun `deleteChapter deletes a downloaded chapter the queue no longer holds`() =
+        runTest {
+            val second = testTarget(work = work, chapterPath = "/2", chapterTitle = "Chapter 2")
+            val manager = createManager(scope = this, dispatcher = StandardTestDispatcher(testScheduler))
+
+            manager.enqueue(listOf(target, second))
+            advanceUntilIdle()
+            manager.clearCompleted()
+
+            manager.deleteChapter(target)
+
+            assertFalse(storage.exists(layout.chapterDir(work = work, chapter = target.chapter)))
+            assertFalse(isChapterDownloaded(target = target, storage = storage, layout = layout))
+            assertTrue(isChapterDownloaded(target = second, storage = storage, layout = layout))
+        }
+
+    @Test
+    fun `deleteChapter drops a queued chapter from the queue`() =
+        runTest {
+            persistence.payload =
+                DownloadQueueCodec.encode(tasks = listOf(DownloadTask(target = target)), isPaused = true)
+            val manager = createManager(scope = this, dispatcher = StandardTestDispatcher(testScheduler))
+
+            manager.awaitRestored()
+            manager.deleteChapter(target)
+
+            assertTrue(
+                manager.state.value.tasks
+                    .isEmpty(),
+            )
+        }
+
+    @Test
     fun `clearCompleted removes completed tasks but keeps files`() =
         runTest {
             val second = testTarget(work = work, chapterPath = "/2", chapterTitle = "Chapter 2")

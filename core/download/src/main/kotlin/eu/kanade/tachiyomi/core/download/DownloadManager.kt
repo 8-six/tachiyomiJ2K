@@ -217,6 +217,13 @@ class DownloadManager(
             }
         }
 
+    /** [remove] for a chapter the queue may no longer hold, such as one downloaded before the last clear. */
+    suspend fun deleteChapter(target: DownloadTarget) {
+        if (!remove(target.key)) {
+            withActionLock { deleteIndexed(target) }
+        }
+    }
+
     suspend fun removeWork(work: DownloadWork): Int =
         withActionLock {
             val tasks = queue.tasks.filter { task -> task.target.work.key == work.key }

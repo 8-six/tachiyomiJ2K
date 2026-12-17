@@ -120,6 +120,8 @@ class MangaReaderContentTest {
 
         show(loaded.copy(isMenuVisible = false), onEvent = { events += it })
         composeRule.onNodeWithTag(MANGA_READER_PAGER_TAG).performTouchInput { click(center) }
+        // A single tap waits out the double tap zoom, as in J2K.
+        composeRule.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MILLIS)
 
         val tap = events.filterIsInstance<MangaReaderEvent.Tapped>().single()
 
@@ -287,5 +289,6 @@ class MangaReaderContentTest {
     private companion object {
         const val PAGE_WIDTH = 120
         const val PAGE_HEIGHT = 180
+        const val DOUBLE_TAP_WAIT_MILLIS = 1_000L
     }
 }

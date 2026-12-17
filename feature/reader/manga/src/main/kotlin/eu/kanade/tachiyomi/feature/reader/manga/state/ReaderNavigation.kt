@@ -143,7 +143,7 @@ fun MangaReaderUiState.itemShownEvent(item: Int): MangaReaderEvent =
     when {
         item <= 0 -> MangaReaderEvent.TransitionShown(TransitionSide.PREVIOUS)
         item >= lastItem -> MangaReaderEvent.TransitionShown(TransitionSide.NEXT)
-        else -> MangaReaderEvent.PageShown(item - 1)
+        else -> MangaReaderEvent.PageShown(viewerPages.getOrNull(item - 1)?.page ?: item - 1)
     }
 
 /** The pages a long strip shows between [firstItem] and [lastItem], or null when it shows only transitions. */

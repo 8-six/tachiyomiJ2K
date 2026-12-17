@@ -1,0 +1,152 @@
+package eu.kanade.tachiyomi.feature.reader.manga.screens
+
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@OptIn(ExperimentalRoborazziApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class MangaReaderImageSettingsTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val sheet =
+        MangaReaderUiState(
+            isLoading = false,
+            title = "Blue Period",
+            chapterTitle = "Chapter 3",
+            pages = listOf("1", "2", "3"),
+            isSettingsSheetVisible = true,
+            settings = MangaReaderSettings(pageLayout = PageLayout.DOUBLE_PAGES, isBorderCropped = true),
+        )
+
+    private val spread =
+        MangaReaderUiState(
+            isLoading = false,
+            title = "Blue Period",
+            chapterTitle = "Chapter 3",
+            pages = listOf("1", "2", "3"),
+            pageImages = mapOf(1 to page(color = 0xFF336699.toInt()), 2 to page(color = 0xFF996633.toInt())),
+            currentPage = 1,
+            settings =
+                MangaReaderSettings(
+                    defaultReadingMode = ReadingMode.RIGHT_TO_LEFT.flagValue,
+                    pageLayout = PageLayout.DOUBLE_PAGES,
+                    background = ReaderBackground.BLACK,
+                ),
+        )
+
+    @Test
+    fun sheetSwitchesAndChoicesSendImageSettings() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(sheet, onEvent = { events += it })
+        composeRule.onNodeWithText("Split wide pages").performScrollTo().performClick()
+        composeRule.onNodeWithText("Crop borders").performScrollTo().performClick()
+        composeRule.onNodeWithText("Fit width").performScrollTo().performClick()
+
+        val changes = events.filterIsInstance<MangaReaderEvent.ImageSettingChanged>().map { event -> event.change }
+
+        assertTrue(ImageSettingChange.WidePagesSplit(isSplit = true) in changes)
+        assertTrue(ImageSettingChange.BordersCropped(isCropped = false) in changes)
+        assertTrue(ImageSettingChange.Scale(PageScale.FIT_WIDTH) in changes)
+    }
+
+    @Test
+    fun aSpreadShowsBothPages() {
+        show(spread)
+
+        composeRule.onNodeWithContentDescription("Page 2 of 3").assertExists()
+        composeRule.onNodeWithContentDescription("Page 3 of 3").assertExists()
+    }
+
+    @Test
+    fun mangaReaderImageSettingsLight() {
+        show(sheet)
+        composeRule.onNodeWithText("Fit screen").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun mangaReaderImageSettingsDark() {
+        show(sheet, darkTheme = true)
+        composeRule.onNodeWithText("Fit screen").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun mangaReaderImageSettingsFontScale() {
+        show(sheet)
+        composeRule.onNodeWithText("Fit screen").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaReaderImageSettingsPortuguese() {
+        show(sheet)
+        composeRule.onNodeWithText("Ajustar à tela").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-xhdpi")
+    fun mangaReaderDoublePageSpread() {
+        show(spread)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        state: MangaReaderUiState,
+        darkTheme: Boolean = false,
+        onEvent: (MangaReaderEvent) -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                MangaReaderContent(state = state, onEvent = onEvent, onBack = {})
+            }
+        }
+    }
+
+    private fun page(color: Int): ImageBitmap {
+        val bitmap = Bitmap.createBitmap(PAGE_WIDTH, PAGE_HEIGHT, Bitmap.Config.ARGB_8888)
+
+        bitmap.eraseColor(color)
+
+        return bitmap.asImageBitmap()
+    }
+
+    private companion object {
+        const val PAGE_WIDTH = 120
+        const val PAGE_HEIGHT = 180
+    }
+}

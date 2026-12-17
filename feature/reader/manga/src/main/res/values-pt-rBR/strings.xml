@@ -32,4 +32,24 @@
         <item quantity="many">Pulando %d capítulos, ou eles estão faltando na fonte, ou eles foram filtrados</item>
         <item quantity="other">Pulando %d capítulos, ou eles estão faltando na fonte, ou eles foram filtrados</item>
     </plurals>
+    <string name="manga_reader_paged">Paginado</string>
+    <string name="manga_reader_page_layout">Layout da página</string>
+    <string name="manga_reader_layout_single">Página única</string>
+    <string name="manga_reader_layout_double">Páginas duplas</string>
+    <string name="manga_reader_layout_automatic">Automático (paisagem)</string>
+    <string name="manga_reader_invert_double_pages">Inverter páginas duplas</string>
+    <string name="manga_reader_split_wide_pages">Dividir páginas largas</string>
+    <string name="manga_reader_crop_borders">Cortar bordas</string>
+    <string name="manga_reader_scale_type">Tipo de escala</string>
+    <string name="manga_reader_scale_fit_screen">Ajustar à tela</string>
+    <string name="manga_reader_scale_stretch">Esticar</string>
+    <string name="manga_reader_scale_fit_width">Ajustar à largura</string>
+    <string name="manga_reader_scale_fit_height">Ajustar à altura</string>
+    <string name="manga_reader_scale_original">Tamanho original</string>
+    <string name="manga_reader_scale_smart_fit">Ajuste inteligente</string>
+    <string name="manga_reader_zoom_start">Posição inicial do zoom</string>
+    <string name="manga_reader_zoom_automatic">Automático</string>
+    <string name="manga_reader_zoom_left">Esquerda</string>
+    <string name="manga_reader_zoom_right">Direita</string>
+    <string name="manga_reader_zoom_center">Centro</string>
 </resources>

@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -41,6 +42,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -140,7 +142,13 @@ fun MangaReaderContent(
 
         ReaderChrome(state = state, isVisible = isChromeVisible, onEvent = onEvent, onBack = onBack)
 
-        if (state.isSettingsSheetVisible) ReaderSettingsSheet(viewerFlags = state.viewerFlags, onEvent = onEvent)
+        if (state.isSettingsSheetVisible) {
+            ReaderSettingsSheet(
+                viewerFlags = state.viewerFlags,
+                settings = state.settings,
+                onEvent = onEvent,
+            )
+        }
     }
 }
 
@@ -192,6 +200,13 @@ private fun MangaReaderBody(
     val spacing = LocalTachiSpacing.current
     val currentOnEvent by rememberUpdatedState(onEvent)
     val error = state.error
+    val windowSize = LocalWindowInfo.current.containerSize
+    val isLandscape = windowSize.width > windowSize.height
+
+    DisposableEffect(isLandscape) {
+        currentOnEvent(MangaReaderEvent.LandscapeChanged(isLandscape))
+        onDispose {}
+    }
 
     when {
         state.isLoading -> {

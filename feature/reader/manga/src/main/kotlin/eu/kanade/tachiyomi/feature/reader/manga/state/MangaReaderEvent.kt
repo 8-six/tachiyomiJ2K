@@ -89,6 +89,16 @@ sealed interface MangaReaderEvent {
 
     data object PauseRequested : MangaReaderEvent
 
+    /** A paged image setting changed in the reader sheet. */
+    data class ImageSettingChanged(
+        val change: ImageSettingChange,
+    ) : MangaReaderEvent
+
+    /** Automatic page layout shows double pages only while the reader is wider than tall. */
+    data class LandscapeChanged(
+        val isLandscape: Boolean,
+    ) : MangaReaderEvent
+
     data object PreviousChapterRequested : MangaReaderEvent
 
     data object NextChapterRequested : MangaReaderEvent

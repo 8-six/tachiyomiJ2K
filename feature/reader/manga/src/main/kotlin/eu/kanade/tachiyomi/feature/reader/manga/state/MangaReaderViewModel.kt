@@ -108,6 +108,15 @@ class MangaReaderViewModel(
                 progress.saveOnExit()
             }
 
+            is MangaReaderEvent.ImageSettingChanged -> {
+                decodeShownPages()
+                viewModelScope.launch(services.ioDispatcher) { services.preferences.save(event.change) }
+            }
+
+            is MangaReaderEvent.LandscapeChanged -> {
+                decodeShownPages()
+            }
+
             MangaReaderEvent.NextChapterRequested -> {
                 moveChapter(next = true)
             }
@@ -175,7 +184,10 @@ class MangaReaderViewModel(
         val state = _state.value
         val current = state.currentPage
         val visible = visiblePages?.takeUnless { state.readingMode.isPaged } ?: current..current
-        val pages = listOf(current) + visible + listOf(visible.last + 1, visible.first - 1)
+        // A spread decodes both of its pages before the neighbors.
+        val pages =
+            listOf(current) + listOfNotNull(state.companionPage) + visible +
+                listOf(maxOf(a = visible.last, b = state.companionPage ?: 0) + 1, visible.first - 1)
 
         if (!state.isLoading && state.error == null) images.show(pages)
     }
@@ -189,7 +201,7 @@ class MangaReaderViewModel(
             progress.record(
                 chapterPath = chapterPath,
                 page = state.currentPage,
-                isEnd = state.currentPage == state.pages.lastIndex,
+                isEnd = state.currentPage == state.pages.lastIndex || state.companionPage == state.pages.lastIndex,
             )
             requestPreload()
         }

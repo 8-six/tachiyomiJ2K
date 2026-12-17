@@ -225,7 +225,7 @@ private fun LazyItemScope.StripPage(
     MangaPage(
         image = image,
         contentDescription = contentDescription,
-        contentScale = ContentScale.FillWidth,
+        drawing = PageDrawing(contentScale = ContentScale.FillWidth),
         modifier =
             if (ratio == null) {
                 modifier.fillParentMaxWidth().fillParentMaxHeight()

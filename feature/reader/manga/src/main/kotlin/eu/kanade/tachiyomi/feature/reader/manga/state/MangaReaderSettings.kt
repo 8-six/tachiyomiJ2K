@@ -28,6 +28,11 @@ data class MangaReaderSettings(
     val background: ReaderBackground = ReaderBackground.THEME,
     val pageScale: PageScale = PageScale.FIT_SCREEN,
     val isReadSkipped: Boolean = false,
+    val pageLayout: PageLayout = PageLayout.AUTOMATIC,
+    val isDoublePageInverted: Boolean = false,
+    val isWidePageSplit: Boolean = false,
+    val isBorderCropped: Boolean = false,
+    val zoomStart: ZoomStart = ZoomStart.AUTOMATIC,
 ) {
     companion object {
         /** Reads SharedPreferences, so call it off the main thread. */
@@ -53,6 +58,11 @@ data class MangaReaderSettings(
                 background = ReaderBackground.fromPreference(preferences.readerTheme().get()),
                 pageScale = PageScale.fromPreference(preferences.imageScaleType().get()),
                 isReadSkipped = preferences.skipRead().get(),
+                pageLayout = PageLayout.fromPreference(preferences.pageLayout().get()),
+                isDoublePageInverted = preferences.invertDoublePages().get(),
+                isWidePageSplit = preferences.automaticSplitsPage().get(),
+                isBorderCropped = preferences.cropBorders().get(),
+                zoomStart = ZoomStart.fromPreference(preferences.zoomStart().get()),
             )
     }
 }

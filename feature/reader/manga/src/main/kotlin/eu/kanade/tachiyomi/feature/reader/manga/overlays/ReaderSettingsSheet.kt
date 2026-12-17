@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,17 +27,23 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
+import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
 
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 
-/** J2K's "for this series" choices: the work's own reading mode and rotation, or the defaults. */
+/** J2K's "for this series" choices, the work's own reading mode and rotation, then the paged image settings. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ReaderSettingsSheet(
     viewerFlags: Int,
+    settings: MangaReaderSettings,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,7 +92,93 @@ internal fun ReaderSettingsSheet(
                     )
                 }
             }
+
+            PagedImageSettings(settings = settings, onChange = { change ->
+                onEvent(MangaReaderEvent.ImageSettingChanged(change))
+            })
         }
+    }
+}
+
+@Composable
+private fun PagedImageSettings(
+    settings: MangaReaderSettings,
+    onChange: (ImageSettingChange) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
+        SheetHeading(text = stringResource(R.string.manga_reader_paged), isTitle = true)
+        SheetHeading(text = stringResource(R.string.manga_reader_page_layout))
+        Column(modifier = Modifier.selectableGroup()) {
+            PageLayout.entries.forEach { option ->
+                OptionRow(
+                    label = stringResource(option.labelRes()),
+                    isSelected = option == settings.pageLayout,
+                    onClick = { onChange(ImageSettingChange.Layout(option)) },
+                )
+            }
+        }
+
+        SwitchRow(
+            label = stringResource(R.string.manga_reader_invert_double_pages),
+            isChecked = settings.isDoublePageInverted,
+            onCheckedChange = { isChecked -> onChange(ImageSettingChange.DoublePagesInverted(isChecked)) },
+        )
+        SwitchRow(
+            label = stringResource(R.string.manga_reader_split_wide_pages),
+            isChecked = settings.isWidePageSplit,
+            onCheckedChange = { isChecked -> onChange(ImageSettingChange.WidePagesSplit(isChecked)) },
+        )
+        SwitchRow(
+            label = stringResource(R.string.manga_reader_crop_borders),
+            isChecked = settings.isBorderCropped,
+            onCheckedChange = { isChecked -> onChange(ImageSettingChange.BordersCropped(isChecked)) },
+        )
+        SheetHeading(text = stringResource(R.string.manga_reader_scale_type))
+        Column(modifier = Modifier.selectableGroup()) {
+            PageScale.entries.forEach { option ->
+                OptionRow(
+                    label = stringResource(option.labelRes()),
+                    isSelected = option == settings.pageScale,
+                    onClick = { onChange(ImageSettingChange.Scale(option)) },
+                )
+            }
+        }
+
+        SheetHeading(text = stringResource(R.string.manga_reader_zoom_start))
+        Column(modifier = Modifier.selectableGroup()) {
+            ZoomStart.entries.forEach { option ->
+                OptionRow(
+                    label = stringResource(option.labelRes()),
+                    isSelected = option == settings.zoomStart,
+                    onClick = { onChange(ImageSettingChange.Start(option)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    label: String,
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .sizeIn(minHeight = TachiTokens.TouchTarget)
+                .toggleable(value = isChecked, onValueChange = onCheckedChange, role = Role.Switch)
+                .padding(horizontal = spacing.large),
+        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = isChecked, onCheckedChange = null)
     }
 }
 

@@ -34,4 +34,24 @@
         <item quantity="one">Skipping %d chapter, either the source is missing it or it has been filtered out</item>
         <item quantity="other">Skipping %d chapters, either the source is missing them or they have been filtered out</item>
     </plurals>
+    <string name="manga_reader_paged">Paged</string>
+    <string name="manga_reader_page_layout">Page layout</string>
+    <string name="manga_reader_layout_single">Single page</string>
+    <string name="manga_reader_layout_double">Double pages</string>
+    <string name="manga_reader_layout_automatic">Automatic (landscape)</string>
+    <string name="manga_reader_invert_double_pages">Invert double pages</string>
+    <string name="manga_reader_split_wide_pages">Split wide pages</string>
+    <string name="manga_reader_crop_borders">Crop borders</string>
+    <string name="manga_reader_scale_type">Scale type</string>
+    <string name="manga_reader_scale_fit_screen">Fit screen</string>
+    <string name="manga_reader_scale_stretch">Stretch</string>
+    <string name="manga_reader_scale_fit_width">Fit width</string>
+    <string name="manga_reader_scale_fit_height">Fit height</string>
+    <string name="manga_reader_scale_original">Original size</string>
+    <string name="manga_reader_scale_smart_fit">Smart fit</string>
+    <string name="manga_reader_zoom_start">Zoom start position</string>
+    <string name="manga_reader_zoom_automatic">Automatic</string>
+    <string name="manga_reader_zoom_left">Left</string>
+    <string name="manga_reader_zoom_right">Right</string>
+    <string name="manga_reader_zoom_center">Center</string>
 </resources>

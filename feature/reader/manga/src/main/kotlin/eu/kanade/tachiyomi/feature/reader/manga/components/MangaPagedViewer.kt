@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -14,13 +16,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -49,8 +54,17 @@ internal fun MangaPagedViewer(
         snapshotFlow { pagerState.targetPage }
             .distinctUntilChanged()
             .collect { item ->
-                if (item in 1..currentState.pages.size) currentOnEvent(MangaReaderEvent.PagePrefetchRequested(item - 1))
+                currentState.viewerPages.getOrNull(item - 1)?.let { page ->
+                    currentOnEvent(MangaReaderEvent.PagePrefetchRequested(page.page))
+                }
             }
+    }
+
+    // Pages found wide after decoding, or a changed layout, move the current page to another item.
+    LaunchedEffect(state.currentItem) {
+        if (!pagerState.isScrollInProgress && pagerState.currentPage != state.currentItem) {
+            pagerState.scrollToPage(state.currentItem)
+        }
     }
 
     LaunchedEffect(state.move) {
@@ -108,13 +122,87 @@ private fun PagerItem(
             }
 
             else -> {
-                MangaPage(
-                    image = state.pageImages[item - 1],
-                    contentDescription = stringResource(R.string.manga_reader_page, item, state.pages.size),
-                    contentScale = state.settings.pageScale.contentScale(),
-                    modifier = Modifier.fillMaxSize(),
-                )
+                state.viewerPages.getOrNull(item - 1)?.let { page ->
+                    ViewerPageContent(state = state, page = page, onEvent = onEvent)
+                }
             }
         }
     }
 }
+
+@Composable
+private fun ViewerPageContent(
+    state: MangaReaderUiState,
+    page: ViewerPage,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val zoom = remember { PageZoomState() }
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val zoomModifier =
+        Modifier.fillMaxSize().pageZoom(zoom = zoom) { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) }
+
+    val drawing =
+        PageDrawing(
+            contentScale = state.settings.pageScale.contentScale(),
+            alignment = state.startAlignment(),
+            isBorderCropped = state.settings.isBorderCropped,
+        )
+
+    Box(modifier = modifier.then(zoomModifier)) {
+        when (page) {
+            is ViewerPage.Single -> {
+                ReaderPage(state = state, page = page.page, drawing = drawing, modifier = Modifier.fillMaxSize())
+            }
+
+            is ViewerPage.Half -> {
+                ReaderPage(
+                    state = state,
+                    page = page.page,
+                    drawing = drawing.copy(side = page.side),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            is ViewerPage.Double -> {
+                // The two pages meet at the spine, J2K's look for a spread.
+                Row(modifier = Modifier.fillMaxSize()) {
+                    ReaderPage(
+                        state = state,
+                        page = page.left,
+                        drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    ReaderPage(
+                        state = state,
+                        page = page.right,
+                        drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderPage(
+    state: MangaReaderUiState,
+    page: Int,
+    drawing: PageDrawing,
+    modifier: Modifier = Modifier,
+) {
+    MangaPage(
+        image = state.pageImages[page],
+        contentDescription = stringResource(R.string.manga_reader_page, page + 1, state.pages.size),
+        drawing = drawing,
+        modifier = modifier,
+    )
+}
+
+private fun MangaReaderUiState.startAlignment(): Alignment =
+    when (settings.zoomStart.bias(isRightToLeft = readingMode == ReadingMode.RIGHT_TO_LEFT)) {
+        -1 -> Alignment.CenterStart
+        1 -> Alignment.CenterEnd
+        else -> Alignment.Center
+    }

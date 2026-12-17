@@ -88,6 +88,11 @@ class DownloadCoordinator(
             if (changed) pruneSchedule()
         }
 
+    suspend fun deleteChapter(target: DownloadTarget) {
+        manager.deleteChapter(target)
+        pruneSchedule()
+    }
+
     suspend fun removeWork(work: DownloadWork): Int = manager.removeWork(work).also { pruneSchedule() }
 
     suspend fun clearCompleted(): Int = manager.clearCompleted()

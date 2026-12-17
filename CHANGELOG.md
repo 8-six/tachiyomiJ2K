@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library section headers in the J2K style: a collapse arrow, the category or group name and the
+  item count. A tap folds the section, and screen readers hear it as a heading with its state.
+
 - Library grid and list items in the J2K style: compact, comfortable and cover-only grids with the
   unread and download badge on the cover, and a list row with a small cover. Each item reads its
   title, author and unread count to screen readers.

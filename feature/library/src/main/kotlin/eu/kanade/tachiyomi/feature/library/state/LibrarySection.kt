@@ -13,3 +13,23 @@ data class LibrarySection(
     val unreadCount: Int = entries.sumOf { entry -> entry.unreadCount },
     val isCollapsed: Boolean = false,
 )
+
+/** The event that folds or unfolds this section, or null when the section cannot fold. */
+fun LibrarySection.collapseEvent(): LibraryEvent.CollapseEvent? {
+    val groupKey = key
+    val dynamicKey = collapseKey
+
+    return when {
+        groupKey is LibraryGroupKey.Category -> {
+            LibraryEvent.CategoryCollapsedToggled(groupKey.category?.id ?: UNCATEGORIZED_CATEGORY_ID)
+        }
+
+        dynamicKey != null -> {
+            LibraryEvent.DynamicGroupCollapsedToggled(dynamicKey)
+        }
+
+        else -> {
+            null
+        }
+    }
+}

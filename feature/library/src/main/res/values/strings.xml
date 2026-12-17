@@ -28,4 +28,25 @@
         <item quantity="one">%1$d unread</item>
         <item quantity="other">%1$d unread</item>
     </plurals>
+    <string name="library_section_collapsed">Collapsed</string>
+    <string name="library_section_expanded">Expanded</string>
+    <string name="library_category_default">Default</string>
+    <string name="library_category_all">All</string>
+    <string name="library_group_no_tags">No tags</string>
+    <string name="library_group_unknown_author">Unknown author</string>
+    <string name="library_group_unknown_language">Unknown language</string>
+    <string name="library_status_unknown">Unknown</string>
+    <string name="library_status_ongoing">Ongoing</string>
+    <string name="library_status_completed">Completed</string>
+    <string name="library_status_licensed">Licensed</string>
+    <string name="library_status_publishing_finished">Publishing finished</string>
+    <string name="library_status_cancelled">Cancelled</string>
+    <string name="library_status_on_hiatus">On hiatus</string>
+    <string name="library_tracking_not_tracked">Not tracked</string>
+    <string name="library_tracking_reading">Reading</string>
+    <string name="library_tracking_rereading">Rereading</string>
+    <string name="library_tracking_planned">Plan to read</string>
+    <string name="library_tracking_on_hold">On hold</string>
+    <string name="library_tracking_completed">Completed</string>
+    <string name="library_tracking_dropped">Dropped</string>
 </resources>

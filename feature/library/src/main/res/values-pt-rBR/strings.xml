@@ -32,4 +32,25 @@
         <item quantity="other">%1$d não lidos</item>
         <item quantity="many">%1$d não lidos</item>
     </plurals>
+    <string name="library_section_collapsed">Recolhida</string>
+    <string name="library_section_expanded">Expandida</string>
+    <string name="library_category_default">Padrão</string>
+    <string name="library_category_all">Todas</string>
+    <string name="library_group_no_tags">Sem tags</string>
+    <string name="library_group_unknown_author">Autor desconhecido</string>
+    <string name="library_group_unknown_language">Idioma desconhecido</string>
+    <string name="library_status_unknown">Desconhecido</string>
+    <string name="library_status_ongoing">Em andamento</string>
+    <string name="library_status_completed">Completo</string>
+    <string name="library_status_licensed">Licenciado</string>
+    <string name="library_status_publishing_finished">Publicação finalizada</string>
+    <string name="library_status_cancelled">Cancelado</string>
+    <string name="library_status_on_hiatus">Em hiato</string>
+    <string name="library_tracking_not_tracked">Não rastreado</string>
+    <string name="library_tracking_reading">Lendo</string>
+    <string name="library_tracking_rereading">Relendo</string>
+    <string name="library_tracking_planned">Planejo ler</string>
+    <string name="library_tracking_on_hold">Em espera</string>
+    <string name="library_tracking_completed">Completo</string>
+    <string name="library_tracking_dropped">Abandonado</string>
 </resources>

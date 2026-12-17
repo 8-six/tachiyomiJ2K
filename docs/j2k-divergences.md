@@ -2607,6 +2607,36 @@ WorkManager, notifications and the notified set are wired.
   leaves nothing running between installs.
 - **Evidence**: `PreferredExtensionInstallerTest`, `ShizukuExtensionInstallerTest`.
 
+### D-184 Batch migration carries works by source and path
+
+- **J2K**: batch migration takes library ids and keeps local works in the list.
+- **Tachi**: the route carries each work's source id and path, so it survives process death, and
+  local works are dropped before the screen opens; "Migrate" shows while any picked work is online.
+- **Why**: Navigation 3 routes are saved, and a local work has no source to migrate to.
+- **Evidence**: `BatchMigrationViewModelTest`, `BatchMigrationContentTest`, `MigrationRoutesTest`.
+
+### D-185 Manga reader spreads and border crop
+
+- **J2K**: double pages can be shifted by hand and the first page goes through a confidence check;
+  the page number shows "2-3" for a spread.
+- **Tachi**: the cover is always alone and there is no manual shift; border crop compares against
+  the top-left pixel, sampling 64 pixels per line, and is skipped when it would remove more than
+  half the page; a pan at the page edge hands the swipe to the pager; the number shows the first
+  page of a spread.
+- **Why**: the simpler rules cover the usual cases without decoding pages twice; the manual shift
+  and the "2-3" label can come back with the remaining reader block.
+- **Evidence**: `PageLayoutPlannerTest`, `ContentBoundsTest`, `PageZoomStateTest`.
+
+### D-186 Novel reader text tools in the top bar
+
+- **J2K**: search, contents and highlights sit in the reader's overflow menu, and the contents list
+  headings inside a chapter.
+- **Tachi**: the three open from top-bar buttons; the contents list chapters only until the block
+  structure arrives; Save in the note editor always saves the note, even when empty.
+- **Why**: the tools are used often while reading; headings need the block rendering of a later
+  block.
+- **Evidence**: `NovelTextToolsReducerTest`, `NovelTextToolsViewModelTest`.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

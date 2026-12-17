@@ -18,6 +18,16 @@ All notable changes to Tachi are recorded here. The format follows
   on or off extension stores, with LNReader plugin repositories in a second tab. A URL is checked
   before it is saved, each store shows its name and how its last read went, and the list is read
   again after each change, even if you leave the screen first.
+- Migration, J2K style: migrate several works at once from the library selection. The batch searches
+  each work, lets you skip one, search by hand or migrate one row now, then applies the rest after a
+  confirmation and shows one report. You choose what carries over (chapters, history, categories,
+  tracking, custom info, downloads), and a single migration now asks before it applies.
+- Manga reader: double pages (single, double, or automatic in landscape) that keep the cover and
+  wide pages alone, with an invert option; wide pages split into two halves; crop borders, scale
+  type and zoom start position; pinch and double-tap zoom in the paged modes.
+- Novel reader: long-press to select text, then copy it, highlight it in four colours or add a note;
+  a list of highlights and notes per work that jumps to each passage and exports to Markdown; search
+  in the chapter ignoring case and accents; and a contents sheet that opens any chapter.
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
@@ -729,6 +739,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Each work in a batch migration is applied in its own transaction, so one failure does not stop the
+  others. Split and cropped manga pages draw a region of the decoded bitmap instead of keeping a
+  second full-size copy. Novel highlights use the existing highlight table; no schema change.
 - Detekt analyzes the files of a module one at a time, because its parallel mode crashed once in CI
   on an unchanged file; Gradle still runs modules in parallel.
 - Shizuku 13.1.5 and its AIDL user service in `:core:extension`; in Default mode an extension that

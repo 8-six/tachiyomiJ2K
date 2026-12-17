@@ -41,20 +41,10 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 O `TODO.md` foi refeito em 2026-12-17 a pedido do owner: o plano por fases (A1–F5) virou blocos por
 módulo que fecham inteiros e entram na PR um a um, sem ordem de fases. A validação no Moto G53 de
 todos os blocos fica junta no bloco `Q2` (por decisão do owner ao fechar B6 só com o CI). Contagem
-para o owner: 29 de 58 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
+para o owner: 33 de 60 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
 
-Blocos em curso, com trabalho salvo em commit local no branch do ajudante (sem push):
-
-- **T1** sincronização automática de trackers: `/home/claude/wt/e3-track-sync`, branch
-  `wip/e3-track-sync`, commit `wip: e3-track-sync`; faltavam os checks finais.
-- **S1** Configurações (principal, busca, restaurar padrão, Geral, Aparência):
-  `/home/claude/wt/e4-settings`, branch `wip/e4-settings`, commit `wip: e4-settings`; faltavam os
-  checks finais.
-- **N1** migração por obra e lote: `/home/claude/wt/d6-migration`, branch `wip/d6-migration`, um
-  commit de domínio e um `wip: d6-migration`; faltam a tela, a ligação no app e os testes de UI.
-
-Esses branches existem só na máquina original. Numa máquina nova, refaça os blocos a partir do
-`TODO.md`.
+Nenhum bloco fica só em branch local: T1, S1, N1, R1 e R4 já estão na PR. O que sobrou de R1 e R4
+virou os blocos R1b e R4b.
 
 Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
 de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira bloco novo. Regras em

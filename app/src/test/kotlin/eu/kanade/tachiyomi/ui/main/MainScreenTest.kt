@@ -6,8 +6,10 @@ import androidx.activity.ComponentDialog
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -111,7 +113,10 @@ class MainScreenTest {
 
         showMainScreen()
 
-        composeRule.waitUntilAtLeastOneExists(hasText("Existing Work"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(
+            hasContentDescription("Existing Work", substring = true),
+            timeoutMillis = 5_000,
+        )
         composeRule.onNodeWithText(string(R.string.legacy_import_title)).assertDoesNotExist()
         assertEquals(0, legacyImport.checkCalls)
     }
@@ -296,8 +301,11 @@ class MainScreenTest {
         )
         composeRule.onNodeWithText(string(R.string.legacy_import_action_close)).performClick()
 
-        composeRule.waitUntilAtLeastOneExists(hasText("Imported Work"), timeoutMillis = 5_000)
-        composeRule.onNodeWithText("Imported Work").assertIsDisplayed()
+        composeRule.waitUntilAtLeastOneExists(
+            hasContentDescription("Imported Work", substring = true),
+            timeoutMillis = 5_000,
+        )
+        composeRule.onNodeWithContentDescription("Imported Work", substring = true).assertIsDisplayed()
         assertEquals(1, legacyImport.importCalls)
     }
 

@@ -9,10 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -92,7 +93,7 @@ class TachiNavDisplayRestorationTest {
             composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-            composeRule.onNodeWithText("Blue Period").assertDoesNotExist()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertDoesNotExist()
             val eventCount = composeRule.runOnIdle { events.size }
 
             composeRule.waitForIdle()
@@ -191,8 +192,11 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
-            composeRule.onNodeWithText("Blue Period").performClick()
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).performClick()
             composeRule.waitUntilAtLeastOneExists(hasTestTag(ENTRY_CHAPTERS_TAG), timeoutMillis = 5_000)
             composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).assertExists()
 
@@ -207,7 +211,10 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.waitForIdle()
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
         }
     }
@@ -240,7 +247,10 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
@@ -252,7 +262,7 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
 
             composeRule.runOnIdle {
                 composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -295,7 +305,10 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
@@ -307,14 +320,14 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
 
             composeRule.runOnIdle { dispatch(MainEvent.NovelAvailabilityChanged(isAvailable = true)) }
             composeRule.waitForIdle()
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
         }
     }
 
@@ -349,7 +362,10 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
@@ -361,14 +377,14 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
 
             composeRule.runOnIdle { dispatch(MainEvent.NovelAvailabilityChanged(isAvailable = false)) }
             composeRule.waitForIdle()
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
 
             composeRule.runOnIdle {
                 composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -408,12 +424,15 @@ class TachiNavDisplayRestorationTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
 
-            composeRule.onNodeWithText("Blue Period").performClick()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).performClick()
             composeRule.waitUntilAtLeastOneExists(hasTestTag(ENTRY_CHAPTERS_TAG), timeoutMillis = 5_000)
             composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).assertExists()
 
@@ -432,7 +451,10 @@ class TachiNavDisplayRestorationTest {
             composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).assertDoesNotExist()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
 
             composeRule.runOnIdle {
                 composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -477,7 +499,10 @@ class TachiNavDisplayRestorationTest {
             }
 
             composeRule.waitUntil(timeoutMillis = 5_000) { viewModel.state.value.isNovelAvailable == true }
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()

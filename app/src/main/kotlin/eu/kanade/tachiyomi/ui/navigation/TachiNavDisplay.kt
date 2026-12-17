@@ -98,9 +98,7 @@ fun TachiNavDisplay(
         )
     }
 
-    BackHandler(enabled = backStack.size == 1) {
-        handleBack()
-    }
+    BackHandler(enabled = backStack.size == 1, onBack = handleBack)
 
     MainContent(
         state = state,
@@ -236,7 +234,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     entry<LibraryRoute> { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
 
-        LaunchedEffect(route.kind, libraryViewModel) {
+        SideEffect(route.kind) {
             libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
         }
 

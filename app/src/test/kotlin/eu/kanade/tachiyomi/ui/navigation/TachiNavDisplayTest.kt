@@ -7,8 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -94,7 +95,10 @@ class TachiNavDisplayTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
@@ -149,7 +153,10 @@ class TachiNavDisplayTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
@@ -159,7 +166,7 @@ class TachiNavDisplayTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertExists()
         }
     }
 

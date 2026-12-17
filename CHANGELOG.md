@@ -557,6 +557,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- App navigation tests find library entries by the description that TalkBack reads, since grid
+  items no longer expose their title as text. The library route sets its media kind in a keyed side
+  effect instead of a coroutine.
+
 - The library state keeps only its sections. The flat row list that the old screen drew is gone, so
   a library update builds one list instead of two.
 

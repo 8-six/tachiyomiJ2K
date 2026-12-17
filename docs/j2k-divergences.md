@@ -2517,8 +2517,8 @@ WorkManager, notifications and the notified set are wired.
 
 - **J2K**: the header has a tracking button, tappable genres that search, a full-screen cover with
   share and save, a WebView for the browser button, and stores the cover color.
-- **Tachi**: tracking is hidden until E2, the full-screen cover only shows it, the browser button
-  opens an outside browser until D7, and the cover color is kept in memory.
+- **Tachi**: the full-screen cover only shows it, the browser button opens an outside browser until
+  D7, and the cover color is kept in memory.
 - **Why**: those routes and stores come with later tasks.
 
 ### D-176 Browsing a source

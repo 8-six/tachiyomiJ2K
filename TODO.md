@@ -794,7 +794,19 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### E2 — UI de tracking e configurações de trackers
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** `:feature:tracking` na PR #1. Botão Tracking/Tracked no cabeçalho de Detalhes com o
+  número de vínculos e a sheet do J2K: cartão por tracker com logo, status, capítulos, nota e datas
+  de início/fim (com data sugerida), menu com abrir no navegador, copiar link, privado/público e
+  remover (também no tracker, se quiser); busca e vínculo, vínculo privado, aviso ao trocar de
+  vínculo, estado não logado com Log in. Configurações > Tracking com opções de progresso, serviços
+  e serviços aprimorados, login OAuth pelo navegador com retorno validado por `state` e diálogo de
+  usuário/senha, logout e tipo de nota do AniList. Testes `TrackingSheetViewModelTest`,
+  `TrackingSheetReducerTest`, `TrackersViewModelTest`, `TrackerLoginSessionsTest`,
+  `ReadingDatesTest`, `TrackingSheetContentTest`, `TrackersContentTest`, `EntryHeaderTest` e
+  baselines claro/escuro/fonte 1,3/pt-BR da sheet, busca, diálogos e lista de trackers. Faltam a
+  tela de detalhes do tracker (campos de sync, ordem de metadados, capa, tags, títulos),
+  recomendações e a validação no aparelho; a sincronização em si é a E3.
 - **Needs:** A3, C2, D7, E1
 - **Tipo:** UI
 - **Escopo:** criar `:feature:tracking` (§4.10, §4.9 Tracking): `TrackerLoginRoute`/tela de login

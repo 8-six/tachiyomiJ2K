@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
  * chapter and the arrow unfolds the other chapters fetched that day. Without "Show updated time"
  * the row is J2K's small one, with a 40dp cover and no date line.
  */
+@Suppress("LongParameterList") // The date line differs per row in Recents, so it is not part of the shared style.
 @Composable
 internal fun UpdatesRow(
     item: UpdatesItem,
@@ -35,6 +36,7 @@ internal fun UpdatesRow(
     style: UpdatesRowStyle,
     onAction: (UpdatesRowAction) -> Unit,
     modifier: Modifier = Modifier,
+    body: UpdatesRowBody = UpdatesRowBody.UpdateDate,
 ) {
     val isSmall = !style.isUpdatedTimeShown
     val coverSize =
@@ -63,6 +65,7 @@ internal fun UpdatesRow(
                 item = item,
                 isExpanded = isExpanded,
                 style = style,
+                body = body,
                 modifier = Modifier.weight(1f).padding(start = RecentsCoverGap, top = 2.dp),
             )
 
@@ -86,6 +89,7 @@ private fun UpdatesRowText(
     item: UpdatesItem,
     isExpanded: Boolean,
     style: UpdatesRowStyle,
+    body: UpdatesRowBody,
     modifier: Modifier = Modifier,
 ) {
     val workLine = item.work.title to MaterialTheme.colorScheme.onSurface
@@ -111,7 +115,7 @@ private fun UpdatesRowText(
 
         if (style.isUpdatedTimeShown) {
             Text(
-                text = updatesBody(item = item, isExpanded = isExpanded, style = style),
+                text = updatesBody(item = item, isExpanded = isExpanded, style = style, body = body),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
@@ -198,20 +202,24 @@ private fun hasScanlatorConflict(
     return !chapter.scanlator.isNullOrBlank() && all.count { other -> other.number == number } > 1
 }
 
-// `RecentMangaHolder.updateBody` for the Updates view.
+// `RecentMangaHolder.updateBody`: the Updates view's date, or the Recents wording for a new chapter
+// or a new addition.
 @Composable
 @ReadOnlyComposable
 private fun updatesBody(
     item: UpdatesItem,
     isExpanded: Boolean,
     style: UpdatesRowStyle,
+    body: UpdatesRowBody,
 ): String {
     val chapter = item.chapter
+    val fetched = timeSpan(label = R.string.recents_fetched, time = chapter.dateFetch, now = style.now)
+    val updated = timeSpan(label = R.string.recents_updated, time = chapter.dateUpload, now = style.now)
     val date =
-        if (style.isSortedByFetch) {
-            timeSpan(label = R.string.recents_fetched, time = chapter.dateFetch, now = style.now)
-        } else {
-            timeSpan(label = R.string.recents_updated, time = chapter.dateUpload, now = style.now)
+        when (body) {
+            is UpdatesRowBody.Added -> timeSpan(label = R.string.recents_added, time = body.at, now = style.now)
+            UpdatesRowBody.FetchedAndUpdated -> "$fetched\n$updated"
+            UpdatesRowBody.UpdateDate -> if (style.isSortedByFetch) fetched else updated
         }
 
     val extras = item.extraChapters.size

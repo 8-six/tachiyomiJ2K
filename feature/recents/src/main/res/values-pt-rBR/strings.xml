@@ -45,4 +45,11 @@
     </plurals>
     <string name="recents_marked_read">Marcado como lido</string>
     <string name="recents_marked_unread">Marcado como não lido</string>
+    <string name="recents_title">Recentes</string>
+    <string name="recents_continue_reading">Continuar lendo</string>
+    <string name="recents_new_chapters">Novos capítulos</string>
+    <string name="recents_newly_added">Adicionados recentemente</string>
+    <string name="recents_added">Adicionado %1$s</string>
+    <string name="recents_no_recents">Nenhuma série lida ou atualizada recentemente</string>
+    <string name="recents_error">Não foi possível carregar os recentes</string>
 </resources>

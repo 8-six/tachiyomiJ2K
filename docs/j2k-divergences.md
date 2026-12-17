@@ -71,6 +71,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
 | D-107 | feature:library      | Library drag reorders real categories only; default category keeps its sort                  | feature     |
 | D-108 | feature:recents      | History swipe removes the read date with Undo instead of marking the chapter read            | feature     |
+| D-109 | feature:recents      | Recents swipe removes history on reading rows and marks other rows read                      | feature     |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1981,6 +1982,19 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `HistoryContentTest` (swipe and Undo events, the dialog for one chapter or the whole
   series, screenshots) and `HistoryViewModelTest`. No device run.
 - **Risk**: people used to the J2K swipe may expect it to mark the chapter read.
+
+### D-109 Recents swipe removes history on reading rows and marks other rows read
+
+- **J2K**: every Recents row marks its chapter read or unread on a swipe.
+- **Tachi**: a "Continue reading" row removes the read date with Undo, as in History (D-108); a "New
+  chapters" or "Newly added" row marks the chapter read with Undo, as in Updates. Rows that show a
+  chapter's history list are folded in Recents, and per series chapter sort or scanlator filters are
+  not applied to the offered chapter yet.
+- **Why**: SPEC 4.3 asks for the history swipe where a row is a reading entry; a row looks and acts
+  the same in Recents as in the tab it comes from.
+- **Evidence**: `RecentsContentTest` (swipe events on both row kinds, Undo, reset dialog,
+  screenshots) and `RecentsEntriesBuilderTest`. No device run.
+- **Risk**: one screen with two swipe results; the snackbar names what changed.
 
 ## core:novel
 

@@ -130,7 +130,7 @@ private fun HistoryRowButtons(
             )
         }
 
-        if (item.extraChapters.isNotEmpty()) {
+        if (style.areExtrasShown && item.extraChapters.isNotEmpty()) {
             RecentsExpandButton(isExpanded = isExpanded, onClick = { onAction(HistoryRowAction.ToggleExpanded) })
         }
     }

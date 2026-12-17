@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K Recents tab: the grouped view shows "New chapters", "Continue reading" and "Newly added"
+  sections (4, up to 9 and 4 rows, as in J2K), and the All view lists the same rows newest first
+  with more loaded at the end. Reading rows offer the next unread chapter and the X button with the
+  reset dialog; new chapter rows show when the chapter was fetched and uploaded; additions show when
+  the series was added. Search shows every match, and manga and novel chips filter by kind.
 - J2K Updates tab: new chapters grouped by the day they were fetched under a "Fetched today · 2
   series" header, one row per series with the first unread chapter and the rest listed under it
   (expanded by default), small covers unless "Show updated time" is on, search, manga and novel

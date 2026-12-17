@@ -19,10 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRow
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowAction
+import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
 
+@Suppress("LongParameterList") // The date line differs per row in Recents, so it is not part of the shared style.
 @Composable
 internal fun SwipeableUpdatesRow(
     item: UpdatesItem,
@@ -30,6 +32,7 @@ internal fun SwipeableUpdatesRow(
     style: UpdatesRowStyle,
     actions: UpdatesListActions,
     modifier: Modifier = Modifier,
+    body: UpdatesRowBody = UpdatesRowBody.UpdateDate,
 ) {
     val swipeState = rememberSwipeToDismissBoxState()
 
@@ -60,6 +63,7 @@ internal fun SwipeableUpdatesRow(
             isExpanded = isExpanded,
             style = style,
             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+            body = body,
             onAction = { action ->
                 when (action) {
                     UpdatesRowAction.OpenWork -> actions.onWorkClick(item.work.key)

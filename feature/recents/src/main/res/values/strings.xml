@@ -42,4 +42,11 @@
     </plurals>
     <string name="recents_marked_read">Marked as read</string>
     <string name="recents_marked_unread">Marked as unread</string>
+    <string name="recents_title">Recents</string>
+    <string name="recents_continue_reading">Continue reading</string>
+    <string name="recents_new_chapters">New chapters</string>
+    <string name="recents_newly_added">Newly added</string>
+    <string name="recents_added">Added %1$s</string>
+    <string name="recents_no_recents">No recently read or updated series</string>
+    <string name="recents_error">Recents could not be loaded</string>
 </resources>

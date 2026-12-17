@@ -8,4 +8,6 @@ internal data class HistoryRowStyle(
     val isTitleFirst: Boolean,
     val isRemoveButtonShown: Boolean,
     val now: Long,
+    /** Recents names the last chapter read in the date line and has no fold to open. */
+    val areExtrasShown: Boolean = true,
 )

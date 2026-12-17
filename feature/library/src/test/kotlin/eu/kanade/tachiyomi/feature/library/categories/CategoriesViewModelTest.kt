@@ -5,7 +5,10 @@ import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.feature.library.state.FakePreferenceStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -54,7 +57,7 @@ class CategoriesViewModelTest {
 
                 val later = viewModel.idOf("Later")
 
-                viewModel.onEvent(CategoriesEvent.Renamed(id = later, name = " reading "))
+                viewModel.onEvent(CategoriesEvent.Edited(id = later, name = " reading "))
                 advanceUntilIdle()
 
                 assertEquals(listOf("Reading", "Later"), viewModel.names())
@@ -66,7 +69,7 @@ class CategoriesViewModelTest {
                             .id,
                     ),
                 )
-                viewModel.onEvent(CategoriesEvent.Renamed(id = later, name = "  Someday "))
+                viewModel.onEvent(CategoriesEvent.Edited(id = later, name = "  Someday "))
                 advanceUntilIdle()
 
                 assertEquals(listOf("Reading", "Someday"), viewModel.names())
@@ -141,6 +144,57 @@ class CategoriesViewModelTest {
             }
         }
 
+    @Test
+    fun `a new category can join download new chapters`() =
+        runTest(main.testDispatcher) {
+            val store = FakePreferenceStore()
+
+            withCategories(this, store) { viewModel ->
+                viewModel.onEvent(CategoriesEvent.Created("Reading"))
+                viewModel.onEvent(
+                    CategoriesEvent.Created("Later", CategoryFlags(download = CategoryFlag.INCLUDED)),
+                )
+                advanceUntilIdle()
+
+                val later = viewModel.idOf("Later")
+
+                assertEquals(true, store.raw()["download_new"])
+                assertEquals(setOf(later.toString()), store.raw()["download_new_categories"])
+                assertEquals(setOf(later), viewModel.state.value.rules.downloadIncluded)
+            }
+        }
+
+    @Test
+    fun `editing the boxes keeps the name and writes only the changed list`() =
+        runTest(main.testDispatcher) {
+            val store = FakePreferenceStore()
+
+            store.put("pref_library_update_interval_key", 12)
+            store.put("library_update_categories", setOf("99"))
+            withCategories(this, store) { viewModel ->
+                viewModel.onEvent(CategoriesEvent.Created("Reading"))
+                advanceUntilIdle()
+
+                val reading = viewModel.idOf("Reading")
+                val flags =
+                    viewModel.state.value.rules
+                        .flagsFor(reading)
+
+                assertEquals(CategoryFlags(download = CategoryFlag.DEFAULT, update = CategoryFlag.DEFAULT), flags)
+
+                viewModel.onEvent(
+                    CategoriesEvent.Edited(reading, "Reading", flags.copy(update = CategoryFlag.EXCLUDED)),
+                )
+                advanceUntilIdle()
+
+                assertEquals(listOf("Reading"), viewModel.names())
+                assertEquals(setOf(reading.toString()), store.raw()["library_update_categories_exclude"])
+                assertEquals(setOf("99"), store.raw()["library_update_categories"])
+                assertEquals(12, store.raw()["pref_library_update_interval_key"])
+                assertNull(store.raw()["download_new_categories"])
+            }
+        }
+
     private fun CategoriesViewModel.names(): List<String> =
         state.value.categories.items
             .map { row -> row.name }
@@ -152,6 +206,7 @@ class CategoriesViewModelTest {
 
     private suspend fun withCategories(
         scope: TestScope,
+        store: FakePreferenceStore = FakePreferenceStore(),
         block: suspend (CategoriesViewModel) -> Unit,
     ) {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -161,6 +216,8 @@ class CategoriesViewModelTest {
                 CategoriesViewModel(
                     categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
                     editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
+                    preferences =
+                        Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false)),
                 )
 
             viewModel.onEvent(CategoriesEvent.Opened(MediaKind.MANGA))

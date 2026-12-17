@@ -3,10 +3,10 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.RemovedCategory
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +22,9 @@ import kotlinx.coroutines.launch
 class CategoriesViewModel(
     private val categories: CategoryRepository,
     private val editing: LibraryEditingRepository,
+    preferences: Preferences,
 ) : ViewModel() {
+    private val rules = CategoryRulesStore(preferences)
     private val _state = MutableStateFlow(CategoriesUiState())
     private val events = Channel<CategoriesEvent>(Channel.UNLIMITED)
     private var removed: Pair<Long, RemovedCategory>? = null
@@ -47,8 +49,8 @@ class CategoriesViewModel(
     private suspend fun process(event: CategoriesEvent) {
         when (event) {
             is CategoriesEvent.Opened -> open(event)
-            is CategoriesEvent.Created -> save { editing.createCategory(name = event.name.trim(), kind = kind) }
-            is CategoriesEvent.Renamed -> rename(event)
+            is CategoriesEvent.Created -> create(event)
+            is CategoriesEvent.Edited -> edit(event)
             is CategoriesEvent.Deleted -> delete(event.id)
             is CategoriesEvent.Reordered -> reorder(event.ids)
             is CategoriesEvent.DeleteUndone -> undo(event.noticeId)
@@ -61,14 +63,37 @@ class CategoriesViewModel(
         reload()
     }
 
-    private suspend fun rename(event: CategoriesEvent.Renamed) {
-        val key = keyOf(event.id) ?: return
+    private suspend fun create(event: CategoriesEvent.Created) {
+        val name = event.name.trim()
 
-        save { editing.renameCategory(key = key, newName = event.name.trim()) }
+        val isCreated = save { editing.createCategory(name = name, kind = kind) }
+        val created =
+            _state.value.categories.items
+                .firstOrNull { row -> row.name == name }
+
+        if (isCreated && created != null) {
+            val updated = rules.apply(id = created.id, before = _state.value.rules.flagsFor(null), after = event.flags)
+
+            _state.update { state -> state.copy(rules = updated) }
+        }
+    }
+
+    private suspend fun edit(event: CategoriesEvent.Edited) {
+        val key = _state.value.categories.keyOf(kind = kind, id = event.id) ?: return
+        val name = event.name.trim()
+        val before = _state.value.rules.flagsFor(event.id)
+
+        val isNamed = name == key.name || save { editing.renameCategory(key = key, newName = name) }
+
+        if (isNamed) {
+            val updated = rules.apply(id = event.id, before = before, after = event.flags)
+
+            _state.update { state -> state.copy(rules = updated) }
+        }
     }
 
     private suspend fun delete(id: Long) {
-        val key = keyOf(id) ?: return
+        val key = _state.value.categories.keyOf(kind = kind, id = id) ?: return
         val category = editing.removeCategory(key) ?: return reload()
         val noticeId = nextNoticeId++
 
@@ -106,16 +131,13 @@ class CategoriesViewModel(
         _state.update { state -> state.copy(notice = state.notice?.takeUnless { it.id == noticeId }) }
     }
 
-    private suspend fun save(write: suspend () -> Boolean) {
+    private suspend fun save(write: suspend () -> Boolean): Boolean {
         val isSaved = write()
 
         reload(notice = if (isSaved) _state.value.notice else CategoriesNotice.NameTaken(id = nextNoticeId++))
-    }
 
-    private fun keyOf(id: Long): CategoryKey? =
-        _state.value.categories.items
-            .firstOrNull { row -> row.id == id }
-            ?.let { row -> CategoryKey(kind = kind, name = row.name) }
+        return isSaved
+    }
 
     private suspend fun reload(notice: CategoriesNotice? = _state.value.notice) {
         val rows =
@@ -128,6 +150,7 @@ class CategoriesViewModel(
             state.copy(
                 categories = CategoryRows(rows),
                 isLoading = false,
+                rules = rules.read(),
                 notice = notice,
             )
         }

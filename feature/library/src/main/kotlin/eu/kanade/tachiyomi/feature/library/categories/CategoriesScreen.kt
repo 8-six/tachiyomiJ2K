@@ -90,12 +90,19 @@ internal fun CategoriesContent(
     editingId?.let { id ->
         val editing = state.categories.items.firstOrNull { row -> row.id == id }
 
-        CategoryNameDialog(
+        CategoryEditDialog(
             editing = editing,
             categories = state.categories,
-            onConfirm = { name ->
+            flags = state.rules.flagsFor(editing?.id),
+            onConfirm = { name, flags ->
                 editingId = null
-                onEvent(if (editing == null) CategoriesEvent.Created(name) else CategoriesEvent.Renamed(id, name))
+                onEvent(
+                    if (editing == null) {
+                        CategoriesEvent.Created(name = name, flags = flags)
+                    } else {
+                        CategoriesEvent.Edited(id = id, name = name, flags = flags)
+                    },
+                )
             },
             onDismiss = { editingId = null },
         )

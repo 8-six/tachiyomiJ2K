@@ -180,4 +180,9 @@
     <string name="library_move_up">Mover para cima</string>
     <string name="library_move_down">Mover para baixo</string>
     <string name="library_no_categories_yet">Nenhuma categoria ainda. Crie uma acima para organizar sua biblioteca em grupos.</string>
+    <string name="library_download_new_chapters">Baixar novos capítulos</string>
+    <string name="library_include_in_global_update">Incluir na atualização global</string>
+    <string name="library_category_flag_default">Não definida</string>
+    <string name="library_category_flag_included">Incluída</string>
+    <string name="library_category_flag_excluded">Excluída</string>
 </resources>

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -22,24 +23,31 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.library.R
 
 /**
- * J2K's New category and Manage category name field: a blank name or one another category of this
- * kind already uses (ignoring case) cannot be saved, and the field says why.
+ * J2K's New category and Manage category: the name, which can't be blank or one another category of
+ * this kind already uses (ignoring case), and the Download new chapters and global update boxes
+ * that [flags] shows.
  */
 @Composable
-internal fun CategoryNameDialog(
+@Suppress("LongParameterList") // The dialog takes the row, its neighbours, its boxes and both answers.
+internal fun CategoryEditDialog(
     editing: CategoryRow?,
     categories: CategoryRows,
-    onConfirm: (String) -> Unit,
+    flags: CategoryFlags,
+    onConfirm: (String, CategoryFlags) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
+    var download by rememberSaveable { mutableStateOf(flags.download) }
+    var update by rememberSaveable { mutableStateOf(flags.update) }
+    val edited = CategoryFlags(download = download, update = update)
     var isEdited by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val isBlank = name.isBlank()
     val isTaken = categories.isNameTaken(name = name, exceptId = editing?.id)
     val isUnchanged = name.trim() == editing?.name
-    val isSavable = !isBlank && !isTaken && !isUnchanged
+    val isSavable = !isBlank && !isTaken && (!isUnchanged || edited != flags)
+    val title = if (editing == null) R.string.library_new_category else R.string.library_manage_category
     val error =
         when {
             isTaken -> stringResource(R.string.library_category_exists)
@@ -50,34 +58,32 @@ internal fun CategoryNameDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = {
-            Text(
-                text =
-                    stringResource(
-                        if (editing == null) R.string.library_new_category else R.string.library_manage_category,
-                    ),
-            )
-        },
+        title = { Text(text = stringResource(title)) },
         text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { value ->
-                    name = value
-                    isEdited = true
-                },
-                modifier = Modifier.focusRequester(focus),
-                label = { Text(text = stringResource(R.string.library_category_name)) },
-                supportingText = error?.let { message -> { Text(text = message) } },
-                isError = error != null,
-                singleLine = true,
-                keyboardOptions =
-                    KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (isSavable) onConfirm(name.trim()) }),
-            )
+            Column {
+                CategoryNameField(
+                    name = name,
+                    error = error,
+                    onNameChange = { value ->
+                        name = value
+                        isEdited = true
+                    },
+                    onDone = { if (isSavable) onConfirm(name.trim(), edited) },
+                    modifier = Modifier.focusRequester(focus),
+                )
+                CategoryFlagBoxes(
+                    flags = edited,
+                    onChange = { changed ->
+                        download = changed.download
+                        update = changed.update
+                    },
+                )
+            }
+
             SideEffect(focus) { focus.requestFocus() }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name.trim()) }, enabled = isSavable) {
+            TextButton(onClick = { onConfirm(name.trim(), edited) }, enabled = isSavable) {
                 Text(text = stringResource(R.string.library_save))
             }
         },
@@ -87,4 +93,48 @@ internal fun CategoryNameDialog(
             }
         },
     )
+}
+
+@Composable
+private fun CategoryNameField(
+    name: String,
+    error: String?,
+    onNameChange: (String) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = name,
+        onValueChange = onNameChange,
+        modifier = modifier,
+        label = { Text(text = stringResource(R.string.library_category_name)) },
+        supportingText = error?.let { message -> { Text(text = message) } },
+        isError = error != null,
+        singleLine = true,
+        keyboardOptions =
+            KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+    )
+}
+
+@Composable
+private fun CategoryFlagBoxes(
+    flags: CategoryFlags,
+    onChange: (CategoryFlags) -> Unit,
+) {
+    flags.download?.let { flag ->
+        CategoryFlagRow(
+            label = stringResource(R.string.library_download_new_chapters),
+            flag = flag,
+            onChange = { next -> onChange(flags.copy(download = next)) },
+        )
+    }
+
+    flags.update?.let { flag ->
+        CategoryFlagRow(
+            label = stringResource(R.string.library_include_in_global_update),
+            flag = flag,
+            onChange = { next -> onChange(flags.copy(update = next)) },
+        )
+    }
 }

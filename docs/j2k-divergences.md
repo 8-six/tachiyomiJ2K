@@ -2010,6 +2010,21 @@ WorkManager, notifications and the notified set are wired.
   `CategoriesViewModelTest` and `LibraryCategoryOperationsTest`. No device run.
 - **Risk**: one more tap to rename than J2K.
 
+### D-111 Manage category writes only the boxes that changed
+
+- **J2K**: saving Manage category writes both three-state boxes every time, and then sets Download
+  new chapters to whether its include list names any category. Saving a new name while downloads are
+  off can turn them on when an older include list still names other categories, and excluding a
+  category from the global update while no category is included stops automatic updates.
+- **Tachi**: the same boxes, shown under the same conditions, but a box is saved only when it
+  changed. Including a category turns downloads on, and they turn off only when the last included
+  category leaves the list; automatic updates stop only when the last included category leaves the
+  update list.
+- **Why**: renaming a category should not change download or update settings the user did not touch.
+- **Evidence**: `CategoryRulesTest`, `CategoriesViewModelTest` (preference keys written) and
+  `CategoriesContentTest`. No device run; the library update job that reads these lists is B5.
+- **Risk**: none known; the stored keys and their string ids are J2K's.
+
 ## core:novel
 
 ### D-121 Novel source failures use a typed exception instead of the plugin exception

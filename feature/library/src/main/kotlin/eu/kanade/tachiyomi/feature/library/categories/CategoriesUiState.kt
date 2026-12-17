@@ -9,4 +9,5 @@ data class CategoriesUiState(
     val categories: CategoryRows = CategoryRows(),
     val isLoading: Boolean = true,
     val notice: CategoriesNotice? = null,
+    val rules: CategoryRules = CategoryRules(),
 )

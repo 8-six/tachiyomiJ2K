@@ -8,13 +8,17 @@ sealed interface CategoriesEvent {
         val kind: MediaKind,
     ) : CategoriesEvent
 
+    /** Create a category named [name] with the Manage category boxes set to [flags]. */
     data class Created(
         val name: String,
+        val flags: CategoryFlags = CategoryFlags(),
     ) : CategoriesEvent
 
-    data class Renamed(
+    /** Save the Manage category dialog: a new [name] and the boxes set to [flags]. */
+    data class Edited(
         val id: Long,
         val name: String,
+        val flags: CategoryFlags = CategoryFlags(),
     ) : CategoriesEvent
 
     data class Deleted(

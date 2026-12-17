@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -63,7 +64,10 @@ class CategoriesContentTest {
         composeRule.onNode(nameField).performTextReplacement("Someday")
         composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).assertIsEnabled().performClick()
 
-        assertEquals(listOf(CategoriesEvent.Created("Someday")), events)
+        assertEquals(
+            listOf(CategoriesEvent.Created("Someday", CategoryFlags(download = CategoryFlag.DEFAULT))),
+            events,
+        )
     }
 
     @Test
@@ -74,7 +78,10 @@ class CategoriesContentTest {
         composeRule.onNode(nameField).assertTextContains("Later").performTextReplacement("Someday")
         composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
 
-        assertEquals(listOf(CategoriesEvent.Renamed(id = 2L, name = "Someday")), events)
+        assertEquals(
+            listOf(CategoriesEvent.Edited(id = 2L, name = "Someday", flags = CategoryFlags(CategoryFlag.DEFAULT))),
+            events,
+        )
     }
 
     @Test
@@ -127,12 +134,58 @@ class CategoriesContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    fun `manage category cycles a box and saves it with the name unchanged`() {
+        show(loaded.copy(rules = CategoryRules(updateInterval = 12, updateExcluded = setOf(9L))))
+
+        composeRule.onAllNodesWithContentDescription("Manage category")[0].performClick()
+        composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).assertIsNotEnabled()
+        composeRule.onNodeWithText("Include in global update").performClick()
+        composeRule.onNodeWithText("Include in global update").performClick()
+        composeRule.onNode(hasStateDescription("Excluded")).assertExists()
+        composeRule.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+
+        assertEquals(
+            listOf(
+                CategoriesEvent.Edited(
+                    id = 1L,
+                    name = "Reading",
+                    flags = CategoryFlags(download = CategoryFlag.DEFAULT, update = CategoryFlag.EXCLUDED),
+                ),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun manageCategoryDialog() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                CategoryEditDialog(
+                    editing = CategoryRow(id = 1L, name = "Reading"),
+                    categories = loaded.categories,
+                    flags = CategoryFlags(download = CategoryFlag.INCLUDED, update = CategoryFlag.EXCLUDED),
+                    onConfirm = { _, _ -> },
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNode(isDialog()).captureRoboImage()
+    }
+
     // The dialogs are shown on their own: a press behind the scrim leaves a ripple that differs run to run.
     @Test
     fun categoryNameDialogTaken() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                CategoryNameDialog(editing = null, categories = loaded.categories, onConfirm = {}, onDismiss = {})
+                CategoryEditDialog(
+                    editing = null,
+                    categories = loaded.categories,
+                    flags = CategoryFlags(download = CategoryFlag.DEFAULT),
+                    onConfirm = { _, _ -> },
+                    onDismiss = {},
+                )
             }
         }
 

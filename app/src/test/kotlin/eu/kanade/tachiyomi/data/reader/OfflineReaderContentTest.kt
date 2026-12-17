@@ -16,12 +16,14 @@ import eu.kanade.tachiyomi.core.download.CbzArchive
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.data.local.AppLocalRoots
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -414,7 +416,7 @@ class OfflineReaderContentTest {
         val layout = DownloadLayout()
 
         return AppReaderContentLoader(
-            application = application,
+            localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = registry,
             library = library,
             offlineReader =

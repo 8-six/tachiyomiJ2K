@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.reader
 
-import android.app.Application
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -11,17 +10,13 @@ import eu.kanade.tachiyomi.source.local.LocalFormat
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
-import java.io.File
 
+/** Local chapters, read from the same roots the local source browses and the library update scans. */
 internal class LocalReaderContent(
-    application: Application,
+    roots: LocalRoots,
     ioDispatcher: CoroutineDispatcher,
 ) {
-    private val localSource =
-        LocalSource(
-            roots = LocalRoots { localDirectories(application = application) },
-            ioDispatcher = ioDispatcher,
-        )
+    private val localSource = LocalSource(roots = roots, ioDispatcher = ioDispatcher)
 
     fun pageNames(chapterPath: String): ChapterContentResult<List<String>> =
         localSource.openPages(readerChapter(chapterPath))?.use { opened ->
@@ -67,7 +62,12 @@ internal class LocalReaderContent(
             }
 
             else -> {
-                val bytes = EpubBook.open(epub.file)?.use { book -> book.readBytes(section) }
+                val bytes =
+                    epub.file
+                        .asDiskFile()
+                        ?.let { file -> EpubBook.open(file) }
+                        ?.use { book -> book.readBytes(section) }
+
                 val paragraphs = bytes?.let(::htmlParagraphs).orEmpty()
 
                 when {
@@ -77,15 +77,5 @@ internal class LocalReaderContent(
                 }
             }
         }
-    }
-
-    internal companion object {
-        private const val LOCAL_DIR = "local"
-
-        fun localDirectories(application: Application): List<File> =
-            listOfNotNull(
-                application.getExternalFilesDir(null)?.resolve(LOCAL_DIR),
-                application.filesDir.resolve(LOCAL_DIR),
-            ).distinct()
     }
 }

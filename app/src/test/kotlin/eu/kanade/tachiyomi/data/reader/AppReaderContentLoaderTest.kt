@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.data.local.AppLocalRoots
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -25,6 +26,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -784,7 +786,7 @@ class AppReaderContentLoaderTest {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
-            application = application,
+            localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = sources,
             library = library,
             offlineReader =

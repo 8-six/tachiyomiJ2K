@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.data.reader
 
-import android.app.Application
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -15,6 +14,7 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
+import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 @Inject
 @ContributesBinding(AppScope::class)
 class AppReaderContentLoader(
-    application: Application,
+    localRoots: LocalRoots,
     sources: SourceRegistry,
     library: LibraryRepository,
     offlineReader: OfflineChapterReader,
@@ -31,7 +31,7 @@ class AppReaderContentLoader(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ReaderContentLoader {
     private val cache = ReaderCache()
-    private val local = LocalReaderContent(application = application, ioDispatcher = ioDispatcher)
+    private val local = LocalReaderContent(roots = localRoots, ioDispatcher = ioDispatcher)
     private val remote = RemoteReaderContent(sources = sources, cache = cache)
     private val offline =
         OfflineReaderContent(

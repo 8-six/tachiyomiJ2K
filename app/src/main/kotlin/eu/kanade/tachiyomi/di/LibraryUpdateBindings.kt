@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.di
 
-import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -10,11 +9,9 @@ import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
 import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
 import eu.kanade.tachiyomi.core.database.TachiDatabase
-import eu.kanade.tachiyomi.data.reader.LocalReaderContent
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
-import eu.kanade.tachiyomi.source.local.LocalRoots
 import kotlinx.coroutines.CoroutineDispatcher
 
 /**
@@ -25,11 +22,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object LibraryUpdateBindings {
-    /** The folders the local source reads, the same ones the reader opens local chapters from. */
-    @Provides
-    fun provideLocalRoots(application: Application): LocalRoots =
-        LocalRoots { LocalReaderContent.localDirectories(application = application) }
-
     @Provides
     @SingleIn(AppScope::class)
     fun provideLibraryChapterSync(

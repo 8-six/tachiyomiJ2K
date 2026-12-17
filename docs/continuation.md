@@ -29,6 +29,8 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
   com quantas das 47 tarefas estão verificadas.
 - B6 (marco da Fase B) fecha só com o CI verde da PR. A validação no Moto G53 de B2–B5 fica pendente
   por decisão do owner, e nada é publicado em `next` sem pedido explícito dele.
+- Limite de tamanho do APK (`tachi.apkSizeBudgetKiB`): 65.536 KiB (64 MiB), definido pelo owner em
+  2026-12-17 quando o universal passou de 19.456 KiB. Não suba nem baixe sem pedido dele.
 
 ## Estado das tarefas
 

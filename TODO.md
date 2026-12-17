@@ -693,8 +693,9 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
   Kitsu com testes MockWebServer (login, 401, timeout, cancelamento, busca e novel, vínculo, sync,
   erros e token fora de mensagens); ktlint, detekt e compilação JVM limpos; D-141..D-147. Fatia (b)
   na PR #1: Shikimori, Bangumi, MangaUpdates, Hikka, MangaBaka e ComicK com os mesmos testes, 361
-  testes JVM no total; D-148..D-153. Pendentes: fatia (c) (Komga, Kavita, Suwayomi, metadados e
-  recomendações) e o gate Gradle no CI.
+  testes JVM no total; D-148..D-153. Fatia (c) na PR #1: serviços aprimorados Komga, Kavita e
+  Suwayomi com `EnhancedTrackService` e `EnhancedSourceSettings`, 443 testes JVM no total;
+  D-154..D-157. Pendentes: metadados (`TrackMetadataSync`) e recomendações, e o gate Gradle no CI.
 - **Needs:** A2
 - **Tipo:** backend
 - **Escopo:** criar `:core:track` (§4.10, §5.4) portando `data/track/*` de master/novel-support:

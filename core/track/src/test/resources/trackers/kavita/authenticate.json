@@ -1,0 +1,24 @@
+{
+  "username": "reader",
+  "email": "reader@example.invalid",
+  "token": "fake-token",
+  "refreshToken": "fake-refresh-token",
+  "apiKey": "fake-api-key",
+  "preferences": {
+    "readingDirection": 0,
+    "scalingOption": 0,
+    "pageSplitOption": 0,
+    "readerMode": 0,
+    "autoCloseMenu": true,
+    "theme": {
+      "id": 1,
+      "name": "Dark",
+      "isDefault": true
+    }
+  },
+  "ageRestriction": {
+    "ageRating": 0,
+    "includeUnknowns": true
+  },
+  "kavitaVersion": "0.8.4.2"
+}

@@ -2233,6 +2233,52 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `ComicKLoginTest` refresh tests.
 - **Risk**: the one-at-a-time refresh has no concurrency test yet.
 
+### D-154 Enhanced trackers take the source by class name and its settings from the app
+
+- **J2K**: Komga, Kavita and Suwayomi check the `Source` object, read the source's preferences
+  through Android and `SourceManager`, build their own client with `Dns.SYSTEM`, and throw `TODO()`
+  from `search`.
+- **Tachi**: `EnhancedTrackService` takes the source's class name and work URL. Kavita and Suwayomi
+  read the server address and keys through `EnhancedSourceSettings`, with J2K's source ids and keys.
+  The app passes a client without DNS over HTTPS. `search` returns an empty list, and `match`
+  returns null only for network, tracker or URL failures, so cancellation is never swallowed.
+- **Why**: a pure JVM module (D-141) and no crash from a search the UI can reach.
+- **Evidence**: `KomgaTest`, `KavitaTest`, `SuwayomiTest` and their mapping tests.
+- **Risk**: the app must give these trackers a client that resolves local addresses.
+
+### D-155 Enhanced trackers keep the local track ids after a sync
+
+- **J2K**: Kavita and Suwayomi returned the bare remote entry from `add` and `update`, without the
+  local ids, and the caller copied fields back.
+- **Tachi**: the returned track carries the server's progress, status and totals with the ids of the
+  track that was sent. An unset status becomes reading, as J2K's order inside `add` gave.
+- **Why**: tracks are immutable (D-141), so the result must be complete.
+- **Evidence**: the add and update tests of each enhanced tracker.
+- **Risk**: none known.
+
+### D-156 Kavita skips a broken server instead of failing all of them
+
+- **J2K**: a 401 or 500 while fetching one instance's token threw and broke every Kavita request; a
+  server without a token got `Bearer null`; a 401 on the latest chapter read as 0; ratings such as
+  4.5 failed to parse; a missing cover became the text `null`; changed settings needed a restart.
+- **Tachi**: an instance whose token fails is skipped, a server without a token gets no header, a
+  401 is `Unauthorized`, ratings are decimals, a missing cover is empty, and login or logout reloads
+  the settings. The token fetch can be cancelled and a cancelled fetch is not cached.
+- **Why**: stability with several Kavita servers and J2K parse failures on real data.
+- **Evidence**: `KavitaTest` and `KavitaMappingTest`.
+- **Risk**: a misconfigured instance now fails quietly instead of loudly.
+
+### D-157 Suwayomi reports a missing chapter instead of crashing
+
+- **J2K**: `updateProgress` used `first { }` on the chapter list and crashed when no chapter had the
+  last read number; the server settings were read once per process.
+- **Tachi**: a missing chapter is `TrackerException.NotFound` and nothing is marked read; a server
+  address that is empty or not a URL is `NotConfigured` before any request; settings are read on
+  each call.
+- **Why**: J2K's crash on a sync with no matching chapter.
+- **Evidence**: `SuwayomiTest`.
+- **Risk**: syncing with nothing read still fails unless the server has a chapter 0, as in J2K.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

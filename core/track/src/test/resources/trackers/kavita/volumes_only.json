@@ -1,0 +1,85 @@
+[
+  {
+    "id": 1,
+    "number": 1,
+    "name": "1",
+    "pages": 200,
+    "pagesRead": 0,
+    "lastModified": "2025-03-11T19:22:41",
+    "created": "2025-03-11T19:22:41",
+    "seriesId": 12,
+    "chapters": [
+      {
+        "id": 101,
+        "range": "Berserk v01",
+        "number": "0",
+        "pages": 200,
+        "isSpecial": false,
+        "title": "",
+        "pagesRead": 0,
+        "coverImageLocked": false,
+        "volumeId": 1,
+        "created": "2025-03-11T19:22:41"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "number": 2,
+    "name": "2",
+    "pages": 200,
+    "pagesRead": 0,
+    "lastModified": "2025-03-11T19:22:41",
+    "created": "2025-03-11T19:22:41",
+    "seriesId": 12,
+    "chapters": [
+      {
+        "id": 102,
+        "range": "Berserk v02",
+        "number": "0",
+        "pages": 200,
+        "isSpecial": false,
+        "title": "",
+        "pagesRead": 0,
+        "coverImageLocked": false,
+        "volumeId": 2,
+        "created": "2025-03-11T19:22:41"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "number": 3,
+    "name": "3",
+    "pages": 200,
+    "pagesRead": 0,
+    "lastModified": "2025-03-11T19:22:41",
+    "created": "2025-03-11T19:22:41",
+    "seriesId": 12,
+    "chapters": [
+      {
+        "id": 103,
+        "range": "Berserk v03",
+        "number": "0",
+        "pages": 200,
+        "isSpecial": false,
+        "title": "",
+        "pagesRead": 0,
+        "coverImageLocked": false,
+        "volumeId": 3,
+        "created": "2025-03-11T19:22:41"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "number": 4,
+    "name": "4",
+    "pages": 0,
+    "pagesRead": 0,
+    "lastModified": "2025-03-11T19:22:41",
+    "created": "2025-03-11T19:22:41",
+    "seriesId": 12,
+    "chapters": []
+  }
+]

@@ -96,6 +96,8 @@ All notable changes to Tachi are recorded here. The format follows
   logins check the redirect and its `state`, and tokens never reach a log or an exception message.
   Client secrets come from the build instead of the source.
 - `:core:track` adds the Shikimori, Bangumi, MangaUpdates, Hikka, MangaBaka and ComicK clients.
+- `:core:track` adds the Komga, Kavita and Suwayomi trackers, which follow a work from its own
+  source without searching.
 
 - `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
   exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
@@ -610,6 +612,8 @@ All notable changes to Tachi are recorded here. The format follows
   and the entries stream saw nothing new.
 - MangaBaka scores are saved as the chosen value instead of its position in the list.
 - A forged ComicK or Hikka login redirect no longer signs the user out.
+- Suwayomi no longer crashes a sync when the server has no chapter with the last read number, and
+  one broken Kavita server no longer stops tracking on the others.
 - Library screen strings (`:feature:library`) are translated to Brazilian Portuguese for the empty
   library, entry rows, backup import action and backup report messages.
 

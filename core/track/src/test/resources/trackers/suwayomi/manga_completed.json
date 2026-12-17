@@ -1,0 +1,60 @@
+{
+  "id": 42,
+  "sourceId": "2499283573021220255",
+  "url": "/manga/d8a959f7-648e-4c8d-8f23-f1f3f8e129f3",
+  "title": "One-Punch Man",
+  "thumbnailUrl": "/api/v1/manga/42/thumbnail",
+  "initialized": true,
+  "artist": "Murata Yusuke",
+  "author": "ONE",
+  "description": "Saitama is a hero who only became a hero for fun.",
+  "genre": [
+    "Action",
+    "Comedy",
+    "Superhero"
+  ],
+  "status": "ONGOING",
+  "inLibrary": true,
+  "inLibraryAt": 1700000000,
+  "source": {
+    "id": "2499283573021220255",
+    "name": "MangaDex",
+    "lang": "en",
+    "iconUrl": "/api/v1/extension/icon/tachiyomi-all.mangadex-v1.4.190.apk",
+    "supportsLatest": true,
+    "isConfigurable": true,
+    "isNsfw": false,
+    "displayName": "MangaDex (EN)"
+  },
+  "meta": {
+    "flutter_readerMode": "webtoon"
+  },
+  "realUrl": "https://mangadex.org/title/d8a959f7-648e-4c8d-8f23-f1f3f8e129f3",
+  "lastFetchedAt": 1702100000,
+  "chaptersLastFetchedAt": 1702100000,
+  "freshData": false,
+  "unreadCount": 0,
+  "downloadCount": 2,
+  "chapterCount": 6,
+  "lastChapterRead": {
+    "id": 1006,
+    "url": "/manga/one-punch/chapter-5",
+    "name": "Chapter 5",
+    "uploadDate": 1700518400000,
+    "chapterNumber": 5,
+    "scanlator": null,
+    "mangaId": 42,
+    "read": false,
+    "bookmarked": false,
+    "lastPageRead": 0,
+    "lastReadAt": 0,
+    "index": 6,
+    "fetchedAt": 1701000006,
+    "downloaded": false,
+    "pageCount": -1,
+    "chapterCount": 6,
+    "meta": {}
+  },
+  "age": 3600,
+  "chaptersAge": 3600
+}

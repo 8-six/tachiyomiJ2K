@@ -5,8 +5,10 @@ import android.content.Context
 import androidx.annotation.StringRes
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
@@ -18,12 +20,16 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
+import eu.kanade.tachiyomi.feature.recents.RecentsGraph
+import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
+import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.robolectric.RuntimeEnvironment
 import java.lang.reflect.Proxy
+import eu.kanade.tachiyomi.feature.recents.R as RecentsR
 
 internal fun string(
     @StringRes id: Int,
@@ -139,6 +145,7 @@ private fun fakeGraph(
     entryViewModelFactory: () -> EntryViewModelFactory = {
         error("Unexpected EntryGraph.getEntryViewModelFactory access")
     },
+    recentsViewModel: () -> RecentsViewModel = ::emptyRecentsViewModel,
 ): AppGraph =
     Proxy.newProxyInstance(
         AppGraph::class.java.classLoader,
@@ -147,6 +154,7 @@ private fun fakeGraph(
             SettingsGraph::class.java,
             LibraryGraph::class.java,
             EntryGraph::class.java,
+            RecentsGraph::class.java,
         ),
     ) { proxy, method, args ->
         when (method.name) {
@@ -156,6 +164,30 @@ private fun fakeGraph(
             "getSettingsViewModel" -> settingsViewModel()
             "getLibraryViewModel" -> libraryViewModel()
             "getEntryViewModelFactory" -> entryViewModelFactory()
+            "getRecentsViewModel" -> recentsViewModel()
             else -> error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
         }
     } as AppGraph
+
+/** Shown by the Recents tab of a graph with no recent reading, updates or additions. */
+internal val NO_RECENTS: String
+    get() = string(RecentsR.string.recents_no_recents)
+
+// The Recents tab reads its own empty in-memory database, so every graph can open it.
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun emptyRecentsViewModel(): RecentsViewModel {
+    val application = RuntimeEnvironment.getApplication() as Application
+    val database = TachiDatabase(AndroidSqliteDriver(TachiDatabase.Schema, application, null))
+    val dispatcher = UnconfinedTestDispatcher()
+    val context = RuntimeEnvironment.getApplication()
+    val shared = context.getSharedPreferences("nav-recents-${System.nanoTime()}", Context.MODE_PRIVATE)
+
+    return RecentsViewModel(
+        preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false)),
+        recents = RecentsRepository(database, dispatcher),
+        history = HistoryRepository(database, dispatcher),
+        library = LibraryRepository(database, dispatcher),
+        clock = SystemRecentsClock(),
+        defaultDispatcher = dispatcher,
+    )
+}

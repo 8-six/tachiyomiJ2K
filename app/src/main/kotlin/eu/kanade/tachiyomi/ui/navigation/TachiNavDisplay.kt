@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
+import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
@@ -51,7 +52,6 @@ import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.screens.BrowseScreen
-import eu.kanade.tachiyomi.ui.main.screens.RecentsScreen
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -262,7 +262,14 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 ) {
     entry<RecentsRoute> { route ->
         RecentsScreen(
-            mode = route.mode,
+            viewModel = viewModel { (graph as RecentsGraph).recentsViewModel },
+            isGrouped = route.mode == RecentsMode.GROUPED,
+            onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onChapterClick = { work, chapterPath ->
+                val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)
+
+                backStack.add(readerRoute(route = entry, chapterPath = chapterPath, kind = work.kind))
+            },
             modifier = Modifier.fillMaxSize(),
         )
     }

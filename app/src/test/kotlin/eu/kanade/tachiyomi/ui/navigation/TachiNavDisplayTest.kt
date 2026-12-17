@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -65,7 +66,7 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertDoesNotExist()
     }
 
@@ -114,7 +115,7 @@ class TachiNavDisplayTest {
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-            composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+            composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
             composeRule.waitForIdle()
@@ -195,7 +196,7 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
@@ -208,7 +209,7 @@ class TachiNavDisplayTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
     }
 
     @Test
@@ -348,7 +349,7 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
     }
 

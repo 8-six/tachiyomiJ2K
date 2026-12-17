@@ -485,6 +485,10 @@ UPDATE work SET
     title = ?, artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?, initialized = 1
 WHERE id = ?;
 
+-- A work seen while browsing a source keeps the source's current title and cover until it joins the library.
+updateBrowsedWork:
+UPDATE work SET title = :title, thumbnail_url = coalesce(:thumbnail_url, thumbnail_url) WHERE id = :id AND favorite = 0;
+
 updateWorkLastUpdate:
 UPDATE work SET last_update = ? WHERE id = ?;
 

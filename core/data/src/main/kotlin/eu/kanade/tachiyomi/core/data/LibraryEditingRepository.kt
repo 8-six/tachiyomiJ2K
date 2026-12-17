@@ -15,6 +15,7 @@ class LibraryEditingRepository(
     private val queries: LibraryQueries = database.libraryQueries
     private val categoryEditor = CategoryEditor(queries)
     private val membershipEditor = MembershipEditor(queries)
+    private val browsedWorkWriter = BrowsedWorkWriter(queries)
 
     /** The library selection's bulk edits, each returning what it changed so it can be undone. */
     val bulk = LibraryBulkEditing(queries = queries, ioDispatcher = ioDispatcher)
@@ -75,6 +76,12 @@ class LibraryEditingRepository(
     ): Boolean =
         withContext(ioDispatcher) {
             membershipEditor.addToLibrary(work = work, categories = categories)
+        }
+
+    /** Stores works shown while browsing a source, outside the library; library works keep their own data. */
+    suspend fun storeBrowsedWorks(works: List<BrowsedWork>): Unit =
+        withContext(ioDispatcher) {
+            browsedWorkWriter.store(works)
         }
 
     suspend fun removeFromLibrary(key: WorkKey): Boolean =

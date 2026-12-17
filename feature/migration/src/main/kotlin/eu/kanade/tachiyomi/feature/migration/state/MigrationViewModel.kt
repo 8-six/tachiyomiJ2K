@@ -23,6 +23,7 @@ class MigrationViewModel(
     private val source: WorkKey,
     private val store: MigrationStore,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val settings: MigrationSettings = InMemoryMigrationSettings(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(MigrationUiState())
 
@@ -49,12 +50,18 @@ class MigrationViewModel(
                 if (_state.value.selectedDestination != null) schedulePlan()
             }
 
-            MigrationEvent.OnlineSearchRequested -> {
+            MigrationEvent.OnlineSearchRequested,
+            MigrationEvent.QuerySubmitted,
+            -> {
                 runOnlineSearch()
             }
 
             MigrationEvent.ApplyRequested -> {
                 applyPlan()
+            }
+
+            is MigrationEvent.Options -> {
+                onOptionsChanged(event.event)
             }
 
             is MigrationEvent.Loaded,
@@ -65,6 +72,28 @@ class MigrationViewModel(
             is MigrationEvent.PlanRejected,
             is MigrationEvent.Applied,
             is MigrationEvent.ApplyFailed,
+            is MigrationEvent.QueryChanged,
+            is MigrationEvent.OptionsLoaded,
+            MigrationEvent.ConfirmRequested,
+            MigrationEvent.ConfirmDismissed,
+            -> {}
+        }
+    }
+
+    private fun onOptionsChanged(event: MigrationOptionsEvent) {
+        settings.write(_state.value.options.values)
+
+        when (event) {
+            is MigrationOptionsEvent.FlagToggled -> {
+                if (_state.value.selectedDestination != null) schedulePlan()
+            }
+
+            is MigrationOptionsEvent.SourceToggled -> {
+                onEvent(MigrationEvent.OnlineSearchRequested)
+            }
+
+            is MigrationOptionsEvent.MostChaptersSelected,
+            is MigrationOptionsEvent.SkipPreMigrationToggled,
             -> {}
         }
     }
@@ -91,6 +120,17 @@ class MigrationViewModel(
                             },
                     ),
                 )
+                onEvent(
+                    MigrationEvent.OptionsLoaded(
+                        MigrationOptions(
+                            values = settings.read(),
+                            sources =
+                                store.sources(candidates.sourceKind).map { option ->
+                                    MigrationSourceRow(id = option.id, name = option.name, language = option.language)
+                                },
+                        ),
+                    ),
+                )
                 onEvent(MigrationEvent.OnlineSearchRequested)
             }
         }
@@ -100,7 +140,8 @@ class MigrationViewModel(
         onlineJob?.cancel()
         onlineJob =
             viewModelScope.launch {
-                val result = store.onlineCandidates(source)
+                val current = _state.value
+                val result = store.onlineCandidates(source, current.options.search(current.query.ifBlank { null }))
 
                 if (result == null) {
                     onlineByKey = emptyMap()
@@ -128,6 +169,7 @@ class MigrationViewModel(
     private fun schedulePlan() {
         val destination = _state.value.selectedDestination ?: return
         val mode = _state.value.mode
+        val flags = _state.value.options.values.flags
         val online = onlineByKey[destination]
 
         plan = null
@@ -147,6 +189,7 @@ class MigrationViewModel(
                             destination = destination,
                             mode = mode,
                             now = clock(),
+                            flags = flags,
                         )
 
                     when (outcome) {
@@ -193,6 +236,7 @@ class MigrationViewModel(
             downloads = downloads.size,
             unmatchedChapters = unmatched.sourceChapters.size,
             conflicts = conflicts.map(::conflictRow),
+            unmatchedTitles = unmatched.sourceChapterTitles,
         )
 
     private fun MigrationPlanningResult.Rejection.toError(): MigrationError =

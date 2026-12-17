@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -22,6 +24,8 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationError
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationPlanSummary
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
+
+private const val UNMATCHED_SHOWN = 5
 
 @Composable
 internal fun PlanSection(
@@ -63,13 +67,65 @@ internal fun PlanSection(
             }
 
         Button(
-            onClick = { onEvent(MigrationEvent.ApplyRequested) },
+            onClick = { onEvent(MigrationEvent.ConfirmRequested) },
             enabled = plan != null && !state.isPlanning && !state.isApplying,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(confirmLabel)
         }
     }
+}
+
+/** Lives outside the list so the dialog stays up when the plan row scrolls away or the screen rotates. */
+@Composable
+internal fun MigrationConfirmation(
+    state: MigrationUiState,
+    onEvent: (MigrationEvent) -> Unit,
+) {
+    val confirmingPlan = state.plan
+
+    if (state.isConfirming && confirmingPlan != null) {
+        ConfirmDialog(
+            mode = state.mode,
+            destinationTitle = confirmingPlan.destinationTitle,
+            onConfirm = { onEvent(MigrationEvent.ApplyRequested) },
+            onDismiss = { onEvent(MigrationEvent.ConfirmDismissed) },
+        )
+    }
+}
+
+@Composable
+private fun ConfirmDialog(
+    mode: MigrationMode,
+    destinationTitle: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val title =
+        when (mode) {
+            MigrationMode.MOVE -> stringResource(R.string.migration_confirm_dialog_move, destinationTitle)
+            MigrationMode.COPY -> stringResource(R.string.migration_confirm_dialog_copy, destinationTitle)
+        }
+
+    val text =
+        when (mode) {
+            MigrationMode.MOVE -> stringResource(R.string.migration_confirm_dialog_move_text)
+            MigrationMode.COPY -> stringResource(R.string.migration_confirm_dialog_copy_text)
+        }
+
+    val confirmLabel =
+        when (mode) {
+            MigrationMode.MOVE -> stringResource(R.string.migration_mode_move)
+            MigrationMode.COPY -> stringResource(R.string.migration_mode_copy)
+        }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.migration_cancel)) } },
+    )
 }
 
 @Composable
@@ -91,6 +147,10 @@ private fun PlanDetails(
             Text(pluralCount(id = R.plurals.migration_plan_unmatched, count = plan.unmatchedChapters))
         }
 
+        if (plan.unmatchedTitles.isNotEmpty()) {
+            UnmatchedTitles(plan = plan)
+        }
+
         SectionTitle(stringResource(R.string.migration_conflicts_heading))
 
         if (plan.conflicts.isEmpty()) {
@@ -102,6 +162,35 @@ private fun PlanDetails(
             for (conflict in plan.conflicts) {
                 ConflictRow(conflict = conflict)
             }
+        }
+    }
+}
+
+// Lists the first few unmatched source chapters so the user sees what the destination lacks before applying.
+@Composable
+private fun UnmatchedTitles(
+    plan: MigrationPlanSummary,
+    modifier: Modifier = Modifier,
+) {
+    val titles = plan.unmatchedTitles
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SectionTitle(stringResource(R.string.migration_unmatched_heading))
+
+        for (title in titles.take(UNMATCHED_SHOWN)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (titles.size > UNMATCHED_SHOWN) {
+            Text(
+                text = pluralCount(id = R.plurals.migration_unmatched_more, count = titles.size - UNMATCHED_SHOWN),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

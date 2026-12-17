@@ -12,4 +12,5 @@ data class MigrationPlanSummary(
     val downloads: Int,
     val unmatchedChapters: Int,
     val conflicts: List<MigrationConflictRow>,
+    val unmatchedTitles: List<String> = emptyList(),
 )

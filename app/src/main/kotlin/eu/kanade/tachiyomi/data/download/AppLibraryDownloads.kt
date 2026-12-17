@@ -42,7 +42,7 @@ class AppLibraryDownloads(
             .asSequence()
             .filter { chapter -> !chapter.isRead && !chapter.isBlacklisted }
             .sortedByDescending { chapter -> chapter.sourceOrder }
-            .map { chapter ->
+            .mapTo(ArrayList()) { chapter ->
                 DownloadTarget(
                     work = work,
                     chapter =
@@ -54,7 +54,6 @@ class AppLibraryDownloads(
                         ),
                 )
             }
-            .toList()
     }
 
     private suspend fun downloadable(key: WorkKey): Pair<DownloadWork, WorkChapters>? {

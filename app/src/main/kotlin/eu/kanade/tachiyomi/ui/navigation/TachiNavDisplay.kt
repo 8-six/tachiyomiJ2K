@@ -263,6 +263,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     entry<RecentsRoute> { route ->
         RecentsScreen(
             viewModel = viewModel { (graph as RecentsGraph).recentsViewModel },
+            optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             isGrouped = route.mode == RecentsMode.GROUPED,
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onChapterClick = { work, chapterPath ->
@@ -277,6 +278,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     entry<HistoryRoute> {
         HistoryScreen(
             viewModel = viewModel { (graph as RecentsGraph).historyViewModel },
+            optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onChapterClick = { work, chapterPath ->
                 val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)
@@ -290,6 +292,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     entry<UpdatesRoute> {
         UpdatesScreen(
             viewModel = viewModel { (graph as RecentsGraph).updatesViewModel },
+            optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onChapterClick = { work, chapterPath ->
                 val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)

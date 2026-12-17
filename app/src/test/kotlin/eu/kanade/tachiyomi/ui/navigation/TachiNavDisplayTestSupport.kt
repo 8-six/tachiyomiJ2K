@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
+import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
@@ -165,6 +166,7 @@ private fun fakeGraph(
             "getLibraryViewModel" -> libraryViewModel()
             "getEntryViewModelFactory" -> entryViewModelFactory()
             "getRecentsViewModel" -> recentsViewModel()
+            "getRecentsOptionsViewModel" -> emptyRecentsOptionsViewModel()
             else -> error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
         }
     } as AppGraph
@@ -173,21 +175,39 @@ private fun fakeGraph(
 internal val NO_RECENTS: String
     get() = string(RecentsR.string.recents_no_recents)
 
-// The Recents tab reads its own empty in-memory database, so every graph can open it.
+// The Recents tab reads its own empty in-memory database, so every graph can open it; the ViewModel
+// closes the database when it is cleared.
+@Suppress("MissingUseCall") // The driver lives as long as the ViewModel, which closes it.
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun emptyRecentsViewModel(): RecentsViewModel {
-    val application = RuntimeEnvironment.getApplication() as Application
-    val database = TachiDatabase(AndroidSqliteDriver(TachiDatabase.Schema, application, null))
+    val driver = AndroidSqliteDriver(TachiDatabase.Schema, RuntimeEnvironment.getApplication(), null)
+    val database = TachiDatabase(driver)
     val dispatcher = UnconfinedTestDispatcher()
-    val context = RuntimeEnvironment.getApplication()
-    val shared = context.getSharedPreferences("nav-recents-${System.nanoTime()}", Context.MODE_PRIVATE)
 
     return RecentsViewModel(
-        preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false)),
+        preferences = recentsPreferences(),
         recents = RecentsRepository(database, dispatcher),
         history = HistoryRepository(database, dispatcher),
         library = LibraryRepository(database, dispatcher),
         clock = SystemRecentsClock(),
         defaultDispatcher = dispatcher,
-    )
+    ).apply { addCloseable(driver) }
+}
+
+@Suppress("MissingUseCall") // The driver lives as long as the ViewModel, which closes it.
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun emptyRecentsOptionsViewModel(): RecentsOptionsViewModel {
+    val driver = AndroidSqliteDriver(TachiDatabase.Schema, RuntimeEnvironment.getApplication(), null)
+    val history = HistoryRepository(TachiDatabase(driver), UnconfinedTestDispatcher())
+
+    return RecentsOptionsViewModel(preferences = recentsPreferences(), history = history).apply { addCloseable(driver) }
+}
+
+private fun recentsPreferences(): Preferences {
+    val shared =
+        RuntimeEnvironment
+            .getApplication()
+            .getSharedPreferences("nav-recents-${System.nanoTime()}", Context.MODE_PRIVATE)
+
+    return Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
 }

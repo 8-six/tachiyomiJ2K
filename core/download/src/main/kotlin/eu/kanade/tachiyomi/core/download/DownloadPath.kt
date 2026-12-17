@@ -33,3 +33,7 @@ fun DownloadPath.sibling(name: String): DownloadPath {
 
     return DownloadPath(segments.dropLast(1) + name)
 }
+
+/** True when this path is [folder] or lies below it. */
+fun DownloadPath.isInside(folder: DownloadPath): Boolean =
+    segments.size >= folder.segments.size && segments.take(folder.segments.size) == folder.segments

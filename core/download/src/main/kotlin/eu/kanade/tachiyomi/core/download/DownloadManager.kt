@@ -196,6 +196,92 @@ class DownloadManager(
             isMoved
         }
 
+    /** Applies the order of [orderedKeys]; tasks it leaves out keep their relative order after them. */
+    suspend fun reorder(orderedKeys: List<DownloadKey>) {
+        withActionLock {
+            val before = queue.tasks
+
+            queue.reorder(orderedKeys)
+
+            if (queue.tasks != before) {
+                publishLocked()
+                persistQueueLocked()
+            }
+        }
+    }
+
+    /** Cancels every chapter that is not downloaded yet, as J2K's "Cancel all". Completed chapters stay listed. */
+    suspend fun cancelAll(): Int =
+        withActionLock {
+            val canceled = queue.tasks.filter { task -> task.status != DownloadStatus.DOWNLOADED }
+            val jobs = canceled.mapNotNull { task -> activeJobs[task.key] }
+
+            for (task in canceled) {
+                queue.remove(task.key)
+            }
+
+            if (canceled.isNotEmpty()) {
+                publishLocked()
+
+                for (job in jobs) {
+                    job.cancel()
+                }
+
+                persistQueueLocked()
+            }
+
+            canceled.size
+        }
+
+    /**
+     * Deletes whole folders under the download root, such as a source or work folder picked on the storage screen.
+     * Queued chapters inside them leave the queue, and indexed works whose folder is gone leave the index;
+     * [resolveWork] names an indexed work, since the index keeps only its key. Returns the number of folders deleted.
+     */
+    suspend fun deleteFolders(
+        folders: List<DownloadPath>,
+        resolveWork: suspend (DownloadWorkKey) -> DownloadWork?,
+    ): Int {
+        val indexedKeys = withContext(ioDispatcher) { indexStore.withLockedIndex { index -> index.snapshot().keys } }
+        val indexedWorks = indexedKeys.mapNotNull { key -> resolveWork(key) }
+        val isDeleted = { work: DownloadWork -> folders.any { folder -> layout.workDir(work).isInside(folder) } }
+
+        return withActionLock {
+            val tasks = queue.tasks.filter { task -> isDeleted(task.target.work) }
+            val jobs = tasks.mapNotNull { task -> activeJobs[task.key] }
+
+            for (task in tasks) {
+                queue.remove(task.key)
+            }
+
+            for (job in jobs) {
+                job.cancel()
+            }
+
+            val deleted =
+                withContext(ioDispatcher) {
+                    val count = folders.count { folder -> storage.delete(folder) }
+
+                    indexStore.withLockedIndex { index ->
+                        val before = index.snapshot()
+
+                        indexedWorks.filter(isDeleted).forEach(index::removeWork)
+
+                        if (index.snapshot() != before) saveIndexLocked()
+                    }
+
+                    count
+                }
+
+            val starts = scheduleLocked()
+
+            publishLocked()
+            startJobs(starts)
+            persistQueueLocked()
+            deleted
+        }
+    }
+
     suspend fun remove(key: DownloadKey): Boolean =
         withActionLock {
             val task = queue.find(key)

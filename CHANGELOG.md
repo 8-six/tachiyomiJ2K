@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K's confirmation before a selection read mark: Mark as read or unread in the selection menu
+  first shows the picked covers stacked over "Mark all chapters as read?", and only Confirm marks
+  them, still with Undo afterwards.
 - J2K's Migrate in the library selection bar. With one work from an online source picked, it ends
   the selection and opens migration for that work.
 - J2K Edit entry, opened from the pencil on a work's screen. It edits the title, author, artist,

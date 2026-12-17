@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.categoryPicks
@@ -54,6 +55,7 @@ private val CountPadding = 4.dp
 @Composable
 internal fun LibrarySelectionBar(
     count: Int,
+    covers: LibraryCovers,
     onEvent: (LibraryEvent) -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
@@ -86,14 +88,19 @@ internal fun LibrarySelectionBar(
             )
 
             actions()
-            LibrarySelectionMenu(onEvent = onEvent)
+            LibrarySelectionMenu(covers = covers, onEvent = onEvent)
         }
     }
 }
 
 @Composable
-private fun LibrarySelectionMenu(onEvent: (LibraryEvent) -> Unit) {
+private fun LibrarySelectionMenu(
+    covers: LibraryCovers,
+    onEvent: (LibraryEvent) -> Unit,
+) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
+    // The read mark waiting for J2K's confirmation: true for read, false for unread, null for none.
+    var isMarkingRead by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val pick = { event: LibraryEvent ->
         isExpanded = false
         onEvent(event)
@@ -120,13 +127,27 @@ private fun LibrarySelectionMenu(onEvent: (LibraryEvent) -> Unit) {
             }
 
             SelectionMenuItem(label = R.string.library_mark_as_read, icon = R.drawable.ic_done_all_24dp) {
-                pick(LibraryEvent.SelectionMarkedRead(isRead = true))
+                isExpanded = false
+                isMarkingRead = true
             }
 
             SelectionMenuItem(label = R.string.library_mark_as_unread, icon = R.drawable.ic_eye_off_outline_24dp) {
-                pick(LibraryEvent.SelectionMarkedRead(isRead = false))
+                isExpanded = false
+                isMarkingRead = false
             }
         }
+    }
+
+    isMarkingRead?.let { isRead ->
+        LibraryMarkReadDialog(
+            isRead = isRead,
+            covers = covers,
+            onConfirm = {
+                isMarkingRead = null
+                onEvent(LibraryEvent.SelectionMarkedRead(isRead = isRead))
+            },
+            onDismiss = { isMarkingRead = null },
+        )
     }
 }
 
@@ -147,7 +168,12 @@ private fun SelectionMenuItem(
 internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit): (@Composable (Modifier) -> Unit)? =
     if (isSelecting) {
         { barModifier ->
-            LibrarySelectionBar(count = selectedKeys.size, onEvent = onEvent, modifier = barModifier) {
+            LibrarySelectionBar(
+                count = selectedKeys.size,
+                covers = selectedEntries(),
+                onEvent = onEvent,
+                modifier = barModifier,
+            ) {
                 LibraryMoveToCategoriesAction(picks = { categoryPicks() }, onEvent = onEvent)
                 LibraryRemoveAction(onEvent = onEvent)
                 migrationKey?.let { key -> LibraryMigrateAction(key = key, onEvent = onEvent) }
@@ -161,6 +187,17 @@ internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit)
 @Composable
 private fun LibrarySelectionBarPreview() {
     TachiTheme(dynamicColor = false) {
-        LibrarySelectionBar(count = 3, onEvent = {})
+        LibrarySelectionBar(count = 3, covers = LibraryCovers(), onEvent = {})
     }
 }
+
+// The picked entries in library order, once each, for the read mark's cover stack.
+private fun LibraryUiState.selectedEntries(): LibraryCovers =
+    LibraryCovers(
+        sections
+            .asSequence()
+            .flatMap { section -> section.entries }
+            .filter { entry -> entry.key in selectedKeys }
+            .distinctBy { entry -> entry.key }
+            .toList(),
+    )

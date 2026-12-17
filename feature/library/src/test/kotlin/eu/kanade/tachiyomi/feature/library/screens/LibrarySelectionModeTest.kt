@@ -124,6 +124,9 @@ class LibrarySelectionModeTest {
         for (item in listOf("Select all", "Invert selection", "Download unread", "Mark as read", "Mark as unread")) {
             composeRule.onNodeWithContentDescription("More selection actions").performClick()
             composeRule.onNodeWithText(item).performClick()
+
+            // J2K asks before a read mark; the dialog's button repeats the menu item.
+            if (item.startsWith("Mark")) composeRule.onNode(hasText(item) and hasClickAction()).performClick()
         }
 
         composeRule.onNodeWithContentDescription("Close selection").performClick()
@@ -197,6 +200,23 @@ class LibrarySelectionModeTest {
         composeRule.onNode(hasText("Remove") and hasClickAction() and !isToggleable()).performClick()
 
         assertEquals(listOf(LibraryEvent.SelectionRemoved(isFromLibrary = false)), events)
+    }
+
+    @Test
+    fun `a read mark asks first over the picked covers and cancel sends nothing`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(state = selecting.copy(selectedKeys = setOf(key("Frieren"), key("Dandadan"))), onEvent = events::add)
+        composeRule.onNodeWithContentDescription("More selection actions").performClick()
+        composeRule.onNodeWithText("Mark as unread").performClick()
+        composeRule.onNodeWithText("Mark all chapters as unread?").assertExists()
+        // Lets the overflow button's ripple fade, so the capture does not depend on timing.
+        composeRule.mainClock.advanceTimeBy(RIPPLE_SETTLE_MILLIS)
+        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        composeRule.onNodeWithText("Mark all chapters as unread?").assertDoesNotExist()
+        assertEquals(emptyList<LibraryEvent>(), events)
     }
 
     @Test
@@ -301,6 +321,7 @@ class LibrarySelectionModeTest {
         )
 
     private companion object {
+        const val RIPPLE_SETTLE_MILLIS = 1_000L
         const val COVER_COLOR = 0xFF3F6FB5.toInt()
     }
 }

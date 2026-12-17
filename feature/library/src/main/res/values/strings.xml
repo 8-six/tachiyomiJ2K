@@ -33,6 +33,8 @@
     <string name="library_selection_more">More selection actions</string>
     <string name="library_mark_as_read">Mark as read</string>
     <string name="library_mark_as_unread">Mark as unread</string>
+    <string name="library_mark_all_read_question">Mark all chapters as read?</string>
+    <string name="library_mark_all_unread_question">Mark all chapters as unread?</string>
     <string name="library_marked_as_read">Marked as read</string>
     <string name="library_marked_as_unread">Marked as unread</string>
     <string name="library_category_default">Default</string>

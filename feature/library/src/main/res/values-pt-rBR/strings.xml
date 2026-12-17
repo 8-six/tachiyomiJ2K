@@ -37,6 +37,8 @@
     <string name="library_selection_more">Mais ações da seleção</string>
     <string name="library_mark_as_read">Marcar como lida</string>
     <string name="library_mark_as_unread">Marcar como não lida</string>
+    <string name="library_mark_all_read_question">Marcar todos os capítulos como lidos?</string>
+    <string name="library_mark_all_unread_question">Marcar todos os capítulos como não lidos?</string>
     <string name="library_marked_as_read">Marcadas como lidas</string>
     <string name="library_marked_as_unread">Marcadas como não lidas</string>
     <string name="library_category_default">Padrão</string>

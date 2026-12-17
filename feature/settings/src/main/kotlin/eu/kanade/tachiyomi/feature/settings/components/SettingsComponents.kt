@@ -1,46 +1,58 @@
 package eu.kanade.tachiyomi.feature.settings.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
+
+private const val HIGHLIGHT_ALPHA = 0.24f
+private const val HIGHLIGHT_FLASHES = 2
+private const val HIGHLIGHT_FLASH_MILLIS = 500
+private val SECTION_ICON_SIZE = 40.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,19 +69,25 @@ internal fun SettingsTopBar(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        navigationIcon = {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(TachiTokens.TouchTarget),
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                )
-            }
-        },
+        navigationIcon = { SettingsBackButton(onBack = onBack) },
         modifier = modifier,
     )
+}
+
+@Composable
+internal fun SettingsBackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    IconButton(
+        onClick = onBack,
+        modifier = modifier.size(TachiTokens.TouchTarget),
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.back),
+        )
+    }
 }
 
 @Composable
@@ -93,14 +111,34 @@ internal fun SettingsCategory(
     )
 }
 
+/** A section of the main page. J2K puts its icon in a tonal circle, hidden when "Icons in Settings" is off. */
 @Composable
 internal fun SettingsSectionRow(
     @StringRes titleRes: Int,
     @StringRes summaryRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    @DrawableRes iconRes: Int? = null,
 ) {
     ListItem(
+        leadingContent =
+            iconRes?.let { icon ->
+                {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier =
+                            Modifier
+                                .size(SECTION_ICON_SIZE)
+                                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                    ) {
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+            },
         supportingContent = { Text(text = stringResource(summaryRes)) },
         modifier =
             modifier
@@ -112,154 +150,55 @@ internal fun SettingsSectionRow(
     }
 }
 
-@Suppress("LongParameterList", "UnstableCollections") // The row shows all choice metadata; labels come from resources.
+/** The title of a row, with J2K's red asterisk when the setting differs from its default. */
 @Composable
-internal fun SettingsChoiceRow(
-    @StringRes titleRes: Int,
-    options: List<String>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
+internal fun SettingsTitle(
+    item: SettingsItem,
+    isModified: Boolean,
     modifier: Modifier = Modifier,
-    @StringRes summaryRes: Int? = null,
 ) {
-    val selectedLabel = options.getOrElse(selectedIndex) { "" }
-    var isDialogOpen by remember { mutableStateOf(false) }
+    val title = stringResource(item.titleRes)
 
-    ListItem(
-        supportingContent = {
-            Column {
-                summaryRes?.let { summary ->
-                    Text(text = stringResource(summary), style = MaterialTheme.typography.bodyMedium)
-                }
+    if (isModified) {
+        val description = stringResource(R.string.setting_modified_, title)
+        val marker = MaterialTheme.colorScheme.error
 
-                Text(
-                    text = selectedLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
-    ) {
-        Text(text = stringResource(titleRes))
-    }
-
-    if (isDialogOpen) {
-        SettingsChoiceDialog(
-            titleRes = titleRes,
-            options = options,
-            selectedIndex = selectedIndex,
-            onSelect = { index ->
-                isDialogOpen = false
-                onSelect(index)
-            },
-            onDismiss = { isDialogOpen = false },
-        )
-    }
-}
-
-@Suppress("UnstableCollections") // Choices are resource strings built by the row that opens this dialog.
-@Composable
-private fun SettingsChoiceDialog(
-    @StringRes titleRes: Int,
-    options: List<String>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(titleRes)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small),
-            ) {
-                options.forEachIndexed { index, option ->
-                    ChoiceOption(
-                        option = option,
-                        selected = index == selectedIndex,
-                        onSelect = { onSelect(index) },
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(android.R.string.cancel))
-            }
-        },
-    )
-}
-
-@Composable
-private fun ChoiceOption(
-    option: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    val spacing = LocalTachiSpacing.current
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .selectable(
-                    selected = selected,
-                    role = Role.RadioButton,
-                    onClick = onSelect,
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(modifier = Modifier.width(spacing.small))
         Text(
-            text = option,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
+            text =
+                buildAnnotatedString {
+                    append(title)
+                    withStyle(SpanStyle(color = marker)) { append("\u00A0*") }
+                },
+            modifier = modifier.semantics { contentDescription = description },
         )
+    } else {
+        Text(text = AnnotatedString(title), modifier = modifier)
     }
 }
 
-@Suppress("LongParameterList") // The row mirrors the M3 Switch with optional summary and enabled state.
 @Composable
-internal fun SettingsSwitchRow(
-    @StringRes titleRes: Int,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+internal fun RestoreButton(
+    item: SettingsItem,
+    defaultLabel: String?,
+    marks: SettingsMarks,
     modifier: Modifier = Modifier,
-    @StringRes summaryRes: Int? = null,
-    enabled: Boolean = true,
 ) {
-    ListItem(
-        supportingContent =
-            summaryRes?.let { summary ->
-                { Text(text = stringResource(summary)) }
-            },
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                enabled = enabled,
-            )
-        },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .toggleable(
-                    value = checked,
-                    enabled = enabled,
-                    role = Role.Switch,
-                    onValueChange = onCheckedChange,
-                ),
+    val description =
+        if (defaultLabel.isNullOrBlank()) {
+            stringResource(R.string.restore_default)
+        } else {
+            stringResource(R.string.restore_default_, defaultLabel)
+        }
+
+    IconButton(
+        onClick = { marks.onRestore(item.key) },
+        modifier = modifier.size(TachiTokens.TouchTarget),
     ) {
-        Text(text = stringResource(titleRes))
+        Icon(
+            painter = painterResource(R.drawable.ic_restore_default_24dp),
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -276,4 +215,44 @@ internal fun SettingsInfoText(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(horizontal = spacing.medium, vertical = spacing.small),
     )
+}
+
+/** Scrolls a row that search opened into view and flashes a layer over it, as J2K does. */
+@Composable
+internal fun SettingsHighlight(
+    isHighlighted: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val requester = remember { BringIntoViewRequester() }
+    val flash = remember { Animatable(0f) }
+    val isReduceMotion = LocalReduceMotion.current
+    val color = MaterialTheme.colorScheme.primary
+
+    LaunchedEffect(isHighlighted) {
+        if (isHighlighted) {
+            // An unmeasured row has no bounds yet, so bringing it into view waits for the first frame.
+            withFrameNanos { }
+            requester.bringIntoView()
+
+            if (!isReduceMotion) {
+                repeat(HIGHLIGHT_FLASHES) {
+                    flash.animateTo(1f, tween(HIGHLIGHT_FLASH_MILLIS))
+                    flash.animateTo(0f, tween(HIGHLIGHT_FLASH_MILLIS))
+                }
+            }
+        }
+    }
+
+    Box(
+        modifier =
+            modifier
+                .bringIntoViewRequester(requester)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(color.copy(alpha = HIGHLIGHT_ALPHA * flash.value))
+                },
+    ) {
+        content()
+    }
 }

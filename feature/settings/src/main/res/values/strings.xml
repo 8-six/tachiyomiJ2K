@@ -24,7 +24,6 @@
     <string name="language_portuguese_brazil">Português (Brasil)</string>
     <string name="language_requires_app_restart">Some languages may require an app relaunch to display correctly</string>
     <string name="app_theme">App theme</string>
-    <string name="theme_mode">Theme mode</string>
     <string name="pure_black_dark_mode">Pure black dark mode</string>
     <string name="appearance_style">Style</string>
     <string name="navigation">Navigation</string>
@@ -54,4 +53,36 @@
     <string name="ext_installer_summary">Allows extensions to be installed without user prompts and enables automatic updates for devices under Android 12</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_installer_shizuku_download">Download</string>
+    <string name="search">Search</string>
+    <string name="search_settings">Search settings</string>
+    <string name="clear">Clear</string>
+    <string name="no_results_found">No results found</string>
+    <string name="search_breadcrumb" translatable="false">%1$s &gt; %2$s</string>
+    <string name="pref_manage_notifications">Manage notifications</string>
+    <string name="app_shortcuts">App shortcuts</string>
+    <string name="show_recent_series">Show recent series</string>
+    <string name="includes_recently_read_updated_added">Includes recently read, updated, and added series</string>
+    <string name="show_recent_sources">Show recently used sources</string>
+    <string name="series_opens_new_chapters">Series shortcuts open new chapters</string>
+    <string name="no_new_chapters_open_details">When there\'s no new chapters, the series\' details will open instead</string>
+    <string name="date_format">Date format</string>
+    <string name="date_format_option" translatable="false">%1$s (%2$s)</string>
+    <string name="expanded_toolbar">Expanded toolbar</string>
+    <string name="show_larger_toolbar">Show a larger, expanded toolbar at the top of most pages (does not show on smaller devices regardless of setting)</string>
+    <string name="settings_icons">Icons in Settings</string>
+    <string name="settings_icons_summary">Show an icon beside each section of the main Settings page</string>
+    <string name="settings_modified_hint">A red asterisk after a setting\'s name means you changed it. The button at the end of its row restores the default.</string>
+    <string name="details_page">Details page</string>
+    <string name="theme_buttons_based_on_cover">Theme buttons based on cover</string>
+    <string name="render_description_images">Render images in descriptions</string>
+    <string name="render_description_images_summary">Show images embedded in Markdown-formatted descriptions</string>
+    <string name="show_missing_chapters">Show missing chapters</string>
+    <string name="show_missing_chapters_summary">Show a divider for missing chapters in the chapter list, and a subtitle beside the chapter count</string>
+    <string name="nav_labels">Navigation labels</string>
+    <string name="nav_labels_selected">Selected</string>
+    <string name="switch_on">On</string>
+    <string name="switch_off">Off</string>
+    <string name="restore_default">Restore default</string>
+    <string name="restore_default_">Restore default: %1$s</string>
+    <string name="setting_modified_">%1$s, changed</string>
 </resources>

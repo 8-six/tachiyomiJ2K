@@ -18,13 +18,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
+import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
+import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PACKAGE_INSTALLER
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PRIVATE
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_SHIZUKU
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 
 const val SETTINGS_SHIZUKU_DIALOG_TAG = "settings_shizuku_dialog"
@@ -41,7 +45,10 @@ fun SettingsBrowseContent(
     onEvent: (SettingsEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    highlightKey: String? = null,
 ) {
+    val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
+
     Scaffold(
         modifier = modifier,
         topBar = { SettingsTopBar(titleRes = R.string.browse, onBack = onBack) },
@@ -54,7 +61,7 @@ fun SettingsBrowseContent(
                     .verticalScroll(rememberScrollState()),
         ) {
             SettingsCategory(titleRes = R.string.settings_extensions)
-            InstallerRow(state = state, onEvent = onEvent)
+            InstallerRow(state = state, onEvent = onEvent, marks = marks)
 
             if (state.isSilentInstallNoteVisible) {
                 SettingsInfoText(textRes = R.string.ext_installer_summary)
@@ -71,6 +78,7 @@ fun SettingsBrowseContent(
 private fun InstallerRow(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
 ) {
     val options =
         listOf(
@@ -81,10 +89,15 @@ private fun InstallerRow(
     val selectedIndex = INSTALLER_VALUES.indexOf(state.extensionInstaller).takeIf { it >= 0 } ?: 0
 
     SettingsChoiceRow(
-        titleRes = R.string.ext_installer_pref,
-        options = options,
-        selectedIndex = selectedIndex,
+        item = SettingsItems.extensionInstaller,
+        choice =
+            SettingsChoice(
+                options = options,
+                selectedIndex = selectedIndex,
+                defaultIndex = INSTALLER_VALUES.indexOf(SettingsUiState().extensionInstaller).coerceAtLeast(0),
+            ),
         onSelect = { index -> onEvent(SettingsEvent.ExtensionInstallerChanged(INSTALLER_VALUES[index])) },
+        marks = marks,
     )
 }
 

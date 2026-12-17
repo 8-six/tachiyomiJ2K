@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import android.content.Context
+import android.os.Looper
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
@@ -20,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsViewModelTest {
@@ -260,5 +262,166 @@ class SettingsViewModelTest {
         assertTrue(old.copy(extensionInstaller = EXTENSION_INSTALLER_SHIZUKU).isSilentInstallNoteVisible)
         assertTrue(old.copy(extensionInstaller = EXTENSION_INSTALLER_PRIVATE).isSilentInstallNoteVisible)
         assertFalse(SettingsUiState(extensionInstaller = EXTENSION_INSTALLER_PRIVATE).isSilentInstallNoteVisible)
+    }
+
+    @Test
+    fun `general details and navigation additions persist`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.DateFormatChanged("yyyy-MM-dd"))
+        viewModel.onEvent(SettingsEvent.SeriesShortcutsChanged(false))
+        viewModel.onEvent(SettingsEvent.SourcesShortcutsChanged(false))
+        viewModel.onEvent(SettingsEvent.ChapterShortcutsChanged(false))
+        viewModel.onEvent(SettingsEvent.NavLabelsChanged(2))
+        viewModel.onEvent(SettingsEvent.LargeToolbarChanged(false))
+        viewModel.onEvent(SettingsEvent.SettingsIconsChanged(false))
+        viewModel.onEvent(SettingsEvent.MangaDetailsThemeChanged(false))
+        viewModel.onEvent(SettingsEvent.DescriptionImagesChanged(false))
+        viewModel.onEvent(SettingsEvent.ChapterMissingWarningsChanged(false))
+
+        assertEquals("yyyy-MM-dd", preferences.dateFormatPreference().get())
+        assertFalse(preferences.showSeriesInShortcuts().get())
+        assertFalse(preferences.showSourcesInShortcuts().get())
+        assertFalse(preferences.openChapterInShortcuts().get())
+        assertEquals(2, preferences.navLabels().get())
+        assertFalse(preferences.useLargeToolbar().get())
+        assertFalse(preferences.settingsIcons().get())
+        assertFalse(preferences.themeMangaDetails().get())
+        assertFalse(preferences.renderDescriptionImages().get())
+        assertFalse(preferences.showChapterMissingWarnings().get())
+
+        val state = viewModel.state.value
+
+        assertEquals("yyyy-MM-dd", state.dateFormat)
+        assertFalse(state.isSeriesInShortcuts)
+        assertEquals(2, state.navLabels)
+        assertFalse(state.isSettingsIconsVisible)
+        assertFalse(state.isChapterMissingWarningShown)
+    }
+
+    @Test
+    fun `the defaults of the state are the preference defaults`() {
+        val loaded = SettingsViewModel(preferences, ShizukuInstallCheck { true }).state.value
+        val defaults = SettingsUiState()
+
+        assertEquals(
+            defaults.copy(
+                lightTheme = loaded.lightTheme,
+                darkTheme = loaded.darkTheme,
+                isBelowAndroid12 = loaded.isBelowAndroid12,
+                isBelowAndroid13 = loaded.isBelowAndroid13,
+                isDynamicColorAvailable = loaded.isDynamicColorAvailable,
+                dateSampleMillis = loaded.dateSampleMillis,
+            ),
+            loaded,
+        )
+        assertTrue(loaded.modifiedKeys.isEmpty())
+    }
+
+    @Test
+    fun `changed settings are marked until they hold their default again`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.BackToStartChanged(false))
+        viewModel.onEvent(SettingsEvent.ContrastChanged(ThemeContrast.HIGH))
+
+        assertEquals(
+            setOf(SettingsItems.backToStart.key, SettingsItems.contrast.key),
+            viewModel.state.value.modifiedKeys,
+        )
+
+        // Stored but equal to the default is not a change.
+        viewModel.onEvent(SettingsEvent.BackToStartChanged(true))
+
+        assertTrue(preferences.backReturnsToStart().isSet())
+        assertEquals(setOf(SettingsItems.contrast.key), viewModel.state.value.modifiedKeys)
+    }
+
+    @Test
+    fun `restoring a default deletes the stored value and reloads it`() {
+        preferences.colorContrast().set(2)
+        preferences.uiDensity().set(2)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.SearchOpened)
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.contrast.key))
+
+        assertFalse(preferences.colorContrast().isSet())
+        assertEquals(ThemeContrast.STANDARD, viewModel.state.value.contrast)
+        assertEquals(ThemeDensity.COMPACT, viewModel.state.value.density)
+        assertEquals(setOf(SettingsItems.density.key), viewModel.state.value.modifiedKeys)
+        // What the page shows besides the preferences stays.
+        assertTrue(viewModel.state.value.isSearchOpen)
+    }
+
+    @Test
+    fun `restoring the theme mode follows the system again`() {
+        preferences.nightMode().set(2)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.followSystemTheme.key))
+
+        assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
+        assertFalse(preferences.nightMode().isSet())
+    }
+
+    @Test
+    fun `picking a theme switches to its mode unless the app follows the system`() {
+        preferences.nightMode().set(2)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.LIME))
+        assertEquals(ThemeNightMode.LIGHT, viewModel.state.value.nightMode)
+        assertEquals(1, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.DarkThemeChanged(Themes.TOKYO_NIGHT))
+        assertEquals(2, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = true, isSystemDark = false))
+        assertEquals(-1, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.DEFAULT))
+        assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
+        assertEquals(-1, preferences.nightMode().get())
+    }
+
+    @Test
+    fun `turning off follow system keeps the mode the app shows`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = false, isSystemDark = true))
+        assertEquals(2, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = true, isSystemDark = true))
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = false, isSystemDark = false))
+        assertEquals(1, preferences.nightMode().get())
+    }
+
+    @Test
+    fun `a change made on another settings page reaches this one`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        preferences.settingsIcons().set(false)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(viewModel.state.value.isSettingsIconsVisible)
+        assertEquals(setOf(SettingsItems.settingsIcons.key), viewModel.state.value.modifiedKeys)
+    }
+
+    @Test
+    fun `search events open filter and close the search`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.SearchOpened)
+        viewModel.onEvent(SettingsEvent.SearchQueryChanged("theme"))
+        assertTrue(viewModel.state.value.isSearchOpen)
+        assertEquals("theme", viewModel.state.value.searchQuery)
+
+        viewModel.onEvent(SettingsEvent.SearchClosed)
+        assertFalse(viewModel.state.value.isSearchOpen)
+        assertEquals("", viewModel.state.value.searchQuery)
     }
 }

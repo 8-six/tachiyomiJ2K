@@ -1,0 +1,63 @@
+package eu.kanade.tachiyomi.feature.settings.state
+
+import android.content.Context
+import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
+import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+class SettingsSearchIndexTest {
+    private val resources = RuntimeEnvironment.getApplication().resources
+
+    @Test
+    fun `the index holds every section and every row with a title`() {
+        val index = settingsSearchIndex(resources)
+        val sections = SETTINGS_SECTION_GROUPS.flatten().map { it.section }
+
+        assertEquals(sections.toSet(), index.filter { it.key == null }.map { it.section }.toSet())
+        assertEquals(SettingsItems.all.map { it.key }, index.mapNotNull { it.key })
+        assertTrue(index.all { it.title.isNotBlank() && it.breadcrumb.isNotBlank() })
+    }
+
+    @Test
+    fun `row keys are unique and each one is a stored preference or an action`() {
+        val shared = RuntimeEnvironment.getApplication().getSharedPreferences("index", Context.MODE_PRIVATE)
+        val bindings = SettingsPreferenceBindings(Preferences(AndroidPreferenceStore(shared), PreferenceDefaults()))
+        val keys = SettingsItems.all.map { it.key }
+
+        assertEquals(keys.size, keys.toSet().size)
+        assertEquals(keys.toSet() - SettingsItems.actionKeys, bindings.keys)
+    }
+
+    @Test
+    fun `a row in a category shows section and category`() {
+        val hit = settingsSearchIndex(resources).single { it.key == SettingsItems.seriesShortcuts.key }
+
+        assertEquals(SettingsSection.GENERAL, hit.section)
+        assertEquals(
+            resources.getString(
+                R.string.search_breadcrumb,
+                resources.getString(R.string.settings_general),
+                resources.getString(R.string.app_shortcuts),
+            ),
+            hit.breadcrumb,
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds portuguese titles`() {
+        val hits = settingsSearchIndex(resources).search(resources.getString(R.string.date_format))
+
+        assertEquals(SettingsItems.dateFormat.key, hits.first().key)
+    }
+}

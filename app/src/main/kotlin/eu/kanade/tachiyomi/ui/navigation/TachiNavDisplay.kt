@@ -326,10 +326,11 @@ private fun EntryProviderScope<NavKey>.shellEntries(
         SettingsScreen(
             section = route.section,
             viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
-            onSectionSelect = { section -> backStack.add(SettingsRoute(section = section)) },
+            onSectionSelect = { section, key -> backStack.add(SettingsRoute(section = section, highlightKey = key)) },
             onImportLegacy = onImportLegacy,
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
+            highlightKey = route.highlightKey,
             tracking = { modifier ->
                 TrackersScreen(
                     viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },

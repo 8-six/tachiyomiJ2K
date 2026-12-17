@@ -1,29 +1,46 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
-// Section, state, navigation/import callbacks and the tracking screen, which the app takes from :feature:tracking.
-@Suppress("LongParameterList")
+/**
+ * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
+ * that key comes back here as [highlightKey]. The tracking page comes from the app, which takes it from
+ * :feature:tracking.
+ */
+@Suppress("LongParameterList") // Section, state, navigation, the search hit and the app's own pages.
 @Composable
 fun SettingsScreen(
     section: SettingsSection,
     viewModel: SettingsViewModel,
-    onSectionSelect: (SettingsSection) -> Unit,
+    onSectionSelect: (SettingsSection, String?) -> Unit,
     onImportLegacy: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    highlightKey: String? = null,
     tracking: @Composable (Modifier) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val onEvent = rememberSettingsEvents(forward = viewModel::onEvent)
 
     when (section) {
         SettingsSection.MAIN -> {
             SettingsMainContent(
+                state = state,
+                onEvent = onEvent,
                 onSectionSelect = onSectionSelect,
                 onBack = onBack,
                 modifier = modifier,
@@ -33,27 +50,30 @@ fun SettingsScreen(
         SettingsSection.GENERAL -> {
             SettingsGeneralContent(
                 state = state,
-                onEvent = viewModel::onEvent,
+                onEvent = onEvent,
                 onBack = onBack,
                 modifier = modifier,
+                highlightKey = highlightKey,
             )
         }
 
         SettingsSection.APPEARANCE -> {
             SettingsAppearanceContent(
                 state = state,
-                onEvent = viewModel::onEvent,
+                onEvent = onEvent,
                 onBack = onBack,
                 modifier = modifier,
+                highlightKey = highlightKey,
             )
         }
 
         SettingsSection.BROWSE -> {
             SettingsBrowseContent(
                 state = state,
-                onEvent = viewModel::onEvent,
+                onEvent = onEvent,
                 onBack = onBack,
                 modifier = modifier,
+                highlightKey = highlightKey,
             )
         }
 
@@ -68,5 +88,40 @@ fun SettingsScreen(
                 modifier = modifier,
             )
         }
+    }
+}
+
+// The view model takes every event but the one that leaves the app for the system settings.
+@Composable
+private fun rememberSettingsEvents(forward: (SettingsEvent) -> Unit): (SettingsEvent) -> Unit {
+    val context = LocalContext.current
+    val currentForward by rememberUpdatedState(forward)
+
+    return remember(context) {
+        { event ->
+            if (event == SettingsEvent.ManageNotifications) {
+                context.openNotificationSettings()
+            } else {
+                currentForward(event)
+            }
+        }
+    }
+}
+
+/** J2K's "Manage notifications" row: the system page of this app's notification channels. */
+internal fun Context.openNotificationSettings() {
+    val intent =
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 }

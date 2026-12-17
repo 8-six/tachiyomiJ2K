@@ -1,0 +1,28 @@
+{
+  "id": 2,
+  "name": "Berserk",
+  "russian": "Берсерк",
+  "image": {
+    "original": "/system/mangas/original/2.jpg"
+  },
+  "kind": "manga",
+  "status": "ongoing",
+  "english": [
+    "Berserk"
+  ],
+  "japanese": [
+    "ベルセルク"
+  ],
+  "synonyms": [],
+  "description_html": "<div class=\"b-text_with_paragraphs\">Guts.<br>Griffith.</div>",
+  "genres": [
+    {
+      "id": 1,
+      "name": "Action"
+    },
+    {
+      "id": 2,
+      "name": "Seinen"
+    }
+  ]
+}

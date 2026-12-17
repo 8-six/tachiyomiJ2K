@@ -3,9 +3,11 @@ package eu.kanade.tachiyomi.core.track.anilist
 import eu.kanade.tachiyomi.core.track.JsonMediaType
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackSearch
+import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.awaitSuccess
 import eu.kanade.tachiyomi.core.track.bodyText
+import eu.kanade.tachiyomi.core.track.metadata.obj
 import eu.kanade.tachiyomi.core.track.parseAs
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
@@ -24,18 +26,25 @@ import java.util.concurrent.TimeUnit
  * AniList's GraphQL API, with J2K's queries and payloads. [apiUrl] is the GraphQL endpoint and
  * [zone] the time zone reading dates are converted in (the device's in the app).
  */
+@Suppress("TooManyFunctions") // One function per call of J2K's AnilistApi, plus the request helpers they share.
 class AnilistApi(
     client: OkHttpClient,
     interceptor: AnilistInterceptor,
     private val apiUrl: String = API_URL,
     private val zone: ZoneId = ZoneId.systemDefault(),
 ) {
+    // One budget for every call: AniList counts them all, signed or not.
+    private val rateLimit = AnilistRateLimit(permits = RATE_LIMIT_PERMITS, periodMillis = RATE_LIMIT_PERIOD_MILLIS)
+
     private val authClient =
         client
             .newBuilder()
             .addInterceptor(interceptor)
-            .addInterceptor(AnilistRateLimit(permits = RATE_LIMIT_PERMITS, periodMillis = RATE_LIMIT_PERIOD_MILLIS))
+            .addInterceptor(rateLimit)
             .build()
+
+    // The public calls go out unsigned, as J2K sends them, so an expired login doesn't stop them.
+    private val publicClient = client.newBuilder().addInterceptor(rateLimit).build()
 
     /** Adds [track] to the user's list and returns it with its list entry id. */
     suspend fun addLibManga(track: Track): Track {
@@ -135,6 +144,26 @@ class AnilistApi(
 
         return viewer.id to viewer.mediaListOptions.scoreFormat
     }
+
+    /** The `Media` object of a manga for [AniListMetadata]. Public: sent without a login. */
+    suspend fun getMediaDetails(mediaId: Long): JsonObject {
+        val payload = graphQl(AnilistQueries.metadataQuery()) { put(key = ID, value = mediaId) }
+
+        return publicPost(payload).obj("data").obj("Media") ?: throw TrackerException.NotFound(TrackerIds.ANILIST)
+    }
+
+    /** The answer to [AnilistQueries.recommendationsQuery], for `TrackRecommendations.anilist`. Public too. */
+    suspend fun getRecommendations(mediaId: Long): JsonObject {
+        val payload = graphQl(AnilistQueries.recommendationsQuery()) { put(key = ID, value = mediaId) }
+
+        return publicPost(payload)
+    }
+
+    @Suppress("MissingUseCall") // parseAs closes the response.
+    private suspend fun publicPost(payload: JsonObject): JsonObject =
+        publicClient
+            .awaitSuccess(syncId = TrackerIds.ANILIST, request = request(payload))
+            .parseAs<JsonObject>(TrackerIds.ANILIST)
 
     @Suppress("MissingUseCall") // parseAs closes the response.
     private suspend inline fun <reified T> post(payload: JsonObject): T =

@@ -1,0 +1,122 @@
+{
+  "status": 200,
+  "data": {
+    "id": 4242,
+    "state": "active",
+    "title": "Moonlit Harbor",
+    "native_title": "月明かりの港",
+    "romanized_title": "Tsukiakari no Minato",
+    "cover": {
+      "raw": {
+        "url": "https://images.mangabaka.dev/4/2/4/2/raw"
+      },
+      "x350": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x350@1/4242"
+      }
+    },
+    "authors": [
+      "Aoi Tanaka",
+      "Ren Sato"
+    ],
+    "artists": [
+      "Ren Sato"
+    ],
+    "description": "\n  A lighthouse keeper finds a girl washed ashore.  \n\n",
+    "published": {
+      "start_date": "2019-04-01"
+    },
+    "status": "hiatus",
+    "content_rating": "suggestive",
+    "type": "manga",
+    "original_language": "ja",
+    "rating": 75.0,
+    "titles": [
+      {
+        "language": "ja",
+        "traits": [
+          "native"
+        ],
+        "title": "月明かりの港",
+        "is_primary": true
+      },
+      {
+        "language": "ja-Latn",
+        "traits": [],
+        "title": "Tsukiakari no Minato",
+        "is_primary": true
+      },
+      {
+        "language": "en",
+        "traits": [
+          "official"
+        ],
+        "title": "Moonlit Harbor",
+        "is_primary": true
+      },
+      {
+        "language": "en",
+        "traits": [],
+        "title": "Harbor in the Moonlight",
+        "is_primary": false
+      }
+    ],
+    "genres": [
+      "drama",
+      "slow_burn"
+    ],
+    "tags_v2": [
+      {
+        "id": 4177,
+        "is_spoiler": false,
+        "is_genre": false,
+        "is_explicit": true,
+        "name": "Mystery",
+        "name_path": "Themes > Mystery",
+        "content_rating": "safe"
+      },
+      {
+        "id": 3073,
+        "is_spoiler": true,
+        "is_genre": false,
+        "is_explicit": true,
+        "name": "Amnesia",
+        "name_path": "Narrative Tropes > Memory > Amnesia",
+        "content_rating": "safe"
+      },
+      {
+        "id": 3943,
+        "is_spoiler": false,
+        "is_genre": false,
+        "is_explicit": true,
+        "name": "Nudity",
+        "name_path": "Sexual Content > Nudity",
+        "content_rating": "suggestive"
+      },
+      {
+        "id": 5956,
+        "is_spoiler": false,
+        "is_genre": false,
+        "is_explicit": true,
+        "name": "Seinen",
+        "name_path": "Audience Demographics > Male Oriented > Seinen",
+        "content_rating": "safe"
+      },
+      {
+        "id": 4447,
+        "is_spoiler": false,
+        "is_genre": false,
+        "is_explicit": true,
+        "name": "Lighthouse",
+        "name_path": "Lighthouse",
+        "content_rating": "safe"
+      }
+    ],
+    "tags": [
+      "Mystery",
+      "Amnesia",
+      "Nudity",
+      "Seinen",
+      "Lighthouse"
+    ]
+  }
+}

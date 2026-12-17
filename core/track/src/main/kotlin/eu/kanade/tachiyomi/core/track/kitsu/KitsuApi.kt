@@ -6,6 +6,8 @@ import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.awaitSuccess
+import eu.kanade.tachiyomi.core.track.metadata.obj
+import eu.kanade.tachiyomi.core.track.metadata.text
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.core.track.parseAs
 import kotlinx.serialization.json.JsonObject
@@ -171,7 +173,7 @@ internal class KitsuApi(
         val url =
             libraryEntriesUrl()
                 .encodedQuery("filter[manga_id]=${track.mediaId}&filter[user_id]=$userId")
-                .addQueryParameter(name = "include", value = MANGA)
+                .addQueryParameter(name = INCLUDE, value = MANGA)
                 .build()
         val response = authClient.fetch<KitsuLibraryResponse>(Request.Builder().url(url).build())
 
@@ -183,11 +185,42 @@ internal class KitsuApi(
         val url =
             libraryEntriesUrl()
                 .encodedQuery("filter[id]=${track.mediaId}")
-                .addQueryParameter(name = "include", value = MANGA)
+                .addQueryParameter(name = INCLUDE, value = MANGA)
                 .build()
         val response = authClient.fetch<KitsuLibraryResponse>(Request.Builder().url(url).build())
 
         return decoding { response.track } ?: throw TrackerException.NotFound(SYNC_ID)
+    }
+
+    /**
+     * Kitsu's details of the manga of a tracked entry, for [KitsuMetadata]. The track points at the user's library
+     * entry, so the manga is looked up through it first; both calls need the login, as in J2K.
+     */
+    suspend fun getMangaDetails(track: Track): JsonObject {
+        val entryUrl =
+            libraryEntriesUrl()
+                .addPathSegment(track.mediaId.toString())
+                .addQueryParameter(name = INCLUDE, value = MANGA)
+                .build()
+        val mangaId =
+            authClient
+                .fetch<JsonObject>(Request.Builder().url(entryUrl).build())
+                .obj(DATA)
+                .obj("relationships")
+                .obj(MANGA)
+                .obj(DATA)
+                .text(ID)
+                ?: throw TrackerException.NotFound(SYNC_ID)
+        val mangaUrl =
+            "${endpoints.baseUrl}$MANGA"
+                .toHttpUrl()
+                .newBuilder()
+                .addPathSegment(mangaId)
+                // Sent as J2K writes it, the comma unescaped.
+                .addEncodedQueryParameter(encodedName = INCLUDE, encodedValue = "categories,mangaStaff.person")
+                .build()
+
+        return authClient.fetch(Request.Builder().url(mangaUrl).build())
     }
 
     /** Logs in with the password grant. Throws [TrackerException.NotConfigured] without client credentials. */
@@ -261,6 +294,7 @@ internal class KitsuApi(
         private const val TYPE = "type"
         private const val ATTRIBUTES = "attributes"
         private const val MANGA = "manga"
+        private const val INCLUDE = "include"
         private const val LIBRARY_ENTRIES = "library-entries"
         private const val LIBRARY_ENTRIES_TYPE = "libraryEntries"
 

@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
@@ -44,6 +45,8 @@ class Hikka(
     override val name: String = "Hikka"
 
     override val supportsReadingDates: Boolean = true
+
+    override val supportsMetadata: Boolean = true
 
     override val canRemoveFromService: Boolean = true
 
@@ -142,6 +145,9 @@ class Hikka(
         }
 
     override suspend fun search(query: String): List<TrackSearch> = api.searchManga(query)
+
+    /** What Hikka's page of the manga gives; needs a login, as in J2K. */
+    override suspend fun metadata(track: Track): TrackWorkMetadata = HikkaMetadata.from(api.getManga(track))
 
     /** Throws [TrackerException.NotFound] when the manga is no longer in the user's list. */
     override suspend fun refresh(track: Track): Track {

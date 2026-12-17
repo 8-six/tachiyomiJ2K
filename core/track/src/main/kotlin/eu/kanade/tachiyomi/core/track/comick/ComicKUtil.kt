@@ -27,6 +27,12 @@ internal fun String.asHidToLong(): Long {
         .fold(0L) { acc, byte -> acc shl BITS_PER_BYTE or (byte.toLong() and BYTE_MASK) }
 }
 
+// The characters of base64url; eight of them are always a HID.
+private val hidPattern = Regex("[A-Za-z0-9_-]{$HID_LENGTH}")
+
+/** Whether this is a HID, so [asHidToLong] can read it. */
+internal fun String.isHid(): Boolean = hidPattern.matches(this)
+
 /** The HID of a tracker id made by [asHidToLong]. */
 internal fun Long.toHid(): String {
     require(this in 0 until (1L shl HID_BITS)) { "Not in the 48 bit range of a HID: $this" }
@@ -35,6 +41,9 @@ internal fun Long.toHid(): String {
 
     return Base64.getUrlEncoder().encodeToString(bytes)
 }
+
+/** The HID of a tracker id made by [asHidToLong], or null for an id that no HID stands for. */
+internal fun Long.toHidOrNull(): String? = if (this in 0 until (1L shl HID_BITS)) toHid() else null
 
 /** The follow status ComicK's API takes: 1 reading, 2 completed, 3 on hold, 4 dropped, 5 plan to read. */
 internal fun Int.toApiListStatus(): Int =

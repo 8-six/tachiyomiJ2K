@@ -100,6 +100,8 @@ All notable changes to Tachi are recorded here. The format follows
   source without searching.
 - `:core:track` adds the shared tracker metadata model with title, description, tag and cover
   choice, and the AniList, MyAnimeList, MangaUpdates and ComicK recommendation readers.
+- Each tracker in `:core:track` reads its own work metadata, and AniList, MyAnimeList, MangaUpdates,
+  MangaBaka and ComicK read recommendations.
 
 - `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
   exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
@@ -603,6 +605,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- MyAnimeList and MangaBaka recommendations load instead of always failing.
+- A cancelled metadata refresh on Shikimori or MangaBaka stops instead of going on.
+- Metadata from AniList no longer lists translation staff as artists, Hikka one-shots keep their
+  type, and MangaUpdates names no longer show HTML entities.
 - Removing works from the library now deletes their downloads even when the library screen closes
   while the Undo snackbar is still showing; before, those downloads stayed on the device.
 - A cover the user set on a work now shows in the library instead of the source thumbnail. The app's

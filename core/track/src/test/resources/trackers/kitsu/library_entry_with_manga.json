@@ -1,0 +1,42 @@
+{
+  "data": {
+    "id": "98765432",
+    "type": "libraryEntries",
+    "links": {
+      "self": "https://kitsu.io/api/edge/library-entries/98765432"
+    },
+    "attributes": {
+      "status": "current",
+      "progress": 57,
+      "private": false,
+      "startedAt": "2024-01-15T00:00:00.000Z",
+      "finishedAt": null,
+      "ratingTwenty": 14
+    },
+    "relationships": {
+      "manga": {
+        "links": {
+          "self": "https://kitsu.io/api/edge/library-entries/98765432/relationships/manga",
+          "related": "https://kitsu.io/api/edge/library-entries/98765432/manga"
+        },
+        "data": {
+          "type": "manga",
+          "id": "70681"
+        }
+      }
+    }
+  },
+  "included": [
+    {
+      "id": "70681",
+      "type": "manga",
+      "links": {
+        "self": "https://kitsu.io/api/edge/manga/70681"
+      },
+      "attributes": {
+        "canonicalTitle": "The Extra's Academy Survival Guide",
+        "subtype": "manhwa"
+      }
+    }
+  ]
+}

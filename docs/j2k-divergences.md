@@ -2322,6 +2322,62 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `TrackRecommendationsTest`.
 - **Risk**: ComicK may move domains again; the base is one constant.
 
+### D-162 MyAnimeList and MangaBaka recommendations build a real URL
+
+- **J2K**: `MyAnimeListApi` built `"${'$'}baseApiUrl/manga"` and `MangaBakaApi.getSimilar` built
+  `"${'$'}API_BASE_URL/v1/series/..."`, which are the literal text `$baseApiUrl` and
+  `$API_BASE_URL`, so both recommendation lists always failed.
+- **Tachi**: MyAnimeList asks `/v2/manga/{id}?fields=recommendations` and MangaBaka asks
+  `/v1/series/{id}/similar` on the API host.
+- **Why**: recommendations never worked for these two trackers.
+- **Evidence**: `MyAnimeListMetadataApiTest`, `MangaBakaMetadataTest`.
+
+### D-163 Metadata calls let a cancellation through
+
+- **J2K**: Shikimori's roles call and MangaBaka's genre labels caught every `Exception`, so a
+  cancelled refresh went on as if the call had returned nothing.
+- **Tachi**: only `IOException` is caught there; a cancellation stops the call.
+- **Why**: a cancelled metadata refresh kept running.
+- **Evidence**: `ShikimoriMetadataTest`, `MangaBakaMetadataTest`.
+
+### D-164 Metadata names and types read cleanly
+
+- **J2K**: AniList counted staff of translated editions, such as "Lettering (English)", as artists;
+  Hikka turned `one_shot` into "one shot", which the series type did not recognise; MangaUpdates
+  kept entities such as `&#039;` in titles, people, genres and categories; Shikimori used its
+  "missing" placeholder as a cover; Bangumi kept `\r\n`, so blank lines were not folded.
+- **Tachi**: roles ending in a language in parentheses are skipped, Hikka's own spelling sets the
+  type, MangaUpdates names are decoded, a placeholder gives no cover, and Bangumi line endings are
+  normalised first.
+- **Why**: wrong credits, lost series types and visible entities after a metadata refresh.
+- **Evidence**: `AniListMetadataTest`, `HikkaMetadataTest`, `MangaUpdatesMetadataTest`,
+  `ShikimoriMetadataTest`, `BangumiMetadataTest`.
+
+### D-165 Metadata failures are typed
+
+- **J2K**: a missing AniList media, Kitsu manga relationship or MangaBaka series threw a plain
+  `Exception`, and a ComicK media id with no HID threw `IllegalArgumentException`; an 8-character
+  ComicK `hid` that is not base64url crashed the whole parse.
+- **Tachi**: these are `TrackerException.NotFound`, with no request for the ComicK case, and a bad
+  `hid` only leaves the remote id empty.
+- **Why**: callers handle one error type, and one odd field no longer loses all metadata.
+- **Evidence**: `AnilistMetadataApiTest`, `KitsuMetadataApiTest`, `MangaBakaMetadataTest`,
+  `ComicKMetadataTest`.
+
+### D-166 Metadata options come from the app, and public calls stay unsigned
+
+- **J2K**: the trackers read `trackPreferences` while building metadata, AniList's public calls had
+  no rate limit, MangaBaka kept its genre labels in a static cache and followed any
+  `pagination.next` address.
+- **Tachi**: each tracker takes a `metadataOptions` provider (MangaBaka has its own options with the
+  J2K defaults), AniList's public calls share the signed calls' rate limiter, the genre cache lives
+  in the API instance, and `pagination.next` is followed only on the API's own host. Public metadata
+  calls never send the Authorization header, as in J2K.
+- **Why**: the module has no preferences, AniList limits by address, and an answer cannot send
+  requests elsewhere.
+- **Evidence**: `AnilistMetadataApiTest`, `MangaBakaMetadataTest`, `MangaUpdatesMetadataTest`.
+- **Risk**: the app wiring must pass the user's options, or the defaults apply.
+
 ## Platform
 
 ### D-28 minSdk 29 and ext-lib 1.7

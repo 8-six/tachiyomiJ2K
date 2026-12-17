@@ -9,6 +9,8 @@ import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.awaitSuccess
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.core.track.parseAs
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -33,7 +35,8 @@ internal class ShikimoriApi(
     baseUrl: String,
     clock: () -> Long,
 ) {
-    private val baseUrl = baseUrl.trimEnd('/')
+    /** The site, without a trailing slash: tracking, cover and image URLs are built on it. */
+    val baseUrl = baseUrl.trimEnd('/')
 
     private val apiUrl = "${this.baseUrl}/api"
 
@@ -132,10 +135,9 @@ internal class ShikimoriApi(
         track: Track,
         userId: String,
     ): Track? {
-        val mangaUrl = "$apiUrl/mangas".toHttpUrl().newBuilder().addPathSegment(track.mediaId.toString()).build()
         val manga =
             authClient
-                .awaitSuccess(syncId = SYNC_ID, request = Request.Builder().url(mangaUrl).build())
+                .awaitSuccess(syncId = SYNC_ID, request = Request.Builder().url(mangaUrl(track.mediaId)).build())
                 .parseAs<ShikimoriManga>(SYNC_ID)
         val rates = userRates(mediaId = track.mediaId, userId = userId)
 
@@ -145,6 +147,29 @@ internal class ShikimoriApi(
         }
 
         return rates.firstOrNull()?.let { rate -> toTrack(rate = rate, manga = manga, mediaId = track.mediaId) }
+    }
+
+    /**
+     * A manga and the people who made it, for [ShikimoriMetadata]. The people are nice to have: when they can't be
+     * loaded the manga is still worth keeping, as in J2K. Unlike J2K, which caught every exception there, a
+     * cancellation is not taken for a failure.
+     */
+    suspend fun getMangaWithRoles(mediaId: Long): Pair<JsonObject, JsonArray> {
+        val manga =
+            authClient
+                .awaitSuccess(syncId = SYNC_ID, request = Request.Builder().url(mangaUrl(mediaId)).build())
+                .parseAs<JsonObject>(SYNC_ID)
+        val rolesUrl = mangaUrl(mediaId).newBuilder().addPathSegment("roles").build()
+        val roles =
+            try {
+                authClient
+                    .awaitSuccess(syncId = SYNC_ID, request = Request.Builder().url(rolesUrl).build())
+                    .parseAs<JsonArray>(SYNC_ID)
+            } catch (_: IOException) {
+                JsonArray(emptyList())
+            }
+
+        return manga to roles
     }
 
     suspend fun getCurrentUser(): Int {
@@ -180,6 +205,9 @@ internal class ShikimoriApi(
             .addQueryParameter(name = "response_type", value = "code")
             .addQueryParameter(name = "state", value = state)
             .build()
+
+    private fun mangaUrl(mediaId: Long): HttpUrl =
+        "$apiUrl/mangas".toHttpUrl().newBuilder().addPathSegment(mediaId.toString()).build()
 
     private suspend fun userRates(
         mediaId: Long,

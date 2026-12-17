@@ -5,11 +5,14 @@ package eu.kanade.tachiyomi.core.track.anilist
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
+import eu.kanade.tachiyomi.core.track.TrackRecommendations
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.oauth.OAuthTracker
@@ -24,7 +27,9 @@ import java.util.concurrent.TimeUnit
  * AniList, as J2K's `Anilist`. The login is OAuth's implicit grant with J2K's public client id; the
  * user name stored is the AniList user id and the password the access token. [apiUrl] and [authUrl]
  * are AniList's own by default; [clock] dates the token and [zone] converts reading dates.
+ * [metadataOptions] gives the user's current choices for [metadata], which J2K read from its preferences.
  */
+@Suppress("LongParameterList") // The endpoints, clock and zone are test seams; the options come from the app.
 class Anilist(
     credentials: TrackCredentials,
     client: OkHttpClient,
@@ -32,6 +37,7 @@ class Anilist(
     private val authUrl: String = AnilistApi.BASE_URL,
     private val clock: Clock = Clock.systemUTC(),
     zone: ZoneId = ZoneId.systemDefault(),
+    private val metadataOptions: () -> MetadataOptions = { MetadataOptions() },
 ) : TrackService(TrackerIds.ANILIST, credentials),
     OAuthTracker {
     private val interceptor = AnilistInterceptor(credentials = credentials, clock = clock)
@@ -47,6 +53,12 @@ class Anilist(
     override val supportsNovels: Boolean = true
 
     override val canRemoveFromService: Boolean = true
+
+    override val supportsMetadata: Boolean = true
+
+    override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, PLAN_TO_READ, COMPLETED, REREADING, PAUSED, DROPPED)
 
@@ -208,6 +220,13 @@ class Anilist(
         query: String,
         novel: Boolean,
     ): List<TrackSearch> = api.search(search = query, novel = novel)
+
+    /** AniList's details of [track]'s manga. Works without a login. */
+    override suspend fun metadata(track: Track): TrackWorkMetadata =
+        AniListMetadata.parse(media = api.getMediaDetails(track.mediaId), options = metadataOptions())
+
+    override suspend fun recommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.anilist(syncId = id, response = api.getRecommendations(track.mediaId))
 
     override suspend fun refresh(track: Track): Track {
         val remoteTrack = api.findLibManga(track = track, userId = userId()) ?: throw TrackerException.NotFound(id)

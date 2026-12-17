@@ -134,4 +134,58 @@ object AnilistQueries {
             |}
             |
         """.trimMargin()
+
+    /** Everything [AniListMetadata] reads of a manga. Public: it needs no login. */
+    fun metadataQuery() =
+        $$"""
+            |query Details($id: Int) {
+            |Media(id: $id, type: MANGA) {
+            |id
+            |title {
+            |romaji
+            |english
+            |native
+            |}
+            |synonyms
+            |description(asHtml: false)
+            |status
+            |countryOfOrigin
+            |genres
+            |tags {
+            |name
+            |rank
+            |isMediaSpoiler
+            |isGeneralSpoiler
+            |}
+            |coverImage {
+            |extraLarge
+            |large
+            |}
+            |staff(perPage: 25) {
+            |edges {
+            |role
+            |node {
+            |name {
+            |full
+            |}
+            |}
+            |}
+            |}
+            |}
+            |}
+            |
+        """.trimMargin()
+
+    /** The manga AniList's users recommend, best rated first. Public: it needs no login. */
+    fun recommendationsQuery() =
+        $$"""
+            |query ($id: Int) {
+            |Media(id: $id, type: MANGA) {
+            |recommendations(sort: RATING_DESC, perPage: 30) {
+            |nodes { mediaRecommendation { id type title { userPreferred } coverImage { large } siteUrl } }
+            |}
+            |}
+            |}
+            |
+        """.trimMargin()
 }

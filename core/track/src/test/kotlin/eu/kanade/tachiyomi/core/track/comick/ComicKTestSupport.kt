@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.track.TrackJson
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 import eu.kanade.tachiyomi.core.track.TrackTestClients
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 
@@ -58,6 +59,7 @@ internal object ComicKTestSupport {
     fun service(
         server: MockWebServer,
         store: FakeTrackStore = loggedInStore(),
+        options: MetadataOptions = MetadataOptions(),
     ): ComicK =
         ComicK(
             credentials = TrackCredentials(store),
@@ -65,6 +67,8 @@ internal object ComicKTestSupport {
             userAgent = USER_AGENT,
             oauthUrl = server.url("/api/auth/oauth2"),
             resourceUrl = server.url("/integrations/v1"),
+            catalogUrl = server.url("/"),
+            metadataOptions = { options },
         )
 
     /** The token stored in [store]. */

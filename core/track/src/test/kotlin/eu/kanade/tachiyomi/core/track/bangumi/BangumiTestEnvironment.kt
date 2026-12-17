@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.track.TrackCredentials
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 import eu.kanade.tachiyomi.core.track.TrackTestClients
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -18,6 +19,7 @@ import java.util.concurrent.TimeUnit
 /** A [Bangumi] pointed at a [MockWebServer], with its store and helpers to read what it sent. */
 class BangumiTestEnvironment(
     oauthClient: OAuthClient = OAuthClient(clientId = "test-client", clientSecret = "test-secret"),
+    metadataOptions: () -> MetadataOptions = { MetadataOptions() },
 ) : Closeable {
     val server = MockWebServer().apply { start() }
 
@@ -33,6 +35,7 @@ class BangumiTestEnvironment(
             userAgent = USER_AGENT,
             apiUrl = server.url("/").toString(),
             oauthUrl = server.url("/oauth/access_token").toString(),
+            metadataOptions = metadataOptions,
         )
 
     val storedToken: String

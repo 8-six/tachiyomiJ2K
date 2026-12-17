@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "data": [
+    {
+      "id": 1,
+      "series_id": 5307,
+      "index": "1",
+      "index_numeric": 1,
+      "type": "volume",
+      "language": "ko",
+      "note": null,
+      "content_rating": "safe",
+      "created_at": "2026-06-28T11:22:04.195Z",
+      "image": {
+        "raw": {
+          "url": "https://images.mangabaka.dev/covers/1",
+          "width": 690,
+          "height": 1000
+        }
+      }
+    },
+    {
+      "id": 2,
+      "series_id": 5307,
+      "index": "2",
+      "index_numeric": 2,
+      "type": "volume",
+      "language": "en",
+      "note": null,
+      "content_rating": "safe",
+      "created_at": "2026-06-28T11:22:04.195Z",
+      "image": {
+        "raw": {
+          "url": "https://images.mangabaka.dev/covers/2",
+          "width": 480,
+          "height": 700
+        }
+      }
+    }
+  ],
+  "pagination": {
+    "count": 4,
+    "next": "/v1/series/5307/images?limit=50&page=2",
+    "previous": null,
+    "page": 1,
+    "limit": 50
+  }
+}

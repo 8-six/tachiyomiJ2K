@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "data": [
+    {
+      "id": 1,
+      "series_id": 5307,
+      "index": "1",
+      "index_numeric": 1,
+      "type": "volume",
+      "language": "ko",
+      "note": null,
+      "content_rating": "safe",
+      "created_at": "2026-06-28T11:22:04.195Z",
+      "image": {
+        "raw": {
+          "url": "https://images.mangabaka.dev/covers/1",
+          "width": 690,
+          "height": 1000
+        }
+      }
+    }
+  ],
+  "pagination": {
+    "count": 60,
+    "next": "https://elsewhere.example/v1/series/5307/images?limit=50&page=2",
+    "previous": null,
+    "page": 1,
+    "limit": 50
+  }
+}

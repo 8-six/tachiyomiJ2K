@@ -1,0 +1,38 @@
+{
+  "id": 13,
+  "title": "One Piece",
+  "main_picture": {
+    "medium": "https://m/m.jpg",
+    "large": "https://m/l.jpg"
+  },
+  "alternative_titles": {
+    "synonyms": [
+      "OP"
+    ],
+    "en": "One Piece (EN)",
+    "ja": "ONE PIECE"
+  },
+  "synopsis": "Pirates &amp; treasure.",
+  "media_type": "manga",
+  "status": "currently_publishing",
+  "genres": [
+    {
+      "id": 1,
+      "name": "Action"
+    },
+    {
+      "id": 2,
+      "name": "Adventure"
+    }
+  ],
+  "authors": [
+    {
+      "node": {
+        "id": 1881,
+        "first_name": "Eiichiro",
+        "last_name": "Oda"
+      },
+      "role": "Story & Art"
+    }
+  ]
+}

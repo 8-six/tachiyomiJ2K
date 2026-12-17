@@ -1,0 +1,180 @@
+{
+  "data": {
+    "Media": {
+      "id": 172619,
+      "idMal": 166865,
+      "title": {
+        "romaji": "Academy-eseo Saranamgi",
+        "english": "The Extra’s Academy Survival Guide",
+        "native": "아카데미에서 살아남기"
+      },
+      "synonyms": [
+        "三流反派的學院生存記"
+      ],
+      "description": "Ed Rothstaylor is a third-rate villain in a game, disowned by his family and kicked out of the dormitory for his misdeeds. One day, our main character wakes up as this very Ed, and realizes he must earn a scholarship so he can graduate and be set for life. Now living in the woods, he resolves to keep away from the protagonists, but four of the female leads just won't leave him alone. Not only that, his presence starts to change the timeline and events of the game! Can Ed help the story progress while staying out of the limelight?<br><br>(Source: WEBTOON)",
+      "status": "RELEASING",
+      "format": "MANGA",
+      "countryOfOrigin": "KR",
+      "isAdult": false,
+      "genres": [
+        "Action",
+        "Fantasy"
+      ],
+      "tags": [
+        {
+          "name": "Male Protagonist",
+          "category": "Cast-Main Cast",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 90
+        },
+        {
+          "name": "Full Color",
+          "category": "Technical",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 89
+        },
+        {
+          "name": "Isekai",
+          "category": "Theme-Fantasy",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 88
+        },
+        {
+          "name": "School",
+          "category": "Setting-Scene",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 87
+        },
+        {
+          "name": "Magic",
+          "category": "Theme-Fantasy",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 80
+        },
+        {
+          "name": "Unrequited Love",
+          "category": "Theme-Romance",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 80
+        },
+        {
+          "name": "Female Harem",
+          "category": "Theme-Romance",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 76
+        },
+        {
+          "name": "Survival",
+          "category": "Theme-Other",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 72
+        },
+        {
+          "name": "Heterosexual",
+          "category": "Theme-Romance",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 70
+        },
+        {
+          "name": "Time Loop",
+          "category": "Theme-Sci-Fi",
+          "isMediaSpoiler": true,
+          "isGeneralSpoiler": false,
+          "rank": 70
+        },
+        {
+          "name": "Yandere",
+          "category": "Cast-Traits",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 63
+        },
+        {
+          "name": "Long Strip",
+          "category": "Technical",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 20
+        },
+        {
+          "name": "Ojou-sama",
+          "category": "Cast-Traits",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 20
+        },
+        {
+          "name": "College",
+          "category": "Setting-Scene",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 20
+        },
+        {
+          "name": "Cohabitation",
+          "category": "Theme-Romance",
+          "isMediaSpoiler": true,
+          "isGeneralSpoiler": false,
+          "rank": 20
+        },
+        {
+          "name": "Camping",
+          "category": "Setting-Scene",
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false,
+          "rank": 20
+        },
+        {
+          "name": "Dinosaurs",
+          "category": "Cast-Traits",
+          "isMediaSpoiler": true,
+          "isGeneralSpoiler": false,
+          "rank": 10
+        }
+      ],
+      "coverImage": {
+        "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx172619-LSoXY45QAas4.jpg",
+        "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx172619-LSoXY45QAas4.jpg"
+      },
+      "bannerImage": null,
+      "chapters": null,
+      "volumes": null,
+      "startDate": {
+        "year": 2023,
+        "month": 12,
+        "day": 28
+      },
+      "staff": {
+        "edges": [
+          {
+            "role": "Original Story",
+            "node": {
+              "name": {
+                "full": "Korita",
+                "native": "코리타"
+              }
+            }
+          },
+          {
+            "role": "Story & Art",
+            "node": {
+              "name": {
+                "full": "Green Kyrin",
+                "native": "기린그린"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

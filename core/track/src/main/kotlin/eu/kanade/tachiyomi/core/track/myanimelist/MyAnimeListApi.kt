@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.track.parseAs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.json.JsonObject
 import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -123,6 +124,15 @@ internal class MyAnimeListApi(
         )
     }
 
+    /**
+     * The manga MyAnimeList's users recommend for [id], for `TrackRecommendations.myAnimeList`. Works logged out,
+     * with the app's client id.
+     */
+    suspend fun getRecommendationsJson(id: Long): JsonObject = getMangaJson(id = id, fields = "recommendations")
+
+    /** The details of manga [id] for [MyAnimeListMetadata]. Works logged out, with the app's client id. */
+    suspend fun getMangaMetadataJson(id: Long): JsonObject = getMangaJson(id = id, fields = MyAnimeListMetadata.FIELDS)
+
     /** Sends [track]'s list entry and returns it as MyAnimeList saved it. */
     suspend fun updateItem(track: Track): Track {
         val body =
@@ -195,6 +205,19 @@ internal class MyAnimeListApi(
         } catch (_: IOException) {
             false
         }
+    }
+
+    private suspend fun getMangaJson(
+        id: Long,
+        fields: String,
+    ): JsonObject {
+        val url =
+            mangaUrl()
+                .addPathSegment(id.toString())
+                .addQueryParameter(name = FIELDS, value = fields)
+                .build()
+
+        return authClient.awaitSuccess(SYNC_ID, getRequest(url)).parseAs(SYNC_ID)
     }
 
     private suspend fun getAllMangaDetails(ids: List<Long>): List<TrackSearch> =

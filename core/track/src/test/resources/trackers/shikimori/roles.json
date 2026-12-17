@@ -1,0 +1,74 @@
+[
+  {
+    "roles": [
+      "Story & Art"
+    ],
+    "roles_russian": [
+      "Автор оригинала и рисовка"
+    ],
+    "character": null,
+    "person": {
+      "id": 1868,
+      "name": "Kentarou Miura",
+      "russian": "Кэнтаро Миура",
+      "image": {
+        "original": "/system/people/original/1868.jpg"
+      },
+      "url": "/people/1868-kentarou-miura"
+    }
+  },
+  {
+    "roles": [
+      "Art"
+    ],
+    "roles_russian": [
+      "Рисовка"
+    ],
+    "character": null,
+    "person": {
+      "id": 62935,
+      "name": "Studio Gaga",
+      "russian": "Студия Гага",
+      "image": {
+        "original": "/system/people/original/62935.jpg"
+      },
+      "url": "/people/62935-studio-gaga"
+    }
+  },
+  {
+    "roles": [
+      "Supervisor"
+    ],
+    "roles_russian": [
+      "Супервайзер"
+    ],
+    "character": null,
+    "person": {
+      "id": 2510,
+      "name": "Kouji Mori",
+      "russian": "Кодзи Мори",
+      "image": {
+        "original": "/system/people/original/2510.jpg"
+      },
+      "url": "/people/2510-kouji-mori"
+    }
+  },
+  {
+    "roles": [
+      "Main"
+    ],
+    "roles_russian": [
+      "Main"
+    ],
+    "character": {
+      "id": 422,
+      "name": "Guts",
+      "russian": "Гатс",
+      "image": {
+        "original": "/system/characters/original/422.jpg"
+      },
+      "url": "/characters/422-guts"
+    },
+    "person": null
+  }
+]

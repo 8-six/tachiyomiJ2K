@@ -3,12 +3,17 @@ package eu.kanade.tachiyomi.core.track.mangabaka
 import eu.kanade.tachiyomi.core.track.JsonMediaType
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.TrackJson
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.awaitSuccess
+import eu.kanade.tachiyomi.core.track.metadata.array
+import eu.kanade.tachiyomi.core.track.metadata.obj
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.parseAs
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.FormBody
@@ -19,14 +24,16 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import java.io.IOException
 import java.math.RoundingMode
 import java.time.Clock
 import java.time.ZoneId
 import java.util.Locale
 
 /**
- * The calls of J2K's `MangaBakaApi` that tracking needs. Every request carries [userAgent]; library
- * and profile calls are signed by [MangaBakaInterceptor]. Search is public and goes out unsigned.
+ * The calls of J2K's `MangaBakaApi` that tracking and the series' details need. Every request carries
+ * [userAgent]; library and profile calls are signed by [MangaBakaInterceptor]. Search, the series'
+ * details, its similar series, covers and the genres are public and go out unsigned, as in J2K.
  * [zone] is the time zone reading dates are converted in (the device's in the app).
  */
 @Suppress("TooManyFunctions") // One function per call of J2K's MangaBakaApi, plus the request builders they share.
@@ -58,6 +65,9 @@ internal class MangaBakaApi(
             .newBuilder()
             .addInterceptor(interceptor)
             .build()
+
+    @Volatile
+    private var genreLabels: Map<String, String>? = null
 
     /** The authorization address with the S256 PKCE challenge and the state of [request], as J2K builds it. */
     fun authUrl(request: OAuthRequest): String =
@@ -112,7 +122,7 @@ internal class MangaBakaApi(
     /** Manga matching [query]; MangaBaka's novels are left out, as in J2K. */
     suspend fun search(query: String): List<TrackSearch> {
         val url =
-            apiUrlBuilder("series", "search")
+            apiUrlBuilder(SERIES, "search")
                 .addQueryParameter(name = "q", value = query)
                 .addQueryParameter(name = "type_not", value = "novel")
                 .build()
@@ -125,6 +135,73 @@ internal class MangaBakaApi(
 
     /** The series [id], or null when MangaBaka has none. */
     suspend fun getMangaDetails(id: Long): TrackSearch? = getSeries(id)?.let(::toTrackSearch)
+
+    /** Full details of the series [id], or null when MangaBaka has none. Public: it never sends the token. */
+    suspend fun getSeriesDetails(id: Long): MangaBakaItem? =
+        notFoundAsNull {
+            client.fetch<MangaBakaResponse<MangaBakaItem>>(getRequest(apiUrl(SERIES, id.toString()))).data
+        }
+
+    /**
+     * The series MangaBaka finds similar to [id] (shared tags, authors and relations), most similar first. An entry
+     * that can't be read is skipped. Public: it never sends the token.
+     */
+    suspend fun getSimilar(id: Long): List<TrackSearch> {
+        val url =
+            apiUrlBuilder(SERIES, id.toString(), "similar")
+                .addQueryParameter(name = "limit", value = SIMILAR_LIMIT.toString())
+                .build()
+
+        return client
+            .fetch<JsonObject>(getRequest(url))
+            .array(DATA)
+            .mapNotNull { element -> element.obj()?.get(SERIES)?.let(::decodeItem) }
+            .map(::toTrackSearch)
+    }
+
+    /**
+     * The extra covers (volumes, seasons, ...) of the series [id], up to [MAX_IMAGE_PAGES] pages of them; none when
+     * MangaBaka has no such series. Public: it never sends the token.
+     */
+    suspend fun getSeriesImages(id: Long): List<MangaBakaImage> {
+        val images = mutableListOf<MangaBakaImage>()
+        var url: HttpUrl? =
+            apiUrlBuilder(SERIES, id.toString(), "images")
+                .addQueryParameter(name = "limit", value = IMAGES_PAGE_SIZE.toString())
+                .build()
+        var pages = 0
+
+        while (url != null && pages < MAX_IMAGE_PAGES) {
+            val page =
+                notFoundAsNull { client.fetch<MangaBakaImagesPage>(getRequest(url)) }
+                    ?: break
+
+            pages++
+            images += page.data
+            url = page.pagination?.next?.let(::sameApiUrl)
+        }
+
+        return images
+    }
+
+    /**
+     * The label of every genre slug, like "Slice of Life" for `slice_of_life`, asked for once. Empty when they can't
+     * be had, so the slugs are shown instead. Public: it never sends the token.
+     */
+    suspend fun getGenreLabels(): Map<String, String> {
+        genreLabels?.let { return it }
+
+        return try {
+            client
+                .fetch<MangaBakaResponse<List<MangaBakaGenre>>>(getRequest(apiUrl("genres")))
+                .data
+                .associate { it.value to it.label }
+                .also { genreLabels = it }
+        } catch (_: IOException) {
+            // Not worth failing the details for: the slugs are shown instead, and asked for again next time.
+            emptyMap()
+        }
+    }
 
     /** Adds [track] to the user's library. MangaBaka answers `true` only, so [track] is returned as sent. */
     suspend fun addLibManga(track: Track): Track {
@@ -217,7 +294,21 @@ internal class MangaBakaApi(
 
     private suspend fun getSeries(id: Long): MangaBakaItem? =
         notFoundAsNull {
-            authClient.fetch<MangaBakaResponse<MangaBakaItem>>(getRequest(apiUrl("series", id.toString()))).data
+            authClient.fetch<MangaBakaResponse<MangaBakaItem>>(getRequest(apiUrl(SERIES, id.toString()))).data
+        }
+
+    private fun decodeItem(element: JsonElement): MangaBakaItem? =
+        try {
+            TrackJson.decodeFromJsonElement(MangaBakaItem.serializer(), element)
+        } catch (_: IllegalArgumentException) {
+            // A series that can't be read is left out instead of failing the whole list, as in J2K.
+            null
+        }
+
+    // MangaBaka gives the next page as an address; only one on its own API is followed.
+    private fun sameApiUrl(next: String): HttpUrl? =
+        baseApiUrl.resolve(next)?.takeIf {
+            it.scheme == baseApiUrl.scheme && it.host == baseApiUrl.host && it.port == baseApiUrl.port
         }
 
     private fun refreshTokenRequest(refreshToken: String): Request {
@@ -316,6 +407,16 @@ internal class MangaBakaApi(
         private const val SYNC_ID = TrackerIds.MANGABAKA
 
         private const val API_VERSION = "v1"
+
+        private const val SERIES = "series"
+        private const val DATA = "data"
+
+        // J2K's number of similar series.
+        private const val SIMILAR_LIMIT = 24
+
+        // The API refuses a larger page size with a 400 error.
+        private const val IMAGES_PAGE_SIZE = 50
+        private const val MAX_IMAGE_PAGES = 6
 
         private const val USER_AGENT = "User-Agent"
 

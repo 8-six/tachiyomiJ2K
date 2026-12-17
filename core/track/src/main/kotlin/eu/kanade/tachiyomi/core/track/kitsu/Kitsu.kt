@@ -7,6 +7,8 @@ import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.domain.library.TrackingStatus
 import okhttp3.OkHttpClient
@@ -17,7 +19,8 @@ import java.text.DecimalFormat
  * the client credentials come in through [oauthClient], and the password slot keeps the Kitsu user id.
  *
  * As in J2K, a bound track's `mediaId` is the user's library entry on Kitsu, not the manga; `libraryId`
- * holds the same entry.
+ * holds the same entry. [metadataOptions] gives the user's current choices for [metadata], which J2K read from
+ * its preferences.
  */
 @Suppress("TooManyFunctions") // The whole tracker contract of J2K's TrackService.
 class Kitsu(
@@ -25,6 +28,7 @@ class Kitsu(
     client: OkHttpClient,
     oauthClient: OAuthClient,
     endpoints: KitsuEndpoints = KitsuEndpoints(),
+    private val metadataOptions: () -> MetadataOptions = { MetadataOptions() },
 ) : TrackService(TrackerIds.KITSU, credentials) {
     override val name: String = "Kitsu"
 
@@ -35,6 +39,8 @@ class Kitsu(
     override val supportsNovels: Boolean = true
 
     override val canRemoveFromService: Boolean = true
+
+    override val supportsMetadata: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, PLAN_TO_READ, COMPLETED, ON_HOLD, DROPPED)
 
@@ -139,6 +145,10 @@ class Kitsu(
         query: String,
         novel: Boolean,
     ): List<TrackSearch> = api.search(query = query, novel = novel)
+
+    /** Kitsu's details of the manga of [track]'s library entry. Needs the login, as in J2K. */
+    override suspend fun metadata(track: Track): TrackWorkMetadata =
+        KitsuMetadata.parse(response = api.getMangaDetails(track), options = metadataOptions())
 
     override suspend fun refresh(track: Track): Track {
         val remoteTrack = api.getLibManga(track)

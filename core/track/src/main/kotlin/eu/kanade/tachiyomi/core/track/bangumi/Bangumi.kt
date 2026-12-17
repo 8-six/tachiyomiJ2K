@@ -8,6 +8,8 @@ import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
@@ -18,9 +20,13 @@ import okhttp3.OkHttpClient
 /**
  * Bangumi (bgm.tv), logged in with an OAuth authorization code. The client id and secret come from
  * the build through [oauthClient]. `userAgent` is the app's whole User-Agent, as the companion's
- * `userAgent` builds J2K's.
+ * `userAgent` builds J2K's. [metadataOptions] gives the user's current choices for [metadata], which J2K read from
+ * its preferences.
  */
-@Suppress("TooManyFunctions") // J2K's whole TrackService contract plus its OAuth and token helpers.
+@Suppress(
+    "TooManyFunctions", // J2K's whole TrackService contract plus its OAuth and token helpers.
+    "LongParameterList", // The client and URLs J2K built in, plus the preferences J2K read itself.
+)
 class Bangumi(
     credentials: TrackCredentials,
     client: OkHttpClient,
@@ -28,11 +34,14 @@ class Bangumi(
     userAgent: String,
     apiUrl: String = BangumiApi.API_URL,
     private val oauthUrl: String = BangumiApi.OAUTH_URL,
+    private val metadataOptions: () -> MetadataOptions = { MetadataOptions() },
 ) : TrackService(TrackerIds.BANGUMI, credentials),
     OAuthTracker {
     override val name: String = "Bangumi"
 
     override val supportsPrivateTracking: Boolean = true
+
+    override val supportsMetadata: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, COMPLETED, ON_HOLD, DROPPED, PLAN_TO_READ)
 
@@ -116,6 +125,10 @@ class Bangumi(
     }
 
     override suspend fun search(query: String): List<TrackSearch> = api.search(query)
+
+    /** The subject's details, with the title in the style the user prefers; needs a login, as in J2K. */
+    override suspend fun metadata(track: Track): TrackWorkMetadata =
+        BangumiMetadata.parse(subject = api.getSubject(track.mediaId), options = metadataOptions())
 
     override suspend fun refresh(track: Track): Track =
         api.statusLibManga(track = track, username = username) ?: throw TrackerException.NotFound(id)

@@ -80,6 +80,13 @@ class MangaUpdatesApi(
         updateSeriesRating(track)
     }
 
+    /**
+     * Everything MangaUpdates knows about a series, for [MangaUpdatesMetadata] and the recommendations. It is public,
+     * so it goes out unsigned with [client] even when logged in, as in J2K.
+     */
+    suspend fun getSeries(seriesId: Long): JsonObject =
+        client.fetch<JsonObject>(request(method = "GET", path = "v1/series/$seriesId"))
+
     suspend fun search(
         query: String,
         isNovel: Boolean = false,

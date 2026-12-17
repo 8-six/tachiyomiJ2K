@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.oauth.OAuthTracker
@@ -20,9 +21,13 @@ import java.time.ZoneId
  * MangaBaka, as J2K's `MangaBaka`, logged in with OAuth (authorization code with S256 PKCE) with J2K's
  * public client id. Scores go from 0 to 100 in the steps the user chose on MangaBaka, read at login.
  * Every request carries [userAgent]; [Companion.userAgent] builds J2K's. [endpoints] are MangaBaka's
- * own by default; [clock] dates the token and [zone] converts reading dates.
+ * own by default; [clock] dates the token and [zone] converts reading dates. [metadataOptions] gives the
+ * user's current choices for [metadata], J2K's MangaBaka metadata preferences.
  */
-@Suppress("TooManyFunctions") // The whole tracker contract of J2K's TrackService plus the OAuth login.
+@Suppress(
+    "TooManyFunctions", // The whole tracker contract of J2K's TrackService plus the OAuth login.
+    "LongParameterList", // What J2K took from the app (preferences, time, zone) is passed in, each on its own.
+)
 class MangaBaka(
     credentials: TrackCredentials,
     client: OkHttpClient,
@@ -30,6 +35,7 @@ class MangaBaka(
     endpoints: MangaBakaEndpoints = MangaBakaEndpoints(),
     clock: Clock = Clock.systemUTC(),
     zone: ZoneId = ZoneId.systemDefault(),
+    private val metadataOptions: () -> MangaBakaMetadataOptions = { MangaBakaMetadataOptions() },
 ) : TrackService(TrackerIds.MANGABAKA, credentials),
     OAuthTracker {
     private val api =
@@ -49,6 +55,13 @@ class MangaBaka(
     override val supportsPrivateTracking: Boolean = true
 
     override val canRemoveFromService: Boolean = true
+
+    override val supportsMetadata: Boolean = true
+
+    // The series' details and similar series are public on MangaBaka.
+    override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
 
     override val statuses: List<Int> =
         listOf(CONSIDERING, PLAN_TO_READ, READING, COMPLETED, REREADING, PAUSED, DROPPED)
@@ -146,6 +159,19 @@ class MangaBaka(
         val id = if (query.startsWith(SEARCH_ID_PREFIX)) query.substringAfter(SEARCH_ID_PREFIX).toLongOrNull() else null
 
         return if (id != null) listOfNotNull(api.getMangaDetails(id)) else api.search(query)
+    }
+
+    /** The series MangaBaka finds similar to [track]'s, most similar first. Works without an account. */
+    override suspend fun recommendations(track: Track): List<TrackSearch> = api.getSimilar(track.mediaId)
+
+    /**
+     * The details of [track]'s series, following [metadataOptions]. Works without an account;
+     * [TrackerException.NotFound] when MangaBaka has no such series.
+     */
+    override suspend fun metadata(track: Track): TrackWorkMetadata {
+        val item = api.getSeriesDetails(track.mediaId) ?: throw TrackerException.NotFound(id)
+
+        return MangaBakaMetadataBuilder(api = api, options = metadataOptions()).build(item)
     }
 
     /** [track] with the user's library entry; [TrackerException.NotFound] when it isn't in the library. */

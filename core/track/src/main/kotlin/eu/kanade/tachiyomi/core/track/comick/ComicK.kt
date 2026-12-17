@@ -2,11 +2,14 @@ package eu.kanade.tachiyomi.core.track.comick
 
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.TrackRecommendations
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.oauth.OAuthTracker
@@ -19,14 +22,20 @@ import java.io.IOException
 /**
  * ComicK (https://comick.dev), through its official Library API, logged in with OAuth (authorization code with S256
  * PKCE) as Houri's app, see [ComicKApi]. [userAgent] is the app's, as [userAgent] in the companion builds it.
+ * [metadataOptions] gives the user's current choices for [metadata], J2K's `metadataOptions()` preferences.
  */
-@Suppress("TooManyFunctions") // The whole tracker contract of J2K's TrackService.
+@Suppress(
+    "TooManyFunctions", // The whole tracker contract of J2K's TrackService.
+    "LongParameterList", // Each of ComicK's servers can be pointed elsewhere, and the preferences are passed in.
+)
 class ComicK(
     credentials: TrackCredentials,
     client: OkHttpClient,
     userAgent: String,
     oauthUrl: HttpUrl = ComicKApi.OAUTH_URL.toHttpUrl(),
     resourceUrl: HttpUrl = ComicKApi.RESOURCE_URL.toHttpUrl(),
+    catalogUrl: HttpUrl = ComicKApi.CATALOG_URL.toHttpUrl(),
+    private val metadataOptions: () -> MetadataOptions = { MetadataOptions() },
 ) : TrackService(TrackerIds.COMICK, credentials),
     OAuthTracker {
     private val api =
@@ -37,11 +46,19 @@ class ComicK(
             onSessionExpired = { logout() },
             baseOAuthUrl = oauthUrl,
             baseResourceUrl = resourceUrl,
+            baseCatalogUrl = catalogUrl,
         )
 
     override val name: String = "ComicK"
 
     override val canRemoveFromService: Boolean = true
+
+    override val supportsMetadata: Boolean = true
+
+    // The details and recommendations come from ComicK's public catalog.
+    override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, COMPLETED, ON_HOLD, PLAN_TO_READ, DROPPED)
 
@@ -146,6 +163,24 @@ class ComicK(
         return track.withPersonalFrom(remote).copy(title = remote.title)
     }
 
+    /**
+     * The titles ComicK's readers recommend for [track]'s, best voted first. Works without an account;
+     * [TrackerException.NotFound] when the media id is no HID.
+     */
+    override suspend fun recommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.comicK(syncId = id, response = api.getCatalogComic(hidOf(track)))
+
+    /**
+     * The details of [track]'s title from the public catalog, which has the covers with their size, following
+     * [metadataOptions]. Works without an account; [TrackerException.NotFound] when the media id is no HID.
+     */
+    override suspend fun metadata(track: Track): TrackWorkMetadata =
+        ComicKMetadata.parse(
+            response = api.getCatalogComic(hidOf(track)),
+            options = metadataOptions(),
+            trackerId = id,
+        )
+
     /** ComicK logs in in the browser only: use [authorizationUrl] and [completeLogin]. */
     override suspend fun login(
         username: String,
@@ -189,6 +224,9 @@ class ComicK(
         super.logout()
         api.setAuth(null)
     }
+
+    // J2K throws on such an id; no request could find it.
+    private fun hidOf(track: Track): String = track.mediaId.toHidOrNull() ?: throw TrackerException.NotFound(id)
 
     companion object {
         const val READING = 1

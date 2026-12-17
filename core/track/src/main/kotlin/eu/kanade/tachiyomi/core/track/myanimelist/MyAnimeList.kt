@@ -2,11 +2,14 @@ package eu.kanade.tachiyomi.core.track.myanimelist
 
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.TrackRecommendations
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.oauth.OAuthTracker
@@ -17,7 +20,8 @@ import okhttp3.OkHttpClient
 
 /**
  * MyAnimeList, logged in with OAuth (authorization code with plain PKCE). Its list keeps manga, light
- * novels and novels together, so it tracks novels too.
+ * novels and novels together, so it tracks novels too. [metadataOptions] gives the user's current choices for
+ * [metadata], which J2K read from its preferences.
  */
 @Suppress("TooManyFunctions") // The whole tracker contract of J2K's TrackService.
 class MyAnimeList(
@@ -25,6 +29,7 @@ class MyAnimeList(
     client: OkHttpClient,
     apiUrl: HttpUrl = MyAnimeListApi.BASE_API_URL.toHttpUrl(),
     oauthUrl: HttpUrl = MyAnimeListApi.BASE_OAUTH_URL.toHttpUrl(),
+    private val metadataOptions: () -> MetadataOptions = { MetadataOptions() },
 ) : TrackService(TrackerIds.MYANIMELIST, credentials),
     OAuthTracker {
     private val api =
@@ -37,6 +42,12 @@ class MyAnimeList(
     override val supportsNovels: Boolean = true
 
     override val canRemoveFromService: Boolean = true
+
+    override val supportsMetadata: Boolean = true
+
+    override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, COMPLETED, ON_HOLD, DROPPED, PLAN_TO_READ)
 
@@ -125,6 +136,13 @@ class MyAnimeList(
 
         return if (novel && isPlain) api.search(query = query, novel = true) else search(query)
     }
+
+    /** MyAnimeList's details of [track]'s manga. Works logged out. */
+    override suspend fun metadata(track: Track): TrackWorkMetadata =
+        MyAnimeListMetadata.parse(manga = api.getMangaMetadataJson(track.mediaId), options = metadataOptions())
+
+    override suspend fun recommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.myAnimeList(syncId = id, manga = api.getRecommendationsJson(track.mediaId))
 
     override suspend fun refresh(track: Track): Track {
         val item = api.findListItem(track)

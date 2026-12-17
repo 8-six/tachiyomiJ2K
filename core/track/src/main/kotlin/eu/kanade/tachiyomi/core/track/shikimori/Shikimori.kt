@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
@@ -34,6 +35,8 @@ class Shikimori(
     override val name: String = "Shikimori"
 
     override val canRemoveFromService: Boolean = true
+
+    override val supportsMetadata: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, COMPLETED, ON_HOLD, DROPPED, PLAN_TO_READ, REREADING)
 
@@ -116,6 +119,13 @@ class Shikimori(
         } else {
             add(track)
         }
+    }
+
+    /** The manga's details with its authors and artists; needs a login, as in J2K. */
+    override suspend fun metadata(track: Track): TrackWorkMetadata {
+        val (manga, roles) = api.getMangaWithRoles(track.mediaId)
+
+        return ShikimoriMetadata.parse(manga = manga, roles = roles, baseUrl = api.baseUrl)
     }
 
     override suspend fun removeFromService(track: Track): Boolean = api.remove(track = track, userId = username)

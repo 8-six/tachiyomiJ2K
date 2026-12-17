@@ -1,0 +1,56 @@
+{
+  "comic": {
+    "hid": "cjee7NwJ",
+    "slug": "the-extra-s-academy-survival-guide",
+    "title": "Academy eseo Saranamgi",
+    "recommendations": [
+      {
+        "up": 3,
+        "down": 0,
+        "total": 3,
+        "relates": {
+          "title": "Academy's Undercover Professor",
+          "slug": "academy-s-undercover-professor",
+          "hid": "QeWeZM3l",
+          "md_covers": [
+            {
+              "vol": null,
+              "w": 800,
+              "h": 1150,
+              "b2key": "Lx3aa.jpg"
+            }
+          ]
+        }
+      },
+      {
+        "up": 12,
+        "down": 1,
+        "total": 11,
+        "relates": {
+          "title": "The Novel's Extra",
+          "slug": "the-novel-s-extra-remake",
+          "hid": "Ri8yo4kQ",
+          "md_covers": [
+            {
+              "vol": "1",
+              "w": 720,
+              "h": 1024,
+              "b2key": "0eJ7q.jpg"
+            }
+          ]
+        }
+      },
+      {
+        "up": 1,
+        "down": 0,
+        "total": 1,
+        "relates": {
+          "slug": "untitled",
+          "md_covers": []
+        }
+      }
+    ]
+  },
+  "authors": [],
+  "artists": []
+}

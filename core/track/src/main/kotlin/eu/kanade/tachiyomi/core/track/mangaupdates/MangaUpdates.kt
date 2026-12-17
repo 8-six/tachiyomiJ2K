@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.track.mangaupdates
 
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.TrackRecommendations
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
@@ -9,6 +10,7 @@ import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.mangaupdates.dto.copyTo
 import eu.kanade.tachiyomi.core.track.mangaupdates.dto.toTrackSearch
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.domain.library.TrackingStatus
 import okhttp3.OkHttpClient
 
@@ -40,6 +42,13 @@ class MangaUpdates(
     override val name: String = "MangaUpdates"
 
     override val supportsNovels: Boolean = true
+
+    override val supportsMetadata: Boolean = true
+
+    // A series is public on MangaUpdates, so its details and recommendations need no login.
+    override val supportsAnonymousMetadata: Boolean = true
+
+    override val supportsRecommendations: Boolean = true
 
     override val canRemoveFromService: Boolean = true
 
@@ -142,6 +151,13 @@ class MangaUpdates(
         query: String,
         novel: Boolean,
     ): List<TrackSearch> = api.search(query = query, isNovel = novel).map { it.toTrackSearch(id) }
+
+    override suspend fun metadata(track: Track): TrackWorkMetadata =
+        MangaUpdatesMetadata.parse(api.getSeries(track.mediaId))
+
+    /** The series the readers recommend, then the ones MangaUpdates finds by its categories. */
+    override suspend fun recommendations(track: Track): List<TrackSearch> =
+        TrackRecommendations.mangaUpdates(syncId = id, series = api.getSeries(track.mediaId))
 
     override suspend fun refresh(track: Track): Track {
         val (item, rating) = api.getSeriesListItem(track)

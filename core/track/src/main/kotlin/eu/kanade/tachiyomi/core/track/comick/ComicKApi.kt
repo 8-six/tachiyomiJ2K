@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.track.anilist.AnilistRateLimit
 import eu.kanade.tachiyomi.core.track.awaitSuccess
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.parseAs
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -23,9 +24,13 @@ import java.io.IOException
 
 /**
  * ComicK's Library API (https://comick.dev/docs): OAuth 2.0 authorization code with S256 PKCE, and the user's library
- * under [baseResourceUrl]. Like J2K it signs in with Houri's registered public client, see [CLIENT_ID].
+ * under [baseResourceUrl]. Like J2K it signs in with Houri's registered public client, see [CLIENT_ID]. The details of
+ * a title come from ComicK's public catalog under [baseCatalogUrl], which needs no account.
  */
-@Suppress("TooManyFunctions") // One function per call of J2K's ComicKApi, plus the request builders they share.
+@Suppress(
+    "TooManyFunctions", // One function per call of J2K's ComicKApi, plus the request builders they share.
+    "LongParameterList", // Each of ComicK's three servers can be pointed elsewhere, for the tests.
+)
 internal class ComicKApi(
     baseClient: OkHttpClient,
     credentials: TrackCredentials,
@@ -33,6 +38,7 @@ internal class ComicKApi(
     onSessionExpired: () -> Unit,
     private val baseOAuthUrl: HttpUrl = OAUTH_URL.toHttpUrl(),
     private val baseResourceUrl: HttpUrl = RESOURCE_URL.toHttpUrl(),
+    private val baseCatalogUrl: HttpUrl = CATALOG_URL.toHttpUrl(),
 ) {
     private val tokenUrl = baseOAuthUrl.newBuilder().addPathSegment("token").build()
 
@@ -146,6 +152,25 @@ internal class ComicKApi(
             }
 
         return result?.run { data.toTrackSearch(SYNC_ID) }
+    }
+
+    /**
+     * Everything the public catalog has about the title [hid], for [ComicKMetadata] and the recommendations. The
+     * catalog needs no account, so the token is never sent, and unlike the Library API it lists the covers with their
+     * size.
+     */
+    suspend fun getCatalogComic(hid: String): JsonObject {
+        val url =
+            baseCatalogUrl
+                .newBuilder()
+                .addPathSegment(CATALOG_VERSION)
+                .addPathSegment("comic")
+                .addPathSegment(hid)
+                // The catalog's addresses end with a slash.
+                .addPathSegment("")
+                .build()
+
+        return client.awaitSuccess(SYNC_ID, getRequest(url)).parseAs<JsonObject>(SYNC_ID)
     }
 
     /** The library entry of [track]'s title, or null if the user doesn't follow it. */
@@ -291,6 +316,12 @@ internal class ComicKApi(
 
         const val OAUTH_URL = "https://comick.dev/api/auth/oauth2"
 
+        /** ComicK's public catalog, the API of its website. */
+        const val CATALOG_URL = "https://api.comick.dev"
+
+        /** Where the images of covers are served from, see the `b2key` of a cover. */
+        const val COVER_URL = "https://meo.comick.pictures"
+
         /** The Library API, which is also the OAuth `resource` the tokens are for. */
         const val RESOURCE_URL = "https://api.comick.dev/integrations/v1"
 
@@ -299,6 +330,8 @@ internal class ComicKApi(
         const val SCOPES = "library:read $LIBRARY_WRITE_SCOPE offline_access"
 
         private const val SYNC_ID = TrackerIds.COMICK
+
+        private const val CATALOG_VERSION = "v1.0"
 
         private const val CLIENT_ID_PARAM = "client_id"
 

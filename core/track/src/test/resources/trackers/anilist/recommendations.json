@@ -1,0 +1,52 @@
+{
+  "data": {
+    "Media": {
+      "recommendations": {
+        "nodes": [
+          {
+            "mediaRecommendation": {
+              "id": 30002,
+              "type": "MANGA",
+              "title": {
+                "userPreferred": "Berserk"
+              },
+              "coverImage": {
+                "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-7EzO7o21jzeF.jpg"
+              },
+              "siteUrl": "https://anilist.co/manga/30002"
+            }
+          },
+          {
+            "mediaRecommendation": {
+              "id": 21,
+              "type": "ANIME",
+              "title": {
+                "userPreferred": "ONE PIECE"
+              },
+              "coverImage": {
+                "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-YCDoj1EkAxFn.jpg"
+              },
+              "siteUrl": "https://anilist.co/anime/21"
+            }
+          },
+          {
+            "mediaRecommendation": null
+          },
+          {
+            "mediaRecommendation": {
+              "id": 30656,
+              "type": "MANGA",
+              "title": {
+                "userPreferred": "Vagabond"
+              },
+              "coverImage": {
+                "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30656-xZuxBHTB9KNg.jpg"
+              },
+              "siteUrl": "https://anilist.co/manga/30656"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

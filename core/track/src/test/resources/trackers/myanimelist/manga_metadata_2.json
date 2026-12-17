@@ -1,0 +1,67 @@
+{
+  "id": 2,
+  "title": "Berserk",
+  "main_picture": {
+    "medium": "https://cdn.myanimelist.net/images/manga/1/157897.jpg",
+    "large": "https://cdn.myanimelist.net/images/manga/1/157897l.jpg"
+  },
+  "alternative_titles": {
+    "synonyms": [
+      "Berserk: The Prototype",
+      ""
+    ],
+    "en": "Berserk",
+    "ja": "ベルセルク"
+  },
+  "synopsis": "Guts, a former mercenary now known as the &quot;Black Swordsman,&quot; is out for revenge.<br>\n\n\n\n[Written by MAL Rewrite]",
+  "status": "currently_publishing",
+  "media_type": "manga",
+  "genres": [
+    {
+      "id": 1,
+      "name": "Action"
+    },
+    {
+      "id": 2,
+      "name": "Adventure"
+    },
+    {
+      "id": 46,
+      "name": "Award Winning"
+    },
+    {
+      "id": 8,
+      "name": "Drama"
+    },
+    {
+      "id": 1,
+      "name": "action"
+    }
+  ],
+  "authors": [
+    {
+      "node": {
+        "id": 1868,
+        "first_name": "Kentarou",
+        "last_name": "Miura"
+      },
+      "role": "Story & Art"
+    },
+    {
+      "node": {
+        "id": 49592,
+        "first_name": "",
+        "last_name": "Studio Gaga"
+      },
+      "role": "Art"
+    },
+    {
+      "node": {
+        "id": 2024,
+        "first_name": "Kouji",
+        "last_name": "Mori"
+      },
+      "role": "Story"
+    }
+  ]
+}

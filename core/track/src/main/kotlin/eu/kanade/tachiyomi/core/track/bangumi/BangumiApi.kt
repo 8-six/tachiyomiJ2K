@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.awaitSuccess
 import eu.kanade.tachiyomi.core.track.oauth.OAuthClient
 import eu.kanade.tachiyomi.core.track.parseAs
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -132,6 +133,15 @@ class BangumiApi(
             totalChapters = collection.subject?.eps ?: 0,
             isPrivate = collection.isPrivate,
         )
+    }
+
+    /** A subject as Bangumi sends it, for [BangumiMetadata]. */
+    suspend fun getSubject(subjectId: Long): JsonObject {
+        val request = Request.Builder().url(url("v0/subjects/$subjectId")).build()
+
+        return authClient
+            .awaitSuccess(syncId = TrackerIds.BANGUMI, request = request)
+            .parseAs<JsonObject>(TrackerIds.BANGUMI)
     }
 
     suspend fun getCurrentUser(): User {

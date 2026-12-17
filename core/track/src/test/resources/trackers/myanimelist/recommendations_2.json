@@ -1,0 +1,27 @@
+{
+  "id": 2,
+  "title": "Berserk",
+  "recommendations": [
+    {
+      "node": {
+        "id": 656,
+        "title": "Vagabond",
+        "main_picture": {
+          "medium": "https://cdn.myanimelist.net/images/manga/1/259070.jpg",
+          "large": "https://cdn.myanimelist.net/images/manga/1/259070l.jpg"
+        }
+      },
+      "num_recommendations": 38
+    },
+    {
+      "node": {
+        "id": 583,
+        "title": "Claymore",
+        "main_picture": {
+          "medium": "https://cdn.myanimelist.net/images/manga/3/107953.jpg"
+        }
+      },
+      "num_recommendations": 21
+    }
+  ]
+}

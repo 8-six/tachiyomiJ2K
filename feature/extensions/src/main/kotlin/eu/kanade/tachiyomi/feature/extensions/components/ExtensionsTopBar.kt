@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -33,11 +34,13 @@ import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 const val EXTENSIONS_REFRESH_TAG = "extensions_refresh"
 const val EXTENSIONS_SEARCH_TAG = "extensions_search"
 const val EXTENSIONS_REPOS_TAG = "extensions_repos"
+const val EXTENSIONS_SETTINGS_TAG = "extensions_settings"
 
 /**
- * Back, title, J2K's stores action and refresh, then J2K's extension search and, with both kinds present, the type
- * chips.
+ * Back, title, J2K's stores action, refresh and the extension settings, then J2K's extension search and, with both
+ * kinds present, the type chips.
  */
+@Suppress("LongParameterList") // The state, its events and one callback for each place the bar leads to.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExtensionsTopBar(
@@ -45,6 +48,7 @@ internal fun ExtensionsTopBar(
     onEvent: (ExtensionsEvent) -> Unit,
     onBack: () -> Unit,
     onReposClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -70,6 +74,12 @@ internal fun ExtensionsTopBar(
                     onClick = { onEvent(ExtensionsEvent.Refreshed) },
                     enabled = !state.isRefreshing,
                     modifier = Modifier.testTag(EXTENSIONS_REFRESH_TAG),
+                )
+                TachiIconButton(
+                    icon = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.extensions_settings),
+                    onClick = onSettingsClick,
+                    modifier = Modifier.testTag(EXTENSIONS_SETTINGS_TAG),
                 )
             },
         )

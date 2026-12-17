@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 
 const val EXTENSIONS_LIST_TAG = "extensions_list"
 
+@Suppress("LongParameterList") // The view model and one callback for each place the list leads to.
 @Composable
 fun ExtensionsScreen(
     viewModel: ExtensionsViewModel,
@@ -42,6 +43,7 @@ fun ExtensionsScreen(
     onExtensionClick: (String) -> Unit,
     onReposClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onSettingsClick: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -51,11 +53,12 @@ fun ExtensionsScreen(
         onBack = onBack,
         onExtensionClick = onExtensionClick,
         onReposClick = onReposClick,
+        onSettingsClick = onSettingsClick,
         modifier = modifier,
     )
 }
 
-// The list's state, its events and the three places it leads to.
+// The list's state, its events and the four places it leads to.
 @Suppress("LongParameterList")
 @Composable
 fun ExtensionsContent(
@@ -65,6 +68,7 @@ fun ExtensionsContent(
     modifier: Modifier = Modifier,
     onExtensionClick: (String) -> Unit = {},
     onReposClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -82,7 +86,13 @@ fun ExtensionsContent(
     Scaffold(
         modifier = modifier,
         topBar = {
-            ExtensionsTopBar(state = state, onEvent = onEvent, onBack = onBack, onReposClick = onReposClick)
+            ExtensionsTopBar(
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                onReposClick = onReposClick,
+                onSettingsClick = onSettingsClick,
+            )
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->

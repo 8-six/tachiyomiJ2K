@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollToNode
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REPOS_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
@@ -37,6 +38,7 @@ class ExtensionsContentTest {
     private val events = mutableListOf<ExtensionsEvent>()
     private val opened = mutableListOf<String>()
     private var reposOpened = 0
+    private var settingsOpened = 0
 
     @Test
     fun `groups, warnings and actions are shown`() {
@@ -121,6 +123,15 @@ class ExtensionsContentTest {
         assertEquals(1, reposOpened)
     }
 
+    @Test
+    fun `the settings action opens the extension settings`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_SETTINGS_TAG).performClick()
+
+        assertEquals(1, settingsOpened)
+    }
+
     private fun show(state: ExtensionsUiState) {
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
@@ -130,6 +141,7 @@ class ExtensionsContentTest {
                     onBack = {},
                     onExtensionClick = { id -> opened += id },
                     onReposClick = { reposOpened++ },
+                    onSettingsClick = { settingsOpened++ },
                 )
             }
         }

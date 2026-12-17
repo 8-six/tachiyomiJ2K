@@ -91,4 +91,5 @@
         <item quantity="other">%d plugins</item>
     </plurals>
     <string name="repos_check_failed">Could not be read the last time</string>
+    <string name="extensions_settings">Extension settings</string>
 </resources>

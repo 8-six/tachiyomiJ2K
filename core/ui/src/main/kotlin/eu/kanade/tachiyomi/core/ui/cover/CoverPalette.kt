@@ -139,18 +139,10 @@ object CoverPalette {
         palette: Palette,
         fallback: ColorScheme,
         dark: Boolean,
-    ): CoverColors {
-        val swatch =
-            palette.vibrantSwatch
-                ?: palette.darkVibrantSwatch
-                ?: palette.lightVibrantSwatch
-                ?: palette.mutedSwatch
-                ?: palette.darkMutedSwatch
-                ?: palette.lightMutedSwatch
-                ?: palette.dominantSwatch
+    ): CoverColors = fromSwatch(swatch = accentSwatch(palette), fallback = fallback, dark = dark)
 
-        return fromSwatch(swatch = swatch, fallback = fallback, dark = dark)
-    }
+    /** The cover's accent as an ARGB color, the one [fromBitmap] builds on, or null when the picture has none. */
+    fun accentOf(bitmap: Bitmap): Int? = accentSwatch(Palette.from(bitmap).generate())?.rgb
 
     fun fromSwatches(
         swatches: List<Palette.Swatch>,
@@ -190,6 +182,15 @@ object CoverPalette {
     ): CoverColors = CoverColors(scheme = fallback, scrim = scrim(dark = dark), isDark = dark)
 
     fun scrim(dark: Boolean): Color = Color.Black.copy(alpha = if (dark) DARK_SCRIM_ALPHA else LIGHT_SCRIM_ALPHA)
+
+    private fun accentSwatch(palette: Palette): Palette.Swatch? =
+        palette.vibrantSwatch
+            ?: palette.darkVibrantSwatch
+            ?: palette.lightVibrantSwatch
+            ?: palette.mutedSwatch
+            ?: palette.darkMutedSwatch
+            ?: palette.lightMutedSwatch
+            ?: palette.dominantSwatch
 
     private fun buildScheme(
         hue: Float,

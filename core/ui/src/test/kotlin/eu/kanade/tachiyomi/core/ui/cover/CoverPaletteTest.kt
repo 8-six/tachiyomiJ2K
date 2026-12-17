@@ -50,6 +50,18 @@ class CoverPaletteTest {
     }
 
     @Test
+    fun `the accent of a bitmap is the color its scheme builds on`() {
+        val bitmap = syntheticBitmap()
+        val accent = CoverPalette.accentOf(bitmap)
+
+        val fromAccent =
+            CoverPalette.fromAccentColor(accent = Color(checkNotNull(accent)), fallback = lightFallback, dark = false)
+        val fromBitmap = CoverPalette.fromBitmap(bitmap = bitmap, fallback = lightFallback, dark = false)
+
+        assertEquals(fromBitmap.scheme.primary, fromAccent.scheme.primary)
+    }
+
+    @Test
     fun `swatches select an accent and empty swatches fall back to the theme`() {
         val swatch = Palette.Swatch(AndroidColor.rgb(30, 120, 220), 100)
 

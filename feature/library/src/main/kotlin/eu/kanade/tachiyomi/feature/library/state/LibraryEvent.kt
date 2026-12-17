@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 
@@ -24,6 +25,29 @@ sealed interface LibraryEvent {
     sealed interface DisplayEvent : LibraryEvent
 
     sealed interface CollapseEvent : LibraryEvent
+
+    /** Picking entries for J2K's selection mode; a long press starts it. */
+    sealed interface BulkEvent : LibraryEvent
+
+    data class EntrySelectionToggled(
+        val key: WorkKey,
+    ) : BulkEvent
+
+    /** J2K's long press while selecting: every entry between the last pick and this one. */
+    data class EntryRangeSelected(
+        val key: WorkKey,
+    ) : BulkEvent
+
+    /** The section header's circle: picks every entry of the section, or drops them all. */
+    data class SectionSelectionToggled(
+        val section: LibraryGroupKey,
+    ) : BulkEvent
+
+    data object AllSelected : BulkEvent
+
+    data object SelectionInverted : BulkEvent
+
+    data object SelectionCleared : BulkEvent
 
     data class ImportPicked(
         val uri: String,

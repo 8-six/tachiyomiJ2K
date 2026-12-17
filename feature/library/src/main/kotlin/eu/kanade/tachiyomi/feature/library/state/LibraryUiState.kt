@@ -4,6 +4,7 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
@@ -36,7 +37,12 @@ data class LibraryUiState(
     val filterOptions: LibraryFilterOptions = LibraryFilterOptions(),
     val error: LibraryLoadError? = null,
     val content: LibraryContentData? = null,
+    val selectedKeys: Set<WorkKey> = emptySet(),
+    val selectionAnchor: WorkKey? = null,
 ) {
+    val isSelecting: Boolean
+        get() = selectedKeys.isNotEmpty()
+
     val selectedCategoryId: Long?
         get() =
             when (selectedKind) {
@@ -66,7 +72,11 @@ data class LibraryUiState(
 }
 
 fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
+    if (event is LibraryEvent.BulkEvent) reduceBulk(event) else reduceOther(event).withLiveSelection()
+
+private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
     when (event) {
+        is LibraryEvent.BulkEvent -> this
         is LibraryEvent.ImportEvent -> reduceImport(event)
         is LibraryEvent.LoadEvent -> reduceLoad(event)
         is LibraryEvent.PreferencesEvent -> reducePreferences(event)

@@ -110,6 +110,7 @@ class LibraryViewModel(
             is LibraryEvent.QueryEvent -> processQuery(event)
             is LibraryEvent.DisplayEvent -> processDisplay(event)
             is LibraryEvent.CollapseEvent -> processCollapse(event)
+            is LibraryEvent.BulkEvent -> reduceState(event)
         }
     }
 

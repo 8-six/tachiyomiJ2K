@@ -41,7 +41,9 @@ internal fun EntryCategoryDialog(
     TachiAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag(ENTRY_CATEGORY_DIALOG_TAG),
-        title = { Text(stringResource(R.string.entry_categories)) },
+        title = {
+            Text(stringResource(if (pick.isEdit) R.string.entry_edit_categories else R.string.entry_categories))
+        },
         confirmButton = {
             TextButton(onClick = { onPick(selected) }) { Text(stringResource(R.string.entry_ok)) }
         },

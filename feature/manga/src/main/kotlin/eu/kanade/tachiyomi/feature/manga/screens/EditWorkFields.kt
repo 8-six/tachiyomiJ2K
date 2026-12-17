@@ -165,7 +165,7 @@ private fun GenreChip(
     )
 }
 
-private val PublicationStatus.label: Int
+internal val PublicationStatus.label: Int
     get() =
         when (this) {
             PublicationStatus.UNKNOWN -> R.string.entry_status_unknown

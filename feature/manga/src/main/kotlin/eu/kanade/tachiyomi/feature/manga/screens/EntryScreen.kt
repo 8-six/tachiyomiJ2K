@@ -1,15 +1,17 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,50 +20,46 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
+import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
+import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
+import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
-import eu.kanade.tachiyomi.feature.manga.state.EntryLink
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
-import eu.kanade.tachiyomi.feature.manga.state.EntryMessage
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
+import eu.kanade.tachiyomi.feature.manga.state.themeAccent
 
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
 const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
+
+private val ListBottomSpace = 88.dp
 
 @Composable
 fun EntryScreen(
@@ -102,9 +100,25 @@ fun EntryContent(
     actions: EntryActions,
     modifier: Modifier = Modifier,
 ) {
+    EntryCoverTheme(accent = state.themeAccent) {
+        EntryScaffold(state = state, actions = actions, modifier = modifier)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EntryScaffold(
+    state: EntryUiState,
+    actions: EntryActions,
+    modifier: Modifier = Modifier,
+) {
     val snackbar = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
     var isListSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isScanlatorDialogOpen by rememberSaveable { mutableStateOf(false) }
+    var isCoverOpen by rememberSaveable { mutableStateOf(false) }
+    // J2K's toolbar names the work only once the header's own title has scrolled away.
+    val isTitleShown by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent)
@@ -114,17 +128,14 @@ fun EntryContent(
         topBar = {
             EntryTopBar(
                 state = state,
+                isTitleShown = isTitleShown || state.isLoading || state.isMissing,
                 actions = actions,
                 onFilter = { isListSheetOpen = true },
                 onScanlators = { isScanlatorDialogOpen = true },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            state.readingTarget?.let { target ->
-                ReadButton(target = target, onClick = { actions.onChapterClick(target.chapterPath) })
-            }
-        },
+        floatingActionButton = { state.readingTarget?.let { target -> ReadButton(target, actions.onChapterClick) } },
     ) { padding ->
         EntryDialogs(state = state, actions = actions)
 
@@ -152,7 +163,19 @@ fun EntryContent(
             )
         }
 
-        EntryBody(state = state, actions = actions, modifier = Modifier.padding(padding))
+        val cover = state.header.cover?.model
+
+        if (isCoverOpen && cover != null) {
+            EntryCoverViewer(model = cover, title = state.title, onDismiss = { isCoverOpen = false })
+        }
+
+        EntryBody(
+            state = state,
+            actions = actions,
+            listState = listState,
+            onCoverClick = { isCoverOpen = true },
+            modifier = Modifier.padding(padding),
+        )
     }
 }
 
@@ -161,6 +184,8 @@ fun EntryContent(
 private fun EntryBody(
     state: EntryUiState,
     actions: EntryActions,
+    listState: LazyListState,
+    onCoverClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -184,11 +209,7 @@ private fun EntryBody(
                 onRefresh = { actions.onWorkEvent(EntryWorkEvent.Refreshed) },
                 modifier = modifier.fillMaxSize(),
             ) {
-                ChapterList(
-                    state = state,
-                    onChapterClick = actions.onChapterClick,
-                    onChapterEvent = actions.onChapterEvent,
-                )
+                ChapterList(state = state, actions = actions, listState = listState, onCoverClick = onCoverClick)
             }
         }
     }
@@ -214,12 +235,17 @@ private fun EntryDialogs(
 @Composable
 private fun ChapterList(
     state: EntryUiState,
-    onChapterClick: (chapterPath: String) -> Unit,
-    onChapterEvent: (EntryChapterEvent) -> Unit,
+    actions: EntryActions,
+    listState: LazyListState,
+    onCoverClick: () -> Unit,
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG)) {
+    LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG)) {
+        item(key = "header", contentType = "header") {
+            EntryHeaderItem(state = state, onWorkEvent = actions.onWorkEvent, onCoverClick = onCoverClick)
+        }
+
         if (state.chapters.isEmpty()) {
-            item(key = "empty") {
+            item(key = "empty", contentType = "empty") {
                 Text(
                     text = stringResource(R.string.entry_no_chapters),
                     modifier = Modifier.padding(16.dp),
@@ -228,15 +254,18 @@ private fun ChapterList(
             }
         }
 
-        items(state.chapters, key = { it.path }) { chapter ->
+        items(state.chapters, key = { it.path }, contentType = { "chapter" }) { chapter ->
             ChapterItem(
                 chapter = chapter,
                 kind = state.kind,
                 isTitleHidden = state.listSettings.shown.isTitleHidden,
-                onClick = { onChapterClick(chapter.path) },
-                onEvent = onChapterEvent,
+                onClick = { actions.onChapterClick(chapter.path) },
+                onEvent = actions.onChapterEvent,
             )
         }
+
+        // Room under the last chapter for the read button, which floats over the list's end.
+        item(key = "fab_space", contentType = "space") { Spacer(Modifier.height(ListBottomSpace)) }
     }
 }
 
@@ -244,7 +273,7 @@ private fun ChapterList(
 @Composable
 private fun ReadButton(
     target: EntryReadingTarget,
-    onClick: () -> Unit,
+    onClick: (chapterPath: String) -> Unit,
 ) {
     val label =
         when {
@@ -255,93 +284,11 @@ private fun ReadButton(
         }
 
     ExtendedFloatingActionButton(
-        onClick = onClick,
+        onClick = { onClick(target.chapterPath) },
         icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
         text = { Text(label) },
         modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
     )
-}
-
-@Composable
-private fun EntryMessageEffect(
-    message: EntryMessage?,
-    host: SnackbarHostState,
-    onWorkEvent: (EntryWorkEvent) -> Unit,
-) {
-    val text = message?.let { shown -> messageText(shown) }
-    val undo = stringResource(R.string.entry_undo)
-    val report by rememberUpdatedState(onWorkEvent)
-
-    LaunchedEffect(message) {
-        if (message != null && text != null) {
-            val isRemoval = message == EntryMessage.RemovedFromLibrary
-            val result =
-                host.showSnackbar(
-                    message = text,
-                    actionLabel = undo.takeIf { isRemoval },
-                    duration = SnackbarDuration.Short,
-                )
-
-            if (result == SnackbarResult.ActionPerformed && isRemoval) report(EntryWorkEvent.RemovalUndone)
-            report(EntryWorkEvent.MessageShown)
-        }
-    }
-}
-
-@Composable
-@ReadOnlyComposable
-private fun messageText(message: EntryMessage): String =
-    when (message) {
-        is EntryMessage.RefreshFailed -> {
-            message.reason?.let { reason -> stringResource(R.string.entry_refresh_failed_reason, reason) }
-                ?: stringResource(R.string.entry_refresh_failed)
-        }
-
-        EntryMessage.SourceUnavailable -> {
-            stringResource(R.string.entry_source_unavailable)
-        }
-
-        EntryMessage.LinkUnavailable -> {
-            stringResource(R.string.entry_link_unavailable)
-        }
-
-        EntryMessage.RemovedFromLibrary -> {
-            stringResource(R.string.entry_removed_from_library)
-        }
-    }
-
-// Share goes through the system sheet; open uses the browser the user picked as default.
-@Composable
-private fun EntryLinkEffect(
-    link: EntryLink?,
-    onWorkEvent: (EntryWorkEvent) -> Unit,
-) {
-    val context = LocalContext.current
-    val report by rememberUpdatedState(onWorkEvent)
-
-    DisposableEffect(link) {
-        if (link != null) {
-            val intent =
-                if (link.isShare) {
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link.url),
-                        null,
-                    )
-                } else {
-                    Intent(Intent.ACTION_VIEW, link.url.toUri())
-                }
-
-            try {
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                // No app can take the link; nothing else to offer.
-            }
-
-            report(EntryWorkEvent.LinkHandled)
-        }
-
-        onDispose {}
-    }
 }
 
 @Preview

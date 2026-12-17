@@ -84,7 +84,8 @@ class EntryContentTest {
         val chapters = mutableListOf<EntryChapterEvent>()
 
         show(loaded, actions = EntryActions(onWorkEvent = { work += it }, onChapterEvent = { chapters += it }))
-        composeRule.onNodeWithContentDescription("Remove from library").performClick()
+        composeRule.onNodeWithText("In library").performClick()
+        composeRule.onNodeWithText("Remove from library").performClick()
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Refresh").performClick()
         composeRule.onAllNodesWithContentDescription("Chapter options")[0].performClick()

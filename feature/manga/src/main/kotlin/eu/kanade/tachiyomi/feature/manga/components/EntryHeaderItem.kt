@@ -1,0 +1,61 @@
+package eu.kanade.tachiyomi.feature.manga.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+
+const val ENTRY_HEADER_TAG = "entry_header"
+
+/** J2K's `MangaHeaderHolder`: the first item of the chapter list. */
+@Composable
+internal fun EntryHeaderItem(
+    state: EntryUiState,
+    onWorkEvent: (EntryWorkEvent) -> Unit,
+    onCoverClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val header = state.header
+    // The cover's color is read only while the setting wants it, each time the cover loads.
+    val onAccent: ((Int?) -> Unit)? =
+        if (header.isCoverThemed) {
+            { accent -> onWorkEvent(EntryWorkEvent.CoverAccentRead(accent)) }
+        } else {
+            null
+        }
+
+    Column(modifier = modifier.fillMaxWidth().testTag(ENTRY_HEADER_TAG)) {
+        EntryHeaderTop(title = state.title, header = header, onCoverClick = onCoverClick, onAccent = onAccent)
+        EntryHeaderActions(
+            isFavorite = state.isFavorite,
+            isLocal = header.isLocal,
+            hasCategories = header.hasCategories,
+            onWorkEvent = onWorkEvent,
+        )
+        EntryDescriptionBlock(
+            header = header,
+            isExpanded = state.isDescriptionExpanded,
+            onToggle = { onWorkEvent(EntryWorkEvent.DescriptionToggled) },
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            text =
+                pluralStringResource(
+                    id = R.plurals.entry_chapter_count,
+                    count = state.chapters.size,
+                    state.chapters.size,
+                ),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        )
+    }
+}

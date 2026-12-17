@@ -102,4 +102,20 @@
     <string name="entry_color_blue">Blue</string>
     <string name="entry_color_purple">Purple</string>
     <string name="entry_color_pink">Pink</string>
+    <string name="entry_in_library">In library</string>
+    <string name="entry_edit_categories">Edit categories</string>
+    <string name="entry_browser">Browser</string>
+    <!-- %1$s: the title of the entry the cover belongs to. -->
+    <string name="entry_cover_of">Cover of %1$s</string>
+    <string name="entry_cover_open">Open cover</string>
+    <string name="entry_close">Close</string>
+    <string name="entry_no_description">No description</string>
+    <string name="entry_description_more">More</string>
+    <string name="entry_description_less">Less</string>
+    <string name="entry_description_picture">Picture from the description</string>
+    <string name="entry_source_missing">Source not installed</string>
+    <plurals name="entry_chapter_count">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
 </resources>

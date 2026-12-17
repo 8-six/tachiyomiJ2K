@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -32,6 +33,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 @Composable
 internal fun EntryTopBar(
     state: EntryUiState,
+    isTitleShown: Boolean,
     actions: EntryActions,
     onFilter: () -> Unit,
     onScanlators: () -> Unit,
@@ -39,17 +41,13 @@ internal fun EntryTopBar(
     val isLoaded = !state.isLoading && !state.isMissing
 
     TopAppBar(
-        title = { Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = {
+            AnimatedVisibility(visible = isTitleShown, enter = fadeIn(), exit = fadeOut()) {
+                Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        },
         actions = {
             if (isLoaded) {
-                TachiIconButton(
-                    icon = if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription =
-                        stringResource(
-                            if (state.isFavorite) R.string.entry_remove_from_library else R.string.entry_add_to_library,
-                        ),
-                    onClick = { actions.onWorkEvent(EntryWorkEvent.FavoriteToggled) },
-                )
                 FilterButton(isActive = state.listSettings.shown.hasFilter, onClick = onFilter)
                 TachiIconButton(
                     icon = Icons.Filled.Edit,
@@ -106,10 +104,6 @@ private fun OverflowMenu(
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             if (isLoaded) {
                 MenuEntry(R.string.entry_refresh) { pick { actions.onWorkEvent(EntryWorkEvent.Refreshed) } }
-                MenuEntry(R.string.entry_share) { pick { actions.onWorkEvent(EntryWorkEvent.Shared) } }
-                MenuEntry(R.string.entry_open_in_browser) {
-                    pick { actions.onWorkEvent(EntryWorkEvent.OpenedInBrowser) }
-                }
 
                 if (hasScanlators) {
                     MenuEntry(R.string.entry_scanlators) { pick(onScanlators) }

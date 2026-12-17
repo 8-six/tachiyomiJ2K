@@ -630,6 +630,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- The Compose stability check treats `LibrarySorting` as stable, since it holds only an enum and two
+  booleans; the library sort sheet failed the CI check without it.
 - `LibraryEditingRepository.custom` edits a work's overrides and custom cover in one transaction.
   Values equal to the source fall back to it, a cover over 4 MiB is refused before any write, and a
   row left empty is deleted. No schema change; the library stream also watches the custom tables.

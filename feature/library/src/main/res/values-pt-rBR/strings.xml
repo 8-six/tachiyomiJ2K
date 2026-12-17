@@ -150,4 +150,16 @@
     <string name="library_no_categories">Nenhuma categoria ainda</string>
     <string name="library_kind_manga">Mangás</string>
     <string name="library_categories_updated">Categorias atualizadas</string>
+    <string name="library_remove">Excluir</string>
+    <string name="library_remove_downloads">Excluir downloads</string>
+    <string name="library_remove_from_library">Remover da biblioteca</string>
+    <string name="library_removed_from_library">Removido da biblioteca</string>
+    <string name="library_downloads_removed">Downloads excluídos</string>
+    <string name="library_download_unread">Baixar não lidos</string>
+    <string name="library_no_unread_to_download">Nenhum capítulo não lido para baixar</string>
+    <plurals name="library_downloading_chapters">
+        <item quantity="one">Baixando %1$d capítulo</item>
+        <item quantity="other">Baixando %1$d capítulos</item>
+        <item quantity="many">Baixando %1$d capítulos</item>
+    </plurals>
 </resources>

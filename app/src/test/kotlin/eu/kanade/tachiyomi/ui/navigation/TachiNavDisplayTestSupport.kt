@@ -11,26 +11,28 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
+import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
+import eu.kanade.tachiyomi.feature.recents.R as RecentsR
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.robolectric.RuntimeEnvironment
-import java.lang.reflect.Proxy
-import eu.kanade.tachiyomi.feature.recents.R as RecentsR
 
 internal fun string(
     @StringRes id: Int,
@@ -83,6 +85,7 @@ internal fun graphWithLibrary(
             categories = categories,
             editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
             importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+            downloads = UnusedLibraryDownloads,
             defaultDispatcher = dispatcher,
         )
     }
@@ -220,4 +223,10 @@ private fun recentsPreferences(): Preferences {
             .getSharedPreferences("nav-recents-${System.nanoTime()}", Context.MODE_PRIVATE)
 
     return Preferences(AndroidPreferenceStore(shared), PreferenceDefaults(isDynamicColorAvailable = false))
+}
+
+private object UnusedLibraryDownloads : LibraryDownloads {
+    override suspend fun downloadUnread(keys: Set<WorkKey>): Int = 0
+
+    override suspend fun deleteDownloads(keys: Set<WorkKey>): Int = 0
 }

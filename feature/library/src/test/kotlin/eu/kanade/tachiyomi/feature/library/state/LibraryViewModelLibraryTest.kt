@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
@@ -1303,6 +1304,95 @@ class LibraryViewModelLibraryTest {
             }
         }
 
+    @Test
+    fun `removing the picked works deletes their downloads only after the snackbar and undo restores them`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha = viewModel.state.value.titled("Alpha")
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = true))
+                advanceUntilIdle()
+
+                val removed = checkNotNull(viewModel.state.value.notice)
+
+                assertEquals(LibraryNotice.Removed(id = removed.id), removed)
+                assertEquals(listOf("Beta"), viewModel.state.value.libraryTitles())
+                assertEquals(emptyList<Set<WorkKey>>(), fixture.downloads.deleted)
+
+                viewModel.onEvent(LibraryEvent.NoticeUndone(removed))
+                advanceUntilIdle()
+
+                assertEquals(listOf("Alpha", "Beta"), viewModel.state.value.libraryTitles())
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = true))
+                advanceUntilIdle()
+                viewModel.onEvent(LibraryEvent.NoticeDismissed(checkNotNull(viewModel.state.value.notice)))
+                advanceUntilIdle()
+
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.deleted)
+                assertEquals(listOf("Beta"), viewModel.state.value.libraryTitles())
+            }
+        }
+
+    @Test
+    fun `removing only the downloads keeps the works and download unread queues their chapters`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha = viewModel.state.value.titled("Alpha")
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = false))
+                advanceUntilIdle()
+
+                val deleted = checkNotNull(viewModel.state.value.notice)
+
+                assertEquals(LibraryNotice.DownloadsDeleted(id = deleted.id), deleted)
+                assertFalse(deleted.isUndoable)
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.deleted)
+                assertEquals(listOf("Alpha"), viewModel.state.value.libraryTitles())
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionDownloaded)
+                advanceUntilIdle()
+
+                val queued = checkNotNull(viewModel.state.value.notice)
+
+                assertEquals(LibraryNotice.DownloadsQueued(id = queued.id, count = 2), queued)
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.downloaded)
+                assertFalse(viewModel.state.value.isSelecting)
+            }
+        }
+
+    private fun LibraryUiState.titled(title: String): LibraryEntryItem =
+        sections
+            .flatMap { section -> section.entries }
+            .first { item -> item.title == title }
+
+    private fun LibraryUiState.libraryTitles(): List<String> =
+        sections
+            .asSequence()
+            .flatMap { section -> section.entries }
+            .map { item -> item.title }
+            .sorted()
+            .toList()
+
     private fun LibraryUiState.unreadCounts(): List<Int> =
         sections
             .single()
@@ -1345,6 +1435,7 @@ class LibraryViewModelLibraryTest {
                 downloadedChapters = { key -> downloaded[key.path] ?: 0 },
             )
         val categories = CategoryRepository(database = database, ioDispatcher = dispatcher)
+        val downloads = FakeLibraryDownloads(queued = 2)
 
         fun viewModel(
             importer: LibraryBackupImporter = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
@@ -1355,6 +1446,7 @@ class LibraryViewModelLibraryTest {
                 categories = categories,
                 editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                 importer = importer,
+                downloads = downloads,
                 defaultDispatcher = dispatcher,
             )
 

@@ -21,13 +21,16 @@ import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportCheck
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
+import eu.kanade.tachiyomi.feature.library.state.LibraryDownloads
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
+import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.ui.importlegacy.FakeLegacyImport
@@ -36,6 +39,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.screens.BROWSE_SETTINGS_TAG
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,8 +56,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
-import java.lang.reflect.Proxy
-import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -435,6 +437,7 @@ class MainScreenTest {
                         categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
                         editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
                         importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+                        downloads = UnusedLibraryDownloads,
                         defaultDispatcher = ioDispatcher,
                     )
                 }
@@ -449,4 +452,10 @@ class MainScreenTest {
     private fun string(
         @StringRes id: Int,
     ): String = RuntimeEnvironment.getApplication().getString(id)
+}
+
+private object UnusedLibraryDownloads : LibraryDownloads {
+    override suspend fun downloadUnread(keys: Set<WorkKey>): Int = 0
+
+    override suspend fun deleteDownloads(keys: Set<WorkKey>): Int = 0
 }

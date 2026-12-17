@@ -14,7 +14,10 @@ All notable changes to Tachi are recorded here. The format follows
   card's place with the count, select all, invert and close; back closes it too. Its menu marks the
   picked works read or unread, and "Move to categories" checks each category of their kinds (partly
   checked when only some are in it) and changes only the rows you touch. Both end the selection with
-  a snackbar whose Undo puts the chapters or categories back.
+  a snackbar whose Undo puts the chapters or categories back. "Remove" always deletes the downloads
+  and, unless you uncheck it, takes the works out of the library: Undo brings them back in their
+  categories and the downloads go only once the snackbar is gone. "Download unread" queues every
+  unread chapter of the picked works, oldest first, and says how many.
 - J2K Recents display options: the button in the search bar of Recents, History and Updates opens
   the General, History and Updates tabs on the screen's own tab. They hold the reset history button,
   read chapters in Grouped and All, title first, history grouping (by series, week, day or never),
@@ -615,6 +618,8 @@ All notable changes to Tachi are recorded here. The format follows
   works runs in one transaction and keeps each changed work's old categories and positions for Undo.
 - Removing many works from the library runs in one transaction and keeps their categories, so Undo
   puts them back in the library where they were.
+- `LibraryDownloads` is the library's port into the download queue; the app implements it with
+  `DownloadCoordinator`, skipping local works and filtered-out chapters.
 - `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
   drawn instead of halfway through the fade.
 - `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and

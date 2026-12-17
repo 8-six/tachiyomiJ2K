@@ -62,6 +62,13 @@ sealed interface LibraryEvent {
         val movedTo: String?,
     ) : ActionEvent
 
+    /** J2K's "Remove": the downloads always, and the works too when [isFromLibrary]. */
+    data class SelectionRemoved(
+        val isFromLibrary: Boolean,
+    ) : ActionEvent
+
+    data object SelectionDownloaded : ActionEvent
+
     data class NoticePosted(
         val notice: LibraryNotice,
     ) : ActionEvent

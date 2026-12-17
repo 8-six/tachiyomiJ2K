@@ -27,18 +27,20 @@ import kotlinx.coroutines.withContext
 import java.util.logging.Level
 import java.util.logging.Logger
 
+// Focused helpers; flow failures become typed state errors; one injected port per data source.
 @Inject
-@Suppress("TooManyFunctions", "TooGenericExceptionCaught") // Focused helpers; flow failures become typed state errors.
+@Suppress("TooManyFunctions", "TooGenericExceptionCaught", "LongParameterList")
 class LibraryViewModel(
     preferences: Preferences,
     private val library: LibraryRepository,
     private val categories: CategoryRepository,
     private val editing: LibraryEditingRepository,
     private val importer: LibraryBackupImporter,
+    downloads: LibraryDownloads,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
-    private val bulk = LibraryBulkActions(editing)
+    private val bulk = LibraryBulkActions(editing = editing, downloads = downloads)
     private val _state = MutableStateFlow(LibraryUiState())
     private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
     private val logger: Logger = Logger.getLogger(LibraryViewModel::class.java.name)
@@ -129,12 +131,25 @@ class LibraryViewModel(
                 }
             }
 
+            is LibraryEvent.SelectionRemoved -> {
+                runBulk { keys -> bulk.remove(keys = keys, isFromLibrary = event.isFromLibrary) }
+            }
+
+            LibraryEvent.SelectionDownloaded -> {
+                runBulk { keys -> bulk.downloadUnread(keys) }
+            }
+
             is LibraryEvent.NoticeUndone -> {
                 reduceState(event)
                 runAction { bulk.undo(event.notice) }
             }
 
-            is LibraryEvent.NoticePosted, is LibraryEvent.NoticeDismissed -> {
+            is LibraryEvent.NoticeDismissed -> {
+                reduceState(event)
+                runAction { bulk.dismiss(event.notice) }
+            }
+
+            is LibraryEvent.NoticePosted -> {
                 reduceState(event)
             }
         }

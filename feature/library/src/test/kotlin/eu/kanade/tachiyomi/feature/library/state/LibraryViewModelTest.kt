@@ -42,6 +42,7 @@ class LibraryViewModelTest {
                         categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
                         editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
+                        downloads = FakeLibraryDownloads(),
                         defaultDispatcher = dispatcher,
                     )
 
@@ -79,6 +80,7 @@ class LibraryViewModelTest {
                         categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
                         editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
+                        downloads = FakeLibraryDownloads(),
                         defaultDispatcher = dispatcher,
                     )
 

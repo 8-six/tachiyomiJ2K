@@ -92,9 +92,16 @@ private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
 // A finished action ends the selection, as in J2K, and its snackbar waits until shown.
 private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): LibraryUiState =
     when (event) {
-        is LibraryEvent.SelectionMarkedRead, is LibraryEvent.SelectionCategoriesSet -> this
+        is LibraryEvent.SelectionMarkedRead,
+        is LibraryEvent.SelectionCategoriesSet,
+        is LibraryEvent.SelectionRemoved,
+        LibraryEvent.SelectionDownloaded,
+        -> this
+
         is LibraryEvent.NoticePosted -> copy(notice = event.notice, selectedKeys = emptySet(), selectionAnchor = null)
+
         is LibraryEvent.NoticeUndone -> withoutNotice(event.notice)
+
         is LibraryEvent.NoticeDismissed -> withoutNotice(event.notice)
     }
 

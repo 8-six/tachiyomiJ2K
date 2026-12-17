@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.feature.library.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
@@ -118,7 +121,7 @@ class LibrarySelectionModeTest {
         composeRule.onNodeWithText("1 selected").assertExists()
         composeRule.onRoot().captureRoboImage()
 
-        for (item in listOf("Select all", "Invert selection", "Mark as read", "Mark as unread")) {
+        for (item in listOf("Select all", "Invert selection", "Download unread", "Mark as read", "Mark as unread")) {
             composeRule.onNodeWithContentDescription("More selection actions").performClick()
             composeRule.onNodeWithText(item).performClick()
         }
@@ -129,6 +132,7 @@ class LibrarySelectionModeTest {
             listOf(
                 LibraryEvent.AllSelected,
                 LibraryEvent.SelectionInverted,
+                LibraryEvent.SelectionDownloaded,
                 LibraryEvent.SelectionMarkedRead(isRead = true),
                 LibraryEvent.SelectionMarkedRead(isRead = false),
                 LibraryEvent.SelectionCleared,
@@ -179,6 +183,20 @@ class LibrarySelectionModeTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun `remove always clears the downloads and can keep the works in the library`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(state = selecting, onEvent = events::add)
+        composeRule.onNodeWithContentDescription("Remove").performClick()
+        composeRule.onNode(isDialog()).captureRoboImage()
+        composeRule.onNode(hasText("Remove downloads") and isToggleable()).assertIsOn().assertIsNotEnabled()
+        composeRule.onNode(hasText("Remove from library") and isToggleable()).performClick()
+        composeRule.onNode(hasText("Remove") and hasClickAction() and !isToggleable()).performClick()
+
+        assertEquals(listOf(LibraryEvent.SelectionRemoved(isFromLibrary = false)), events)
     }
 
     @Test

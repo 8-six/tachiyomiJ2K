@@ -86,8 +86,8 @@ private fun LibraryNoticeEffect(
         val result =
             host.showSnackbar(
                 message = message,
-                actionLabel = resources.getString(R.string.library_undo),
-                duration = SnackbarDuration.Long,
+                actionLabel = if (notice.isUndoable) resources.getString(R.string.library_undo) else null,
+                duration = if (notice.isUndoable) SnackbarDuration.Long else SnackbarDuration.Short,
             )
 
         currentOnEvent(
@@ -114,5 +114,21 @@ private fun noticeMessage(
         is LibraryNotice.CategoriesSet -> {
             notice.movedTo?.let { name -> resources.getString(R.string.library_moved_to, name) }
                 ?: resources.getString(R.string.library_categories_updated)
+        }
+
+        is LibraryNotice.Removed -> {
+            resources.getString(R.string.library_removed_from_library)
+        }
+
+        is LibraryNotice.DownloadsDeleted -> {
+            resources.getString(R.string.library_downloads_removed)
+        }
+
+        is LibraryNotice.DownloadsQueued -> {
+            if (notice.count == 0) {
+                resources.getString(R.string.library_no_unread_to_download)
+            } else {
+                resources.getQuantityString(R.plurals.library_downloading_chapters, notice.count, notice.count)
+            }
         }
     }

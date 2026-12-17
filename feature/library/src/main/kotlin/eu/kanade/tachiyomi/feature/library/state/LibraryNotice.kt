@@ -7,6 +7,9 @@ import androidx.compose.runtime.Immutable
 sealed interface LibraryNotice {
     val id: Long
 
+    /** Whether the snackbar offers Undo. */
+    val isUndoable: Boolean get() = true
+
     /** J2K's "Marked as read" or "Marked as unread", with Undo. */
     data class ReadMarked(
         override val id: Long,
@@ -18,4 +21,24 @@ sealed interface LibraryNotice {
         override val id: Long,
         val movedTo: String?,
     ) : LibraryNotice
+
+    /** J2K's "Removed from library", with Undo; the downloads go once it is dismissed. */
+    data class Removed(
+        override val id: Long,
+    ) : LibraryNotice
+
+    /** The downloads of the picked works were deleted; nothing to undo. */
+    data class DownloadsDeleted(
+        override val id: Long,
+    ) : LibraryNotice {
+        override val isUndoable: Boolean get() = false
+    }
+
+    /** How many unread chapters "Download unread" queued; nothing to undo. */
+    data class DownloadsQueued(
+        override val id: Long,
+        val count: Int,
+    ) : LibraryNotice {
+        override val isUndoable: Boolean get() = false
+    }
 }

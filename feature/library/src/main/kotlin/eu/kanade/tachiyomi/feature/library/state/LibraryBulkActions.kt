@@ -1,29 +1,28 @@
 package eu.kanade.tachiyomi.feature.library.state
 
-import eu.kanade.tachiyomi.core.data.ChapterReadMark
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
-import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.WorkKey
 
 /**
- * The library selection's bulk actions. Each one keeps what it changed until the next one, so the
- * snackbar's Undo can put it back.
+ * The library selection's bulk actions. The last one keeps its undo until its snackbar goes; then,
+ * or when the next action starts, it settles, which is when "Remove" deletes the downloads.
  */
 internal class LibraryBulkActions(
     editing: LibraryEditingRepository,
+    private val downloads: LibraryDownloads,
 ) {
     private val bulk = editing.bulk
-    private var readMarks: List<ChapterReadMark> = emptyList()
-    private var memberships = MembershipSnapshot()
     private var noticeId = 0L
+    private var pending: Pending? = null
 
     suspend fun markRead(
         keys: Set<WorkKey>,
         isRead: Boolean,
     ): LibraryNotice {
-        readMarks = bulk.setWorksRead(keys = keys, read = isRead)
+        settle()
+        val marks = bulk.setWorksRead(keys = keys, read = isRead)
 
-        return LibraryNotice.ReadMarked(id = ++noticeId, isRead = isRead)
+        return post(LibraryNotice.ReadMarked(id = ++noticeId, isRead = isRead)) { bulk.restoreChapterReads(marks) }
     }
 
     suspend fun setCategories(
@@ -31,26 +30,72 @@ internal class LibraryBulkActions(
         change: LibraryCategoryChange,
         movedTo: String?,
     ): LibraryNotice {
-        memberships = bulk.setWorksCategories(keys = keys, added = change.added, removed = change.removed)
+        settle()
+        val snapshot = bulk.setWorksCategories(keys = keys, added = change.added, removed = change.removed)
 
-        return LibraryNotice.CategoriesSet(id = ++noticeId, movedTo = movedTo)
+        return post(LibraryNotice.CategoriesSet(id = ++noticeId, movedTo = movedTo)) {
+            bulk.restoreMemberships(snapshot)
+        }
+    }
+
+    /** J2K's "Remove": downloads always go, after the snackbar when the works also leave the library. */
+    suspend fun remove(
+        keys: Set<WorkKey>,
+        isFromLibrary: Boolean,
+    ): LibraryNotice {
+        settle()
+
+        return if (isFromLibrary) {
+            val snapshot = bulk.removeWorks(keys)
+
+            post(
+                notice = LibraryNotice.Removed(id = ++noticeId),
+                settle = { downloads.deleteDownloads(keys) },
+                undo = { bulk.restoreWorks(snapshot) },
+            )
+        } else {
+            downloads.deleteDownloads(keys)
+            LibraryNotice.DownloadsDeleted(id = ++noticeId)
+        }
+    }
+
+    suspend fun downloadUnread(keys: Set<WorkKey>): LibraryNotice {
+        settle()
+
+        return LibraryNotice.DownloadsQueued(id = ++noticeId, count = downloads.downloadUnread(keys))
     }
 
     suspend fun undo(notice: LibraryNotice) {
-        when (notice) {
-            is LibraryNotice.ReadMarked -> {
-                val marks = readMarks
+        val shown = pending?.takeIf { action -> action.id == notice.id } ?: return
 
-                readMarks = emptyList()
-                bulk.restoreChapterReads(marks)
-            }
-
-            is LibraryNotice.CategoriesSet -> {
-                val snapshot = memberships
-
-                memberships = MembershipSnapshot()
-                bulk.restoreMemberships(snapshot)
-            }
-        }
+        pending = null
+        shown.undo()
     }
+
+    suspend fun dismiss(notice: LibraryNotice) {
+        if (pending?.id == notice.id) settle()
+    }
+
+    private suspend fun settle() {
+        val shown = pending ?: return
+
+        pending = null
+        shown.settle()
+    }
+
+    private fun post(
+        notice: LibraryNotice,
+        settle: suspend () -> Unit = {},
+        undo: suspend () -> Unit,
+    ): LibraryNotice {
+        pending = Pending(id = notice.id, undo = undo, settle = settle)
+
+        return notice
+    }
+
+    private data class Pending(
+        val id: Long,
+        val undo: suspend () -> Unit,
+        val settle: suspend () -> Unit,
+    )
 }

@@ -114,6 +114,10 @@ private fun LibrarySelectionMenu(onEvent: (LibraryEvent) -> Unit) {
                 pick(LibraryEvent.SelectionInverted)
             }
 
+            SelectionMenuItem(label = R.string.library_download_unread, icon = R.drawable.ic_file_download_24dp) {
+                pick(LibraryEvent.SelectionDownloaded)
+            }
+
             SelectionMenuItem(label = R.string.library_mark_as_read, icon = R.drawable.ic_done_all_24dp) {
                 pick(LibraryEvent.SelectionMarkedRead(isRead = true))
             }
@@ -144,6 +148,7 @@ internal fun LibraryUiState.librarySelectionBar(onEvent: (LibraryEvent) -> Unit)
         { barModifier ->
             LibrarySelectionBar(count = selectedKeys.size, onEvent = onEvent, modifier = barModifier) {
                 LibraryMoveToCategoriesAction(picks = { categoryPicks() }, onEvent = onEvent)
+                LibraryRemoveAction(onEvent = onEvent)
             }
         }
     } else {

@@ -325,7 +325,7 @@ class GlobalSearchViewModel(
                     GlobalSearchTarget(
                         source = source,
                         catalog = catalog,
-                        isPinned = source.id.toString() in picked.pinnedIds,
+                        isPinned = source.id.toString(radix = 10) in picked.pinnedIds,
                     )
                 }
             }

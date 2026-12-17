@@ -129,6 +129,15 @@ Briefs e logs originais (locais, fora do Git; só na máquina original):
   filtros, remove item) e gate integrado. B5 (`LibraryUpdateJob`, notificações e auto-download)
   continua fora do escopo desta fatia.
 
+### B3 — Seleção em massa, categorias, edição e capa
+
+> Atualização de 2026-12-17: a B3 foi feita em `feat/complete-migration` (PR #1). O estado e o que
+> falta estão na entrada B3 do `TODO.md`. A capa customizada fica em `work_custom_info.cover` (até 4
+> MiB) e chega às telas pelo `CoverImageLoader` de `:core:ui`, com a chave de cache
+> `custom_cover:<fonte>:<caminho>:<tamanho>`; o app registra o carregador em `App.newImageLoader`. A
+> remoção em massa apaga os downloads ao fechar o aviso de desfazer, ou pelo escopo da aplicação
+> quando a biblioteca é destruída antes disso.
+
 ### C1 — `:core:novel` (implementação concluída; revisão interrompida)
 
 - **Worktree/branch/base:** worktree `../tachi-next-phase-c-novel`, branch `feat/phase-c-novel`,

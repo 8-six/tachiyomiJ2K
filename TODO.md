@@ -307,7 +307,20 @@ original. Retomar B2b e B4 (UI), revisar/commitar C1 e seguir B3/B5/B6; detalhes
 
 ### B3 — Biblioteca: seleção em massa, categorias, edição e capa
 
-- **Status:** pendente
+- **Status:** em execução
+- **Evidência:** feita em `feat/complete-migration` (PR #1), commit a commit: estado de seleção,
+  toque longo/intervalo/seção, barra de seleção J2K (fechar, contagem, mover para categorias,
+  excluir, migrar, menu com selecionar tudo/inverter/baixar não lidos/marcar lido e não lido com a
+  confirmação sobre as capas), ações em massa com desfazer em `:core:data` (categorias, remoção da
+  biblioteca, marcas de leitura), tela Editar categorias (criar, renomear, arrastar, excluir com
+  desfazer), diálogo Gerenciar categoria (download e atualização automáticos), edição de
+  título/autor/artista/descrição/status/gêneros e capa customizada de até 4 MiB guardada no banco e
+  exibida pela biblioteca via Coil; D-110 a D-113. Desfavoritar é o "Excluir da biblioteca", como no
+  J2K (a biblioteca só tem favoritos). Gates de `:core:data`, `:core:ui`, `:feature:library` e
+  `:feature:manga` verdes localmente, com baselines claro/escuro/pt-BR dos diálogos; CI do app verde
+  em `ea3b846b4`. Falta: migrar várias obras de uma vez (com a D6), edição em massa e compartilhar
+  da seleção, sincronizar metadados/capa de rastreador e colar capa (D-112), e validação no
+  aparelho.
 - **Needs:** B2, C6
 - **Tipo:** UI
 - **Escopo:** seleção em massa (selecionar tudo/intervalo, adicionar/remover categorias, lido/não

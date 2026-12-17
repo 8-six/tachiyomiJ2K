@@ -42,11 +42,13 @@ object MigrationPlanner {
                 enhancedTrackers = enhancedTrackers,
             )
         val categories = source.categories.filter { it.isNotBlank() }.distinct()
+        val unmatchedChapters = source.chapters.filter { it.path !in mapped.sourceToDestination }
         val unmatched =
             MigrationUnmatched(
-                sourceChapters = source.chapters.filter { it.path !in mapped.sourceToDestination }.map { it.path },
+                sourceChapters = unmatchedChapters.map { it.path },
                 history = history.unmatched,
                 downloads = downloads.unmatched,
+                sourceChapterTitles = unmatchedChapters.map { it.title },
             )
 
         return MigrationPlanningResult.Planned(

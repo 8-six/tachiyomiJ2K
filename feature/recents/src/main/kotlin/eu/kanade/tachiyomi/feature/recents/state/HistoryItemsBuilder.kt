@@ -76,14 +76,14 @@ internal object HistoryItemsBuilder {
         next: RecentsChapter?,
     ): HistoryItem {
         val (first, firstChapter) = group.first()
-        val main = firstChapter.toHistoryChapter(lastRead = first.lastRead)
-        val extras = group.drop(1).map { (entry, chapter) -> chapter.toHistoryChapter(lastRead = entry.lastRead) }
+        val main = firstChapter.toHistoryChapter(entry = first)
+        val extras = group.drop(1).map { (entry, chapter) -> chapter.toHistoryChapter(entry = entry) }
         val offered = next?.takeIf { main.isRead && it.path != main.path }
 
         return HistoryItem(
             key = "${first.work.id}|${first.chapterPath}",
             work = first.work,
-            chapter = offered?.toHistoryChapter(lastRead = 0L) ?: main,
+            chapter = offered?.toHistoryChapter(entry = null) ?: main,
             lastRead = first.lastRead,
             isNextChapter = offered != null,
             extraChapters =
@@ -109,7 +109,7 @@ internal object HistoryItemsBuilder {
         zone: ZoneId,
     ): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
 
-    private fun RecentsChapter.toHistoryChapter(lastRead: Long): HistoryChapter =
+    private fun RecentsChapter.toHistoryChapter(entry: RecentsHistoryEntry?): HistoryChapter =
         HistoryChapter(
             path = path,
             title = title,
@@ -117,6 +117,7 @@ internal object HistoryItemsBuilder {
             isRead = isRead,
             isBookmarked = isBookmarked,
             pagesLeft = pagesLeft,
-            lastRead = lastRead,
+            lastRead = entry?.lastRead ?: 0L,
+            readDuration = entry?.readDuration ?: 0L,
         )
 }

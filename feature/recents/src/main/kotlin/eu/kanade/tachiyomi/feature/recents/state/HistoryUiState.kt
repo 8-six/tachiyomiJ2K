@@ -19,7 +19,13 @@ data class HistoryUiState(
     /** Rows the user opened or closed against [isCollapsedByDefault]. */
     val toggledKeys: Set<String> = emptySet(),
     val hasMore: Boolean = false,
+    /** When [items] were built; the rows say how long ago each chapter was read from here. */
+    val builtAt: Long = 0L,
 )
+
+/** The read chapter a row stands for, which is folded in when the row offers the next chapter. */
+val HistoryItem.historyChapter: HistoryChapter
+    get() = if (isNextChapter) extraChapters.first() else chapter
 
 fun HistoryUiState.isExpanded(item: HistoryItem): Boolean {
     val isToggled = item.key in toggledKeys

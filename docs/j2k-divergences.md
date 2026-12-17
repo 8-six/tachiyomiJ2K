@@ -70,6 +70,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-105 | feature:library      | Header sort saves on categories and the default category follows the library sort            | correctness |
 | D-106 | feature:library      | Library search shows recent searches and avoids J2K tag-pair hint hang                       | feature     |
 | D-107 | feature:library      | Library drag reorders real categories only; default category keeps its sort                  | feature     |
+| D-108 | feature:recents      | History swipe removes the read date with Undo instead of marking the chapter read            | feature     |
 | D-86  | core:download        | Download queue persists task snapshots and schedules by source and page limits               | reliability |
 | D-87  | core:download        | A corrupt queue file is logged and left untouched instead of dropped                         | reliability |
 | D-88  | core:download        | Removal and cleanup only touch paths recorded in DownloadIndex                               | safety      |
@@ -1966,6 +1967,20 @@ WorkManager, notifications and the notified set are wired.
   positions change; a move lands in place and Undo restores both orders). No device run.
 - **Risk**: a library with no categories cannot be reordered by hand; the drag has no TalkBack
   action yet; an empty category cannot take a dragged entry.
+
+### D-108 History swipe removes the read date with Undo instead of marking the chapter read
+
+- **J2K**: a swipe on a Recents row marks the chapter read or unread (`RecentsController`); the X
+  button asks "Reset chapter?" and can reset every chapter of the series.
+- **Tachi**: the History tab follows SPEC 4.3: a swipe from the end removes the chapter's read date,
+  and the snackbar's Undo writes the same date and read time back. The X button keeps the J2K dialog
+  and its "Reset all chapters for this series" box. Read rows are greyed and the first row of a
+  series shows its next unread chapter, as in J2K.
+- **Why**: the History tab is a reading log; a swipe that edits it, with Undo, is faster than the
+  dialog and cannot lose the date by mistake.
+- **Evidence**: `HistoryContentTest` (swipe and Undo events, the dialog for one chapter or the whole
+  series, screenshots) and `HistoryViewModelTest`. No device run.
+- **Risk**: people used to the J2K swipe may expect it to mark the chapter read.
 
 ## core:novel
 

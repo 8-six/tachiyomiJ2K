@@ -13,4 +13,5 @@ data class HistoryChapter(
     val pagesLeft: Long,
     /** When the chapter was last read; 0 for the next unread chapter J2K puts in place of a read one. */
     val lastRead: Long,
+    val readDuration: Long,
 )

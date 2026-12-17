@@ -33,4 +33,10 @@ sealed interface HistoryEvent {
     data class WorkHistoryRemoved(
         val work: WorkKey,
     ) : HistoryEvent
+
+    /** Undo of a swipe: puts back the read date the swipe removed. */
+    data class ChapterHistoryRestored(
+        val work: WorkKey,
+        val chapter: HistoryChapter,
+    ) : HistoryEvent
 }

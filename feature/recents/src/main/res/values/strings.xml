@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recents_history">History</string>
+    <string name="recents_search">Search recents…</string>
+    <string name="recents_search_clear">Clear search</string>
+    <string name="recents_kind_all">All</string>
+    <string name="recents_kind_manga">Manga</string>
+    <string name="recents_kind_novel">Novel</string>
+    <string name="recents_read">Read %1$s</string>
+    <string name="recents_last_read">Last read %1$s</string>
+    <string name="recents_last_read_chapter">Last read Chapter %1$s</string>
+    <string name="recents_a_while_ago">a while ago</string>
+    <plurals name="recents_pages_left">
+        <item quantity="one">%1$d page left</item>
+        <item quantity="other">%1$d pages left</item>
+    </plurals>
+    <plurals name="recents_and_more">
+        <item quantity="one">and %1$d more chapter</item>
+        <item quantity="other">and %1$d more chapters</item>
+    </plurals>
+    <string name="recents_no_history">No recently read series</string>
+    <string name="recents_no_results">No results found</string>
+    <string name="recents_history_error">The history could not be loaded</string>
+    <string name="recents_remove_history">Remove from history</string>
+    <string name="recents_show_more">Show more chapters</string>
+    <string name="recents_show_less">Show fewer chapters</string>
+    <string name="recents_reset_chapter_question">Reset chapter?</string>
+    <string name="recents_reset_chapter_message">This will remove the read date of \"%1$s\". Are you sure?</string>
+    <string name="recents_reset_all_for_series">Reset all chapters for this series</string>
+    <string name="recents_reset">Reset</string>
+    <string name="recents_cancel">Cancel</string>
+    <string name="recents_history_removed">History removed</string>
+    <string name="recents_undo">Undo</string>
+</resources>

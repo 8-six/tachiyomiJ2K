@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recents_history">Histórico</string>
+    <string name="recents_search">Pesquisar recentes…</string>
+    <string name="recents_search_clear">Limpar pesquisa</string>
+    <string name="recents_kind_all">Todos</string>
+    <string name="recents_kind_manga">Mangá</string>
+    <string name="recents_kind_novel">Novel</string>
+    <string name="recents_read">Lido %1$s</string>
+    <string name="recents_last_read">Última leitura: %1$s</string>
+    <string name="recents_last_read_chapter">Último lido: capítulo %1$s</string>
+    <string name="recents_a_while_ago">há algum tempo</string>
+    <plurals name="recents_pages_left">
+        <item quantity="one">Falta %1$d página</item>
+        <item quantity="many">Faltam %1$d páginas</item>
+        <item quantity="other">Faltam %1$d páginas</item>
+    </plurals>
+    <plurals name="recents_and_more">
+        <item quantity="one">e mais %1$d capítulo</item>
+        <item quantity="many">e mais %1$d capítulos</item>
+        <item quantity="other">e mais %1$d capítulos</item>
+    </plurals>
+    <string name="recents_no_history">Nenhuma série lida recentemente</string>
+    <string name="recents_no_results">Nenhum resultado encontrado</string>
+    <string name="recents_history_error">Não foi possível carregar o histórico</string>
+    <string name="recents_remove_history">Remover do histórico</string>
+    <string name="recents_show_more">Mostrar mais capítulos</string>
+    <string name="recents_show_less">Mostrar menos capítulos</string>
+    <string name="recents_reset_chapter_question">Redefinir capítulo?</string>
+    <string name="recents_reset_chapter_message">Isto remove a data de leitura de \"%1$s\". Tem certeza?</string>
+    <string name="recents_reset_all_for_series">Redefinir todos os capítulos desta série</string>
+    <string name="recents_reset">Redefinir</string>
+    <string name="recents_cancel">Cancelar</string>
+    <string name="recents_history_removed">Histórico removido</string>
+    <string name="recents_undo">Desfazer</string>
+</resources>

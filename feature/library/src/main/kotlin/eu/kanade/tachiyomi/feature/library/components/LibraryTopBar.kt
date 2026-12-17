@@ -39,23 +39,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
-import kotlin.math.roundToInt
 
 private val SearchCardHeight = 48.dp
 private val SearchCardShape = RoundedCornerShape(24.dp)
@@ -76,7 +73,7 @@ internal fun LibraryTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-        CollapsingTitle(title = title, scrollBehavior = scrollBehavior)
+        TachiCollapsingTitle(title = title, scrollBehavior = scrollBehavior)
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
@@ -100,41 +97,6 @@ internal data class LibrarySearchBarState(
     val history: List<String> = emptyList(),
     val onHistoryClear: () -> Unit = {},
 )
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CollapsingTitle(
-    title: String,
-    scrollBehavior: TopAppBarScrollBehavior,
-) {
-    val state = scrollBehavior.state
-
-    Layout(
-        content = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
-            )
-        },
-        modifier = Modifier.clipToBounds(),
-    ) { measurables, constraints ->
-        val placeable = measurables.first().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        val limit = -placeable.height.toFloat()
-
-        if (state.heightOffsetLimit != limit) state.heightOffsetLimit = limit
-
-        // Reading the offset here keeps scrolling to a relayout, with no recomposition.
-        val height =
-            (placeable.height + state.heightOffset)
-                .roundToInt()
-                .coerceIn(minimumValue = 0, maximumValue = placeable.height)
-
-        layout(constraints.maxWidth, height) { placeable.place(x = 0, y = height - placeable.height) }
-    }
-}
 
 @Composable
 private fun LibrarySearchCard(

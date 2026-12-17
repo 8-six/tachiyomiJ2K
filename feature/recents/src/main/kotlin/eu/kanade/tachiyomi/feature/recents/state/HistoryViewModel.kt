@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.recents.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.HistoryRecord
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
@@ -106,7 +107,22 @@ class HistoryViewModel(
             is HistoryEvent.WorkHistoryRemoved -> {
                 viewModelScope.launch { recents.deleteWorkHistory(event.work) }
             }
+
+            is HistoryEvent.ChapterHistoryRestored -> {
+                restore(event)
+            }
         }
+    }
+
+    private fun restore(event: HistoryEvent.ChapterHistoryRestored) {
+        val record =
+            HistoryRecord(
+                chapterPath = event.chapter.path,
+                lastRead = event.chapter.lastRead,
+                readDuration = event.chapter.readDuration,
+            )
+
+        viewModelScope.launch { history.saveHistory(key = event.work, record = record) }
     }
 
     private suspend fun build(
@@ -121,13 +137,14 @@ class HistoryViewModel(
             }
 
         val nextUnread = recents.nextUnreadChapters(HistoryItemsBuilder.worksNeedingNextChapter(shown))
+        val now = clock.now()
         val items =
             withContext(defaultDispatcher) {
                 HistoryItemsBuilder.build(
                     entries = shown,
                     grouping = settings.grouping,
                     nextUnread = nextUnread,
-                    now = clock.now(),
+                    now = now,
                     zone = clock.zone(),
                 )
             }
@@ -144,6 +161,7 @@ class HistoryViewModel(
             isRemoveButtonShown = settings.isRemoveButtonShown,
             isCollapsedByDefault = settings.isCollapsedByDefault,
             hasMore = page.entries.size >= page.limit,
+            builtAt = now,
         )
     }
 

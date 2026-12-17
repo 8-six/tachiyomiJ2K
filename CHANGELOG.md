@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- J2K History tab in its own `:feature:recents` module: the reading log grouped by series and week
+  by default (day, series only or every entry also work), J2K rows with the next unread chapter,
+  greyed read chapters, pages left and a fold with the earlier chapters, search, manga and novel
+  chips, the "Reset chapter?" dialog with the whole-series box, and swipe to remove with Undo
+  (D-108). Not yet shown in the app's navigation.
 - J2K drag to reorder in the library: with the library grouped by category and nothing filtered, a
   long press lifts an entry, the others make room, and letting go saves the category's manual order
   and switches it to drag and drop. Letting go on an entry of another category moves the entry

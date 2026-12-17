@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.extension.migration
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSearchRequest
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -43,6 +44,40 @@ class ExtensionMigrationSourceTest {
             assertEquals(listOf("One Piece"), second.queries)
             assertEquals(emptyList<String>(), first.queries)
             assertEquals(0, result.failedSources)
+        }
+
+    @Test
+    fun `a request searches only the picked sources and lists the installed ones`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val registry = SourceRegistry()
+            val first = FakeSource(id = 1L, name = "Beta", results = listOf("One Piece"))
+            val second = FakeSource(id = 2L, name = "Alpha", results = listOf("One Piece"))
+            val third = FakeSource(id = 3L, name = "Gamma", results = listOf("One Piece"))
+
+            registry.replace("one", listOf(first, second, third))
+            val source = ExtensionMigrationSource(registry = registry, ioDispatcher = dispatcher)
+
+            val result =
+                source.search(
+                    MigrationOnlineSearchRequest(
+                        query = "Custom query",
+                        author = null,
+                        kind = MediaKind.MANGA,
+                        excludedSourceId = 1L,
+                        sourceIds = listOf(3L, 1L),
+                    ),
+                )
+
+            assertEquals(listOf("Gamma"), result.candidates.map { it.sourceName })
+            assertEquals(listOf("Custom query"), third.queries)
+            assertTrue(first.queries.isEmpty())
+            assertTrue(second.queries.isEmpty())
+            assertEquals(
+                listOf("Alpha", "Beta", "Gamma"),
+                source.sources(MediaKind.MANGA).map { option -> option.name },
+            )
+            assertTrue(source.sources(MediaKind.NOVEL).isEmpty())
         }
 
     @Test

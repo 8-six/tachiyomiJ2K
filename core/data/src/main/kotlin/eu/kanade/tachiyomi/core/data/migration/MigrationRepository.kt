@@ -1,26 +1,23 @@
 package eu.kanade.tachiyomi.core.data.migration
 
-import eu.kanade.tachiyomi.core.data.HistoryRecord
 import eu.kanade.tachiyomi.core.data.LibrarySnapshotReader
-import eu.kanade.tachiyomi.core.data.TrackingRecord
-import eu.kanade.tachiyomi.core.data.WorkCustomInfo
-import eu.kanade.tachiyomi.core.data.WorkRecord
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationCandidateRanker
-import eu.kanade.tachiyomi.domain.migration.MigrationCustomInfo
-import eu.kanade.tachiyomi.domain.migration.MigrationDestination
 import eu.kanade.tachiyomi.domain.migration.MigrationEnhancedTracker
+import eu.kanade.tachiyomi.domain.migration.MigrationFlags
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineDestination
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSearchRequest
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanner
 import eu.kanade.tachiyomi.domain.migration.MigrationPlanningResult
-import eu.kanade.tachiyomi.domain.migration.MigrationReadHistory
-import eu.kanade.tachiyomi.domain.migration.MigrationSource
-import eu.kanade.tachiyomi.domain.migration.MigrationTracking
+import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
+import eu.kanade.tachiyomi.domain.migration.restrictedTo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.sql.SQLException
@@ -76,7 +73,41 @@ class MigrationRepository(
             }
         }
 
-    override suspend fun onlineCandidates(source: WorkKey): MigrationOnlineCandidates? {
+    override fun sources(kind: MediaKind): List<MigrationSourceOption> = onlineSource?.sources(kind).orEmpty()
+
+    override suspend fun describe(work: WorkKey): MigrationWorkSummary? {
+        val record = withContext(ioDispatcher) { snapshotReader.read() }.works.firstOrNull { it.work.key == work }
+
+        return record?.let { found ->
+            MigrationWorkSummary(
+                key = found.work.key,
+                title = found.work.title,
+                author = found.metadata.author,
+                kind = found.work.kind,
+                chapterCount = found.chapters.size,
+                sourceName = sources(found.work.kind).firstOrNull { option -> option.id == work.sourceId }?.name,
+            )
+        }
+    }
+
+    override suspend fun autoMatch(
+        source: WorkKey,
+        options: MigrationSearchOptions,
+    ): MigrationAutoMatch {
+        val gateway = onlineSource
+        val work = describe(source)
+
+        return when {
+            work == null -> MigrationAutoMatch.Missing
+            gateway == null -> MigrationAutoMatch.NotFound(alternatives = emptyList(), failedSources = 0)
+            else -> MigrationAutoMatcher(onlineSource = gateway, import = ::importDestination).match(work, options)
+        }
+    }
+
+    override suspend fun onlineCandidates(
+        source: WorkKey,
+        options: MigrationSearchOptions,
+    ): MigrationOnlineCandidates? {
         val snapshot = withContext(ioDispatcher) { snapshotReader.read() }
         val record = snapshot.works.firstOrNull { other -> other.work.key == source } ?: return null
         val gateway = onlineSource
@@ -89,12 +120,16 @@ class MigrationRepository(
                 failedSources = 0,
             )
         } else {
+            val query = options.query?.run { trim().ifEmpty { null } } ?: record.work.title
             val found =
                 gateway.search(
-                    title = record.work.title,
-                    author = record.metadata.author,
-                    kind = record.work.kind,
-                    excludedSourceId = source.sourceId,
+                    MigrationOnlineSearchRequest(
+                        query = query,
+                        author = record.metadata.author,
+                        kind = record.work.kind,
+                        excludedSourceId = source.sourceId,
+                        sourceIds = options.sourceIds,
+                    ),
                 )
             val byKey = found.candidates.associateBy { candidate -> candidate.key }
             val existingKeys = snapshot.works.mapTo(mutableSetOf()) { other -> other.work.key }
@@ -112,7 +147,7 @@ class MigrationRepository(
             val matched = mutableListOf<ScoredMigrationOnlineCandidate>()
             val scoredCandidates =
                 MigrationCandidateRanker.rank(
-                    queryTitle = record.work.title,
+                    queryTitle = query,
                     queryAuthor = record.metadata.author,
                     kind = record.work.kind,
                     candidates = pool,
@@ -143,29 +178,31 @@ class MigrationRepository(
         candidate: MigrationOnlineCandidate,
     ): MigrationDestinationPrepareOutcome {
         val destination = onlineSource?.fetch(candidate)
+        val isImported = destination != null && importDestination(candidate = candidate, destination = destination)
 
-        if (destination == null) return MigrationDestinationPrepareOutcome.Failed
+        return if (isImported) MigrationDestinationPrepareOutcome.Ready else MigrationDestinationPrepareOutcome.Failed
+    }
 
-        return try {
+    private suspend fun importDestination(
+        candidate: MigrationOnlineCandidate,
+        destination: MigrationOnlineDestination,
+    ): Boolean =
+        try {
             withContext(ioDispatcher) {
                 libraryQueries.transactionWithResult {
-                    if (importer.import(candidate = candidate, destination = destination)) {
-                        MigrationDestinationPrepareOutcome.Ready
-                    } else {
-                        MigrationDestinationPrepareOutcome.Failed
-                    }
+                    importer.import(candidate = candidate, destination = destination)
                 }
             }
         } catch (_: SQLException) {
-            MigrationDestinationPrepareOutcome.Failed
+            false
         }
-    }
 
     override suspend fun plan(
         source: WorkKey,
         destination: WorkKey,
         mode: MigrationMode,
         now: Long,
+        flags: MigrationFlags,
     ): MigrationPlanOutcome =
         withContext(ioDispatcher) {
             val state = snapshotReader.read()
@@ -175,7 +212,8 @@ class MigrationRepository(
             if (sourceRecord == null || destinationRecord == null) {
                 MigrationPlanOutcome.Missing
             } else {
-                val downloadedChapterPaths = downloadRelocator?.downloadedChapterPaths(source).orEmpty()
+                val downloadedChapterPaths =
+                    if (flags.hasDownloads) downloadRelocator?.downloadedChapterPaths(source).orEmpty() else emptySet()
 
                 when (
                     val result =
@@ -188,7 +226,7 @@ class MigrationRepository(
                         )
                 ) {
                     is MigrationPlanningResult.Planned -> {
-                        MigrationPlanOutcome.Planned(result.plan)
+                        MigrationPlanOutcome.Planned(result.plan.restrictedTo(flags))
                     }
 
                     is MigrationPlanningResult.Rejected -> {
@@ -216,68 +254,6 @@ class MigrationRepository(
                 Result.failure(error)
             }
         }
-
-    private fun WorkRecord.toMigrationSource(downloadedChapterPaths: Set<String>): MigrationSource =
-        MigrationSource(
-            work = work,
-            author = metadata.author,
-            dateAdded = metadata.dateAdded,
-            chapters = chapters,
-            categories = categoryKeys.filter { it.kind == work.kind }.map { it.name },
-            history = history.map { it.toMigrationReadHistory() },
-            tracking = tracking.map { it.toMigrationTracking() },
-            downloadedChapterPaths = downloadedChapterPaths,
-            customInfo = customInfo?.takeIf { it.hasMetadataOverrides }?.toMigrationCustomInfo(),
-            hasCustomCover = customInfo?.hasCover == true,
-        )
-
-    private fun WorkRecord.toMigrationDestination(): MigrationDestination =
-        MigrationDestination(
-            candidate =
-                MigrationCandidate(
-                    key = work.key,
-                    title = work.title,
-                    author = metadata.author,
-                    kind = work.kind,
-                    chapterCount = chapters.size,
-                ),
-            chapters = chapters,
-            history = history.map { it.toMigrationReadHistory() },
-            tracking = tracking.map { it.toMigrationTracking() },
-        )
-
-    private fun HistoryRecord.toMigrationReadHistory(): MigrationReadHistory =
-        MigrationReadHistory(
-            chapterPath = chapterPath,
-            lastRead = lastRead,
-            readDuration = readDuration,
-        )
-
-    private fun WorkCustomInfo.toMigrationCustomInfo(): MigrationCustomInfo =
-        MigrationCustomInfo(
-            title = title,
-            author = author,
-            artist = artist,
-            description = description,
-            genres = genres,
-            status = status,
-        )
-
-    private fun TrackingRecord.toMigrationTracking(): MigrationTracking =
-        MigrationTracking(
-            syncId = syncId,
-            libraryId = libraryId,
-            mediaId = mediaId,
-            trackingUrl = trackingUrl,
-            title = title,
-            lastChapterRead = lastChapterRead,
-            totalChapters = totalChapters,
-            score = score,
-            status = status,
-            startedReadingDate = startedReadingDate,
-            finishedReadingDate = finishedReadingDate,
-            isPrivate = isPrivate,
-        )
 
     private companion object {
         const val MAX_ONLINE_CANDIDATES = 30

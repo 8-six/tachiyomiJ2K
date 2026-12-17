@@ -86,8 +86,9 @@ class MangaBakaMetadataTest {
             assertEquals("Hyun-Seok Yun", metadata.artists)
             assertEquals(WorkPublishingStatus.COMPLETED, metadata.status)
             assertEquals(SeriesType.MANHWA, metadata.seriesType)
-            assertTrue(checkNotNull(metadata.description).startsWith("Whether it's appearance, grades"))
-            assertTrue(checkNotNull(metadata.description).endsWith("(Source: WEBTOON)"))
+            val description = checkNotNull(metadata.description)
+            assertTrue(description.startsWith("Whether it's appearance, grades"))
+            assertTrue(description.endsWith("(Source: WEBTOON)"))
             assertEquals(
                 CoverCandidate(
                     url = "https://images.mangabaka.dev/0/f/5/2/4/2/1/4/0904/4a7d/8373/608fb67c1b53",

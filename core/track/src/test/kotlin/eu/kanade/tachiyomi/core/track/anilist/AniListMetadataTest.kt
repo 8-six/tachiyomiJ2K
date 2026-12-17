@@ -32,8 +32,9 @@ class AniListMetadataTest {
             "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx172619-LSoXY45QAas4.jpg",
             metadata.coverUrl,
         )
-        assertTrue(checkNotNull(metadata.description).startsWith("Ed Rothstaylor"))
-        assertTrue(metadata.description.orEmpty().endsWith("limelight?\n\n(Source: WEBTOON)"))
+        val description = checkNotNull(metadata.description)
+        assertTrue(description.startsWith("Ed Rothstaylor"))
+        assertTrue(description.endsWith("limelight?\n\n(Source: WEBTOON)"))
         assertEquals(listOf("Action", "Fantasy"), metadata.tags.orEmpty().take(2))
         assertTrue("Isekai" in metadata.tags.orEmpty())
     }

@@ -22,6 +22,7 @@ internal fun EntryHeaderItem(
     state: EntryUiState,
     onWorkEvent: (EntryWorkEvent) -> Unit,
     onCoverClick: () -> Unit,
+    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val header = state.header
@@ -45,6 +46,7 @@ internal fun EntryHeaderItem(
             header = header,
             isExpanded = state.isDescriptionExpanded,
             onToggle = { onWorkEvent(EntryWorkEvent.DescriptionToggled) },
+            onGenreSearch = onGenreSearch,
             modifier = Modifier.padding(top = 4.dp),
         )
         Text(

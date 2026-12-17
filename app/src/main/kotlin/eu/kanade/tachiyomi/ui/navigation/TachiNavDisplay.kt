@@ -25,6 +25,7 @@ import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
@@ -348,6 +349,18 @@ private fun EntryProviderScope<NavKey>.detailEntries(
             },
             onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
             modifier = Modifier.fillMaxSize(),
+            onSearch = { query, sourceName ->
+                val search =
+                    sourceName?.let { name ->
+                        SourceRoute(
+                            sourceId = route.sourceId,
+                            name = name,
+                            search = SearchHistoryEntry(id = 0L, query = query, sourceId = route.sourceId),
+                        )
+                    }
+
+                backStack.add(search ?: GlobalSearchRoute(query))
+            },
         )
     }
 

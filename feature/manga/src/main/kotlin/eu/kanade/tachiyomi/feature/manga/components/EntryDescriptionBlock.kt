@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,15 +21,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -45,6 +50,9 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 const val ENTRY_DESCRIPTION_TAG = "entry_description"
 const val ENTRY_DESCRIPTION_TOGGLE_TAG = "entry_description_toggle"
 
+/** The tag of a genre chip. */
+fun entryGenreTag(genre: String): String = "entry_genre_$genre"
+
 private const val COLLAPSED_LINES = 3
 private val PictureMaxHeight = 360.dp
 
@@ -57,6 +65,7 @@ internal fun EntryDescriptionBlock(
     header: EntryHeader,
     isExpanded: Boolean,
     onToggle: () -> Unit,
+    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val description = header.description
@@ -74,9 +83,9 @@ internal fun EntryDescriptionBlock(
 
         if (isExpanded) {
             description.images.forEach { url -> DescriptionPicture(url = url) }
-            GenreFlow(header = header)
+            GenreFlow(header = header, onGenreSearch = onGenreSearch)
         } else {
-            GenreRow(header = header)
+            GenreRow(header = header, onGenreSearch = onGenreSearch)
         }
 
         if (isToggleShown) ToggleButton(isExpanded = isExpanded, onClick = onToggle)
@@ -146,41 +155,66 @@ private fun DescriptionPicture(url: String) {
 }
 
 @Composable
-private fun GenreRow(header: EntryHeader) {
+private fun GenreRow(
+    header: EntryHeader,
+    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
+) {
     val genres = header.genres
 
     if (genres.isEmpty()) return
 
     Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 12.dp),
+        // Each tag's 48dp touch target already adds 8dp above it.
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        genres.forEach { genre -> GenreTag(genre) }
+        genres.forEach { genre -> GenreTag(genre = genre, onGenreSearch = onGenreSearch) }
     }
 }
 
 @Composable
-private fun GenreFlow(header: EntryHeader) {
+private fun GenreFlow(
+    header: EntryHeader,
+    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
+) {
     val genres = header.genres
 
     if (genres.isEmpty()) return
 
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        // Each tag's 48dp touch target already spaces the lines apart.
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        genres.forEach { genre -> GenreTag(genre) }
+        genres.forEach { genre -> GenreTag(genre = genre, onGenreSearch = onGenreSearch) }
     }
 }
 
-// J2K's genre chips search the source on a tap; with no search route here yet they only show the genre.
+// J2K's genre chips search the work's source on a tap and every source on a long press.
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GenreTag(genre: String) {
+private fun GenreTag(
+    genre: String,
+    onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit,
+) {
+    val globalLabel = stringResource(R.string.entry_genre_search_all)
+
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         shape = MaterialTheme.shapes.small,
+        modifier =
+            Modifier
+                .minimumInteractiveComponentSize()
+                .clip(MaterialTheme.shapes.small)
+                .testTag(entryGenreTag(genre))
+                .combinedClickable(
+                    onClickLabel = stringResource(R.string.entry_genre_search),
+                    role = Role.Button,
+                    onLongClickLabel = globalLabel,
+                    onLongClick = { onGenreSearch(genre, true) },
+                    onClick = { onGenreSearch(genre, false) },
+                ),
     ) {
         Text(
             text = genre,

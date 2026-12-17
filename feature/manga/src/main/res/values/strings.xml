@@ -118,4 +118,6 @@
         <item quantity="one">%1$d chapter</item>
         <item quantity="other">%1$d chapters</item>
     </plurals>
+    <string name="entry_genre_search">Search the source</string>
+    <string name="entry_genre_search_all">Search all sources</string>
 </resources>

@@ -67,9 +67,12 @@ fun EntryScreen(
     onChapterClick: (chapterPath: String, kind: MediaKind) -> Unit,
     onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Searches [query] in the work's source by its name, or in every source when the name is null. */
+    onSearch: (query: String, sourceName: String?) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val kind = state.kind
+    val sourceName = state.header.sourceName
 
     LifecycleResumeEffect(Unit) {
         viewModel.onEvent(EntryEvent.Resumed)
@@ -79,10 +82,12 @@ fun EntryScreen(
     EntryContent(
         state = state,
         actions =
-            remember(viewModel, kind, onChapterClick, onMigrate) {
+            remember(viewModel, kind, sourceName, onChapterClick, onMigrate, onSearch) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
                     onMigrate = onMigrate,
+                    // A source that is not installed has no search of its own, so its genres search every source.
+                    onGenreSearch = { genre, isGlobal -> onSearch(genre, sourceName.takeUnless { isGlobal }) },
                     onEditEvent = viewModel::onEditEvent,
                     onWorkEvent = viewModel::onWorkEvent,
                     onChapterEvent = viewModel::onChapterEvent,
@@ -241,7 +246,12 @@ private fun ChapterList(
 ) {
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG)) {
         item(key = "header", contentType = "header") {
-            EntryHeaderItem(state = state, onWorkEvent = actions.onWorkEvent, onCoverClick = onCoverClick)
+            EntryHeaderItem(
+                state = state,
+                onWorkEvent = actions.onWorkEvent,
+                onCoverClick = onCoverClick,
+                onGenreSearch = actions.onGenreSearch,
+            )
         }
 
         if (state.chapters.isEmpty()) {

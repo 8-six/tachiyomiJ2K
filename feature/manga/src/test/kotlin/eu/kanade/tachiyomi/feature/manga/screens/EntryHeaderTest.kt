@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_DESCRIPTION_TOGGLE_TAG
 import eu.kanade.tachiyomi.feature.manga.components.ENTRY_FAVORITE_BUTTON_TAG
+import eu.kanade.tachiyomi.feature.manga.components.entryGenreTag
 import eu.kanade.tachiyomi.feature.manga.overlays.ENTRY_COVER_VIEWER_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryCover
 import eu.kanade.tachiyomi.feature.manga.state.EntryDescription
@@ -88,6 +89,23 @@ class EntryHeaderTest {
             listOf(EntryWorkEvent.OpenedInBrowser, EntryWorkEvent.Shared, EntryWorkEvent.DescriptionToggled),
             events,
         )
+    }
+
+    @Test
+    fun `a genre searches its source on tap and every source on long press`() {
+        val searches = mutableListOf<Pair<String, Boolean>>()
+
+        composeRule.setContent {
+            EntryWithCover(
+                state = headerState(),
+                actions = EntryActions(onGenreSearch = { genre, isGlobal -> searches += genre to isGlobal }),
+            )
+        }
+
+        composeRule.onNodeWithTag(entryGenreTag("Drama")).performClick()
+        composeRule.onNodeWithTag(entryGenreTag("Drama")).performTouchInput { longClick() }
+
+        assertEquals(listOf("Drama" to false, "Drama" to true), searches)
     }
 
     @Test

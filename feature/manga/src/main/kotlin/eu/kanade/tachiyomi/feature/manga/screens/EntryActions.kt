@@ -15,4 +15,6 @@ data class EntryActions(
     val onWorkEvent: (EntryWorkEvent) -> Unit = {},
     val onChapterEvent: (EntryChapterEvent) -> Unit = {},
     val onListEvent: (EntryListEvent) -> Unit = {},
+    /** J2K's genre chips: a tap searches the work's source, a long press every source. */
+    val onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit = { _, _ -> },
 )

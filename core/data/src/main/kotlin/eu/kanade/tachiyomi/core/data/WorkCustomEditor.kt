@@ -45,6 +45,36 @@ internal class WorkCustomEditor(
         }
     }
 
+    fun setCover(
+        key: WorkKey,
+        bytes: ByteArray,
+    ): WorkCoverResult =
+        if (bytes.size > WorkCustomCover.MAX_BYTES) {
+            WorkCoverResult.TOO_LARGE
+        } else {
+            queries.transactionWithResult {
+                val row = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+                when {
+                    row == null -> {
+                        WorkCoverResult.MISSING
+                    }
+
+                    // J2K edits a source work's cover only once it is in the library; a local title always.
+                    !row.favorite && row.source_id != LOCAL_SOURCE_ID -> {
+                        WorkCoverResult.NOT_IN_LIBRARY
+                    }
+
+                    else -> {
+                        val info = mapCustomInfo(queries = queries, workId = row.id, includeCovers = false)
+
+                        write(row = row, info = info ?: WorkCustomInfo(), cover = bytes)
+                        WorkCoverResult.SAVED
+                    }
+                }
+            }
+        }
+
     private fun coverBytes(
         workId: Long,
         cover: CoverChange,
@@ -110,4 +140,8 @@ internal class WorkCustomEditor(
         value: String?,
         source: String?,
     ): String? = value?.run { trim().takeUnless { it.isEmpty() || it == source?.trim() } }
+
+    private companion object {
+        const val LOCAL_SOURCE_ID = 0L
+    }
 }

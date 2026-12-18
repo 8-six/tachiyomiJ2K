@@ -42,4 +42,16 @@ class WorkCustomEditing internal constructor(
         withContext(ioDispatcher) {
             editor.edit(key = key, info = info, cover = cover)
         }
+
+    /**
+     * J2K's "Set as cover" of a reader page: replaces only the custom cover and keeps the other overrides. A source
+     * work outside the library is refused, as J2K asks to add it first.
+     */
+    suspend fun setCover(
+        key: WorkKey,
+        bytes: ByteArray,
+    ): WorkCoverResult =
+        withContext(ioDispatcher) {
+            editor.setCover(key = key, bytes = bytes)
+        }
 }

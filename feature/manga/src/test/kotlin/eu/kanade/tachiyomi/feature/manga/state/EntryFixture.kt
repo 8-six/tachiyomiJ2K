@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -39,6 +40,9 @@ internal class EntryFixture(
     val files = mutableMapOf<String, CoverFile>()
     val epub = FakeEntryEpubExport()
     var isLocalEpub = false
+
+    /** What the app would classify a refresh failure as. */
+    var webIssue: CatalogWebIssue? = null
 
     private val workId: Long
 
@@ -146,6 +150,7 @@ internal class EntryFixture(
                             EntryRefresher(
                                 source = source,
                                 chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
+                                webIssues = { webIssue },
                             ),
                         tracking = tracking,
                         epub = epub,

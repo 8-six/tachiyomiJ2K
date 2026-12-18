@@ -95,6 +95,8 @@
     <string name="entry_refresh_failed">Couldn\'t refresh this entry.</string>
     <!-- %1$s: the error the source gave. -->
     <string name="entry_refresh_failed_reason">Couldn\'t refresh this entry: %1$s</string>
+    <string name="entry_refresh_failed_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it, then the entry refreshes.</string>
+    <string name="entry_refresh_failed_login">The site asks you to log in. Open it in WebView to log in, then the entry refreshes.</string>
     <string name="entry_color_red">Red</string>
     <string name="entry_color_orange">Orange</string>
     <string name="entry_color_yellow">Yellow</string>

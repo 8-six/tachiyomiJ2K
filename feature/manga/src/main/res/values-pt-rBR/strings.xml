@@ -87,6 +87,8 @@
     <string name="entry_link_unavailable">Esta fonte não tem uma página web para isso.</string>
     <string name="entry_refresh_failed">Não foi possível atualizar esta obra.</string>
     <string name="entry_refresh_failed_reason">Não foi possível atualizar esta obra: %1$s</string>
+    <string name="entry_refresh_failed_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela e a obra será atualizada.</string>
+    <string name="entry_refresh_failed_login">O site pede que você entre na conta. Abra no WebView para entrar e a obra será atualizada.</string>
     <string name="entry_color_red">Vermelho</string>
     <string name="entry_color_orange">Laranja</string>
     <string name="entry_color_yellow">Amarelo</string>

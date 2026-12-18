@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
@@ -13,6 +14,7 @@ import java.util.logging.Logger
 class EntryRefresher(
     private val source: LibraryUpdateSource,
     private val chapterSync: LibraryChapterSync,
+    private val webIssues: EntryWebIssues,
 ) {
     private val logger = Logger.getLogger(EntryRefresher::class.java.name)
 
@@ -32,7 +34,11 @@ class EntryRefresher(
             throw error
         } catch (error: Exception) {
             logger.log(Level.WARNING, "Refreshing ${key.sourceId}:${key.path} failed", error)
-            EntryMessage.RefreshFailed(reason = error.message?.let(::trimmedReason))
+            EntryMessage.RefreshFailed(
+                reason = error.message?.let(::trimmedReason),
+                webIssue = webIssues.classify(error),
+                hasWebView = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID,
+            )
         }
     }
 

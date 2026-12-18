@@ -166,11 +166,7 @@ internal fun graphWithLibrary(
                     preferences = preferences,
                     downloads = noEntryDownloads(),
                     links = noEntryLinks(),
-                    refresher =
-                        EntryRefresher(
-                            source = noUpdateSource(),
-                            chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
-                        ),
+                    refresher = noEntryRefresher(database, dispatcher),
                     tracking = FakeTrackProgressSync(),
                     epub = { _, _, _ -> EntryEpubResult.NothingToExport },
                     localFiles = { false },
@@ -229,6 +225,16 @@ private fun noEntryLinks(): EntryLinks =
             chapter: EntryLinkChapter,
         ): String? = null
     }
+
+private fun noEntryRefresher(
+    database: TachiDatabase,
+    dispatcher: CoroutineDispatcher,
+): EntryRefresher =
+    EntryRefresher(
+        source = noUpdateSource(),
+        chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
+        webIssues = { null },
+    )
 
 private fun noUpdateSource(): LibraryUpdateSource =
     object : LibraryUpdateSource {

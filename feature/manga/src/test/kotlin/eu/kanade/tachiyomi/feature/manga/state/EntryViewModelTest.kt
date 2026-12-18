@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorEdit
@@ -62,7 +63,10 @@ class EntryViewModelTest {
                 viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
                 advanceUntilIdle()
 
-                assertEquals(EntryMessage.RefreshFailed("Service unavailable"), viewModel.state.value.message)
+                assertEquals(
+                    EntryMessage.RefreshFailed(reason = "Service unavailable", hasWebView = true),
+                    viewModel.state.value.message,
+                )
                 assertEquals(3, viewModel.state.value.chapters.size)
 
                 viewModel.onWorkEvent(EntryWorkEvent.MessageShown)
@@ -173,6 +177,82 @@ class EntryViewModelTest {
                         .download
                         ?.status,
                 )
+            }
+        }
+
+    @Test
+    fun `a refresh the webview can fix opens the work's page and refreshes once on return`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                seeded()
+                val viewModel = viewModel()
+                val opened = source.calls
+
+                source.failure = IllegalStateException("HTTP error 403: Forbidden")
+                webIssue = CatalogWebIssue.CLOUDFLARE
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertEquals(
+                    EntryMessage.RefreshFailed(
+                        reason = "Forbidden",
+                        webIssue = CatalogWebIssue.CLOUDFLARE,
+                        hasWebView = true,
+                    ),
+                    viewModel.state.value.message,
+                )
+
+                viewModel.onWorkEvent(EntryWorkEvent.MessageShown)
+                viewModel.onWorkEvent(EntryWorkEvent.RefreshWebViewOpened)
+                advanceUntilIdle()
+
+                assertEquals(
+                    EntryLink(url = "https://example.org/blue", isShare = false, isWebView = true),
+                    viewModel.state.value.link,
+                )
+
+                source.failure = null
+                viewModel.onWorkEvent(EntryWorkEvent.LinkHandled)
+                viewModel.onEvent(EntryEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(opened + 2, source.calls)
+                assertNull(viewModel.state.value.message)
+
+                viewModel.onEvent(EntryEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(opened + 2, source.calls)
+            }
+        }
+
+    @Test
+    fun `showing the screen again without the webview does not refresh`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                seeded()
+                val viewModel = viewModel()
+                val calls = source.calls
+
+                viewModel.onEvent(EntryEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(calls, source.calls)
+            }
+        }
+
+    @Test
+    fun `a local work's failed refresh offers no webview`() =
+        runTest(main.testDispatcher) {
+            withFixture(this, sourceId = 0L) {
+                seeded()
+                val viewModel = viewModel()
+
+                source.failure = IllegalStateException("broken folder")
+                viewModel.onWorkEvent(EntryWorkEvent.Refreshed)
+                advanceUntilIdle()
+
+                assertEquals(EntryMessage.RefreshFailed(reason = "broken folder"), viewModel.state.value.message)
             }
         }
 

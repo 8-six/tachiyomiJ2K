@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.chapter.ChapterFilterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
@@ -46,6 +47,7 @@ class EntryViewModel(
 
     // Read once per open and after each edit: the cover's bytes stay out of the reload after every chapter action.
     private var coverRevision: CoverRevision? = null
+    private val webViewRetry = WebViewReturnRetry()
 
     val state: StateFlow<EntryUiState> = _state.asStateFlow()
 
@@ -57,7 +59,11 @@ class EntryViewModel(
         _state.update { it.reduce(event) }
 
         // The reader saves progress while this screen stays in the back stack.
-        if (event == EntryEvent.Resumed) load()
+        if (event == EntryEvent.Resumed) {
+            load()
+
+            if (webViewRetry.onReturned()) refresh()
+        }
     }
 
     fun onWorkEvent(event: EntryWorkEvent) {
@@ -85,8 +91,8 @@ class EntryViewModel(
                 }
             }
 
-            EntryWorkEvent.Refreshed -> {
-                refresh()
+            EntryWorkEvent.Refreshed, EntryWorkEvent.RefreshWebViewOpened -> {
+                onRefreshEvent(event)
             }
 
             EntryWorkEvent.Shared, EntryWorkEvent.OpenedInBrowser -> {
@@ -270,6 +276,16 @@ class EntryViewModel(
             val message = epubActions.run(request = request, target = uri)
 
             _state.update { state -> state.copy(isExportingEpub = false, message = message) }
+        }
+    }
+
+    // A failed refresh may open the work's page in the WebView; the screen's return then refreshes once.
+    private fun onRefreshEvent(event: EntryWorkEvent) {
+        if (event == EntryWorkEvent.RefreshWebViewOpened) {
+            webViewRetry.onOpened()
+            workLink(isShare = false)
+        } else {
+            refresh()
         }
     }
 

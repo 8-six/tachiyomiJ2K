@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubRequest
@@ -31,32 +32,54 @@ internal fun EntryMessageEffect(
     onWorkEvent: (EntryWorkEvent) -> Unit,
 ) {
     val text = message?.let { shown -> messageText(shown) }
-    val undo = stringResource(R.string.entry_undo)
+    val action = message?.let(::actionEvent)
+    val actionLabel = action?.let { event -> actionLabel(event) }
     val report by rememberUpdatedState(onWorkEvent)
 
     LaunchedEffect(message) {
         if (message != null && text != null) {
-            val isRemoval = message == EntryMessage.RemovedFromLibrary
+            // A failed refresh that offers the site shows longer, so there is time to open it.
             val result =
                 host.showSnackbar(
                     message = text,
-                    actionLabel = undo.takeIf { isRemoval },
-                    duration = SnackbarDuration.Short,
+                    actionLabel = actionLabel,
+                    duration =
+                        if (action == EntryWorkEvent.RefreshWebViewOpened) {
+                            SnackbarDuration.Long
+                        } else {
+                            SnackbarDuration.Short
+                        },
                 )
 
-            if (result == SnackbarResult.ActionPerformed && isRemoval) report(EntryWorkEvent.RemovalUndone)
+            if (result == SnackbarResult.ActionPerformed) action?.let(report)
             report(EntryWorkEvent.MessageShown)
         }
     }
 }
+
+// The snackbar's button: undo a removal, or open a failed web work's page in the WebView.
+private fun actionEvent(message: EntryMessage): EntryWorkEvent? =
+    when {
+        message == EntryMessage.RemovedFromLibrary -> EntryWorkEvent.RemovalUndone
+        (message as? EntryMessage.RefreshFailed)?.hasWebView == true -> EntryWorkEvent.RefreshWebViewOpened
+        else -> null
+    }
+
+@Composable
+@ReadOnlyComposable
+private fun actionLabel(event: EntryWorkEvent): String =
+    if (event == EntryWorkEvent.RemovalUndone) {
+        stringResource(R.string.entry_undo)
+    } else {
+        stringResource(R.string.entry_browser)
+    }
 
 @Composable
 @ReadOnlyComposable
 private fun messageText(message: EntryMessage): String =
     when (message) {
         is EntryMessage.RefreshFailed -> {
-            message.reason?.let { reason -> stringResource(R.string.entry_refresh_failed_reason, reason) }
-                ?: stringResource(R.string.entry_refresh_failed)
+            refreshFailedText(message)
         }
 
         EntryMessage.SourceUnavailable -> {
@@ -82,6 +105,24 @@ private fun messageText(message: EntryMessage): String =
         is EntryMessage.EpubExportFailed -> {
             message.reason?.let { reason -> stringResource(R.string.entry_epub_failed_reason, reason) }
                 ?: stringResource(R.string.entry_epub_failed)
+        }
+    }
+
+@Composable
+@ReadOnlyComposable
+private fun refreshFailedText(message: EntryMessage.RefreshFailed): String =
+    when (message.webIssue) {
+        CatalogWebIssue.CLOUDFLARE -> {
+            stringResource(R.string.entry_refresh_failed_cloudflare)
+        }
+
+        CatalogWebIssue.LOGIN -> {
+            stringResource(R.string.entry_refresh_failed_login)
+        }
+
+        null -> {
+            message.reason?.let { reason -> stringResource(R.string.entry_refresh_failed_reason, reason) }
+                ?: stringResource(R.string.entry_refresh_failed)
         }
     }
 

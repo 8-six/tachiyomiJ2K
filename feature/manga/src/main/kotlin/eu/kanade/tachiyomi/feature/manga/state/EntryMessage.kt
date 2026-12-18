@@ -1,10 +1,17 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+
 /** A one-time note the screen shows, then reports with [EntryWorkEvent.MessageShown]. */
 sealed interface EntryMessage {
-    /** [reason] is the source's own message, when it gave one. */
+    /**
+     * [reason] is the source's own message, when it gave one. [hasWebView] offers the work's page in the WebView, as
+     * J2K does for any web source; [webIssue] says why when the site asks for a Cloudflare check or a login.
+     */
     data class RefreshFailed(
         val reason: String?,
+        val webIssue: CatalogWebIssue? = null,
+        val hasWebView: Boolean = false,
     ) : EntryMessage
 
     data object SourceUnavailable : EntryMessage

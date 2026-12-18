@@ -22,6 +22,9 @@ sealed interface EntryWorkEvent {
 
     data object OpenedInBrowser : EntryWorkEvent
 
+    /** A failed refresh opened the work's page in the WebView; the work refreshes once when the screen shows again. */
+    data object RefreshWebViewOpened : EntryWorkEvent
+
     data object LinkHandled : EntryWorkEvent
 
     data object MessageShown : EntryWorkEvent

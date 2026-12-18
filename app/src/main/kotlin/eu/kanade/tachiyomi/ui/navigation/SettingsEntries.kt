@@ -29,6 +29,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             modifier = Modifier.fillMaxSize(),
             highlightKey = route.highlightKey,
             onEditCategories = { backStack.add(CategoriesRoute()) },
+            onDownloadLocation = { backStack.add(DownloadStorageRoute) },
             tracking = { modifier ->
                 TrackersScreen(
                     viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },

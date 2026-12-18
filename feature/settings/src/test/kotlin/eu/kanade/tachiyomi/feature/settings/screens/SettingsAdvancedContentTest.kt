@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
@@ -19,6 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -80,7 +87,110 @@ class SettingsAdvancedContentTest {
         composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_import_legacy)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_import_legacy_summary)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.clear_webview_data)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.clear_webview_data)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.label_background_activity)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.network)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the DoH row keeps J2K's provider numbers`() {
+        val events = showWithEvents(SettingsAdvancedUiState())
+
+        composeRule.onNodeWithText(string(R.string.doh)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.quad9)).performClick()
+
+        assertEquals(listOf(SettingsAdvancedEvent.DohProviderChanged(4)), events)
+    }
+
+    @Test
+    fun `a changed DoH provider shows its name and restores to off`() {
+        val events = showWithEvents(SettingsAdvancedUiState(dohProvider = 2))
+
+        composeRule.onNodeWithText(string(R.string.google)).performScrollTo().assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription(string(R.string.restore_default_, string(R.string.disabled)))
+            .performScrollTo()
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        assertEquals(listOf(SettingsAdvancedEvent.DohProviderRestored), events)
+    }
+
+    @Test
+    fun `the user agent row edits the value and restores the default`() {
+        val events = showWithEvents(SettingsAdvancedUiState(userAgent = "Tachi/1.0", isUserAgentModified = true))
+
+        composeRule.onNodeWithText("Tachi/1.0").performScrollTo().performClick()
+        composeRule.onNodeWithTag(SETTINGS_USER_AGENT_FIELD_TAG).performTextReplacement("Tachi/2.0")
+        composeRule.onNodeWithTag(SETTINGS_USER_AGENT_SAVE_TAG).assertHeightIsAtLeast(48.dp).performClick()
+        composeRule
+            .onNodeWithContentDescription(string(R.string.restore_default))
+            .performScrollTo()
+            .performClick()
+
+        assertEquals(
+            listOf(SettingsAdvancedEvent.UserAgentChanged("Tachi/2.0"), SettingsAdvancedEvent.UserAgentRestored),
+            events,
+        )
+    }
+
+    @Test
+    fun `the default user agent has no restore button`() {
+        showWithEvents(SettingsAdvancedUiState())
+
+        composeRule.onNodeWithText(string(R.string.user_agent_string)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.restore_default)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `battery optimization opens the system list`() {
+        show()
+
+        composeRule.onNodeWithText(string(R.string.disable_battery_optimization)).performClick()
+
+        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+        assertEquals(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, started?.action)
+    }
+
+    @Test
+    fun `don't kill my app opens the website`() {
+        val opened = mutableListOf<String>()
+        val handler =
+            object : UriHandler {
+                override fun openUri(uri: String) {
+                    opened += uri
+                }
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides handler) {
+                TachiTheme(dynamicColor = false) {
+                    SettingsAdvancedContent(onImportLegacy = {}, onBack = {})
+                }
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.dont_kill_my_app)).performScrollTo().performClick()
+
+        assertEquals(listOf("https://dontkillmyapp.com/"), opened)
+    }
+
+    private fun showWithEvents(state: SettingsAdvancedUiState): List<SettingsAdvancedEvent> {
+        val events = mutableListOf<SettingsAdvancedEvent>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsAdvancedContent(
+                    onImportLegacy = {},
+                    onBack = {},
+                    state = state,
+                    onEvent = { event -> events += event },
+                )
+            }
+        }
+
+        return events
     }
 
     private fun show(
@@ -100,4 +210,9 @@ class SettingsAdvancedContentTest {
     private fun string(
         @StringRes id: Int,
     ): String = RuntimeEnvironment.getApplication().getString(id)
+
+    private fun string(
+        @StringRes id: Int,
+        argument: String,
+    ): String = RuntimeEnvironment.getApplication().getString(id, argument)
 }

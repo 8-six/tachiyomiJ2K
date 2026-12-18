@@ -454,4 +454,14 @@
     <string name="clear_database_sort_most_entries">Mais entradas</string>
     <string name="clear_database_more_options">Mais opções</string>
     <string name="clear_database_uninstalled">Não instalada</string>
+    <string name="data_management">Gerenciamento de dados</string>
+    <string name="network">Rede</string>
+    <string name="doh">DNS sobre HTTPS</string>
+    <string name="user_agent_string">User Agent padrão</string>
+    <string name="error_user_agent_string_invalid">Valor de user agent inválido</string>
+    <string name="label_background_activity">Atividades em segundo plano</string>
+    <string name="disable_battery_optimization">Desativar otimização da bateria</string>
+    <string name="disable_if_issues_with_updating">Desative isso se você estiver com problemas para atualizar ou restaurar sua biblioteca</string>
+    <string name="battery_optimization_disabled">A otimização de bateria já está desativada</string>
+    <string name="about_dont_kill_my_app">Algumas fabricantes possuem restrições adicionais de aplicativos que encerram os serviços em segundo plano. Este site possui mais informações sobre como corrigir este problema.</string>
 </resources>

@@ -12,4 +12,19 @@ sealed interface SettingsAdvancedEvent {
 
     /** The Clear database row; the screen hands it to navigation. */
     data object ClearDatabaseOpened : SettingsAdvancedEvent
+
+    data class DohProviderChanged(
+        val provider: Int,
+    ) : SettingsAdvancedEvent
+
+    /** A blank value restores the default, like the restore button. */
+    data class UserAgentChanged(
+        val value: String,
+    ) : SettingsAdvancedEvent
+
+    data object UserAgentRestored : SettingsAdvancedEvent
+
+    data object DohProviderRestored : SettingsAdvancedEvent
+
+    data object NoticeShown : SettingsAdvancedEvent
 }

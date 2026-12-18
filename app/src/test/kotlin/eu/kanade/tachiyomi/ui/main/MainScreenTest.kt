@@ -470,7 +470,7 @@ class MainScreenTest {
     }
 
     private fun advancedViewModel(name: String): SettingsAdvancedViewModel? =
-        if (name == "getSettingsAdvancedViewModel") SettingsAdvancedViewModel { true } else null
+        if (name == "getSettingsAdvancedViewModel") SettingsAdvancedViewModel(preferences) { true } else null
 
     private fun libraryViewModel(): LibraryViewModel =
         LibraryViewModel(

@@ -345,7 +345,7 @@ private fun fakeGraph(
             }
 
             "getSettingsAdvancedViewModel" -> {
-                SettingsAdvancedViewModel { true }
+                SettingsAdvancedViewModel(morePreferences()) { true }
             }
 
             "getLibraryViewModel" -> {

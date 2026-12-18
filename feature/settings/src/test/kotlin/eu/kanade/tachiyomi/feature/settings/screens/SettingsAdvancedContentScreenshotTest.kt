@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,9 +44,20 @@ class SettingsAdvancedContentScreenshotTest {
         capture(darkTheme = false, fontScale = 2f)
     }
 
+    // Tall enough for every row, with the network rows changed so their values and restore buttons show.
+    @Test
+    @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    fun `english dark network rows changed`() {
+        capture(
+            darkTheme = true,
+            state = SettingsAdvancedUiState(dohProvider = 4, userAgent = "Tachi/1.0", isUserAgentModified = true),
+        )
+    }
+
     private fun capture(
         darkTheme: Boolean,
         fontScale: Float? = null,
+        state: SettingsAdvancedUiState = SettingsAdvancedUiState(),
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
@@ -58,7 +70,7 @@ class SettingsAdvancedContentScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides providedDensity) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    SettingsAdvancedContent(onImportLegacy = {}, onBack = {})
+                    SettingsAdvancedContent(onImportLegacy = {}, onBack = {}, state = state)
                 }
             }
         }

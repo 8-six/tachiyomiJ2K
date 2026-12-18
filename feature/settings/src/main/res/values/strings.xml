@@ -449,4 +449,23 @@
     <string name="clear_database_sort_most_entries">Most entries</string>
     <string name="clear_database_more_options">More options</string>
     <string name="clear_database_uninstalled">Not installed</string>
+    <string name="data_management">Data management</string>
+    <string name="network">Network</string>
+    <string name="doh">DNS over HTTPS</string>
+    <string name="cloudflare" translatable="false">Cloudflare</string>
+    <string name="google" translatable="false">Google</string>
+    <string name="ad_guard" translatable="false">AdGuard</string>
+    <string name="quad9" translatable="false">Quad9</string>
+    <string name="aliDNS" translatable="false">AliDNS</string>
+    <string name="dnsPod" translatable="false">DNSPod</string>
+    <string name="dns_360" translatable="false">360</string>
+    <string name="quad_101" translatable="false">Quad 101</string>
+    <string name="user_agent_string">Default user agent string</string>
+    <string name="error_user_agent_string_invalid">Invalid user agent string</string>
+    <string name="label_background_activity">Background activity</string>
+    <string name="disable_battery_optimization">Disable battery optimization</string>
+    <string name="disable_if_issues_with_updating">Disable this if you are experiencing issues with updating or restoring your library</string>
+    <string name="battery_optimization_disabled">Battery optimization is already disabled</string>
+    <string name="dont_kill_my_app" translatable="false">Don\'t kill my app!</string>
+    <string name="about_dont_kill_my_app">Some manufacturers have additional app restrictions that kill background services. This website has more info on how to fix it.</string>
 </resources>

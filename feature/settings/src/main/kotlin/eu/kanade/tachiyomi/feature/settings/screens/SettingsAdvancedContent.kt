@@ -16,19 +16,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedNotice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
+import kotlinx.coroutines.launch
 import android.R as AndroidR
 
 const val SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG = "settings_clear_webview_confirm"
@@ -44,6 +50,21 @@ fun SettingsAdvancedContent(
     val snackbars = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val scope = rememberCoroutineScope()
+    val batteryOff = stringResource(R.string.battery_optimization_disabled)
+
+    LaunchedEffect(state.notice) {
+        state.notice?.let { notice ->
+            val message =
+                when (notice) {
+                    SettingsAdvancedNotice.RESTART_REQUIRED -> R.string.requires_app_restart
+                    SettingsAdvancedNotice.USER_AGENT_INVALID -> R.string.error_user_agent_string_invalid
+                }
+
+            currentOnEvent(SettingsAdvancedEvent.NoticeShown)
+            snackbars.showSnackbar(resources.getString(message))
+        }
+    }
 
     LaunchedEffect(state.isWebViewCleared) {
         state.isWebViewCleared?.let { isCleared ->
@@ -71,6 +92,8 @@ fun SettingsAdvancedContent(
                 summaryRes = R.string.settings_import_legacy_summary,
                 onClick = onImportLegacy,
             )
+            BackgroundActivityRows(onAlreadyOff = { scope.launch { snackbars.showSnackbar(batteryOff) } })
+            SettingsCategory(titleRes = R.string.data_management)
             SettingsSectionRow(
                 titleRes = R.string.clear_database,
                 summaryRes = R.string.clear_database_summary,
@@ -81,12 +104,32 @@ fun SettingsAdvancedContent(
                 summaryRes = R.string.clear_webview_data_summary,
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewRequested) },
             )
+            SettingsAdvancedNetworkRows(state = state, onEvent = onEvent)
         }
     }
 
     if (state.isClearWebViewConfirmVisible) {
         ClearWebViewDialog(onEvent = onEvent)
     }
+}
+
+// J2K's Background activity category; both rows leave the app, so they hold no value.
+@Composable
+private fun BackgroundActivityRows(onAlreadyOff: () -> Unit) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+
+    SettingsCategory(titleRes = R.string.label_background_activity)
+    SettingsSectionRow(
+        titleRes = R.string.disable_battery_optimization,
+        summaryRes = R.string.disable_if_issues_with_updating,
+        onClick = { if (!context.openBatterySettings()) onAlreadyOff() },
+    )
+    SettingsSectionRow(
+        titleRes = R.string.dont_kill_my_app,
+        summaryRes = R.string.about_dont_kill_my_app,
+        onClick = { uriHandler.openUri(DONT_KILL_MY_APP_URL) },
+    )
 }
 
 @Composable

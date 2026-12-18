@@ -10,6 +10,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,7 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 
 internal val DisplaySheetEdge = 16.dp
 private val SheetBlockGap = 8.dp
@@ -110,6 +112,7 @@ private fun SwitchItem(
 ) {
     ListItem(
         checked = item.isChecked,
+        contentPadding = rowPadding(),
         onCheckedChange = item.onCheckedChange,
         enabled = item.isEnabled,
         shapes = shapes,
@@ -138,6 +141,7 @@ private fun MenuItem(
     Column {
         ListItem(
             onClick = { isExpanded = !isExpanded },
+            contentPadding = rowPadding(),
             shapes = shapes,
             colors = ListItemDefaults.segmentedColors(),
             supportingContent = { Text(item.options.getOrElse(item.selected) { "" }, maxLines = 1) },
@@ -152,6 +156,8 @@ private fun MenuItem(
             enter = expandVertically(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
             exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
         ) {
+            val choiceHeight = (LocalTachiSpacing.current.rowHeight - 8.dp).coerceAtLeast(MinChoiceHeight)
+
             Column(modifier = Modifier.selectableGroup()) {
                 item.options.forEachIndexed { index, option ->
                     val pick = {
@@ -163,7 +169,7 @@ private fun MenuItem(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = TachiTokens.TouchTarget)
+                                .heightIn(min = choiceHeight)
                                 .selectable(selected = index == item.selected, role = Role.RadioButton, onClick = pick)
                                 .padding(horizontal = DisplaySheetEdge),
                         verticalAlignment = Alignment.CenterVertically,
@@ -282,3 +288,12 @@ internal fun LibrarySheetSection(
                 .semantics { heading() },
     )
 }
+
+private val MinChoiceHeight = 40.dp
+private val ItemEdge = 16.dp
+
+// The row padding follows the app density, so the sheets pack tighter in Comfortable and Compact.
+@Composable
+@ReadOnlyComposable
+private fun rowPadding(): PaddingValues =
+    PaddingValues(horizontal = ItemEdge, vertical = LocalTachiSpacing.current.itemVertical)

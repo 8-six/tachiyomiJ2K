@@ -144,7 +144,7 @@ internal class DefaultGeneralPreferences(
 
     override fun mangaSuggestions(): Preference<Int> = store.getInt("manga_suggestions", 1)
 
-    override fun uiDensity(): Preference<Int> = store.getInt("ui_density", 0)
+    override fun uiDensity(): Preference<Int> = store.getInt("ui_density", 1)
 
     override fun cornerStyle(): Preference<Int> = store.getInt("ui_corner_style", 0)
 

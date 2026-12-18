@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
@@ -40,7 +41,6 @@ import kotlinx.coroutines.launch
 const val LIBRARY_GROUPING_SHEET_TAG = "library_grouping_sheet"
 
 private val SheetEdge = 16.dp
-private val RowHeight = 56.dp
 private val IconSize = 24.dp
 
 /**
@@ -138,7 +138,7 @@ private fun GroupingRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = RowHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .clip(MaterialTheme.shapes.extraLarge)
                 .background(background)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)

@@ -383,7 +383,7 @@ fun j2kParityEntries(expectedThemeDefault: String): List<ParityEntry> =
         ParityEntry("global_search_source_category", ParityType.STRING, "") { it.globalSearchSourceCategory() },
         ParityEntry("browse_source_category", ParityType.STRING, "") { it.browseSourceCategory() },
         ParityEntry("manga_suggestions", ParityType.INT, 1) { it.mangaSuggestions() },
-        ParityEntry("ui_density", ParityType.INT, 0) { it.uiDensity() },
+        ParityEntry("ui_density", ParityType.INT, 1) { it.uiDensity() },
         ParityEntry("ui_corner_style", ParityType.INT, 0) { it.cornerStyle() },
         ParityEntry("ui_color_contrast", ParityType.INT, 0) { it.colorContrast() },
         ParityEntry("ui_app_font", ParityType.INT, 0) { it.appFont() },

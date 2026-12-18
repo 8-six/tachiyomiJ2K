@@ -12,6 +12,11 @@ private val BaseLarge = 24.dp
 private val BaseRowVertical = 12.dp
 private val BaseGridGap = 8.dp
 
+// A list row is 56 dp at full size, 48 dp at the middle step and 40 dp at the smallest.
+private val RowHeightFloor = 24.dp
+private val RowHeightSpan = 32.dp
+private val BaseItemVertical = 10.dp
+
 @Immutable
 data class TachiSpacing(
     val extraSmall: Dp,
@@ -20,6 +25,8 @@ data class TachiSpacing(
     val large: Dp,
     val rowVertical: Dp,
     val gridGap: Dp,
+    val rowHeight: Dp,
+    val itemVertical: Dp,
 ) {
     companion object {
         fun forDensity(density: ThemeDensity): TachiSpacing {
@@ -32,6 +39,8 @@ data class TachiSpacing(
                 large = BaseLarge * scale,
                 rowVertical = BaseRowVertical * scale,
                 gridGap = BaseGridGap * scale,
+                rowHeight = RowHeightFloor + RowHeightSpan * scale,
+                itemVertical = BaseItemVertical * scale,
             )
         }
     }

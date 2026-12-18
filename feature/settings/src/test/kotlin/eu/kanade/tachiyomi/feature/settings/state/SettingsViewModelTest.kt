@@ -73,7 +73,7 @@ class SettingsViewModelTest {
         assertEquals(ThemeContrast.STANDARD, state.contrast)
         assertEquals(ThemeCorners.ROUNDED, state.corners)
         assertEquals(ThemeFont.SYSTEM, state.font)
-        assertEquals(ThemeDensity.SPACIOUS, state.density)
+        assertEquals(ThemeDensity.COMFORTABLE, state.density)
         assertFalse(state.isReduceMotion)
     }
 

@@ -3071,6 +3071,14 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: at 360 dp tall the title and the card took most of the screen (audit F2).
 - **Risk**: none.
 
+### D-249 The default density is Comfortable, and the sheets follow it
+
+- **J2K**: `ui_density` defaults to 0, the roomiest step, and the Library sheets ignore it.
+- **Tachi**: it defaults to 1, the middle step. The steps are named Material, Comfortable and Compact. The sort,
+  group and display sheets size their rows from the density.
+- **Why**: the sort and group sheets spent too much height on each row.
+- **Risk**: a backup without the key restores Comfortable, not the roomiest step.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

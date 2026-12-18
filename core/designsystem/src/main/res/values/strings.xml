@@ -37,7 +37,7 @@
     <string name="font_rounded">Rounded</string>
     <string name="font_serif">Serif</string>
     <string name="ui_density">Density</string>
-    <string name="ui_density_spacious">Spacious</string>
+    <string name="ui_density_spacious">Material</string>
     <string name="ui_density_comfortable">Comfortable</string>
     <string name="ui_density_compact">Compact</string>
     <string name="reduce_motion">Reduce motion</string>

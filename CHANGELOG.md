@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The density setting defaults to Comfortable, its roomiest step is named Material, and the Library sort, group and
+  display sheets pack their rows by it.
 - Library category headers swipe right to refresh and left to edit categories. The selection count rolls, icon buttons
   show a tooltip on long press, the snackbar rides above the filter drawer, and the selector lists item counts. The big title folds in any short window.
 - The library search card centers its content and swaps its icon and hint with a short fade. A cover shows a

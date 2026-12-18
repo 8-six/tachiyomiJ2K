@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
@@ -42,7 +43,6 @@ import eu.kanade.tachiyomi.feature.library.state.isArrowDown
 const val LIBRARY_SORT_SHEET_TAG = "library_sort_sheet"
 
 private val SheetEdge = 16.dp
-private val RowHeight = 56.dp
 private val IconSize = 24.dp
 
 /** The sorts the J2K header sheet offers, in its order, with the sorts this app adds at the end. */
@@ -136,7 +136,7 @@ private fun SortRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = RowHeight)
+                .heightIn(min = LocalTachiSpacing.current.rowHeight)
                 .clip(MaterialTheme.shapes.extraLarge)
                 .background(background)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)

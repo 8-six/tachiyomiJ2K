@@ -9,4 +9,7 @@ sealed interface SettingsAdvancedEvent {
     data object ClearWebViewDismissed : SettingsAdvancedEvent
 
     data object ResultShown : SettingsAdvancedEvent
+
+    /** The Clear database row; the screen hands it to navigation. */
+    data object ClearDatabaseOpened : SettingsAdvancedEvent
 }

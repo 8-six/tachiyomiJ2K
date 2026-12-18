@@ -50,6 +50,7 @@ fun SettingsScreen(
     about: @Composable (Modifier) -> Unit = {},
     advanced: SettingsAdvancedUiState = SettingsAdvancedUiState(),
     onAdvancedEvent: (SettingsAdvancedEvent) -> Unit = {},
+    onClearDatabase: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent =
@@ -168,7 +169,16 @@ fun SettingsScreen(
                 onBack = onBack,
                 modifier = modifier,
                 state = advanced,
-                onEvent = onAdvancedEvent,
+                onEvent = { event ->
+                    // Opening Clear database is navigation, which the app owns; the rest goes to the ViewModel.
+                    if (event ==
+                        SettingsAdvancedEvent.ClearDatabaseOpened
+                    ) {
+                        onClearDatabase()
+                    } else {
+                        onAdvancedEvent(event)
+                    }
+                },
             )
         }
 

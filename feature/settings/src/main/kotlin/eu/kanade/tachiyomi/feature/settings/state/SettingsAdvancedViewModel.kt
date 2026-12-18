@@ -32,6 +32,9 @@ class SettingsAdvancedViewModel(
                 clearWebView()
             }
 
+            // Navigation, handled by the screen.
+            SettingsAdvancedEvent.ClearDatabaseOpened -> {}
+
             SettingsAdvancedEvent.ResultShown -> {
                 _state.update { state -> state.copy(isWebViewCleared = null) }
             }

@@ -72,6 +72,11 @@ fun SettingsAdvancedContent(
                 onClick = onImportLegacy,
             )
             SettingsSectionRow(
+                titleRes = R.string.clear_database,
+                summaryRes = R.string.clear_database_summary,
+                onClick = { onEvent(SettingsAdvancedEvent.ClearDatabaseOpened) },
+            )
+            SettingsSectionRow(
                 titleRes = R.string.clear_webview_data,
                 summaryRes = R.string.clear_webview_data_summary,
                 onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewRequested) },

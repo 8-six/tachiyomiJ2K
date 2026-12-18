@@ -20,6 +20,7 @@ data class SettingsUiState(
     val isSeriesInShortcuts: Boolean = true,
     val isSourcesInShortcuts: Boolean = true,
     val isChapterOpenedFromShortcuts: Boolean = true,
+    val isNotificationContentHidden: Boolean = false,
     val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isBottomNavAutoHideEnabled: Boolean = true,
     val navLabels: Int = 0,
@@ -101,6 +102,7 @@ private fun SettingsUiState.reduceGeneral(event: SettingsEvent.General): Setting
         is SettingsEvent.SeriesShortcutsChanged -> copy(isSeriesInShortcuts = event.isEnabled)
         is SettingsEvent.SourcesShortcutsChanged -> copy(isSourcesInShortcuts = event.isEnabled)
         is SettingsEvent.ChapterShortcutsChanged -> copy(isChapterOpenedFromShortcuts = event.isEnabled)
+        is SettingsEvent.HideNotificationContentChanged -> copy(isNotificationContentHidden = event.isEnabled)
     }
 
 private fun SettingsUiState.reduceNavigation(event: SettingsEvent.Navigation): SettingsUiState =

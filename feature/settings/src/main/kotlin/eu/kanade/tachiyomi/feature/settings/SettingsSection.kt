@@ -9,5 +9,7 @@ enum class SettingsSection {
     DOWNLOADS,
     BROWSE,
     TRACKING,
+    SECURITY,
     ADVANCED,
+    ABOUT,
 }

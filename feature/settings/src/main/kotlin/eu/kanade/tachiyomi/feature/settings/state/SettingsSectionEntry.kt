@@ -14,7 +14,7 @@ data class SettingsSectionEntry(
     @StringRes val summaryRes: Int,
 )
 
-// J2K's main page groups, without the sections Tachi has not ported yet (Backup, Security and About).
+// J2K's main page groups, in J2K's order.
 val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
     listOf(
         listOf(
@@ -30,6 +30,8 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 titleRes = R.string.settings_appearance,
                 summaryRes = R.string.settings_appearance_summary,
             ),
+        ),
+        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.LIBRARY,
                 iconRes = R.drawable.ic_library_outline_24dp,
@@ -48,8 +50,6 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 titleRes = R.string.downloads,
                 summaryRes = R.string.settings_downloads_summary,
             ),
-        ),
-        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.BROWSE,
                 iconRes = R.drawable.ic_browse_outline_24dp,
@@ -65,10 +65,24 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
         ),
         listOf(
             SettingsSectionEntry(
+                section = SettingsSection.SECURITY,
+                iconRes = R.drawable.ic_security_24dp,
+                titleRes = R.string.settings_security,
+                summaryRes = R.string.settings_security_summary,
+            ),
+            SettingsSectionEntry(
                 section = SettingsSection.ADVANCED,
                 iconRes = R.drawable.ic_code_24dp,
                 titleRes = R.string.settings_advanced,
                 summaryRes = R.string.settings_advanced_summary,
+            ),
+        ),
+        listOf(
+            SettingsSectionEntry(
+                section = SettingsSection.ABOUT,
+                iconRes = R.drawable.ic_info_outline_24dp,
+                titleRes = R.string.settings_about,
+                summaryRes = R.string.settings_about_summary,
             ),
         ),
     )

@@ -346,4 +346,10 @@
     <string name="show_in_sources_and_extensions">Mostrar nas listas de fontes e extensões</string>
     <string name="requires_app_restart">Requer o reinício do aplicativo para ter efeito</string>
     <string name="does_not_prevent_unofficial_nsfw">Isso não impede que extensões não oficiais ou sinalizadas de maneira incorreta apresentem conteúdo NSFW (+18) no aplicativo.</string>
+    <string name="settings_security">Segurança e privacidade</string>
+    <string name="settings_security_summary">Conteúdo das notificações</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_about_summary">Versão, atualizações, licenças</string>
+    <string name="hide_notification_content">Esconder o conteúdo das notificações</string>
+    <string name="hide_notification_content_summary">Esconde os nomes das obras e capítulos nas notificações de atualização e download</string>
 </resources>

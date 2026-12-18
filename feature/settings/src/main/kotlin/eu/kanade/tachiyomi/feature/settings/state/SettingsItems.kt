@@ -231,6 +231,14 @@ object SettingsItems {
             categoryRes = R.string.settings_extensions,
         )
 
+    val hideNotificationContent =
+        SettingsItem(
+            key = PreferenceKeys.HIDE_NOTIFICATION_CONTENT,
+            section = SettingsSection.SECURITY,
+            titleRes = R.string.hide_notification_content,
+            summaryRes = R.string.hide_notification_content_summary,
+        )
+
     // Search opens the Advanced page for it; that page does not highlight rows.
     val importLegacy =
         SettingsItem(
@@ -300,7 +308,8 @@ object SettingsItems {
             updateEntryRestrictions,
             updateCategories,
             refreshCovers,
-        ) + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all + browseItems + importLegacy
+        ) + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all + browseItems +
+            hideNotificationContent + importLegacy
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> =

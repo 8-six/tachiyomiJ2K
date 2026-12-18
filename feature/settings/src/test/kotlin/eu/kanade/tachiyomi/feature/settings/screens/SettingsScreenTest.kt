@@ -94,6 +94,46 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun `main screen opens security and about after advanced, as J2K orders them`() {
+        val sections = mutableListOf<SettingsSection>()
+
+        show(section = SettingsSection.MAIN, onSectionSelect = { section, _ -> sections += section })
+
+        composeRule.onNodeWithText(string(R.string.settings_security)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.settings_about)).performScrollTo().performClick()
+
+        assertEquals(listOf(SettingsSection.SECURITY, SettingsSection.ABOUT), sections)
+    }
+
+    @Test
+    fun `security page writes hide notification content`() {
+        show(section = SettingsSection.SECURITY)
+
+        composeRule.onNodeWithText(string(R.string.hide_notification_content)).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(preferences.hideNotificationContent().get())
+    }
+
+    @Test
+    fun `about section shows the page the app hands in`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsScreen(
+                    section = SettingsSection.ABOUT,
+                    viewModel = newViewModel(),
+                    onSectionSelect = { _, _ -> },
+                    onImportLegacy = {},
+                    onBack = {},
+                    about = { Text("about page") },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("about page").assertIsDisplayed()
+    }
+
+    @Test
     fun `search finds a row with its breadcrumb and opens it`() {
         val opened = mutableListOf<Pair<SettingsSection, String?>>()
 
@@ -365,7 +405,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).performScrollTo().assertIsDisplayed()
     }
 
     @Test

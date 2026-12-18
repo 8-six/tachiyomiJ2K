@@ -18,9 +18,9 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
 /**
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
- * that key comes back here as [highlightKey]. The tracking page comes from the app, which takes it from
- * :feature:tracking, [onEditCategories] opens the app's Edit categories and [onDownloadLocation] its download
- * storage page, which picks the folder.
+ * that key comes back here as [highlightKey]. The app hands in the tracking page from :feature:tracking and
+ * [about] from :feature:more; [onEditCategories] opens the app's Edit categories and [onDownloadLocation] its
+ * download storage page, which picks the folder.
  */
 @Suppress("LongParameterList", "LongMethod") // Section, state, navigation, search hit, app pages; one branch each.
 @Composable
@@ -35,6 +35,7 @@ fun SettingsScreen(
     onEditCategories: () -> Unit = {},
     onDownloadLocation: () -> Unit = {},
     tracking: @Composable (Modifier) -> Unit = {},
+    about: @Composable (Modifier) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent =
@@ -119,12 +120,26 @@ fun SettingsScreen(
             tracking(modifier)
         }
 
+        SettingsSection.SECURITY -> {
+            SettingsSecurityContent(
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
+            )
+        }
+
         SettingsSection.ADVANCED -> {
             SettingsAdvancedContent(
                 onImportLegacy = onImportLegacy,
                 onBack = onBack,
                 modifier = modifier,
             )
+        }
+
+        SettingsSection.ABOUT -> {
+            about(modifier)
         }
     }
 }

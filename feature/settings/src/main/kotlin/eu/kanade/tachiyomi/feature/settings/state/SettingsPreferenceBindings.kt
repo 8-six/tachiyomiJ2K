@@ -38,6 +38,7 @@ internal class SettingsPreferenceBindings(
                 showSeriesInShortcuts(),
                 showSourcesInShortcuts(),
                 openChapterInShortcuts(),
+                hideNotificationContent(),
                 novelsTab(),
                 hideBottomNavOnScroll(),
                 navLabels(),
@@ -82,6 +83,7 @@ internal class SettingsPreferenceBindings(
                 isSeriesInShortcuts = showSeriesInShortcuts().get(),
                 isSourcesInShortcuts = showSourcesInShortcuts().get(),
                 isChapterOpenedFromShortcuts = openChapterInShortcuts().get(),
+                isNotificationContentHidden = hideNotificationContent().get(),
                 novelsTab = novelsTab().get(),
                 isBottomNavAutoHideEnabled = hideBottomNavOnScroll().get(),
                 navLabels = navLabels().get(),
@@ -167,13 +169,39 @@ internal class SettingsPreferenceBindings(
 
     private fun persistGeneral(event: SettingsEvent.General) {
         when (event) {
-            is SettingsEvent.StartingTabChanged -> preferences.startingTab().set(event.value)
-            is SettingsEvent.BackToStartChanged -> preferences.backReturnsToStart().set(event.isEnabled)
-            is SettingsEvent.AppLanguageChanged -> preferences.appLanguage().set(event.language.tag)
-            is SettingsEvent.DateFormatChanged -> preferences.dateFormatPreference().set(event.pattern)
-            is SettingsEvent.SeriesShortcutsChanged -> preferences.showSeriesInShortcuts().set(event.isEnabled)
-            is SettingsEvent.SourcesShortcutsChanged -> preferences.showSourcesInShortcuts().set(event.isEnabled)
-            is SettingsEvent.ChapterShortcutsChanged -> preferences.openChapterInShortcuts().set(event.isEnabled)
+            is SettingsEvent.StartingTabChanged -> {
+                preferences.startingTab().set(event.value)
+            }
+
+            is SettingsEvent.BackToStartChanged -> {
+                preferences.backReturnsToStart().set(event.isEnabled)
+            }
+
+            is SettingsEvent.AppLanguageChanged -> {
+                preferences.appLanguage().set(event.language.tag)
+            }
+
+            is SettingsEvent.DateFormatChanged -> {
+                preferences.dateFormatPreference().set(event.pattern)
+            }
+
+            is SettingsEvent.SeriesShortcutsChanged -> {
+                preferences.showSeriesInShortcuts().set(event.isEnabled)
+            }
+
+            is SettingsEvent.SourcesShortcutsChanged -> {
+                preferences.showSourcesInShortcuts().set(event.isEnabled)
+            }
+
+            is SettingsEvent.ChapterShortcutsChanged -> {
+                preferences.openChapterInShortcuts().set(event.isEnabled)
+            }
+
+            is SettingsEvent.HideNotificationContentChanged -> {
+                preferences
+                    .hideNotificationContent()
+                    .set(event.isEnabled)
+            }
         }
     }
 

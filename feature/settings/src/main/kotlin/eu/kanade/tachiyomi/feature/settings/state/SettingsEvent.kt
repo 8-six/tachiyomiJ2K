@@ -68,6 +68,11 @@ sealed interface SettingsEvent {
         val isEnabled: Boolean,
     ) : General
 
+    /** The Security page's row; the update and download notifiers read it. */
+    data class HideNotificationContentChanged(
+        val isEnabled: Boolean,
+    ) : General
+
     data class NovelsTabChanged(
         val value: Int,
     ) : Navigation

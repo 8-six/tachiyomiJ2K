@@ -2647,6 +2647,26 @@ WorkManager, notifications and the notified set are wired.
   (`3656f65bf`, `ExtensionAbiContractTest`).
 - **Risk**: devices on Android 8 and 9 cannot run Tachi.
 
+### D-187 Suggestions row placement and errors
+
+- **J2K**: suggestions sit in the details header, hide on error and keep a three-day disk cache.
+- **Tachi**: the row sits between the chapter count and the chapters, shows the error with Retry and
+  caches in memory only; at most 3 searches and 30 works per open.
+- **Risk**: one more source search per session for each opened work.
+
+### D-188 Manga reader colour filter lists all blend modes
+
+- **J2K**: the colour filter sheet offers three blend modes, in a separate filter tab.
+- **Tachi**: all six blend modes are listed, the filter is a section of the single reader sheet, and
+  the page number is drawn above the overlay.
+- **Risk**: none known; the stored values are the same.
+
+### D-189 Tracker details relevance steps
+
+- **J2K**: one shared tracker details screen with a relevance slider.
+- **Tachi**: the same shared screen; relevance is a list of 10% steps.
+- **Risk**: none; the stored value keeps J2K's range.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

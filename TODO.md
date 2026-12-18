@@ -28,7 +28,7 @@ tarefas antigas continuam no apêndice, como referência.
 - **Contagem para o owner:** unidades prontas sobre o total (tabela abaixo). As 18 tarefas antigas
   verificadas e as partes antigas já prontas contam como unidades feitas.
 
-## Feito (33 unidades)
+## Feito (36 unidades)
 
 | Unidade | O que cobre                                                                               | Estado                   |
 | ------- | ----------------------------------------------------------------------------------------- | ------------------------ |
@@ -49,9 +49,12 @@ tarefas antigas continuam no apêndice, como referência.
 | E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                   | pronto                   |
 | S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                      | pronto                   |
 | T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                      | pronto                   |
-| N1      | Migração por obra e em lote, com flags, confirmação e relatório                           | integrado, aguardando CI |
-| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado | integrado, aguardando CI |
-| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos   | integrado, aguardando CI |
+| N1      | Migração por obra e em lote, com flags, confirmação e relatório                           | pronto                   |
+| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado | pronto                   |
+| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos   | pronto                   |
+| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                              | integrado, aguardando CI |
+| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR              | integrado, aguardando CI |
+| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)               | integrado, aguardando CI |
 
 ## Blocos (27 a fazer)
 
@@ -59,12 +62,12 @@ tarefas antigas continuam no apêndice, como referência.
 | ----- | ------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------- |
 | R1b   | Leitor mangá  | §4.5.1            | Webtoon com página dupla, inversão e corte; margens e espaço no painel; smart fit; slider ciente de páginas duplas                                       | C3                          | pendente                |
 | R4b   | Leitor novel  | §4.5.2            | Seleção e destaques no modo paginado; títulos no sumário (depois de R5); destaques sobrepostos                                                           | C4                          | pendente                |
-| R2    | Leitor mangá  | §4.5.1            | Brilho, filtro de cor, presets, cinza, inversão, nitidez, LUT `.cube`, HDR                                                                               | C3                          | pendente                |
+| R2b   | Leitor mangá  | §4.5.1            | Nitidez, LUT `.cube`, presets de cor e contraste                                                                                                         | C3                          | pendente                |
 | R3    | Leitor mangá  | §4.5.1, §6.2      | Auto-scroll, auto-flip, salvar e compartilhar página, flash de transição                                                                                 | C3                          | pendente                |
 | R5    | Leitor novel  | §4.5.2            | Blocos (imagens, tabelas, ruby, vertical), ilustrações, links                                                                                            | C4                          | pendente                |
 | R6    | Leitor novel  | §4.5.2            | Auto-scroll, fontes importadas, biônico, hifenização, parágrafos, temas salvos, teclas, orientação, tela cheia, cache de layout, `pages_left`, incógnito | C4                          | pendente                |
-| M1    | Detalhes      | §4.4              | Sugestões e recomendadas nos Detalhes                                                                                                                    | C2                          | pendente                |
-| T2    | Trackers      | §4.10, §4.9       | Detalhes do tracker (`TrackPreferences`) e recomendações                                                                                                 | E2                          | pendente                |
+| M1b   | Detalhes      | §4.4              | Recomendadas por tracker, relações, tela de sugestões, chave no painel de ordem, marca "na biblioteca"                                                   | C2                          | pendente                |
+| T2b   | Trackers      | §4.10, §4.9       | Ordem de trackers e de títulos, seção MangaBaka, sync de metadados usando os ajustes, UI de recomendações (com M1b)                                      | E2                          | pendente                |
 | R7    | Conteúdo      | §6.2, §6.3, §5.3  | Conteúdo do leitor: offline primeiro, EPUB local, script de plugin, erros tipados, prefetch                                                              | C5                          | pendente                |
 | R8    | Conteúdo      | §6.3, §4.4        | Exportar EPUB dos Detalhes, EPUB como livro ou quadrinho, leitura offline integrada                                                                      | C8                          | pendente (depois de R7) |
 | N2    | Fontes        | §6.4              | `MergedSource` no backend: capítulos, atualizações, backup, sem órfãos                                                                                   | D6b                         | pendente                |
@@ -85,8 +88,7 @@ tarefas antigas continuam no apêndice, como referência.
 | Q1    | Fechamento    | §10               | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                              | F4                          | pendente (por último)   |
 | Q2    | Fechamento    | §10.3, §13.3      | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                                | F5 e os aparelhos pendentes | pendente (por último)   |
 
-Próximo lote: T1, S1 e N1 (já adiantados). Depois R1, R4 e M1; em seguida R2, R5 e T2; e assim por
-diante, uma trilha livre por ajudante.
+Próximo lote: R3, R5 e S2; depois R1b, N2 e R7; e assim por diante, uma trilha livre por ajudante.
 
 ## Detalhe dos blocos
 

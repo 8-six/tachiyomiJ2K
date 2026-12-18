@@ -28,9 +28,9 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 - Plano em blocos (2026-12-17): o owner pediu para refazer as tarefas só a partir da SPEC, na ordem
   mais rápida. Primeiro os blocos adiantados, depois os restos de tarefas meio feitas, depois o
   resto por trilha livre; nada fica meio feito na PR.
-- Resumo para o owner a cada ~30 minutos de trabalho, com a primeira linha "X de 58 unidades
-  prontas" e o % que falta, uma tabela Bloco | Estado | Detalhe (com os ajudantes rodando) e uma
-  tabela Trilha | Ainda por fazer.
+- Resumo para o owner a cada ~30 minutos de trabalho, com a primeira linha "X de N unidades prontas"
+  e o % que falta, uma tabela Bloco | Estado | Detalhe (com os ajudantes rodando) e uma tabela
+  Trilha | Ainda por fazer.
 - B6 (marco da Fase B) fechou só com o CI verde da PR. A validação no Moto G53 de B2–B5 fica
   pendente por decisão do owner, e nada é publicado em `next` sem pedido explícito dele.
 - Limite de tamanho do APK (`tachi.apkSizeBudgetKiB`): 65.536 KiB (64 MiB), definido pelo owner em
@@ -41,10 +41,10 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 O `TODO.md` foi refeito em 2026-12-17 a pedido do owner: o plano por fases (A1–F5) virou blocos por
 módulo que fecham inteiros e entram na PR um a um, sem ordem de fases. A validação no Moto G53 de
 todos os blocos fica junta no bloco `Q2` (por decisão do owner ao fechar B6 só com o CI). Contagem
-para o owner: 33 de 60 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
+para o owner: 36 de 63 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
 
-Nenhum bloco fica só em branch local: T1, S1, N1, R1 e R4 já estão na PR. O que sobrou de R1 e R4
-virou os blocos R1b e R4b.
+Nenhum bloco fica só em branch local: T1, S1, N1, R1, R4, M1, R2 e T2 já estão na PR. O que sobrou
+de R1, R4, M1, R2 e T2 virou os blocos R1b, R4b, M1b, R2b e T2b.
 
 Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
 de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira bloco novo. Regras em
@@ -65,5 +65,5 @@ de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira b
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-183. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-189. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

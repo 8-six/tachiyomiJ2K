@@ -28,6 +28,14 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: long-press to select text, then copy it, highlight it in four colours or add a note;
   a list of highlights and notes per work that jumps to each passage and exports to Markdown; search
   in the chapter ignoring case and accents; and a contents sheet that opens any chapter.
+- Suggestions on the details screen: a row between the chapter count and the chapters shows up to 30
+  works found by searching the work's own source, loaded only when the row is reached, with Retry
+  when the search fails. The manga suggestions setting turns it off.
+- Manga reader colour: brightness from -75 to 100 (a dim layer below zero), a colour filter with six
+  blend modes and its own colour sliders, grayscale and invert, all in the reader sheet, and an HDR
+  pages toggle on Android 14 and newer.
+- Tracker details: Settings > Tracking opens J2K's tracker details screen (syncing, cover, tags and
+  titles), stored under J2K's keys.
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never

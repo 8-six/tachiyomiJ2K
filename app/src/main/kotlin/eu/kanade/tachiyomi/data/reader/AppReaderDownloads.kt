@@ -25,7 +25,8 @@ import kotlinx.coroutines.launch
 /**
  * J2K's "Remove after read" for both readers: once a chapter is read, the downloaded chapter `remove_after_read_slots`
  * behind it in reading order goes (the read one itself at 0), unless the work sits in an excluded category or the
- * chapter is bookmarked and bookmarked chapters are kept.
+ * chapter is bookmarked and bookmarked chapters are kept. Opening a chapter runs J2K's "Download ahead"
+ * (`auto_download_while_reading`) through the same download queue.
  */
 @Inject
 @ContributesBinding(AppScope::class)
@@ -43,6 +44,47 @@ class AppReaderDownloads(
         val slots = preferences.removeAfterReadSlots().get()
 
         if (slots >= 0) scope.launch { removeAfterRead(key = key, chapterPath = chapterPath, slots = slots) }
+    }
+
+    override fun chapterOpened(
+        key: WorkKey,
+        chapterPath: String,
+    ) {
+        val ahead = preferences.autoDownloadWhileReading().get()
+
+        if (ahead > 0) scope.launch { downloadAhead(key = key, chapterPath = chapterPath, ahead = ahead) }
+    }
+
+    private suspend fun downloadAhead(
+        key: WorkKey,
+        chapterPath: String,
+        ahead: Int,
+    ) {
+        val stored = library.getWork(key) ?: return
+        val order = orderedChapters(stored.chapters)
+        val chapters = order.associateWith { chapter -> RecentsDownloadChapter(work = key, chapterPath = chapter.path) }
+        val states = downloads.states(chapters.values.toSet()).first()
+        val targets =
+            downloadAheadChapters(
+                readingOrder = order,
+                openChapterPath = chapterPath,
+                isFavorite = stored.work.isFavorite,
+                chaptersAhead = ahead,
+                // A chapter the queue cannot download is left out of the states and so never queued.
+                isDownloaded = { chapter ->
+                    states[chapters.getValue(chapter)]?.status != RecentsDownloadStatus.NOT_DOWNLOADED
+                },
+            )
+
+        targets.forEach { chapter ->
+            downloads
+                .run(
+                    RecentsDownloadRequest(
+                        chapter = chapters.getValue(chapter),
+                        action = RecentsDownloadAction.DOWNLOAD,
+                    ),
+                )
+        }
     }
 
     private suspend fun removeAfterRead(

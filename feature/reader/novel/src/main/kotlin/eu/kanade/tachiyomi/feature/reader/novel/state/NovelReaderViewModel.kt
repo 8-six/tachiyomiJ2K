@@ -56,6 +56,7 @@ class NovelReaderViewModel(
             exitProgress = services.exitProgress,
             scope = viewModelScope,
             onRead = { chapterPath -> services.downloads.chapterRead(key = key, chapterPath = chapterPath) },
+            onOpen = { chapterPath -> services.downloads.chapterOpened(key = key, chapterPath = chapterPath) },
         )
     private var session: ReadingSession? = null
     private val webViewRetry = WebViewReturnRetry()

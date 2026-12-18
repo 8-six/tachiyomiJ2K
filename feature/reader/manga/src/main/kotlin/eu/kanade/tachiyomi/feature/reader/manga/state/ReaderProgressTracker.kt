@@ -13,7 +13,7 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * The open chapter's saved and shown positions, written through the recorder one save at a time. [onRead] hears of a
- * chapter whose stored state just turned read.
+ * chapter whose stored state just turned read, [onOpen] of each chapter the reader opens.
  */
 internal class ReaderProgressTracker(
     private val key: WorkKey,
@@ -21,6 +21,7 @@ internal class ReaderProgressTracker(
     private val exitProgress: ReaderExitProgress,
     private val scope: CoroutineScope,
     private val onRead: (chapterPath: String) -> Unit = {},
+    private val onOpen: (chapterPath: String) -> Unit = {},
 ) {
     private val mutex = Mutex()
     private var saved: ProgressSnapshot? = null
@@ -37,6 +38,7 @@ internal class ReaderProgressTracker(
         saved = ProgressSnapshot(chapterPath = chapter.path, position = chapter.position, isRead = chapter.isRead)
         candidate = snapshot(chapterPath = chapter.path, page = page)
         isAtEnd = false
+        onOpen(chapter.path)
     }
 
     fun record(

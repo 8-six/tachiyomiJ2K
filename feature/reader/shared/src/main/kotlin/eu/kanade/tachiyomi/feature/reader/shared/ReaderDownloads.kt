@@ -12,4 +12,12 @@ interface ReaderDownloads {
         key: WorkKey,
         chapterPath: String,
     )
+
+    /** [chapterPath] of [key] was just opened: J2K's "Download ahead" queues the unread chapters after it. */
+    fun chapterOpened(
+        key: WorkKey,
+        chapterPath: String,
+    ) {
+        // Nothing to queue unless the app downloads ahead.
+    }
 }

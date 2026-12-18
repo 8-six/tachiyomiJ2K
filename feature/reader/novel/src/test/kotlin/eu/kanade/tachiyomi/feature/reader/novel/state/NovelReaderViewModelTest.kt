@@ -111,16 +111,18 @@ class NovelReaderViewModelTest {
                         }
                     }
 
+                val downloads = RecordingReaderDownloads()
                 val viewModel =
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(library = library, content = content, downloads = downloads),
                     )
 
                 advanceUntilIdle()
 
                 assertEquals(listOf("/c1"), textRequests)
+                assertEquals(listOf("/c1"), downloads.opened)
                 assertEquals("Work", viewModel.state.value.title)
                 assertEquals("Chapter 1", viewModel.state.value.chapterTitle)
                 assertEquals("First chapter.", viewModel.state.value.text)
@@ -150,6 +152,8 @@ class NovelReaderViewModelTest {
                 assertEquals("Second chapter.", viewModel.state.value.text)
                 assertTrue(viewModel.state.value.hasPreviousChapter)
                 assertFalse(viewModel.state.value.hasNextChapter)
+                // Each opened chapter is reported, so the app can queue the chapters ahead of it.
+                assertEquals(listOf("/c1", "/c2"), downloads.opened)
             }
         }
 

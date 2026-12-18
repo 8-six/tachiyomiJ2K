@@ -15,8 +15,10 @@ import kotlinx.coroutines.sync.withLock
  * The shown offset of the open chapter and the stored progress of each chapter the session touched, written through
  * the recorder one save at a time. Stored progress is kept per chapter because the continuous reader can leave a
  * chapter while one of its saves still waits for the lock. [toStored] turns a shown offset into the stored one, and
- * [onRead] hears of a chapter whose stored state just turned read.
+ * [onRead] hears of a chapter whose stored state just turned read,
+ * [onOpen] of each chapter the reader opens.
  */
+@Suppress("LongParameterList") // The recorder's collaborators and the two download hooks of the reader.
 internal class NovelProgressTracker(
     private val key: WorkKey,
     private val toStored: (chapterPath: String, offset: Long) -> Long,
@@ -24,6 +26,7 @@ internal class NovelProgressTracker(
     private val exitProgress: ReaderExitProgress,
     private val scope: CoroutineScope,
     private val onRead: (chapterPath: String) -> Unit = {},
+    private val onOpen: (chapterPath: String) -> Unit = {},
 ) {
     private val mutex = Mutex()
     private val saved = mutableMapOf<String, ProgressSnapshot>()
@@ -41,6 +44,7 @@ internal class NovelProgressTracker(
 
         candidate = snapshot(chapterPath = chapter.path, offset = offset)
         isAtEnd = false
+        onOpen(chapter.path)
     }
 
     fun record(

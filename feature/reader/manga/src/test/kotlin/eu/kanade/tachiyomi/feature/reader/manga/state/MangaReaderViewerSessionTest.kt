@@ -228,6 +228,22 @@ class MangaReaderViewerSessionTest {
             assertEquals(emptyList<String>(), reread.read)
         }
 
+    @Test
+    fun `an opened chapter is reported for download ahead`() =
+        session(
+            chapters =
+                listOf(
+                    Seed(path = "/c1", title = "Chapter 1", number = 1.0),
+                    Seed(path = "/c2", title = "Chapter 2", number = 2.0),
+                ),
+        ) { fixture ->
+            val downloads = RecordingReaderDownloads()
+
+            fixture.open("/c1", downloads = downloads)
+
+            assertEquals(listOf("/c1"), downloads.opened)
+        }
+
     private data class Seed(
         val path: String,
         val title: String,

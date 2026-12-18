@@ -8,6 +8,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.data.ChapterRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.TrackingRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -16,10 +17,14 @@ import eu.kanade.tachiyomi.core.track.EnhancedSourceSettings
 import eu.kanade.tachiyomi.core.track.TrackCredentials
 import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsCache
 import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsRepository
+import eu.kanade.tachiyomi.core.track.metadata.TrackMetadataSync
+import eu.kanade.tachiyomi.core.track.metadata.trackerOrder
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.track.AppTrackers
+import eu.kanade.tachiyomi.data.track.MetadataLibraryTrackSync
+import eu.kanade.tachiyomi.data.track.MetadataTrackLinkListener
 import eu.kanade.tachiyomi.data.track.PreferenceTrackStore
 import eu.kanade.tachiyomi.data.track.PreferenceTrackSyncConditions
 import eu.kanade.tachiyomi.data.track.RegistryTrackerSources
@@ -29,8 +34,13 @@ import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
 import eu.kanade.tachiyomi.feature.tracking.TrackingIoDispatcher
+import eu.kanade.tachiyomi.feature.tracking.state.TrackLinkListener
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsPreferences
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginSessions
+import eu.kanade.tachiyomi.feature.tracking.state.mangaBakaOptions
+import eu.kanade.tachiyomi.feature.tracking.state.metadataOptions
+import eu.kanade.tachiyomi.feature.tracking.state.metadataSettings
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -68,6 +78,7 @@ object TrackingBindings {
                 (registry.get(sourceId) as? ConfigurableSource)?.run { getSourcePreferences().getString(key, null) }
             }
 
+        val details = TrackerDetailsPreferences(preferences)
         val services =
             AppTrackers.create(
                 credentials = TrackCredentials(PreferenceTrackStore(preferences)),
@@ -78,9 +89,19 @@ object TrackingBindings {
                         .dns(Dns.SYSTEM)
                         .build(),
                 sourceSettings = sourceSettings,
+                options =
+                    AppTrackers.Options(
+                        metadata = { details.read().metadataOptions() },
+                        mangaBaka = { details.read().mangaBakaOptions() },
+                    ),
             )
 
-        return TrackerCatalog(services = services, sources = RegistryTrackerSources(registry))
+        // The sheet lists trackers in the order details are taken from them (tracker details > Trackers used).
+        return TrackerCatalog(
+            services = services,
+            sources = RegistryTrackerSources(registry),
+            order = { details.read().metadataSettings().trackerOrder },
+        )
     }
 
     // One cache of the trackers' suggestions for the app; its answers last three days on disk.
@@ -98,6 +119,36 @@ object TrackingBindings {
             cache = TrackSuggestionsCache(application.cacheDir.toPath().resolve(SUGGESTIONS_CACHE)),
             ioDispatcher = dispatcher,
         )
+
+    // One sync for the app, so the anonymous trackers' title matches are cached once.
+    @Provides
+    @SingleIn(AppScope::class)
+    @Suppress("LongParameterList") // The sync's collaborators, each from the graph.
+    fun provideTrackMetadataSync(
+        catalog: TrackerCatalog,
+        preferences: Preferences,
+        library: LibraryRepository,
+        tracking: TrackingRepository,
+        editing: LibraryEditingRepository,
+        network: NetworkHelper,
+    ): TrackMetadataSync {
+        val details = TrackerDetailsPreferences(preferences)
+
+        return TrackMetadataSync(
+            trackers = catalog.services,
+            library = library,
+            tracking = tracking,
+            custom = editing.custom,
+            client = network.client,
+            settings = { details.read().metadataSettings() },
+        )
+    }
+
+    @Provides
+    fun provideTrackLinkListener(
+        metadata: TrackMetadataSync,
+        @ApplicationScope scope: CoroutineScope,
+    ): TrackLinkListener = MetadataTrackLinkListener(metadata = metadata, scope = scope)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -138,5 +189,8 @@ object TrackingBindings {
     fun provideTrackProgressSync(syncer: TrackSyncer): TrackProgressSync = syncer
 
     @Provides
-    fun provideLibraryTrackSync(syncer: TrackSyncer): LibraryTrackSync = syncer
+    fun provideLibraryTrackSync(
+        syncer: TrackSyncer,
+        metadata: TrackMetadataSync,
+    ): LibraryTrackSync = MetadataLibraryTrackSync(tracking = syncer, metadata = metadata)
 }

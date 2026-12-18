@@ -549,6 +549,7 @@ private fun noTrackingSheet(
                 library = library,
                 history = HistoryRepository(database, dispatcher),
                 tracking = TrackingRepository(database = database, ioDispatcher = dispatcher),
+                listener = { _, _ -> },
             ),
         ioDispatcher = dispatcher,
     )

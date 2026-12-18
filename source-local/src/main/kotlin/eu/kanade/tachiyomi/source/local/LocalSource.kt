@@ -101,6 +101,12 @@ class LocalSource(
     /** The file of the chapter, and the section of an EPUB novel chapter. Null when the file is gone. */
     fun resolve(chapter: SChapter): LocalChapterRef? = roots.resolveChapter(chapter.url)
 
+    /**
+     * Whether [manga] is read as a novel, its chapters being the sections of its EPUB books, as [getChapterList]
+     * decides. Reads the files, so it runs off the main thread.
+     */
+    fun isNovel(manga: SManga): Boolean = chapters.isNovel(manga)
+
     fun getMangaLang(manga: SManga): String = details.language(manga.url)
 
     /** Saves [manga] to the details file of its folder. False when the folder does not exist or is not writable. */

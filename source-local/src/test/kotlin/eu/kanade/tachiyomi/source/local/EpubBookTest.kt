@@ -97,6 +97,34 @@ class EpubBookTest {
     }
 
     @Test
+    fun `a short book with text and no images is a book`(
+        @TempDir directory: File,
+    ) {
+        val tiny = EpubBook.open(minimalEpub(File(directory, "tiny.epub")))
+
+        assertTrue(tiny?.use { it.isBook() } == true)
+    }
+
+    @Test
+    fun `a book as tools write it reads its percent-encoded sections in spine order`(
+        @TempDir directory: File,
+    ) {
+        val book = EpubBook.open(realWorldEpub(File(directory, "real.epub")))
+
+        book.use { opened ->
+            val sections = checkNotNull(opened).sections
+
+            assertEquals(listOf("Chapter 1", "Chapter 2", "Chapter 3"), sections.map { it.title })
+            assertTrue(opened.isBook())
+            sections.forEachIndexed { index, section ->
+                val text = checkNotNull(opened.readBytes(section.path)).decodeToString()
+
+                assertTrue(text.contains("Paragraph 25 of chapter ${index + 1}."))
+            }
+        }
+    }
+
+    @Test
     fun `images are listed in reading order`(
         @TempDir directory: File,
     ) {

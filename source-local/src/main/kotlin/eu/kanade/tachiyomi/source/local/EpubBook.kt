@@ -77,13 +77,19 @@ class EpubBook private constructor(
 
     /**
      * Whether the book is read as text: its sections hold text. A fixed-layout book, or one whose sections are only
-     * images, is a comic. Looks at up to [sample] sections.
+     * images, is a comic. A short book with text and no images is still a book: as a comic it would have no pages.
+     * Looks at up to [sample] sections.
      */
     fun isBook(sample: Int = SAMPLED_SECTIONS): Boolean {
         val checked = sections.take(sample)
-        val textLength = checked.sumOf { section -> readDocument(section.path)?.run { body().text().length } ?: 0 }
+        val documents = checked.mapNotNull { section -> readDocument(section.path) }
+        val textLength = documents.sumOf { document -> document.body().text().length }
+        val hasImages = documents.any { document -> imageSources(document).isNotEmpty() }
+        val isTextOnly = textLength > 0 && !hasImages
 
-        return !metadata.isFixedLayout && checked.isNotEmpty() && textLength / checked.size >= MIN_TEXT_PER_SECTION
+        return !metadata.isFixedLayout &&
+            checked.isNotEmpty() &&
+            (textLength / checked.size >= MIN_TEXT_PER_SECTION || isTextOnly)
     }
 
     /**

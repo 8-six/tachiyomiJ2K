@@ -284,6 +284,24 @@ class LocalSourceTest {
     }
 
     @Test
+    fun `a folder of EPUB books is a novel with one chapter per section`(
+        @TempDir root: File,
+    ) = runTest {
+        realWorldEpub(File(root, "Real/book.epub"))
+        minimalEpub(File(root, "Tiny/tiny.epub"))
+        writeZip(File(root, "Comic/1.cbz"), "1.png")
+        val source = source(root)
+        val chapters = source.getChapterList(manga("Real")).reversed()
+
+        assertTrue(source.isNovel(manga("Real")))
+        assertTrue(source.isNovel(manga("Tiny")))
+        assertFalse(source.isNovel(manga("Comic")))
+        assertEquals(listOf("Chapter 1", "Chapter 2", "Chapter 3"), chapters.map { it.name })
+        assertEquals("OEBPS/Text/chapter 1.xhtml", source.resolve(chapters.first())?.section)
+        assertEquals("OEBPS/c1.xhtml", source.resolve(source.getChapterList(manga("Tiny")).single())?.section)
+    }
+
+    @Test
     fun `a comic EPUB takes its chapter data from the package document`(
         @TempDir root: File,
     ) = runTest {

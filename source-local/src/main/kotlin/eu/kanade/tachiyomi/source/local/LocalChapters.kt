@@ -40,9 +40,9 @@ internal class LocalChapters(
             files.map { comicChapter(manga, it) }.sortedWith(order)
         }
 
-    private fun isNovel(
+    fun isNovel(
         manga: SManga,
-        files: List<LocalFile>,
+        files: List<LocalFile> = files(manga),
     ): Boolean = novelOverride(manga) ?: detectNovel(files)
 
     private fun detectNovel(files: List<LocalFile>): Boolean {

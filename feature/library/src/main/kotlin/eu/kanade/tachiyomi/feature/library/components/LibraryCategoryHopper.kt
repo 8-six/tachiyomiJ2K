@@ -65,6 +65,7 @@ internal fun LibraryCategoryHopper(
             isEnabled = sections.isPreviousEnabled,
             onClick = actions.onPrevious,
             onLongClick = actions.onPreviousLongPress,
+            longClickLabel = stringResource(R.string.library_hopper_to_start),
         )
 
         CategoryMenu(sections = sections, onJump = actions.onJump, onLongPress = actions.onCenterLongPress)
@@ -75,11 +76,13 @@ internal fun LibraryCategoryHopper(
             isEnabled = sections.isNextEnabled,
             onClick = actions.onNext,
             onLongClick = actions.onNextLongPress,
+            longClickLabel = stringResource(R.string.library_hopper_to_end),
         )
     }
 }
 
 // A tap steps one category; a long press goes to the very start or end, as in J2K.
+@Suppress("LongParameterList") // The icon, its two actions and their labels are separate inputs.
 @Composable
 private fun HopperButton(
     icon: ImageVector,
@@ -87,6 +90,7 @@ private fun HopperButton(
     isEnabled: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    longClickLabel: String,
 ) {
     Box(
         modifier =
@@ -97,6 +101,7 @@ private fun HopperButton(
                     enabled = isEnabled,
                     role = Role.Button,
                     onClick = onClick,
+                    onLongClickLabel = longClickLabel,
                     onLongClick = onLongClick,
                 ),
         contentAlignment = Alignment.Center,
@@ -129,6 +134,7 @@ private fun CategoryMenu(
                     .combinedClickable(
                         role = Role.Button,
                         onClick = { isExpanded = true },
+                        onLongClickLabel = stringResource(R.string.library_hopper_action),
                         onLongClick = onLongPress,
                     ),
             contentAlignment = Alignment.Center,
@@ -142,7 +148,7 @@ private fun CategoryMenu(
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             sections.titles.forEachIndexed { index, title ->
                 DropdownMenuItem(
-                    text = { Text(title) },
+                    text = { Text(sections.counts.getOrNull(index)?.let { count -> "$title ($count)" } ?: title) },
                     trailingIcon = {
                         if (index == sections.current) Icon(Icons.Default.Check, contentDescription = null)
                     },

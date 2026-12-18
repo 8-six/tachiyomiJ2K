@@ -31,6 +31,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -153,6 +154,8 @@ fun LibraryContent(
     val sortSheet = rememberLibrarySortSheetTarget()
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
     val pullState = rememberPullToRefreshState()
+    var drawerHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
 
     val refreshing =
         modifier.libraryPullToRefresh(
@@ -188,7 +191,9 @@ fun LibraryContent(
                 isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
             )
         },
-        snackbarHost = { SnackbarHost(moves.host) },
+        snackbarHost = {
+            SnackbarHost(moves.host, modifier = Modifier.padding(bottom = with(density) { drawerHeight.toDp() }))
+        },
         floatingActionButtonPosition =
             when (state.display.hopperGravity) {
                 0 -> FabPosition.Start
@@ -229,6 +234,7 @@ fun LibraryContent(
                     onSortClick = sortSheet::open,
                     onStageChange = { stage -> drawer = stage },
                     onSheetChange = { sheet -> shownSheet = sheet },
+                    onDrawerHeightChange = { height -> drawerHeight = height },
                 ),
             drawer = drawer,
             modifier = Modifier.padding(padding).fillMaxSize(),

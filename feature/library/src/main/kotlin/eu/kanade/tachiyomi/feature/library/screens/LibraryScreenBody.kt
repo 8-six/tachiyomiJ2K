@@ -73,6 +73,7 @@ internal fun LibraryScreenBody(
                 onStageChange = callbacks.onStageChange,
                 onSheetChange = callbacks.onSheetChange,
                 modifier = Modifier.align(Alignment.BottomCenter),
+                onHeightChange = callbacks.onDrawerHeightChange,
             )
         }
     }

@@ -11,6 +11,8 @@ internal data class LibraryHopperSections(
     val titles: List<String>,
     val headerIndexes: List<Int>,
     val current: Int,
+    // The entries of each section, or empty while the item counts are off.
+    val counts: List<Int> = emptyList(),
     val isPreviousEnabled: Boolean = current > 0,
     val isNextEnabled: Boolean = current < titles.lastIndex,
 )

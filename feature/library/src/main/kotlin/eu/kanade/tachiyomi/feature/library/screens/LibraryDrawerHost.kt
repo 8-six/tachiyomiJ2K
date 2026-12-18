@@ -36,6 +36,7 @@ internal fun LibraryFilterDrawerHost(
     onStageChange: (LibraryDrawerStage) -> Unit,
     onSheetChange: (LibrarySheet) -> Unit,
     modifier: Modifier = Modifier,
+    onHeightChange: (Int) -> Unit = {},
 ) {
     // One sheet at a time: a sheet takes the drawer's place, as in J2K.
     val openSheet = { sheet: LibrarySheet ->
@@ -55,5 +56,6 @@ internal fun LibraryFilterDrawerHost(
             ),
         onStageChange = onStageChange,
         modifier = modifier,
+        onHeightChange = onHeightChange,
     )
 }

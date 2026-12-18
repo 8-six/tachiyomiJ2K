@@ -135,6 +135,10 @@
     <string name="library_categories_show_current">Sempre mostrar a categoria atual</string>
     <string name="library_categories_show_current_summary">Mostra a categoria em vista sob a dica da busca.</string>
     <string name="library_display_hide_start_reading">Ocultar o botão de iniciar leitura</string>
+    <string name="library_swipe_refresh">Atualizar categoria</string>
+    <string name="library_hopper_to_start">Ir ao início</string>
+    <string name="library_hopper_to_end">Ir ao fim</string>
+    <string name="library_hopper_action">Executar a ação do seletor de categorias</string>
     <string name="library_start_reading">Iniciar leitura</string>
     <string name="library_categories_hide_update_button">Ocultar o botão de atualizar categoria</string>
     <string name="library_categories_empty_while_filtering">Mostrar categorias vazias enquanto filtra</string>

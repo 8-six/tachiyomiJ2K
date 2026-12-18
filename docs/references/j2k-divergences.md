@@ -3063,6 +3063,14 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner asked for it.
 - **Risk**: none, the pull to refresh and the section menu still update.
 
+### D-248 The big title folds in any window that is short
+
+- **J2K**: the big title folds only when the window is short and narrow.
+- **Tachi**: it folds whenever the window is under the short height, so a phone in landscape keeps the
+  search card alone instead of spending most of its height on the title.
+- **Why**: at 360 dp tall the title and the card took most of the screen (audit F2).
+- **Risk**: none.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

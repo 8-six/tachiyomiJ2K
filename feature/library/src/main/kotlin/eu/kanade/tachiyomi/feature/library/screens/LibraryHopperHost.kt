@@ -51,6 +51,11 @@ private fun rememberHopperSections(
         titles = sectionTitles,
         headerIndexes = headerIndexes,
         current = currentSection,
+        counts =
+            model.sections
+                .map { section -> section.entries.size }
+                .takeIf { model.display.isCategoryItemCountShown }
+                .orEmpty(),
     ).takeIf { hasEntries && headerIndexes.size > 1 }
 }
 
@@ -64,6 +69,11 @@ private fun singleCategoryHopper(
         titles = state.sections.map { section -> librarySectionTitle(section.key, section.title) },
         headerIndexes = state.sections.indices.toList(),
         current = current,
+        counts =
+            state.sections
+                .map { section -> section.entries.size }
+                .takeIf { state.display.isCategoryItemCountShown }
+                .orEmpty(),
     ).takeIf { state.hasEntries }
 
 @Suppress("UnstableCollections") // The sections come from the screen state and change with it.

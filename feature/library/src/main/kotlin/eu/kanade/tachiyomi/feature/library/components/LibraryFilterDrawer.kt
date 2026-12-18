@@ -36,12 +36,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -107,6 +109,7 @@ internal fun LibraryFilterDrawer(
     actions: LibraryFilterSheetActions,
     onStageChange: (LibraryDrawerStage) -> Unit,
     modifier: Modifier = Modifier,
+    onHeightChange: (Int) -> Unit = {},
 ) {
     // M3 keeps a sheet at no more than half the screen at rest; the content scrolls inside it.
     val maxHeight = rememberDrawerMaxHeight()
@@ -117,6 +120,9 @@ internal fun LibraryFilterDrawer(
         enter = libraryDrawerEnter(),
         exit = libraryDrawerExit(),
     ) {
+        // The snackbar rides above the drawer, so it never covers the drawer's actions.
+        DisposableEffect(onHeightChange) { onDispose { onHeightChange(0) } }
+
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             Surface(
                 modifier =
@@ -124,6 +130,7 @@ internal fun LibraryFilterDrawer(
                         .widthIn(max = LibrarySurfaceMaxWidth)
                         .fillMaxWidth()
                         .testTag(LIBRARY_FILTER_DRAWER_TAG)
+                        .onSizeChanged { size -> onHeightChange(size.height) }
                         .drawerSwipe(stage = stage, onStageChange = onStageChange),
                 shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
                 color = MaterialTheme.colorScheme.surfaceContainer,

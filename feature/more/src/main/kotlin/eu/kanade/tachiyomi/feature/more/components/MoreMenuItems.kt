@@ -2,10 +2,17 @@ package eu.kanade.tachiyomi.feature.more.components
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -21,6 +28,9 @@ import eu.kanade.tachiyomi.feature.more.screens.MoreActions
 import eu.kanade.tachiyomi.feature.more.state.MoreUiState
 
 private val MenuRowHeight = 56.dp
+private val QuickActionSize = 48.dp
+private val QuickRowEdge = 12.dp
+private val QuickRowGap = 8.dp
 
 const val MORE_MENU_INCOGNITO_TAG = "more_menu_incognito"
 const val MORE_MENU_SETTINGS_TAG = "more_menu_settings"
@@ -40,6 +50,39 @@ fun MoreMenuItems(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
+        // The most used destinations sit on top as round buttons, as the Chrome menu keeps its quick actions.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = QuickRowEdge, vertical = QuickRowGap),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            QuickAction(
+                icon = R.drawable.ic_more_settings_24dp,
+                title = R.string.more_settings,
+                tag = MORE_MENU_SETTINGS_TAG,
+            ) {
+                onDismiss()
+                actions.onSettingsClick()
+            }
+
+            QuickAction(
+                icon = R.drawable.ic_more_query_stats_24dp,
+                title = R.string.more_statistics,
+                tag = MORE_MENU_STATISTICS_TAG,
+            ) {
+                onDismiss()
+                actions.onStatisticsClick()
+            }
+
+            QuickAction(
+                icon = R.drawable.ic_more_help_outline_24dp,
+                title = R.string.more_help,
+                tag = MORE_MENU_HELP_TAG,
+            ) {
+                onDismiss()
+                actions.onHelpClick()
+            }
+        }
+
         DropdownMenuItem(
             text = {
                 Column {
@@ -58,25 +101,6 @@ fun MoreMenuItems(
         )
         TachiMenuDivider()
         MenuEntry(
-            icon = R.drawable.ic_more_settings_24dp,
-            title = R.string.more_settings,
-            tag = MORE_MENU_SETTINGS_TAG,
-            onClick = {
-                onDismiss()
-                actions.onSettingsClick()
-            },
-        )
-        MenuEntry(
-            icon = R.drawable.ic_more_query_stats_24dp,
-            title = R.string.more_statistics,
-            tag = MORE_MENU_STATISTICS_TAG,
-            onClick = {
-                onDismiss()
-                actions.onStatisticsClick()
-            },
-        )
-        TachiMenuDivider()
-        MenuEntry(
             icon = R.drawable.ic_more_info_outline_24dp,
             title = R.string.more_about,
             tag = MORE_MENU_ABOUT_TAG,
@@ -85,15 +109,26 @@ fun MoreMenuItems(
                 actions.onAboutClick()
             },
         )
-        MenuEntry(
-            icon = R.drawable.ic_more_help_outline_24dp,
-            title = R.string.more_help,
-            tag = MORE_MENU_HELP_TAG,
-            onClick = {
-                onDismiss()
-                actions.onHelpClick()
-            },
-        )
+    }
+}
+
+@Composable
+private fun QuickAction(
+    @DrawableRes icon: Int,
+    @StringRes title: Int,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(title)
+
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(QuickActionSize).testTag(tag),
+        colors =
+            IconButtonDefaults
+                .iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+    ) {
+        Icon(painter = painterResource(icon), contentDescription = label)
     }
 }
 

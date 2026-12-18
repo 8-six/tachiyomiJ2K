@@ -255,26 +255,36 @@ private class LibraryGridItems(
         val event = section.collapseEvent()
         val title = librarySectionTitle(section.key, section.title)
 
-        LibrarySectionHeader(
-            section = section,
-            isItemCountShown = display.isCategoryItemCountShown,
-            onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
-            onSortClick = onSortClick?.let { open -> { open(section) } },
-            onSelectClick =
-                { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
-                    .takeIf { model.isSelecting && !section.isCollapsed && section.entries.isNotEmpty() },
-            isSelected =
-                section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in model.selectedKeys },
-            // As in J2K, a lone section has no refresh: the pull already updates it.
-            onUpdateClick =
-                { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
-                    .takeIf {
-                        !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 &&
-                            !model.display.isCategoryUpdateButtonHidden
-                    },
-            isUpdating = section.isUpdatedBy(model.runningUpdate),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        val onUpdate =
+            { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
+                .takeIf { section.key != LibraryGroupKey.All && model.sections.size > 1 }
+
+        LibrarySwipeHeader(
+            isEnabled = !model.isSelecting,
+            onUpdate = onUpdate,
+            onEditCategories = { onEvent(LibraryEvent.EditCategoriesClicked) },
+        ) {
+            LibrarySectionHeader(
+                section = section,
+                isItemCountShown = display.isCategoryItemCountShown,
+                onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
+                onSortClick = onSortClick?.let { open -> { open(section) } },
+                onSelectClick =
+                    { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
+                        .takeIf { model.isSelecting && !section.isCollapsed && section.entries.isNotEmpty() },
+                isSelected =
+                    section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in model.selectedKeys },
+                // As in J2K, a lone section has no refresh: the pull already updates it.
+                onUpdateClick =
+                    { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
+                        .takeIf {
+                            !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 &&
+                                !model.display.isCategoryUpdateButtonHidden
+                        },
+                isUpdating = section.isUpdatedBy(model.runningUpdate),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 
     // Other entries slide to their new places during a drag; the dragged one follows the finger.

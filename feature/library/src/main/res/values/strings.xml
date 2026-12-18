@@ -130,6 +130,10 @@
     <string name="library_categories_show_current">Always show current category</string>
     <string name="library_categories_show_current_summary">Names the category in view under the search hint.</string>
     <string name="library_display_hide_start_reading">Hide the start reading button</string>
+    <string name="library_swipe_refresh">Refresh category</string>
+    <string name="library_hopper_to_start">Go to the start</string>
+    <string name="library_hopper_to_end">Go to the end</string>
+    <string name="library_hopper_action">Run the category selector action</string>
     <string name="library_start_reading">Start reading</string>
     <string name="library_categories_hide_update_button">Hide the category refresh button</string>
     <string name="library_categories_empty_while_filtering">Show empty categories while filtering</string>

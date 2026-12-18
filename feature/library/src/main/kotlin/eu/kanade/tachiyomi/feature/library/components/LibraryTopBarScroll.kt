@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
 private val ExtraSmallHeight = 600.dp
-private val ExtraSmallWidth = 720.dp
 
 /**
  * Whether the library shows J2K's large toolbar: the setting, except in short and narrow windows,
@@ -29,7 +28,7 @@ internal fun isLibraryLargeToolbar(isEnabled: Boolean): Boolean {
     // An unmeasured window (size zero) keeps the setting.
     val isExtraSmall =
         size != IntSize.Zero &&
-            with(density) { size.height.toDp() < ExtraSmallHeight && size.width.toDp() < ExtraSmallWidth }
+            with(density) { size.height.toDp() < ExtraSmallHeight }
 
     return isEnabled && !isExtraSmall
 }

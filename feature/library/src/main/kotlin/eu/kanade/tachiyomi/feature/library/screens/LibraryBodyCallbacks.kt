@@ -16,4 +16,5 @@ internal data class LibraryBodyCallbacks(
     val onSortClick: (LibrarySection) -> Unit,
     val onStageChange: (LibraryDrawerStage) -> Unit,
     val onSheetChange: (LibrarySheet) -> Unit,
+    val onDrawerHeightChange: (Int) -> Unit = {},
 )

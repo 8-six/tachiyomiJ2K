@@ -110,6 +110,12 @@ private fun OverflowMenu(
                 }
             }
 
+            actions.merge?.let { merge ->
+                MenuEntry(if (merge.isMerged) R.string.entry_merged_sources else R.string.entry_merge_with) {
+                    pick(merge.onClick)
+                }
+            }
+
             MenuEntry(R.string.entry_migrate) { pick(actions.onMigrate) }
         }
     }

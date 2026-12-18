@@ -25,4 +25,6 @@ data class EntryActions(
     val onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit = { _, _ -> },
     /** The tracking button, hidden while null. */
     val tracking: EntryTracking? = null,
+    /** The merge menu entry, hidden while null. */
+    val merge: EntryMerge? = null,
 )

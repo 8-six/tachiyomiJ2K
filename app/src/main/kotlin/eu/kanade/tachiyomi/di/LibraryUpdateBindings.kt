@@ -7,6 +7,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.data.MergeRepository
 import eu.kanade.tachiyomi.core.data.merge.MergedLibraryUpdateSource
 import eu.kanade.tachiyomi.core.data.merge.MergedSource
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
@@ -28,6 +29,13 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object LibraryUpdateBindings {
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideMergeRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): MergeRepository = MergeRepository(database = database, ioDispatcher = ioDispatcher)
+
     // Members are asked through the installed sources; a merged work never needs network of its own.
     @Provides
     @SingleIn(AppScope::class)

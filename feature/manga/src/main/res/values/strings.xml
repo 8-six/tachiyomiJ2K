@@ -143,4 +143,17 @@
     <string name="entry_suggestions">Suggestions</string>
     <string name="entry_suggestions_failed">Could not load suggestions. Check your connection and try again.</string>
     <string name="entry_suggestions_retry">Retry</string>
+    <string name="entry_merge_with">Merge with…</string>
+    <string name="entry_merged_sources">Merged sources</string>
+    <string name="entry_merged_info">Use details from here</string>
+    <string name="entry_merged_updates">Get chapter updates</string>
+    <string name="entry_merged_move_up">Move %1$s up</string>
+    <string name="entry_merged_move_down">Move %1$s down</string>
+    <string name="entry_merged_remove">Remove %1$s</string>
+    <string name="entry_merged_remove_question">Remove %1$s from this merge? Its chapters leave the merged entry.</string>
+    <string name="entry_merged_remove_confirm">Remove</string>
+    <string name="entry_merged_last_member">A merge keeps at least one source. Unmerge to end it.</string>
+    <string name="entry_merged_unmerge">Unmerge</string>
+    <string name="entry_merged_unmerge_question">Unmerge this entry? The source its details come from goes back to your library. The merged chapters and their history are deleted.</string>
+    <string name="entry_merge_failed">These entries can\'t be merged. Pick an entry of the same type from another source.</string>
 </resources>

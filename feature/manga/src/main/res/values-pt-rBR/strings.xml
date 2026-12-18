@@ -138,4 +138,17 @@
     <string name="entry_suggestions">Sugestões</string>
     <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente de novo.</string>
     <string name="entry_suggestions_retry">Tentar de novo</string>
+    <string name="entry_merge_with">Mesclar com…</string>
+    <string name="entry_merged_sources">Fontes mescladas</string>
+    <string name="entry_merged_info">Usar detalhes daqui</string>
+    <string name="entry_merged_updates">Receber novos capítulos</string>
+    <string name="entry_merged_move_up">Mover %1$s para cima</string>
+    <string name="entry_merged_move_down">Mover %1$s para baixo</string>
+    <string name="entry_merged_remove">Remover %1$s</string>
+    <string name="entry_merged_remove_question">Remover %1$s desta mesclagem? Os capítulos dessa fonte saem da entrada mesclada.</string>
+    <string name="entry_merged_remove_confirm">Remover</string>
+    <string name="entry_merged_last_member">Uma mesclagem mantém pelo menos uma fonte. Desfaça a mesclagem para encerrá-la.</string>
+    <string name="entry_merged_unmerge">Desfazer mesclagem</string>
+    <string name="entry_merged_unmerge_question">Desfazer esta mesclagem? A fonte que fornece os detalhes volta à sua biblioteca. Os capítulos mesclados e o histórico deles são apagados.</string>
+    <string name="entry_merge_failed">Essas entradas não podem ser mescladas. Escolha uma entrada do mesmo tipo em outra fonte.</string>
 </resources>

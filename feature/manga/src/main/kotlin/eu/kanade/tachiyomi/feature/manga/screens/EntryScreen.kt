@@ -86,6 +86,7 @@ fun EntryScreen(
     onSearch: (query: String, sourceName: String?) -> Unit = { _, _ -> },
     tracking: EntryTracking? = null,
     onSuggestionOpen: (WorkKey) -> Unit = {},
+    merge: EntryMerge? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val suggestions by suggestionsViewModel.state.collectAsStateWithLifecycle()
@@ -111,7 +112,17 @@ fun EntryScreen(
     EntryContent(
         state = state,
         actions =
-            remember(viewModel, suggestionsViewModel, kind, sourceName, onChapterClick, onMigrate, onSearch, tracking) {
+            remember(
+                viewModel,
+                suggestionsViewModel,
+                kind,
+                sourceName,
+                onChapterClick,
+                onMigrate,
+                onSearch,
+                tracking,
+                merge,
+            ) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
                     onMigrate = onMigrate,
@@ -125,6 +136,7 @@ fun EntryScreen(
                     onBulkAction = viewModel::onBulkAction,
                     onSuggestionsEvent = suggestionsViewModel::onEvent,
                     tracking = tracking,
+                    merge = merge,
                 )
             },
         modifier = modifier,

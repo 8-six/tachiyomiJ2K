@@ -52,7 +52,7 @@ para o owner: 66 de 90 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`
 
 Nenhum bloco fica só em branch local: tudo o que os ajudantes entregaram já está na PR, e o que
 sobrou de cada bloco virou um bloco com sufixo (R1c, R4b, R5c, M1b, R2b, T2b, R3b, S3b, N2b, R7b,
-R6b, S5b, R7c, X1b, S6b, U2c, S7b, R8b, S5c, X2b, N4d).
+R6b, R7c, X1b, S6b, U2c, S7b, R8b, S5c, X2b, N4d).
 
 Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
 de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira bloco novo. Regras em

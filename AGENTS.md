@@ -77,7 +77,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `feature/library`       | `:feature:library`       | Library list and backup import                                                       |
 | `feature/recents`       | `:feature:recents`       | Recents, History and Updates tabs                                                    |
 | `feature/browse`        | `:feature:browse`        | Browse source list and sources filter                                                |
-| `feature/more`          | none yet                 | Placeholder                                                                          |
+| `feature/more`          | `:feature:more`          | More menu, About and Statistics                                                      |
 | `feature/manga`         | `:feature:manga`         | Entry details and chapter list                                                       |
 | `feature/reader/manga`  | `:feature:reader:manga`  | Manga reader: paged viewer over local pages                                          |
 | `feature/reader/novel`  | `:feature:reader:novel`  | Novel reader: text view over local EPUB content                                      |

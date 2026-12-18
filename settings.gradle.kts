@@ -66,6 +66,7 @@ include(
     ":feature:library",
     ":feature:manga",
     ":feature:migration",
+    ":feature:more",
     ":feature:reader:manga",
     ":feature:reader:novel",
     ":feature:reader:shared",

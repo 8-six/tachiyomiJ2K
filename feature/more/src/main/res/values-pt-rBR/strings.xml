@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="more_title">Mais</string>
+    <string name="more_back">Voltar</string>
+    <string name="more_incognito">Modo anônimo</string>
+    <string name="more_incognito_summary">Pausa o histórico de leitura</string>
+    <string name="more_downloads">Fila de downloads</string>
+    <string name="more_categories">Categorias</string>
+    <string name="more_statistics">Estatísticas</string>
+    <string name="more_settings">Configurações</string>
+    <string name="more_about">Sobre</string>
+    <string name="more_help">Ajuda</string>
+
+    <string name="about_whats_new">Novidades</string>
+    <string name="about_check_updates">Verificar atualizações</string>
+    <string name="about_check_updates_pending">Disponível com o atualizador do app</string>
+    <string name="about_version">Versão</string>
+    <string name="about_version_value">%1$s (%2$s)</string>
+    <string name="about_build_time">Data da compilação</string>
+    <string name="about_help_translate">Ajude a traduzir</string>
+    <string name="about_github">GitHub</string>
+    <string name="about_issues">Relatar um problema</string>
+
+    <string name="stats_loading">Carregando estatísticas</string>
+    <string name="stats_load_failed">Não foi possível carregar as estatísticas</string>
+    <string name="stats_retry">Tentar de novo</string>
+    <string name="stats_empty">Adicione obras à biblioteca para ver estatísticas</string>
+    <string name="stats_works">Obras</string>
+    <string name="stats_chapters">Capítulos</string>
+    <string name="stats_read">Lidos</string>
+    <string name="stats_tracked">Rastreadas</string>
+    <string name="stats_local">Locais</string>
+    <string name="stats_sources">Fontes</string>
+    <string name="stats_read_duration">Tempo de leitura</string>
+    <string name="stats_by_status">Por status</string>
+    <string name="stats_by_type">Por tipo</string>
+    <string name="stats_by_source">Por fonte</string>
+    <string name="stats_by_tracker">Por rastreador</string>
+    <string name="stats_read_last_week">Lidos nos últimos 7 dias</string>
+    <string name="stats_mean_score">Nota média %1$s</string>
+    <string name="stats_slice_description">%1$s: %2$d</string>
+    <string name="stats_duration_minutes">%1$d min</string>
+    <string name="stats_duration_hours">%1$d h %2$d min</string>
+    <string name="stats_duration_days">%1$d d %2$d h</string>
+    <string name="stats_type_manga">Mangá</string>
+    <string name="stats_type_novel">Novel</string>
+    <string name="stats_status_unknown">Desconhecido</string>
+    <string name="stats_status_ongoing">Em andamento</string>
+    <string name="stats_status_completed">Completo</string>
+    <string name="stats_status_licensed">Licenciado</string>
+    <string name="stats_status_publishing_finished">Publicação encerrada</string>
+    <string name="stats_status_cancelled">Cancelado</string>
+    <string name="stats_status_on_hiatus">Em hiato</string>
+</resources>

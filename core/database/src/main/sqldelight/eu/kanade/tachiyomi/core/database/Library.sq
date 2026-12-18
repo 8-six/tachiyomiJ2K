@@ -477,6 +477,10 @@ UPDATE work SET content_type_locked = ? WHERE id = ?;
 unlockedWorksOfSourceKind:
 SELECT source_id, path FROM work WHERE source_id = ? AND kind = ? AND content_type_locked = 0 ORDER BY path;
 
+-- The kind the user locked with J2K's "Read as", or nothing when the work is missing or not locked.
+lockedWorkKind:
+SELECT kind FROM work WHERE source_id = ? AND path = ? AND content_type_locked = 1;
+
 updateWorkKind:
 UPDATE work SET kind = ? WHERE id = ?;
 

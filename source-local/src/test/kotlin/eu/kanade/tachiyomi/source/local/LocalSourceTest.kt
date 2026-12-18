@@ -302,6 +302,25 @@ class LocalSourceTest {
     }
 
     @Test
+    fun `only a title whose chapter files are all EPUB books is an EPUB title`(
+        @TempDir root: File,
+    ) = runTest {
+        minimalEpub(File(root, "Book/tiny.epub"))
+        comicEpub(File(root, "Comic/Vol 1.epub"), pages = 2, title = "Volume One", publisher = "Press")
+        minimalEpub(File(root, "Mixed/tiny.epub"))
+        writeZip(File(root, "Mixed/1.cbz"), "1.png")
+        writeZip(File(root, "Zip/1.cbz"), "1.png")
+        root.title("Empty")
+        val source = source(root)
+
+        assertTrue(source.isEpub(manga("Book")))
+        assertTrue(source.isEpub(manga("Comic")))
+        assertFalse(source.isEpub(manga("Mixed")))
+        assertFalse(source.isEpub(manga("Zip")))
+        assertFalse(source.isEpub(manga("Empty")))
+    }
+
+    @Test
     fun `a comic EPUB takes its chapter data from the package document`(
         @TempDir root: File,
     ) = runTest {

@@ -154,6 +154,22 @@ class WorkKindConversionTest {
             assertEquals(MediaKind.MANGA.name, queries.workByKey(0L, "Member").executeAsOne().kind)
         }
 
+    @Test
+    fun `the locked kind is the picked kind of a locked work and null otherwise`() =
+        withDatabase { database, editor ->
+            val queries = database.libraryQueries
+
+            queries.insertWorkRow(WorkSeed(sourceId = 0L, path = "Book"))
+            assertEquals(null, editor.kinds.lockedKind(key))
+            assertEquals(null, editor.kinds.lockedKind(WorkKey(sourceId = 0L, path = "Gone")))
+
+            assertTrue(editor.kinds.readAs(key, MediaKind.NOVEL))
+            assertEquals(MediaKind.NOVEL, editor.kinds.lockedKind(key))
+
+            assertTrue(editor.kinds.readAs(key, MediaKind.MANGA))
+            assertEquals(MediaKind.MANGA, editor.kinds.lockedKind(key))
+        }
+
     private fun withDatabase(block: suspend TestScope.(TachiDatabase, LibraryEditingRepository) -> Unit): TestResult =
         runTest {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

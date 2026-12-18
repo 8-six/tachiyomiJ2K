@@ -107,6 +107,15 @@ class LocalSource(
      */
     fun isNovel(manga: SManga): Boolean = chapters.isNovel(manga)
 
+    /**
+     * Whether every chapter file of [manga] is an EPUB, the titles J2K lets the user read as a book or as a comic.
+     * Reads the folder, so it runs off the main thread.
+     */
+    fun isEpub(manga: SManga): Boolean =
+        chapters.files(manga).let { files ->
+            files.isNotEmpty() && files.all { file -> LocalFormat.detect(file) is LocalFormat.Epub }
+        }
+
     fun getMangaLang(manga: SManga): String = details.language(manga.url)
 
     /** Saves [manga] to the details file of its folder. False when the folder does not exist or is not writable. */

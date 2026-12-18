@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 
 /** Changes the kind a work is stored with, for works saved with the wrong one; see [WorkKindConverter]. */
 class WorkKindEditing internal constructor(
-    queries: LibraryQueries,
+    private val queries: LibraryQueries,
     private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val converter = WorkKindConverter(queries)
@@ -34,6 +34,16 @@ class WorkKindEditing internal constructor(
         withContext(ioDispatcher) {
             converter.convert(key = key, from = from, to = to)
         }
+
+    /**
+     * The kind the user locked [key] to with "Read as", or null when it is not locked or not stored. Blocking: Local's
+     * folder scan asks it from its own file thread, one work at a time, so a rescan keeps the picked kind.
+     */
+    fun lockedKind(key: WorkKey): MediaKind? =
+        queries
+            .lockedWorkKind(source_id = key.sourceId, path = key.path)
+            .executeAsOneOrNull()
+            ?.let { name -> MediaKind.entries.firstOrNull { kind -> kind.name == name } }
 
     /** J2K's "Read as book" or "Read as comic": stores the work as [kind] and locks it; see [WorkKindConverter]. */
     suspend fun readAs(

@@ -139,6 +139,7 @@ class MoreScreenshotTest {
         AboutContent(
             info = AboutInfo(versionName = "1.8.0", buildType = "debug", buildTime = "2026-12-18 10:00"),
             onLinkClick = {},
+            onCheckForUpdates = {},
             onBack = {},
         )
     }

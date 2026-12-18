@@ -13,7 +13,7 @@
 
     <string name="about_whats_new">What\'s new</string>
     <string name="about_check_updates">Check for updates</string>
-    <string name="about_check_updates_pending">Available with the in-app updater</string>
+    <string name="about_checking_updates">Searching for updates…</string>
     <string name="about_version">Version</string>
     <!-- Version line: version name and build type, such as "1.2.3 (debug)". -->
     <string name="about_version_value">%1$s (%2$s)</string>

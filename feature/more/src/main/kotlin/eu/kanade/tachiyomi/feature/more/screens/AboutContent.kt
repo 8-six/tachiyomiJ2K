@@ -15,23 +15,28 @@ import eu.kanade.tachiyomi.feature.more.components.MoreRow
 import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 
-/**
- * J2K's About screen. Check for updates stays disabled until the in-app updater lands; links open in the
- * browser through [onLinkClick].
- */
+/** J2K's About screen. Links open in the browser through [onLinkClick]. */
+@Suppress("LongParameterList") // The update check's action and its running state are two of J2K's rows.
 @Composable
 fun AboutContent(
     info: AboutInfo,
     onLinkClick: (String) -> Unit,
+    onCheckForUpdates: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    isCheckingForUpdates: Boolean = false,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { MoreTopBar(title = stringResource(R.string.more_about), onBack = onBack) },
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            buildItems(info = info, onLinkClick = onLinkClick)
+            buildItems(
+                info = info,
+                onLinkClick = onLinkClick,
+                onCheckForUpdates = onCheckForUpdates,
+                isCheckingForUpdates = isCheckingForUpdates,
+            )
             linkItems(onLinkClick = onLinkClick)
         }
     }
@@ -40,6 +45,8 @@ fun AboutContent(
 private fun LazyListScope.buildItems(
     info: AboutInfo,
     onLinkClick: (String) -> Unit,
+    onCheckForUpdates: () -> Unit,
+    isCheckingForUpdates: Boolean,
 ) {
     item {
         MoreRow(
@@ -53,8 +60,8 @@ private fun LazyListScope.buildItems(
         MoreRow(
             icon = R.drawable.ic_more_download_24dp,
             title = stringResource(R.string.about_check_updates),
-            summary = stringResource(R.string.about_check_updates_pending),
-            onClick = null,
+            summary = if (isCheckingForUpdates) stringResource(R.string.about_checking_updates) else null,
+            onClick = onCheckForUpdates.takeUnless { isCheckingForUpdates },
         )
     }
 

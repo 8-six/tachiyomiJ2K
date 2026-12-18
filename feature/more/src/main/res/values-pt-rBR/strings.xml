@@ -13,7 +13,7 @@
 
     <string name="about_whats_new">Novidades</string>
     <string name="about_check_updates">Verificar atualizações</string>
-    <string name="about_check_updates_pending">Disponível com o atualizador do app</string>
+    <string name="about_checking_updates">Procurando atualizações…</string>
     <string name="about_version">Versão</string>
     <string name="about_version_value">%1$s (%2$s)</string>
     <string name="about_build_time">Data da compilação</string>

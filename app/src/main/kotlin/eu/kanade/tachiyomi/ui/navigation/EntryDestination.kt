@@ -28,12 +28,12 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetViewModel
 
 /**
- * The details screen with J2K's tracking sheet over it. The sheet comes from :feature:tracking, so the details module
- * only knows the button; its log-in action opens Settings > Tracking.
+ * The details screen with J2K's tracking and merged sources sheets over it. The tracking sheet comes from
+ * :feature:tracking, so the details module only knows the button; its log-in action opens Settings > Tracking.
  *
  * The destination owns the ViewModels and hands each to the one screen that shows it.
  */
-@Suppress("ViewModelForwarding", "LongParameterList") // The route's inputs and the three ViewModels it hosts.
+@Suppress("ViewModelForwarding", "LongParameterList", "LongMethod") // The inputs, ViewModels and the two sheets.
 @SuppressLint("ComposeViewModelForwarding")
 @Composable
 internal fun EntryDestination(
@@ -49,6 +49,14 @@ internal fun EntryDestination(
 ) {
     val trackingState by trackingViewModel.state.collectAsStateWithLifecycle()
     var isTrackingOpen by rememberSaveable { mutableStateOf(false) }
+    var isMergedSourcesOpen by rememberSaveable { mutableStateOf(false) }
+    val merge =
+        rememberEntryMerge(
+            route = route,
+            backStack = backStack,
+            title = { entryViewModel.state.value.title },
+            onSourcesOpen = { isMergedSourcesOpen = true },
+        )
     val linkedCount = trackingState.linkedCount
     val tracking =
         remember(trackingViewModel, linkedCount) {
@@ -70,20 +78,21 @@ internal fun EntryDestination(
         onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
         modifier = modifier,
         onSearch = { query, sourceName ->
-            val search =
-                sourceName?.let { name ->
-                    SourceRoute(
-                        sourceId = route.sourceId,
-                        name = name,
-                        search = SearchHistoryEntry(id = 0L, query = query, sourceId = route.sourceId),
-                    )
-                }
-
-            backStack.add(search ?: GlobalSearchRoute(query))
+            backStack.add(searchRoute(route = route, query = query, sourceName = sourceName))
         },
         tracking = tracking,
         onSuggestionOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+        merge = merge,
     )
+
+    if (isMergedSourcesOpen) {
+        MergedSourcesHost(
+            graph = graph,
+            route = route,
+            backStack = backStack,
+            onDismiss = { isMergedSourcesOpen = false },
+        )
+    }
 
     if (isTrackingOpen) {
         TrackingSheet(
@@ -103,4 +112,18 @@ internal fun EntryDestination(
     }
 }
 
-private fun EntryRoute.key(): WorkKey = WorkKey(sourceId = sourceId, path = path)
+// The work's own source by its name, or every source when the name is null.
+private fun searchRoute(
+    route: EntryRoute,
+    query: String,
+    sourceName: String?,
+): NavKey =
+    sourceName?.let { name ->
+        SourceRoute(
+            sourceId = route.sourceId,
+            name = name,
+            search = SearchHistoryEntry(id = 0L, query = query, sourceId = route.sourceId),
+        )
+    } ?: GlobalSearchRoute(query)
+
+internal fun EntryRoute.key(): WorkKey = WorkKey(sourceId = sourceId, path = path)

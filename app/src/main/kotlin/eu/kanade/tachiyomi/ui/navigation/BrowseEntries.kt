@@ -123,6 +123,8 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
         )
     }
 
+    entry<MergeSearchRoute> { route -> MergeSearchDestination(graph = graph, route = route, backStack = backStack) }
+
     entry<SourceRoute> { route ->
         SourceScreen(
             viewModel =

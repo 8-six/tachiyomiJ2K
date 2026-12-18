@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data
 
 import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
+import eu.kanade.tachiyomi.core.data.merge.MergedWorkWriter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.database.Work
@@ -13,6 +14,26 @@ class MergeRepository(
     private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val queries: LibraryQueries = database.libraryQueries
+    private val mergedWorkWriter = MergedWorkWriter(queries)
+
+    /**
+     * Merges [otherKey] into [baseKey] in one transaction, as J2K's MergeManager.merge: a merged [baseKey] takes
+     * [otherKey] as its last member, any other work is replaced in the library by a new merged work. Returns the merged
+     * work's key, or null when either work is not stored or the pair can't be merged (the same work, different kinds,
+     * a local work, or a merged work as [otherKey]).
+     */
+    suspend fun merge(
+        baseKey: WorkKey,
+        otherKey: WorkKey,
+    ): WorkKey? =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val base = queries.workByKey(source_id = baseKey.sourceId, path = baseKey.path).executeAsOneOrNull()
+                val other = queries.workByKey(source_id = otherKey.sourceId, path = otherKey.path).executeAsOneOrNull()
+
+                if (base == null || other == null) null else mergedWorkWriter.merge(base = base, other = other)
+            }
+        }
 
     suspend fun getMembers(mergeKey: WorkKey): List<MergedMemberRecord> =
         withContext(ioDispatcher) {

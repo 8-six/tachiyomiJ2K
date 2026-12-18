@@ -3,6 +3,7 @@
 package eu.kanade.tachiyomi.data.browse
 
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.data.extension.AppExtensionsCatalog
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.extension.AvailableExtension
 import eu.kanade.tachiyomi.extension.LoadedExtension
@@ -96,3 +97,17 @@ private fun localSource(name: String): BrowseSource =
         isLocal = true,
         isLatestSupported = true,
     )
+
+/**
+ * The key per-extension settings such as J2K's `incognito_extensions` use for [sourceId]: the package of the
+ * extension that provides it, or the details route's id of the LNReader plugin, which has no package.
+ */
+internal fun extensionKeyOf(
+    sourceId: Long,
+    extensions: List<LoadedExtension>,
+    plugins: List<InstalledNovelPlugin>,
+): String? =
+    extensions.firstOrNull { extension -> extension.sources.any { source -> source.id == sourceId } }?.pkgName
+        ?: plugins
+            .firstOrNull { plugin -> plugin.entry.sourceId == sourceId }
+            ?.let { plugin -> AppExtensionsCatalog.PLUGIN_PREFIX + plugin.id }

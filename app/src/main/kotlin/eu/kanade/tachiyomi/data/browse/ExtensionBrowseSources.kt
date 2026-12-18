@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.combine
 @ContributesBinding(AppScope::class)
 class ExtensionBrowseSources(
     private val extensions: ExtensionManager,
-    plugins: NovelPluginManager,
+    private val plugins: NovelPluginManager,
 ) : BrowseSources {
     override val sources: Flow<List<BrowseSource>> =
         combine(
@@ -33,7 +33,5 @@ class ExtensionBrowseSources(
         }
 
     override fun packageOf(sourceId: Long): String? =
-        extensions.installed.value
-            .firstOrNull { extension -> extension.sources.any { source -> source.id == sourceId } }
-            ?.pkgName
+        extensionKeyOf(sourceId = sourceId, extensions = extensions.installed.value, plugins = plugins.installed.value)
 }

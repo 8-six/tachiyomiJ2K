@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.Flow
 interface BrowseSources {
     val sources: Flow<List<BrowseSource>>
 
-    /** The package of the extension that provides [sourceId], for J2K's per-extension incognito; null otherwise. */
+    /**
+     * The package of the extension that provides [sourceId], or `lnreader:<id>` for a plugin, for J2K's per-extension
+     * incognito; null otherwise.
+     */
     fun packageOf(sourceId: Long): String?
 }

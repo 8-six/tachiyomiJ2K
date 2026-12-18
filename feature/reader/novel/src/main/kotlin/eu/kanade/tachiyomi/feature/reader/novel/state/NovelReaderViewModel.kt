@@ -37,6 +37,7 @@ class NovelReaderViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(NovelReaderUiState())
     private var openingOffset: Long? = null
+    private var openingAnchor: String? = null
 
     val state: StateFlow<NovelReaderUiState> = _state.asStateFlow()
 
@@ -111,7 +112,9 @@ class NovelReaderViewModel(
             scope = viewModelScope,
             state = { _state.value },
             onEvent = ::onEvent,
-            openChapter = { path, offset -> moveChapter(offset = offset) { current -> current.movedTo(path) } },
+            openChapter = { path, offset, anchor ->
+                moveChapter(offset = offset, anchor = anchor) { current -> current.movedTo(path) }
+            },
         )
 
     private val fontFiles =
@@ -335,7 +338,9 @@ class NovelReaderViewModel(
                 content.takeIf { loaded -> loaded.text.isNotBlank() }
             }
 
-        val requested = openingOffset
+        // A link opens its chapter at the anchor it names, which only the parsed document knows.
+        val anchored = openingAnchor?.let { anchor -> shown?.anchor(anchor) }
+        val requested = openingOffset ?: anchored?.let { offset -> shown?.storedOffset(offset.toLong()) }
         // Saved progress, and an offset asked for by a highlight, point into the flat text, which may be longer.
         val stored =
             shown?.let { loaded ->
@@ -346,6 +351,7 @@ class NovelReaderViewModel(
             }
 
         openingOffset = null
+        openingAnchor = null
 
         when {
             result is ChapterContentResult.Failed -> {
@@ -417,6 +423,7 @@ class NovelReaderViewModel(
     private fun moveChapter(
         isAllowed: Boolean = true,
         offset: Long? = null,
+        anchor: String? = null,
         target: (ReadingSession) -> ReadingSessionResult,
     ) {
         if (!_state.value.isReady || !isAllowed) return
@@ -437,6 +444,7 @@ class NovelReaderViewModel(
                     is ReadingSessionResult.Ready -> {
                         session = moved.session
                         openingOffset = offset
+                        openingAnchor = anchor
                         loadCurrentChapter()
                     }
 

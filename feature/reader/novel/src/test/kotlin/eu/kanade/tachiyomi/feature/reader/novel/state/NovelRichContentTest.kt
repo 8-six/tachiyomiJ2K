@@ -112,6 +112,49 @@ class NovelRichContentTest {
     }
 
     @Test
+    fun `a link to another chapter jumps there when it is loaded and leaves an unloaded one to the view model`() {
+        val other = NovelChapterParser.parse(html = "<p>Intro</p><h2 id='end'>End</h2>")
+        val second = NovelChapterText(path = "/c2", title = "Two", text = other.text, document = other)
+        val window = state.copy(chapters = listOf(chapter, second))
+        val toSecond = LinkTarget.Relative("c2#end")
+
+        val jumped = window.reduce(NovelReaderToolEvent.LinkTapped(chapterPath = "/c1", target = toSecond))
+
+        assertEquals("/c2", jumped.jump?.chapterPath)
+        assertEquals(other.anchors.getValue("end").toLong(), jumped.jump?.offset)
+
+        val contents =
+            state.reduce(NovelReaderToolEvent.ContentsLoaded(listOf(NovelTocEntry(chapterPath = "/c2", title = "Two"))))
+
+        assertEquals(contents, contents.reduce(NovelReaderToolEvent.LinkTapped(chapterPath = "/c1", target = toSecond)))
+        assertEquals(
+            NovelLinkDestination(chapterPath = "/c2", anchor = "end"),
+            contents.linkDestination(chapterPath = "/c1", target = toSecond),
+        )
+    }
+
+    @Test
+    fun `a web link to a chapter of the book opens it instead of the browser`() {
+        val other = NovelChapterParser.parse(html = "<p>Two</p>")
+        val window =
+            state
+                .copy(
+                    chapters =
+                        listOf(
+                            chapter,
+                            NovelChapterText(path = "/c2", title = "Two", text = other.text, document = other),
+                        ),
+                )
+        val target = LinkTarget.External("https://example.org/c2")
+
+        val opened = window.reduce(NovelReaderToolEvent.LinkTapped(chapterPath = "/c1", target = target))
+
+        assertNull(opened.tools.popup)
+        assertEquals("/c2", opened.jump?.chapterPath)
+        assertEquals(0L, opened.jump?.offset)
+    }
+
+    @Test
     fun `an image tap opens it full screen`() {
         val opened = state.reduce(NovelReaderToolEvent.ImageTapped(source = "s", description = null))
 

@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.novel.document.LinkTarget
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 class NovelTextToolsViewModelTest {
     private val main = MainDispatcherExtension()
     private val texts = mapOf("/c1" to "One fine day.", "/c2" to "Two dogs ran.", "/c3" to "Three cats slept.")
+    private val html = mapOf("/c3" to "<p>Three</p><p id='cats'>cats slept.</p>")
 
     @Before
     fun setUp() {
@@ -121,6 +123,24 @@ class NovelTextToolsViewModelTest {
         }
 
     @Test
+    fun `a link to a chapter outside the window opens it at the anchor`() =
+        runTest(main.testDispatcher) {
+            withReader { viewModel, _ ->
+                viewModel.onEvent(
+                    NovelReaderToolEvent.LinkTapped(chapterPath = "/c1", target = LinkTarget.Relative("c3#cats")),
+                )
+                advanceUntilIdle()
+
+                val state = viewModel.state.value
+                val shown = state.chapters.single()
+
+                assertEquals("/c3", state.currentChapterPath)
+                assertEquals(shown.text.indexOf("cats").toLong(), state.offset)
+                assertNull(state.tools.popup)
+            }
+        }
+
+    @Test
     fun `the highlights export as Markdown under their chapter names`() =
         runTest(main.testDispatcher) {
             withReader { viewModel, _ ->
@@ -152,7 +172,7 @@ class NovelTextToolsViewModelTest {
                         novelServices(
                             database = database,
                             library = library,
-                            content = RecordingContentLoader(textsByChapter = texts),
+                            content = RecordingContentLoader(textsByChapter = texts, htmlByChapter = html),
                             highlights = store,
                         ),
                 )

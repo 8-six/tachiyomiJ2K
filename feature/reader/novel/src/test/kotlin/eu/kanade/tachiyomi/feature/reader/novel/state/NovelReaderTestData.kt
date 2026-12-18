@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 
 internal fun seedChapters(
@@ -68,6 +69,7 @@ internal fun insertChapter(
 
 internal class RecordingContentLoader(
     private val textsByChapter: Map<String, String> = emptyMap(),
+    private val htmlByChapter: Map<String, String> = emptyMap(),
     private val prefetchNovelResult: suspend (String) -> Boolean = { true },
     private val chapterDownloadedResult: (suspend (String) -> Boolean)? = null,
 ) : ReaderContentLoader {
@@ -105,6 +107,20 @@ internal class RecordingContentLoader(
 
         return ChapterContentResult.Ready(textsByChapter[chapterPath] ?: "text")
     }
+
+    override suspend fun novelChapter(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> =
+        when (val text = novelText(key = key, chapterPath = chapterPath)) {
+            is ChapterContentResult.Failed -> {
+                text
+            }
+
+            is ChapterContentResult.Ready -> {
+                ChapterContentResult.Ready(NovelChapterContent(text = text.content, html = htmlByChapter[chapterPath]))
+            }
+        }
 
     override suspend fun isChapterDownloaded(
         key: WorkKey,

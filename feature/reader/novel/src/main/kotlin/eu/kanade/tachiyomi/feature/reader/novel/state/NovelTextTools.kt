@@ -8,7 +8,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The side effects of the text tools: highlights saved through [store], and chapters outside the window opened
- * through [openChapter]. The reducer already applied each event to the state.
+ * through [openChapter] at a stored offset or at an anchor of its document. The reducer already applied each event to
+ * the state.
  */
 internal class NovelTextTools(
     private val key: WorkKey,
@@ -16,7 +17,7 @@ internal class NovelTextTools(
     private val scope: CoroutineScope,
     private val state: () -> NovelReaderUiState,
     private val onEvent: (NovelReaderEvent) -> Unit,
-    private val openChapter: (chapterPath: String, offset: Long) -> Unit,
+    private val openChapter: (chapterPath: String, offset: Long?, anchor: String?) -> Unit,
 ) {
     fun load() {
         scope.launch { onEvent(NovelReaderToolEvent.HighlightsLoaded(store.highlights(key))) }
@@ -34,6 +35,8 @@ internal class NovelTextTools(
 
             is NovelReaderToolEvent.ContentsEntrySelected -> openIfNotLoaded(event.chapterPath, 0L)
 
+            is NovelReaderToolEvent.LinkTapped -> openLinked(event)
+
             is NovelReaderToolEvent.HighlightsLoaded,
             is NovelReaderToolEvent.ContentsLoaded,
             is NovelReaderToolEvent.SelectionStarted,
@@ -46,7 +49,6 @@ internal class NovelTextTools(
             is NovelReaderToolEvent.SearchQueryChanged,
             NovelReaderToolEvent.SearchNext,
             NovelReaderToolEvent.SearchPrevious,
-            is NovelReaderToolEvent.LinkTapped,
             is NovelReaderToolEvent.ImageTapped,
             NovelReaderToolEvent.PopupDismissed,
             -> Unit
@@ -96,10 +98,19 @@ internal class NovelTextTools(
         openIfNotLoaded(chapterPath = highlight.chapterPath, offset = highlight.start.toLong())
     }
 
+    private fun openLinked(event: NovelReaderToolEvent.LinkTapped) {
+        val current = state()
+        val destination = current.linkDestination(chapterPath = event.chapterPath, target = event.target) ?: return
+
+        if (current.chapters.none { chapter -> chapter.path == destination.chapterPath }) {
+            openChapter(destination.chapterPath, null, destination.anchor)
+        }
+    }
+
     private fun openIfNotLoaded(
         chapterPath: String,
         offset: Long,
     ) {
-        if (state().chapters.none { chapter -> chapter.path == chapterPath }) openChapter(chapterPath, offset)
+        if (state().chapters.none { chapter -> chapter.path == chapterPath }) openChapter(chapterPath, offset, null)
     }
 }

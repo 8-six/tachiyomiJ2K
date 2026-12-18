@@ -140,10 +140,6 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             copy(isLandscape = event.isLandscape)
         }
 
-        is MangaReaderLutEvent -> {
-            reduceLut(event)
-        }
-
         is MangaReaderEvent.LoadFailed -> {
             failed(event.error)
         }
@@ -156,8 +152,8 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             reduceViewer(event)
         }
 
-        is MangaReaderPageEvent -> {
-            reducePageAction(event)
+        is MangaReaderLutEvent, is MangaReaderPageEvent -> {
+            reduceOverlay(event)
         }
 
         is MangaReaderEvent.VisiblePagesChanged,
@@ -318,3 +314,11 @@ private fun MangaReaderUiState.withMove(
 ): MangaReaderUiState = copy(move = ReaderMove.ToItem(id = nextMoveId(), item = item, isAnimated = isAnimated))
 
 private fun MangaReaderUiState.nextMoveId(): Long = (move?.id ?: 0L) + 1L
+
+// The LUT and page action overlays reduce on their own; kept apart so reduce stays one screen long.
+private fun MangaReaderUiState.reduceOverlay(event: MangaReaderEvent): MangaReaderUiState =
+    when (event) {
+        is MangaReaderLutEvent -> reduceLut(event)
+        is MangaReaderPageEvent -> reducePageAction(event)
+        else -> this
+    }

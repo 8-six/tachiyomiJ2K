@@ -83,7 +83,7 @@ class StripZoomTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                MangaWebtoonViewer(state = state, zoom = zoom, onEvent = {})
+                MangaWebtoonViewer(state = state, zoom = zoom, pageColorFilter = null, onEvent = {})
             }
         }
 
@@ -126,7 +126,7 @@ class StripZoomTest {
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                MangaWebtoonViewer(state = state, zoom = zoom, onEvent = onEvent)
+                MangaWebtoonViewer(state = state, zoom = zoom, pageColorFilter = null, onEvent = onEvent)
             }
         }
     }

@@ -42,6 +42,18 @@ class EntrySuggestionsScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h1400dp-xhdpi")
+    fun entrySuggestionsWithRelations() {
+        capture(loadedSuggestions())
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h1400dp-xhdpi")
+    fun entrySuggestionsWithRelationsPtBr() {
+        capture(loadedSuggestions())
+    }
+
+    @Test
     fun entrySuggestionsLoading() {
         capture(EntrySuggestions(status = EntrySuggestions.Status.LOADING))
     }

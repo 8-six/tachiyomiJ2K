@@ -31,9 +31,10 @@ internal class FakeSuggestionSearch : EntrySuggestionSearch {
             sourceId: Long = 1L,
         ): EntrySuggestion =
             EntrySuggestion(
-                key = WorkKey(sourceId = sourceId, path = path),
                 title = "Work $path",
-                kind = MediaKind.MANGA,
+                target =
+                    EntrySuggestionTarget
+                        .Work(key = WorkKey(sourceId = sourceId, path = path), kind = MediaKind.MANGA),
                 thumbnailUrl = "cover:/$path",
             )
     }

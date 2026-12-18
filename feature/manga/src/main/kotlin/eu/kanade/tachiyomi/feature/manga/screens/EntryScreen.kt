@@ -27,13 +27,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +49,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
+import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
@@ -71,7 +70,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
-import kotlinx.coroutines.flow.mapNotNull
 
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
 const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
@@ -91,11 +89,11 @@ fun EntryScreen(
     tracking: EntryTracking? = null,
     onSuggestionOpen: (WorkKey) -> Unit = {},
     merge: EntryMerge? = null,
+    onSuggestionsOpen: () -> Unit = {},
     onOpenWebView: ((url: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val suggestions by suggestionsViewModel.state.collectAsStateWithLifecycle()
-    val latestOnSuggestionOpen by rememberUpdatedState(onSuggestionOpen)
     val kind = state.kind
     val sourceName = state.header.sourceName
 
@@ -104,15 +102,12 @@ fun EntryScreen(
         onPauseOrDispose {}
     }
 
-    // A tapped suggestion is stored before it opens, so its details find it; the screen opens it once.
-    LaunchedEffect(suggestionsViewModel) {
-        suggestionsViewModel.state
-            .mapNotNull { current -> current.openedEntry }
-            .collect { key ->
-                suggestionsViewModel.onEvent(EntrySuggestionsEvent.EntryOpened)
-                latestOnSuggestionOpen(key)
-            }
-    }
+    EntrySuggestionsEffect(
+        suggestions = suggestions,
+        onEvent = suggestionsViewModel::onEvent,
+        onSuggestionOpen = onSuggestionOpen,
+        onSearch = { query -> onSearch(query, null) },
+    )
 
     EntryContent(
         state = state,
@@ -128,6 +123,7 @@ fun EntryScreen(
                 tracking,
                 merge,
                 onOpenWebView,
+                onSuggestionsOpen,
             ) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
@@ -141,6 +137,7 @@ fun EntryScreen(
                     onSelectionEvent = viewModel::onEvent,
                     onBulkAction = viewModel::onBulkAction,
                     onSuggestionsEvent = suggestionsViewModel::onEvent,
+                    onSuggestionsOpen = onSuggestionsOpen,
                     tracking = tracking,
                     merge = merge,
                     onOpenWebView = onOpenWebView,
@@ -209,12 +206,19 @@ private fun EntryScaffold(
         if (isListSheetOpen) {
             EntryListSheet(
                 settings = state.listSettings,
-                hasScanlators = state.scanlators.order.size > 1,
                 onEvent = actions.onListEvent,
-                onScanlators = {
-                    isListSheetOpen = false
-                    isScanlatorDialogOpen = true
-                },
+                onScanlators =
+                    {
+                        isListSheetOpen = false
+                        isScanlatorDialogOpen = true
+                    }.takeIf { state.scanlators.order.size > 1 },
+                suggestionsSwitch =
+                    EntrySuggestionsSwitch(
+                        isChecked = suggestions.isRowEnabled,
+                        onChange = { isEnabled ->
+                            actions.onSuggestionsEvent(EntrySuggestionsEvent.RowToggled(isEnabled))
+                        },
+                    ).takeIf { suggestions.isRowToggleable },
                 onDismiss = { isListSheetOpen = false },
             )
         }
@@ -366,6 +370,14 @@ private fun ChapterList(
                 suggestions = suggestions,
                 onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
                 onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
+                onShowAll = actions.onSuggestionsOpen,
+            )
+        }
+
+        item(key = "relations", contentType = "relations") {
+            EntryRelationsRow(
+                suggestions = suggestions,
+                onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
             )
         }
 

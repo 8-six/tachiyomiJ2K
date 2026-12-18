@@ -10,7 +10,9 @@ private val Spaces = Regex("""\s+""")
 private const val MIN_WORD_LENGTH = 3
 
 /** J2K's `suggestionKeywords`: the full titles first, then their distinct words, as search keywords. */
-internal fun suggestionKeywords(vararg titles: String?): List<String> {
+internal fun suggestionKeywords(vararg titles: String?): List<String> = suggestionKeywords(titles.asList())
+
+internal fun suggestionKeywords(titles: List<String?>): List<String> {
     val words = LinkedHashSet<String>()
     val named = titles.filterNotNull().filter { title -> title.isNotBlank() }
 

@@ -2,115 +2,131 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eu.kanade.tachiyomi.core.data.BrowsedWork
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.preferences.Preferences
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.logging.Level
-import java.util.logging.Logger
 
 /**
- * J2K's suggestions row: words of the work's title searched in its own source, one search at a time, at most
- * [MAX_SUGGESTION_SEARCHES] searches and [MAX_SUGGESTIONS] works. The search runs once per screen, when the row comes
- * on screen, and stops with the screen.
+ * J2K's suggestions and related rows of the details screen. Both load once per screen, when the rows come on screen,
+ * and stop with the screen; the cards say which works the library already holds.
  */
 class EntrySuggestionsViewModel(
     private val key: WorkKey,
-    private val search: EntrySuggestionSearch,
+    private val loader: EntrySuggestionsLoader,
     private val editing: LibraryEditingRepository,
-    private val preferences: Preferences,
+    libraryIndex: Flow<EntryLibraryIndex>,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(EntrySuggestions())
-    private val logger = Logger.getLogger(EntrySuggestionsViewModel::class.java.name)
-    private var job: Job? = null
+    private val found =
+        MutableStateFlow(
+            EntrySuggestions(
+                isRowToggleable = key.sourceId != LOCAL_SOURCE_ID && key.sourceId != MERGED_SOURCE_ID,
+                isRowEnabled = loader.isRowEnabled,
+            ),
+        )
+    private var rowJob: Job? = null
+    private var title: String? = null
 
-    val state: StateFlow<EntrySuggestions> = _state.asStateFlow()
+    val state: StateFlow<EntrySuggestions> =
+        combine(found, libraryIndex.onStart { emit(EntryLibraryIndex.EMPTY) }) { current, index ->
+            current.copy(items = index.mark(current.items), relations = index.mark(current.relations))
+        }.stateIn(scope = viewModelScope, started = SharingStarted.Eagerly, initialValue = found.value)
 
     fun onEvent(event: EntrySuggestionsEvent) {
         when (event) {
             is EntrySuggestionsEvent.Shown -> {
-                if (job == null) load(event.title)
+                if (title == null) {
+                    title = event.title
+                    loadRow()
+                    loadRelations(event.title)
+                }
             }
 
             is EntrySuggestionsEvent.Retried -> {
-                if (job?.isActive != true) load(event.title)
+                title = event.title
+
+                if (rowJob?.isActive != true) loadRow()
             }
 
             is EntrySuggestionsEvent.Clicked -> {
                 open(event.suggestion)
             }
 
+            is EntrySuggestionsEvent.RowToggled -> {
+                toggleRow(event.isEnabled)
+            }
+
             EntrySuggestionsEvent.EntryOpened -> {
-                _state.update { it.copy(openedEntry = null) }
+                found.update { current -> current.copy(openedEntry = null) }
+            }
+
+            EntrySuggestionsEvent.SearchOpened -> {
+                found.update { current -> current.copy(searchedTitle = null) }
             }
         }
     }
 
-    private fun load(title: String) {
-        // J2K's setting: 0 never searches, 1 only on Wi-Fi, 2 on any network.
-        val mode = preferences.mangaSuggestions().get()
+    private fun loadRow() {
+        val title = title ?: return
+        val current = found.value
 
-        if (mode == MODE_NEVER || !search.isNetworkAllowed(isUnmeteredOnly = mode == MODE_UNMETERED)) return
+        if (!current.isRowToggleable || !current.isRowEnabled) return
 
-        job =
+        val isNetworkAllowed = loader.isNetworkAllowed()
+
+        rowJob =
             viewModelScope.launch {
-                _state.update { it.copy(status = EntrySuggestions.Status.LOADING) }
-                _state.update { it.withFound(find(title)) }
+                // Offline, only cached answers can show, so the row does not flash a spinner.
+                if (isNetworkAllowed) found.update { state -> state.copy(status = EntrySuggestions.Status.LOADING) }
+                val items = loader.row(work = SuggestedWork(key, listOf(title)), isNetworkAllowed = isNetworkAllowed)
+
+                found.update { state -> state.withFound(items) }
             }
     }
 
-    // Null when searching failed before anything was found; empty when the source has nothing, or is local or missing.
-    private suspend fun find(title: String): List<EntrySuggestion>? {
-        val found = LinkedHashMap<WorkKey, EntrySuggestion>()
-        val keywords = suggestionKeywords(title).iterator()
-        var isStopped = false
-        var isFailed = false
+    private fun loadRelations(title: String) {
+        viewModelScope.launch {
+            val relations =
+                loader.relations(work = SuggestedWork(key, listOf(title)), isNetworkAllowed = loader.isNetworkAllowed())
 
-        while (!isStopped && keywords.hasNext() && found.size < MAX_SUGGESTIONS) {
-            val result = searchOnce(keywords.next())
-            val page = result.getOrNull()
-
-            // J2K stops at the first failure: the source is likely limiting requests.
-            isFailed = result.isFailure && found.isEmpty()
-            isStopped = page == null
-            page.orEmpty().filter { item -> item.key != key }.forEach { item -> found.putIfAbsent(item.key, item) }
+            found.update { state -> state.copy(relations = relations.orEmpty()) }
         }
-
-        return if (isFailed) null else found.values.take(MAX_SUGGESTIONS)
     }
 
-    @Suppress("TooGenericExceptionCaught") // An extension can throw anything; the row only shows a retry.
-    private suspend fun searchOnce(keyword: String): Result<List<EntrySuggestion>?> =
-        try {
-            Result.success(search.search(sourceId = key.sourceId, query = keyword))
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            logger.log(Level.WARNING, "Suggestions search of ${key.sourceId} failed", error)
-            Result.failure(error)
+    private fun toggleRow(isEnabled: Boolean) {
+        loader.setRowEnabled(isEnabled)
+        found.update { state -> state.copy(isRowEnabled = isEnabled) }
+
+        if (isEnabled) {
+            loadRow()
+        } else {
+            rowJob?.cancel()
+            rowJob = null
+            found.update { state -> state.copy(status = EntrySuggestions.Status.HIDDEN, items = emptyList()) }
         }
+    }
 
     private fun open(suggestion: EntrySuggestion) {
-        viewModelScope.launch {
-            // Like a browse result, the work is stored before its details screen reads it.
-            editing.storeBrowsedWorks(
-                listOf(
-                    BrowsedWork(
-                        key = suggestion.key,
-                        title = suggestion.title,
-                        kind = suggestion.kind,
-                        thumbnailUrl = suggestion.thumbnailUrl,
-                    ),
-                ),
-            )
-            _state.update { it.copy(openedEntry = suggestion.key) }
+        when (val target = suggestion.target) {
+            is EntrySuggestionTarget.Work -> {
+                viewModelScope.launch {
+                    editing.storeSuggestion(suggestion = suggestion, target = target)
+                    found.update { state -> state.copy(openedEntry = target.key) }
+                }
+            }
+
+            is EntrySuggestionTarget.Tracker -> {
+                found.update { state -> state.copy(searchedTitle = suggestion.title) }
+            }
         }
     }
 
@@ -120,10 +136,4 @@ class EntrySuggestionsViewModel(
             found.isEmpty() -> copy(status = EntrySuggestions.Status.HIDDEN, items = emptyList())
             else -> copy(status = EntrySuggestions.Status.LOADED, items = found)
         }
-
-    companion object {
-        const val MAX_SUGGESTIONS = 30
-        private const val MODE_NEVER = 0
-        private const val MODE_UNMETERED = 1
-    }
 }

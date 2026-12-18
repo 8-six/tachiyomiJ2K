@@ -30,15 +30,25 @@ internal fun EntryWithCover(
     darkTheme: Boolean = false,
     suggestions: EntrySuggestions = EntrySuggestions(),
 ) {
+    WithPaintedCovers(darkTheme = darkTheme) {
+        EntryContent(state = state, actions = actions, suggestions = suggestions)
+    }
+}
+
+/** Shows [content] in the app's theme with every cover drawn from a painted bitmap. */
+@OptIn(ExperimentalCoilApi::class)
+@Composable
+internal fun WithPaintedCovers(
+    darkTheme: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val cover = paintedCover().asImage()
 
     CompositionLocalProvider(
         LocalInspectionMode provides true,
         LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
     ) {
-        TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-            EntryContent(state = state, actions = actions, suggestions = suggestions)
-        }
+        TachiTheme(darkTheme = darkTheme, dynamicColor = false, content = content)
     }
 }
 

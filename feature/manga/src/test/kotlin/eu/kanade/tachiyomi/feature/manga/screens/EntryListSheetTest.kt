@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.material3.Surface
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -79,22 +82,67 @@ class EntryListSheetTest {
     }
 
     @Test
+    fun theSuggestionsSwitchShowsOrHidesTheRow() {
+        val switched = mutableListOf<Boolean>()
+
+        show(EntryListSettings(), suggestionsSwitch = EntrySuggestionsSwitch(isChecked = true) { switched += it })
+        composeRule
+            .onNodeWithTag(ENTRY_SUGGESTIONS_SWITCH_TAG)
+            .assertIsOn()
+            .performClick()
+
+        assertEquals(listOf(false), switched)
+    }
+
+    @Test
+    fun theSwitchAndTheScanlatorsAreLeftOutWhereTheyDoNotApply() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryListSheetContent(settings = EntryListSettings(), onEvent = {}, onScanlators = null)
+            }
+        }
+
+        composeRule.onNodeWithTag(ENTRY_SUGGESTIONS_SWITCH_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Scanlators").assertDoesNotExist()
+    }
+
+    @Test
     fun entryListSheet() {
-        show(EntryListSettings(isLocalSort = true))
+        show(EntryListSettings(isLocalSort = true), suggestionsSwitch = EntrySuggestionsSwitch(isChecked = true) {})
         composeRule.onRoot().captureRoboImage()
     }
 
-    private fun show(settings: EntryListSettings): List<EntryListEvent> {
+    @Test
+    @Config(qualifiers = "+night")
+    fun entryListSheetDark() {
+        show(EntryListSettings(), suggestionsSwitch = EntrySuggestionsSwitch(isChecked = false) {}, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h900dp-xhdpi", fontScale = 1.3f)
+    fun entryListSheetPtBrFontScale() {
+        show(EntryListSettings(), suggestionsSwitch = EntrySuggestionsSwitch(isChecked = true) {})
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        settings: EntryListSettings,
+        suggestionsSwitch: EntrySuggestionsSwitch? = null,
+        darkTheme: Boolean = false,
+    ): List<EntryListEvent> {
         val events = mutableListOf<EntryListEvent>()
 
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                EntryListSheetContent(
-                    settings = settings,
-                    hasScanlators = true,
-                    onEvent = { events += it },
-                    onScanlators = {},
-                )
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                Surface {
+                    EntryListSheetContent(
+                        settings = settings,
+                        onEvent = { events += it },
+                        onScanlators = {},
+                        suggestionsSwitch = suggestionsSwitch,
+                    )
+                }
             }
         }
 

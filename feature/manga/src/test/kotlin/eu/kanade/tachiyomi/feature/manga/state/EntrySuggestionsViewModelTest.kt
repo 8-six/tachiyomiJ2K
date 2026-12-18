@@ -1,12 +1,17 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.core.data.TrackingRepository
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.feature.manga.state.FakeSuggestionSearch.Companion.suggestion
+import eu.kanade.tachiyomi.feature.manga.state.FakeTrackerSuggestions.Companion.recommendation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -19,6 +24,8 @@ class EntrySuggestionsViewModelTest {
     val main = MainDispatcherExtension()
 
     private val search = FakeSuggestionSearch()
+    private val trackers = FakeTrackerSuggestions()
+    private val cache = EntrySourceSuggestionsCache()
 
     @Test
     fun `nothing is searched before the row is shown`() =
@@ -28,6 +35,7 @@ class EntrySuggestionsViewModelTest {
                 advanceUntilIdle()
 
                 assertTrue(search.queries.isEmpty())
+                assertTrue(trackers.asked.isEmpty())
             }
         }
 
@@ -48,7 +56,7 @@ class EntrySuggestionsViewModelTest {
                 assertEquals(
                     listOf("/a", "/b"),
                     viewModel.state.value.items
-                        .map { item -> item.key.path },
+                        .paths(),
                 )
             }
         }
@@ -64,7 +72,7 @@ class EntrySuggestionsViewModelTest {
                 advanceUntilIdle()
 
                 assertEquals(listOf("Blue Period"), search.queries)
-                assertEquals(EntrySuggestionsViewModel.MAX_SUGGESTIONS, viewModel.state.value.items.size)
+                assertEquals(EntrySuggestionsLoader.MAX_SUGGESTIONS, viewModel.state.value.items.size)
             }
         }
 
@@ -114,6 +122,7 @@ class EntrySuggestionsViewModelTest {
                 assertEquals(EntrySuggestions.Status.HIDDEN, empty.state.value.status)
                 assertEquals(EntrySuggestions.Status.HIDDEN, missing.state.value.status)
                 assertEquals(EntrySuggestions.Status.HIDDEN, off.state.value.status)
+                assertFalse(off.state.value.isRowEnabled)
                 // Three keywords for the empty source, one for the missing one, none when turned off.
                 assertEquals(4, search.queries.size)
             }
@@ -154,8 +163,167 @@ class EntrySuggestionsViewModelTest {
                 )
 
                 viewModel.onEvent(EntrySuggestionsEvent.EntryOpened)
+                advanceUntilIdle()
 
                 assertNull(viewModel.state.value.openedEntry)
+            }
+        }
+
+    @Test
+    fun `a tapped tracker entry searches every source for its title`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                val viewModel = suggestionsViewModel()
+
+                viewModel.onEvent(EntrySuggestionsEvent.Clicked(recommendation("Ao Haru Ride")))
+                advanceUntilIdle()
+
+                assertEquals("Ao Haru Ride", viewModel.state.value.searchedTitle)
+                assertNull(viewModel.state.value.openedEntry)
+
+                viewModel.onEvent(EntrySuggestionsEvent.SearchOpened)
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.searchedTitle)
+            }
+        }
+
+    @Test
+    fun `the trackers' recommendations fill the row when the setting picks them, else the source does`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                preferences.mangaSuggestionsSource().set(1)
+                trackers.trackers += SuggestionTracker(id = 2, name = "AniList")
+                trackers.recommended[2] = listOf(recommendation("Ao Haru Ride"), recommendation("Honey and Clover"))
+                val fromTrackers = suggestionsViewModel()
+
+                fromTrackers.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+
+                assertEquals(listOf("Ao Haru Ride", "Honey and Clover"), fromTrackers.state.value.titles())
+                assertTrue(search.queries.isEmpty())
+
+                trackers.recommended.clear()
+                search.results["Blue Period"] = listOf(suggestion("/a"))
+                val fallback = suggestionsViewModel()
+
+                fallback.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf("/a"),
+                    fallback.state.value.items
+                        .paths(),
+                )
+            }
+        }
+
+    @Test
+    fun `related works load with the row, and their switch or a merged work leaves them out`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                trackers.related += recommendation("Blue Period Side", relation = WorkRelation.SIDE_STORY)
+                val viewModel = suggestionsViewModel()
+
+                viewModel.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(WorkRelation.SIDE_STORY),
+                    viewModel.state.value.relations
+                        .map { item -> item.relation },
+                )
+
+                preferences.mangaRelations().set(false)
+                val off = suggestionsViewModel()
+
+                off.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+                preferences.mangaRelations().set(true)
+                val merged = suggestionsViewModel(WorkKey(sourceId = MERGED_SOURCE_ID, path = "/merged"))
+
+                merged.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+
+                assertTrue(
+                    off.state.value.relations
+                        .isEmpty(),
+                )
+                assertTrue(
+                    merged.state.value.relations
+                        .isEmpty(),
+                )
+                assertFalse(merged.state.value.isRowToggleable)
+                assertEquals(1, trackers.asked.count { asked -> asked == "relations" })
+            }
+        }
+
+    @Test
+    fun `a local work has no switch and no row, but keeps its related works`() =
+        runTest(main.testDispatcher) {
+            withFixture(this, sourceId = 0L) {
+                trackers.related += recommendation("Blue Period Side", relation = WorkRelation.SIDE_STORY)
+                val viewModel = suggestionsViewModel()
+
+                viewModel.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+
+                assertFalse(viewModel.state.value.isRowToggleable)
+                assertEquals(EntrySuggestions.Status.HIDDEN, viewModel.state.value.status)
+                assertTrue(search.queries.isEmpty())
+                assertEquals(1, viewModel.state.value.relations.size)
+            }
+        }
+
+    @Test
+    fun `the switch hides the row and saves the setting, and turning it on shows the row again`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                search.results["Blue Period"] = listOf(suggestion("/a"))
+                val viewModel = suggestionsViewModel()
+
+                viewModel.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+                viewModel.onEvent(EntrySuggestionsEvent.RowToggled(isEnabled = false))
+                advanceUntilIdle()
+
+                assertEquals(EntrySuggestions.Status.HIDDEN, viewModel.state.value.status)
+                assertFalse(viewModel.state.value.isRowEnabled)
+                assertEquals(0, preferences.mangaSuggestions().get())
+
+                viewModel.onEvent(EntrySuggestionsEvent.RowToggled(isEnabled = true))
+                advanceUntilIdle()
+
+                assertEquals(EntrySuggestions.Status.LOADED, viewModel.state.value.status)
+                assertEquals(1, preferences.mangaSuggestions().get())
+                // The source's answer was kept, so it is not searched again.
+                assertEquals(listOf("Blue Period", "blue", "period"), search.queries)
+            }
+        }
+
+    @Test
+    fun `cards say which works the library holds, by key or by a tracker entry's title`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                insertFavorite(path = "/a", title = "Kimi ni Todoke")
+                search.results["Blue Period"] = listOf(suggestion("/a"), suggestion("/b"))
+                trackers.related += recommendation("BLUE-PERIOD", relation = WorkRelation.ADAPTATION)
+                trackers.related += recommendation("Ao Haru Ride", relation = WorkRelation.SEQUEL)
+                val viewModel = suggestionsViewModel()
+
+                viewModel.onEvent(EntrySuggestionsEvent.Shown("Blue Period"))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(true, false),
+                    viewModel.state.value.items
+                        .map { item -> item.isInLibrary },
+                )
+                assertEquals(
+                    listOf(true, false),
+                    viewModel.state.value.relations
+                        .map { item -> item.isInLibrary },
+                )
             }
         }
 
@@ -168,6 +336,47 @@ class EntrySuggestionsViewModelTest {
         assertEquals(listOf("A", "B"), suggestionKeywords("A", "B", " "))
     }
 
-    private fun EntryFixture.suggestionsViewModel(): EntrySuggestionsViewModel =
-        EntrySuggestionsViewModel(key = key, search = search, editing = editing, preferences = preferences)
+    private fun EntryFixture.suggestionsViewModel(workKey: WorkKey = key): EntrySuggestionsViewModel =
+        EntrySuggestionsViewModel(
+            key = workKey,
+            loader =
+                EntrySuggestionsLoader(
+                    search = search,
+                    trackers = trackers,
+                    cache = cache,
+                    preferences = preferences,
+                ),
+            editing = editing,
+            libraryIndex =
+                EntryLibraryIndexSource(
+                    library = library,
+                    tracking = TrackingRepository(database, dispatcher),
+                ).index(),
+        )
 }
+
+internal fun EntryFixture.insertFavorite(
+    path: String,
+    title: String,
+) {
+    queries.insertWork(
+        source_id = key.sourceId,
+        path = path,
+        title = title,
+        kind = MediaKind.MANGA.name,
+        favorite = true,
+        artist = null,
+        author = null,
+        description = null,
+        status = 0L,
+        thumbnail_url = null,
+        date_added = 0L,
+        chapter_flags = 0L,
+        viewer_flags = 0L,
+    )
+}
+
+internal fun List<EntrySuggestion>.paths(): List<String> =
+    map { item -> (item.target as EntrySuggestionTarget.Work).key.path }
+
+internal fun EntrySuggestions.titles(): List<String> = items.map { item -> item.title }

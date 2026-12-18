@@ -16,6 +16,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
@@ -39,6 +40,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 
 const val ENTRY_LIST_SHEET_TAG = "entry_list_sheet"
+const val ENTRY_SUGGESTIONS_SWITCH_TAG = "entry_suggestions_switch"
 
 private val SheetEdge = 16.dp
 
@@ -47,17 +49,18 @@ private val SheetEdge = 16.dp
 @Composable
 internal fun EntryListSheet(
     settings: EntryListSettings,
-    hasScanlators: Boolean,
     onEvent: (EntryListEvent) -> Unit,
-    onScanlators: () -> Unit,
+    /** Opens the scanlator dialog; null hides the button when the chapters have one scanlator or none. */
+    onScanlators: (() -> Unit)?,
+    suggestionsSwitch: EntrySuggestionsSwitch?,
     onDismiss: () -> Unit,
 ) {
     TachiModalBottomSheet(onDismissRequest = onDismiss) {
         EntryListSheetContent(
             settings = settings,
-            hasScanlators = hasScanlators,
             onEvent = onEvent,
             onScanlators = onScanlators,
+            suggestionsSwitch = suggestionsSwitch,
         )
     }
 }
@@ -65,10 +68,10 @@ internal fun EntryListSheet(
 @Composable
 internal fun EntryListSheetContent(
     settings: EntryListSettings,
-    hasScanlators: Boolean,
     onEvent: (EntryListEvent) -> Unit,
-    onScanlators: () -> Unit,
+    onScanlators: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    suggestionsSwitch: EntrySuggestionsSwitch? = null,
 ) {
     val shown = settings.shown
 
@@ -106,10 +109,19 @@ internal fun EntryListSheetContent(
 
         FilterSection(settings = settings, onEvent = onEvent)
 
-        if (hasScanlators) {
+        if (onScanlators != null) {
             TextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = SheetEdge)) {
                 Text(stringResource(R.string.entry_scanlators))
             }
+        }
+
+        // J2K's switch sits under the sort and filters, for the catalogue sources that can be searched.
+        if (suggestionsSwitch != null) {
+            SwitchRow(
+                label = stringResource(R.string.entry_suggestions_switch),
+                isChecked = suggestionsSwitch.isChecked,
+                onChange = suggestionsSwitch.onChange,
+            )
         }
     }
 }
@@ -209,6 +221,27 @@ private fun CheckRow(
     }
 }
 
+@Composable
+private fun SwitchRow(
+    label: String,
+    isChecked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = TachiTokens.TouchTarget)
+                .toggleable(value = isChecked, onValueChange = onChange, role = Role.Switch)
+                .padding(horizontal = SheetEdge)
+                .testTag(ENTRY_SUGGESTIONS_SWITCH_TAG),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = label, modifier = Modifier.weight(1f).padding(end = SheetEdge))
+        Switch(checked = isChecked, onCheckedChange = null)
+    }
+}
+
 // J2K's filter boxes cycle through off, only these, and all but these.
 @Composable
 private fun TriStateRow(
@@ -275,9 +308,9 @@ private fun EntryListSheetPreview() {
     TachiTheme(dynamicColor = false) {
         EntryListSheetContent(
             settings = EntryListSettings(isLocalSort = true),
-            hasScanlators = true,
             onEvent = {},
             onScanlators = {},
+            suggestionsSwitch = EntrySuggestionsSwitch(isChecked = true, onChange = {}),
         )
     }
 }

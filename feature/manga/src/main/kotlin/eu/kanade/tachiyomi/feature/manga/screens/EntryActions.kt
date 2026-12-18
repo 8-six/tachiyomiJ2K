@@ -21,6 +21,8 @@ data class EntryActions(
     val onSelectionEvent: (EntrySelectionEvent) -> Unit = {},
     val onBulkAction: (EntryBulkAction) -> Unit = {},
     val onSuggestionsEvent: (EntrySuggestionsEvent) -> Unit = {},
+    /** Opens every suggestion of the work on a screen of their own. */
+    val onSuggestionsOpen: () -> Unit = {},
     /** J2K's genre chips: a tap searches the work's source, a long press every source. */
     val onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit = { _, _ -> },
     /** The tracking button, hidden while null. */

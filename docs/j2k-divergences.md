@@ -2783,6 +2783,57 @@ WorkManager, notifications and the notified set are wired.
   are deleted, and the folder is always "Merged source".
 - **Risk**: a user who expected to keep merged downloads loses them.
 
+### D-205 Local EPUB kind decided per item
+
+- **J2K**: the local source reads an EPUB as a book or a comic when opened.
+- **Tachi**: the catalog gives each local EPUB the novel kind when it has text and no images, so it
+  opens in the novel reader; works already saved as manga keep that kind.
+- **Risk**: older library entries still open in the comic reader until they are re-added.
+
+### D-206 Backup file name and restore dialogs
+
+- **J2K**: the name uses the build's application id; restore checks missing sources and trackers
+  first, then shows counted progress.
+- **Tachi**: the name always starts with `eu.kanade.tachiyomi_`; one dialog holds the warning and
+  the options, skipped items are listed afterwards, progress is indeterminate.
+- **Risk**: debug backups are not labelled; less warning before a restore with missing sources.
+
+### D-207 No database export
+
+- **J2K fork**: can export the database file.
+- **Tachi**: not offered; a consistent copy needs `VACUUM INTO`, which minSdk 29 lacks.
+- **Risk**: low; the backup covers the same data.
+
+### D-208 Security page shows only what the app enforces
+
+- **J2K**: app lock, secure screen and incognito rows.
+- **Tachi**: only "Hide notification content" until S7 applies the rest.
+- **Risk**: users look for the lock and do not find it yet.
+
+### D-209 Library overflow as a dropdown
+
+- **J2K**: the overflow opens as a top sheet card; Browse and Recents open the same menu.
+- **Tachi**: a Material 3 dropdown, full only in the Library; Browse keeps Settings.
+- **Risk**: small look and reach difference.
+
+### D-210 Collapsed Library header keeps the search card
+
+- **J2K**: when collapsed, the card hides and a small centered "Library" title shows.
+- **Tachi**: the search card stays pinned and floats alone, with no small title.
+- **Risk**: visual difference only.
+
+### D-211 WebView menu and data clearing
+
+- **J2K**: the overflow has Share and open in app; clearing data is app-wide in Advanced.
+- **Tachi**: Copy link instead of Share; clearing is per site from the WebView menu.
+- **Risk**: no global clear yet (block N4b).
+
+### D-212 Details button label
+
+- **J2K**: the button reads WebView.
+- **Tachi**: renamed from Browser to WebView, as in J2K.
+- **Risk**: none.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

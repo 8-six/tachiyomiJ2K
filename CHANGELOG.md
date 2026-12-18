@@ -7,6 +7,24 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Settings > Backup and restore, as in J2K. You can create a backup and choose what goes in it,
+  including sensitive settings behind a warning, restore one and see what came back and what was
+  skipped, and schedule automatic backups with a frequency, a folder and how many to keep.
+
+- Settings lists Security and privacy (hide notification content) and About, and every section sits
+  in J2K's order and groups.
+
+- The Library ⋮ menu has J2K's entries: Incognito mode, Settings, Statistics, About and Help.
+  Statistics and About are now reachable in the app.
+
+- Turning off the large toolbar gives the Library J2K's search-only bar, which hides on scroll down
+  and comes back on scroll up. Short landscape windows use it automatically.
+
+- The WebView screen has J2K's bar with the page title and link, back and forward, a progress bar,
+  Retry on errors, and a menu to refresh, open in the browser, copy the link or clear the site's
+  data after a confirmation. The details button opens the work's page there with the source's user
+  agent and headers.
+
 - Extensions, J2K style: Extensions in the Browse menu lists pending updates with Update all, the
   installed extensions with J2K's sort menu, then the available ones by language. Each row installs,
   updates, trusts or retries in place and shows its download and install step. LNReader plugins sit
@@ -729,6 +747,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The Library header follows J2K's large toolbar: the big title sits lower and folds away on scroll,
+  and the search card stays, with a shadow when it floats alone.
+
 - The comfortable grid shows the author under the title when the title fits on one line, as in J2K.
 
 - The library draws its sections as the J2K grid or list, with headers, badges and cover ratios. It
@@ -745,6 +766,12 @@ All notable changes to Tachi are recorded here. The format follows
   into the General settings screen.
 
 ### Fixed
+
+- Local EPUB novels, short ones included, open in the novel reader instead of showing "This chapter
+  has no readable content". The local source listed them as manga, so they opened in the comic
+  reader. Works added to the library before this fix keep the manga type until a later repair.
+
+- The app could only import a backup; it can now create one.
 
 - Chapters of a merged entry open and download through the source they came from, and leaving
   chapters take their downloads with them.
@@ -797,6 +824,12 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- Automatic backups run as a WorkManager job that writes into `<backup location>/automatic/` and
+  keeps `backup_slots` files; manual backups and other files are never touched.
+
+- LNReader plugins can keep the web storage captured in the WebView for their own site, within fixed
+  size limits; it is never logged or backed up.
 
 - Library statistics queries in core/data and a new `:feature:more` module. The plugin store keeps a
   plugin's reader script as `reader.js`. `docs/m3-expressive-reference.md` is the design reference

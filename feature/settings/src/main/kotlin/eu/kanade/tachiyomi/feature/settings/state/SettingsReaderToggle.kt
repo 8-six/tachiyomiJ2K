@@ -8,6 +8,9 @@ enum class SettingsReaderToggle(
     PAGE_TRANSITIONS(SettingsReaderItems.pageTransitions, isOnByDefault = true),
     FULLSCREEN(SettingsReaderItems.fullscreen, isOnByDefault = true),
     KEEP_SCREEN_ON(SettingsReaderItems.keepScreenOn, isOnByDefault = true),
+
+    // J2K's page showed this on until set, but its reader read it off; the row shows what the reader does.
+    HDR(SettingsReaderItems.hdr, isOnByDefault = false),
     SHOW_PAGE_NUMBER(SettingsReaderItems.showPageNumber, isOnByDefault = true),
     FLASH(SettingsReaderItems.flash, isOnByDefault = false),
     SKIP_READ(SettingsReaderItems.skipRead, isOnByDefault = false),
@@ -26,4 +29,5 @@ enum class SettingsReaderToggle(
     VOLUME_KEYS(SettingsReaderItems.volumeKeys, isOnByDefault = false),
     INVERT_VOLUME_KEYS(SettingsReaderItems.invertVolumeKeys, isOnByDefault = false),
     LONG_TAP(SettingsReaderItems.longTap, isOnByDefault = true),
+    SAVE_PAGES_SEPARATELY(SettingsReaderItems.savePagesSeparately, isOnByDefault = false),
 }

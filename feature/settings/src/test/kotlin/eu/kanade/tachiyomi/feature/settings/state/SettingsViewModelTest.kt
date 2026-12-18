@@ -334,6 +334,12 @@ class SettingsViewModelTest {
                 // The default download and backup folders sit in the device's storage, so only the device knows them.
                 downloads = defaults.downloads.copy(location = loaded.downloads.location),
                 backup = defaults.backup.copy(location = loaded.backup.location, isFileLocation = true),
+                // The HDR and LUT rows depend on the device's Android version.
+                reader =
+                    defaults.reader.copy(
+                        isHdrAvailable = loaded.reader.isHdrAvailable,
+                        isLutAvailable = loaded.reader.isLutAvailable,
+                    ),
             ),
             loaded,
         )

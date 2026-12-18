@@ -351,6 +351,22 @@ sealed interface SettingsEvent {
         val value: Int,
     ) : Reader
 
+    /** [values] is the whole stored set, the values the row does not offer included. */
+    data class ReaderSetChanged(
+        val set: SettingsReaderSet,
+        val values: Set<String>,
+    ) : Reader
+
+    /** A `.cube` document picked for the reader's colour LUT; the view model imports it. */
+    data class ReaderLutFileChosen(
+        val uri: String,
+    ) : Reader
+
+    /** The import of a picked LUT ended: [name] is the file's name, or null when it was not a usable LUT. */
+    data class ReaderLutImported(
+        val name: String?,
+    ) : Reader
+
     data class NovelToggleChanged(
         val toggle: SettingsNovelToggle,
         val isEnabled: Boolean,

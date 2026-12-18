@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import android.content.Context
+import android.os.Looper
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.FlashColor
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
@@ -18,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsReaderViewModelTest {
@@ -35,7 +37,11 @@ class SettingsReaderViewModelTest {
     fun `a fresh install shows the stored defaults, which are j2k's, and nothing changed`() {
         val viewModel = viewModel()
 
-        assertEquals(SettingsReaderState(), viewModel.state.value.reader)
+        assertEquals(
+            SettingsReaderState(),
+            viewModel.state.value.reader
+                .copy(isHdrAvailable = false, isLutAvailable = false),
+        )
         assertEquals(
             2,
             viewModel.state.value.reader
@@ -59,9 +65,12 @@ class SettingsReaderViewModelTest {
     @Test
     fun `every reader row edits a key the bindings hold`() {
         val keys = SettingsPreferenceBindings(preferences).keys
-        val rows = SettingsReaderToggle.entries.map { it.item } + SettingsReaderChoice.entries.map { it.item }
+        val rows =
+            SettingsReaderToggle.entries.map { it.item } + SettingsReaderChoice.entries.map { it.item } +
+                SettingsReaderSet.entries.map { it.item }
 
-        assertEquals(SettingsReaderItems.all.toSet(), rows.toSet())
+        // The LUT row only picks a file, so it has no preference of its own.
+        assertEquals(SettingsReaderItems.all.toSet() - SettingsReaderItems.lut, rows.toSet())
         assertTrue(rows.all { row -> row.key in keys && row.section == SettingsSection.READER })
     }
 
@@ -148,5 +157,90 @@ class SettingsReaderViewModelTest {
         )
     }
 
-    private fun viewModel() = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+    @Test
+    fun `the button row keeps the stored buttons it does not offer`() {
+        val viewModel = viewModel()
+        val set = SettingsReaderSet.BOTTOM_BUTTONS
+        val values = set.merge(stored = preferences.readerBottomButtons().get(), picked = setOf("rot", "cbp"))
+
+        viewModel.onEvent(SettingsEvent.ReaderSetChanged(set, values))
+
+        assertEquals(setOf("vc", "rot", "cbp"), preferences.readerBottomButtons().get())
+        assertEquals(
+            setOf("vc", "rot", "cbp"),
+            viewModel.state.value.reader
+                .values(set),
+        )
+        assertEquals(setOf(PreferenceKeys.READER_BOTTOM_BUTTONS), viewModel.state.value.modifiedKeys)
+    }
+
+    @Test
+    fun `the vertical seekbar rows write j2k's modes, height and side`() {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(SettingsEvent.ReaderSetChanged(SettingsReaderSet.VERTICAL_SEEKBAR_MODES, setOf("1")))
+        viewModel.onEvent(SettingsEvent.ReaderChoiceChanged(SettingsReaderChoice.VERTICAL_SEEKBAR_HEIGHT, value = 80))
+        viewModel.onEvent(SettingsEvent.ReaderChoiceChanged(SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE, value = 1))
+
+        assertEquals(setOf("1"), preferences.readerVerticalSeekbarModes().get())
+        assertEquals(80, preferences.readerVerticalSeekbarHeightPercent().get())
+        assertTrue(preferences.readerVerticalSeekbarDockLeft().get())
+        assertEquals(
+            1,
+            viewModel.state.value.reader
+                .value(SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE),
+        )
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(PreferenceKeys.READER_VERTICAL_SEEKBAR_DOCK_LEFT))
+
+        assertFalse(preferences.readerVerticalSeekbarDockLeft().get())
+        assertEquals(
+            0,
+            viewModel.state.value.reader
+                .value(SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE),
+        )
+    }
+
+    @Test
+    fun `hdr and save pages separately write the keys the reader and page saving read`() {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(SettingsEvent.ReaderToggleChanged(SettingsReaderToggle.HDR, isEnabled = true))
+        viewModel.onEvent(
+            SettingsEvent.ReaderToggleChanged(SettingsReaderToggle.SAVE_PAGES_SEPARATELY, isEnabled = true),
+        )
+
+        assertTrue(preferences.readerHdr().get())
+        assertTrue(preferences.folderPerManga().get())
+    }
+
+    @Test
+    fun `a loaded lut is named and turned on, as in j2k`() {
+        val viewModel = viewModel(importer = SettingsLutImporter { uri -> "warm.cube".takeIf { uri.endsWith("1") } })
+
+        viewModel.onEvent(SettingsEvent.ReaderLutFileChosen("content://lut/1"))
+        idle()
+
+        assertEquals("warm.cube", preferences.readerLutName().get())
+        assertTrue(preferences.readerLutEnabled().get())
+        assertEquals("warm.cube", viewModel.state.value.reader.lutName)
+        assertEquals(SettingsLutStatus.LOADED, viewModel.state.value.reader.lutStatus)
+    }
+
+    @Test
+    fun `a file that is not a lut changes nothing and says so`() {
+        val viewModel = viewModel(importer = SettingsLutImporter { error("unreadable") })
+
+        viewModel.onEvent(SettingsEvent.ReaderLutFileChosen("content://lut/2"))
+        idle()
+
+        assertEquals("", preferences.readerLutName().get())
+        assertFalse(preferences.readerLutEnabled().get())
+        assertEquals(SettingsLutStatus.INVALID, viewModel.state.value.reader.lutStatus)
+    }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun viewModel(importer: SettingsLutImporter = SettingsLutImporter { null }) =
+        SettingsViewModel(preferences, ShizukuInstallCheck { true }, lutImporter = importer)
 }

@@ -27,6 +27,7 @@ class SettingsViewModel(
     private val authenticator: SettingsAuthenticator = SettingsAuthenticator { true },
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
     private val downloadUsage: SettingsDownloadUsage = SettingsDownloadUsage { 0L },
+    private val lutImporter: SettingsLutImporter = SettingsLutImporter { null },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
@@ -61,6 +62,9 @@ class SettingsViewModel(
             loadCategories()
         } else if (applied == SettingsEvent.DownloadUsageRequested) {
             loadDownloadUsage()
+        } else if (applied is SettingsEvent.ReaderLutFileChosen) {
+            change(applied)
+            importLut(applied.uri)
         } else {
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
             change(applied)
@@ -122,6 +126,24 @@ class SettingsViewModel(
         }
     }
 
+    // A file the importer cannot read counts as not a LUT, as in the reader sheet.
+    @Suppress("TooGenericExceptionCaught") // The picked document's provider throws what it throws.
+    private fun importLut(uri: String) {
+        viewModelScope.launch {
+            val name =
+                try {
+                    lutImporter.import(uri)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logger.log(Level.WARNING, "Cannot import the reader LUT", error)
+                    null
+                }
+
+            change(SettingsEvent.ReaderLutImported(name))
+        }
+    }
+
     private fun reload() {
         mutableState.update { current ->
             val loaded = bindings.load()
@@ -135,6 +157,7 @@ class SettingsViewModel(
                 isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,
                 appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
                 dateSampleMillis = current.dateSampleMillis,
+                reader = loaded.reader.copy(lutStatus = current.reader.lutStatus),
                 extensionStoreCount = current.extensionStoreCount,
             )
         }

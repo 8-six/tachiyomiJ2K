@@ -11,17 +11,20 @@ import eu.kanade.tachiyomi.core.download.DownloadUsageScanner
 import eu.kanade.tachiyomi.data.settings.RepositorySettingsCategories
 import eu.kanade.tachiyomi.extension.TrustedExtensionStore
 import eu.kanade.tachiyomi.feature.extensions.state.ReposCatalog
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutImport
 import eu.kanade.tachiyomi.feature.settings.state.ExtensionTrustRevoker
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadUsage
 import eu.kanade.tachiyomi.feature.settings.state.SettingsExtensionStores
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategories
+import eu.kanade.tachiyomi.feature.settings.state.SettingsLutImporter
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
- * What the settings pages read from the library, the download folder and the extension stores, and the trust store
- * Browse clears.
+ * What the settings pages read from the library, the download folder and the extension stores, the trust store
+ * Browse clears and the reader LUT the Reader page imports.
  */
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -47,5 +50,15 @@ object SettingsBindings {
     ): SettingsDownloadUsage =
         SettingsDownloadUsage {
             withContext(ioDispatcher) { DownloadUsageScanner(storage = storage, layout = layout).totalBytes() }
+        }
+
+    // The same store as the reader sheet's, so a LUT picked on either is the one the reader loads.
+    @Provides
+    fun provideLutImporter(
+        files: ReaderLutFiles,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): SettingsLutImporter =
+        SettingsLutImporter { uri ->
+            withContext(ioDispatcher) { (files.import(uri) as? ReaderLutImport.Imported)?.name }
         }
 }

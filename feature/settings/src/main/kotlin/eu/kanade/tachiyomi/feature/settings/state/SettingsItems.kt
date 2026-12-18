@@ -347,6 +347,7 @@ object SettingsItems {
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
             SettingsBrowseItems.clearSearchHistory.key,
+            SettingsReaderItems.lut.key,
         ) + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
 
     private fun general(

@@ -19,7 +19,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The whole Reader page, with the flash on and two changed rows, in each look the settings have to work in. */
+/**
+ * The whole Reader page, with the flash on, a LUT file, HDR and two changed rows, in each look the settings have
+ * to work in.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = WHOLE_PAGE)
@@ -52,6 +55,9 @@ class SettingsReaderContentScreenshotTest {
                 choices =
                     SettingsReaderChoice.entries.associateWith { it.default } +
                         (SettingsReaderChoice.READING_MODE to 4),
+                lutName = "warm.cube",
+                isHdrAvailable = true,
+                isLutAvailable = true,
             )
         val state =
             SettingsUiState(

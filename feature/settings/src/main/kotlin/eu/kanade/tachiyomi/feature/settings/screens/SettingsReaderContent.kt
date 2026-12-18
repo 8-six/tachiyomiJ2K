@@ -23,11 +23,13 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderChoice
+import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderSet
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 import eu.kanade.tachiyomi.feature.settings.state.value
+import eu.kanade.tachiyomi.feature.settings.state.values
 
 private const val SCALE_FIT_SCREEN = 1
 
@@ -133,6 +135,11 @@ private val AUTOMATION_DURATIONS = 0..120 step 5
 private val SIDE_PADDINGS = 0..25 step 5
 private val PAGE_GAPS = 0..32 step 4
 private val PRELOAD_SIZES = 4..20 step 2
+private val VERTICAL_SEEKBAR_HEIGHTS = 60..100 step 5
+
+// J2K's Left and Right buttons over `reader_vertical_seekbar_dock_left`, held here as 1 and 0.
+private val VERTICAL_SEEKBAR_SIDES =
+    SettingsReaderOptionSpec(values = listOf(1, 0), labels = listOf(R.string.left, R.string.right))
 
 /**
  * J2K's Settings > Reader, with its Manga and Novel tabs. The manga rows set the defaults that an entry without its
@@ -215,6 +222,12 @@ private fun GeneralSection(
         marks = marks,
     )
     ReaderSwitchRow(toggle = SettingsReaderToggle.PAGE_TRANSITIONS, reader = reader, onEvent = onEvent, marks = marks)
+    ReaderSetRow(
+        set = SettingsReaderSet.BOTTOM_BUTTONS,
+        reader = reader,
+        onEvent = onEvent,
+        marks = marks,
+    )
 }
 
 @Composable
@@ -240,6 +253,15 @@ private fun DisplaySection(
     )
     ReaderSwitchRow(toggle = SettingsReaderToggle.FULLSCREEN, reader = reader, onEvent = onEvent, marks = marks)
     ReaderSwitchRow(toggle = SettingsReaderToggle.KEEP_SCREEN_ON, reader = reader, onEvent = onEvent, marks = marks)
+
+    if (reader.isHdrAvailable) {
+        ReaderSwitchRow(toggle = SettingsReaderToggle.HDR, reader = reader, onEvent = onEvent, marks = marks)
+    }
+
+    if (reader.isLutAvailable) {
+        ReaderLutRow(reader = reader, onEvent = onEvent, marks = marks)
+    }
+
     ReaderSwitchRow(toggle = SettingsReaderToggle.SHOW_PAGE_NUMBER, reader = reader, onEvent = onEvent, marks = marks)
 
     if (hasDisplayCutout()) {
@@ -478,6 +500,8 @@ private fun NavigationSection(
         )
     }
 
+    VerticalSeekbarRows(reader = reader, onEvent = onEvent, marks = marks)
+
     SettingsCategory(titleRes = R.string.downloading)
     ReaderChoiceRow(
         choice = SettingsReaderChoice.PRELOAD,
@@ -488,6 +512,44 @@ private fun NavigationSection(
     )
     SettingsCategory(titleRes = R.string.actions)
     ReaderSwitchRow(toggle = SettingsReaderToggle.LONG_TAP, reader = reader, onEvent = onEvent, marks = marks)
+    ReaderSwitchRow(
+        toggle = SettingsReaderToggle.SAVE_PAGES_SEPARATELY,
+        reader = reader,
+        onEvent = onEvent,
+        marks = marks,
+    )
+}
+
+// The height and side rows show once a reading mode uses the vertical bar, as in J2K.
+@Composable
+private fun VerticalSeekbarRows(
+    reader: SettingsReaderState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    ReaderSetRow(
+        set = SettingsReaderSet.VERTICAL_SEEKBAR_MODES,
+        reader = reader,
+        onEvent = onEvent,
+        marks = marks,
+    )
+
+    if (reader.values(SettingsReaderSet.VERTICAL_SEEKBAR_MODES).isNotEmpty()) {
+        ReaderChoiceRow(
+            choice = SettingsReaderChoice.VERTICAL_SEEKBAR_HEIGHT,
+            options = formattedOptions(values = VERTICAL_SEEKBAR_HEIGHTS, unitRes = R.string.percent_value),
+            reader = reader,
+            onEvent = onEvent,
+            marks = marks,
+        )
+        ReaderChoiceRow(
+            choice = SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE,
+            options = labeledOptions(VERTICAL_SEEKBAR_SIDES),
+            reader = reader,
+            onEvent = onEvent,
+            marks = marks,
+        )
+    }
 }
 
 @Preview

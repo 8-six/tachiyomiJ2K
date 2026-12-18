@@ -13,6 +13,8 @@ object SettingsReaderItems {
 
     val pageTransitions = general(PreferenceKeys.ENABLE_TRANSITIONS, R.string.animate_page_transitions)
 
+    val bottomButtons = general(PreferenceKeys.READER_BOTTOM_BUTTONS, R.string.display_buttons_bottom_reader)
+
     val orientation = display(PreferenceKeys.DEFAULT_ORIENTATION_TYPE, R.string.default_orientation)
 
     val background = display(PreferenceKeys.READER_THEME, R.string.background_color)
@@ -20,6 +22,17 @@ object SettingsReaderItems {
     val fullscreen = display(PreferenceKeys.FULLSCREEN, R.string.fullscreen)
 
     val keepScreenOn = display(PreferenceKeys.KEEP_SCREEN_ON, R.string.keep_screen_on)
+
+    val hdr =
+        item(
+            key = PreferenceKeys.READER_HDR,
+            titleRes = R.string.reader_hdr_pages,
+            categoryRes = R.string.display,
+            summaryRes = R.string.reader_hdr_pages_summary,
+        )
+
+    /** J2K's row key; the row picks a file and stores no value of its own. */
+    val lut = display("reader_lut_file", R.string.reader_color_lut_file)
 
     val showPageNumber = display(PreferenceKeys.SHOW_PAGE_NUMBER, R.string.show_page_number)
 
@@ -147,6 +160,27 @@ object SettingsReaderItems {
             categoryRes = R.string.navigation,
         )
 
+    val verticalSeekbar =
+        item(
+            key = PreferenceKeys.READER_VERTICAL_SEEKBAR_MODES,
+            titleRes = R.string.vertical_seekbar,
+            categoryRes = R.string.navigation,
+        )
+
+    val verticalSeekbarHeight =
+        item(
+            key = PreferenceKeys.READER_VERTICAL_SEEKBAR_HEIGHT_PERCENT,
+            titleRes = R.string.vertical_seekbar_height,
+            categoryRes = R.string.navigation,
+        )
+
+    val verticalSeekbarSide =
+        item(
+            key = PreferenceKeys.READER_VERTICAL_SEEKBAR_DOCK_LEFT,
+            titleRes = R.string.vertical_seekbar_dock_left,
+            categoryRes = R.string.navigation,
+        )
+
     val preload =
         item(
             key = PreferenceKeys.PRELOAD_SIZE,
@@ -162,15 +196,26 @@ object SettingsReaderItems {
             categoryRes = R.string.actions,
         )
 
+    val savePagesSeparately =
+        item(
+            key = "create_folder_per_manga",
+            titleRes = R.string.save_pages_separately,
+            categoryRes = R.string.actions,
+            summaryRes = R.string.create_folders_by_manga_title,
+        )
+
     val all: List<SettingsItem> =
         listOf(
             readingMode,
             doubleTapSpeed,
             pageTransitions,
+            bottomButtons,
             orientation,
             background,
             fullscreen,
             keepScreenOn,
+            hdr,
+            lut,
             showPageNumber,
             landscapeCutout,
             flash,
@@ -207,8 +252,12 @@ object SettingsReaderItems {
             disableZoom,
             volumeKeys,
             invertVolumeKeys,
+            verticalSeekbar,
+            verticalSeekbarHeight,
+            verticalSeekbarSide,
             preload,
             longTap,
+            savePagesSeparately,
         )
 
     private fun general(

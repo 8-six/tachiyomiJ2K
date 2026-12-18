@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
+import android.os.Build
 import eu.kanade.tachiyomi.core.preferences.FlashColor
 import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
@@ -16,6 +17,7 @@ internal class SettingsReaderBindings(
                 SettingsReaderToggle.PAGE_TRANSITIONS to pageTransitions(),
                 SettingsReaderToggle.FULLSCREEN to fullscreen(),
                 SettingsReaderToggle.KEEP_SCREEN_ON to keepScreenOn(),
+                SettingsReaderToggle.HDR to readerHdr(),
                 SettingsReaderToggle.SHOW_PAGE_NUMBER to showPageNumber(),
                 SettingsReaderToggle.FLASH to flashOnPageChange(),
                 SettingsReaderToggle.SKIP_READ to skipRead(),
@@ -34,6 +36,7 @@ internal class SettingsReaderBindings(
                 SettingsReaderToggle.VOLUME_KEYS to readWithVolumeKeys(),
                 SettingsReaderToggle.INVERT_VOLUME_KEYS to readWithVolumeKeysInverted(),
                 SettingsReaderToggle.LONG_TAP to readWithLongTap(),
+                SettingsReaderToggle.SAVE_PAGES_SEPARATELY to folderPerManga(),
             )
         }
 
@@ -60,9 +63,21 @@ internal class SettingsReaderBindings(
                 SettingsReaderChoice.SIDE_PADDING to webtoonSidePadding(),
                 SettingsReaderChoice.WEBTOON_PAGE_LAYOUT to webtoonPageLayout(),
                 SettingsReaderChoice.PAGE_GAP to webtoonPageGap(),
+                SettingsReaderChoice.VERTICAL_SEEKBAR_HEIGHT to readerVerticalSeekbarHeightPercent(),
                 SettingsReaderChoice.PRELOAD to preloadSize(),
             )
         }
+
+    private val sets: Map<SettingsReaderSet, Preference<Set<String>>> =
+        mapOf(
+            SettingsReaderSet.BOTTOM_BUTTONS to preferences.readerBottomButtons(),
+            SettingsReaderSet.VERTICAL_SEEKBAR_MODES to preferences.readerVerticalSeekbarModes(),
+        )
+
+    // The side row stores J2K's boolean: 1 is the left.
+    private val dockLeft = preferences.readerVerticalSeekbarDockLeft()
+    private val lutName = preferences.readerLutName()
+    private val lutEnabled = preferences.readerLutEnabled()
 
     private val pagerInvert = preferences.pagerNavInverted()
     private val webtoonInvert = preferences.webtoonNavInverted()
@@ -91,22 +106,54 @@ internal class SettingsReaderBindings(
             },
         )
 
-    val bound: List<Preference<*>> = toggles.values + numbers.values + enums.values
+    val bound: List<Preference<*>> = toggles.values + numbers.values + enums.values + sets.values + dockLeft
+
+    /** Not restored from the page, but read again when the reader sheet picks another LUT. */
+    val watched: List<Preference<*>> = listOf(lutName)
 
     fun load(): SettingsReaderState =
         SettingsReaderState(
             toggles = toggles.mapValues { (_, preference) -> preference.get() },
             choices = SettingsReaderChoice.entries.associateWith { choice -> read(choice) },
+            sets = sets.mapValues { (_, preference) -> preference.get() },
+            lutName = lutName.get(),
+            isHdrAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
+            isLutAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
         )
 
     fun persist(event: SettingsEvent.Reader) {
         when (event) {
-            is SettingsEvent.ReaderToggleChanged -> toggles.getValue(event.toggle).set(event.isEnabled)
-            is SettingsEvent.ReaderChoiceChanged -> write(event.choice, event.value)
+            is SettingsEvent.ReaderToggleChanged -> {
+                toggles.getValue(event.toggle).set(event.isEnabled)
+            }
+
+            is SettingsEvent.ReaderChoiceChanged -> {
+                write(event.choice, event.value)
+            }
+
+            is SettingsEvent.ReaderSetChanged -> {
+                sets.getValue(event.set).set(event.values)
+            }
+
+            // As J2K's page does, a newly loaded LUT is also turned on.
+            is SettingsEvent.ReaderLutImported -> {
+                event.name?.let { name ->
+                    lutName.set(name)
+                    lutEnabled.set(true)
+                }
+            }
+
+            // The view model imports the file; its result is the event that writes.
+            is SettingsEvent.ReaderLutFileChosen -> {}
         }
     }
 
-    private fun read(choice: SettingsReaderChoice): Int = numbers[choice]?.get() ?: enums.getValue(choice).get().ordinal
+    private fun read(choice: SettingsReaderChoice): Int =
+        if (choice == SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE) {
+            if (dockLeft.get()) 1 else 0
+        } else {
+            numbers[choice]?.get() ?: enums.getValue(choice).get().ordinal
+        }
 
     private fun write(
         choice: SettingsReaderChoice,
@@ -114,7 +161,9 @@ internal class SettingsReaderBindings(
     ) {
         val number = numbers[choice]
 
-        if (number != null) {
+        if (choice == SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE) {
+            dockLeft.set(value == 1)
+        } else if (number != null) {
             number.set(value)
         } else {
             enumWriters.getValue(choice)(value)

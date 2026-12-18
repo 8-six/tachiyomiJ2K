@@ -549,4 +549,20 @@
     <string name="worker_cancelled">Job cancelled</string>
     <string name="worker_copy">Copy worker info</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="display_buttons_bottom_reader">Buttons at bottom of reader</string>
+    <string name="reading_mode">Reading mode</string>
+    <string name="rotation">Rotation</string>
+    <string name="open_in_webview">Open in WebView</string>
+    <string name="crop_borders_paged">Crop borders (Paged)</string>
+    <string name="crop_borders_webtoon">Crop borders (Long strip)</string>
+    <string name="reader_hdr_pages">HDR pages</string>
+    <string name="reader_hdr_pages_summary">Lets Ultra HDR pages use the screen\'s full brightness. On some devices this makes the rest of the reader look dimmer</string>
+    <string name="reader_color_lut_file">Color LUT file (.cube)</string>
+    <string name="reader_color_lut_loaded">Color LUT loaded and turned on</string>
+    <string name="reader_color_lut_invalid">Not a usable .cube LUT file</string>
+    <string name="vertical_seekbar">Use vertical progress bar for</string>
+    <string name="vertical_seekbar_height">Vertical bar height</string>
+    <string name="vertical_seekbar_dock_left">Place vertical bar</string>
+    <string name="save_pages_separately">Save pages in separate folders</string>
+    <string name="create_folders_by_manga_title">Creates folders according to manga title</string>
 </resources>

@@ -31,5 +31,7 @@ enum class SettingsReaderChoice(
     SIDE_PADDING(SettingsReaderItems.sidePadding, default = 0),
     WEBTOON_PAGE_LAYOUT(SettingsReaderItems.webtoonPageLayout, default = 0),
     PAGE_GAP(SettingsReaderItems.pageGap, default = 0),
+    VERTICAL_SEEKBAR_HEIGHT(SettingsReaderItems.verticalSeekbarHeight, default = 65),
+    VERTICAL_SEEKBAR_SIDE(SettingsReaderItems.verticalSeekbarSide, default = 0),
     PRELOAD(SettingsReaderItems.preload, default = 6),
 }

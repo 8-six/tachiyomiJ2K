@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
@@ -352,6 +353,25 @@ class GlobalSearchViewModel(
     }
 
     private fun watchSettings() {
+        val preferences = services.preferences
+
+        viewModelScope.launch {
+            combine(
+                flow = preferences.hideInLibraryItems().changes(),
+                flow2 = preferences.showDuplicateInLibraryItems().changes(),
+                flow3 = services.library.titles(),
+            ) { isHidden, isBadgeShown, titles ->
+                _state.update { state ->
+                    state
+                        .copy(
+                            isInLibraryHidden = isHidden,
+                            isDuplicateBadgeShown = isBadgeShown,
+                            libraryTitles = titles,
+                        )
+                }
+            }.collect()
+        }
+
         viewModelScope.launch {
             services.preferences.onlySearchWithResults().changes().collect { isOnly ->
                 _state.update { it.copy(isOnlyWithResults = isOnly) }

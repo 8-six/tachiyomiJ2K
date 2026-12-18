@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.domain.catalog.CatalogState
+import eu.kanade.tachiyomi.domain.library.LibraryTitles
 
 /** The browse screen of one source, as J2K's BrowseSourceController shows it. */
 @Immutable
@@ -38,6 +39,7 @@ data class SourceUiState(
     val notice: SourceNotice? = null,
     /** A work stored and ready to open; the screen navigates once and reports [SourceEvent.EntryOpened]. */
     val openedEntry: WorkKey? = null,
+    val libraryTitles: LibraryTitles = LibraryTitles.EMPTY,
 ) {
     /** A query or a changed filter runs a search, as J2K's pager does. */
     val isFiltered: Boolean
@@ -66,4 +68,15 @@ data class SourceUiState(
 
     val isHistoryShown: Boolean
         get() = isSearchOpen && searchText.isBlank() && !history.isEmpty
+
+    /** J2K's duplicate badge: the results outside the library whose title is in it from another source. */
+    val duplicateKeys: Set<WorkKey>
+        get() =
+            if (display.isDuplicateBadgeShown) {
+                entries
+                    .filter { entry -> libraryTitles.isDuplicate(item = entry.item, isInLibrary = entry.isInLibrary) }
+                    .mapTo(mutableSetOf()) { entry -> entry.item.key }
+            } else {
+                emptySet()
+            }
 }

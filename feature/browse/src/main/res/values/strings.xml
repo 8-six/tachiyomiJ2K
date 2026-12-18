@@ -69,6 +69,8 @@
     <string name="source_loading">Loading</string>
     <string name="source_in_library">In library</string>
     <string name="source_entry_in_library">%1$s, in library</string>
+    <string name="source_duplicate">Duplicate</string>
+    <string name="source_entry_duplicate">%1$s, duplicate of a library series</string>
     <string name="source_added">Added to library</string>
     <string name="source_removed">Removed from library</string>
     <string name="source_remove_title">Remove from library?</string>

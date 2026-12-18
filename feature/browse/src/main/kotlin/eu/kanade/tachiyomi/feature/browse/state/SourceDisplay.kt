@@ -12,4 +12,6 @@ data class SourceDisplay(
     val isOutlined: Boolean = true,
     /** J2K's `browse_hide_in_library_items`. */
     val isInLibraryHidden: Boolean = false,
+    /** J2K's `browse_show_duplicate_in_library_items`. */
+    val isDuplicateBadgeShown: Boolean = false,
 )

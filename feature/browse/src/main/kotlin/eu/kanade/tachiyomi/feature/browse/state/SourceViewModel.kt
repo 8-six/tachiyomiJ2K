@@ -54,6 +54,7 @@ class SourceViewModel(
             }
 
             watchLibrary()
+            watchLibraryTitles()
             watchSettings()
         }
     }
@@ -380,6 +381,12 @@ class SourceViewModel(
         }
     }
 
+    private fun watchLibraryTitles() {
+        viewModelScope.launch {
+            services.library.titles().collect { titles -> _state.update { it.copy(libraryTitles = titles) } }
+        }
+    }
+
     private fun watchSettings() {
         val preferences = services.preferences
 
@@ -398,6 +405,8 @@ class SourceViewModel(
                     isOutlined = isOutlined,
                     isInLibraryHidden = isHidden,
                 )
+            }.combine(preferences.showDuplicateInLibraryItems().changes()) { display, isBadgeShown ->
+                display.copy(isDuplicateBadgeShown = isBadgeShown)
             }.collect { display -> _state.update { it.copy(display = display) } }
         }
 

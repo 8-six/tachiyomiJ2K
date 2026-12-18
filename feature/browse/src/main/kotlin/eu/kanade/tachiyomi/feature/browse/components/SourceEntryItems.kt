@@ -59,6 +59,7 @@ private val ListTextSpacing = 16.dp
 private val BadgePadding = 4.dp
 
 /** A result in J2K's compact or comfortable grid: the cover, the title, and the In library badge. */
+@Suppress("LongParameterList") // Global search and the source's results share this item.
 @Composable
 internal fun SourceGridItem(
     entry: CatalogEntry,
@@ -66,16 +67,18 @@ internal fun SourceGridItem(
     onClick: (CatalogItem) -> Unit,
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
+    isDuplicate: Boolean = false,
 ) {
     Column(
         modifier =
             modifier
                 .clip(MaterialTheme.shapes.large)
-                .entryClicks(entry = entry, onClick = onClick, onLongClick = onLongClick)
+                .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(ItemPadding),
     ) {
         SourceCover(
             entry = entry,
+            isDuplicate = isDuplicate,
             shape = MaterialTheme.shapes.medium,
             isOutlined = display.isOutlined,
             isTitleBehind = !display.isCompactGrid,
@@ -117,6 +120,7 @@ internal fun SourceGridItem(
 }
 
 /** A result in J2K's browse list: a small cover, the title and the author. */
+@Suppress("LongParameterList") // The duplicate badge comes from the screen's state, beside the entry.
 @Composable
 internal fun SourceListItem(
     entry: CatalogEntry,
@@ -124,6 +128,7 @@ internal fun SourceListItem(
     onClick: (CatalogItem) -> Unit,
     onLongClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
+    isDuplicate: Boolean = false,
 ) {
     val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
 
@@ -131,13 +136,14 @@ internal fun SourceListItem(
         modifier =
             modifier
                 .heightIn(min = ListMinHeight)
-                .entryClicks(entry = entry, onClick = onClick, onLongClick = onLongClick)
+                .entryClicks(entry = entry, isDuplicate = isDuplicate, onClick = onClick, onLongClick = onLongClick)
                 .padding(horizontal = ListHorizontalPadding, vertical = ListVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(ListTextSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SourceCover(
             entry = entry,
+            isDuplicate = isDuplicate,
             shape = MaterialTheme.shapes.small,
             isOutlined = display.isOutlined,
             isBadgeShown = false,
@@ -165,7 +171,10 @@ internal fun SourceListItem(
             }
         }
 
-        if (entry.isInLibrary) InLibraryBadge()
+        when {
+            entry.isInLibrary -> CoverBadge(text = stringResource(R.string.source_in_library))
+            isDuplicate -> CoverBadge(text = stringResource(R.string.source_duplicate), isDuplicate = true)
+        }
     }
 }
 
@@ -174,14 +183,15 @@ internal fun SourceListItem(
 @Composable
 private fun Modifier.entryClicks(
     entry: CatalogEntry,
+    isDuplicate: Boolean,
     onClick: (CatalogItem) -> Unit,
     onLongClick: (CatalogItem) -> Unit,
 ): Modifier {
     val description =
-        if (entry.isInLibrary) {
-            stringResource(R.string.source_entry_in_library, entry.item.title)
-        } else {
-            entry.item.title
+        when {
+            entry.isInLibrary -> stringResource(R.string.source_entry_in_library, entry.item.title)
+            isDuplicate -> stringResource(R.string.source_entry_duplicate, entry.item.title)
+            else -> entry.item.title
         }
 
     val longClickLabel =
@@ -209,6 +219,7 @@ private fun Modifier.entryClicks(
 @Composable
 private fun SourceCover(
     entry: CatalogEntry,
+    isDuplicate: Boolean,
     shape: Shape,
     isOutlined: Boolean,
     isTitleBehind: Boolean,
@@ -226,7 +237,7 @@ private fun SourceCover(
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .then(outline),
     ) {
-        Box(modifier = Modifier.fillMaxSize().alpha(if (entry.isInLibrary) IN_LIBRARY_ALPHA else 1f)) {
+        Box(modifier = Modifier.fillMaxSize().alpha(if (entry.isInLibrary || isDuplicate) IN_LIBRARY_ALPHA else 1f)) {
             // The title stays readable behind a cover that is missing or still loading.
             if (isTitleBehind) {
                 Text(
@@ -247,22 +258,43 @@ private fun SourceCover(
 
         overlay()
 
-        if (isBadgeShown && entry.isInLibrary) {
-            InLibraryBadge(modifier = Modifier.align(Alignment.TopStart).padding(BadgePadding))
+        val badgeModifier = Modifier.align(Alignment.TopStart).padding(BadgePadding)
+
+        when {
+            !isBadgeShown -> {}
+
+            entry.isInLibrary -> {
+                CoverBadge(text = stringResource(R.string.source_in_library), modifier = badgeModifier)
+            }
+
+            isDuplicate -> {
+                CoverBadge(
+                    text = stringResource(R.string.source_duplicate),
+                    isDuplicate = true,
+                    modifier = badgeModifier,
+                )
+            }
         }
     }
 }
 
+// J2K marks a duplicate with a dot; a labelled badge in the tertiary color reads apart from In library.
 @Composable
-private fun InLibraryBadge(modifier: Modifier = Modifier) {
+private fun CoverBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+    isDuplicate: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraSmall,
-        color = MaterialTheme.colorScheme.secondary,
-        contentColor = MaterialTheme.colorScheme.onSecondary,
+        color = if (isDuplicate) colors.tertiary else colors.secondary,
+        contentColor = if (isDuplicate) colors.onTertiary else colors.onSecondary,
     ) {
         Text(
-            text = stringResource(R.string.source_in_library),
+            text = text,
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(horizontal = BadgePadding, vertical = 1.dp),
         )

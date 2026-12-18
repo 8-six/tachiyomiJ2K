@@ -67,6 +67,7 @@ internal fun SourceResults(
 ) {
     val gridState = rememberLazyGridState()
     val display = state.display
+    val duplicateKeys = state.duplicateKeys
     val onClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryClicked(item)) } }
     val onLongClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryLongClicked(item)) } }
 
@@ -103,6 +104,7 @@ internal fun SourceResults(
                         onClick = onClick,
                         onLongClick = onLongClick,
                         modifier = itemModifier,
+                        isDuplicate = entry.item.key in duplicateKeys,
                     )
                 } else {
                     SourceGridItem(
@@ -111,6 +113,7 @@ internal fun SourceResults(
                         onClick = onClick,
                         onLongClick = onLongClick,
                         modifier = itemModifier,
+                        isDuplicate = entry.item.key in duplicateKeys,
                     )
                 }
             }

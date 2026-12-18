@@ -210,6 +210,40 @@ class GlobalSearchViewModelTest {
         }
 
     @Test
+    fun `a cover of another source with a library title gets the duplicate badge when the setting asks`() =
+        withViewModel { fixture, viewModel ->
+            viewModel.onEvent(GlobalSearchEvent.EntryLongClicked(viewModel.entries(MANGADEX).first().item))
+            advanceUntilIdle()
+            assertTrue(
+                viewModel.state.value.duplicateKeys
+                    .isEmpty(),
+            )
+
+            fixture.preferences.showDuplicateInLibraryItems().set(true)
+            advanceUntilIdle()
+
+            val batoFirst = viewModel.entries(BATO).first().item
+
+            assertEquals(setOf(batoFirst.key), viewModel.state.value.duplicateKeys)
+        }
+
+    @Test
+    fun `library works can be left out of the rows`() =
+        withViewModel { fixture, viewModel ->
+            viewModel.onEvent(GlobalSearchEvent.EntryLongClicked(viewModel.entries(MANGADEX).first().item))
+            advanceUntilIdle()
+            fixture.preferences.hideInLibraryItems().set(true)
+            advanceUntilIdle()
+
+            val shown =
+                viewModel.state.value.shownRows
+                    .single { row -> row.source.id == MANGADEX.id }
+                    .status as GlobalSearchRowStatus.Results
+
+            assertEquals(listOf("/blue-2", "/blue-3"), shown.entries.map { entry -> entry.item.key.path })
+        }
+
+    @Test
     fun `a tap stores the work and opens it once`() =
         withViewModel { _, viewModel ->
             val item = viewModel.entries(MANGADEX).first().item

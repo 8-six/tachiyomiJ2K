@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.library.LibraryTitles
 
 /** J2K's GlobalSearchController: one row per source, its filter buttons and the search history. */
 @Immutable
@@ -28,13 +29,25 @@ data class GlobalSearchUiState(
     val notice: SourceNotice? = null,
     /** A work stored and ready to open; the screen navigates once and reports [GlobalSearchEvent.EntryOpened]. */
     val openedEntry: WorkKey? = null,
+    /** J2K's `browse_hide_in_library_items`. */
+    val isInLibraryHidden: Boolean = false,
+    /** J2K's `browse_show_duplicate_in_library_items`. */
+    val isDuplicateBadgeShown: Boolean = false,
+    val libraryTitles: LibraryTitles = LibraryTitles.EMPTY,
 ) {
     val query: String
         get() = request.query
 
-    /** The rows shown: with `only_search_with_results`, only those with covers. */
+    /**
+     * The rows shown: with `only_search_with_results`, only those with covers. With `browse_hide_in_library_items`,
+     * library works leave the rows, and a row left with none says it has no results.
+     */
     val shownRows: List<GlobalSearchRow>
-        get() = if (isOnlyWithResults) rows.filter { row -> row.hasResults } else rows
+        get() {
+            val visible = if (isInLibraryHidden) rows.map { row -> row.withoutLibraryWorks() } else rows
+
+            return if (isOnlyWithResults) visible.filter { row -> row.hasResults } else visible
+        }
 
     val pendingCount: Int
         get() = rows.count { row -> row.status == GlobalSearchRowStatus.Loading }
@@ -48,4 +61,25 @@ data class GlobalSearchUiState(
     /** Every source answered and none had results, while only rows with results show. */
     val isEmptyOfResults: Boolean
         get() = isOnlyWithResults && rows.isNotEmpty() && !isSearching && shownRows.isEmpty()
+
+    /** J2K's duplicate badge: the covers outside the library whose title is in it from another source. */
+    val duplicateKeys: Set<WorkKey>
+        get() =
+            if (isDuplicateBadgeShown) {
+                rows
+                    .asSequence()
+                    .mapNotNull { row -> row.status as? GlobalSearchRowStatus.Results }
+                    .flatMap { results -> results.entries }
+                    .filter { entry -> libraryTitles.isDuplicate(item = entry.item, isInLibrary = entry.isInLibrary) }
+                    .mapTo(mutableSetOf()) { entry -> entry.item.key }
+            } else {
+                emptySet()
+            }
+}
+
+private fun GlobalSearchRow.withoutLibraryWorks(): GlobalSearchRow {
+    val results = status as? GlobalSearchRowStatus.Results ?: return this
+    val entries = results.entries.filterNot { entry -> entry.isInLibrary }
+
+    return copy(status = if (entries.isEmpty()) GlobalSearchRowStatus.Empty else results.copy(entries = entries))
 }

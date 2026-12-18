@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.FilterApplyResult
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchRow
@@ -58,6 +59,7 @@ internal fun GlobalSearchSourceRow(
     row: GlobalSearchRow,
     actions: GlobalSearchRowActions,
     modifier: Modifier = Modifier,
+    isDuplicate: (CatalogEntry) -> Boolean = { false },
 ) {
     Column(modifier = modifier.fillMaxWidth().testTag(globalSearchRowTag(row.source.id))) {
         RowTitle(row = row, onClick = { actions.onOpenSource(row) })
@@ -79,6 +81,7 @@ internal fun GlobalSearchSourceRow(
                             onClick = actions.onClick,
                             onLongClick = actions.onLongClick,
                             modifier = Modifier.width(CoverWidth).testTag(sourceEntryTag(entry.item.key.path)),
+                            isDuplicate = isDuplicate(entry),
                         )
                     }
                 }

@@ -71,6 +71,8 @@
     <string name="source_loading">Carregando</string>
     <string name="source_in_library">Na biblioteca</string>
     <string name="source_entry_in_library">%1$s, na biblioteca</string>
+    <string name="source_duplicate">Duplicado</string>
+    <string name="source_entry_duplicate">%1$s, duplicado de uma série da biblioteca</string>
     <string name="source_added">Adicionado à biblioteca</string>
     <string name="source_removed">Removido da biblioteca</string>
     <string name="source_remove_title">Remover da biblioteca?</string>

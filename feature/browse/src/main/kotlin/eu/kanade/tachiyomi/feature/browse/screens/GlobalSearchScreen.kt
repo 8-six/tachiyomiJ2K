@@ -177,6 +177,7 @@ private fun GlobalSearchBody(
     onSourceClick: (source: BrowseSource, search: SearchHistoryEntry) -> Unit,
 ) {
     val request = state.request
+    val duplicateKeys = state.duplicateKeys
     val actions =
         remember(onEvent, onSourceClick, request) {
             GlobalSearchRowActions(
@@ -217,7 +218,12 @@ private fun GlobalSearchBody(
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
                 items(items = state.shownRows, key = { row -> row.source.id }) { row ->
-                    GlobalSearchSourceRow(row = row, actions = actions, modifier = Modifier.animateItem())
+                    GlobalSearchSourceRow(
+                        row = row,
+                        actions = actions,
+                        modifier = Modifier.animateItem(),
+                        isDuplicate = { entry -> entry.item.key in duplicateKeys },
+                    )
                 }
 
                 // J2K's footer: rows still searching are hidden while only rows with results show.

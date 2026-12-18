@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.library.LibraryTitles
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -39,6 +40,9 @@ class SourceLibrary(
             .getLibraryStream()
             .map { works -> works.mapTo(mutableSetOf()) { work -> work.key } }
             .distinctUntilChanged()
+
+    /** The library's titles, to badge results that are in the library from another source. */
+    fun titles(): Flow<LibraryTitles> = library.getLibraryStream().map { works -> LibraryTitles(works) }
 
     /** Stores [item] outside the library, so its details screen finds it. */
     suspend fun remember(item: CatalogItem) {

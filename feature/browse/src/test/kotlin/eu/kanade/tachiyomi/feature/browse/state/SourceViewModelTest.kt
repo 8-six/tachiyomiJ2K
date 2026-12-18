@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.browse.state
 
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
@@ -362,6 +363,28 @@ class SourceViewModelTest {
         }
 
     @Test
+    fun `a result whose title is in the library from another source gets the duplicate badge`() =
+        withViewModel { fixture, viewModel ->
+            fixture.addToLibrary(WorkKey(sourceId = OTHER_SOURCE_ID, path = "/elsewhere"), title = " Popular-1-2")
+            fixture.preferences.showDuplicateInLibraryItems().set(true)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf("/popular-1-2"),
+                viewModel.state.value.duplicateKeys
+                    .map { key -> key.path },
+            )
+
+            fixture.preferences.showDuplicateInLibraryItems().set(false)
+            advanceUntilIdle()
+
+            assertTrue(
+                viewModel.state.value.duplicateKeys
+                    .isEmpty(),
+            )
+        }
+
+    @Test
     fun `the display follows the browse and library settings`() =
         withViewModel { fixture, viewModel ->
             viewModel.onEvent(SourceEvent.DisplayModeToggled)
@@ -406,6 +429,7 @@ class SourceViewModelTest {
     }
 
     private companion object {
+        const val OTHER_SOURCE_ID = 99L
         val COMPLETED = SourceFilter.CheckBox(name = "Completed")
         val FILTERS =
             listOf(

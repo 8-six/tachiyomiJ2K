@@ -284,7 +284,7 @@ object SettingsItems {
             updateEntryRestrictions,
             updateCategories,
             refreshCovers,
-        ) + SettingsReaderItems.all + listOf(extensionInstaller, importLegacy)
+        ) + SettingsReaderItems.all + SettingsNovelItems.all + listOf(extensionInstaller, importLegacy)
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> = setOf(manageNotifications.key, editCategories.key, importLegacy.key)

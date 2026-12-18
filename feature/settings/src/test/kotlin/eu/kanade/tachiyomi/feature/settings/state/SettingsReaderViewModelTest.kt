@@ -128,7 +128,7 @@ class SettingsReaderViewModelTest {
     }
 
     @Test
-    fun `search finds a reader row under its category`() {
+    fun `search finds a reader row under its tab and category`() {
         val resources = RuntimeEnvironment.getApplication().resources
         val hit = settingsSearchIndex(resources).search("crop borders").first()
 
@@ -137,7 +137,11 @@ class SettingsReaderViewModelTest {
         assertEquals(
             resources.getString(
                 R.string.search_breadcrumb,
-                resources.getString(R.string.reader),
+                resources.getString(
+                    R.string.search_breadcrumb,
+                    resources.getString(R.string.reader),
+                    resources.getString(R.string.manga),
+                ),
                 resources.getString(R.string.paged),
             ),
             hit.breadcrumb,

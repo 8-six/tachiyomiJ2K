@@ -35,14 +35,27 @@ fun settingsSearchIndex(resources: Resources): List<SettingsSearchEntry> {
                 key = item.key,
                 title = resources.getString(item.titleRes),
                 summary = item.summaryRes?.let(resources::getString).orEmpty(),
-                breadcrumb =
-                    item.categoryRes?.let { category ->
-                        resources.getString(R.string.search_breadcrumb, sectionTitle, resources.getString(category))
-                    } ?: sectionTitle,
+                breadcrumb = breadcrumb(resources = resources, sectionTitle = sectionTitle, item = item),
             )
         }
 
     return sectionEntries + itemEntries
+}
+
+private fun breadcrumb(
+    resources: Resources,
+    sectionTitle: String,
+    item: SettingsItem,
+): String {
+    val parent =
+        item.tabRes?.let { tab ->
+            resources.getString(R.string.search_breadcrumb, sectionTitle, resources.getString(tab))
+        }
+            ?: sectionTitle
+
+    return item.categoryRes?.let { category ->
+        resources.getString(R.string.search_breadcrumb, parent, resources.getString(category))
+    } ?: parent
 }
 
 /**

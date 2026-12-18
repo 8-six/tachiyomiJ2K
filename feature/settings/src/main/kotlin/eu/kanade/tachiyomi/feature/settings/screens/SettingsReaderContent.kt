@@ -7,6 +7,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -131,9 +135,11 @@ private val PAGE_GAPS = 0..32 step 4
 private val PRELOAD_SIZES = 4..20 step 2
 
 /**
- * J2K's Settings > Reader for manga. The rows set the defaults that an entry without its own reading mode,
- * orientation or viewer settings starts with; the reader sheet writes the same keys.
+ * J2K's Settings > Reader, with its Manga and Novel tabs. The manga rows set the defaults that an entry without its
+ * own reading mode, orientation or viewer settings starts with; the reader sheet writes the same keys. [initialTab] is
+ * the tab the page opens on: by default the one holding the row a search opened.
  */
+@Suppress("LongParameterList") // The page's two optional entry points: a search hit and a starting tab.
 @Composable
 fun SettingsReaderContent(
     state: SettingsUiState,
@@ -141,9 +147,11 @@ fun SettingsReaderContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     highlightKey: String? = null,
+    initialTab: SettingsReaderTab = SettingsReaderTab.holding(highlightKey),
 ) {
     val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
     val reader = state.reader
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
 
     Scaffold(
         modifier = modifier,
@@ -153,17 +161,34 @@ fun SettingsReaderContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
+                    .padding(padding),
         ) {
-            GeneralSection(reader = reader, onEvent = onEvent, marks = marks)
-            DisplaySection(reader = reader, onEvent = onEvent, marks = marks)
-            EInkSection(reader = reader, onEvent = onEvent, marks = marks)
-            AutoScrollSection(reader = reader, onEvent = onEvent, marks = marks)
-            ReadingSection(reader = reader, onEvent = onEvent, marks = marks)
-            PagedSection(reader = reader, onEvent = onEvent, marks = marks)
-            LongStripSection(reader = reader, onEvent = onEvent, marks = marks)
-            NavigationSection(reader = reader, onEvent = onEvent, marks = marks)
+            SettingsReaderTabRow(selected = tab, onSelect = { selected -> tab = selected })
+
+            // Each tab keeps its own scroll position, as J2K's pager does.
+            when (tab) {
+                SettingsReaderTab.MANGA -> {
+                    Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        GeneralSection(reader = reader, onEvent = onEvent, marks = marks)
+                        DisplaySection(reader = reader, onEvent = onEvent, marks = marks)
+                        EInkSection(reader = reader, onEvent = onEvent, marks = marks)
+                        AutoScrollSection(reader = reader, onEvent = onEvent, marks = marks)
+                        ReadingSection(reader = reader, onEvent = onEvent, marks = marks)
+                        PagedSection(reader = reader, onEvent = onEvent, marks = marks)
+                        LongStripSection(reader = reader, onEvent = onEvent, marks = marks)
+                        NavigationSection(reader = reader, onEvent = onEvent, marks = marks)
+                    }
+                }
+
+                SettingsReaderTab.NOVEL -> {
+                    SettingsNovelReaderPage(
+                        novel = state.novel,
+                        onEvent = onEvent,
+                        marks = marks,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

@@ -247,5 +247,6 @@ object SettingsReaderItems {
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = categoryRes,
+        tabRes = R.string.manga,
     )
 }

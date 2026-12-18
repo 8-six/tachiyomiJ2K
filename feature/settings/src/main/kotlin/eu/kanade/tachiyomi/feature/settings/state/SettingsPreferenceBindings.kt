@@ -21,6 +21,10 @@ internal class SettingsPreferenceBindings(
 ) {
     private val library = SettingsLibraryBindings(preferences)
     private val reader = SettingsReaderBindings(preferences)
+    private val novel = SettingsNovelBindings(preferences)
+
+    // Keys that another preference is restored and marked with.
+    private val linked: Map<String, Preference<*>> = library.linked + novel.linked
 
     private val byKey: Map<String, Preference<*>> =
         with(preferences) {
@@ -53,8 +57,7 @@ internal class SettingsPreferenceBindings(
                 renderDescriptionImages(),
                 showChapterMissingWarnings(),
                 extensionInstaller(),
-            ).plus(library.bound)
-                .plus(reader.bound)
+            ).plus(library.bound + reader.bound + novel.bound)
                 .associateBy { preference -> preference.key() }
         }
 
@@ -62,8 +65,7 @@ internal class SettingsPreferenceBindings(
         get() = byKey.keys
 
     /** Fires when any bound preference changes, also from another settings page or another screen. */
-    fun changes(): Flow<Unit> =
-        (byKey.values + library.linked.values).map { preference -> preference.changes().map {} }.merge()
+    fun changes(): Flow<Unit> = (byKey.values + linked.values).map { preference -> preference.changes().map {} }.merge()
 
     fun load(): SettingsUiState =
         with(preferences) {
@@ -101,6 +103,7 @@ internal class SettingsPreferenceBindings(
                 extensionInstaller = extensionInstaller().get(),
                 library = library.load(),
                 reader = reader.load(),
+                novel = novel.load(),
                 isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 isBelowAndroid13 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
                 // The light theme defaults to Monet exactly where dynamic color works.
@@ -113,12 +116,12 @@ internal class SettingsPreferenceBindings(
     /** A value equal to its default is not a change, even when it is stored. */
     fun modifiedKeys(): Set<String> =
         byKey
-            .filter { (key, preference) -> preference.isModified() || library.linked[key]?.isModified() == true }
+            .filter { (key, preference) -> preference.isModified() || linked[key]?.isModified() == true }
             .keys
 
     fun restore(key: String) {
         byKey[key]?.delete()
-        library.linked[key]?.delete()
+        linked[key]?.delete()
     }
 
     /** Writes what [event] changed, reading the values from [state], the state after the event. */
@@ -140,6 +143,8 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.Library -> library.persist(event)
 
             is SettingsEvent.Reader -> reader.persist(event)
+
+            is SettingsEvent.NovelReader -> novel.persist(event)
 
             is SettingsEvent.Search,
             is SettingsEvent.RestoreDefault,

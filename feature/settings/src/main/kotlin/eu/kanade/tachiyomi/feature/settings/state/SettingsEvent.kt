@@ -28,6 +28,9 @@ sealed interface SettingsEvent {
     /** The rows of the Reader page; each writes the reader default that new entries start with. */
     sealed interface Reader : SettingsEvent
 
+    /** The rows of the Reader page's Novel tab; each writes a `novel_*` key that the novel reader reads. */
+    sealed interface NovelReader : SettingsEvent
+
     sealed interface Search : SettingsEvent
 
     data class StartingTabChanged(
@@ -227,6 +230,17 @@ sealed interface SettingsEvent {
         val choice: SettingsReaderChoice,
         val value: Int,
     ) : Reader
+
+    data class NovelToggleChanged(
+        val toggle: SettingsNovelToggle,
+        val isEnabled: Boolean,
+    ) : NovelReader
+
+    /** [value] is what the preference stores, or the position in [NOVEL_FONT_NAMES] for the font. */
+    data class NovelChoiceChanged(
+        val choice: SettingsNovelChoice,
+        val value: Int,
+    ) : NovelReader
 
     /** Reads the categories again, as the Library page opens or comes back from Edit categories. */
     data object CategoriesRequested : SettingsEvent

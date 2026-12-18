@@ -43,6 +43,7 @@ data class SettingsUiState(
     val extensionInstaller: Int = EXTENSION_INSTALLER_PACKAGE_INSTALLER,
     val library: SettingsLibraryState = SettingsLibraryState(),
     val reader: SettingsReaderState = SettingsReaderState(),
+    val novel: SettingsNovelState = SettingsNovelState(),
     val isShizukuDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
     val isBelowAndroid13: Boolean = false,
@@ -74,6 +75,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         is SettingsEvent.Library -> copy(library = library.reduce(event))
 
         is SettingsEvent.Reader -> copy(reader = reader.reduce(event))
+
+        is SettingsEvent.NovelReader -> copy(novel = novel.reduce(event))
 
         is SettingsEvent.Search -> reduceSearch(event)
 

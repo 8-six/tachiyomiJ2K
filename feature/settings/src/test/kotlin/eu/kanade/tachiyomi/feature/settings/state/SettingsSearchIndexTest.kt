@@ -54,6 +54,33 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `a novel row shows section, tab and category`() {
+        val hit = settingsSearchIndex(resources).single { it.key == SettingsNovelItems.textSize.key }
+
+        assertEquals(SettingsSection.READER, hit.section)
+        assertEquals("Reader > Novel > Text", hit.breadcrumb)
+    }
+
+    @Test
+    fun `a title both reader tabs have tells the tabs apart`() {
+        val hits = settingsSearchIndex(resources).search("keep screen on")
+
+        assertEquals(
+            setOf("Reader > Manga > Display", "Reader > Novel > General"),
+            hits.map { it.breadcrumb }.toSet(),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese breadcrumb names the novel tab`() {
+        val hit = settingsSearchIndex(resources).search("altura da linha").first()
+
+        assertEquals(SettingsNovelItems.lineHeight.key, hit.key)
+        assertEquals("Leitor > Novel > Texto", hit.breadcrumb)
+    }
+
+    @Test
     @Config(qualifiers = "pt-rBR")
     fun `the portuguese index finds portuguese titles`() {
         val hits = settingsSearchIndex(resources).search(resources.getString(R.string.date_format))

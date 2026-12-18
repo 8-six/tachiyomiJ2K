@@ -8,8 +8,10 @@ All notable changes to Tachi are recorded here. The format follows
 ### Added
 
 - Statistics has detailed views by series type, status, score, length, language, source, tracker,
-  category, tag, start year and reading time by week, with filters and sort. The overview counts
-  downloaded chapters.
+  category, tag, start year and reading time, with a chart, row search, ranks and percentages, J2K
+  filter chips with clear all, and weeks that follow the locale with day and week steps and a date
+  range picker. A read-duration row opens the series. The overview counts downloaded chapters of
+  library series.
 - The novel reader's paged mode shows illustrations, with tap to zoom, and table grids, paginated
   with the text.
 - Settings > Reader has the J2K rows for the bottom buttons, the vertical seekbar, HDR, a `.cube`

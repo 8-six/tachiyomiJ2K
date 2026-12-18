@@ -66,6 +66,16 @@ class SourceChapterSync(
             }
         }
 
+    override suspend fun updateCover(
+        key: WorkKey,
+        thumbnailUrl: String,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries
+                .updateWorkThumbnail(thumbnail_url = thumbnailUrl, source_id = key.sourceId, path = key.path)
+                .value > 0L
+        }
+
     private fun writeDetails(
         work: Work,
         details: SourceWorkDetails,

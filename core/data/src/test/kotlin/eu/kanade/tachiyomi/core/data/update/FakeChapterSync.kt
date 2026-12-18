@@ -15,6 +15,7 @@ internal class FakeChapterSync(
     val written = mutableListOf<WorkKey>()
     val fetchedAt = mutableListOf<Long>()
     val detailsWritten = mutableListOf<Pair<WorkKey, Boolean>>()
+    val coversWritten = mutableListOf<Pair<WorkKey, String>>()
 
     override suspend fun syncChapters(
         key: WorkKey,
@@ -34,6 +35,15 @@ internal class FakeChapterSync(
         refreshCover: Boolean,
     ): Boolean {
         detailsWritten += key to refreshCover
+
+        return true
+    }
+
+    override suspend fun updateCover(
+        key: WorkKey,
+        thumbnailUrl: String,
+    ): Boolean {
+        coversWritten += key to thumbnailUrl
 
         return true
     }

@@ -80,4 +80,14 @@ internal class LibraryWorkUpdater(
             chapterSync.updateDetails(key = work.key, details = details, refreshCover = true)
         }
     }
+
+    /** A source that sends no cover leaves the stored one, as a details refresh does. */
+    suspend fun updateCover(work: LibraryUpdateWork) {
+        val cover = source.details(work.key).thumbnailUrl?.takeIf { url -> url.isNotBlank() } ?: return
+
+        currentCoroutineContext().ensureActive()
+        withContext(NonCancellable) {
+            chapterSync.updateCover(key = work.key, thumbnailUrl = cover)
+        }
+    }
 }

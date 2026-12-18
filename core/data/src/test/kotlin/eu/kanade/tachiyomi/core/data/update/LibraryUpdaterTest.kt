@@ -156,6 +156,22 @@ class LibraryUpdaterTest {
         }
 
     @Test
+    fun `a covers run writes only the covers the sources send`() =
+        runTest {
+            val withCover = library.work(UpdateWorkSeed(path = "/a"))
+            val withoutCover = library.work(UpdateWorkSeed(path = "/b"))
+            val source = FakeUpdateSource().apply { covers[withCover] = "https://cover/a" }
+
+            val report = updater(source).run(LibraryUpdateRequest(target = LibraryUpdateTarget.COVERS), settings)
+
+            assertEquals(listOf(withCover to "https://cover/a"), sync.coversWritten)
+            assertTrue(withoutCover !in sync.coversWritten.map { (key, _) -> key })
+            assertTrue(sync.detailsWritten.isEmpty())
+            assertTrue(sync.written.isEmpty())
+            assertEquals(LibraryUpdateReport(target = LibraryUpdateTarget.COVERS), report)
+        }
+
+    @Test
     fun `a tracking run asks the trackers about every selected work, its source installed or not`() =
         runTest {
             val completed = library.work(UpdateWorkSeed(path = "/a", status = 2L))

@@ -103,6 +103,25 @@ class SourceDetailsSyncTest {
         }
 
     @Test
+    fun `a cover refresh changes only the cover`() =
+        runTest {
+            withQueries(StandardTestDispatcher(testScheduler)) { queries, sync ->
+                queries.insertWorkRow(WorkSeed(title = "Stored", author = "A"))
+
+                val isWritten = sync.updateCover(key = key, thumbnailUrl = "https://cover/new")
+                val isMissingWritten =
+                    sync.updateCover(key = WorkKey(sourceId = 1L, path = "/missing"), thumbnailUrl = "https://x")
+                val work = work(queries)
+
+                assertTrue(isWritten)
+                assertFalse(isMissingWritten)
+                assertEquals("https://cover/new", work.thumbnail_url)
+                assertEquals("Stored", work.title)
+                assertEquals("A", work.author)
+            }
+        }
+
+    @Test
     fun `custom info stays apart and an unknown work is reported`() =
         runTest {
             withQueries(StandardTestDispatcher(testScheduler)) { queries, sync ->

@@ -17,4 +17,10 @@ interface LibraryChapterSync {
         details: SourceWorkDetails,
         refreshCover: Boolean,
     ): Boolean
+
+    /** Stores [thumbnailUrl] as the cover; false when the work is not stored. */
+    suspend fun updateCover(
+        key: WorkKey,
+        thumbnailUrl: String,
+    ): Boolean
 }

@@ -103,6 +103,10 @@ class LibraryUpdater(
                     workUpdater.updateDetails(work)
                 }
 
+                LibraryUpdateTarget.COVERS -> {
+                    workUpdater.updateCover(work)
+                }
+
                 LibraryUpdateTarget.TRACKING -> {
                     error("A tracking run doesn't go by source")
                 }

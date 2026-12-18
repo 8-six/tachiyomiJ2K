@@ -17,6 +17,7 @@ internal class FakeUpdateSource(
     val failing = mutableSetOf<WorkKey>()
     val gates = mutableMapOf<WorkKey, CompletableDeferred<Unit>>()
     val fetched = mutableListOf<WorkKey>()
+    val covers = mutableMapOf<WorkKey, String>()
     private val activeBySource = mutableMapOf<Long, Int>()
     var maxActive = 0
         private set
@@ -27,7 +28,8 @@ internal class FakeUpdateSource(
 
     override fun sourceName(sourceId: Long): String? = if (isAvailable(sourceId)) "Source $sourceId" else null
 
-    override suspend fun details(key: WorkKey): SourceWorkDetails = SourceWorkDetails(title = "Details ${key.path}")
+    override suspend fun details(key: WorkKey): SourceWorkDetails =
+        SourceWorkDetails(title = "Details ${key.path}", thumbnailUrl = covers[key])
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> {
         fetched += key

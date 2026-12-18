@@ -499,6 +499,10 @@ UPDATE work SET
     title = ?, artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?, initialized = 1
 WHERE id = ?;
 
+-- Refresh library covers: only the cover follows the source; a blank source cover keeps the stored one.
+updateWorkThumbnail:
+UPDATE work SET thumbnail_url = :thumbnail_url WHERE source_id = :source_id AND path = :path;
+
 -- A work seen while browsing a source keeps the source's current title and cover until it joins the library.
 updateBrowsedWork:
 UPDATE work SET title = :title, thumbnail_url = coalesce(:thumbnail_url, thumbnail_url) WHERE id = :id AND favorite = 0;

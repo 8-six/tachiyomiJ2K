@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
+import eu.kanade.tachiyomi.ui.main.DeepLinkRequests
 import eu.kanade.tachiyomi.ui.main.MainViewModel
 import eu.kanade.tachiyomi.ui.security.AppLock
 import eu.kanade.tachiyomi.ui.security.SettingsUnlockPrompt
@@ -91,6 +92,8 @@ interface AppGraph {
     val settingsUnlockPrompt: SettingsUnlockPrompt
 
     val appShortcuts: AppShortcuts
+
+    val deepLinkRequests: DeepLinkRequests
 
     val updatesWidgetLoader: UpdatesWidgetLoader
 

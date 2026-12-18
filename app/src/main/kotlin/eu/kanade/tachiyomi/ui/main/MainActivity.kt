@@ -87,9 +87,10 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun handleIntent(intent: Intent) {
-        val registry = (application as App).graph.sourceRegistry
+        val link = intent.toDeepLinkIntent()
+        val requests = (application as App).graph.deepLinkRequests
 
-        requestFor(intent.toDeepLinkIntent()) { sourceId -> registry.get(sourceId)?.name }
-            ?.let(destinationRequests::request)
+        // A series shortcut reads the database for its next chapter; the shell shows the request once it is ready.
+        lifecycleScope.launch { requests.resolve(link)?.let(destinationRequests::request) }
     }
 }

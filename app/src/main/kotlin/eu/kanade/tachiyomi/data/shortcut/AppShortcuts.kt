@@ -12,12 +12,9 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.extension.SourceRegistry
-import eu.kanade.tachiyomi.ui.main.EXTRA_ENTRY_PATH
-import eu.kanade.tachiyomi.ui.main.EXTRA_SOURCE_ID
-import eu.kanade.tachiyomi.ui.main.EXTRA_SOURCE_NAME
-import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.toShortcutIntent
 
-/** Publishes J2K's dynamic shortcuts: works read lately and sources used lately. */
+/** Publishes J2K's dynamic shortcuts: works read lately, with their covers, and sources used lately. */
 @Inject
 @SingleIn(AppScope::class)
 class AppShortcuts(
@@ -25,6 +22,7 @@ class AppShortcuts(
     private val history: HistoryRepository,
     private val preferences: Preferences,
     private val sources: SourceRegistry,
+    private val covers: ShortcutCovers,
 ) {
     suspend fun update() {
         val manager = application.getSystemService(ShortcutManager::class.java) ?: return
@@ -59,24 +57,29 @@ class AppShortcuts(
 
         manager.dynamicShortcuts =
             shortcutTargets(options = options, works = works, sources = recentSources, maxCount = maxCount)
-                .map(::shortcutInfo)
+                .map { target -> shortcutInfo(target = target, manager = manager) }
     }
 
-    private fun shortcutInfo(target: ShortcutTarget): ShortcutInfo {
-        val link = target.deepLink()
+    private suspend fun shortcutInfo(
+        target: ShortcutTarget,
+        manager: ShortcutManager,
+    ): ShortcutInfo {
         val intent =
-            Intent(application, MainActivity::class.java)
-                .setAction(link.action)
+            target
+                .deepLink()
+                .toShortcutIntent(application)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-
-        link.sourceId?.let { sourceId -> intent.putExtra(EXTRA_SOURCE_ID, sourceId) }
-        link.sourceName?.let { name -> intent.putExtra(EXTRA_SOURCE_NAME, name) }
-        link.entryPath?.let { path -> intent.putExtra(EXTRA_ENTRY_PATH, path) }
 
         val icon =
             when (target) {
-                is ShortcutTarget.Work -> R.drawable.ic_library_outline_24dp
-                is ShortcutTarget.Source -> R.drawable.ic_browse_outline_24dp
+                is ShortcutTarget.Work -> {
+                    covers.icon(key = target.key, maxWidth = manager.iconMaxWidth, maxHeight = manager.iconMaxHeight)
+                        ?: Icon.createWithResource(application, R.drawable.ic_library_outline_24dp)
+                }
+
+                is ShortcutTarget.Source -> {
+                    Icon.createWithResource(application, R.drawable.ic_browse_outline_24dp)
+                }
             }
 
         val label = target.label.ifBlank { application.getString(R.string.library) }
@@ -85,7 +88,7 @@ class AppShortcuts(
             .Builder(application, target.id)
             .setShortLabel(label)
             .setLongLabel(label)
-            .setIcon(Icon.createWithResource(application, icon))
+            .setIcon(icon)
             .setIntent(intent)
             .build()
     }

@@ -416,4 +416,9 @@
     <string name="revoke">Revoke</string>
     <string name="find_duplicates">Find duplicates</string>
     <string name="find_duplicates_summary">Series added to the library more than once</string>
+    <string name="clear_webview_data">Clear WebView data</string>
+    <string name="clear_webview_data_summary">Delete the cookies and site storage of the WebView</string>
+    <string name="clear_webview_data_confirm">This signs you out of every site and Cloudflare check passed in the WebView. Sources that need a log-in ask for it again.</string>
+    <string name="webview_data_deleted">WebView data cleared</string>
+    <string name="webview_data_delete_failed">Could not clear the WebView data</string>
 </resources>

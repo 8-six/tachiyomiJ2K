@@ -419,4 +419,9 @@
     <string name="revoke">Revogar</string>
     <string name="find_duplicates">Encontrar duplicatas</string>
     <string name="find_duplicates_summary">Séries adicionadas à biblioteca mais de uma vez</string>
+    <string name="clear_webview_data">Limpar dados do WebView</string>
+    <string name="clear_webview_data_summary">Apagar os cookies e o armazenamento de sites do WebView</string>
+    <string name="clear_webview_data_confirm">Isso desconecta você de todos os sites e das verificações do Cloudflare feitas no WebView. Fontes que exigem login pedirão de novo.</string>
+    <string name="webview_data_deleted">Dados do WebView limpos</string>
+    <string name="webview_data_delete_failed">Não foi possível limpar os dados do WebView</string>
 </resources>

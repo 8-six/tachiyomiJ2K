@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -46,6 +48,8 @@ fun SettingsScreen(
     backupFileName: () -> String = { "" },
     tracking: @Composable (Modifier) -> Unit = {},
     about: @Composable (Modifier) -> Unit = {},
+    advanced: SettingsAdvancedUiState = SettingsAdvancedUiState(),
+    onAdvancedEvent: (SettingsAdvancedEvent) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent =
@@ -163,6 +167,8 @@ fun SettingsScreen(
                 onImportLegacy = onImportLegacy,
                 onBack = onBack,
                 modifier = modifier,
+                state = advanced,
+                onEvent = onAdvancedEvent,
             )
         }
 

@@ -2,27 +2,62 @@ package eu.kanade.tachiyomi.feature.settings.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
+import android.R as AndroidR
+
+const val SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG = "settings_clear_webview_confirm"
 
 @Composable
 fun SettingsAdvancedContent(
     onImportLegacy: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    state: SettingsAdvancedUiState = SettingsAdvancedUiState(),
+    onEvent: (SettingsAdvancedEvent) -> Unit = {},
 ) {
+    val snackbars = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(state.isWebViewCleared) {
+        state.isWebViewCleared?.let { isCleared ->
+            val message = if (isCleared) R.string.webview_data_deleted else R.string.webview_data_delete_failed
+
+            currentOnEvent(SettingsAdvancedEvent.ResultShown)
+            snackbars.showSnackbar(resources.getString(message))
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = { SettingsTopBar(titleRes = R.string.settings_advanced, onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbars) },
     ) { padding ->
         Column(
             modifier =
@@ -36,8 +71,42 @@ fun SettingsAdvancedContent(
                 summaryRes = R.string.settings_import_legacy_summary,
                 onClick = onImportLegacy,
             )
+            SettingsSectionRow(
+                titleRes = R.string.clear_webview_data,
+                summaryRes = R.string.clear_webview_data_summary,
+                onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewRequested) },
+            )
         }
     }
+
+    if (state.isClearWebViewConfirmVisible) {
+        ClearWebViewDialog(onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun ClearWebViewDialog(onEvent: (SettingsAdvancedEvent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onEvent(SettingsAdvancedEvent.ClearWebViewDismissed) },
+        title = { Text(text = stringResource(R.string.clear_webview_data)) },
+        text = { Text(text = stringResource(R.string.clear_webview_data_confirm)) },
+        confirmButton = {
+            TextButton(
+                onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewConfirmed) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG),
+            ) {
+                Text(text = stringResource(R.string.clear))
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewDismissed) },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(text = stringResource(AndroidR.string.cancel))
+            }
+        },
+    )
 }
 
 @Preview

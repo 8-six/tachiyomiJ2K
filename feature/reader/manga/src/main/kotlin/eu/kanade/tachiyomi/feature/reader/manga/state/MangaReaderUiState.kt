@@ -102,6 +102,10 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             copy(settings = settings.with(event.change))
         }
 
+        is MangaReaderEvent.ColorSettingChanged -> {
+            copy(settings = settings.with(event.change))
+        }
+
         is MangaReaderEvent.LandscapeChanged -> {
             copy(isLandscape = event.isLandscape)
         }

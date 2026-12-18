@@ -71,6 +71,39 @@ class MangaReaderViewerSessionTest {
         }
 
     @Test
+    fun `colour settings open from J2K's keys and each change is stored`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            fixture.store.put("pref_custom_brightness_key", true)
+            fixture.store.put("custom_brightness_value", -40)
+            fixture.store.put("color_filter_mode", ColorFilterMode.SCREEN.prefValue)
+
+            val viewModel = fixture.open("/c1")
+
+            assertEquals(true, viewModel.state.value.settings.isCustomBrightness)
+            assertEquals(-40, viewModel.state.value.settings.customBrightness)
+            assertEquals(ColorFilterMode.SCREEN, viewModel.state.value.settings.colorFilterMode)
+
+            viewModel.onEvent(MangaReaderEvent.ColorSettingChanged(ColorSettingChange.Brightness(value = 30)))
+            viewModel.onEvent(MangaReaderEvent.ColorSettingChanged(ColorSettingChange.ColorFilterEnabled(true)))
+            viewModel.onEvent(MangaReaderEvent.ColorSettingChanged(ColorSettingChange.FilterColor(FILTER_ARGB)))
+            viewModel.onEvent(MangaReaderEvent.ColorSettingChanged(ColorSettingChange.Grayscale(true)))
+            advanceUntilIdle()
+
+            val saved = fixture.store.raw()
+
+            assertEquals(30, viewModel.state.value.settings.customBrightness)
+            assertEquals(
+                0.3f,
+                viewModel.state.value.settings
+                    .windowBrightness(),
+            )
+            assertEquals(30, saved["custom_brightness_value"])
+            assertEquals(true, saved["pref_color_filter_key"])
+            assertEquals(FILTER_ARGB, saved["color_filter_value"])
+            assertEquals(true, saved["pref_grayscale"])
+        }
+
+    @Test
     fun `transitions name both chapters and count the missing ones`() =
         session(
             chapters =
@@ -290,5 +323,9 @@ class MangaReaderViewerSessionTest {
             key: WorkKey,
             chapterPath: String,
         ): ChapterContentResult<String> = ChapterContentResult.Failed(ChapterContentFailure.EMPTY)
+    }
+
+    private companion object {
+        const val FILTER_ARGB = 0x80FF8000.toInt()
     }
 }

@@ -33,6 +33,13 @@ data class MangaReaderSettings(
     val isWidePageSplit: Boolean = false,
     val isBorderCropped: Boolean = false,
     val zoomStart: ZoomStart = ZoomStart.AUTOMATIC,
+    val isCustomBrightness: Boolean = false,
+    val customBrightness: Int = 0,
+    val isColorFilterEnabled: Boolean = false,
+    val colorFilterValue: Int = 0,
+    val colorFilterMode: ColorFilterMode = ColorFilterMode.DEFAULT,
+    val isGrayscale: Boolean = false,
+    val isColorInverted: Boolean = false,
 ) {
     companion object {
         /** Reads SharedPreferences, so call it off the main thread. */
@@ -63,6 +70,13 @@ data class MangaReaderSettings(
                 isWidePageSplit = preferences.automaticSplitsPage().get(),
                 isBorderCropped = preferences.cropBorders().get(),
                 zoomStart = ZoomStart.fromPreference(preferences.zoomStart().get()),
+                isCustomBrightness = preferences.customBrightness().get(),
+                customBrightness = preferences.customBrightnessValue().get(),
+                isColorFilterEnabled = preferences.colorFilter().get(),
+                colorFilterValue = preferences.colorFilterValue().get(),
+                colorFilterMode = ColorFilterMode.fromPreference(preferences.colorFilterMode().get()),
+                isGrayscale = preferences.grayscale().get(),
+                isColorInverted = preferences.invertedColors().get(),
             )
     }
 }

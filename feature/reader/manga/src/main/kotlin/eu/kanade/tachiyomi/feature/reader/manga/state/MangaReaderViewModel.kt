@@ -113,6 +113,10 @@ class MangaReaderViewModel(
                 viewModelScope.launch(services.ioDispatcher) { services.preferences.save(event.change) }
             }
 
+            is MangaReaderEvent.ColorSettingChanged -> {
+                viewModelScope.launch(services.ioDispatcher) { services.preferences.save(event.change) }
+            }
+
             is MangaReaderEvent.LandscapeChanged -> {
                 decodeShownPages()
             }

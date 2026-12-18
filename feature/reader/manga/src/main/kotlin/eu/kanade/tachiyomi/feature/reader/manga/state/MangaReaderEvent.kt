@@ -94,6 +94,11 @@ sealed interface MangaReaderEvent {
         val change: ImageSettingChange,
     ) : MangaReaderEvent
 
+    /** A brightness or colour setting changed in the reader sheet's filter section. */
+    data class ColorSettingChanged(
+        val change: ColorSettingChange,
+    ) : MangaReaderEvent
+
     /** Automatic page layout shows double pages only while the reader is wider than tall. */
     data class LandscapeChanged(
         val isLandscape: Boolean,

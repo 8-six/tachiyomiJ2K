@@ -65,8 +65,7 @@ internal class SettingsPreferenceBindings(
                 extensionInstaller(),
             ).plus(
                 library.bound + reader.bound + novel.bound + downloads.bound + browse.bound + backup.bound +
-                    security.bound,
-                    appUpdate.bound,
+                    security.bound + appUpdate.bound,
             ).associateBy { preference -> preference.key() }
         }
 

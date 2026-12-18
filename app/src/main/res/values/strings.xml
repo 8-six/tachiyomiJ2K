@@ -104,4 +104,6 @@
         <item quantity="one">%1$d entry restored, %2$d items skipped</item>
         <item quantity="other">%1$d entries restored, %2$d items skipped</item>
     </plurals>
+    <string name="unlock_library">Unlock to access Library</string>
+    <string name="unlock">Unlock</string>
 </resources>

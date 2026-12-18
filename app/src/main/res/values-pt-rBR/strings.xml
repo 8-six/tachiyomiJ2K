@@ -111,4 +111,6 @@
         <item quantity="many">%1$d itens restaurados, %2$d itens ignorados</item>
         <item quantity="other">%1$d itens restaurados, %2$d itens ignorados</item>
     </plurals>
+    <string name="unlock_library">Desbloqueie para acessar a Biblioteca</string>
+    <string name="unlock">Desbloquear</string>
 </resources>

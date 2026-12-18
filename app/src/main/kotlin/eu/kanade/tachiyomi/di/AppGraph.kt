@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.MainViewModel
+import eu.kanade.tachiyomi.ui.security.AppLock
 
 @Stable
 @Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
@@ -68,6 +69,8 @@ interface AppGraph {
     val libraryEditing: LibraryEditingRepository
 
     val localNovelKindRepair: LocalNovelKindRepair
+
+    val appLock: AppLock
 
     @DependencyGraph.Factory
     fun interface Factory {

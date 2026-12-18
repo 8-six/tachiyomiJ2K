@@ -22,17 +22,20 @@ import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportEvent
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportUiState
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.navigation.TachiNavDisplay
+import eu.kanade.tachiyomi.ui.security.LockGate
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 // The shell hosts one import overlay above every destination, so it forwards the retained dialog ViewModel.
-@Suppress("ViewModelForwarding")
+@Suppress("ViewModelForwarding", "LongParameterList") // The lock state and its unlock come from the activity.
 @SuppressLint("ComposeViewModelForwarding")
 @Composable
 fun MainScreen(
     graph: AppGraph,
     modifier: Modifier = Modifier,
     destinationRequests: MainDestinationRequests = remember { MainDestinationRequests() },
+    isLocked: Boolean = false,
+    onUnlock: () -> Unit = {},
     viewModel: MainViewModel = viewModel { graph.mainViewModel },
     legacyImportViewModel: LegacyImportViewModel = viewModel { graph.legacyImportViewModel },
 ) {
@@ -81,17 +84,20 @@ fun MainScreen(
         density = state.theme.density,
         reduceMotion = state.theme.isReduceMotion,
     ) {
-        Box(modifier = modifier.fillMaxSize()) {
-            TachiNavDisplay(
-                graph = graph,
-                state = state,
-                onEvent = viewModel::onEvent,
-                modifier = Modifier.fillMaxSize(),
-                onImportLegacy = { legacyImportViewModel.onEvent(LegacyImportEvent.OpenManually) },
-                libraryReloadEvents = libraryReloadEvents,
-                destinationRequests = destinationRequests.requests,
-            )
-            LegacyImportDialog(viewModel = legacyImportViewModel)
+        // The lock covers the navigation without replacing it, so an unlock returns to the same screen.
+        LockGate(isLocked = isLocked, onUnlock = onUnlock, modifier = modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = viewModel::onEvent,
+                    modifier = Modifier.fillMaxSize(),
+                    onImportLegacy = { legacyImportViewModel.onEvent(LegacyImportEvent.OpenManually) },
+                    libraryReloadEvents = libraryReloadEvents,
+                    destinationRequests = destinationRequests.requests,
+                )
+                LegacyImportDialog(viewModel = legacyImportViewModel)
+            }
         }
     }
 }

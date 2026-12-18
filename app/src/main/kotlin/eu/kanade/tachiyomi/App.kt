@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi
 
 import android.app.Application
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -27,6 +30,15 @@ class App :
         graph.libraryUpdateScheduler.startScheduling()
         graph.backupScheduler.startScheduling()
         graph.localNovelKindRepair.start()
+
+        // J2K arms the lock when the whole app leaves the screen, not when one activity stops.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStop(owner: LifecycleOwner) {
+                    graph.appLock.onBackground()
+                }
+            },
+        )
     }
 
     // Covers the user set on a work live in the database, so Coil needs a fetcher for them.

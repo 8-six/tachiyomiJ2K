@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.MainViewModel
 import eu.kanade.tachiyomi.ui.security.AppLock
+import eu.kanade.tachiyomi.ui.security.SettingsUnlockPrompt
 
 @Stable
 @Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
@@ -80,6 +81,8 @@ interface AppGraph {
     val localNovelKindRepair: LocalNovelKindRepair
 
     val appLock: AppLock
+
+    val settingsUnlockPrompt: SettingsUnlockPrompt
 
     val appShortcuts: AppShortcuts
 

@@ -8,6 +8,8 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import eu.kanade.tachiyomi.R
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 // J2K's authenticators: a weak biometric or the device PIN, pattern or password.
 private const val AUTHENTICATORS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
@@ -51,3 +53,36 @@ fun FragmentActivity.showUnlockPrompt(
 
     BiometricPrompt(this, ContextCompat.getMainExecutor(this), callback).authenticate(info)
 }
+
+/**
+ * Shows the system prompt to confirm a lock setting, as J2K's `requireAuthentication`: true once it passes, false
+ * on any error or cancel. Leaving the coroutine closes the prompt.
+ */
+suspend fun FragmentActivity.awaitConfirmation(title: String): Boolean =
+    suspendCancellableCoroutine { continuation ->
+        val callback =
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    if (continuation.isActive) continuation.resume(true)
+                }
+
+                override fun onAuthenticationError(
+                    errorCode: Int,
+                    errString: CharSequence,
+                ) {
+                    if (continuation.isActive) continuation.resume(false)
+                }
+            }
+
+        val info =
+            BiometricPrompt.PromptInfo
+                .Builder()
+                .setTitle(title)
+                .setAllowedAuthenticators(AUTHENTICATORS)
+                .setConfirmationRequired(false)
+                .build()
+        val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this), callback)
+
+        continuation.invokeOnCancellation { prompt.cancelAuthentication() }
+        prompt.authenticate(info)
+    }

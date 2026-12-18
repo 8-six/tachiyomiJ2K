@@ -32,6 +32,8 @@ class MainActivity : FragmentActivity() {
 
         val graph = (application as App).graph
 
+        graph.settingsUnlockPrompt.attach(this)
+
         // A recreated activity keeps its back stack; only a fresh start follows the intent.
         if (savedInstanceState == null) handleIntent(intent)
 
@@ -53,6 +55,11 @@ class MainActivity : FragmentActivity() {
                 onUnlock = ::promptUnlock,
             )
         }
+    }
+
+    override fun onDestroy() {
+        (application as App).graph.settingsUnlockPrompt.detach(this)
+        super.onDestroy()
     }
 
     override fun onResume() {

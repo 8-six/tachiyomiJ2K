@@ -155,8 +155,18 @@ class SourceContentTest {
     }
 
     @Test
-    fun `a failure the webview cannot fix offers only retry`() {
-        show(ERROR.copy(webUrl = "https://mangadex.example"))
+    fun `any failure of a web source offers the webview as j2k does`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(ERROR.copy(webUrl = "https://mangadex.example"), onEvent = { events += it })
+        composeRule.onNodeWithTag(SOURCE_ERROR_WEBVIEW_TAG).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.WebViewOpened), events)
+    }
+
+    @Test
+    fun `a failure of a source without a site offers only retry`() {
+        show(ERROR)
 
         composeRule.onNodeWithTag(SOURCE_ERROR_WEBVIEW_TAG).assertDoesNotExist()
     }

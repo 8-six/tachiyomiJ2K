@@ -16,8 +16,8 @@ import eu.kanade.tachiyomi.feature.browse.R
 const val SOURCE_ERROR_WEBVIEW_TAG = "source_error_webview"
 
 /**
- * A first page that failed. A Cloudflare check or a login says so and offers the source's site in the WebView, as
- * J2K's reader does, since the list cannot load until the user passes it there.
+ * A first page that failed. Like J2K's empty view, a web source always offers its site in the WebView next to
+ * retry; a Cloudflare check or a login also says so, since the list cannot load until the user passes it there.
  */
 @Composable
 internal fun SourceLoadError(
@@ -35,17 +35,15 @@ internal fun SourceLoadError(
         onRetry = onRetry,
         modifier = modifier,
         secondaryAction =
-            if (issue != null && onOpenWebView != null) {
+            onOpenWebView?.let { openWebView ->
                 {
                     OutlinedButton(
-                        onClick = onOpenWebView,
+                        onClick = openWebView,
                         modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(SOURCE_ERROR_WEBVIEW_TAG),
                     ) {
                         Text(text = stringResource(R.string.source_open_in_webview))
                     }
                 }
-            } else {
-                null
             },
     )
 }

@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -75,6 +76,24 @@ class SourceLibraryUpdateSourceTest {
         }
 
     @Test
+    fun `a source that only overrides getMangaUpdate gives its details and chapters`() =
+        runTest {
+            val updateOnly = UpdateOnlySource()
+            val updateOnlySource =
+                SourceLibraryUpdateSource(
+                    registry = SourceRegistry().apply { replace(owner = "pkg", sources = listOf(updateOnly)) },
+                    localRoots = LocalRoots { emptyList() },
+                    locks = { null },
+                    ioDispatcher = UnconfinedTestDispatcher(),
+                )
+            val updateKey = WorkKey(sourceId = UPDATE_ONLY_ID, path = "/title/uuid")
+
+            assertEquals("Update only", updateOnlySource.details(updateKey).title)
+            assertEquals(listOf("/chapter/1"), updateOnlySource.chapters(updateKey).map { chapter -> chapter.path })
+            assertEquals(listOf(true to false, false to true), updateOnly.calls)
+        }
+
+    @Test
     fun `a missing source fails the call`() =
         runTest {
             assertThrows<IllegalStateException> { updateSource.chapters(key.copy(sourceId = SOURCE_ID + 1)) }
@@ -136,7 +155,50 @@ class SourceLibraryUpdateSourceTest {
             )
     }
 
+    // Like MangaDex: getMangaDetails and getChapterList are left to the old parse path, which throws.
+    private class UpdateOnlySource : Source {
+        val calls = mutableListOf<Pair<Boolean, Boolean>>()
+
+        override val id: Long = UPDATE_ONLY_ID
+        override val name: String = "Update only"
+        override val supportsLatest: Boolean = false
+
+        override suspend fun getPopularManga(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getMangaDetails(manga: SManga): SManga = throw UnsupportedOperationException()
+
+        override suspend fun getChapterList(manga: SManga): List<SChapter> = throw UnsupportedOperationException()
+
+        override suspend fun getMangaUpdate(
+            manga: SManga,
+            chapters: List<SChapter>,
+            fetchDetails: Boolean,
+            fetchChapters: Boolean,
+        ): SMangaUpdate {
+            calls += fetchDetails to fetchChapters
+
+            return SMangaUpdate(
+                manga = {
+                    SManga.create().also { details ->
+                        details.url = manga.url
+                        details.title = "Update only"
+                    }
+                },
+                chapters = { listOf(SChapter.create().also { chapter -> chapter.url = "/chapter/1" }) },
+            )
+        }
+    }
+
     private companion object {
+        const val UPDATE_ONLY_ID = 43L
         const val SOURCE_ID = 42L
     }
 }

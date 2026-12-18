@@ -39,12 +39,22 @@ class SourceLibraryUpdateSource(
     override fun sourceName(sourceId: Long): String? =
         if (sourceId == LocalSource.ID) localSource.name else registry.get(sourceId)?.name
 
+    // Through getMangaUpdate: newer extensions such as MangaDex override only it, and the old getMangaDetails and
+    // getChapterList then fall back to parse methods they never implement. Its default still calls those two.
     override suspend fun details(key: WorkKey): SourceWorkDetails =
-        withContext(ioDispatcher) { source(key).getMangaDetails(key.toSManga()).toUpdateDetails() }
+        withContext(ioDispatcher) {
+            val source = source(key)
+            val update = source.getMangaUpdate(key.toSManga(), emptyList(), fetchDetails = true, fetchChapters = false)
+
+            update.manga().toUpdateDetails()
+        }
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> =
         withContext(ioDispatcher) {
-            source(key).getChapterList(key.toSManga()).map { chapter -> chapter.toSourceChapter() }
+            val source = source(key)
+            val update = source.getMangaUpdate(key.toSManga(), emptyList(), fetchDetails = false, fetchChapters = true)
+
+            update.chapters().map { chapter -> chapter.toSourceChapter() }
         }
 
     private fun source(key: WorkKey): Source =

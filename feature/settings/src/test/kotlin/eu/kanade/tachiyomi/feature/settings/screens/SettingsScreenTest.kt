@@ -76,7 +76,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings_reader_summary)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_browse_summary)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_tracking)).performClick()
-        composeRule.onNodeWithText(string(R.string.settings_advanced)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).performScrollTo().performClick()
         composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
 
         assertEquals(

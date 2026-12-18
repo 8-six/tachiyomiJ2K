@@ -19,7 +19,7 @@ class SettingsSectionEntryTest {
                     SettingsSection.BROWSE,
                     SettingsSection.TRACKING,
                 ),
-                listOf(SettingsSection.SECURITY, SettingsSection.ADVANCED),
+                listOf(SettingsSection.BACKUP, SettingsSection.SECURITY, SettingsSection.ADVANCED),
                 listOf(SettingsSection.ABOUT),
             ),
             groups,

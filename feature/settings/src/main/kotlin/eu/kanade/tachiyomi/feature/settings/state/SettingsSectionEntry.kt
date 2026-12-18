@@ -62,14 +62,14 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 titleRes = R.string.settings_tracking,
                 summaryRes = R.string.settings_tracking_summary,
             ),
+        ),
+        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.BACKUP,
                 iconRes = R.drawable.ic_backup_restore_24dp,
                 titleRes = R.string.backup_and_restore,
                 summaryRes = R.string.settings_backup_summary,
             ),
-        ),
-        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.SECURITY,
                 iconRes = R.drawable.ic_security_24dp,

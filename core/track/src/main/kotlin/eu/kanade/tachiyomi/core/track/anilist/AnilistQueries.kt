@@ -188,4 +188,15 @@ object AnilistQueries {
             |}
             |
         """.trimMargin()
+
+    /** The manga AniList relates to a manga, as J2K's related row asks for them. Public: it needs no login. */
+    fun relationsQuery() =
+        $$"""
+            |query ($id: Int) {
+            |Media(id: $id, type: MANGA) {
+            |relations { edges { relationType node { id type title { romaji english } coverImage { large } siteUrl } } }
+            |}
+            |}
+            |
+        """.trimMargin()
 }

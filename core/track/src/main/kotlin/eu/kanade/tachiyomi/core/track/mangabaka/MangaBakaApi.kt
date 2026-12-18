@@ -4,12 +4,15 @@ import eu.kanade.tachiyomi.core.track.JsonMediaType
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
 import eu.kanade.tachiyomi.core.track.TrackJson
+import eu.kanade.tachiyomi.core.track.TrackRelation
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.awaitSuccess
 import eu.kanade.tachiyomi.core.track.metadata.array
+import eu.kanade.tachiyomi.core.track.metadata.long
 import eu.kanade.tachiyomi.core.track.metadata.obj
+import eu.kanade.tachiyomi.core.track.metadata.text
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.parseAs
 import kotlinx.serialization.json.JsonElement
@@ -157,6 +160,54 @@ internal class MangaBakaApi(
             .array(DATA)
             .mapNotNull { element -> element.obj()?.get(SERIES)?.let(::decodeItem) }
             .map(::toTrackSearch)
+    }
+
+    /**
+     * The sequels, prequels and other series MangaBaka relates to [id], at most [MAX_RELATIONS] of J2K's
+     * [RELATION_KINDS], each read with one more request. A related series that can't be read is left out, as in
+     * J2K. Public: it never sends the token.
+     */
+    suspend fun getRelations(id: Long): List<TrackRelation> {
+        val targets =
+            client
+                .fetch<JsonObject>(getRequest(apiUrl(SERIES, id.toString())))
+                .obj(DATA)
+                .array("relationships_v2")
+                .mapNotNull(::relationTarget)
+                .take(MAX_RELATIONS)
+
+        return targets.mapNotNull { (kind, target) -> relatedSeries(kind = kind, id = target) }
+    }
+
+    // The relation's kind and the related series' id, when it is one of J2K's kinds.
+    private fun relationTarget(element: JsonElement): Pair<String, Long>? {
+        val kind = element.obj().text("relation_type")?.lowercase()
+        val target = element.obj()?.get("to_series_id").long()
+
+        return if (kind != null && kind in RELATION_KINDS && target != null) kind to target else null
+    }
+
+    private suspend fun relatedSeries(
+        kind: String,
+        id: Long,
+    ): TrackRelation? {
+        val item =
+            try {
+                getSeriesDetails(id)
+            } catch (_: IOException) {
+                null
+            }
+
+        return item?.let { series ->
+            TrackRelation(
+                syncId = SYNC_ID,
+                kind = kind,
+                title = series.chooseBestTitle(),
+                mediaId = series.id,
+                coverUrl = (series.cover.x250?.x1 ?: series.cover.bestUrl()).orEmpty(),
+                trackingUrl = "$BASE_URL/${series.id}",
+            )
+        }
     }
 
     /**
@@ -413,6 +464,12 @@ internal class MangaBakaApi(
 
         // J2K's number of similar series.
         private const val SIMILAR_LIMIT = 24
+
+        private const val MAX_RELATIONS = 12
+
+        // `series` is the main series of a spin-off, as J2K names it.
+        private val RELATION_KINDS =
+            setOf("sequel", "prequel", "parent", "side_story", "spin_off", "adaptation", "series")
 
         // The API refuses a larger page size with a 400 error.
         private const val IMAGES_PAGE_SIZE = 50

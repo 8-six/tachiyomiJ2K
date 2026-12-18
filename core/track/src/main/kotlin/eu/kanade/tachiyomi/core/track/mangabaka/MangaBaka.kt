@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.track.mangabaka
 
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.TrackRelation
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
@@ -62,6 +63,8 @@ class MangaBaka(
     override val supportsAnonymousMetadata: Boolean = true
 
     override val supportsRecommendations: Boolean = true
+
+    override val supportsRelations: Boolean = true
 
     override val statuses: List<Int> =
         listOf(CONSIDERING, PLAN_TO_READ, READING, COMPLETED, REREADING, PAUSED, DROPPED)
@@ -163,6 +166,8 @@ class MangaBaka(
 
     /** The series MangaBaka finds similar to [track]'s, most similar first. Works without an account. */
     override suspend fun recommendations(track: Track): List<TrackSearch> = api.getSimilar(track.mediaId)
+
+    override suspend fun relations(track: Track): List<TrackRelation> = api.getRelations(track.mediaId)
 
     /**
      * The details of [track]'s series, following [metadataOptions]. Works without an account;

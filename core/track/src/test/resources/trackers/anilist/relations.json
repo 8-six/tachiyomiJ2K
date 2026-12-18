@@ -1,0 +1,51 @@
+{
+  "data": {
+    "Media": {
+      "relations": {
+        "edges": [
+          {
+            "relationType": "ADAPTATION",
+            "node": {
+              "id": 21087,
+              "type": "ANIME",
+              "title": { "romaji": "One Punch Man", "english": "One-Punch Man" },
+              "coverImage": { "large": "https://s4.anilist.co/file/anime/21087.jpg" },
+              "siteUrl": "https://anilist.co/anime/21087"
+            }
+          },
+          {
+            "relationType": "SEQUEL",
+            "node": {
+              "id": 105398,
+              "type": "MANGA",
+              "title": { "romaji": "Solo Leveling: Ragnarok", "english": null },
+              "coverImage": { "large": "https://s4.anilist.co/file/manga/105398.jpg" },
+              "siteUrl": "https://anilist.co/manga/105398"
+            }
+          },
+          {
+            "relationType": "SIDE_STORY",
+            "node": {
+              "id": 119257,
+              "type": "MANGA",
+              "title": { "romaji": "Ore dake Level Up na Ken: Gaiden", "english": "Solo Leveling: Side Story" },
+              "coverImage": { "large": "https://s4.anilist.co/file/manga/119257.jpg" },
+              "siteUrl": "https://anilist.co/manga/119257"
+            }
+          },
+          {
+            "relationType": "PREQUEL",
+            "node": { "id": 1, "type": "MANGA", "title": {}, "coverImage": null }
+          },
+          {
+            "node": {
+              "id": 2,
+              "type": "MANGA",
+              "title": { "romaji": "No relation type" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

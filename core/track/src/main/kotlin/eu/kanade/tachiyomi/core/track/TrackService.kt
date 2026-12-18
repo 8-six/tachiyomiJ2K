@@ -40,6 +40,9 @@ abstract class TrackService(
     /** Whether [recommendations] is implemented by this tracker. */
     open val supportsRecommendations: Boolean = false
 
+    /** Whether [relations] is implemented by this tracker. */
+    open val supportsRelations: Boolean = false
+
     /** The statuses in the order the picker shows them. */
     abstract val statuses: List<Int>
 
@@ -98,6 +101,9 @@ abstract class TrackService(
 
     /** The series the tracker recommends for [track], for the work page's suggestions. Works without an account. */
     open suspend fun recommendations(track: Track): List<TrackSearch> = emptyList()
+
+    /** The sequels, prequels and other series the tracker relates to [track]'s. Works without an account. */
+    open suspend fun relations(track: Track): List<TrackRelation> = emptyList()
 
     /**
      * The series information of a tracked entry, so the work's details can be filled in or synced. Only trackers

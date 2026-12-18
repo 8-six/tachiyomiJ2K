@@ -6,6 +6,8 @@ import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackCredentials
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 import eu.kanade.tachiyomi.core.track.TrackRecommendations
+import eu.kanade.tachiyomi.core.track.TrackRelation
+import eu.kanade.tachiyomi.core.track.TrackRelations
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackService
 import eu.kanade.tachiyomi.core.track.TrackStatusLabel
@@ -59,6 +61,8 @@ class Anilist(
     override val supportsAnonymousMetadata: Boolean = true
 
     override val supportsRecommendations: Boolean = true
+
+    override val supportsRelations: Boolean = true
 
     override val statuses: List<Int> = listOf(READING, PLAN_TO_READ, COMPLETED, REREADING, PAUSED, DROPPED)
 
@@ -227,6 +231,9 @@ class Anilist(
 
     override suspend fun recommendations(track: Track): List<TrackSearch> =
         TrackRecommendations.anilist(syncId = id, response = api.getRecommendations(track.mediaId))
+
+    override suspend fun relations(track: Track): List<TrackRelation> =
+        TrackRelations.anilist(syncId = id, response = api.getRelations(track.mediaId))
 
     override suspend fun refresh(track: Track): Track {
         val remoteTrack = api.findLibManga(track = track, userId = userId()) ?: throw TrackerException.NotFound(id)

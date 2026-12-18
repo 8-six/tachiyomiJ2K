@@ -159,6 +159,13 @@ class AnilistApi(
         return publicPost(payload)
     }
 
+    /** The answer to [AnilistQueries.relationsQuery], for `TrackRelations.anilist`. Public too. */
+    suspend fun getRelations(mediaId: Long): JsonObject {
+        val payload = graphQl(AnilistQueries.relationsQuery()) { put(key = ID, value = mediaId) }
+
+        return publicPost(payload)
+    }
+
     @Suppress("MissingUseCall") // parseAs closes the response.
     private suspend fun publicPost(payload: JsonObject): JsonObject =
         publicClient

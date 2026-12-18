@@ -17,6 +17,13 @@ enum class ReaderError {
     CONTENT_SOURCE_ERROR,
     CONTENT_RATE_LIMITED,
     CONTENT_TIMEOUT,
+    CONTENT_CLOUDFLARE,
+    CONTENT_LOGIN_REQUIRED,
+    ;
+
+    /** The user can fix this one in the WebView, so the error screen offers it. */
+    val isWebViewFixable: Boolean
+        get() = this == CONTENT_CLOUDFLARE || this == CONTENT_LOGIN_REQUIRED
 }
 
 fun ChapterContentFailure.toReaderError(): ReaderError =
@@ -32,6 +39,8 @@ fun ChapterContentFailure.toReaderError(): ReaderError =
         ChapterContentFailure.SOURCE_ERROR -> ReaderError.CONTENT_SOURCE_ERROR
         ChapterContentFailure.RATE_LIMITED -> ReaderError.CONTENT_RATE_LIMITED
         ChapterContentFailure.TIMEOUT -> ReaderError.CONTENT_TIMEOUT
+        ChapterContentFailure.CLOUDFLARE -> ReaderError.CONTENT_CLOUDFLARE
+        ChapterContentFailure.LOGIN_REQUIRED -> ReaderError.CONTENT_LOGIN_REQUIRED
     }
 
 fun SessionFailure.toReaderError(): ReaderError =

@@ -35,6 +35,8 @@ class ReaderErrorTest {
                 ChapterContentFailure.SOURCE_ERROR to ReaderError.CONTENT_SOURCE_ERROR,
                 ChapterContentFailure.RATE_LIMITED to ReaderError.CONTENT_RATE_LIMITED,
                 ChapterContentFailure.TIMEOUT to ReaderError.CONTENT_TIMEOUT,
+                ChapterContentFailure.CLOUDFLARE to ReaderError.CONTENT_CLOUDFLARE,
+                ChapterContentFailure.LOGIN_REQUIRED to ReaderError.CONTENT_LOGIN_REQUIRED,
             )
 
         assertEquals(ChapterContentFailure.entries.toSet(), expected.keys)
@@ -49,5 +51,12 @@ class ReaderErrorTest {
     fun `every reader error has a message`() {
         assertEquals(ReaderError.entries.toSet(), readerErrorMessages.keys)
         assertEquals(readerErrorMessages.size, readerErrorMessages.values.toSet().size)
+    }
+
+    @Test
+    fun `only the cloudflare and login errors offer the webview`() {
+        val offered = ReaderError.entries.filter(ReaderError::isWebViewFixable).toSet()
+
+        assertEquals(setOf(ReaderError.CONTENT_CLOUDFLARE, ReaderError.CONTENT_LOGIN_REQUIRED), offered)
     }
 }

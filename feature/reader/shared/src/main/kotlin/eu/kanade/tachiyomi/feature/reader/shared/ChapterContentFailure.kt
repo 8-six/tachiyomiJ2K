@@ -20,4 +20,10 @@ enum class ChapterContentFailure {
 
     /** The site or the plugin took too long to answer. */
     TIMEOUT,
+
+    /** A Cloudflare check the app could not pass by itself: the user passes it in the WebView. */
+    CLOUDFLARE,
+
+    /** The site answered HTTP 401: the user logs in to it in the WebView. */
+    LOGIN_REQUIRED,
 }

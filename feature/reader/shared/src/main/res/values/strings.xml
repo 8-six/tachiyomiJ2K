@@ -17,4 +17,7 @@
     <string name="reader_error_content_rate_limited">The site is limiting requests. Wait a moment and try again.</string>
     <string name="reader_error_content_timeout">The site took too long to answer. Try again.</string>
     <string name="reader_retry">Retry</string>
+    <string name="reader_error_content_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it.</string>
+    <string name="reader_error_content_login_required">The site asks you to log in. Open it in WebView to log in.</string>
+    <string name="reader_open_in_webview">Open in WebView</string>
 </resources>

@@ -25,4 +25,6 @@ internal val readerErrorMessages: Map<ReaderError, Int> =
         ReaderError.CONTENT_SOURCE_ERROR to R.string.reader_error_content_source_error,
         ReaderError.CONTENT_RATE_LIMITED to R.string.reader_error_content_rate_limited,
         ReaderError.CONTENT_TIMEOUT to R.string.reader_error_content_timeout,
+        ReaderError.CONTENT_CLOUDFLARE to R.string.reader_error_content_cloudflare,
+        ReaderError.CONTENT_LOGIN_REQUIRED to R.string.reader_error_content_login_required,
     )

@@ -317,8 +317,10 @@ private fun MangaReaderUiState.nextMoveId(): Long = (move?.id ?: 0L) + 1L
 
 // The LUT and page action overlays reduce on their own; kept apart so reduce stays one screen long.
 private fun MangaReaderUiState.reduceOverlay(event: MangaReaderEvent): MangaReaderUiState =
-    when (event) {
-        is MangaReaderLutEvent -> reduceLut(event)
-        is MangaReaderPageEvent -> reducePageAction(event)
-        else -> this
+    if (event is MangaReaderLutEvent) {
+        reduceLut(event)
+    } else if (event is MangaReaderPageEvent) {
+        reducePageAction(event)
+    } else {
+        this
     }

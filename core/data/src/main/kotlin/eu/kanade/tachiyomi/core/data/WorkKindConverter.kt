@@ -43,9 +43,39 @@ internal class WorkKindConverter(
             work != null
         }
 
-    private fun isFree(work: WorkRow): Boolean =
-        !work.content_type_locked &&
-            queries.mergeCountOfMember(work_id = work.id).executeAsOne() == 0L &&
+    /**
+     * The user's pick of how to read a work: it is stored as [to] whatever its lock said, then locked, so the start
+     * repair leaves it as picked. False when it is missing or part of a merge.
+     */
+    fun readAs(
+        key: WorkKey,
+        to: MediaKind,
+    ): Boolean =
+        queries.transactionWithResult {
+            val work =
+                queries
+                    .workByKey(source_id = key.sourceId, path = key.path)
+                    .executeAsOneOrNull()
+                    ?.takeIf(::isUnmerged)
+
+            if (work != null) {
+                val from = MediaKind.valueOf(work.kind)
+
+                if (from != to) {
+                    moveCategories(workId = work.id, from = from, to = to)
+                    queries.updateWorkKind(kind = to.name, id = work.id)
+                }
+
+                queries.updateWorkContentTypeLocked(content_type_locked = true, id = work.id)
+            }
+
+            work != null
+        }
+
+    private fun isFree(work: WorkRow): Boolean = !work.content_type_locked && isUnmerged(work)
+
+    private fun isUnmerged(work: WorkRow): Boolean =
+        queries.mergeCountOfMember(work_id = work.id).executeAsOne() == 0L &&
             queries.mergedMembers(merge_id = work.id).executeAsList().isEmpty()
 
     private fun moveCategories(

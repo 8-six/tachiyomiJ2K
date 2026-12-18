@@ -34,4 +34,13 @@ class WorkKindEditing internal constructor(
         withContext(ioDispatcher) {
             converter.convert(key = key, from = from, to = to)
         }
+
+    /** J2K's "Read as book" or "Read as comic": stores the work as [kind] and locks it; see [WorkKindConverter]. */
+    suspend fun readAs(
+        key: WorkKey,
+        kind: MediaKind,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            converter.readAs(key = key, to = kind)
+        }
 }

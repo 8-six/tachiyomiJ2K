@@ -108,6 +108,52 @@ class WorkKindConversionTest {
             assertEquals(workId, queries.workByKey(0L, "Book").executeAsOne().id)
         }
 
+    @Test
+    fun `reading as a kind converts even a locked work, locks it and leaves merges alone`() =
+        withDatabase { database, editor ->
+            val queries = database.libraryQueries
+            val lockedId = queries.insertWorkRow(WorkSeed(sourceId = 0L, path = "Locked"))
+            val lockedKey = WorkKey(sourceId = 0L, path = "Locked")
+            val shelf = queries.insertCategoryRow(name = "Shelf", kind = MediaKind.MANGA)
+            val memberId = queries.insertWorkRow(WorkSeed(sourceId = 0L, path = "Member"))
+            val mergeId = queries.insertWorkRow(WorkSeed(sourceId = 7L, path = "/merge"))
+
+            queries.updateWorkContentTypeLocked(content_type_locked = true, id = lockedId)
+            queries.insertWorkCategoryWithPosition(work_id = lockedId, category_id = shelf, position = 0L)
+            queries.insertMergedMember(
+                merge_id = mergeId,
+                work_id = memberId,
+                priority = 0,
+                is_info = true,
+                get_chapter_updates = true,
+            )
+
+            assertTrue(editor.kinds.readAs(lockedKey, MediaKind.NOVEL))
+            val converted = queries.workByKey(0L, "Locked").executeAsOne()
+
+            assertEquals(MediaKind.NOVEL.name, converted.kind)
+            assertTrue(converted.content_type_locked)
+            assertEquals(
+                listOf(MediaKind.NOVEL.name),
+                queries.categoriesByWork(work_id = lockedId).executeAsList().map { row -> row.kind },
+            )
+            // The start repair skips the locked work from now on.
+            assertEquals(emptyList<WorkKey>(), editor.kinds.unlockedWorks(sourceId = 0L, kind = MediaKind.NOVEL))
+
+            assertFalse(editor.kinds.readAs(key, MediaKind.MANGA))
+            queries.insertWorkRow(WorkSeed(sourceId = 0L, path = "Book"))
+            assertTrue(editor.kinds.readAs(key, MediaKind.MANGA))
+            val sameKind = queries.workByKey(0L, "Book").executeAsOne()
+
+            assertEquals(MediaKind.MANGA.name, sameKind.kind)
+            assertTrue(sameKind.content_type_locked)
+
+            assertTrue(editor.kinds.readAs(lockedKey, MediaKind.MANGA))
+            assertEquals(MediaKind.MANGA.name, queries.workByKey(0L, "Locked").executeAsOne().kind)
+            assertFalse(editor.kinds.readAs(WorkKey(sourceId = 0L, path = "Member"), MediaKind.NOVEL))
+            assertEquals(MediaKind.MANGA.name, queries.workByKey(0L, "Member").executeAsOne().kind)
+        }
+
     private fun withDatabase(block: suspend TestScope.(TachiDatabase, LibraryEditingRepository) -> Unit): TestResult =
         runTest {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

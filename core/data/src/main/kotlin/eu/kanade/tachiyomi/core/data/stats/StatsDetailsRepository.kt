@@ -32,6 +32,7 @@ class StatsDetailsRepository(
                     id = row.id,
                     title = row.title,
                     sourceId = row.source_id,
+                    path = row.path,
                     readDuration = row.read_duration,
                     chapters = row.chapters.toInt(),
                 )

@@ -11,8 +11,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +59,12 @@ internal fun StatsDetailsChips(
         }
 
         state.filters.forEach { group -> FilterChip(group = group, onEvent = onEvent) }
+
+        if (state.filters.any { group -> group.isActive }) {
+            TextButton(onClick = { onEvent(StatsDetailsEvent.FiltersCleared) }) {
+                Text(text = stringResource(R.string.stats_filters_clear_all))
+            }
+        }
     }
 }
 
@@ -65,7 +73,36 @@ private fun FilterChip(
     group: StatsFilterGroup,
     onEvent: (StatsDetailsEvent) -> Unit,
 ) {
-    StatsMenuChip(label = stringResource(filterName(group.kind)), isSelected = group.isActive) { close ->
+    val selectedChoices = group.choices.filter { choice -> choice.isSelected }
+    val label =
+        when {
+            selectedChoices.isEmpty() -> {
+                stringResource(filterName(group.kind))
+            }
+
+            selectedChoices.size == 1 -> {
+                selectedChoices.single().label.text()
+            }
+
+            else -> {
+                pluralStringResource(
+                    id = R.plurals.stats_filter_selected,
+                    count = selectedChoices.size,
+                    selectedChoices.size,
+                )
+            }
+        }
+
+    StatsMenuChip(
+        label = label,
+        isSelected = group.isActive,
+        onClear =
+            if (group.isActive) {
+                { onEvent(StatsDetailsEvent.FilterCleared(group.kind)) }
+            } else {
+                null
+            },
+    ) { close ->
         group.choices.forEach { choice ->
             // The menu stays open, so several values can be picked in a row.
             DropdownMenuItem(

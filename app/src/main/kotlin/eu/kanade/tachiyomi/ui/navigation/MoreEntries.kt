@@ -63,6 +63,7 @@ internal fun EntryProviderScope<NavKey>.moreEntries(
             state = state,
             onEvent = viewModel::onEvent,
             onBack = onBack,
+            onOpenWork = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             modifier = Modifier.fillMaxSize(),
         )
     }

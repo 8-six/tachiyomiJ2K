@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.more.screens
 
 import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsRow
@@ -81,12 +82,16 @@ internal object StatsDetailsSamples {
                         count = 12,
                         chaptersRead = 12,
                         readDuration = 6_000_000L,
+                        sublabel = "Webtoons",
+                        workKey = WorkKey(sourceId = 5L, path = "/solo"),
                     ),
                     StatsDetailsRow(
                         label = StatsLabel.Named("Frieren"),
                         count = 3,
                         chaptersRead = 3,
                         readDuration = 3_000_000L,
+                        sublabel = "MangaDex",
+                        workKey = WorkKey(sourceId = 6L, path = "/frieren"),
                     ),
                 ),
         )

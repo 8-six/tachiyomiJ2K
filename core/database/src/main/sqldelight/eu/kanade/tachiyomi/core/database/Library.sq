@@ -911,6 +911,7 @@ historyReadBetween:
 SELECT
     work.id,
     work.source_id,
+    work.path,
     COALESCE(work_custom_info.title, work.title) AS title,
     COALESCE(SUM(history.read_duration), 0) AS read_duration,
     COUNT(*) AS chapters

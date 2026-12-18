@@ -40,9 +40,6 @@
     <string name="stats_read_last_week">Lidos nos últimos 7 dias</string>
     <string name="stats_mean_score">Nota média %1$s</string>
     <string name="stats_slice_description">%1$s: %2$d</string>
-    <string name="stats_duration_minutes">%1$d min</string>
-    <string name="stats_duration_hours">%1$d h %2$d min</string>
-    <string name="stats_duration_days">%1$d d %2$d h</string>
     <string name="stats_type_manga">Mangá</string>
     <string name="stats_type_novel">Novel</string>
     <string name="stats_status_unknown">Desconhecido</string>
@@ -77,6 +74,14 @@
     <string name="stats_not_started">Não iniciado</string>
     <string name="stats_default_category">Padrão</string>
     <string name="stats_filter_clear">Limpar</string>
+    <plurals name="stats_filter_selected">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
+    <string name="stats_filters_clear_all">Limpar tudo</string>
+    <string name="stats_search_rows">Buscar linhas</string>
+    <string name="stats_search_empty">Nada corresponde à sua busca</string>
     <plurals name="stats_chapters_progress">
         <item quantity="one">%1$d de %2$d capítulo lido</item>
         <item quantity="many">%1$d de %2$d capítulos lidos</item>
@@ -91,5 +96,10 @@
     <string name="stats_period_total">Total %1$s</string>
     <string name="stats_period_previous">Semana anterior</string>
     <string name="stats_period_next">Próxima semana</string>
+    <string name="stats_period_previous_day">Dia anterior</string>
+    <string name="stats_period_next_day">Próximo dia</string>
+    <string name="stats_period_pick_range">Escolher um intervalo de datas</string>
+    <string name="stats_period_confirm">Aplicar</string>
+    <string name="stats_period_cancel">Cancelar</string>
     <string name="stats_period_empty">Nada lido nesta semana</string>
 </resources>

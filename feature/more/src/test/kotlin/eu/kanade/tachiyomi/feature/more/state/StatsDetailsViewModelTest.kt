@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
@@ -21,6 +22,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatsDetailsViewModelTest {
@@ -134,9 +138,17 @@ class StatsDetailsViewModelTest {
             scope.advanceUntilIdle()
 
             val week = viewModel.state.value
+            val weekStart =
+                LocalDate
+                    .of(2026, 1, 7)
+                    .with(TemporalAdjusters.previousOrSame(WeekFields.of(Locale.getDefault()).firstDayOfWeek))
 
             assertEquals(
-                StatsPeriod(start = LocalDate.of(2026, 1, 1), end = LocalDate.of(2026, 1, 7), readDuration = 90_000L),
+                StatsPeriod(
+                    start = weekStart,
+                    end = weekStart.plusDays(6),
+                    readDuration = 90_000L,
+                ),
                 week.period,
             )
             assertEquals(
@@ -146,6 +158,8 @@ class StatsDetailsViewModelTest {
                         count = 1,
                         chaptersRead = 1,
                         readDuration = 90_000L,
+                        sublabel = "Webtoons",
+                        workKey = WorkKey(sourceId = 6L, path = "/two"),
                     ),
                 ),
                 week.rows,
@@ -156,7 +170,8 @@ class StatsDetailsViewModelTest {
             scope.advanceUntilIdle()
             val before = viewModel.state.value
 
-            assertEquals(LocalDate.of(2025, 12, 31), before.period?.end)
+            assertEquals(weekStart.minusDays(7), before.period?.start)
+            assertEquals(weekStart.minusDays(1), before.period?.end)
             assertEquals(false, before.period?.isLatest)
             assertTrue(before.isEmpty)
 
@@ -164,7 +179,47 @@ class StatsDetailsViewModelTest {
             scope.advanceUntilIdle()
             val latest = viewModel.state.value.period
 
-            assertEquals(LocalDate.of(2026, 1, 7), latest?.end)
+            assertEquals(weekStart, latest?.start)
+            assertEquals(weekStart.plusDays(6), latest?.end)
+        }
+
+    @Test
+    fun `the read duration shifts by a day, picks a range and highlights a day`() =
+        withViewModel { viewModel, scope ->
+            viewModel.onEvent(StatsDetailsEvent.StatSelected(StatsStat.READ_DURATION))
+            scope.advanceUntilIdle()
+            val weekStart =
+                LocalDate
+                    .of(2026, 1, 7)
+                    .with(TemporalAdjusters.previousOrSame(WeekFields.of(Locale.getDefault()).firstDayOfWeek))
+
+            viewModel.onEvent(StatsDetailsEvent.PeriodShifted(-1))
+            scope.advanceUntilIdle()
+            assertEquals(
+                weekStart.minusDays(1),
+                viewModel.state.value.period
+                    ?.start,
+            )
+
+            viewModel
+                .onEvent(
+                    StatsDetailsEvent.RangeSelected(start = LocalDate.of(2026, 1, 2), end = LocalDate.of(2026, 1, 5)),
+                )
+            scope.advanceUntilIdle()
+            assertEquals(
+                StatsPeriod(
+                    start = LocalDate.of(2026, 1, 2),
+                    end = LocalDate.of(2026, 1, 5),
+                    readDuration = 0L,
+                    isLatest = false,
+                ),
+                viewModel.state.value.period,
+            )
+
+            viewModel.onEvent(StatsDetailsEvent.DaySelected(LocalDate.of(2026, 1, 3)))
+            assertEquals(LocalDate.of(2026, 1, 3), viewModel.state.value.selectedDay)
+            viewModel.onEvent(StatsDetailsEvent.DaySelected(LocalDate.of(2026, 1, 3)))
+            assertNull(viewModel.state.value.selectedDay)
         }
 
     @Test

@@ -68,7 +68,14 @@ class StatsDetailsRepositoryTest {
 
                 assertEquals(listOf(outsideId, readId), period.map { it.id })
                 assertEquals(
-                    StatsPeriodWork(id = readId, title = "Edited", sourceId = 1L, readDuration = 50L, chapters = 2),
+                    StatsPeriodWork(
+                        id = readId,
+                        title = "Edited",
+                        sourceId = 1L,
+                        path = "/read",
+                        readDuration = 50L,
+                        chapters = 2,
+                    ),
                     period[1],
                 )
                 assertEquals(emptyList<StatsPeriodWork>(), repository.getReadingBetween(start = 0L, end = 100L))

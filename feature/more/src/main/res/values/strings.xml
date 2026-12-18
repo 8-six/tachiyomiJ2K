@@ -43,10 +43,6 @@
     <string name="stats_mean_score">Mean score %1$s</string>
     <!-- A slice of a chart: its name and number of works, read by screen readers. -->
     <string name="stats_slice_description">%1$s: %2$d</string>
-    <!-- Read duration under one hour, hours and minutes. -->
-    <string name="stats_duration_minutes">%1$d min</string>
-    <string name="stats_duration_hours">%1$d h %2$d min</string>
-    <string name="stats_duration_days">%1$d d %2$d h</string>
     <string name="stats_type_manga">Manga</string>
     <string name="stats_type_novel">Novel</string>
     <string name="stats_status_unknown">Unknown</string>
@@ -81,6 +77,13 @@
     <string name="stats_not_started">Not started</string>
     <string name="stats_default_category">Default</string>
     <string name="stats_filter_clear">Clear</string>
+    <plurals name="stats_filter_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="stats_filters_clear_all">Clear all</string>
+    <string name="stats_search_rows">Search rows</string>
+    <string name="stats_search_empty">Nothing matches your search</string>
     <!-- Chapters read of all the chapters of the series in a group. -->
     <plurals name="stats_chapters_progress">
         <item quantity="one">%1$d of %2$d chapter read</item>
@@ -97,5 +100,10 @@
     <string name="stats_period_total">Total %1$s</string>
     <string name="stats_period_previous">Previous week</string>
     <string name="stats_period_next">Next week</string>
+    <string name="stats_period_previous_day">Previous day</string>
+    <string name="stats_period_next_day">Next day</string>
+    <string name="stats_period_pick_range">Pick a date range</string>
+    <string name="stats_period_confirm">Apply</string>
+    <string name="stats_period_cancel">Cancel</string>
     <string name="stats_period_empty">Nothing read this week</string>
 </resources>

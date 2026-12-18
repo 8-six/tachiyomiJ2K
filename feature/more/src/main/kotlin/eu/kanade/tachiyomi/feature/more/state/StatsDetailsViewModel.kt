@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.stats.StatsCalculator
 import eu.kanade.tachiyomi.core.data.stats.StatsDetailsRepository
+import eu.kanade.tachiyomi.core.data.stats.StatsFilter
 import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsQuery
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
@@ -21,6 +22,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
+import java.time.temporal.WeekFields
+import java.util.Locale
 import java.util.logging.Level
 import java.util.logging.Logger
 
@@ -41,7 +46,8 @@ class StatsDetailsViewModel(
     private var works: List<StatsWork> = emptyList()
     private var options: StatsOptions? = null
     private var query = StatsQuery()
-    private var periodEnd: LocalDate = today()
+    private var periodStart: LocalDate = weekStart(today())
+    private var periodEnd: LocalDate = periodStart.plusDays(PERIOD_DAYS - 1L)
     private var computeJob: Job? = null
     private var periodJob: Job? = null
 
@@ -74,7 +80,33 @@ class StatsDetailsViewModel(
             }
 
             is StatsDetailsEvent.PeriodMoved -> {
-                periodEnd = minOf(a = periodEnd.plusWeeks(event.weeks.toLong()), b = today())
+                movePeriod(days = event.weeks * PERIOD_DAYS.toLong(), maxStart = weekStart(today()))
+                show()
+            }
+
+            is StatsDetailsEvent.PeriodShifted -> {
+                movePeriod(days = event.days.toLong(), maxStart = today())
+                show()
+            }
+
+            is StatsDetailsEvent.RangeSelected -> {
+                val start = minOf(a = event.start, b = event.end)
+                val end = maxOf(a = event.start, b = event.end)
+
+                periodStart = start
+                periodEnd = end
+                _state.update { state -> state.copy(selectedDay = null) }
+                show()
+            }
+
+            is StatsDetailsEvent.DaySelected -> {
+                _state.update { state ->
+                    state.copy(selectedDay = if (state.selectedDay == event.day) null else event.day)
+                }
+            }
+
+            StatsDetailsEvent.FiltersCleared -> {
+                query = query.copy(filter = StatsFilter())
                 show()
             }
 
@@ -144,8 +176,7 @@ class StatsDetailsViewModel(
 
     private fun showPeriod() {
         val zone = environment.zone()
-        val start = periodEnd.minusDays(PERIOD_DAYS - 1L)
-        val period = StatsPeriod(start = start, end = periodEnd, isLatest = periodEnd >= today())
+        val period = StatsPeriod(start = periodStart, end = periodEnd, isLatest = periodEnd >= today())
 
         _state.update { state ->
             state.copy(isLoading = true, stat = query.stat, sort = query.sort, filters = emptyList(), period = period)
@@ -156,7 +187,7 @@ class StatsDetailsViewModel(
                 try {
                     val reading =
                         repository.getReadingBetween(
-                            start = start.atStartOfDay(zone).toInstant().toEpochMilli(),
+                            start = periodStart.atStartOfDay(zone).toInstant().toEpochMilli(),
                             end =
                                 periodEnd
                                     .plusDays(1)
@@ -169,7 +200,7 @@ class StatsDetailsViewModel(
                         state.copy(
                             isLoading = false,
                             isLoadFailed = false,
-                            rows = reading.map { work -> work.toRow() },
+                            rows = reading.map { work -> work.toRow(environment) },
                             period = period.copy(readDuration = reading.sumOf { work -> work.readDuration }),
                         )
                     }
@@ -184,6 +215,24 @@ class StatsDetailsViewModel(
     private fun fail(error: Exception) {
         logger.log(Level.WARNING, "Detailed statistics failed to load", error)
         _state.update { state -> state.copy(isLoading = false, isLoadFailed = true) }
+    }
+
+    private fun movePeriod(
+        days: Long,
+        maxStart: LocalDate,
+    ) {
+        val length = ChronoUnit.DAYS.between(periodStart, periodEnd)
+        val candidate =
+            if (days > 0) minOf(a = periodStart.plusDays(days), b = maxStart) else periodStart.plusDays(days)
+
+        periodStart = candidate
+        periodEnd = candidate.plusDays(length)
+    }
+
+    private fun weekStart(day: LocalDate): LocalDate {
+        val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+
+        return day.with(TemporalAdjusters.previousOrSame(firstDay))
     }
 
     private fun today(): LocalDate =

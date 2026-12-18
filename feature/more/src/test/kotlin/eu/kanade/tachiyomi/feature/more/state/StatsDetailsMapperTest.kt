@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsPeriodWork
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -66,11 +67,46 @@ class StatsDetailsMapperTest {
             groups.map { group -> group.kind },
         )
         assertEquals(
-            listOf(
-                StatsFilterChoice(StatsKey.Status(1), StatsLabel.Status(1), isSelected = false),
-                StatsFilterChoice(StatsKey.Status(2), StatsLabel.Status(2), isSelected = true),
-            ),
+            (1..6).map { code ->
+                StatsFilterChoice(
+                    StatsKey.Status(code),
+                    StatsLabel.Status(code),
+                    isSelected = code == 2,
+                )
+            },
             groups.single { group -> group.kind == StatsFilterKind.STATUS }.choices,
+        )
+    }
+
+    @Test
+    fun `all six statuses are offered and language hides sources and the reverse`() {
+        val options =
+            StatsOptions(
+                sources = listOf(5L, 6L),
+                statuses = listOf(1),
+                languages = listOf("en", "ko"),
+            )
+
+        val plain = options.toFilterGroups(filter = StatsFilter(), environment = environment)
+        val byLanguage =
+            options.toFilterGroups(filter = StatsFilter(languages = setOf("en")), environment = environment)
+        val bySource = options.toFilterGroups(filter = StatsFilter(sources = setOf(5L)), environment = environment)
+
+        assertEquals(
+            (1..6).map(StatsKey::Status),
+            plain.single { it.kind == StatsFilterKind.STATUS }.choices.map { it.key },
+        )
+        assertEquals(
+            listOf(StatsFilterKind.LANGUAGE),
+            listOf(StatsFilterKind.SOURCE, StatsFilterKind.LANGUAGE).filter { kind ->
+                byLanguage.any { it.kind == kind }
+            },
+        )
+        assertEquals(
+            listOf(StatsFilterKind.SOURCE),
+            listOf(StatsFilterKind.SOURCE, StatsFilterKind.LANGUAGE).filter { kind ->
+                bySource.any { it.kind == kind }
+            },
         )
     }
 
@@ -106,6 +142,7 @@ class StatsDetailsMapperTest {
                 id = 2L,
                 title = "Tower",
                 sourceId = 5L,
+                path = "/tower",
                 readDuration = 90_000L,
                 chapters = 4,
             )
@@ -116,8 +153,10 @@ class StatsDetailsMapperTest {
                 count = 4,
                 chaptersRead = 4,
                 readDuration = 90_000L,
+                sublabel = "Bato",
+                workKey = WorkKey(sourceId = 5L, path = "/tower"),
             ),
-            work.toRow(),
+            work.toRow(environment),
         )
     }
 

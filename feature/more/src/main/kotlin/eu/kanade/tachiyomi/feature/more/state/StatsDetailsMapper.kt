@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsPeriodWork
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.more.R
 
 /** The name of a group; values J2K leaves out (not rated, not tracked and so on) read as fixed names. */
@@ -108,12 +109,14 @@ internal fun List<StatsDetailsRow>.filterEmpty(stat: StatsStat): List<StatsDetai
         -> this
     }
 
-internal fun StatsPeriodWork.toRow(): StatsDetailsRow =
+internal fun StatsPeriodWork.toRow(environment: StatsEnvironment): StatsDetailsRow =
     StatsDetailsRow(
         label = StatsLabel.Named(title),
         count = chapters,
         chaptersRead = chapters,
         readDuration = readDuration,
+        sublabel = environment.sourceName(sourceId) ?: sourceId.toString(),
+        workKey = WorkKey(sourceId = sourceId, path = path),
     )
 
 /** The filter chips that have a choice to make: more than one value, or one already picked. */
@@ -124,20 +127,32 @@ internal fun StatsOptions.toFilterGroups(
     val keys =
         mapOf(
             StatsFilterKind.SERIES_TYPE to seriesTypes.map(StatsKey::Series),
-            StatsFilterKind.STATUS to statuses.map(StatsKey::Status),
+            StatsFilterKind.STATUS to (STATUS_ONGOING..STATUS_ON_HIATUS).map(StatsKey::Status),
             StatsFilterKind.LANGUAGE to languages.map(StatsKey::Language),
             StatsFilterKind.SOURCE to sources.map(StatsKey::Source),
             StatsFilterKind.CATEGORY to
                 categories.map { category -> StatsKey.Category(category.id, category.name.ifEmpty { null }) },
         )
 
-    return keys.mapNotNull { (kind, values) ->
-        StatsFilterGroup(
-            kind = kind,
-            choices =
-                values.map { key ->
-                    StatsFilterChoice(key = key, label = key.toLabel(environment), isSelected = filter.has(key))
-                },
-        ).takeIf { group -> group.choices.size > 1 || group.isActive }
+    val groups =
+        keys.mapNotNull { (kind, values) ->
+            StatsFilterGroup(
+                kind = kind,
+                choices =
+                    values.map { key ->
+                        StatsFilterChoice(key = key, label = key.toLabel(environment), isSelected = filter.has(key))
+                    },
+            ).takeIf { group -> group.choices.size > 1 || group.isActive }
+        }
+
+    return groups.filter { group ->
+        when (group.kind) {
+            StatsFilterKind.SOURCE -> filter.languages.isEmpty()
+            StatsFilterKind.LANGUAGE -> filter.sources.isEmpty()
+            StatsFilterKind.SERIES_TYPE, StatsFilterKind.STATUS, StatsFilterKind.CATEGORY -> true
+        }
     }
 }
+
+private const val STATUS_ONGOING = 1
+private const val STATUS_ON_HIATUS = 6

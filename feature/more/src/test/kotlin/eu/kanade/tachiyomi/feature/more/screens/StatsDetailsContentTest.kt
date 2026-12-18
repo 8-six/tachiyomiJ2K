@@ -3,16 +3,20 @@ package eu.kanade.tachiyomi.feature.more.screens
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import eu.kanade.tachiyomi.core.data.LibraryOverview
 import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
 import eu.kanade.tachiyomi.feature.more.state.StatsFilterKind
@@ -23,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h1200dp-xhdpi")
@@ -56,7 +61,7 @@ class StatsDetailsContentTest {
     fun `a filter chip toggles values and clears`() {
         show(StatsDetailsSamples.byType)
 
-        composeRule.onNodeWithText("Status").performClick()
+        composeRule.onNodeWithText("Completed").performClick()
         composeRule.onNodeWithText("Ongoing").performClick()
 
         assertEquals(StatsDetailsEvent.FilterToggled(StatsKey.Status(1)), events.last())
@@ -70,23 +75,28 @@ class StatsDetailsContentTest {
     fun `a row shows its count, mean score, chapters and time read`() {
         show(StatsDetailsSamples.byType)
 
-        val manga = "Manga, 24, Mean score 7.8 · 812 of 1430 chapters read · 1 d 0 h"
+        val manga = "Manga, 24 (70.6%), Mean score 7.8 · 812 of 1430 chapters read · 1d"
 
         composeRule.onNodeWithContentDescription(manga).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Not rated, 1, 0 of 1 chapter read").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Not rated, 1 (2.9%), 0 of 1 chapter read").assertIsDisplayed()
     }
 
     @Test
     fun `the read duration shows the week and moves back, not past this week`() {
         show(StatsDetailsSamples.week)
 
-        composeRule.onNodeWithText("Total 2 h 30 min").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Solo Leveling, 1 h 40 min, 12 chapters read").assertIsDisplayed()
+        composeRule.onNodeWithText("Total 2h 30min").assertIsDisplayed()
+        composeRule
+            .onNodeWithContentDescription("01., Solo Leveling, 1h 40min, Webtoons · 12 chapters read")
+            .assertIsDisplayed()
         composeRule.onAllNodesWithText("Most series").assertCountEquals(0)
         composeRule.onNodeWithContentDescription("Next week").assertIsNotEnabled()
         composeRule.onNodeWithContentDescription("Previous week").performClick()
 
         assertEquals(StatsDetailsEvent.PeriodMoved(-1), events.last())
+        composeRule.onNodeWithContentDescription("Previous day").performClick()
+
+        assertEquals(StatsDetailsEvent.PeriodShifted(-1), events.last())
     }
 
     @Test
@@ -132,10 +142,86 @@ class StatsDetailsContentTest {
         assertEquals(true, isOpened)
     }
 
+    @Test
+    fun `an active filter chip shows its chosen value and clears with its close icon`() {
+        show(StatsDetailsSamples.byType.copy(filters = listOf(StatsDetailsSamples.statuses)))
+
+        composeRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeRule.onAllNodesWithContentDescription("Clear")[0].performClick()
+
+        assertEquals(StatsDetailsEvent.FilterCleared(StatsFilterKind.STATUS), events.last())
+    }
+
+    @Test
+    fun `several chosen values show the count and clear all resets every filter`() {
+        val twoStatuses =
+            StatsDetailsSamples.statuses.copy(
+                choices =
+                    StatsDetailsSamples.statuses.choices.map { choice ->
+                        if (choice.key == StatsKey.Status(1)) choice.copy(isSelected = true) else choice
+                    },
+            )
+
+        show(StatsDetailsSamples.byType.copy(filters = listOf(twoStatuses)))
+
+        composeRule.onNodeWithText("2 selected").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear all").performClick()
+
+        assertEquals(StatsDetailsEvent.FiltersCleared, events.last())
+    }
+
+    @Test
+    fun `search filters the rows by label`() {
+        show(StatsDetailsSamples.byType)
+
+        composeRule.onNode(hasSetTextAction()).performTextInput("webtoon")
+
+        composeRule
+            .onNodeWithContentDescription("Manga, 24 (70.6%), Mean score 7.8 · 812 of 1430 chapters read · 1d")
+            .assertDoesNotExist()
+        composeRule
+            .onNodeWithContentDescription("Webtoon, 9 (100.0%), 240 of 600 chapters read · 2h")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `the week day chips emit the picked day`() {
+        show(StatsDetailsSamples.week)
+
+        composeRule.onNodeWithText("13").performClick()
+
+        assertEquals(StatsDetailsEvent.DaySelected(LocalDate.of(2026, 12, 13)), events.last())
+    }
+
+    @Test
+    fun `a read duration work row opens the entry`() {
+        var opened: WorkKey? = null
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                StatsDetailsContent(
+                    state = StatsDetailsSamples.week,
+                    onEvent = {},
+                    onBack = {},
+                    onOpenWork = { key -> opened = key },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("02., Frieren, 50min, MangaDex · 3 chapters read").performClick()
+
+        assertEquals(WorkKey(sourceId = 6L, path = "/frieren"), opened)
+    }
+
     private fun show(state: StatsDetailsUiState) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                StatsDetailsContent(state = state, onEvent = { event -> events += event }, onBack = {})
+                StatsDetailsContent(
+                    state = state,
+                    onEvent = { event -> events += event },
+                    onBack = {},
+                    onOpenWork = {},
+                )
             }
         }
     }

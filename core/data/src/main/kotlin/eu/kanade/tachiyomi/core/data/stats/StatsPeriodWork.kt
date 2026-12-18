@@ -5,6 +5,7 @@ data class StatsPeriodWork(
     val id: Long,
     val title: String,
     val sourceId: Long,
+    val path: String,
     val readDuration: Long,
     val chapters: Int,
 )

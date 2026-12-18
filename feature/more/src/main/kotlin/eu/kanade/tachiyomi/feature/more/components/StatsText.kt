@@ -79,19 +79,21 @@ private fun languageName(tag: String): String {
     return if (name.isBlank()) tag else name.replaceFirstChar { char -> char.titlecase(locale) }
 }
 
-/** Read time as J2K shows it: minutes, then hours and minutes, then days and hours. */
-@Composable
-@ReadOnlyComposable
+/** Read time as J2K shows it: "1d", "2h 30min", "45s"; the zero value is "0". */
 internal fun durationText(millis: Long): String {
-    val minutes = TimeUnit.MILLISECONDS.toMinutes(millis)
-    val hours = minutes / MINUTES_PER_HOUR
-    val days = hours / HOURS_PER_DAY
+    if (millis <= 0L) return "0"
 
-    return when {
-        days > 0 -> stringResource(R.string.stats_duration_days, days.toInt(), (hours % HOURS_PER_DAY).toInt())
-        hours > 0 -> stringResource(R.string.stats_duration_hours, hours.toInt(), (minutes % MINUTES_PER_HOUR).toInt())
-        else -> stringResource(R.string.stats_duration_minutes, minutes.toInt())
-    }
+    val days = TimeUnit.MILLISECONDS.toDays(millis)
+    val hours = TimeUnit.MILLISECONDS.toHours(millis) % HOURS_PER_DAY
+    val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % MINUTES_PER_HOUR
+    val seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % MINUTES_PER_HOUR
+
+    return buildList {
+        if (days > 0L) add("${days}d")
+        if (hours > 0L) add("${hours}h")
+        if (minutes > 0L && days == 0L) add("${minutes}min")
+        if (seconds > 0L && days == 0L && hours == 0L) add("${seconds}s")
+    }.joinToString(separator = " ")
 }
 
 private const val MINUTES_PER_HOUR = 60

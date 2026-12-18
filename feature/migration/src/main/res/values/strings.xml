@@ -190,4 +190,14 @@
         <item quantity="one">%1$d series failed</item>
         <item quantity="other">%1$d series failed</item>
     </plurals>
+    <string name="migration_sources_title">Migration</string>
+    <string name="migration_source_count">%1$s (%2$d)</string>
+    <string name="migration_source_not_installed">Source not installed</string>
+    <string name="migration_source_all">All</string>
+    <string name="migration_source_all_description">Migrate all works of %1$s</string>
+    <string name="migration_sources_empty">No library works to migrate.</string>
+    <string name="migration_sources_sort">Sort by</string>
+    <string name="migration_sort_alphabetically">Alphabetically</string>
+    <string name="migration_sort_most_entries">Most entries</string>
+    <string name="migration_sort_obsolete">Obsolete</string>
 </resources>

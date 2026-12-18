@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.data.migration.MigrationApplyReport
 import eu.kanade.tachiyomi.core.data.migration.MigrationAutoMatch
 import eu.kanade.tachiyomi.core.data.migration.MigrationCandidates
 import eu.kanade.tachiyomi.core.data.migration.MigrationDestinationPrepareOutcome
+import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
 import eu.kanade.tachiyomi.core.data.migration.MigrationOnlineCandidates
 import eu.kanade.tachiyomi.core.data.migration.MigrationPlanOutcome
 import eu.kanade.tachiyomi.core.data.migration.MigrationSearchOptions
@@ -36,6 +37,7 @@ internal class FakeMigrationStore(
     val matchRequests = mutableListOf<WorkKey>()
     val sourceOptions = mutableListOf<MigrationSourceOption>()
     val summaries = mutableMapOf<WorkKey, MigrationWorkSummary>()
+    val library = mutableListOf<MigrationLibraryWork>()
     val matches = mutableMapOf<WorkKey, MigrationAutoMatch>()
     val plans = mutableMapOf<WorkKey, MigrationPlanOutcome>()
     val appliedPlans = mutableListOf<MigrationPlan>()
@@ -55,6 +57,8 @@ internal class FakeMigrationStore(
     override fun sources(kind: MediaKind): List<MigrationSourceOption> = sourceOptions
 
     override suspend fun describe(work: WorkKey): MigrationWorkSummary? = summaries[work]
+
+    override suspend fun libraryWorks(): List<MigrationLibraryWork> = library.toList()
 
     override suspend fun autoMatch(
         source: WorkKey,

@@ -336,16 +336,19 @@ private fun EntryProviderScope<NavKey>.detailEntries(
     }
 
     entry<MangaReaderRoute> { route ->
+        val key = WorkKey(sourceId = route.sourceId, path = route.path)
+
         MangaReaderScreen(
             viewModel =
                 viewModel {
                     (graph as MangaReaderGraph).mangaReaderViewModelFactory.create(
-                        key = WorkKey(sourceId = route.sourceId, path = route.path),
+                        key = key,
                         chapterPath = route.chapterPath,
                     )
                 },
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
+            onOpenInWebView = rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key),
         )
     }
 
@@ -353,16 +356,19 @@ private fun EntryProviderScope<NavKey>.detailEntries(
     webViewEntry(graph = graph, backStack = backStack)
 
     entry<NovelReaderRoute> { route ->
+        val key = WorkKey(sourceId = route.sourceId, path = route.path)
+
         NovelReaderScreen(
             viewModel =
                 viewModel {
                     (graph as NovelReaderGraph).novelReaderViewModelFactory.create(
-                        key = WorkKey(sourceId = route.sourceId, path = route.path),
+                        key = key,
                         chapterPath = route.chapterPath,
                     )
                 },
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
+            onOpenInWebView = rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key),
         )
     }
 }

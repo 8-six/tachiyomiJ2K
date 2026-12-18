@@ -22,6 +22,8 @@ import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
+import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
+import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.MainViewModel
 import eu.kanade.tachiyomi.ui.security.AppLock
@@ -63,6 +65,10 @@ interface AppGraph {
     val extensionTrust: ExtensionTrust
 
     val sourceRegistry: SourceRegistry
+
+    val entryLinks: EntryLinks
+
+    val novelPluginStorage: NovelPluginStorage
 
     val legacyImport: LegacyImport
 

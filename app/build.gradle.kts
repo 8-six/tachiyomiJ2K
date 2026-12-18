@@ -141,8 +141,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
 
-    debugImplementation(projects.sourceNovelPlugins)
-
     baselineProfile(projects.benchmark)
 
     testImplementation(projects.core.testing)

@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
@@ -451,11 +452,14 @@ class MainScreenTest {
                 }
 
                 else -> {
-                    error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
+                    advancedViewModel(method.name) ?: error("Unexpected ${method.name} access")
                 }
             }
         } as AppGraph
     }
+
+    private fun advancedViewModel(name: String): SettingsAdvancedViewModel? =
+        if (name == "getSettingsAdvancedViewModel") SettingsAdvancedViewModel { true } else null
 
     private fun libraryViewModel(): LibraryViewModel =
         LibraryViewModel(

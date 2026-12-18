@@ -47,6 +47,14 @@ class NovelPluginSource(
     override val name: String = meta.name.ifBlank { meta.id }
     override val supportsLatest: Boolean = true
 
+    /** The plugin's own id, which keys its storage. */
+    val pluginId: String
+        get() = meta.id
+
+    /** The plugin's site, the only origin whose web storage a WebView session may save for it. */
+    val site: String
+        get() = meta.site
+
     override fun getFilterList(): FilterList = NovelPluginFilters.filterList(meta.filters)
 
     override suspend fun getPopularManga(page: Int): MangasPage =

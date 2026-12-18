@@ -26,6 +26,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
     entry<SettingsRoute> { route ->
         val backupViewModel = viewModel { (graph as SettingsGraph).settingsBackupViewModel }
         val backup by backupViewModel.state.collectAsStateWithLifecycle()
+        val advancedViewModel = viewModel { (graph as SettingsGraph).settingsAdvancedViewModel }
+        val advanced by advancedViewModel.state.collectAsStateWithLifecycle()
 
         SettingsScreen(
             section = route.section,
@@ -51,6 +53,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
                 )
             },
             about = { modifier -> AppAboutPage(onBack = onBack, modifier = modifier) },
+            advanced = advanced,
+            onAdvancedEvent = advancedViewModel::onEvent,
         )
     }
 

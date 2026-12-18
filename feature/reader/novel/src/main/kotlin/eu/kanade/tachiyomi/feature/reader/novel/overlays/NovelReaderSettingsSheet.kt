@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.family
 import eu.kanade.tachiyomi.feature.reader.novel.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.novel.components.paper
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFontsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
@@ -47,6 +48,7 @@ internal fun NovelReaderSettingsSheet(
     settings: NovelReaderSettings,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
+    fonts: NovelFontsState = NovelFontsState(),
 ) {
     TachiModalBottomSheet(
         onDismissRequest = { onEvent(NovelReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)) },
@@ -54,6 +56,7 @@ internal fun NovelReaderSettingsSheet(
     ) {
         NovelReaderSettingsPanel(
             settings = settings,
+            fonts = fonts,
             onEvent = onEvent,
             modifier = Modifier.verticalScroll(rememberScrollState()),
         )
@@ -65,6 +68,7 @@ internal fun NovelReaderSettingsPanel(
     settings: NovelReaderSettings,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
+    fonts: NovelFontsState = NovelFontsState(),
 ) {
     val spacing = LocalTachiSpacing.current
     val onChange: (NovelReaderSettings) -> Unit = { changed -> onEvent(NovelReaderEvent.SettingsChanged(changed)) }
@@ -75,9 +79,10 @@ internal fun NovelReaderSettingsPanel(
     ) {
         ReadingModeSection(settings = settings, onEvent = onEvent)
         ThemeSection(settings = settings, onChange = onChange)
-        FontSection(settings = settings, onChange = onChange)
+        FontSection(settings = settings, fonts = fonts, onEvent = onEvent)
         SizeSection(settings = settings, onChange = onChange)
         LayoutSection(settings = settings, onChange = onChange)
+        NovelDisplaySection(settings = settings, onChange = onChange)
     }
 }
 
@@ -155,6 +160,8 @@ private fun ThemeSection(
         }
 
         if (settings.theme == NovelReaderTheme.CUSTOM) CustomColors(settings = settings, onChange = onChange)
+
+        NovelSavedThemesRow(settings = settings, onChange = onChange)
     }
 }
 
@@ -201,9 +208,12 @@ private fun CustomColors(
 @Composable
 private fun FontSection(
     settings: NovelReaderSettings,
-    onChange: (NovelReaderSettings) -> Unit,
+    fonts: NovelFontsState,
+    onEvent: (NovelReaderEvent) -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
+    // A chosen font whose file is gone reads as the bundled one, as the text draws it.
+    val isImported = fonts.fonts.any { font -> font.name == settings.importedFont }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
         SheetHeading(text = stringResource(R.string.novel_reader_font))
@@ -213,13 +223,17 @@ private fun FontSection(
         ) {
             NovelFont.entries.forEach { font ->
                 FilterChip(
-                    selected = settings.font == font,
-                    onClick = { onChange(settings.copy(font = font)) },
+                    selected = !isImported && settings.font == font,
+                    onClick = {
+                        onEvent(NovelReaderEvent.SettingsChanged(settings.copy(font = font, importedFont = null)))
+                    },
                     label = { Text(text = stringResource(font.labelRes()), fontFamily = font.family(), maxLines = 1) },
                     modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
                 )
             }
         }
+
+        NovelImportedFontsRow(settings = settings, fonts = fonts, onEvent = onEvent)
     }
 }
 
@@ -268,6 +282,14 @@ private fun LayoutSection(
             value = settings.indentTenths,
             range = NovelReaderSettings.Indents,
         ) { value -> onChange(settings.copy(indentTenths = value)) }
+
+        SettingSlider(
+            label = stringResource(R.string.novel_reader_paragraph_spacing),
+            valueText =
+                stringResource(R.string.novel_reader_paragraph_spacing_value, settings.paragraphSpacingTenths / TENTHS),
+            value = settings.paragraphSpacingTenths,
+            range = NovelReaderSettings.ParagraphSpacings,
+        ) { value -> onChange(settings.copy(paragraphSpacingTenths = value)) }
 
         SettingSlider(
             label = stringResource(R.string.novel_reader_horizontal_margin),

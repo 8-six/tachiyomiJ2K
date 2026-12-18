@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
@@ -15,11 +16,13 @@ import kotlinx.coroutines.CoroutineDispatcher
 @Suppress("LongParameterList") // Metro injects the session's collaborators as one holder.
 data class NovelReaderServices(
     val library: LibraryRepository,
+    val editing: LibraryEditingRepository,
     val content: ReaderContentLoader,
     val exitProgress: ReaderExitProgress,
     val preferences: Preferences,
     val tracking: TrackProgressSync,
     val downloads: ReaderDownloads,
     val highlights: NovelHighlightStore,
+    val fonts: NovelFontFiles,
     @param:NovelReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

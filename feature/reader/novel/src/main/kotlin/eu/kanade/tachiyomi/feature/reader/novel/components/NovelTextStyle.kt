@@ -58,10 +58,14 @@ internal fun NovelFont.family(): FontFamily =
         NovelFont.NUNITO -> NunitoFamily
     }
 
-internal fun NovelReaderSettings.textStyle(color: Color): TextStyle =
+/** The text style of these settings; [fontFamily] is an imported font, which wins over the bundled [font]. */
+internal fun NovelReaderSettings.textStyle(
+    color: Color,
+    fontFamily: FontFamily? = null,
+): TextStyle =
     TextStyle(
         color = color,
-        fontFamily = font.family(),
+        fontFamily = fontFamily ?: font.family(),
         fontSize = textSize.sp,
         lineHeight = (lineHeightTenths / TENTHS).em,
         letterSpacing = (letterSpacing / HUNDREDTHS).em,

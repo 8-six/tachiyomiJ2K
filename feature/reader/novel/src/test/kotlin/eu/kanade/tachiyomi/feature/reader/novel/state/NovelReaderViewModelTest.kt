@@ -116,7 +116,13 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content, downloads = downloads),
+                        services =
+                            novelServices(
+                                database = database,
+                                library = library,
+                                content = content,
+                                downloads = downloads,
+                            ),
                     )
 
                 advanceUntilIdle()
@@ -217,7 +223,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -259,7 +265,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -289,7 +295,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -321,7 +327,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -346,7 +352,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -375,7 +381,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -402,7 +408,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -431,7 +437,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -460,7 +466,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -510,7 +516,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -560,7 +566,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -607,7 +613,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -653,7 +659,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -695,7 +701,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -742,7 +748,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -793,7 +799,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -856,7 +862,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()
@@ -901,7 +907,7 @@ class NovelReaderViewModelTest {
                     NovelReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        services = novelServices(library = library, content = content),
+                        services = novelServices(database = database, library = library, content = content),
                     )
 
                 advanceUntilIdle()

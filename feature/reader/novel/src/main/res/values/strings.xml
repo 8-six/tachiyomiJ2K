@@ -47,6 +47,25 @@
     <string name="novel_reader_indent">Paragraph indent</string>
     <!-- %1$.1f: indent in em, the width of the letter M. -->
     <string name="novel_reader_indent_value">%1$.1f em</string>
+    <string name="novel_reader_paragraph_spacing">Paragraph spacing</string>
+    <string name="novel_reader_paragraph_spacing_value">%1$.1f em</string>
+    <string name="novel_reader_display">Display</string>
+    <string name="novel_reader_fullscreen">Fullscreen</string>
+    <string name="novel_reader_rotation_default">Default</string>
+    <string name="novel_reader_saved_themes">Saved themes</string>
+    <string name="novel_reader_save_theme">Save theme</string>
+    <string name="novel_reader_saved_theme">Saved theme %1$s</string>
+    <string name="novel_reader_delete_saved_theme">Delete saved theme</string>
+    <string name="novel_reader_import_font">Import font</string>
+    <string name="novel_reader_remove_font">Remove font</string>
+    <string name="novel_reader_remove_font_title">Remove %1$s?</string>
+    <string name="novel_reader_remove_font_message">The font file is deleted from this device. Text that uses it goes back to the default font.</string>
+    <string name="novel_reader_remove">Remove</string>
+    <string name="novel_reader_font_not_imported">Could not import the font: %1$s</string>
+    <string name="novel_reader_font_problem_type">only .ttf and .otf files work</string>
+    <string name="novel_reader_font_problem_not_font">the file is not a usable font</string>
+    <string name="novel_reader_font_problem_too_large">the file is larger than 64 MB</string>
+    <string name="novel_reader_font_problem_unreadable">the file could not be read</string>
     <string name="novel_reader_horizontal_margin">Side margins</string>
     <string name="novel_reader_vertical_margin">Top and bottom margins</string>
     <!-- %1$d: margin in density-independent pixels. -->

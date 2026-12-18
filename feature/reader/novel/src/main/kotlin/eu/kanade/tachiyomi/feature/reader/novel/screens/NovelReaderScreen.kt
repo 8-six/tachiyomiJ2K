@@ -20,7 +20,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -37,18 +36,22 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelScrollViewer
+import eu.kanade.tachiyomi.feature.reader.novel.components.novelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.paper
 import eu.kanade.tachiyomi.feature.reader.novel.components.textStyle
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelReaderSettingsSheet
@@ -58,7 +61,10 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
+import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import java.io.File
 import android.view.KeyEvent as AndroidKeyEvent
 
 const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
@@ -71,19 +77,19 @@ fun NovelReaderScreen(
     onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val view = LocalView.current
-    val isKeepScreenOn = state.settings.isKeepScreenOn
+    val settings = state.settings
 
     LifecycleResumeEffect(Unit) {
         viewModel.onEvent(NovelReaderEvent.Resumed)
         onPauseOrDispose { viewModel.onEvent(NovelReaderEvent.PauseRequested) }
     }
 
-    DisposableEffect(view, isKeepScreenOn) {
-        view.keepScreenOn = isKeepScreenOn
-
-        onDispose { view.keepScreenOn = false }
-    }
+    // The bars come back with the menu, as in the manga reader.
+    ReaderSystemWindowEffects(
+        isKeepScreenOn = settings.isKeepScreenOn,
+        isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
+        orientation = settings.orientation,
+    )
 
     NovelReaderContent(
         state = state,
@@ -109,7 +115,9 @@ fun NovelReaderContent(
     onOpenInWebView: (() -> Unit)? = null,
 ) {
     val paper = remember(state.settings) { state.settings.paper() }
-    val style = remember(state.settings, paper) { state.settings.textStyle(color = paper.text) }
+    val style = rememberNovelTextStyle(state = state, paper = paper)
+
+    val pagedLayouts = remember { novelPagedLayouts() }
     val isChromeVisible = state.isMenuVisible || state.error != null
     val focusRequester = remember { FocusRequester() }
     val currentState by rememberUpdatedState(state)
@@ -133,7 +141,13 @@ fun NovelReaderContent(
     ) {
         CompositionLocalProvider(LocalContentColor provides paper.text) {
             Box(modifier = Modifier.fillMaxSize().stopAutoScrollOnTouch(state.isAutoScrolling, onEvent)) {
-                NovelReaderBody(state = state, style = style, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
+                NovelReaderBody(
+                    state = state,
+                    style = style,
+                    layouts = pagedLayouts,
+                    onEvent = onEvent,
+                    onOpenInWebView = onOpenInWebView,
+                )
             }
         }
 
@@ -155,9 +169,29 @@ fun NovelReaderContent(
             NovelReaderBottomBar(state = state, onEvent = onEvent)
         }
 
-        if (state.isSettingsSheetVisible) NovelReaderSettingsSheet(settings = state.settings, onEvent = onEvent)
+        if (state.isSettingsSheetVisible) {
+            NovelReaderSettingsSheet(settings = state.settings, fonts = state.fonts, onEvent = onEvent)
+        }
 
         if (state.isReady) NovelTextToolsLayer(state = state, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun rememberNovelTextStyle(
+    state: NovelReaderUiState,
+    paper: NovelPaper,
+): TextStyle {
+    val importedPath = state.importedFont?.path
+    // One family per file, so the paged layouts keyed by style keep matching while other settings change. A file
+    // that went missing would make the system loader throw, so the text falls back to the bundled font instead.
+    val importedFamily =
+        remember(importedPath) {
+            importedPath?.let(::File)?.takeIf(File::isFile)?.let { file -> FontFamily(Font(file)) }
+        }
+
+    return remember(state.settings, paper, importedFamily) {
+        state.settings.textStyle(color = paper.text, fontFamily = importedFamily)
     }
 }
 
@@ -207,6 +241,7 @@ private fun Modifier.stopAutoScrollOnTouch(
 private fun NovelReaderBody(
     state: NovelReaderUiState,
     style: TextStyle,
+    layouts: NovelPagedLayouts,
     onEvent: (NovelReaderEvent) -> Unit,
     onOpenInWebView: (() -> Unit)?,
 ) {
@@ -237,6 +272,7 @@ private fun NovelReaderBody(
                     NovelPagedViewer(
                         state = state,
                         style = style,
+                        layouts = layouts,
                         onEvent = onEvent,
                         modifier =
                             viewerModifier.padding(

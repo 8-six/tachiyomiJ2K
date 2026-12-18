@@ -27,6 +27,7 @@ data class NovelReaderUiState(
     val tools: NovelTextToolsState = NovelTextToolsState(),
     val isAutoScrolling: Boolean = false,
     val pageTurn: NovelPageTurn? = null,
+    val fonts: NovelFontsState = NovelFontsState(),
 ) {
     val currentChapter: NovelChapterText?
         get() = chapters.firstOrNull { chapter -> chapter.path == currentChapterPath }
@@ -72,6 +73,10 @@ fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
 
         is NovelReaderToolEvent -> {
             reduceTools(event)
+        }
+
+        is NovelFontEvent -> {
+            reduceFont(event)
         }
 
         NovelReaderEvent.EndReached,
@@ -227,7 +232,7 @@ private fun NovelReaderUiState.reduceDisplay(event: NovelReaderDisplayEvent): No
         }
     }
 
-private fun NovelReaderUiState.repositioned(): NovelJump? =
+internal fun NovelReaderUiState.repositioned(): NovelJump? =
     if (currentChapter == null) jump else jumpTo(chapterPath = currentChapterPath, offset = offset)
 
 internal fun NovelReaderUiState.jumpTo(

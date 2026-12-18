@@ -150,6 +150,7 @@ class NovelTextToolsViewModelTest {
                     startChapterPath = "/c1",
                     services =
                         novelServices(
+                            database = database,
                             library = library,
                             content = RecordingContentLoader(textsByChapter = texts),
                             highlights = store,

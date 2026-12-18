@@ -3,11 +3,15 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 
 /**
  * The novel reader preferences of one session, with J2K's keys and defaults. Sizes keep the stored units: [textSize]
  * in sp, [lineHeightTenths] and [indentTenths] in tenths (of a line and of an em), [letterSpacing] in hundredths of an
  * em, margins in dp, and the custom colors as ARGB, where a [customText] of 0 means a color picked from the background.
+ * [paragraphSpacingTenths] is the gap between paragraphs in tenths of the text size. [importedFont] names a file the
+ * user imported and wins over [font]. The orientation follows the work's `viewer_flags` like the manga reader, and
+ * [isFullscreen] is the reader-wide preference both readers share.
  */
 @Immutable
 data class NovelReaderSettings(
@@ -31,9 +35,18 @@ data class NovelReaderSettings(
     val autoScrollSpeed: Int = DEFAULT_AUTO_SCROLL_SPEED,
     val isVolumeKeys: Boolean = false,
     val isVolumeKeysInverted: Boolean = false,
+    val paragraphSpacingTenths: Int = DEFAULT_PARAGRAPH_SPACING_TENTHS,
+    val defaultOrientation: ReaderOrientation = ReaderOrientation.FREE,
+    val seriesOrientation: ReaderOrientation? = null,
+    val isFullscreen: Boolean = true,
+    val importedFont: String? = null,
+    val savedThemes: List<NovelSavedTheme> = emptyList(),
 ) {
     val readingMode: NovelReadingMode
         get() = seriesReadingMode ?: defaultReadingMode
+
+    val orientation: ReaderOrientation
+        get() = seriesOrientation ?: defaultOrientation
 
     companion object {
         const val DEFAULT_CUSTOM_BACKGROUND = -725_800
@@ -42,6 +55,10 @@ data class NovelReaderSettings(
         const val DEFAULT_HORIZONTAL_MARGIN = 20
         const val DEFAULT_VERTICAL_MARGIN = 16
         const val DEFAULT_AUTO_SCROLL_SPEED = 4
+        const val DEFAULT_PARAGRAPH_SPACING_TENTHS = 8
+
+        /** J2K stores an imported font in `novel_font` as this prefix and the file name. */
+        const val IMPORTED_FONT_PREFIX = "file:"
 
         val TextSizes = 12..32
         val LineHeights = 10..25
@@ -49,13 +66,16 @@ data class NovelReaderSettings(
         val Indents = 0..40
         val Margins = 0..64
         val AutoScrollSpeeds = 1..10
+        val ParagraphSpacings = 0..20
 
         /** Reads SharedPreferences, so call it off the main thread. */
         fun read(
             preferences: Preferences,
             seriesKey: String,
-        ): NovelReaderSettings =
-            NovelReaderSettings(
+        ): NovelReaderSettings {
+            val font = preferences.novelFont().get()
+
+            return NovelReaderSettings(
                 defaultReadingMode =
                     NovelReadingMode.fromPreference(preferences.novelReadingMode().get())
                         ?: NovelReadingMode.CONTINUOUS,
@@ -65,7 +85,8 @@ data class NovelReaderSettings(
                 theme = NovelReaderTheme.fromPreference(preferences.novelTheme().get()),
                 customBackground = preferences.novelCustomBackground().get(),
                 customText = preferences.novelCustomText().get(),
-                font = NovelFont.fromPreference(preferences.novelFont().get()),
+                font = NovelFont.fromPreference(font),
+                importedFont = font.removePrefix(IMPORTED_FONT_PREFIX).takeIf { font.startsWith(IMPORTED_FONT_PREFIX) },
                 textSize = preferences.novelTextSize().get().coerceIn(TextSizes),
                 lineHeightTenths = preferences.novelLineHeight().get().coerceIn(LineHeights),
                 letterSpacing = preferences.novelLetterSpacing().get().coerceIn(LetterSpacings),
@@ -80,7 +101,13 @@ data class NovelReaderSettings(
                 autoScrollSpeed = preferences.novelAutoScrollSpeed().get().coerceIn(AutoScrollSpeeds),
                 isVolumeKeys = preferences.novelVolumeKeys().get(),
                 isVolumeKeysInverted = preferences.novelVolumeKeysInverted().get(),
+                paragraphSpacingTenths = preferences.novelParagraphSpacing().get().coerceIn(ParagraphSpacings),
+                defaultOrientation =
+                    ReaderOrientation.fromFlag(preferences.defaultOrientationType().get()) ?: ReaderOrientation.FREE,
+                isFullscreen = preferences.fullscreen().get(),
+                savedThemes = NovelSavedTheme.fromPreferences(preferences.novelSavedThemes().get()),
             )
+        }
     }
 }
 
@@ -97,7 +124,9 @@ fun NovelReaderSettings.write(
     preferences.novelTheme().update(theme.preferenceValue)
     preferences.novelCustomBackground().update(customBackground)
     preferences.novelCustomText().update(customText)
-    preferences.novelFont().update(font.preferenceValue)
+    preferences
+        .novelFont()
+        .update(importedFont?.let { name -> NovelReaderSettings.IMPORTED_FONT_PREFIX + name } ?: font.preferenceValue)
     preferences.novelTextSize().update(textSize)
     preferences.novelLineHeight().update(lineHeightTenths)
     preferences.novelLetterSpacing().update(letterSpacing)
@@ -108,6 +137,9 @@ fun NovelReaderSettings.write(
     // J2K before novel_alignment kept only this flag; it stays in step for backups read by older builds.
     preferences.novelJustify().update(alignment == NovelTextAlign.JUSTIFY)
     preferences.novelPageAnimation().update(isPageAnimated)
+    preferences.novelParagraphSpacing().update(paragraphSpacingTenths)
+    preferences.fullscreen().update(isFullscreen)
+    preferences.novelSavedThemes().update(savedThemes.mapTo(LinkedHashSet()) { theme -> theme.preferenceValue })
 }
 
 private fun <T> Preference<T>.update(value: T) {

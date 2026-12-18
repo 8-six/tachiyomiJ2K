@@ -60,6 +60,7 @@ class NovelReaderModesTest {
                     startChapterPath = "/c2",
                     services =
                         scope.novelServices(
+                            database = database,
                             library = library,
                             content = content,
                             preferences = testPreferences(store, mode),

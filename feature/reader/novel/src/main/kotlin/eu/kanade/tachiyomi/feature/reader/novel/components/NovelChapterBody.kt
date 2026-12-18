@@ -20,6 +20,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.novel.document.linkAt
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelParagraphBreaks
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
@@ -42,8 +43,13 @@ internal fun NovelChapterBody(
     val tools = state.tools
     val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
     val isBionic = state.settings.isBionic
+    val spacing = state.settings.paragraphSpacingTenths
+    val lineHeight = state.settings.lineHeightTenths
+    val breaks =
+        remember(chapter.text, document) { NovelParagraphBreaks.find(text = chapter.text, document = document) }
+
     val text =
-        remember(chapter.text, document, tools, accent, isBionic) {
+        remember(chapter.text, document, tools, accent, isBionic, breaks, spacing, lineHeight) {
             decoratedText(
                 chapterPath = chapter.path,
                 text = chapter.text,
@@ -51,6 +57,7 @@ internal fun NovelChapterBody(
                 tools = tools,
                 accent = accent,
             ).withBionic(isBionic)
+                .withParagraphSpacing(breaks = breaks, spacingTenths = spacing, lineHeightTenths = lineHeight)
         }
 
     val margin = state.settings.horizontalMargin.dp

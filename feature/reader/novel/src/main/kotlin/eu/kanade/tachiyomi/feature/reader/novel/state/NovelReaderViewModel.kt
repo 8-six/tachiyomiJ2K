@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,8 +58,16 @@ class NovelReaderViewModel(
             scope = viewModelScope,
             onRead = { chapterPath -> services.downloads.chapterRead(key = key, chapterPath = chapterPath) },
             onOpen = { chapterPath -> services.downloads.chapterOpened(key = key, chapterPath = chapterPath) },
+            pagesLeft = { path, offset ->
+                _state.value.chapters
+                    .firstOrNull { chapter -> chapter.path == path }
+                    ?.let { chapter -> NovelProgress.percentLeft(offset = offset, length = chapter.text.length) }
+            },
         )
     private var session: ReadingSession? = null
+
+    // The work's stored viewer flags; only their orientation bits change here, the rest belongs to other readers.
+    private var viewerFlags = 0
     private val webViewRetry = WebViewReturnRetry()
 
     /** The chapter the reader shows or failed to load, for its web address. */
@@ -105,6 +114,14 @@ class NovelReaderViewModel(
             openChapter = { path, offset -> moveChapter(offset = offset) { current -> current.movedTo(path) } },
         )
 
+    private val fontFiles =
+        NovelFontActions(
+            files = services.fonts,
+            ioDispatcher = services.ioDispatcher,
+            scope = viewModelScope,
+            onEvent = ::onEvent,
+        )
+
     private val textLength: Int
         get() = _state.value.text.length
 
@@ -115,7 +132,15 @@ class NovelReaderViewModel(
                     NovelReaderSettings.read(preferences = services.preferences, seriesKey = seriesKey)
                 }
 
-            onEvent(NovelReaderEvent.SettingsLoaded(settings))
+            val fonts = withContext(services.ioDispatcher) { services.fonts.fonts() }
+
+            viewerFlags = services.library.getWorkMetadata(key)?.viewerFlags ?: 0
+            onEvent(NovelFontEvent.FontsLoaded(fonts))
+            onEvent(
+                NovelReaderEvent.SettingsLoaded(
+                    settings.copy(seriesOrientation = ReaderOrientation.fromFlag(viewerFlags)),
+                ),
+            )
             openSession()
         }
     }
@@ -151,6 +176,8 @@ class NovelReaderViewModel(
 
             is NovelReaderToolEvent -> tools.handle(event)
 
+            is NovelFontEvent -> if (fontFiles.handle(event)) saveSettings(before = before.settings)
+
             is NovelReaderEvent.SettingsChanged,
             is NovelReaderEvent.ReadingModeSelected,
             -> saveSettings(before = before.settings)
@@ -178,6 +205,14 @@ class NovelReaderViewModel(
         val settings = _state.value.settings
 
         if (settings == before) return
+
+        if (settings.seriesOrientation != before.seriesOrientation) {
+            viewerFlags = ReaderOrientation.withOrientation(viewerFlags, settings.seriesOrientation)
+
+            val flags = viewerFlags
+
+            viewModelScope.launch { services.editing.chapterSettings.setViewerFlags(key = key, flags = flags) }
+        }
 
         viewModelScope.launch(services.ioDispatcher) {
             settings.write(preferences = services.preferences, seriesKey = seriesKey)

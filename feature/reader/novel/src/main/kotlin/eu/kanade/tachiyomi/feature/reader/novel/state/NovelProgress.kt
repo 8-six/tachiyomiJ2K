@@ -14,6 +14,19 @@ internal object NovelProgress {
             (offset.coerceIn(minimumValue = 0L, maximumValue = length.toLong()) * PERCENT_MAX / length).toInt()
         }
 
+    /** J2K's `pages_left` for a novel: the percent still to read, never 0 so the chapter does not look finished. */
+    fun percentLeft(
+        offset: Long,
+        length: Int,
+    ): Int =
+        if (length <= 0) {
+            PERCENT_MAX.toInt()
+        } else {
+            (PERCENT_MAX - percent(offset = offset, length = length))
+                .toInt()
+                .coerceIn(minimumValue = 1, maximumValue = 100)
+        }
+
     fun offsetOf(
         fraction: Float,
         length: Int,

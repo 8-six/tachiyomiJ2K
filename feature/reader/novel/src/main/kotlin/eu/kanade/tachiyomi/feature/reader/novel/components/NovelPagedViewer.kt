@@ -19,9 +19,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -31,10 +33,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelLayoutCache
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelLayoutKey
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelLine
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPage
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPaginator
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelParagraphBreaks
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -45,51 +52,92 @@ const val NOVEL_READER_PAGER_TAG = "novel_reader_pager"
 
 private const val EDGE_ZONE = 1f / 3f
 
+/** The paged mode's measured chapters, kept by the screen so coming back to a chapter does not measure it again. */
+internal typealias NovelPagedLayouts = NovelLayoutCache<NovelLayoutKey, TextLayoutResult>
+
+internal fun novelPagedLayouts(): NovelPagedLayouts =
+    NovelLayoutCache(
+        maxEntries = NovelLayoutKey.MAX_ENTRIES,
+        maxWeight = NovelLayoutKey.MAX_CHARACTERS,
+        weightOf = { key -> key.textLength.toLong() },
+    )
+
 /** One chapter layout and the pages cut from it, kept together so the pager redraws only when both change. */
 @Immutable
 private data class PagedLayout(
     val text: TextLayoutResult,
     val pages: List<NovelPage>,
+    val color: Color,
 )
 
 /**
  * The paged mode: the open chapter laid out once at the page width and cut into pages of whole lines, which the
- * pager draws from that one layout. Taps on the side thirds turn pages, past the ends to the next chapters.
+ * pager draws from that one layout. Layouts come from [layouts] when the chapter was measured before with the same
+ * width and style. Taps on the side thirds turn pages, past the ends to the next chapters.
  */
 @Composable
 internal fun NovelPagedViewer(
     state: NovelReaderUiState,
     style: TextStyle,
+    layouts: NovelPagedLayouts,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val chapter = state.currentChapter ?: return
     val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // The color is drawn, not measured, so a theme change keeps the layout.
+    val measured = remember(style) { style.copy(color = Color.Unspecified) }
 
     BoxWithConstraints(modifier = modifier) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val isBionic = state.settings.isBionic
+        val settings = state.settings
         val layout =
-            remember(chapter.text, style, width, isBionic) {
-                measurer.measure(
-                    text = AnnotatedString(chapter.text).withBionic(isBionic),
-                    style = style,
-                    constraints = Constraints(maxWidth = width),
-                )
+            remember(chapter, measured, width, density, settings.isBionic, settings.paragraphSpacingTenths) {
+                val key =
+                    NovelLayoutKey(
+                        chapterPath = chapter.path,
+                        textLength = chapter.text.length,
+                        textHash = chapter.text.hashCode(),
+                        width = width,
+                        style = measured,
+                        density = density.density,
+                        fontScale = density.fontScale,
+                        isBionic = settings.isBionic,
+                        paragraphSpacingTenths = settings.paragraphSpacingTenths,
+                    )
+
+                layouts.getOrPut(key) {
+                    measurer.measure(
+                        text = chapter.pagedText(settings),
+                        style = measured,
+                        constraints = Constraints(maxWidth = width),
+                    )
+                }
             }
 
         val paged =
-            remember(layout, height) {
+            remember(layout, height, style.color) {
                 PagedLayout(
                     text = layout,
                     pages = NovelPaginator.paginate(lines = layout.novelLines(), pageHeight = height.toFloat()),
+                    color = style.color,
                 )
             }
 
         NovelPager(state = state, paged = paged, onEvent = onEvent)
     }
 }
+
+private fun NovelChapterText.pagedText(settings: NovelReaderSettings): AnnotatedString =
+    AnnotatedString(text)
+        .withBionic(settings.isBionic)
+        .withParagraphSpacing(
+            breaks = NovelParagraphBreaks.find(text = text, document = document),
+            spacingTenths = settings.paragraphSpacingTenths,
+            lineHeightTenths = settings.lineHeightTenths,
+        )
 
 @Composable
 private fun NovelPager(
@@ -152,7 +200,7 @@ private fun NovelPager(
                 )
             }
 
-        PageText(layout = layout, page = page, text = text)
+        PageText(layout = layout, page = page, text = text, color = paged.color)
     }
 }
 
@@ -161,6 +209,7 @@ private fun PageText(
     layout: TextLayoutResult,
     page: NovelPage,
     text: AnnotatedString,
+    color: Color,
 ) {
     Spacer(
         modifier =
@@ -169,7 +218,7 @@ private fun PageText(
                 .semantics { this.text = text }
                 .drawBehind {
                     clipRect(bottom = page.bottom - page.top) {
-                        translate(top = -page.top) { drawText(layout) }
+                        translate(top = -page.top) { drawText(textLayoutResult = layout, color = color) }
                     }
                 },
     )

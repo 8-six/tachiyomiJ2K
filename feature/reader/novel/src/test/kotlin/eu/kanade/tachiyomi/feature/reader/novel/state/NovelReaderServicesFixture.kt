@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -23,6 +25,7 @@ internal fun testPreferences(
 /** Services for a reader in the one chapter mode unless [preferences] says otherwise. */
 @Suppress("LongParameterList") // Every service but the library and content has a default.
 internal fun TestScope.novelServices(
+    database: TachiDatabase,
     library: LibraryRepository,
     content: ReaderContentLoader,
     preferences: Preferences = testPreferences(),
@@ -30,15 +33,18 @@ internal fun TestScope.novelServices(
     tracking: TrackProgressSync = NoTracking,
     downloads: ReaderDownloads = RecordingReaderDownloads(),
     highlights: NovelHighlightStore = InMemoryHighlightStore(),
+    fonts: NovelFontFiles = InMemoryFontFiles(),
 ): NovelReaderServices =
     NovelReaderServices(
         library = library,
+        editing = LibraryEditingRepository(database, StandardTestDispatcher(testScheduler)),
         content = content,
         exitProgress = exitProgress,
         preferences = preferences,
         tracking = tracking,
         downloads = downloads,
         highlights = highlights,
+        fonts = fonts,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 

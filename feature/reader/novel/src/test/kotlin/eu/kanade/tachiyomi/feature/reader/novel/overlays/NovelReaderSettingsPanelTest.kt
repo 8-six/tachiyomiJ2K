@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h1280dp-xhdpi")
+@Config(qualifiers = "w360dp-h2000dp-xhdpi")
 class NovelReaderSettingsPanelTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -112,14 +112,14 @@ class NovelReaderSettingsPanelTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h1280dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w360dp-h2000dp-xhdpi", fontScale = 1.3f)
     fun novelReaderSettingsFontScale() {
         show()
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h1280dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w360dp-h2000dp-xhdpi")
     fun novelReaderSettingsPortuguese() {
         show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
         composeRule.onRoot().captureRoboImage()

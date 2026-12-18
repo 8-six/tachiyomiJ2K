@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
+import eu.kanade.tachiyomi.source.local.EpubBook
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.SManga
@@ -92,6 +93,37 @@ class LocalEpubNovelTest {
 
                 assertTrue(text.startsWith("Chapter ${index + 1}\n\nParagraph 1 of chapter ${index + 1}."))
                 assertTrue(text.endsWith("Paragraph $PARAGRAPHS of chapter ${index + 1}."))
+            }
+        }
+
+    @Test
+    fun `reading every section of a local epub opens the archive once`() =
+        runTest {
+            var opens = 0
+            val images = createTempDirectory(prefix = "local-epub-images").toFile()
+            val content =
+                LocalReaderContent(
+                    roots = roots,
+                    ioDispatcher = dispatcher,
+                    images = NovelLocalImages(root = images),
+                    books =
+                        EpubBookCache { file ->
+                            opens += 1
+                            EpubBook.open(file)
+                        },
+                )
+
+            try {
+                val chapters = localSource().getChapterList(manga("Real"))
+
+                chapters.forEach { chapter ->
+                    assertTrue(content.novelChapter(chapter.url) is ChapterContentResult.Ready)
+                }
+
+                assertEquals(CHAPTERS, chapters.size)
+                assertEquals(1, opens)
+            } finally {
+                images.deleteRecursively()
             }
         }
 

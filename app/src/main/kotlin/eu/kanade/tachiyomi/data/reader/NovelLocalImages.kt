@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.reader
 
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
 import java.io.File
 import java.io.IOException
 import java.net.URLDecoder
@@ -125,6 +126,32 @@ internal class NovelLocalImages(
 
         private fun isRelative(source: String): Boolean =
             !source.startsWith("//") && !source.startsWith("#") && !SCHEME.containsMatchIn(source)
+
+        /**
+         * Rewrites the relative image sources of [document], whose path in its container is [documentPath], to paths
+         * from the container root, so pages from several folders joined into one HTML resolve with an empty document
+         * path. The directory is escaped, as [containerPath] decodes the source once.
+         */
+        internal fun rootImageSources(
+            document: Document,
+            documentPath: String,
+        ) {
+            val directory =
+                documentPath
+                    .substringBeforeLast('/', missingDelimiterValue = "")
+                    .replace(oldValue = "%", newValue = "%25")
+                    .replace(oldValue = "#", newValue = "%23")
+                    .replace(oldValue = "?", newValue = "%3F")
+            val prefix = if (directory.isEmpty()) "/" else "/$directory/"
+
+            for (image in document.select("img")) {
+                val attribute = IMAGE_ATTRIBUTES.firstOrNull { name -> image.attr(name).isNotBlank() } ?: continue
+                val source = image.attr(attribute).trim()
+                val isFromDocument = isRelative(source) && !source.startsWith("/")
+
+                if (isFromDocument) image.attr(attribute, prefix + source)
+            }
+        }
 
         /** [relative] joined to [directory] inside the container, or null when it climbs above the container root. */
         @Suppress("SwallowedException") // A malformed escape is not a file the container can have.

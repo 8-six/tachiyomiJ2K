@@ -17,6 +17,7 @@ internal class LocalReaderContent(
     roots: LocalRoots,
     ioDispatcher: CoroutineDispatcher,
     private val images: NovelLocalImages,
+    private val books: EpubBookCache = EpubBookCache(),
 ) {
     private val localSource = LocalSource(roots = roots, ioDispatcher = ioDispatcher)
 
@@ -47,7 +48,8 @@ internal class LocalReaderContent(
             }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
 
-    // Only the asked section is read; its images are copied out of the EPUB so the reader loads them as files.
+    // Only the asked section is read; its images are copied out of the EPUB so the reader loads them as files. The book
+    // stays open in [books], so the next section does not open the archive and parse its package document again.
     fun novelChapter(chapterPath: String): ChapterContentResult<NovelChapterContent> {
         val ref = localSource.resolve(readerChapter(chapterPath))
         val epub = ref?.format as? LocalFormat.Epub
@@ -66,7 +68,7 @@ internal class LocalReaderContent(
                 val read =
                     epub.file
                         .asDiskFile()
-                        ?.let { file -> EpubBook.open(file)?.use { book -> readSection(book, chapterPath, section) } }
+                        ?.let { file -> books.withBook(file) { book -> readSection(book, chapterPath, section) } }
 
                 val bytes = read?.first
                 val paragraphs = bytes?.let(::htmlParagraphs).orEmpty()

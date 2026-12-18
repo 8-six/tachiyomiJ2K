@@ -17,7 +17,6 @@ import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
-import eu.kanade.tachiyomi.source.local.EpubBook
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -37,6 +36,8 @@ internal class OfflineReaderContent(
     private val sourceNames: (Long) -> String?,
     private val images: NovelLocalImages,
 ) {
+    private val epub = DownloadedEpubContent(images = images, budgetBytes = EPUB_TEXT_BUDGET_BYTES)
+
     suspend fun hasChapter(
         key: WorkKey,
         chapterPath: String,
@@ -121,19 +122,22 @@ internal class OfflineReaderContent(
             is OfflineReadFailure.PageMissing -> failed(ChapterContentFailure.PAGE_MISSING)
         }
 
-    // A downloaded EPUB joins several sections, so only a single downloaded HTML page keeps its markup and images.
     private fun novelTextOf(
         chapter: NovelOfflineChapter,
         chapterId: String,
-    ): ChapterContentResult<NovelChapterContent> {
-        val document = chapter.document
-        val text =
-            when (document) {
-                is NovelDocument.Text -> textOf(document)
-                is NovelDocument.Epub -> epubText(document.bytes)
-            }
+    ): ChapterContentResult<NovelChapterContent> =
+        when (val document = chapter.document) {
+            is NovelDocument.Text -> textContent(document = document, chapter = chapter, chapterId = chapterId)
+            is NovelDocument.Epub -> epub.read(bytes = document.bytes, chapterId = "$DOWNLOADED_PREFIX$chapterId")
+        }
 
-        val html = (document as? NovelDocument.Text)?.takeIf { it.format == NovelTextFormat.HTML }?.text
+    private fun textContent(
+        document: NovelDocument.Text,
+        chapter: NovelOfflineChapter,
+        chapterId: String,
+    ): ChapterContentResult<NovelChapterContent> {
+        val text = textOf(document)
+        val html = document.text.takeIf { document.format == NovelTextFormat.HTML }
         val resources = chapter.resources.associateBy { resource -> resource.name }
 
         // Downloaded images sit next to content.html, so their file names are their paths in the download.
@@ -155,11 +159,7 @@ internal class OfflineReaderContent(
 
             is ChapterContentResult.Ready -> {
                 ChapterContentResult.Ready(
-                    NovelChapterContent(
-                        text = text.content,
-                        html = html,
-                        localImages = localImages.orEmpty(),
-                    ),
+                    NovelChapterContent(text = text.content, html = html, localImages = localImages.orEmpty()),
                 )
             }
         }
@@ -177,53 +177,6 @@ internal class OfflineReaderContent(
                 if (text.isEmpty()) failed(ChapterContentFailure.EMPTY) else ChapterContentResult.Ready(text)
             }
         }
-
-    private fun epubText(bytes: ByteArray): ChapterContentResult<String> =
-        EpubBook.open(bytes)?.use { opened ->
-            if (opened.isProtected) {
-                failed(ChapterContentFailure.UNREADABLE)
-            } else {
-                epubSectionsText(opened)
-            }
-        } ?: failed(ChapterContentFailure.UNREADABLE)
-
-    private fun epubSectionsText(book: EpubBook): ChapterContentResult<String> {
-        val sections = book.sections
-        val paragraphs = mutableListOf<String>()
-        var totalBytes = 0L
-        var failure: ChapterContentFailure? = null
-
-        for (section in sections) {
-            val chapterBytes = book.readBytes(section.path)
-
-            failure =
-                when {
-                    chapterBytes == null -> {
-                        ChapterContentFailure.UNREADABLE
-                    }
-
-                    totalBytes + chapterBytes.size > EPUB_TEXT_BUDGET_BYTES -> {
-                        ChapterContentFailure.TOO_LARGE
-                    }
-
-                    else -> {
-                        totalBytes += chapterBytes.size
-                        paragraphs += htmlParagraphs(chapterBytes)
-                        null
-                    }
-                }
-
-            if (failure != null) break
-        }
-
-        val reason = failure
-
-        return when {
-            reason != null -> failed(reason)
-            sections.isEmpty() -> failed(ChapterContentFailure.EMPTY)
-            else -> paragraphsText(paragraphs = paragraphs)
-        }
-    }
 
     private fun paragraphsText(paragraphs: List<String>): ChapterContentResult<String> =
         if (paragraphs.isEmpty()) {

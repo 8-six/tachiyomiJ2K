@@ -233,6 +233,47 @@ class OfflineReaderContentTest {
         }
 
     @Test
+    fun `downloaded novel epub keeps its formatting and shows its images offline`() =
+        runTest {
+            val source = FakeNovelSource(id = 16L, name = "Rich Epub Source")
+            val key = WorkKey(sourceId = source.id, path = "/novel/rich-epub")
+            val image = pngBytes(width = 3, height = 2)
+
+            seed(key = key, workTitle = "Rich Epub", chapterPath = "/c1", kind = MediaKind.NOVEL)
+            writeDownloaded(
+                path = "Rich Epub Source/Rich Epub/Chapter 1/content.epub",
+                bytes =
+                    folderEpubBytes(
+                        sections =
+                            mapOf(
+                                "Text/one.xhtml" to
+                                    "<html><body><h2>Part one</h2><p>An <em>emphatic</em> start</p>" +
+                                    """<img src="../Images/cover.png"/></body></html>""",
+                                "two.xhtml" to
+                                    """<html><body><p>Second <b>part</b></p><img src="Images/cover.png"/>""" +
+                                    """<img src="https://example.invalid/remote.png"/></body></html>""",
+                            ),
+                        image = image,
+                    ),
+            )
+
+            val chapter = ready(loader(registry = registry(source)).novelChapter(key = key, chapterPath = "/c1"))
+            val html = checkNotNull(chapter.html)
+
+            assertEquals(listOf("Part one", "An emphatic start", "Second part"), chapter.text.split("\n\n"))
+            assertTrue(html.contains("<em>emphatic</em>"))
+            assertTrue(html.contains("<b>part</b>"))
+            assertEquals(2, Regex("<section>").findAll(html).count())
+            assertTrue(html.contains("https://example.invalid/remote.png"))
+            assertEquals(setOf("/OEBPS/Text/../Images/cover.png", "/OEBPS/Images/cover.png"), chapter.localImages.keys)
+            chapter.localImages.values.forEach { uri ->
+                assertEquals(image.toList(), File(uri.removePrefix("file://")).readBytes().toList())
+            }
+
+            assertEquals(0, source.textCalls)
+        }
+
+    @Test
     fun `downloaded novel epub with no spine sections returns empty`() =
         runTest {
             val source = FakeNovelSource(id = 15L, name = "Empty Spine Source")
@@ -536,6 +577,55 @@ class OfflineReaderContentTest {
             sectionBodies.forEachIndexed { index, body ->
                 put(name = "OEBPS/s$index.xhtml", content = body)
             }
+        }
+
+        return output.toByteArray()
+    }
+
+    // Sections in their own folders under OEBPS, sharing one image in OEBPS/Images.
+    private fun folderEpubBytes(
+        sections: Map<String, String>,
+        image: ByteArray,
+    ): ByteArray {
+        val output = ByteArrayOutputStream()
+        val paths = sections.keys.toList()
+        val manifest =
+            paths.indices.joinToString(separator = "") { index ->
+                """<item id="s$index" href="${paths[index]}" media-type="application/xhtml+xml"/>"""
+            }
+
+        val spine = paths.indices.joinToString(separator = "") { index -> """<itemref idref="s$index"/>""" }
+
+        ZipOutputStream(output).use { zip ->
+            fun put(
+                name: String,
+                content: ByteArray,
+            ) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(content)
+                zip.closeEntry()
+            }
+
+            put(
+                name = "META-INF/container.xml",
+                content =
+                    (
+                        """<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">""" +
+                            """<rootfiles><rootfile full-path="OEBPS/content.opf" """ +
+                            """media-type="application/oebps-package+xml"/></rootfiles></container>"""
+                    ).toByteArray(),
+            )
+            put(
+                name = "OEBPS/content.opf",
+                content =
+                    (
+                        """<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata/>""" +
+                            """<manifest>$manifest<item id="img" href="Images/cover.png" media-type="image/png"/>""" +
+                            """</manifest><spine>$spine</spine></package>"""
+                    ).toByteArray(),
+            )
+            sections.forEach { (path, body) -> put(name = "OEBPS/$path", content = body.toByteArray()) }
+            put(name = "OEBPS/Images/cover.png", content = image)
         }
 
         return output.toByteArray()

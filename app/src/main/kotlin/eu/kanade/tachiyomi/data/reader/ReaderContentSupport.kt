@@ -43,7 +43,7 @@ internal fun htmlParagraphs(bytes: ByteArray): List<String> =
 
 internal fun htmlParagraphs(html: String): List<String> = htmlParagraphs(Jsoup.parse(html))
 
-private fun htmlParagraphs(document: Document): List<String> {
+internal fun htmlParagraphs(document: Document): List<String> {
     val blocks =
         document
             .body()

@@ -384,6 +384,10 @@
     <string name="app_settings">App settings</string>
     <string name="source_settings">Source settings</string>
     <string name="extension_repos">Extension stores</string>
+    <plurals name="extension_store_count">
+        <item quantity="one">%d store</item>
+        <item quantity="other">%d stores</item>
+    </plurals>
     <string name="private_settings">Include sensitive settings (e.g. tracker login tokens)</string>
     <string name="private_settings_warning">Anyone with this file can sign in to your trackers. Keep it private.</string>
     <string name="create">Create</string>

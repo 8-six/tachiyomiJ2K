@@ -42,6 +42,8 @@ data class SettingsUiState(
     val isDescriptionImagesRendered: Boolean = true,
     val isChapterMissingWarningShown: Boolean = true,
     val extensionInstaller: Int = EXTENSION_INSTALLER_PACKAGE_INSTALLER,
+    // J2K's "N stores" under Extension stores; none shows no summary.
+    val extensionStoreCount: Int = 0,
     val library: SettingsLibraryState = SettingsLibraryState(),
     val reader: SettingsReaderState = SettingsReaderState(),
     val novel: SettingsNovelState = SettingsNovelState(),

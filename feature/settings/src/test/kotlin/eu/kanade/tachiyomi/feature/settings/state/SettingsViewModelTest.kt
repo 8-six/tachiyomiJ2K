@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +34,24 @@ class SettingsViewModelTest {
         val shared = context.getSharedPreferences("settings-vm-${System.nanoTime()}", Context.MODE_PRIVATE)
 
         preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults())
+    }
+
+    @Test
+    fun `the extension stores row follows the store count`() {
+        val count = MutableStateFlow(2)
+        val viewModel =
+            SettingsViewModel(
+                preferences = preferences,
+                shizuku = ShizukuInstallCheck { true },
+                stores = SettingsExtensionStores { count },
+            )
+
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, viewModel.state.value.extensionStoreCount)
+
+        count.value = 0
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0, viewModel.state.value.extensionStoreCount)
     }
 
     @Test

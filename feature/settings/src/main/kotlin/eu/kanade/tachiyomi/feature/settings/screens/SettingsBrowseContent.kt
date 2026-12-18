@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -113,6 +114,10 @@ private fun ExtensionsSection(
         item = SettingsBrowseItems.extensionRepos,
         onClick = { onEvent(SettingsEvent.ExtensionReposRequested) },
         marks = marks,
+        summary =
+            state.extensionStoreCount
+                .takeIf { count -> count > 0 }
+                ?.let { count -> pluralStringResource(R.plurals.extension_store_count, count, count) },
     )
 
     // J2K offers automatic updates only while it checks for them.

@@ -386,6 +386,11 @@
     <string name="app_settings">Configurações do app</string>
     <string name="source_settings">Configurações das fontes</string>
     <string name="extension_repos">Lojas de extensões</string>
+    <plurals name="extension_store_count">
+        <item quantity="one">%d loja</item>
+        <item quantity="many">%d lojas</item>
+        <item quantity="other">%d lojas</item>
+    </plurals>
     <string name="private_settings">Incluir configurações sensíveis (ex.: tokens de login dos serviços de monitoramento)</string>
     <string name="private_settings_warning">Quem tiver este arquivo pode entrar nos seus serviços de monitoramento. Mantenha-o em sigilo.</string>
     <string name="create">Criar</string>

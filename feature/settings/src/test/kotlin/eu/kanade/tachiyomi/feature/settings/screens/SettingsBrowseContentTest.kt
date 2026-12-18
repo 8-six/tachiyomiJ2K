@@ -48,6 +48,21 @@ class SettingsBrowseContentTest {
     }
 
     @Test
+    fun `the extension stores row counts the stores as J2K does`() {
+        show(SettingsUiState(extensionStoreCount = 3))
+
+        composeRule.onNodeWithText("3 stores").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the extension stores row has no summary without stores`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.extension_repos)).assertIsDisplayed()
+        composeRule.onNodeWithText("0 stores").assertDoesNotExist()
+    }
+
+    @Test
     fun `shows the silent install note only when the state asks for it`() {
         show(SettingsUiState(extensionInstaller = EXTENSION_INSTALLER_SHIZUKU, isBelowAndroid12 = true))
 

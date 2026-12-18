@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -15,6 +16,8 @@ class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
     private val trust: ExtensionTrustRevoker = ExtensionTrustRevoker {},
+    // Before categories, so a trailing lambda still means the categories.
+    private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
@@ -25,6 +28,11 @@ class SettingsViewModel(
     init {
         // Every settings page has its own view model, so a change made on one page reaches the others here.
         viewModelScope.launch { bindings.changes().collect { reload() } }
+        viewModelScope.launch {
+            stores.count().collect { count ->
+                mutableState.update { current -> current.copy(extensionStoreCount = count) }
+            }
+        }
     }
 
     fun onEvent(event: SettingsEvent) {
@@ -79,6 +87,7 @@ class SettingsViewModel(
                 isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,
                 appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
                 dateSampleMillis = current.dateSampleMillis,
+                extensionStoreCount = current.extensionStoreCount,
             )
         }
     }

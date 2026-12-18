@@ -1,3 +1,11 @@
+---
+id: performance
+type: reference
+status: active
+scope: repo
+updated: 2026-12-18
+---
+
 # Performance record
 
 Record every measurement here, newest first, with the commit, the date and the machine or device.

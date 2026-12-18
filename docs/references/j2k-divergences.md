@@ -1,3 +1,11 @@
+---
+id: j2k-divergences
+type: reference
+status: active
+scope: repo
+updated: 2026-12-18
+---
+
 # Divergences from J2K
 
 Tachi keeps parity with TachiyomiJ2K (`Jays2Kings/tachiyomiJ2K`, local copy
@@ -491,7 +499,7 @@ and no device run.
 - **Tachi**: `LibCompatFeature.AppInfo` has `since = 1.3`, so `LibCompatibility.featuresOf(1.3)` is
   not empty. No 1.5 feature exists because the stubs carry no `@since` 1.5 marker.
 - **Why**: the matrix must reflect the official API versions, not guess.
-- **Evidence**: `/tmp/opencode/extlib/library/src/main/java/eu/kanade/tachiyomi/AppInfo.kt:11,19`;
+- **Evidence**: extensions-lib `library/src/main/java/eu/kanade/tachiyomi/AppInfo.kt:11,19`;
   `LibCompatibilityTest`.
 - **Risk**: none.
 
@@ -523,7 +531,8 @@ and no device run.
 - **Evidence**: 112 JVM tests, manga and novel parameterized. On a Samsung SM-A546E (Android 16) on
   2026-12-15, a synthetic EPUB novel reopened at the same visible line (offset 3814), moved chapters
   and showed the empty-chapter error, and a 3-page CBZ manga swiped to page 2, saved progress and
-  reopened on page 2 of 3. Device frame and memory measurements are in `docs/performance.md`.
+  reopened on page 2 of 3. Device frame and memory measurements are in
+  `docs/references/performance.md`.
 
 ### D-58 Migration is a plan value applied in one transaction
 
@@ -917,7 +926,7 @@ WorkManager, notifications and the notified set are wired.
   error. The run found the chapter bar under the system navigation bar; it now applies navigation
   bar insets and taps on both chapter buttons work. On 2026-12-15 a paused novel chapter saved
   position 929 and reopened near the same paragraph after `am kill`; a CBZ with 2400×3600 JPEG pages
-  swiped through pages 1 to 3 without a crash (memory in `docs/performance.md`).
+  swiped through pages 1 to 3 without a crash (memory in `docs/references/performance.md`).
 - **Risk**: SAF local folders and offline downloads remain disconnected (D-64 covers remote
   extensions and plugins, and D-65 covers prefetch and load cancellation); a swipe can show a blank
   target page until it settles; a process killed without pause can cut a pending exit save; novel
@@ -1162,15 +1171,15 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `NovelPluginEntryTest` (4), `NovelPluginStoreTest` (4), `FileNovelPluginStorageTest`
   (4) and `NovelPluginManagerTest` (6, including the recorded real Riwyat plugin), 24 tests in the
   `extension.novel` package including the existing `NovelPluginSourceTest` (6); full gate passed on
-  2026-12-15 (BUILD SUCCESSFUL in 1m4s, log `/tmp/opencode/gate-novel-final.log`; app 64,
-  core:extension 218, source-novel-plugins 44, 0 failures). On a Moto G53 (`moto_g53_5G`) on
-  2026-12-15 with the debug build, the real `plugins.min.json` returned 394 entries, `eternalune`
-  2.5.0 installed with its 1743-byte icon and registered, browse returned 12 popular titles, details
-  for `To the Lover Who Will Betray Me` with 50 chapters and Chapter 1 with 16696 characters,
-  uninstall removed it and a force-stop plus relaunch reloaded it from disk. On the signed nightly
-  R8 build (arm64), before the consumer rule browse aborted with `JNI DETECTED ERROR ... fid ==
-  null` in `QuickJs.invokeJsFunction` because `kotlin.UByteArray.storage` was renamed; after the
-  rule the same index, install and browse succeeded on 2026-12-15.
+  2026-12-15 (BUILD SUCCESSFUL in 1m4s, local log, not kept; app 64, core:extension 218,
+  source-novel-plugins 44, 0 failures). On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug
+  build, the real `plugins.min.json` returned 394 entries, `eternalune` 2.5.0 installed with its
+  1743-byte icon and registered, browse returned 12 popular titles, details for `To the Lover Who
+  Will Betray Me` with 50 chapters and Chapter 1 with 16696 characters, uninstall removed it and a
+  force-stop plus relaunch reloaded it from disk. On the signed nightly R8 build (arm64), before the
+  consumer rule browse aborted with `JNI DETECTED ERROR ... fid == null` in
+  `QuickJs.invokeJsFunction` because `kotlin.UByteArray.storage` was renamed; after the rule the
+  same index, install and browse succeeded on 2026-12-15.
 - **Risk**: there is no plugin management UI, automatic plugin update check or repository list yet;
   reader CSS/JS assets are not downloaded or stored until the novel reader uses them. Some real
   sites reject requests with Cloudflare/captcha or reach the device with a broken certificate chain
@@ -1199,18 +1208,17 @@ WorkManager, notifications and the notified set are wired.
   untrusted input that must not trigger unbounded ZIP inflation or memory growth.
 - **Evidence**: `OfflineReaderContentTest` (13), `AppReaderContentLoaderTest` (9),
   `LibraryDownloadInfoTest` (1), `OfflineChapterReaderTest` (15), `EpubBookTest` (26) and
-  `CbzArchiveTest` (14); full gate passed on 2026-12-15 (BUILD SUCCESSFUL in 17s, log
-  `/tmp/opencode/gate-cbz-final.log`; 1052 tests, 0 failures, 1 pre-existing skipped). Follow-up on
-  2026-12-16: `CbzArchive.decode` reuses one buffer and pre-sizes bounded output; `CbzArchiveTest`
-  (16) and `OfflineChapterReaderTest` (17) add backslash, short-archive, truncated-archive and
-  direct `readMangaPage(expectedPageCount)` coverage; gate `BUILD SUCCESSFUL in 1m 1s`, log
-  `/tmp/opencode/gate-backend-nits-final.log` (1107 tests, 0 failures, 1 pre-existing skipped); the
-  Moto G53 debug APK re-opened `Offline CBZ` from `Page 1 of 2` to `Page 2 of 2`. On a Moto G53
-  (`moto_g53_5G`) on 2026-12-15 with the debug build and seeded source-id-0 works, no local-source
-  folders and downloaded artifacts in `files/downloads/Local source`, four works opened: `Offline
-  Manga` (Page 1 of 2 to Page 2 of 2), `Offline CBZ` (Page 1 of 2 to Page 2 of 2), `Offline Novel`
-  (`content.html` paragraphs) and `Offline Epub` (`content.epub` paragraphs), with no fatal
-  exception in logcat.
+  `CbzArchiveTest` (14); full gate passed on 2026-12-15 (BUILD SUCCESSFUL in 17s, local log, not
+  kept; 1052 tests, 0 failures, 1 pre-existing skipped). Follow-up on 2026-12-16:
+  `CbzArchive.decode` reuses one buffer and pre-sizes bounded output; `CbzArchiveTest` (16) and
+  `OfflineChapterReaderTest` (17) add backslash, short-archive, truncated-archive and direct
+  `readMangaPage(expectedPageCount)` coverage; gate `BUILD SUCCESSFUL in 1m 1s`, local log, not kept
+  (1107 tests, 0 failures, 1 pre-existing skipped); the Moto G53 debug APK re-opened `Offline CBZ`
+  from `Page 1 of 2` to `Page 2 of 2`. On a Moto G53 (`moto_g53_5G`) on 2026-12-15 with the debug
+  build and seeded source-id-0 works, no local-source folders and downloaded artifacts in
+  `files/downloads/Local source`, four works opened: `Offline Manga` (Page 1 of 2 to Page 2 of 2),
+  `Offline CBZ` (Page 1 of 2 to Page 2 of 2), `Offline Novel` (`content.html` paragraphs) and
+  `Offline Epub` (`content.epub` paragraphs), with no fatal exception in logcat.
 - **Risk**: resolving the download directory still requires the source directory name from an
   installed source/plugin, matching the migration relocator limitation; the download management UI
   is still pending.
@@ -1248,24 +1256,23 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `AppReaderContentLoaderTest` (19), `ReaderCacheTest` (4),
   `AndroidReaderNetworkStatusTest` (3), `MangaReaderViewModelTest` (18), `NovelReaderViewModelTest`
   (18), `NovelReaderContentTest` (11), `PreloadPolicyTest` (26); full gate passed on 2026-12-16
-  (BUILD SUCCESSFUL in 1m 34s, log `/tmp/opencode/gate-preload-final4.log`; 1100 tests, 0 failures,
-  1 pre-existing skipped). Follow-up on 2026-12-16: `AppReaderContentLoader` owns the novel-text
-  cache (`networkNovelText` checks/writes it; the NETWORK prefetch delegates to it, while DOWNLOADED
-  verifies the artifact; `RemoteReaderContent.loadText` only fetches and parses) and
-  `NextChapterPreloader` logs only current-request failures; gate `BUILD SUCCESSFUL in 1m 1s`, log
-  `/tmp/opencode/gate-backend-nits-final.log` (1107 tests, 0 failures, 1 pre-existing skipped); the
-  rebuilt Moto G53 debug APK with real LNReader plugin `eternalune` 2.5.0 opened Chapter 59 of `To
-  the Lover Who Will Betray Me` with real text and Next chapter opened Chapter 60 with real text.
-  Test follow-up on 2026-12-16: `AppReaderContentLoaderTest` (20) adds a local-source EPUB
-  `prefetchNovelChapter(NETWORK)` test that deletes the EPUB after prefetch and asserts cached
-  `novelText`; full gate `BUILD SUCCESSFUL in 19s`, log
-  `/tmp/opencode/gate-local-novel-prefetch-final.log` (1108 tests, 0 failures, 1 pre-existing
-  skipped). On a Moto G53 (`moto_g53_5G`) on 2026-12-16, after the review fixes, with the rebuilt
-  debug build and seeded source-id-0 works whose chapters 1 and 2 were downloaded, `Preload Manga`
-  opened Chapter 1 at `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter opened Chapter 2 at
-  `Page 1 of 2`; `Preload Novel` opened Chapter 1 (both paragraphs; the chapter stayed unread in
-  `tachi.db` after `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs);
-  logcat had no fatal exception and the app/seed were removed.
+  (BUILD SUCCESSFUL in 1m 34s, local log, not kept; 1100 tests, 0 failures, 1 pre-existing skipped).
+  Follow-up on 2026-12-16: `AppReaderContentLoader` owns the novel-text cache (`networkNovelText`
+  checks/writes it; the NETWORK prefetch delegates to it, while DOWNLOADED verifies the artifact;
+  `RemoteReaderContent.loadText` only fetches and parses) and `NextChapterPreloader` logs only
+  current-request failures; gate `BUILD SUCCESSFUL in 1m 1s`, local log, not kept (1107 tests, 0
+  failures, 1 pre-existing skipped); the rebuilt Moto G53 debug APK with real LNReader plugin
+  `eternalune` 2.5.0 opened Chapter 59 of `To the Lover Who Will Betray Me` with real text and Next
+  chapter opened Chapter 60 with real text. Test follow-up on 2026-12-16:
+  `AppReaderContentLoaderTest` (20) adds a local-source EPUB `prefetchNovelChapter(NETWORK)` test
+  that deletes the EPUB after prefetch and asserts cached `novelText`; full gate `BUILD SUCCESSFUL
+  in 19s`, local log, not kept (1108 tests, 0 failures, 1 pre-existing skipped). On a Moto G53
+  (`moto_g53_5G`) on 2026-12-16, after the review fixes, with the rebuilt debug build and seeded
+  source-id-0 works whose chapters 1 and 2 were downloaded, `Preload Manga` opened Chapter 1 at
+  `Page 1 of 2`, swiped to `Page 2 of 2`, and Next chapter opened Chapter 2 at `Page 1 of 2`;
+  `Preload Novel` opened Chapter 1 (both paragraphs; the chapter stayed unread in `tachi.db` after
+  `ContentFitsViewport`) and Next chapter opened Chapter 2 (both paragraphs); logcat had no fatal
+  exception and the app/seed were removed.
 - **Risk**: network prefetch (remote manga and novel) is covered by JVM tests with `MockWebServer`
   and a fake `NovelTextSource`; remote novel opening and Next chapter were validated on the Moto G53
   with a real LNReader plugin, but whether the preload fetched before the tap and the prefetch speed
@@ -1419,8 +1426,7 @@ WorkManager, notifications and the notified set are wired.
   (including an AMOLED `Surface(tonalElevation = 3.dp)` pixel check), `ThemesResourceTest` (28 tests
   in `:core:designsystem:unitTest`) and the seven `ComponentShowcaseTest` Roborazzi baselines in
   `:core:ui`; gate `ktlintFormat quality unitTest --build-cache --max-workers=2` passed on
-  2026-12-16 (BUILD SUCCESSFUL in 22s, log `/tmp/opencode/gate-a3-review.log`; 1173 tests, 0
-  failures, 7 skipped).
+  2026-12-16 (BUILD SUCCESSFUL in 22s, local log, not kept; 1173 tests, 0 failures, 7 skipped).
 - **Risk**: theme colors for the adjusted presets differ slightly from J2K on screen, and
   `TachiAppearance` exposes tokens rather than Android theme attributes; feature screens must read
   colors and spacing from `MaterialTheme`/`LocalTachiSpacing` instead of XML resources.
@@ -1450,7 +1456,7 @@ WorkManager, notifications and the notified set are wired.
 - **Evidence**: `CoverPaletteTest`, `CoverImageTest`, `LibraryBadgeTest`, `StatesTest`,
   `SearchFieldTest`, `TabsAndChipsTest`, `ButtonsAndTargetsTest`, `DialogSheetTest` and
   `ComponentShowcaseTest` (37 tests in `:core:ui:unitTest`); gate passed on 2026-12-16 (BUILD
-  SUCCESSFUL in 22s, log `/tmp/opencode/gate-a3-review.log`; 1173 tests, 0 failures, 7 skipped).
+  SUCCESSFUL in 22s, local log, not kept; 1173 tests, 0 failures, 7 skipped).
 - **Risk**: cover-derived hues and tonal steps are close to, but not identical to, J2K's
   `SchemeTonalSpot`; features that need the J2K color role values must use the tokens returned by
   `CoverPalette` instead of recomputing them.
@@ -1519,9 +1525,8 @@ WorkManager, notifications and the notified set are wired.
   plugin ids that differ in Tachi.
 - **Evidence**: `LegacyDatabaseImportTest` (v30 fixture with two `novel_plugin_storage` rows) and
   `AndroidLegacyDatabaseSourceTest`; targeted `:core:data:unitTest` (109 tests, BUILD SUCCESSFUL in
-  3s) and `:app:unitTest` (100 tests, BUILD SUCCESSFUL in 19s) passed on 2026-12-16 (logs
-  `/tmp/opencode/a5-rereview-core-data-unitTest.log` and
-  `/tmp/opencode/a5-rereview-app-unitTest.log`). No device run.
+  3s) and `:app:unitTest` (100 tests, BUILD SUCCESSFUL in 19s) passed on 2026-12-16 (local logs, not
+  kept). No device run.
 - **Risk**: after legacy import, LNReader plugins start with empty `@libs/storage`; users may need
   to sign in again or re-enter plugin settings.
 
@@ -1565,9 +1570,8 @@ WorkManager, notifications and the notified set are wired.
   `SettingsScreenTest` and `MainContentTest` (Portuguese strings) cover reconciliation, write order,
   unsupported platform handling, backup restore and the API 29-32 configuration override.
   Robolectric/JVM verification only; the Moto G53 session on 2026-12-16 confirmed storing and
-  recreating the Activity with `Português (Brasil)` and restoring the language; evidence in
-  `/tmp/opencode/moto-a6-a7/2026-12-16/report.md` and
-  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
+  recreating the Activity with `Português (Brasil)` and restoring the language; evidence in local
+  device reports, not kept.
 - **Risk**: on API 29-32 changing the language recreates the Activity; unsupported stored locale
   strings become system default, unlike J2K's full device locale list, and an unsupported platform
   locale stays in place on API 33+ until the app changes language or Android selects a supported or
@@ -1619,8 +1623,7 @@ WorkManager, notifications and the notified set are wired.
   `SettingsScreenTest` cover tri-state visibility, stack ownership and restoration. The Moto G53
   sessions on 2026-12-16 covered the navigation shell, themes/AMOLED, `starting_tab`, Novel tab
   visibility, bottom bar hidden in Settings, `back_to_start` ON/OFF and navigation back to the start
-  tab; evidence in `/tmp/opencode/moto-a6-a7/2026-12-16/report.md` and
-  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
+  tab; evidence in local device reports, not kept.
 - **Risk**: Navigation 3 single-root replacement differs from J2K's router stack for top-level tabs
   and Settings; placeholder Recents/History/Updates/Browse screens do not yet host their final
   content or search/toolbar actions.
@@ -1655,8 +1658,7 @@ WorkManager, notifications and the notified set are wired.
   open over the Library, silent states, "Not now" and manual entry, recreation while importing,
   Settings → Advanced path, Library refresh after import) and the existing `PreferenceParityTest`
   table. The Moto G53 session on 2026-12-16 confirmed first-open Available, `Agora não` persisting
-  across relaunch and the manual Advanced path; evidence in
-  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
+  across relaunch and the manual Advanced path; evidence in a local device report, not kept.
 - **Risk**: a J2K backup does not carry this Tachi-only dismissal, so a fresh Tachi install with the
   legacy database present and no favorites asks once.
 
@@ -1686,9 +1688,8 @@ WorkManager, notifications and the notified set are wired.
   `SettingsAdvancedContentTest`, `SettingsAdvancedContentScreenshotTest` (EN and pt-BR, light, dark,
   font scale 2.0) and `MainScreenTest` cover the manual path and not-found message. The Moto G53
   sessions on 2026-12-16 covered Available, Done, corrupt, v29/v30 and not-found in EN/pt-BR,
-  preserving the legacy file hash and leaving no legacy sidecars; evidence in
-  `/tmp/opencode/moto-a6-a7/2026-12-16/report.md` and
-  `/tmp/opencode/moto-a8-recheck/2026-12-16/report.md`.
+  preserving the legacy file hash and leaving no legacy sidecars; evidence in local device reports,
+  not kept.
 - **Risk**: the not-found message is not persisted, so repeating the manual command shows it again.
   Untranslated locales fall back to English.
 

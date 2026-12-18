@@ -1,3 +1,11 @@
+---
+id: m3-expressive-reference
+type: reference
+status: active
+scope: repo
+updated: 2026-12-18
+---
+
 # Material 3 Expressive reference
 
 Dec 16, 2026 · @Maurício Braz

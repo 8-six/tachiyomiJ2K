@@ -1017,8 +1017,8 @@ All notable changes to Tachi are recorded here. The format follows
   size limits; it is never logged or backed up.
 
 - Library statistics queries in core/data and a new `:feature:more` module. The plugin store keeps a
-  plugin's reader script as `reader.js`. `docs/m3-expressive-reference.md` is the design reference
-  for UI work.
+  plugin's reader script as `reader.js`. `docs/references/m3-expressive-reference.md` is the design
+  reference for UI work.
 - Merged sources use four new queries in `Library.sq` (including `updateWorkDateAdded`); no DB
   schema or backup format change.
 
@@ -1091,7 +1091,7 @@ All notable changes to Tachi are recorded here. The format follows
 - App navigation tests seed a novel for the novels tab and give each library entry its own
   ViewModel, as the app graph does.
 - The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once
-  the library moved to the Material 3 Expressive grid; `docs/performance.md` records the
+  the library moved to the Material 3 Expressive grid; `docs/references/performance.md` records the
   measurement.
 
 - App navigation tests find library entries by the description that TalkBack reads, since grid items
@@ -1157,7 +1157,7 @@ All notable changes to Tachi are recorded here. The format follows
   519.779/240.657 ms for 1315 chapters. Warm reader open median was 254.878 ms (manga) and 229.800
   ms (novel); chapter switch median was 174.970 ms (manga) and 156.000 ms (novel). Timing logs were
   temporary debug instrumentation, removed before the commit; results and method are in
-  `docs/performance.md`.
+  `docs/references/performance.md`.
 - CI and build hardening from `grafana-android`: Gradle resolves Maven Central artifacts from
   Google's mirror first and keeps Central as fallback, and retries 429/5xx answers with a longer
   exponential backoff; `checkComposeStability` now depends on every Kotlin compilation and CI passes
@@ -1179,7 +1179,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Device measurements on a Samsung SM-A546E (Android 16) on 2026-12-15 with the debug build
   `2ff3cc4e4`: startup median 1293.5 ms cold and 49.5 ms warm; PSS 134 MiB on the start screen, 194
   MiB on the library, 149–187 MiB in the readers; frame P99 34 ms scrolling the library, 11 ms
-  scrolling the novel reader and 13 ms swiping manga pages. See `docs/performance.md`.
+  scrolling the novel reader and 13 ms swiping manga pages. See `docs/references/performance.md`.
 - Module `:core:testing` holds the JUnit Jupiter `MainDispatcherExtension` used by ViewModel
   coroutine tests; it depends on the JUnit BOM shared with the Android modules.
 - Debug `FETCH` receiver action fetches a URL with the app client and logs the status, length, title

@@ -1,11 +1,14 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import android.content.Context
+import android.os.Looper
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsSecurityViewModelTest {
@@ -77,6 +81,56 @@ class SettingsSecurityViewModelTest {
     }
 
     @Test
+    fun `a failed or cancelled unlock leaves the lock rows unchanged`() {
+        preferences.lockAfter().set(5)
+        val prompts = mutableListOf<Int>()
+        val viewModel = viewModel(SettingsAuthenticator { titleRes -> false.also { prompts += titleRes } })
+
+        viewModel.onEvent(SettingsEvent.AppLockChanged(isEnabled = true))
+        viewModel.onEvent(SettingsEvent.LockAfterChanged(minutes = 30))
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsSecurityItems.lockAfter.key))
+
+        assertFalse(preferences.useBiometrics().get())
+        assertEquals(5, preferences.lockAfter().get())
+        assertFalse(viewModel.state.value.security.isAppLockEnabled)
+        assertEquals(5, viewModel.state.value.security.lockAfterMinutes)
+        assertEquals(listOf(R.string.lock_with_biometrics, R.string.lock_when_idle, R.string.lock_when_idle), prompts)
+    }
+
+    @Test
+    fun `a passed unlock applies the change and the secure screen row needs none`() {
+        val prompts = mutableListOf<Int>()
+        val viewModel = viewModel(SettingsAuthenticator { titleRes -> true.also { prompts += titleRes } })
+
+        viewModel.onEvent(SettingsEvent.AppLockChanged(isEnabled = true))
+        viewModel.onEvent(SettingsEvent.SecureScreenChanged(PreferenceValues.SecureScreenMode.NEVER))
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsSecurityItems.secureScreen.key))
+
+        assertTrue(preferences.useBiometrics().get())
+        assertTrue(viewModel.state.value.security.isAppLockEnabled)
+        assertEquals(listOf(R.string.lock_with_biometrics), prompts)
+    }
+
+    @Test
+    fun `the row waits for the prompt and a second change while it shows is dropped`() {
+        val answers = mutableListOf<CompletableDeferred<Boolean>>()
+        val viewModel =
+            viewModel(SettingsAuthenticator { CompletableDeferred<Boolean>().also(answers::add).await() })
+
+        viewModel.onEvent(SettingsEvent.AppLockChanged(isEnabled = true))
+        viewModel.onEvent(SettingsEvent.LockAfterChanged(minutes = 10))
+
+        assertEquals(1, answers.size)
+        assertFalse(viewModel.state.value.security.isAppLockEnabled)
+
+        answers.single().complete(true)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(preferences.useBiometrics().get())
+        assertEquals(0, preferences.lockAfter().get())
+    }
+
+    @Test
     fun `search finds the lock rows on the security page in j2k's order`() {
         val keys =
             SettingsItems.all
@@ -86,5 +140,10 @@ class SettingsSecurityViewModelTest {
         assertEquals(listOf("use_biometrics", "lock_after", "hide_notification_content", "secure_screen_v2"), keys)
     }
 
-    private fun viewModel() = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+    private fun viewModel(authenticator: SettingsAuthenticator = SettingsAuthenticator { true }) =
+        SettingsViewModel(
+            preferences = preferences,
+            shizuku = ShizukuInstallCheck { true },
+            authenticator = authenticator,
+        )
 }

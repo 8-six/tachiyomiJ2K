@@ -3,7 +3,10 @@ package eu.kanade.tachiyomi.feature.settings.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.R
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,11 +20,13 @@ class SettingsViewModel(
     private val shizuku: ShizukuInstallCheck,
     private val trust: ExtensionTrustRevoker = ExtensionTrustRevoker {},
     // Before categories, so a trailing lambda still means the categories.
+    private val authenticator: SettingsAuthenticator = SettingsAuthenticator { true },
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
     private val mutableState = MutableStateFlow(bindings.load())
+    private var authentication: Job? = null
 
     val state: StateFlow<SettingsUiState> = mutableState.asStateFlow()
 
@@ -36,6 +41,12 @@ class SettingsViewModel(
     }
 
     fun onEvent(event: SettingsEvent) {
+        val titleRes = lockPromptTitle(event)
+
+        if (titleRes == null) apply(event) else authenticateThenApply(event, titleRes)
+    }
+
+    private fun apply(event: SettingsEvent) {
         val applied = checkShizuku(event)
 
         if (applied is SettingsEvent.RestoreDefault) {
@@ -46,6 +57,16 @@ class SettingsViewModel(
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
             change(applied)
         }
+    }
+
+    // The row keeps its old value until the prompt passes; a second change while one prompt shows is dropped.
+    private fun authenticateThenApply(
+        event: SettingsEvent,
+        titleRes: Int,
+    ) {
+        if (authentication?.isActive == true) return
+
+        authentication = viewModelScope.launch { if (authenticator.authenticate(titleRes)) apply(event) }
     }
 
     private fun change(applied: SettingsEvent) {
@@ -91,4 +112,24 @@ class SettingsViewModel(
             )
         }
     }
+}
+
+// The app lock rows and their restore marks ask for the device unlock first, with the row's title on the prompt.
+private val LOCK_PROMPT_TITLES =
+    mapOf(
+        PreferenceKeys.USE_BIOMETRICS to R.string.lock_with_biometrics,
+        PreferenceKeys.LOCK_AFTER to R.string.lock_when_idle,
+    )
+
+private fun lockPromptTitle(event: SettingsEvent): Int? {
+    val key =
+        if (event is SettingsEvent.AppLockChanged) {
+            PreferenceKeys.USE_BIOMETRICS
+        } else if (event is SettingsEvent.LockAfterChanged) {
+            PreferenceKeys.LOCK_AFTER
+        } else {
+            (event as? SettingsEvent.RestoreDefault)?.key
+        }
+
+    return LOCK_PROMPT_TITLES[key]
 }

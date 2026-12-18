@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.CategoryRepository
@@ -330,7 +331,7 @@ class MainScreenTest {
             hasText(string(SettingsR.string.settings_general)),
             timeoutMillis = 5_000,
         )
-        composeRule.onNodeWithText(string(SettingsR.string.settings_advanced)).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_advanced)).performScrollTo().performClick()
         composeRule.waitUntilAtLeastOneExists(
             hasText(string(SettingsR.string.settings_import_legacy)),
             timeoutMillis = 5_000,

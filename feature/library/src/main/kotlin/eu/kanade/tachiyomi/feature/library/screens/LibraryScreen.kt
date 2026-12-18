@@ -14,8 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -63,6 +61,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
+import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
@@ -142,8 +141,7 @@ fun LibraryContent(
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
 
-    val hopperScroll =
-        FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = FloatingToolbarExitDirection.Bottom)
+    val hopperScroll = libraryHopperScrollBehavior()
     val scroller = rememberLibraryScroller()
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
     val model = rememberLibraryGridModel(state)

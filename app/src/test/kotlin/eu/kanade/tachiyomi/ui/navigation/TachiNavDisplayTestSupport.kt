@@ -277,7 +277,8 @@ private fun TachiDatabase.insertFavorite(
     )
 }
 
-@Suppress("LongParameterList") // One stand-in for each graph member a test may reach.
+// One stand-in for each graph member a test may reach; the proxy answers one branch per member.
+@Suppress("LongParameterList", "CyclomaticComplexMethod")
 private fun fakeGraph(
     settingsViewModel: () -> SettingsViewModel = {
         error("Unexpected SettingsGraph.getSettingsViewModel access")

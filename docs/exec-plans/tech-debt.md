@@ -1,0 +1,56 @@
+---
+id: tech-debt
+type: plan
+status: active
+scope: repo
+updated: 2026-12-18
+---
+
+# Known technical debt
+
+Prioritized list of what is known to be missing, unverified or wrong. The active plan is
+[2026-12-18-pr1-parity.md](active/2026-12-18-pr1-parity.md). Add an item when a block closes with
+something left out; remove it in the commit that fixes it.
+
+Priorities:
+
+- **P1:** a user-visible defect or missing J2K ability found on a phone.
+- **P2:** a known gap in a done block, or a feature path never exercised.
+- **P3:** test coverage, documentation or code health.
+
+## P1: device-testing queue
+
+Found by the testing session on the Moto G53 with the CI APK of commit `666c620`. By the owner's
+instruction (2026-12-18), these wait until every block of the active plan is done; then they become
+`U` blocks (UI parity) or `R9` blocks with a suffix (bugs). Already fixed from the same runs:
+MangaDex showing 0 chapters (`05a75174f`) and the commit missing from About (`9003552a1`).
+
+| # | Finding                                                          | Area                     | First action                                                                                                                                    |
+| - | ---------------------------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | Recents shows no ⋮ menu, and the Library ⋮ menu does nothing     | `:feature:recents`, U1b  | The code wires both. Re-test with an APK whose About shows the commit, to rule out a stale build, then compare with J2K 1.8.1 on the Galaxy A54 |
+| 2 | No launcher shortcuts (X2) and no "Export EPUB" in Details (R8b) | `:app`, `:feature:manga` | Same re-test with a build that shows its commit                                                                                                 |
+| 3 | "Ler como livro" (Read as book) has no visible effect            | Details, R8              | After the choice the menu must flip to "Ler como quadrinho" (Read as comic) and the chapter must open in the novel reader                       |
+| 4 | Migration: the automatic search finds nothing for a test work    | `:feature:migration`, N1 | Check the search query and the source; check that manual search is found: the ⋮ of each batch row, and the "Online" field of single migration   |
+
+## P2: known gaps
+
+| #  | Gap                                                                                            | Where                                  | Plan                                                                                  |
+| -- | ---------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
+| 5  | The novel reader's paged mode shows no images or tables                                        | `:feature:reader:novel`                | Block R5d                                                                             |
+| 6  | The novel layout cache is used only by the paged viewer; the scroll modes have none            | `NovelLayoutCache`, R6b                | Measure long chapters in the continuous mode first; add the cache only if frames drop |
+| 7  | A manual tracker sync from the edit dialog is not wired                                        | `:feature:tracking`, T2b               | New block after the plan, J2K behavior as reference                                   |
+| 8  | Per-tracker fields of the tracker details screen have no UI                                    | `:feature:tracking`, T2b               | New block after the plan                                                              |
+| 9  | The manga reader's end-of-strip step to the next chapter was never checked on a device (D-190) | `:feature:reader:manga`                | Q2                                                                                    |
+| 10 | Every UI block since B2 waits for its device run                                               | all screens                            | Q2, with the old "Done when" scripts of the plan appendix                             |
+| 11 | Macrobenchmarks never ran on a device; the baseline profile files are empty                    | `:benchmark`, `:app`                   | Q1, recorded in [performance.md](../references/performance.md)                        |
+| 12 | SAF downloads skip the free-space check (`availableBytes` is null)                             | `:core:download`, `SafDownloadStorage` | Keep unless a user reports full-disk failures                                         |
+| 13 | Tracker logins and the Cloudflare WebView flow were tested only with fakes and stubs           | `:core:track`, `:feature:webview`      | Optional real-account run, never with the owner's accounts in tests                   |
+
+## P3: tests, docs and code health
+
+| #  | Item                                                                                                                                                                       | Where                                                  |
+| -- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 14 | Backup: coverage of the cancel path and of the malformed branches of the legacy field remapper (A4)                                                                        | `:core:backup`                                         |
+| 15 | `LibraryRepository.kt` is large; split it when the next change touches it (A5)                                                                                             | `:core:data`                                           |
+| 16 | Three minor findings and three nits left from the download engine review (C6)                                                                                              | `:core:download`                                       |
+| 17 | Stale divergence notes: D-221 says the next-chapter shortcut is not wired (X2c wired it), and the extension notes say `automatic_ext_updates` has no switch (S5e added it) | [j2k-divergences.md](../references/j2k-divergences.md) |

@@ -1104,14 +1104,17 @@ All notable changes to Tachi are recorded here. The format follows
 - The CI secret scan reads only the history of the checked-out commit. It used to scan every fetched
   branch, including the old J2K `master` history, and failed on every run of `next`.
 
-- `SPEC.md` and `TODO.md` are now versioned at the repository root, and `SPEC.md` adds an onboarding
-  section for a new agent on another machine with repository and branch URLs, reference J2K commits,
-  build environment, workflow rules and verification commands; private agent notes remain ignored in
+- The product spec and the task plan are now versioned in the repository (today
+  `docs/product-specs/`, indexed by `docs/product-specs/spec-index.md`, and
+  `docs/exec-plans/active/2026-12-18-pr1-parity.md`), and the spec adds an onboarding section for a
+  new agent on another machine with repository and branch URLs, reference J2K commits, build
+  environment, workflow rules and verification commands; private agent notes remain ignored in
   `.agents/docs/`.
 
-- `docs/continuation.md` records the handoff after the 2026-12-16 interruption of the B2b, B4 and C1
-  subagents: published commits and gate results in `next`, the uncommitted local worktrees and what
-  each one left unfinished, C1 public APIs and risks, divergence ID ranges and the next tasks.
+- A handoff note (today part of `docs/exec-plans/active/2026-12-18-pr1-parity.md`) records the
+  handoff after the 2026-12-16 interruption of the B2b, B4 and C1 subagents: published commits and
+  gate results in `next`, the uncommitted local worktrees and what each one left unfinished, C1
+  public APIs and risks, divergence ID ranges and the next tasks.
 
 - SQLDelight schema v4 and repository APIs (`:core:database`, `:core:data`, `:app`): `Library.sq`
   adds the v4 `work` and `chapter` columns, `category.update_last_run`, the `merged_member`,

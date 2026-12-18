@@ -1,14 +1,19 @@
 package eu.kanade.tachiyomi.di
 
+import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.data.merge.MergedLibraryUpdateSource
+import eu.kanade.tachiyomi.core.data.merge.MergedSource
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
 import eu.kanade.tachiyomi.core.data.update.SourceChapterSync
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.data.library.update.SourceLibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
@@ -23,6 +28,28 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object LibraryUpdateBindings {
+    // Members are asked through the installed sources; a merged work never needs network of its own.
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideMergedSource(
+        database: TachiDatabase,
+        sources: SourceLibraryUpdateSource,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): MergedSource = MergedSource(database = database, sources = sources, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideLibraryUpdateSource(
+        application: Application,
+        sources: SourceLibraryUpdateSource,
+        merged: MergedSource,
+    ): LibraryUpdateSource =
+        MergedLibraryUpdateSource(
+            sources = sources,
+            merged = merged,
+            mergedName = application.getString(R.string.merged_source),
+        )
+
     @Provides
     @SingleIn(AppScope::class)
     fun provideLibraryChapterSync(

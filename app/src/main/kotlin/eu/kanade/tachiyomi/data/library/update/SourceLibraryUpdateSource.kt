@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.data.library.update
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.IoDispatcher
@@ -19,10 +17,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * The installed sources as the library update reads them, plus the local source, which is not in [SourceRegistry]:
- * J2K's update rescans local folders as it asks online sources.
+ * J2K's update rescans local folders as it asks online sources. `LibraryUpdateBindings` puts the merged source in
+ * front of it.
  */
 @Inject
-@ContributesBinding(AppScope::class)
 class SourceLibraryUpdateSource(
     private val registry: SourceRegistry,
     localRoots: LocalRoots,

@@ -26,10 +26,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,11 +45,13 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
+import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -54,11 +59,15 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
+import kotlinx.coroutines.flow.mapNotNull
 
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
 const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
@@ -69,14 +78,18 @@ private val ListBottomSpace = 88.dp
 @Composable
 fun EntryScreen(
     viewModel: EntryViewModel,
+    suggestionsViewModel: EntrySuggestionsViewModel,
     onChapterClick: (chapterPath: String, kind: MediaKind) -> Unit,
     onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
     /** Searches [query] in the work's source by its name, or in every source when the name is null. */
     onSearch: (query: String, sourceName: String?) -> Unit = { _, _ -> },
     tracking: EntryTracking? = null,
+    onSuggestionOpen: (WorkKey) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val suggestions by suggestionsViewModel.state.collectAsStateWithLifecycle()
+    val latestOnSuggestionOpen by rememberUpdatedState(onSuggestionOpen)
     val kind = state.kind
     val sourceName = state.header.sourceName
 
@@ -85,10 +98,20 @@ fun EntryScreen(
         onPauseOrDispose {}
     }
 
+    // A tapped suggestion is stored before it opens, so its details find it; the screen opens it once.
+    LaunchedEffect(suggestionsViewModel) {
+        suggestionsViewModel.state
+            .mapNotNull { current -> current.openedEntry }
+            .collect { key ->
+                suggestionsViewModel.onEvent(EntrySuggestionsEvent.EntryOpened)
+                latestOnSuggestionOpen(key)
+            }
+    }
+
     EntryContent(
         state = state,
         actions =
-            remember(viewModel, kind, sourceName, onChapterClick, onMigrate, onSearch, tracking) {
+            remember(viewModel, suggestionsViewModel, kind, sourceName, onChapterClick, onMigrate, onSearch, tracking) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
                     onMigrate = onMigrate,
@@ -100,10 +123,12 @@ fun EntryScreen(
                     onListEvent = viewModel::onListEvent,
                     onSelectionEvent = viewModel::onEvent,
                     onBulkAction = viewModel::onBulkAction,
+                    onSuggestionsEvent = suggestionsViewModel::onEvent,
                     tracking = tracking,
                 )
             },
         modifier = modifier,
+        suggestions = suggestions,
     )
 }
 
@@ -113,17 +138,21 @@ fun EntryContent(
     state: EntryUiState,
     actions: EntryActions,
     modifier: Modifier = Modifier,
+    suggestions: EntrySuggestions = EntrySuggestions(),
 ) {
     EntryCoverTheme(accent = state.themeAccent) {
-        EntryScaffold(state = state, actions = actions, modifier = modifier)
+        EntryScaffold(state = state, actions = actions, suggestions = suggestions, modifier = modifier)
     }
 }
 
+// It holds the state the bar, the sheets and the list share, so it outgrows the length limit by the suggestions row.
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EntryScaffold(
     state: EntryUiState,
     actions: EntryActions,
+    suggestions: EntrySuggestions,
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -184,13 +213,15 @@ private fun EntryScaffold(
             EntryCoverViewer(model = cover, title = state.title, onDismiss = { isCoverOpen = false })
         }
 
-        EntryBody(
-            state = state,
-            actions = actions,
-            listState = listState,
-            onCoverClick = { isCoverOpen = true },
-            modifier = Modifier.padding(padding),
-        )
+        EntryBody(state = state, actions = actions, modifier = Modifier.padding(padding)) {
+            ChapterList(
+                state = state,
+                actions = actions,
+                suggestions = suggestions,
+                listState = listState,
+                onCoverClick = { isCoverOpen = true },
+            )
+        }
     }
 }
 
@@ -234,9 +265,8 @@ private fun EntryFloatingAction(
 private fun EntryBody(
     state: EntryUiState,
     actions: EntryActions,
-    listState: LazyListState,
-    onCoverClick: () -> Unit,
     modifier: Modifier = Modifier,
+    list: @Composable () -> Unit,
 ) {
     when {
         state.isLoading -> {
@@ -259,7 +289,7 @@ private fun EntryBody(
                 onRefresh = { actions.onWorkEvent(EntryWorkEvent.Refreshed) },
                 modifier = modifier.fillMaxSize(),
             ) {
-                ChapterList(state = state, actions = actions, listState = listState, onCoverClick = onCoverClick)
+                list()
             }
         }
     }
@@ -286,6 +316,7 @@ private fun EntryDialogs(
 private fun ChapterList(
     state: EntryUiState,
     actions: EntryActions,
+    suggestions: EntrySuggestions,
     listState: LazyListState,
     onCoverClick: () -> Unit,
 ) {
@@ -295,6 +326,19 @@ private fun ChapterList(
                 state = state,
                 actions = actions,
                 onCoverClick = onCoverClick,
+            )
+        }
+
+        // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
+        item(key = "suggestions", contentType = "suggestions") {
+            val title = state.title
+
+            // The view model searches once, so the repeats of a recomposition cost nothing.
+            SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
+            EntrySuggestionsRow(
+                suggestions = suggestions,
+                onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
+                onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
             )
         }
 

@@ -13,6 +13,7 @@ import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
 private const val COVER_WIDTH = 200
@@ -27,6 +28,7 @@ internal fun EntryWithCover(
     state: EntryUiState,
     actions: EntryActions = EntryActions(),
     darkTheme: Boolean = false,
+    suggestions: EntrySuggestions = EntrySuggestions(),
 ) {
     val cover = paintedCover().asImage()
 
@@ -35,7 +37,7 @@ internal fun EntryWithCover(
         LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
     ) {
         TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-            EntryContent(state = state, actions = actions)
+            EntryContent(state = state, actions = actions, suggestions = suggestions)
         }
     }
 }

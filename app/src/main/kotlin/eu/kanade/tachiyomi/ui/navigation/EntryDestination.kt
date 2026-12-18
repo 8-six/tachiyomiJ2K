@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.screens.EntryScreen
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
@@ -30,9 +31,9 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetViewModel
  * The details screen with J2K's tracking sheet over it. The sheet comes from :feature:tracking, so the details module
  * only knows the button; its log-in action opens Settings > Tracking.
  *
- * The destination owns both ViewModels and hands each to the one screen that shows it.
+ * The destination owns the ViewModels and hands each to the one screen that shows it.
  */
-@Suppress("ViewModelForwarding", "LongParameterList") // The route's inputs and the two ViewModels it hosts.
+@Suppress("ViewModelForwarding", "LongParameterList") // The route's inputs and the three ViewModels it hosts.
 @SuppressLint("ComposeViewModelForwarding")
 @Composable
 internal fun EntryDestination(
@@ -41,6 +42,8 @@ internal fun EntryDestination(
     backStack: NavBackStack<NavKey>,
     modifier: Modifier = Modifier,
     entryViewModel: EntryViewModel = viewModel { (graph as EntryGraph).entryViewModelFactory.create(route.key()) },
+    suggestionsViewModel: EntrySuggestionsViewModel =
+        viewModel { (graph as EntryGraph).entrySuggestionsViewModelFactory.create(route.key()) },
     trackingViewModel: TrackingSheetViewModel =
         viewModel { (graph as TrackingGraph).trackingSheetViewModelFactory.create(route.key()) },
 ) {
@@ -60,6 +63,7 @@ internal fun EntryDestination(
 
     EntryScreen(
         viewModel = entryViewModel,
+        suggestionsViewModel = suggestionsViewModel,
         onChapterClick = { chapterPath, kind ->
             backStack.add(readerRoute(route = route, chapterPath = chapterPath, kind = kind))
         },
@@ -78,6 +82,7 @@ internal fun EntryDestination(
             backStack.add(search ?: GlobalSearchRoute(query))
         },
         tracking = tracking,
+        onSuggestionOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
     )
 
     if (isTrackingOpen) {

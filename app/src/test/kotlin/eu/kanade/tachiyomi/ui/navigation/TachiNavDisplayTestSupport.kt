@@ -44,6 +44,9 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
 import eu.kanade.tachiyomi.feature.manga.state.EntryRefresher
 import eu.kanade.tachiyomi.feature.manga.state.EntryServices
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionSearch
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
@@ -164,14 +167,32 @@ internal fun graphWithLibrary(
         )
 
     val trackingSheetViewModelFactory = noTrackingSheet(library, database, dispatcher)
+    val suggestionsViewModelFactory =
+        EntrySuggestionsViewModelFactory(
+            search = noEntrySuggestionSearch(),
+            editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
+            preferences = preferences,
+        )
 
     return fakeGraph(
         settingsViewModel = settingsViewModel,
         libraryViewModel = libraryViewModel,
         entryViewModelFactory = { entryViewModelFactory },
+        entrySuggestionsViewModelFactory = { suggestionsViewModelFactory },
         trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
     )
 }
+
+// The seeded works have no installed source, so the details screen searches no suggestions.
+private fun noEntrySuggestionSearch(): EntrySuggestionSearch =
+    object : EntrySuggestionSearch {
+        override suspend fun search(
+            sourceId: Long,
+            query: String,
+        ): List<EntrySuggestion>? = null
+
+        override fun isNetworkAllowed(isUnmeteredOnly: Boolean): Boolean = false
+    }
 
 // The seeded works have no installed source: the details screen shows them as stored, with nothing to download.
 private fun noEntryDownloads(): EntryDownloads =
@@ -260,6 +281,9 @@ private fun fakeGraph(
     entryViewModelFactory: () -> EntryViewModelFactory = {
         error("Unexpected EntryGraph.getEntryViewModelFactory access")
     },
+    entrySuggestionsViewModelFactory: () -> EntrySuggestionsViewModelFactory = {
+        error("Unexpected EntryGraph.getEntrySuggestionsViewModelFactory access")
+    },
     trackingSheetViewModelFactory: () -> TrackingSheetViewModelFactory = {
         error("Unexpected TrackingGraph.getTrackingSheetViewModelFactory access")
     },
@@ -302,6 +326,10 @@ private fun fakeGraph(
 
             "getEntryViewModelFactory" -> {
                 entryViewModelFactory()
+            }
+
+            "getEntrySuggestionsViewModelFactory" -> {
+                entrySuggestionsViewModelFactory()
             }
 
             "getTrackingSheetViewModelFactory" -> {

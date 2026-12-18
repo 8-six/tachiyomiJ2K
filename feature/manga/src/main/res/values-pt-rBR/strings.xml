@@ -135,4 +135,7 @@
         <item quantity="many">Apagar os downloads de %1$d capítulos?</item>
     </plurals>
     <string name="entry_delete">Apagar</string>
+    <string name="entry_suggestions">Sugestões</string>
+    <string name="entry_suggestions_failed">Não foi possível carregar as sugestões. Verifique a conexão e tente de novo.</string>
+    <string name="entry_suggestions_retry">Tentar de novo</string>
 </resources>

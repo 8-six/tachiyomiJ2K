@@ -140,4 +140,7 @@
         <item quantity="other">Delete the downloads of %1$d chapters?</item>
     </plurals>
     <string name="entry_delete">Delete</string>
+    <string name="entry_suggestions">Suggestions</string>
+    <string name="entry_suggestions_failed">Could not load suggestions. Check your connection and try again.</string>
+    <string name="entry_suggestions_retry">Retry</string>
 </resources>

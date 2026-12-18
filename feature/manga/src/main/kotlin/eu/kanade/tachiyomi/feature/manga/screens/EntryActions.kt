@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 
 /** What the details screen reports: navigation for the app, events for its view model. */
@@ -19,6 +20,7 @@ data class EntryActions(
     val onListEvent: (EntryListEvent) -> Unit = {},
     val onSelectionEvent: (EntrySelectionEvent) -> Unit = {},
     val onBulkAction: (EntryBulkAction) -> Unit = {},
+    val onSuggestionsEvent: (EntrySuggestionsEvent) -> Unit = {},
     /** J2K's genre chips: a tap searches the work's source, a long press every source. */
     val onGenreSearch: (genre: String, isGlobal: Boolean) -> Unit = { _, _ -> },
     /** The tracking button, hidden while null. */

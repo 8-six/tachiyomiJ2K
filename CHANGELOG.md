@@ -868,6 +868,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The library filter and overflow buttons sit on the toolbar row above the big title, as in J2K, and
+  join the search card once it floats alone.
 - "Read as" for a local work is offered only for EPUB files, and a rescan of local files keeps the
   kind you locked.
 

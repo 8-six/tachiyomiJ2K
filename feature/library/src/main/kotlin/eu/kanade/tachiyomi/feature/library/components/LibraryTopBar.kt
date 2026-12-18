@@ -6,10 +6,12 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +46,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -100,49 +104,113 @@ internal fun LibraryTopBar(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "libraryCardElevation",
     )
-    val searchRow = @Composable { rowModifier: Modifier ->
-        Row(
-            modifier = rowModifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // J2K's selection mode takes the search card's place while entries are picked.
-            if (selectionBar != null) {
-                selectionBar(Modifier.weight(1f))
-            } else {
-                LibrarySearchCard(
-                    searchState = search,
-                    elevation = cardElevation,
-                    modifier = Modifier.weight(1f),
-                    actions = actions,
-                )
-            }
-        }
+    // J2K keeps the actions on the toolbar row above the big title; they join the card once it floats alone.
+    val isActionsInCard = !isLargeToolbar || isFloatingAlone
+    val searchRow = @Composable {
+        SearchRow(
+            search = search,
+            selectionBar = selectionBar,
+            elevation = cardElevation,
+            actions = if (isActionsInCard) actions else NoActions,
+        )
     }
 
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
         when {
             isLargeToolbar -> {
-                TachiCollapsingTitle(
+                LargeTitle(
                     title = title,
                     scrollBehavior = scrollBehavior,
-                    topPadding = LargeTitleTopPadding,
-                    toolbarRowHeight = ToolbarRowHeight,
-                    modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
+                    actions = actions.takeIf { selectionBar == null && !isFloatingAlone },
                 )
 
-                searchRow(Modifier)
+                searchRow()
             }
 
             // Picking entries keeps the selection bar on screen whatever the scroll did.
             selectionBar != null -> {
-                searchRow(Modifier)
+                searchRow()
             }
 
             else -> {
-                LibraryScrollAwayBar(scrollBehavior = scrollBehavior) { searchRow(Modifier) }
+                LibraryScrollAwayBar(scrollBehavior = scrollBehavior) { searchRow() }
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchRow(
+    search: LibrarySearchBarState,
+    selectionBar: (@Composable (Modifier) -> Unit)?,
+    elevation: Dp,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // J2K's selection mode takes the search card's place while entries are picked.
+        if (selectionBar != null) {
+            selectionBar(Modifier.weight(1f))
+        } else {
+            LibrarySearchCard(
+                searchState = search,
+                elevation = elevation,
+                modifier = Modifier.weight(1f),
+                actions = actions,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LargeTitle(
+    title: String,
+    scrollBehavior: TopAppBarScrollBehavior,
+    actions: (@Composable RowScope.() -> Unit)?,
+) {
+    Box {
+        TachiCollapsingTitle(
+            title = title,
+            scrollBehavior = scrollBehavior,
+            topPadding = LargeTitleTopPadding,
+            toolbarRowHeight = ToolbarRowHeight,
+            modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
+        )
+
+        if (actions != null) {
+            ToolbarActions(scrollBehavior = scrollBehavior, actions = actions)
+        }
+    }
+}
+
+private val NoActions: @Composable RowScope.() -> Unit = {}
+
+// The toolbar row's actions leave with the row, as it folds away last.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BoxScope.ToolbarActions(
+    scrollBehavior: TopAppBarScrollBehavior,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    val rowPx = with(LocalDensity.current) { ToolbarRowHeight.toPx() }
+    val state = scrollBehavior.state
+
+    Row(
+        modifier =
+            Modifier
+                .align(Alignment.TopEnd)
+                .height(ToolbarRowHeight)
+                .padding(end = 4.dp)
+                .graphicsLayer {
+                    translationY = (state.heightOffset - state.heightOffsetLimit - rowPx).coerceAtMost(0f)
+                },
+        verticalAlignment = Alignment.CenterVertically,
+        content = actions,
+    )
 }
 
 /**

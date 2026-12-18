@@ -1,5 +1,5 @@
 ---
-name: Kotlin
+name: kotlin
 description: >-
   Sets the Kotlin rules for Tachi: naming, file layout, idioms, null safety, preconditions and
   exceptions, on top of what ktlint and detekt enforce. Use whenever you write, edit or review a
@@ -28,8 +28,8 @@ Sources: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventi
 - A `@Suppress` MUST name one detekt rule or compiler warning and MUST have a comment with the reason.
 - Authors MUST NOT add a rule to `config/detekt/detekt.yml` to silence one finding. Fix the code, or
   suppress at the declaration.
-- The ruleset `tachi` (`tools/ktlint-rules`) enforces the blank-line rules of `AGENTS.md`, section
-  "Readability". `ktlintFormat` fixes them. It also reports class members out of order and overloads
+- The ruleset `tachi` (`tools/ktlint-rules`) enforces the blank-line rules of
+  `docs/rules/kotlin-style.md`. `ktlintFormat` fixes them. It also reports class members out of order and overloads
   that are not next to each other. Fix those by hand: moving members can change behavior.
 
 ## Files and declarations
@@ -130,7 +130,7 @@ Rules for preconditions and exceptions:
 
 ## Comments and KDoc
 
-- Comments MUST follow `AGENTS.md`, section "Anti-slop policy": explain why, never what.
+- Comments MUST follow the anti-slop rules in `docs/rules/`: explain why, never what.
 - KDoc MUST reference parameters inline as `[name]`. It MUST NOT use `@param` or `@return` to repeat
   the signature.
 
@@ -143,4 +143,4 @@ Rules for preconditions and exceptions:
 - [ ] Preconditions carry the bad value in their message.
 - [ ] Specific exception types only; causes kept; no custom `CancellationException`.
 - [ ] No `Utils`, `Helper` or `Manager` names.
-- [ ] Blank lines follow `AGENTS.md`, section "Readability".
+- [ ] Blank lines follow `docs/rules/kotlin-style.md`.

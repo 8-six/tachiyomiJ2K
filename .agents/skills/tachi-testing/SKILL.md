@@ -1,5 +1,5 @@
 ---
-name: Tachi Testing
+name: tachi-testing
 description: >-
   Sets the testing rules for Tachi: what to test, test doubles, JUnit Jupiter and JUnit 4, coroutine
   and Flow tests, Compose UI tests, Roborazzi screenshot tests and Maestro flows. Use whenever you

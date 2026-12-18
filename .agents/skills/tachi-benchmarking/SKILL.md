@@ -1,5 +1,5 @@
 ---
-name: Tachi Benchmarking
+name: tachi-benchmarking
 description: >-
   Sets the rules for measuring Tachi's performance: Macrobenchmark startup and frame tests, baseline
   and startup profiles, kotlinx-benchmark microbenchmarks, and recording results. Use whenever you
@@ -21,8 +21,8 @@ the strength of a rule:
 Sources: [Macrobenchmark](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview),
 [Baseline Profiles](https://developer.android.com/topic/performance/baselineprofiles/create-baselineprofile),
 and the [kotlinx-benchmark README](https://github.com/Kotlin/kotlinx-benchmark), as of December 2026.
-Versions: benchmark 1.5.0, kotlinx-benchmark 0.5.0. `AGENTS.md`, section "Performance", has the layers
-and the regression procedure.
+Versions: benchmark 1.5.0, kotlinx-benchmark 0.5.0. `docs/references/performance.md` has the layers,
+the regression procedure and the recorded numbers.
 
 ## Choose the tool
 
@@ -30,7 +30,7 @@ and the regression procedure.
 - Pure Kotlin logic (parsers, sorters, reducers) MUST be measured with kotlinx-benchmark in a JVM module.
 - A performance claim in a commit or pull request MUST name the benchmark, the device or JVM, and the
   numbers before and after.
-- A `perf` commit MUST record the numbers in `docs/performance.md`.
+- A `perf` commit MUST record the numbers in `docs/references/performance.md`.
 
 ## Macrobenchmark module
 
@@ -113,4 +113,4 @@ Use a test device without the user's library.
 - [ ] Journeys shared between benchmarks and the profile generator.
 - [ ] Startup journeys only in the startup profile.
 - [ ] `@Benchmark` functions return their result; input built in `@Setup`.
-- [ ] Numbers, device and commit recorded in `docs/performance.md`.
+- [ ] Numbers, device and commit recorded in `docs/references/performance.md`.

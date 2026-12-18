@@ -1,5 +1,5 @@
 ---
-name: Kotlin Coroutines
+name: kotlin-coroutines
 description: >-
   Sets the coroutines and Flow rules for Tachi: scopes, dispatchers, main safety, cancellation,
   exceptions, StateFlow and SharedFlow. Use whenever you write, edit or review code that uses

@@ -4,14 +4,17 @@ package eu.kanade.tachiyomi.data.reader
 
 import android.app.Application
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.data.browse.SourceCatalogAdapter
+import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
@@ -19,7 +22,11 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.ui.navigation.EntryRoute
+import eu.kanade.tachiyomi.ui.navigation.NovelReaderRoute
+import eu.kanade.tachiyomi.ui.navigation.readerRoute
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -46,14 +53,15 @@ class LocalEpubNovelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val root = createTempDirectory(prefix = "local-epub").toFile()
     private val roots = LocalRoots { listOf(root) }
+    private lateinit var database: TachiDatabase
     private lateinit var library: LibraryRepository
 
     @Before
     fun setUp() {
         val application = RuntimeEnvironment.getApplication() as Application
 
-        library =
-            LibraryRepository(TachiDatabase(AndroidSqliteDriver(TachiDatabase.Schema, application, null)), dispatcher)
+        database = TachiDatabase(AndroidSqliteDriver(TachiDatabase.Schema, application, null))
+        library = LibraryRepository(database, dispatcher)
         writeEpub(File(root, "Real/book.epub"), realBook())
         writeEpub(File(root, "Tiny/tiny.epub"), tinyBook())
     }
@@ -94,6 +102,123 @@ class LocalEpubNovelTest {
 
             assertEquals("Hello, tiny book.", readyText(WorkKey(sourceId = LocalSource.ID, path = "Tiny"), chapter.url))
         }
+
+    @Test
+    fun `a book saved as a manga before becomes a novel that opens as text and keeps its progress`() =
+        runTest {
+            val chapter = localSource().getChapterList(manga("Tiny")).single()
+            val queries = database.libraryQueries
+            val key = WorkKey(sourceId = LocalSource.ID, path = "Tiny")
+
+            writeComic(File(root, "Comic/chapter 1.cbz"))
+            storeAsManga(path = "Tiny", chapterPath = chapter.url)
+            storeAsManga(path = "Comic", chapterPath = "Comic/chapter 1.cbz")
+            queries.insertCategory(
+                name = "Shelf",
+                kind = MediaKind.MANGA.name,
+                sort_order = 0,
+                flags = 0,
+                manga_sort = null,
+                parent_name = null,
+                tracker_status = 0,
+                update_interval = 0,
+                date_added = 0,
+                date_modified = 0,
+            )
+            queries.insertWorkCategoryWithPosition(
+                work_id = queries.workByKey(source_id = LocalSource.ID, path = "Tiny").executeAsOne().id,
+                category_id = queries.categoryByNameKind(name = "Shelf", kind = MediaKind.MANGA.name).executeAsOne().id,
+                position = 2,
+            )
+
+            val repair = repair()
+
+            assertEquals(1, repair.repair())
+            assertEquals(0, repair.repair())
+
+            val work = checkNotNull(library.getWork(key))
+
+            assertEquals(MediaKind.NOVEL, work.work.kind)
+            assertTrue(work.chapters.single().isRead)
+            assertEquals(
+                NovelReaderRoute(sourceId = LocalSource.ID, path = "Tiny", chapterPath = chapter.url),
+                readerRoute(
+                    route = EntryRoute(sourceId = LocalSource.ID, path = "Tiny"),
+                    chapterPath = chapter.url,
+                    kind = work.work.kind,
+                ),
+            )
+            assertEquals("Hello, tiny book.", readyText(key = key, chapterPath = chapter.url))
+            val isSaved =
+                library.saveProgress(
+                    key = key,
+                    chapterPath = chapter.url,
+                    position = ReadingPosition.Text(5),
+                    read = true,
+                )
+
+            assertTrue(isSaved)
+            val workId = queries.workByKey(source_id = LocalSource.ID, path = "Tiny").executeAsOne().id
+
+            assertEquals(
+                listOf(MediaKind.NOVEL.name to 2L),
+                queries.categoriesByWork(work_id = workId).executeAsList().map { row -> row.kind to row.position },
+            )
+            assertEquals(
+                MediaKind.MANGA.name,
+                queries.workByKey(source_id = LocalSource.ID, path = "Comic").executeAsOne().kind,
+            )
+        }
+
+    private fun TestScope.repair(): LocalNovelKindRepair =
+        LocalNovelKindRepair(
+            editing = LibraryEditingRepository(database, dispatcher),
+            localRoots = roots,
+            ioDispatcher = dispatcher,
+            scope = backgroundScope,
+        )
+
+    private fun storeAsManga(
+        path: String,
+        chapterPath: String,
+    ) {
+        val queries = database.libraryQueries
+
+        queries.insertWork(
+            source_id = LocalSource.ID,
+            path = path,
+            title = path,
+            kind = MediaKind.MANGA.name,
+            favorite = true,
+            artist = null,
+            author = null,
+            description = null,
+            status = 0,
+            thumbnail_url = null,
+            date_added = 0,
+            chapter_flags = 0,
+            viewer_flags = 0,
+        )
+        queries.insertChapter(
+            work_id = queries.workByKey(source_id = LocalSource.ID, path = path).executeAsOne().id,
+            path = chapterPath,
+            title = chapterPath,
+            source_order = 0,
+            position = 0,
+            read = true,
+            bookmarked = false,
+        )
+    }
+
+    private fun writeComic(file: File) {
+        check(file.parentFile?.mkdirs() == true)
+
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("001.png"))
+            zip.write(byteArrayOf(0))
+            zip.closeEntry()
+        }
+    }
 
     private suspend fun readyText(
         key: WorkKey,

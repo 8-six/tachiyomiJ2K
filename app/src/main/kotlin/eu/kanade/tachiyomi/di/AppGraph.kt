@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
+import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionRepoClient
@@ -65,6 +66,8 @@ interface AppGraph {
     val legacyImport: LegacyImport
 
     val libraryEditing: LibraryEditingRepository
+
+    val localNovelKindRepair: LocalNovelKindRepair
 
     @DependencyGraph.Factory
     fun interface Factory {

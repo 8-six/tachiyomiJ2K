@@ -26,6 +26,7 @@ class App :
         graph.downloadCoordinator.start()
         graph.libraryUpdateScheduler.startScheduling()
         graph.backupScheduler.startScheduling()
+        graph.localNovelKindRepair.start()
     }
 
     // Covers the user set on a work live in the database, so Coil needs a fetcher for them.

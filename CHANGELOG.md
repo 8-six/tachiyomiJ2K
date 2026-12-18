@@ -7,6 +7,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The display options are one sheet with Display, Badges and Categories in turn. The layout is
+  picked from small previews of the list and the grids, and the section headers are rounded cards.
+- The cover badge shows the flag of the language, and the cover's top-left corner no longer cuts
+  it. Switching between list and grid fades through, and the drawer and items move with Material
+  motion.
 - Library display options use Material 3 Expressive: connected buttons for layout, badge mode and
   tabs, and grouped list items for the switches. Categories adds Hide category selector (Never, While
   scrolling, Always) and the long press action of the selector: search, fold all, display options,

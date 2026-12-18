@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -56,14 +58,7 @@ internal fun LibrarySectionsGrid(
 ) {
     val display = model.display
     val reorder = rememberLibraryReorderState(scroller)
-    val gestures =
-        if (model.isReorderable) {
-            Modifier.libraryReorderGestures(state = reorder, onDrop = onEvent)
-        } else {
-            Modifier
-        }
-
-    val gridModifier = modifier.testTag(LIBRARY_GRID_TAG).then(gestures)
+    val gridModifier = modifier.testTag(LIBRARY_GRID_TAG).libraryReorderIf(model.isReorderable, reorder, onEvent)
     val items =
         remember(model, onEntryClick, onEvent, onSortClick, reorder) {
             LibraryGridItems(
@@ -85,40 +80,52 @@ internal fun LibrarySectionsGrid(
 
     LibraryReorderAutoScroll(state = reorder, scroller = scroller)
 
-    when (kind) {
-        LibraryScrollKind.LIST -> {
-            LazyColumn(modifier = gridModifier, state = scroller.list, contentPadding = contentPadding) {
-                items.listContent(this)
+    AnimatedContent(
+        targetState = kind,
+        transitionSpec = { libraryFadeThrough() },
+        label = "library layout",
+    ) { currentKind ->
+        when (currentKind) {
+            LibraryScrollKind.LIST -> {
+                LazyColumn(modifier = gridModifier, state = scroller.list, contentPadding = contentPadding) {
+                    items.listContent(this)
+                }
             }
-        }
 
-        LibraryScrollKind.STAGGERED -> {
-            val columns = remember(display.gridSize) { LibraryStaggeredCells(display.gridSize) }
+            LibraryScrollKind.STAGGERED -> {
+                val columns = remember(display.gridSize) { LibraryStaggeredCells(display.gridSize) }
 
-            LazyVerticalStaggeredGrid(
-                columns = columns,
-                modifier = gridModifier,
-                state = scroller.staggered,
-                contentPadding = contentPadding,
-            ) {
-                items.staggeredContent(this)
+                LazyVerticalStaggeredGrid(
+                    columns = columns,
+                    modifier = gridModifier,
+                    state = scroller.staggered,
+                    contentPadding = contentPadding,
+                ) {
+                    items.staggeredContent(this)
+                }
             }
-        }
 
-        LibraryScrollKind.GRID -> {
-            val columns = remember(display.gridSize) { LibraryGridCells(display.gridSize) }
+            LibraryScrollKind.GRID -> {
+                val columns = remember(display.gridSize) { LibraryGridCells(display.gridSize) }
 
-            LazyVerticalGrid(
-                columns = columns,
-                modifier = gridModifier,
-                state = scroller.grid,
-                contentPadding = contentPadding,
-            ) {
-                items.gridContent(this)
+                LazyVerticalGrid(
+                    columns = columns,
+                    modifier = gridModifier,
+                    state = scroller.grid,
+                    contentPadding = contentPadding,
+                ) {
+                    items.gridContent(this)
+                }
             }
         }
     }
 }
+
+private fun Modifier.libraryReorderIf(
+    isReorderable: Boolean,
+    reorder: LibraryReorderState,
+    onEvent: (LibraryEvent) -> Unit,
+): Modifier = if (isReorderable) libraryReorderGestures(state = reorder, onDrop = onEvent) else this
 
 private class LibraryGridItems(
     private val model: LibraryGridModel,
@@ -128,6 +135,11 @@ private class LibraryGridItems(
     private val reorder: LibraryReorderState,
 ) {
     private val display = model.display
+
+    private val motion
+        @ReadOnlyComposable
+        @Composable
+        get() = MaterialTheme.motionScheme
 
     val dragTargets: Map<Any, LibraryDragTarget> = if (model.isReorderable) model.dragTargets() else emptyMap()
 
@@ -147,6 +159,13 @@ private class LibraryGridItems(
                 ) { entry ->
                     val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
 
+                    val placed =
+                        Modifier.animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            fadeOutSpec = motion.defaultEffectsSpec(),
+                            placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                        )
+
                     LibraryListItem(
                         entry = entry,
                         onClick = { click(entry.key) },
@@ -154,14 +173,12 @@ private class LibraryGridItems(
                         isOutlined = display.isOutlineOnCovers,
                         isSelected = entry.key in model.selectedKeys,
                         modifier =
-                            Modifier
-                                .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = placement(itemKey))
-                                .libraryDraggedItem(
-                                    state = reorder,
-                                    itemKey = itemKey,
-                                    shape = RectangleShape,
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                ),
+                            placed.libraryDraggedItem(
+                                state = reorder,
+                                itemKey = itemKey,
+                                shape = RectangleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ),
                     )
                 }
             }
@@ -193,9 +210,9 @@ private class LibraryGridItems(
                         itemKey = itemKey,
                         modifier =
                             Modifier.animateItem(
-                                fadeInSpec = null,
-                                fadeOutSpec = null,
-                                placementSpec = placement(itemKey),
+                                fadeInSpec = motion.defaultEffectsSpec(),
+                                fadeOutSpec = motion.defaultEffectsSpec(),
+                                placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
                             ),
                     )
                 }
@@ -228,9 +245,9 @@ private class LibraryGridItems(
                         itemKey = itemKey,
                         modifier =
                             Modifier.animateItem(
-                                fadeInSpec = null,
-                                fadeOutSpec = null,
-                                placementSpec = placement(itemKey),
+                                fadeInSpec = motion.defaultEffectsSpec(),
+                                fadeOutSpec = motion.defaultEffectsSpec(),
+                                placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
                             ),
                     )
                 }

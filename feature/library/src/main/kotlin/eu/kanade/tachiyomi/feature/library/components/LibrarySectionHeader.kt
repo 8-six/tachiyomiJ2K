@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
@@ -22,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,9 +48,12 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 
 private const val COLLAPSED_ROTATION = -90f
 
-private val TopPadding = 20.dp
+private val TopPadding = 12.dp
 private val BottomPadding = 4.dp
-private val StartPadding = 4.dp
+private val StartPadding = 8.dp
+private val HeaderMinHeight = 56.dp
+private val CountHorizontalPadding = 8.dp
+private val CountVerticalPadding = 2.dp
 private val ArrowSpacing = 6.dp
 private val SortPadding = 8.dp
 
@@ -79,6 +86,7 @@ internal fun LibrarySectionHeader(
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "collapse arrow",
     )
+    val containerColor = sectionContainerColor(isCollapsed = section.isCollapsed)
     val toggle =
         if (onToggleCollapse != null) {
             Modifier
@@ -91,9 +99,12 @@ internal fun LibrarySectionHeader(
     Row(
         modifier =
             modifier
+                .padding(top = TopPadding, bottom = BottomPadding)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(containerColor)
                 .then(toggle)
-                .heightIn(min = TachiTokens.TouchTarget)
-                .padding(start = StartPadding, top = TopPadding, bottom = BottomPadding, end = StartPadding)
+                .heightIn(min = HeaderMinHeight)
+                .padding(horizontal = StartPadding)
                 .semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = Arrangement.spacedBy(ArrowSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -197,7 +208,7 @@ private fun SectionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -207,9 +218,13 @@ private fun SectionTitle(
         if (itemCount != null) {
             Text(
                 text = itemCount.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
                 maxLines = 1,
+                modifier =
+                    Modifier
+                        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+                        .padding(horizontal = CountHorizontalPadding, vertical = CountVerticalPadding),
             )
         }
     }
@@ -277,4 +292,17 @@ private fun LibrarySectionHeaderPreview() {
             onUpdateClick = {},
         )
     }
+}
+
+// A folded section dims to a flatter container, so the fold reads before the items go.
+@Composable
+private fun sectionContainerColor(isCollapsed: Boolean): Color {
+    val colors = MaterialTheme.colorScheme
+    val color by animateColorAsState(
+        targetValue = if (isCollapsed) colors.surfaceContainer else colors.surfaceContainerLow,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "header container",
+    )
+
+    return color
 }

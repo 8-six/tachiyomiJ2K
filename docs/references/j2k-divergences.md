@@ -71,7 +71,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-98  | feature:library      | Search suggestion persists but search history is session-only                                | limitation  |
 | D-99  | feature:library      | Publication and tracking collapse keys use stable enum names                                 | correctness |
 | D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All               | feature     |
-| D-101 | feature:library      | Library badge shows the language code instead of a flag picture                              | limitation  |
+| D-101 | feature:library      | Library badge shows a flag emoji instead of a flag picture                              | limitation  |
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
@@ -1845,17 +1845,18 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: applying a filter or search can switch the selected category to All; `SearchCleared`
   does not restore it, while `FilterReset` restores the persisted `last_used_category` category.
 
-### D-101 Library badge shows the language code instead of a flag picture
+### D-101 Library badge shows a flag emoji instead of a flag picture
 
 - **J2K**: `unread_download_badge.xml` and `LibraryBadge.kt` draw one card with a flag picture for
   the source language, the downloaded count on `colorTertiary` and the unread count on
   `colorPrimary`.
-- **Tachi**: `LibraryCoverBadge` keeps the same pill and colors, and shows the language as its
-  upper-case code (`EN`) on `surfaceContainerHighest`. A local entry shows a download icon on the
-  tertiary color.
-- **Why**: Tachi ships no flag pictures, and a code needs no picture per language.
+- **Tachi**: `LibraryCoverBadge` keeps the same pill and colors, and shows the language as a flag
+  emoji built from the language or region tag (`languageFlag`). A language with no flag, such as
+  `all`, shows its upper-case code. A local entry shows a download icon on the tertiary color.
+- **Why**: Tachi ships no flag pictures, and an emoji needs no picture per language. The system
+  emoji font draws it.
 - **Evidence**: `LibraryItemsTest` screenshots (light, dark, font scale 2.0). No device run.
-- **Risk**: a user who reads flags faster than codes sees text in its place.
+- **Risk**: a device without a color emoji font shows an empty box in place of the flag.
 
 ### D-102 Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter
 

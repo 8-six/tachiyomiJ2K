@@ -80,7 +80,7 @@ internal fun LibraryCoverBadge(
     ) {
         if (language != null) {
             BadgeSegment(
-                text = language.uppercase(Locale.ROOT),
+                text = languageFlag(language) ?: language.uppercase(Locale.ROOT),
                 color = colors.background,
                 contentColor = colors.onBackground,
             )

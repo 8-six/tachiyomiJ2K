@@ -3,8 +3,7 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -28,6 +27,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 internal val DisplaySheetEdge = 16.dp
@@ -132,11 +134,11 @@ private fun MenuItem(
 }
 
 /**
- * A pick of one option as Expressive toggle buttons, the picked one filled. The options wrap onto
- * a new line when they do not fit, so a large font never clips a label.
+ * A pick of one option as Expressive toggle buttons that share the width, the picked one filled. A
+ * long label wraps inside its button, so a large font never clips it.
  */
 @Suppress("UnstableCollections") // The tabs build the labels once per change.
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LibrarySheetChoice(
     options: List<String>,
@@ -153,14 +155,12 @@ internal fun LibrarySheetChoice(
             Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            verticalArrangement = Arrangement.spacedBy(ChoiceGap),
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
             options.forEachIndexed { index, option ->
                 ToggleButton(
                     checked = index == selected,
                     onCheckedChange = { onSelect(index) },
+                    modifier = Modifier.weight(1f),
                     shapes =
                         when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
@@ -168,9 +168,27 @@ internal fun LibrarySheetChoice(
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                         },
                 ) {
-                    Text(text = option, style = MaterialTheme.typography.labelLarge)
+                    Text(text = option, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
                 }
             }
         }
     }
+}
+
+/** The title of one group of options in the display sheet. */
+@Composable
+internal fun LibrarySheetSection(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(start = DisplaySheetEdge, end = DisplaySheetEdge, top = 20.dp, bottom = 4.dp)
+                .semantics { heading() },
+    )
 }

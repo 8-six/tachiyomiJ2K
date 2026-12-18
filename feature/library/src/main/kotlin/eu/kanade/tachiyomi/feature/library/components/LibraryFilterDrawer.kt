@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -64,7 +63,6 @@ private val HandleWidth = 36.dp
 private val HandleHeight = 4.dp
 private val HandleTouchHeight = 20.dp
 private const val DRAG_VELOCITY_THRESHOLD = 400f
-private const val DRAWER_SLIDE_MILLIS = 220
 
 /** Where the J2K filter drawer rests: gone, a single row of filter chips, or the chips and the actions. */
 internal enum class LibraryDrawerStage {
@@ -104,11 +102,15 @@ internal fun LibraryFilterDrawer(
     onStageChange: (LibraryDrawerStage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = MaterialTheme.motionScheme
+
     AnimatedVisibility(
         visible = stage != LibraryDrawerStage.HIDDEN,
         modifier = modifier,
-        enter = slideInVertically(animationSpec = tween(DRAWER_SLIDE_MILLIS)) { height -> height } + fadeIn(),
-        exit = slideOutVertically(animationSpec = tween(DRAWER_SLIDE_MILLIS)) { height -> height } + fadeOut(),
+        enter =
+            slideInVertically(motion.defaultSpatialSpec()) { height -> height } + fadeIn(motion.defaultEffectsSpec()),
+        exit =
+            slideOutVertically(motion.defaultSpatialSpec()) { height -> height } + fadeOut(motion.defaultEffectsSpec()),
     ) {
         Surface(
             modifier =

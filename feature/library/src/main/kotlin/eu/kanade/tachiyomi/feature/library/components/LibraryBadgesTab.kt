@@ -35,6 +35,8 @@ internal fun LibraryBadgesTab(
     val display = state.display
 
     Column(modifier = modifier.fillMaxWidth()) {
+        LibrarySheetSection(title = stringResource(R.string.library_badges_tab))
+
         LibrarySheetChoice(
             options = UnreadModes.map { mode -> stringResource(mode.labelRes()) },
             selected = UnreadModes.indexOf(badges.unreadMode),
@@ -84,6 +86,8 @@ internal fun LibraryCategoriesTab(
     val longPresses = HopperLongPress.entries
 
     Column(modifier = modifier.fillMaxWidth()) {
+        LibrarySheetSection(title = stringResource(R.string.library_categories))
+
         LibrarySettingsGroup(
             items =
                 listOf(

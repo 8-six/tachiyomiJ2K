@@ -89,12 +89,16 @@ internal fun LibraryGridItem(
     val author = entry.authorText()
     // A picked tile sits in a soft secondary container frame, as in J2K.
     val frame =
-        if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
+        if (isSelected) {
+            Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.large)
+        } else {
+            Modifier
+        }
 
+    // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
         modifier =
             modifier
-                .clip(MaterialTheme.shapes.large)
                 .then(frame)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                 .padding(ItemPadding)

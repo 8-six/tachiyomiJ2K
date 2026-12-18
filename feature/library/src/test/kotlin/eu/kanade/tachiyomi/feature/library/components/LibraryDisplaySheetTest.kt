@@ -9,10 +9,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
@@ -55,8 +57,8 @@ class LibraryDisplaySheetTest {
         composeRule.onNodeWithText("Compact grid").performClick()
 
         assertEquals(LibraryLayout.COMPACT_GRID, latest.display.layout)
-        composeRule.onNodeWithText("Compact grid").assertIsOn()
-        composeRule.onNodeWithText("Show authors in compact grid").performClick()
+        composeRule.onNodeWithText("Compact grid").assertIsSelected()
+        composeRule.onNodeWithText("Show authors in compact grid").performScrollTo().performClick()
         assertEquals(true, latest.display.isCompactGridAuthors)
     }
 
@@ -65,10 +67,18 @@ class LibraryDisplaySheetTest {
         showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
 
         composeRule.onNodeWithText("Use staggered grid").assertIsNotEnabled()
-        composeRule.onNodeWithText("Uniform grid covers").assertIsOn().performClick()
+        composeRule
+            .onNodeWithText("Uniform grid covers")
+            .performScrollTo()
+            .assertIsOn()
+            .performClick()
 
         assertEquals(false, latest.display.isUniformGrid)
-        composeRule.onNodeWithText("Use staggered grid").assertIsOff().performClick()
+        composeRule
+            .onNodeWithText("Use staggered grid")
+            .performScrollTo()
+            .assertIsOff()
+            .performClick()
         assertEquals(true, latest.display.isStaggeredGrid)
     }
 
@@ -76,7 +86,7 @@ class LibraryDisplaySheetTest {
     fun `reset puts the grid back to the default size`() {
         showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(gridSize = 2f), LibraryBadgeSettings()))
 
-        composeRule.onNodeWithText("Reset").performClick()
+        composeRule.onNodeWithText("Reset").performScrollTo().performClick()
 
         assertEquals(1f, latest.display.gridSize)
         composeRule.onNodeWithText("Reset").assertIsNotEnabled()
@@ -86,11 +96,9 @@ class LibraryDisplaySheetTest {
     fun `badges tab edits badges and display badges`() {
         showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
 
-        composeRule.onNodeWithText("Badges").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithText("Show unread badges").performClick()
-        composeRule.onNodeWithText("Source icon").performClick()
-        composeRule.onNodeWithText("Download badges").performClick()
+        composeRule.onNodeWithText("Show unread badges").performScrollTo().performClick()
+        composeRule.onNodeWithText("Source icon").performScrollTo().performClick()
+        composeRule.onNodeWithText("Download badges").performScrollTo().performClick()
 
         assertEquals(UnreadBadgeMode.DOT, latest.badges.unreadMode)
         assertEquals(true, latest.badges.isDownloadBadgeShown)
@@ -99,18 +107,18 @@ class LibraryDisplaySheetTest {
 
     @Test
     fun `categories tab edits the category options`() {
-        showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()), initialTab = 2)
+        showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
 
-        composeRule.onNodeWithText("Show empty categories while filtering").performClick()
+        composeRule.onNodeWithText("Show empty categories while filtering").performScrollTo().performClick()
 
         assertEquals(true, latest.display.isShowingEmptyCategoriesWhileFiltering)
     }
 
     @Test
     fun `categories tab opens edit categories`() {
-        showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()), initialTab = 2)
+        showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
 
-        composeRule.onNodeWithText("Add/Edit categories").performClick()
+        composeRule.onNodeWithText("Add/Edit categories").performScrollTo().performClick()
 
         assertEquals(1, editCategoriesClicks)
     }
@@ -132,7 +140,6 @@ class LibraryDisplaySheetTest {
     fun libraryDisplaySheetBadgesDark() {
         showSheet(
             LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings(isDownloadBadgeShown = true)),
-            initialTab = 1,
         )
 
         composeRule.onRoot().captureRoboImage()
@@ -142,17 +149,13 @@ class LibraryDisplaySheetTest {
     fun libraryDisplaySheetCategories() {
         showSheet(
             LibraryDisplaySheetState(LibraryDisplaySettings(isCollapsedDynamicAtBottom = true), LibraryBadgeSettings()),
-            initialTab = 2,
         )
 
         composeRule.onRoot().captureRoboImage()
     }
 
     // Shows the sheet with its settings kept in state, as the screen does; [latest] follows them.
-    private fun showSheet(
-        initial: LibraryDisplaySheetState,
-        initialTab: Int = 0,
-    ) {
+    private fun showSheet(initial: LibraryDisplaySheetState) {
         latest = initial
 
         composeRule.setContent {
@@ -170,7 +173,6 @@ class LibraryDisplaySheetTest {
                             state = state.copy(badges = badges)
                             latest = state
                         },
-                        initialTab = initialTab,
                         onEditCategories = { editCategoriesClicks++ },
                     )
                 }

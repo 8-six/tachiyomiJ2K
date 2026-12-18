@@ -3,33 +3,26 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
-import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
-import kotlinx.coroutines.launch
 
 const val LIBRARY_DISPLAY_SHEET_TAG = "library_display_sheet"
 
 private val SheetBottom = 16.dp
-private val TabTitles =
-    listOf(R.string.library_display_tab, R.string.library_badges_tab, R.string.library_categories)
 
 /** The settings the J2K display options sheet edits. */
 @Immutable
@@ -41,7 +34,7 @@ internal data class LibraryDisplaySheetState(
 internal fun LibraryUiState.displaySheetState(): LibraryDisplaySheetState =
     LibraryDisplaySheetState(display = display, badges = badgeSettings)
 
-/** The J2K `Display options` sheet with its `Display`, `Badges` and `Categories` tabs. */
+/** The J2K `Display options`, as one sheet with a group each for the display, the badges and the categories. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryDisplaySheet(
@@ -68,47 +61,29 @@ internal fun LibraryDisplaySheet(
     }
 }
 
-@Suppress("LongParameterList") // The tabs' state, their callbacks and the opening tab.
 @Composable
 internal fun LibraryDisplaySheetContent(
     state: LibraryDisplaySheetState,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
     modifier: Modifier = Modifier,
-    initialTab: Int = 0,
     onEditCategories: () -> Unit = {},
 ) {
-    val pagerState = rememberPagerState(initialPage = initialTab) { TabTitles.size }
-    val scope = rememberCoroutineScope()
-
-    Column(modifier = modifier.fillMaxWidth().padding(bottom = SheetBottom).testTag(LIBRARY_DISPLAY_SHEET_TAG)) {
-        // The tabs are one connected group of Expressive buttons on the sheet's own surface.
-        LibrarySheetChoice(
-            options = TabTitles.map { title -> stringResource(title) },
-            selected = pagerState.currentPage,
-            onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = SheetBottom)
+                .testTag(LIBRARY_DISPLAY_SHEET_TAG),
+    ) {
+        LibraryDisplayTab(display = state.display, onDisplayChange = onDisplayChange)
+        LibraryBadgesTab(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
+        LibraryCategoriesTab(
+            display = state.display,
+            onDisplayChange = onDisplayChange,
+            onEditCategories = onEditCategories,
         )
-
-        // Pages keep their own heights; the sheet follows the tallest page on screen.
-        HorizontalPager(state = pagerState, verticalAlignment = Alignment.Top) { page ->
-            when (page) {
-                0 -> {
-                    LibraryDisplayTab(display = state.display, onDisplayChange = onDisplayChange)
-                }
-
-                1 -> {
-                    LibraryBadgesTab(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
-                }
-
-                else -> {
-                    LibraryCategoriesTab(
-                        display = state.display,
-                        onDisplayChange = onDisplayChange,
-                        onEditCategories = onEditCategories,
-                    )
-                }
-            }
-        }
     }
 }
 

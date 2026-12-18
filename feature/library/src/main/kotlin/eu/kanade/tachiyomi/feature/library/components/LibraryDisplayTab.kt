@@ -43,13 +43,12 @@ internal fun LibraryDisplayTab(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val layouts = LibraryLayout.entries
-
     Column(modifier = modifier.fillMaxWidth()) {
-        LibrarySheetChoice(
-            options = layouts.map { layout -> stringResource(layout.labelRes()) },
-            selected = layouts.indexOf(display.layout),
-            onSelect = { index -> onDisplayChange(display.copy(layout = layouts[index])) },
+        LibrarySheetSection(title = stringResource(R.string.library_display_tab))
+
+        LibraryLayoutPicker(
+            selected = display.layout,
+            onSelect = { layout -> onDisplayChange(display.copy(layout = layout)) },
         )
 
         GridSizeRow(
@@ -150,7 +149,7 @@ private fun GridSizeRow(
     }
 }
 
-private fun LibraryLayout.labelRes(): Int =
+internal fun LibraryLayout.labelRes(): Int =
     when (this) {
         LibraryLayout.LIST -> R.string.library_display_list
         LibraryLayout.COMPACT_GRID -> R.string.library_display_compact_grid

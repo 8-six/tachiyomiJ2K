@@ -49,6 +49,7 @@ class ExtensionStartup(
         scope.launch {
             reloadExtensions()
             reloadNovelPlugins()
+            backfillReaderScripts()
         }
     }
 
@@ -72,6 +73,18 @@ class ExtensionStartup(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Loading the installed novel plugins failed", e)
+        }
+    }
+
+    // Plugins installed before reader scripts were kept get theirs here; a failed download is retried next start.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun backfillReaderScripts() {
+        try {
+            novelPlugins.backfillReaderScripts()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Fetching missing novel plugin reader scripts failed", e)
         }
     }
 

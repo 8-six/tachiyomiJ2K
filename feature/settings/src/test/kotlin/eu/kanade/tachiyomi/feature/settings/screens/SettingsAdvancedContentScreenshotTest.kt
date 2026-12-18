@@ -55,7 +55,10 @@ class SettingsAdvancedContentScreenshotTest {
             state =
                 SettingsAdvancedUiState(
                     chapterCacheBytes = CACHE_BYTES,
-                    dohProvider = 4, userAgent = "Tachi/1.0", isUserAgentModified = true),
+                    dohProvider = 4,
+                    userAgent = "Tachi/1.0",
+                    isUserAgentModified = true,
+                ),
         )
     }
 

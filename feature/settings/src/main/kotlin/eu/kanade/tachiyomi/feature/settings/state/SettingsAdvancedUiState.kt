@@ -17,7 +17,6 @@ data class SettingsAdvancedUiState(
     val userAgent: String = PreferenceDefaults.DEFAULT_USER_AGENT,
     val isUserAgentModified: Boolean = false,
     val notice: SettingsAdvancedNotice? = null,
-
     /** The reader chapter cache size in bytes; null until it is measured. */
     val chapterCacheBytes: Long? = null,
     val isClearingChapterCache: Boolean = false,

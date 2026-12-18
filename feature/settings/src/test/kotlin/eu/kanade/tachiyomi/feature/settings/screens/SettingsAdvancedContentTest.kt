@@ -70,7 +70,7 @@ class SettingsAdvancedContentTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.clear_webview_data_summary)).performClick()
+        composeRule.onNodeWithText(string(R.string.clear_webview_data_summary)).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.clear_webview_data_confirm)).assertIsDisplayed()
         composeRule.onNodeWithTag(SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG).assertHeightIsAtLeast(48.dp).performClick()
 
@@ -97,11 +97,12 @@ class SettingsAdvancedContentTest {
 
         composeRule
             .onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.used_, "0 B"))
+            .performScrollTo()
             .assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.clear_chapter_cache)).performClick()
-        composeRule.onNodeWithText(string(R.string.clear_database)).performClick()
-        composeRule.onNodeWithText(string(R.string.refresh_library_covers)).performClick()
-        composeRule.onNodeWithText(string(R.string.refresh_library_metadata)).performClick()
+        composeRule.onNodeWithText(string(R.string.clear_chapter_cache)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.clear_database)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.refresh_library_covers)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.refresh_library_metadata)).performScrollTo().performClick()
 
         assertEquals(
             listOf(
@@ -144,7 +145,7 @@ class SettingsAdvancedContentTest {
         composeRule.onNodeWithText(string(R.string.settings_import_legacy)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_import_legacy_summary)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.clear_webview_data)).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.label_background_activity)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.label_background_activity)).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.network)).performScrollTo().assertIsDisplayed()
     }
 
@@ -202,7 +203,7 @@ class SettingsAdvancedContentTest {
     fun `battery optimization opens the system list`() {
         show()
 
-        composeRule.onNodeWithText(string(R.string.disable_battery_optimization)).performClick()
+        composeRule.onNodeWithText(string(R.string.disable_battery_optimization)).performScrollTo().performClick()
 
         val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
 

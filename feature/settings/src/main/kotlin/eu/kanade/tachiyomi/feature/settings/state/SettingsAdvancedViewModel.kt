@@ -35,6 +35,7 @@ class SettingsAdvancedViewModel(
                 _state.update { state -> state.withNetwork() }
             }
         }
+
         viewModelScope.launch { measureChapterCache() }
     }
 

@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import kotlinx.coroutines.CoroutineDispatcher
 
@@ -20,5 +21,6 @@ data class MangaReaderServices(
     val exitProgress: ReaderExitProgress,
     val preferences: Preferences,
     val tracking: TrackProgressSync,
+    val downloads: ReaderDownloads,
     @param:MangaReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

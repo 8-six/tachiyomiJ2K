@@ -11,12 +11,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** The open chapter's saved and shown positions, written through the recorder one save at a time. */
+/**
+ * The open chapter's saved and shown positions, written through the recorder one save at a time. [onRead] hears of a
+ * chapter whose stored state just turned read.
+ */
 internal class ReaderProgressTracker(
     private val key: WorkKey,
     private val recorder: ReadingProgressRecorder,
     private val exitProgress: ReaderExitProgress,
     private val scope: CoroutineScope,
+    private val onRead: (chapterPath: String) -> Unit = {},
 ) {
     private val mutex = Mutex()
     private var saved: ProgressSnapshot? = null
@@ -46,7 +50,7 @@ internal class ReaderProgressTracker(
         isAtEnd = isEnd
         scope.launch {
             mutex.withLock {
-                saved = recorder.record(saved = saved ?: shown, candidate = shown, isAtChapterEnd = isEnd)
+                store(recorder.record(saved = saved ?: shown, candidate = shown, isAtChapterEnd = isEnd))
             }
         }
     }
@@ -64,17 +68,26 @@ internal class ReaderProgressTracker(
             val shown = candidate
 
             if (shown != null) {
-                saved =
+                store(
                     recorder.record(
                         saved = saved ?: shown,
                         candidate = shown,
                         isAtChapterEnd = isAtEnd,
                         isForced = true,
-                    )
+                    ),
+                )
             }
 
             saved
         }
+
+    private fun store(stored: ProgressSnapshot) {
+        val hasBeenRead = saved?.run { isRead && chapterPath == stored.chapterPath } == true
+
+        saved = stored
+
+        if (stored.isRead && !hasBeenRead) onRead(stored.chapterPath)
+    }
 
     private fun snapshot(
         chapterPath: String,

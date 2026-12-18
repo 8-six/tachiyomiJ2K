@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -27,6 +28,7 @@ internal fun TestScope.novelServices(
     preferences: Preferences = testPreferences(),
     exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
     tracking: TrackProgressSync = NoTracking,
+    downloads: ReaderDownloads = RecordingReaderDownloads(),
     highlights: NovelHighlightStore = InMemoryHighlightStore(),
 ): NovelReaderServices =
     NovelReaderServices(
@@ -35,6 +37,7 @@ internal fun TestScope.novelServices(
         exitProgress = exitProgress,
         preferences = preferences,
         tracking = tracking,
+        downloads = downloads,
         highlights = highlights,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )

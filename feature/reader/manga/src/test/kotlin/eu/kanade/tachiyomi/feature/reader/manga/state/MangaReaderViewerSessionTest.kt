@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -194,6 +195,39 @@ class MangaReaderViewerSessionTest {
             )
         }
 
+    @Test
+    fun `a chapter read to its end is reported once for its downloads`() =
+        session(
+            chapters =
+                listOf(
+                    Seed(path = "/c1", title = "Chapter 1", number = 1.0),
+                    Seed(path = "/c2", title = "Chapter 2", number = 2.0, isRead = true),
+                ),
+        ) { fixture ->
+            val downloads = RecordingReaderDownloads()
+            val viewModel = fixture.open("/c1", downloads = downloads)
+
+            viewModel.onEvent(MangaReaderEvent.PageShown(1))
+            advanceUntilIdle()
+
+            assertEquals(emptyList<String>(), downloads.read)
+
+            viewModel.onEvent(MangaReaderEvent.PageShown(2))
+            advanceUntilIdle()
+            viewModel.onEvent(MangaReaderEvent.PageShown(1))
+            advanceUntilIdle()
+
+            assertEquals(listOf("/c1"), downloads.read)
+
+            val reread = RecordingReaderDownloads()
+            val again = fixture.open("/c2", downloads = reread)
+
+            again.onEvent(MangaReaderEvent.PageShown(2))
+            advanceUntilIdle()
+
+            assertEquals(emptyList<String>(), reread.read)
+        }
+
     private data class Seed(
         val path: String,
         val title: String,
@@ -212,6 +246,7 @@ class MangaReaderViewerSessionTest {
         fun open(
             chapterPath: String,
             exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
+            downloads: ReaderDownloads = RecordingReaderDownloads(),
         ): MangaReaderViewModel {
             val services =
                 scope.readerServices(
@@ -220,6 +255,7 @@ class MangaReaderViewerSessionTest {
                     content = ThreePageContent(),
                     preferences = testPreferences(store),
                     exitProgress = exitProgress,
+                    downloads = downloads,
                 )
             val viewModel = MangaReaderViewModel(key = key, startChapterPath = chapterPath, services = services)
 

@@ -1,0 +1,16 @@
+package eu.kanade.tachiyomi.feature.reader.novel.state
+
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
+
+/** Keeps the chapters the reader reported, in order. */
+internal class RecordingReaderDownloads : ReaderDownloads {
+    val read = mutableListOf<String>()
+
+    override fun chapterRead(
+        key: WorkKey,
+        chapterPath: String,
+    ) {
+        read += chapterPath
+    }
+}

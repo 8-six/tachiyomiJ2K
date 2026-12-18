@@ -68,7 +68,7 @@ class CategoryRepositoryTest {
         }
 
     @Test
-    fun `work category names follow category order and are empty for an unknown work`() =
+    fun `work category names and ids follow the work and are empty for an unknown work`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
 
@@ -89,6 +89,8 @@ class CategoryRepositoryTest {
                     repository.getWorkCategoryNames(WorkKey(sourceId = 1L, path = "/a")),
                 )
                 assertEquals(emptyList<String>(), repository.getWorkCategoryNames(WorkKey(sourceId = 1L, path = "/x")))
+                assertEquals(setOf(later, first), repository.getWorkCategoryIds(WorkKey(sourceId = 1L, path = "/a")))
+                assertEquals(emptySet<Long>(), repository.getWorkCategoryIds(WorkKey(sourceId = 1L, path = "/x")))
             }
         }
 

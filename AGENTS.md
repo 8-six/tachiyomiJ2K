@@ -91,7 +91,7 @@ Never use KSP or kapt. They slow every build. Pick libraries that work without t
 | `source-api`            | `:source-api`            | Extension API host side. Keeps the `eu.kanade.tachiyomi.source` ABI                  |
 | `source-local`          | `:source-local`          | Local source: folders, CBZ, ZIP, EPUB                                                |
 | `source-novel-plugins`  | `:source-novel-plugins`  | LNReader-compatible novel plugins (JavaScript runtime)                               |
-| `updater`               | none yet                 | Notify-and-download updater                                                          |
+| `updater`               | `:updater`               | GitHub release check, APK pick by ABI and verified download (pure JVM)               |
 | `e2e/maestro`           | none                     | Maestro flows                                                                        |
 | `docs`                  | none                     | Project documents, such as `docs/performance.md`                                     |
 

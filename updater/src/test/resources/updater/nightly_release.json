@@ -1,0 +1,18 @@
+{
+  "html_url": "https://github.com/8-six/tachiyomiJ2K/releases/tag/nightly",
+  "tag_name": "nightly",
+  "prerelease": true,
+  "published_at": "2026-12-15T12:31:18Z",
+  "body": "Nightly build of next at abc1234.",
+  "assets": [
+    { "name": "SHA256SUMS", "browser_download_url": "https://example.invalid/SHA256SUMS" },
+    {
+      "name": "tachi-nightly-20261215-abc1234-arm64-v8a.apk",
+      "browser_download_url": "https://example.invalid/tachi-nightly-20261215-abc1234-arm64-v8a.apk"
+    },
+    {
+      "name": "tachi-nightly-20261215-abc1234-universal.apk",
+      "browser_download_url": "https://example.invalid/tachi-nightly-20261215-abc1234-universal.apk"
+    }
+  ]
+}

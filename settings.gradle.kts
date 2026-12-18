@@ -79,4 +79,5 @@ include(
     ":source-local",
     ":source-novel-plugins",
     ":tools:ktlint-rules",
+    ":updater",
 )

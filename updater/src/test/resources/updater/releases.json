@@ -1,0 +1,50 @@
+[
+  {
+    "html_url": "https://github.com/8-six/tachiyomiJ2K/releases/tag/nightly",
+    "tag_name": "nightly",
+    "prerelease": true,
+    "body": "Nightly",
+    "assets": [
+      {
+        "name": "tachi-nightly-20261215-abc1234-universal.apk",
+        "browser_download_url": "https://example.invalid/tachi-nightly-20261215-abc1234-universal.apk"
+      }
+    ]
+  },
+  {
+    "html_url": "https://github.com/8-six/tachiyomiJ2K/releases/tag/v1.4.0-b2",
+    "tag_name": "v1.4.0-b2",
+    "prerelease": true,
+    "body": "Beta 2",
+    "assets": [
+      {
+        "name": "tachi-v1.4.0-b2-universal.apk",
+        "browser_download_url": "https://example.invalid/tachi-v1.4.0-b2-universal.apk"
+      }
+    ]
+  },
+  {
+    "html_url": "https://github.com/8-six/tachiyomiJ2K/releases/tag/v1.4.0-b1",
+    "tag_name": "v1.4.0-b1",
+    "prerelease": true,
+    "body": "Beta 1",
+    "assets": [
+      {
+        "name": "tachi-v1.4.0-b1-universal.apk",
+        "browser_download_url": "https://example.invalid/tachi-v1.4.0-b1-universal.apk"
+      }
+    ]
+  },
+  {
+    "html_url": "https://github.com/8-six/tachiyomiJ2K/releases/tag/v1.3.0",
+    "tag_name": "v1.3.0",
+    "prerelease": false,
+    "body": "Stable",
+    "assets": [
+      {
+        "name": "tachi-v1.3.0-universal.apk",
+        "browser_download_url": "https://example.invalid/tachi-v1.3.0-universal.apk"
+      }
+    ]
+  }
+]

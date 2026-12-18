@@ -15,6 +15,9 @@ class DownloadUsageScanner(
         return usage.sortedByDescending { folder -> folder.bytes }
     }
 
+    /** What the storage page lists as the total: the sum of the work folders, so loose files do not count. */
+    fun totalBytes(): Long = scan().sumOf { folder -> folder.bytes }
+
     private fun sourceUsage(sourceName: String): List<DownloadFolderUsage> {
         val sourcePath = layout.root.child(sourceName)
         val works = storage.list(sourcePath).filter { entry -> entry.isDirectory }

@@ -42,6 +42,18 @@ class DownloadUsageScannerTest {
     @Test
     fun `an empty root has no usage`() {
         assertTrue(DownloadUsageScanner(storage = storage, layout = layout).scan().isEmpty())
+        assertEquals(0L, DownloadUsageScanner(storage = storage, layout = layout).totalBytes())
+    }
+
+    @Test
+    fun `the total adds every work folder of every source and skips loose files`() {
+        write("MangaDex/One Piece/Chapter 1/001.jpg", size = 10)
+        write("MangaDex/Bleach/Chapter 3.cbz", size = 7)
+        write("Bato/Naruto/Chapter 1/001.jpg", size = 50)
+        write("Bato/loose.txt", size = 99)
+        write("root.txt", size = 99)
+
+        assertEquals(67L, DownloadUsageScanner(storage = storage, layout = layout).totalBytes())
     }
 
     @Test

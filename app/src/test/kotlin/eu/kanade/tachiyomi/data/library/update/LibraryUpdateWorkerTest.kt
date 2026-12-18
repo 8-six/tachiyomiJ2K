@@ -7,6 +7,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
+import eu.kanade.tachiyomi.appwidget.UpdatesWidgetRefresher
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.DEVICE_ONLY_ON_WIFI
@@ -49,6 +50,7 @@ class LibraryUpdateWorkerTest {
             PreferenceDefaults(),
         )
     private val runState = LibraryUpdateRunState()
+    private var widgetRefreshes = 0
     private val notifier = FakeLibraryUpdateNotifier(application)
     private val work = LibraryUpdateWork(key = WorkKey(sourceId = 1L, path = "/work"), title = "Work")
     private val newChapters =
@@ -82,6 +84,7 @@ class LibraryUpdateWorkerTest {
             assertEquals(listOf(report.removedChapterPaths), downloads.removed)
             assertTrue(notifier.dismissals > 0)
             assertTrue(preferences.libraryUpdateLastTimestamp().get() > 0L)
+            assertEquals(1, widgetRefreshes)
         }
 
     @Test
@@ -178,6 +181,23 @@ class LibraryUpdateWorkerTest {
 
             assertEquals(listOf(listOf(newChapters)), notifier.newChapters)
             assertEquals(listOf(report.removedChapterPaths), downloads.removed)
+            assertEquals(1, widgetRefreshes)
+        }
+
+    @Test
+    fun `a widget that cannot redraw keeps the run successful`() =
+        runTest {
+            val engine = FakeLibraryUpdateEngine(report = { report })
+
+            val result =
+                worker(
+                    engine = engine,
+                    input = LibraryUpdateRequest().toInputData(),
+                    widgets = { throw IllegalStateException("no host") },
+                ).doWork()
+
+            assertEquals(ListenableWorker.Result.success(), result)
+            assertEquals(listOf(listOf(newChapters)), notifier.newChapters)
         }
 
     private fun worker(
@@ -185,6 +205,7 @@ class LibraryUpdateWorkerTest {
         input: Data,
         downloads: FakeLibraryUpdateDownloads = FakeLibraryUpdateDownloads(),
         networkStatus: DownloadNetworkStatus = DownloadNetworkStatus { true },
+        widgets: UpdatesWidgetRefresher = UpdatesWidgetRefresher { widgetRefreshes++ },
     ): LibraryUpdateWorker {
         val runner =
             LibraryUpdateRunner(
@@ -194,6 +215,7 @@ class LibraryUpdateWorkerTest {
                 downloads = downloads,
                 runState = runState,
                 networkStatus = networkStatus,
+                widgets = widgets,
             )
         val factory =
             object : WorkerFactory() {

@@ -30,6 +30,7 @@ class App :
         graph.libraryUpdateScheduler.startScheduling()
         graph.backupScheduler.startScheduling()
         graph.localNovelKindRepair.start()
+        graph.updatesWidgetLockSync.start()
 
         // J2K arms the lock when the whole app leaves the screen, not when one activity stops.
         ProcessLifecycleOwner.get().lifecycle.addObserver(

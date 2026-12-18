@@ -113,4 +113,8 @@
     </plurals>
     <string name="unlock_library">Desbloqueie para acessar a Biblioteca</string>
     <string name="unlock">Desbloquear</string>
+    <string name="appwidget_updates_description">Veja seus itens da biblioteca atualizados recentemente</string>
+    <string name="appwidget_unavailable_locked">Widget não disponível quando o bloqueio do aplicativo está habilitado</string>
+    <string name="no_recent_read_updated_manga">Nenhuma obra lida ou atualizada recentemente</string>
+    <string name="appwidget_loading">Carregando…</string>
 </resources>

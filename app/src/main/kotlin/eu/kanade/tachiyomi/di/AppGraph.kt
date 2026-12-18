@@ -5,6 +5,8 @@ import androidx.compose.runtime.Stable
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
+import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLoader
+import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLockSync
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.download.DownloadManager
@@ -80,6 +82,10 @@ interface AppGraph {
     val appLock: AppLock
 
     val appShortcuts: AppShortcuts
+
+    val updatesWidgetLoader: UpdatesWidgetLoader
+
+    val updatesWidgetLockSync: UpdatesWidgetLockSync
 
     @DependencyGraph.Factory
     fun interface Factory {

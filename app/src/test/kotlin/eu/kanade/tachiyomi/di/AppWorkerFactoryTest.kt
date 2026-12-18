@@ -99,6 +99,7 @@ class AppWorkerFactoryTest {
                         downloads = FakeLibraryUpdateDownloads(),
                         runState = runState,
                         networkStatus = DownloadNetworkStatus { true },
+                        widgets = {},
                     )
                 },
             runState = runState,

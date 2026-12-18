@@ -106,4 +106,8 @@
     </plurals>
     <string name="unlock_library">Unlock to access Library</string>
     <string name="unlock">Unlock</string>
+    <string name="appwidget_updates_description">See your recently updated library entries</string>
+    <string name="appwidget_unavailable_locked">Widget not available when app lock is enabled</string>
+    <string name="no_recent_read_updated_manga">No recently read or updated series</string>
+    <string name="appwidget_loading">Loading…</string>
 </resources>

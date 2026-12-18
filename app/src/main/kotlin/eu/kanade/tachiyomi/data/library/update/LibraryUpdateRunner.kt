@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.library.update
 
 import android.util.Log
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.appwidget.UpdatesWidgetRefresher
 import eu.kanade.tachiyomi.core.preferences.DEVICE_ONLY_ON_WIFI
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
@@ -15,6 +16,7 @@ import kotlinx.coroutines.withContext
 
 /** One library update as the worker runs it: the engine, then the notifications and the download follow-ups. */
 @Inject
+@Suppress("LongParameterList") // Each parameter is a graph collaborator; a holder class would add nothing.
 class LibraryUpdateRunner(
     private val engine: LibraryUpdateEngine,
     private val preferences: Preferences,
@@ -22,6 +24,7 @@ class LibraryUpdateRunner(
     private val downloads: LibraryUpdateDownloads,
     private val runState: LibraryUpdateRunState,
     private val networkStatus: DownloadNetworkStatus,
+    private val widgets: UpdatesWidgetRefresher,
 ) {
     /** [onStart] runs once this run holds the lock, before the engine starts. */
     suspend fun run(
@@ -62,6 +65,7 @@ class LibraryUpdateRunner(
             notifier.showNewChapters(report.newChapters)
             notifier.showFailures(report.failures)
             followUpDownloads(report)
+            refreshWidgets()
         }
 
         return report
@@ -77,6 +81,18 @@ class LibraryUpdateRunner(
             throw error
         } catch (error: Exception) {
             Log.w(TAG, "Cannot update the downloads after the library update", error)
+        }
+    }
+
+    // The home screen widget shows the newest updates, as after a J2K update; it must not fail the run either.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun refreshWidgets() {
+        try {
+            widgets.refresh()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.w(TAG, "Cannot refresh the updates widget", error)
         }
     }
 

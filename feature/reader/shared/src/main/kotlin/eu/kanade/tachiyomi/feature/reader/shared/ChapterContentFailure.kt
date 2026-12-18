@@ -7,6 +7,17 @@ enum class ChapterContentFailure {
     PAGE_MISSING,
     UNREADABLE,
     EMPTY,
+
+    /** No connection: the host could not be reached or the connection dropped. */
     NETWORK,
     TOO_LARGE,
+
+    /** The source or plugin failed: it threw, or the site answered with an HTTP error other than 429. */
+    SOURCE_ERROR,
+
+    /** The site answered HTTP 429: it limits how often the app may ask. */
+    RATE_LIMITED,
+
+    /** The site or the plugin took too long to answer. */
+    TIMEOUT,
 }

@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -42,12 +40,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
@@ -62,7 +58,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
-import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import android.view.KeyEvent as AndroidKeyEvent
 
 const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
@@ -198,7 +194,6 @@ private fun NovelReaderBody(
     style: TextStyle,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
-    val spacing = LocalTachiSpacing.current
     val error = state.error
     val mode = state.settings.readingMode
 
@@ -210,13 +205,7 @@ private fun NovelReaderBody(
         }
 
         error != null -> {
-            Box(modifier = Modifier.fillMaxSize().padding(spacing.large), contentAlignment = Alignment.Center) {
-                Text(
-                    text = readerErrorMessage(error = error),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            ReaderErrorContent(error = error, onRetry = { onEvent(NovelReaderEvent.RetryRequested) })
         }
 
         else -> {

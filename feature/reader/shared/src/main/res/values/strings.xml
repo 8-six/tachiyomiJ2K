@@ -11,6 +11,10 @@
     <string name="reader_error_content_page_missing">The source did not return this page. Reload the chapter and try again.</string>
     <string name="reader_error_content_unreadable">The chapter content is damaged or uses an unsupported format.</string>
     <string name="reader_error_content_empty">This chapter has no readable content.</string>
-    <string name="reader_error_content_network">Could not load this chapter. Check the connection and try again.</string>
+    <string name="reader_error_content_network">Could not connect to the site. Check the internet connection and try again.</string>
     <string name="reader_error_content_too_large">This chapter is too large for the reader to load.</string>
+    <string name="reader_error_content_source_error">The source could not load this chapter. Try again later, or update the extension.</string>
+    <string name="reader_error_content_rate_limited">The site is limiting requests. Wait a moment and try again.</string>
+    <string name="reader_error_content_timeout">The site took too long to answer. Try again.</string>
+    <string name="reader_retry">Retry</string>
 </resources>

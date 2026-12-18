@@ -14,6 +14,9 @@ enum class ReaderError {
     CONTENT_EMPTY,
     CONTENT_NETWORK,
     CONTENT_TOO_LARGE,
+    CONTENT_SOURCE_ERROR,
+    CONTENT_RATE_LIMITED,
+    CONTENT_TIMEOUT,
 }
 
 fun ChapterContentFailure.toReaderError(): ReaderError =
@@ -26,6 +29,9 @@ fun ChapterContentFailure.toReaderError(): ReaderError =
         ChapterContentFailure.EMPTY -> ReaderError.CONTENT_EMPTY
         ChapterContentFailure.NETWORK -> ReaderError.CONTENT_NETWORK
         ChapterContentFailure.TOO_LARGE -> ReaderError.CONTENT_TOO_LARGE
+        ChapterContentFailure.SOURCE_ERROR -> ReaderError.CONTENT_SOURCE_ERROR
+        ChapterContentFailure.RATE_LIMITED -> ReaderError.CONTENT_RATE_LIMITED
+        ChapterContentFailure.TIMEOUT -> ReaderError.CONTENT_TIMEOUT
     }
 
 fun SessionFailure.toReaderError(): ReaderError =

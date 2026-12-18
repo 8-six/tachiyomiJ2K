@@ -32,10 +32,22 @@ class ReaderErrorTest {
                 ChapterContentFailure.EMPTY to ReaderError.CONTENT_EMPTY,
                 ChapterContentFailure.NETWORK to ReaderError.CONTENT_NETWORK,
                 ChapterContentFailure.TOO_LARGE to ReaderError.CONTENT_TOO_LARGE,
+                ChapterContentFailure.SOURCE_ERROR to ReaderError.CONTENT_SOURCE_ERROR,
+                ChapterContentFailure.RATE_LIMITED to ReaderError.CONTENT_RATE_LIMITED,
+                ChapterContentFailure.TIMEOUT to ReaderError.CONTENT_TIMEOUT,
             )
+
+        assertEquals(ChapterContentFailure.entries.toSet(), expected.keys)
+        assertEquals(expected.size, expected.values.toSet().size)
 
         for ((failure, error) in expected) {
             assertEquals(error, failure.toReaderError())
         }
+    }
+
+    @Test
+    fun `every reader error has a message`() {
+        assertEquals(ReaderError.entries.toSet(), readerErrorMessages.keys)
+        assertEquals(readerErrorMessages.size, readerErrorMessages.values.toSet().size)
     }
 }

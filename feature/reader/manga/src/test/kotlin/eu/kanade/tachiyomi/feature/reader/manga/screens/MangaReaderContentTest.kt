@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.screens
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
@@ -24,6 +26,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
+import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -191,6 +194,20 @@ class MangaReaderContentTest {
             .onNodeWithText("Chapter file not found. This reader opens local folders, ZIP, CBZ and EPUB files.")
             .assertExists()
         composeRule.onNodeWithContentDescription("Back").assertExists()
+    }
+
+    @Test
+    fun errorRetryAsksToLoadTheChapterAgain() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(
+            MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_RATE_LIMITED),
+            onEvent = { events += it },
+        )
+        composeRule.onNodeWithText("The site is limiting requests. Wait a moment and try again.").assertExists()
+        composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).assertHeightIsAtLeast(48.dp).performClick()
+
+        assertTrue(MangaReaderEvent.RetryRequested in events)
     }
 
     @Test

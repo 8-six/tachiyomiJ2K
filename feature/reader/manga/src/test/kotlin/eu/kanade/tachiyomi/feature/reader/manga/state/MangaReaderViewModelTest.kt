@@ -306,6 +306,53 @@ class MangaReaderViewModelTest {
         }
 
     @Test
+    fun `retry after a rate limit loads the chapter again`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 0L)
+
+                var calls = 0
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader(pagesByChapter = emptyMap()) {
+                        override suspend fun mangaPageNames(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<List<String>> {
+                            calls += 1
+
+                            return if (calls == 1) {
+                                ChapterContentResult.Failed(ChapterContentFailure.RATE_LIMITED)
+                            } else {
+                                ChapterContentResult.Ready(listOf("0", "1"))
+                            }
+                        }
+                    }
+
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = readerServices(database = database, library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+
+                assertEquals(ReaderError.CONTENT_RATE_LIMITED, viewModel.state.value.error)
+
+                viewModel.onEvent(MangaReaderEvent.RetryRequested)
+                advanceUntilIdle()
+
+                assertEquals(2, calls)
+                assertNull(viewModel.state.value.error)
+                assertEquals(listOf("0", "1"), viewModel.state.value.pages)
+            }
+        }
+
+    @Test
     fun `a shown page decodes its neighbor, warms the page after it and a gesture warms another page`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

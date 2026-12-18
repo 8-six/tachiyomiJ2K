@@ -132,6 +132,8 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.PauseRequested -> progress.saveOnExit()
 
+            NovelReaderEvent.RetryRequested -> if (session == null) openSession() else loadCurrentChapter()
+
             NovelReaderEvent.NextChapterRequested -> moveChapter(isAllowed = hasNext) { it.movedToNext() }
 
             NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
@@ -226,6 +228,7 @@ class NovelReaderViewModel(
     }
 
     private fun openSession() {
+        onEvent(NovelReaderEvent.Loading)
         viewModelScope.launch {
             val entry = services.library.getWork(key)
 

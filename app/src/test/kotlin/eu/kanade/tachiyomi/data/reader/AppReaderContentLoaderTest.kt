@@ -297,6 +297,7 @@ class AppReaderContentLoaderTest {
     fun `page list and page fetch failures map to their errors`() =
         runTest {
             route("/chapter/fail") { MockResponse.Builder().code(500).build() }
+            route("/chapter/limited") { MockResponse.Builder().code(429).build() }
             textRoute(
                 path = "/chapter/pages",
                 text =
@@ -317,8 +318,12 @@ class AppReaderContentLoaderTest {
             val key = WorkKey(source.id, "/work")
 
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.mangaPageNames(key = key, chapterPath = "/chapter/fail"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.RATE_LIMITED),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/limited"),
             )
             assertEquals(
                 ChapterContentResult.Ready(listOf("0", "1", "2", "3")),
@@ -337,11 +342,11 @@ class AppReaderContentLoaderTest {
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "0"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "1"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "2"),
             )
             assertEquals(
@@ -412,7 +417,7 @@ class AppReaderContentLoaderTest {
                 loader.novelText(key = key, chapterPath = "/empty"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.novelText(key = key, chapterPath = "/fail"),
             )
         }

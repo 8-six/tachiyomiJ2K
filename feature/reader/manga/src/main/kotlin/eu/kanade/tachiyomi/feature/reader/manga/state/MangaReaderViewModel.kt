@@ -127,12 +127,14 @@ class MangaReaderViewModel(
                 decodeShownPages()
             }
 
-            MangaReaderEvent.NextChapterRequested -> {
-                moveChapter(next = true)
+            MangaReaderEvent.NextChapterRequested,
+            MangaReaderEvent.PreviousChapterRequested,
+            -> {
+                moveChapter(next = event == MangaReaderEvent.NextChapterRequested)
             }
 
-            MangaReaderEvent.PreviousChapterRequested -> {
-                moveChapter(next = false)
+            MangaReaderEvent.RetryRequested -> {
+                reload()
             }
 
             MangaReaderEvent.Loading,
@@ -235,7 +237,13 @@ class MangaReaderViewModel(
         )
     }
 
+    // Retry reloads the chapter, or reopens the entry when the session itself failed to open.
+    private fun reload() {
+        if (session == null) openSession() else loadCurrentChapter()
+    }
+
     private fun openSession() {
+        onEvent(MangaReaderEvent.Loading)
         viewModelScope.launch {
             val settings = withContext(services.ioDispatcher) { MangaReaderSettings.read(services.preferences) }
             val entry = services.library.getWork(key)

@@ -66,6 +66,9 @@ sealed interface NovelReaderEvent {
 
     data object NextChapterRequested : NovelReaderEvent
 
+    /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */
+    data object RetryRequested : NovelReaderEvent
+
     /** The progress slider moved to [fraction] of the current chapter. */
     data class ProgressSelected(
         val fraction: Float,

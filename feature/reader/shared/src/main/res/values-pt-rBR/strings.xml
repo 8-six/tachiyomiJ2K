@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reader_previous_chapter">Capítulo anterior</string>
+    <string name="reader_next_chapter">Próximo capítulo</string>
+    <string name="reader_error_entry_missing">Esta obra não está mais na biblioteca.</string>
+    <string name="reader_error_chapter_missing">Este capítulo não está nesta obra.</string>
+    <string name="reader_error_session_failed">Este capítulo não pode ser aberto neste leitor.</string>
+    <string name="reader_error_source_missing">A fonte desta obra não está instalada. Instale a extensão e tente de novo.</string>
+    <string name="reader_error_unsupported_source">Esta fonte não abre capítulos neste leitor.</string>
+    <string name="reader_error_content_file_missing">Arquivo do capítulo não encontrado. Este leitor abre pastas locais e arquivos ZIP, CBZ e EPUB.</string>
+    <string name="reader_error_content_page_missing">A fonte não retornou esta página. Recarregue o capítulo e tente de novo.</string>
+    <string name="reader_error_content_unreadable">O conteúdo do capítulo está danificado ou usa um formato sem suporte.</string>
+    <string name="reader_error_content_empty">Este capítulo não tem conteúdo legível.</string>
+    <string name="reader_error_content_network">Não foi possível conectar ao site. Verifique a conexão com a internet e tente de novo.</string>
+    <string name="reader_error_content_too_large">Este capítulo é grande demais para o leitor carregar.</string>
+    <string name="reader_error_content_source_error">A fonte não conseguiu carregar este capítulo. Tente de novo mais tarde ou atualize a extensão.</string>
+    <string name="reader_error_content_rate_limited">O site está limitando as requisições. Aguarde um pouco e tente de novo.</string>
+    <string name="reader_error_content_timeout">O site demorou demais para responder. Tente de novo.</string>
+    <string name="reader_retry">Tentar de novo</string>
+</resources>

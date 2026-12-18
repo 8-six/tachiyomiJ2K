@@ -89,7 +89,7 @@ internal class RemoteReaderContent(
             ChapterContentResult.Ready(cached)
         } else {
             callSource { source.getPageList(readerChapter(chapterPath)) }.fold(
-                onFailure = { failed(ChapterContentFailure.NETWORK) },
+                onFailure = { error -> failed(sourceFailure(error)) },
                 onSuccess = { pages ->
                     when {
                         pages.isEmpty() -> {
@@ -241,7 +241,7 @@ internal class RemoteReaderContent(
                 ChapterContentResult.Ready(page)
             } else {
                 callSource { source.getImageUrl(page) }.fold(
-                    onFailure = { failed(ChapterContentFailure.NETWORK) },
+                    onFailure = { error -> failed(sourceFailure(error)) },
                     onSuccess = { url ->
                         if (url.isBlank()) {
                             failed(ChapterContentFailure.PAGE_MISSING)
@@ -265,7 +265,7 @@ internal class RemoteReaderContent(
         callSource {
             source.getImage(page).use { response -> readPageBytes(response) }
         }.fold(
-            onFailure = { failed(ChapterContentFailure.NETWORK) },
+            onFailure = { error -> failed(sourceFailure(error)) },
             onSuccess = { bytes ->
                 if (bytes == null) {
                     failed(ChapterContentFailure.TOO_LARGE)
@@ -312,7 +312,7 @@ internal class RemoteReaderContent(
         callSource {
             source.getChapterText(readerChapter(chapterPath))
         }.fold(
-            onFailure = { failed(ChapterContentFailure.NETWORK) },
+            onFailure = { error -> failed(sourceFailure(error)) },
             onSuccess = { html ->
                 val paragraphs = htmlParagraphs(html)
 

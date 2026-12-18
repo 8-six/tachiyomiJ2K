@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import kotlinx.coroutines.CompletableDeferred
@@ -20,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -219,6 +221,53 @@ class NovelReaderViewModelTest {
                 assertFalse(viewModel.state.value.isLoading)
                 assertEquals(ReaderError.CONTENT_NETWORK, viewModel.state.value.error)
                 assertEquals("", viewModel.state.value.text)
+            }
+        }
+
+    @Test
+    fun `retry after a timeout loads the chapter again`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertNovelWork(database = database)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 1L)
+
+                var calls = 0
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader() {
+                        override suspend fun novelChapter(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<NovelChapterContent> {
+                            calls += 1
+
+                            return if (calls == 1) {
+                                ChapterContentResult.Failed(ChapterContentFailure.TIMEOUT)
+                            } else {
+                                ChapterContentResult.Ready(NovelChapterContent(text = "Back again"))
+                            }
+                        }
+                    }
+
+                val viewModel =
+                    NovelReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = novelServices(library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+
+                assertEquals(ReaderError.CONTENT_TIMEOUT, viewModel.state.value.error)
+
+                viewModel.onEvent(NovelReaderEvent.RetryRequested)
+                advanceUntilIdle()
+
+                assertEquals(2, calls)
+                assertNull(viewModel.state.value.error)
+                assertEquals("Back again", viewModel.state.value.text)
             }
         }
 

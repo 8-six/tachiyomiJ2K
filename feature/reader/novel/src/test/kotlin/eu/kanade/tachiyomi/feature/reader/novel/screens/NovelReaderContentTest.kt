@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.novel.screens
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_LIST_TAG
@@ -24,6 +26,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -190,6 +193,17 @@ class NovelReaderContentTest {
         show(NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_EMPTY))
 
         composeRule.onNodeWithText("This chapter has no readable content.").assertExists()
+    }
+
+    @Test
+    fun errorRetryAsksToLoadTheChapterAgain() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        show(NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_TIMEOUT), onEvent = { events += it })
+        composeRule.onNodeWithText("The site took too long to answer. Try again.").assertExists()
+        composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).assertHeightIsAtLeast(48.dp).performClick()
+
+        assertTrue(NovelReaderEvent.RetryRequested in events)
     }
 
     @Test

@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -47,7 +46,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,7 +72,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
-import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
 
@@ -222,7 +220,6 @@ private fun MangaReaderBody(
     state: MangaReaderUiState,
     onEvent: (MangaReaderEvent) -> Unit,
 ) {
-    val spacing = LocalTachiSpacing.current
     val currentOnEvent by rememberUpdatedState(onEvent)
     val error = state.error
     val windowSize = LocalWindowInfo.current.containerSize
@@ -241,13 +238,7 @@ private fun MangaReaderBody(
         }
 
         error != null -> {
-            Box(modifier = Modifier.fillMaxSize().padding(spacing.large), contentAlignment = Alignment.Center) {
-                Text(
-                    text = readerErrorMessage(error = error),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            ReaderErrorContent(error = error, onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) })
         }
 
         else -> {

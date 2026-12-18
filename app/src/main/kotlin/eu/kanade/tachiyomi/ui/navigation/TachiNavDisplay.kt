@@ -253,6 +253,9 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             modifier = Modifier.fillMaxSize(),
             onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
             onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
         )
     }
 
@@ -320,6 +323,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     downloadsEntries(graph = graph, backStack = backStack)
 
     settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)
+    moreEntries(graph = graph, onBack = onBack)
 }
 
 private fun EntryProviderScope<NavKey>.detailEntries(

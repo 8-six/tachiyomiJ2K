@@ -35,6 +35,8 @@ import eu.kanade.tachiyomi.feature.browse.screens.LOCAL_FOLDERS_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SETTINGS_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_MORE_TAG
+import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.ui.browse.TEST_BROWSE_SOURCE
 import eu.kanade.tachiyomi.ui.browse.TEST_CONFIGURABLE_SOURCE
 import eu.kanade.tachiyomi.ui.browse.TEST_SOURCE_SETTING
@@ -478,6 +480,33 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.SETTINGS)).assertIsSelected()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
+    }
+
+    @Test
+    fun `the library overflow opens settings as J2K's menu does`() {
+        withDatabase { database ->
+            val settingsViewModel = testSettingsViewModel()
+            val graph = graphWithLibrary(database, settingsViewModel = { settingsViewModel })
+
+            composeRule.setContent {
+                var state by remember { mutableStateOf(MainUiState(startingTab = 0)) }
+
+                TachiTheme(dynamicColor = false) {
+                    TachiNavDisplay(
+                        graph = graph,
+                        state = state,
+                        onEvent = { event -> state = state.reduce(event) },
+                    )
+                }
+            }
+
+            composeRule.onNodeWithTag(LIBRARY_MORE_TAG).performClick()
+            composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).performClick()
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+            composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).assertDoesNotExist()
+        }
     }
 
     @Test

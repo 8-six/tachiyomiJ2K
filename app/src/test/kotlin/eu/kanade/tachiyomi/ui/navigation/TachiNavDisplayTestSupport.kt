@@ -48,6 +48,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionSearch
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
+import eu.kanade.tachiyomi.feature.more.MoreGraph
+import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
@@ -94,15 +96,19 @@ internal fun withDatabase(block: (TachiDatabase) -> Unit) {
 }
 
 internal fun graphWithSettings(): AppGraph {
-    val context = RuntimeEnvironment.getApplication()
-    val shared = context.getSharedPreferences("nav-display-${System.nanoTime()}", Context.MODE_PRIVATE)
-    val settingsViewModel =
-        SettingsViewModel(
-            Preferences(AndroidPreferenceStore(shared), PreferenceDefaults()),
-            ShizukuInstallCheck { true },
-        )
+    val settingsViewModel = testSettingsViewModel()
 
     return fakeGraph(settingsViewModel = { settingsViewModel })
+}
+
+internal fun testSettingsViewModel(): SettingsViewModel {
+    val context = RuntimeEnvironment.getApplication()
+    val shared = context.getSharedPreferences("nav-display-${System.nanoTime()}", Context.MODE_PRIVATE)
+
+    return SettingsViewModel(
+        Preferences(AndroidPreferenceStore(shared), PreferenceDefaults()),
+        ShizukuInstallCheck { true },
+    )
 }
 
 internal fun unusedGraph(): AppGraph =
@@ -301,6 +307,7 @@ private fun fakeGraph(
             BrowseGraph::class.java,
             DownloadsGraph::class.java,
             TrackingGraph::class.java,
+            MoreGraph::class.java,
         ),
     ) { proxy, method, args ->
         when (method.name) {
@@ -344,12 +351,23 @@ private fun fakeGraph(
                 emptyRecentsOptionsViewModel()
             }
 
+            "getMoreViewModel" -> {
+                MoreViewModel(morePreferences())
+            }
+
             else -> {
                 browseMember(name = method.name, sources = browseSources)
                     ?: error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
             }
         }
     } as AppGraph
+
+private fun morePreferences(): Preferences {
+    val context = RuntimeEnvironment.getApplication()
+    val shared = context.getSharedPreferences("nav-more-${System.nanoTime()}", Context.MODE_PRIVATE)
+
+    return Preferences(AndroidPreferenceStore(shared), PreferenceDefaults())
+}
 
 // The BrowseGraph members, each over its own preferences; null for a member of another graph.
 private fun browseMember(

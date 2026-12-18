@@ -38,6 +38,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
                     modifier = modifier,
                 )
             },
+            about = { modifier -> AppAboutPage(onBack = onBack, modifier = modifier) },
         )
     }
 

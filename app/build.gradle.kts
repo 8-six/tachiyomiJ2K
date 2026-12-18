@@ -114,6 +114,7 @@ dependencies {
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
     implementation(projects.feature.migration)
+    implementation(projects.feature.more)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
     implementation(projects.feature.recents)

@@ -7,6 +7,18 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Details can export a novel's downloaded chapters as an EPUB to a folder you pick, with progress
+  and the result shown on screen.
+- Downloaded novel chapters keep their HTML and images, the reader keeps the last two EPUB books
+  open instead of reopening the file for each chapter, and novel plugins installed before the reader
+  scripts existed get them at app start.
+- Remove after read works in the manga and novel readers, following the position and category
+  settings.
+- A load error in a Browse web source offers Open in WebView next to Retry, as J2K does, says when a
+  Cloudflare check or a log-in is the cause, and loads the list again when you come back.
+- J2K's recent updates home screen widget, built with Glance, shows a locked state while the app
+  lock is on and refreshes after a library update.
+
 - Cloudflare and log-in errors in the manga and novel readers offer Open in WebView, and the chapter
   loads again once when you come back. Novel plugin log-ins kept in the site's web storage are saved
   when the WebView closes.
@@ -788,6 +800,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- "Read as" for a local work is offered only for EPUB files, and a rescan of local files keeps the
+  kind you locked.
+
 - Hide entries already in library also applies to global search.
 
 - Browse's menu no longer has its own Settings entry; Settings is in the shared menu.
@@ -881,6 +896,8 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- Adds Glance 1.2.0 for the updates widget. Android 12 widget attributes live in `xml-v31`.
 
 - The app no longer adds the novel plugins module a second time for debug builds.
 

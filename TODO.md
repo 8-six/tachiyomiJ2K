@@ -28,7 +28,7 @@ tarefas antigas continuam no apêndice, como referência.
 - **Contagem para o owner:** unidades prontas sobre o total (tabela abaixo). As 18 tarefas antigas
   verificadas e as partes antigas já prontas contam como unidades feitas.
 
-## Feito (66 unidades)
+## Feito (71 unidades)
 
 | Unidade | O que cobre                                                                                                                               | Estado                   |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
@@ -80,42 +80,46 @@ tarefas antigas continuam no apêndice, como referência.
 | U3      | Buscar duplicados, lojas de extensões, revogar confiança e atualizações do app nas Config.                                                | pronto                   |
 | S7      | Bloqueio com biometria e tempo de inatividade, tela segura do J2K, volta para a mesma tela ao desbloquear                                 | pronto                   |
 | N4b     | Leitor mostra erro de Cloudflare e de login com Abrir no WebView; detector tipado no :core:network                                        | pronto                   |
-| N4c     | Abrir no WebView nos erros de Cloudflare e login dos leitores, repetir uma vez ao voltar, sessão de plugin salva, limpar dados da WebView | integrado, aguardando CI |
-| R8      | Ler obra local como livro ou quadrinho, com o tipo travado; nomes de imagem seguros no EPUB exportado                                     | integrado, aguardando CI |
-| S5b     | Selo de duplicado em Navegar e na busca global; obras da biblioteca escondidas também na busca global                                     | integrado, aguardando CI |
-| X2      | Atalhos do launcher e intents do J2K (Biblioteca, Recentes, Navegar, obra, fonte, busca) abrindo a tela certa, também a frio              | integrado, aguardando CI |
-| U1b     | Menu ⋮ do J2K em Recentes e Navegar, data da build no Sobre, contagem de lojas, capturas da tela de duplicados                            | integrado, aguardando CI |
+| N4c     | Abrir no WebView nos erros de Cloudflare e login dos leitores, repetir uma vez ao voltar, sessão de plugin salva, limpar dados da WebView | pronto                   |
+| R8      | Ler obra local como livro ou quadrinho, com o tipo travado; nomes de imagem seguros no EPUB exportado                                     | pronto                   |
+| S5b     | Selo de duplicado em Navegar e na busca global; obras da biblioteca escondidas também na busca global                                     | pronto                   |
+| X2      | Atalhos do launcher e intents do J2K (Biblioteca, Recentes, Navegar, obra, fonte, busca) abrindo a tela certa, também a frio              | pronto                   |
+| U1b     | Menu ⋮ do J2K em Recentes e Navegar, data da build no Sobre, contagem de lojas, capturas da tela de duplicados                            | pronto                   |
+| R8b     | Exportar EPUB dos baixados pelos Detalhes (capítulos, SAF, progresso); "ler como" só para EPUB; tipo travado mantido ao reescanear        | integrado, aguardando CI |
+| R7c     | EPUB baixado com HTML e imagens, até 2 livros abertos em cache, scripts de leitor dos plugins já instalados                               | integrado, aguardando CI |
+| S5c     | Remover baixados depois de ler nos leitores de mangá e de novel, por posição e categorias                                                 | integrado, aguardando CI |
+| N4d     | Erro de fonte web em Navegar oferece WebView como no J2K, explica Cloudflare e login e repete ao voltar                                   | integrado, aguardando CI |
+| X2b     | Widget Glance de atualizações do J2K com estado bloqueado, atualizado depois da biblioteca                                                | integrado, aguardando CI |
 
-## Blocos (24 a fazer)
+## Blocos (23 a fazer)
 
-| Bloco | Trilha        | SPEC         | O que fecha                                                                                                                                                                         | Ex-tarefa                   | Estado                |
-| ----- | ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------- |
-| R1c   | Leitor mangá  | §4.5.1       | Zoom no webtoon e "afastar páginas largas", slider invertido no RTL, baselines escuro/fonte/pt-BR do grupo webtoon                                                                  | C3                          | pendente              |
-| R4b   | Leitor novel  | §4.5.2       | Seleção e destaques no modo paginado; títulos no sumário (depois de R5); destaques sobrepostos                                                                                      | C4                          | pendente              |
-| R2b   | Leitor mangá  | §4.5.1       | Nitidez, LUT `.cube`, presets de cor e contraste                                                                                                                                    | C3                          | pendente              |
-| R3b   | Leitor mangá  | §4.5.1, §6.2 | Salvar e compartilhar página e usar como capa pelo toque longo (precisa de FileProvider no app)                                                                                     | C3                          | pendente              |
-| R5c   | Leitor novel  | §4.5.2       | Imagens de capítulo baixado e EPUB local, links para capítulos fora da janela, zoom de imagem, layout vertical real, tabela em grade                                                | C4                          | pendente              |
-| R6b   | Leitor novel  | §4.5.2       | Espaçamento de parágrafo, orientação, tela cheia, incógnito, páginas restantes, fontes importadas, cores e temas salvos, cache de layout                                            | C4                          | pendente              |
-| M1b   | Detalhes      | §4.4         | Recomendadas por tracker, relações, tela de sugestões, chave no painel de ordem, marca "na biblioteca"                                                                              | C2                          | pendente              |
-| T2b   | Trackers      | §4.10, §4.9  | Ordem de trackers e de títulos, seção MangaBaka, sync de metadados usando os ajustes, UI de recomendações (com M1b)                                                                 | E2                          | pendente              |
-| R7c   | Conteúdo      | §6.2, §6.3   | EPUB baixado com HTML e imagens, abrir o arquivo uma vez por capítulo, script dos plugins já instalados                                                                             | C5                          | pendente              |
-| S3b   | Configurações | §4.9         | Linhas que faltam em Leitor: botões inferiores, seekbar vertical, HDR, LUT, salvar páginas separadas                                                                                | E5b                         | pendente              |
-| S8    | Configurações | §4.15        | Avançado: dados, limpar cache e `ClearDatabase`                                                                                                                                     | E8a                         | pendente              |
-| S9    | Configurações | §4.15        | Avançado: rede, segundo plano e bateria                                                                                                                                             | E8b                         | pendente              |
-| S10   | Configurações | §4.15        | Debug, logs e workers                                                                                                                                                               | E8c                         | pendente              |
-| X1b   | Extras        | §4.11        | Estatísticas detalhadas (por obra, período, gênero e categoria), contagem de baixados, licenças                                                                                     | F1                          | pendente              |
-| X3    | Extras        | §4.13, §5.5  | Updater in-app                                                                                                                                                                      | F3                          | pendente              |
-| S6b   | Configurações | §4.9, §6.5   | Exportar banco, progresso contado na restauração, checar fontes e trackers faltando antes de restaurar, local padrão gravável no Android 11+                                        | S6                          | pendente              |
-| U2c   | Paridade UI   | §4.2, §4.12  | Cabeçalho recolhido com título pequeno do J2K (D-210); ícones e capas na migração; extensões obsoletas                                                                              | U2b                         | pendente              |
-| S7b   | Configurações | §6.6         | Pedir desbloqueio antes de mudar "Exigir desbloqueio"; incógnito por extensão nos detalhes da extensão                                                                              | S7                          | pendente              |
-| R8b   | Conteúdo      | §6.3, §4.4   | Exportar EPUB pelos Detalhes (escolher capítulos, SAF, progresso e resultado); "ler como" só para EPUB; fonte local respeita o tipo travado ao reescanear                           | R8                          | pendente              |
-| S5c   | Configurações | §4.9         | Atualização automática de extensões, remover após ler por posição e categorias, baixar adiante nos leitores, uso de armazenamento, downloads simultâneos, limpar histórico de busca | S5b                         | pendente              |
-| X2b   | Extras        | §4.14        | Widget Glance de atualizações com estado bloqueado e atualização após a biblioteca; abrir o próximo capítulo pelo atalho                                                            | X2                          | pendente              |
-| N4d   | Fontes        | §4.12, §6.6  | Abrir no WebView no erro e no menu da fonte em Navegar e no erro de atualização dos Detalhes, com repetir ao voltar                                                                 | N4c                         | pendente              |
-| Q1    | Fechamento    | §10          | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                                                         | F4                          | pendente (por último) |
-| Q2    | Fechamento    | §10.3, §13.3 | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                                                           | F5 e os aparelhos pendentes | pendente (por último) |
+| Bloco | Trilha        | SPEC         | O que fecha                                                                                                                                  | Ex-tarefa                   | Estado                |
+| ----- | ------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------- |
+| R1c   | Leitor mangá  | §4.5.1       | Zoom no webtoon e "afastar páginas largas", slider invertido no RTL, baselines escuro/fonte/pt-BR do grupo webtoon                           | C3                          | pendente              |
+| R4b   | Leitor novel  | §4.5.2       | Seleção e destaques no modo paginado; títulos no sumário (depois de R5); destaques sobrepostos                                               | C4                          | pendente              |
+| R2b   | Leitor mangá  | §4.5.1       | Nitidez, LUT `.cube`, presets de cor e contraste                                                                                             | C3                          | pendente              |
+| R3b   | Leitor mangá  | §4.5.1, §6.2 | Salvar e compartilhar página e usar como capa pelo toque longo (precisa de FileProvider no app)                                              | C3                          | pendente              |
+| R5c   | Leitor novel  | §4.5.2       | Imagens de capítulo baixado e EPUB local, links para capítulos fora da janela, zoom de imagem, layout vertical real, tabela em grade         | C4                          | pendente              |
+| R6b   | Leitor novel  | §4.5.2       | Espaçamento de parágrafo, orientação, tela cheia, incógnito, páginas restantes, fontes importadas, cores e temas salvos, cache de layout     | C4                          | pendente              |
+| M1b   | Detalhes      | §4.4         | Recomendadas por tracker, relações, tela de sugestões, chave no painel de ordem, marca "na biblioteca"                                       | C2                          | pendente              |
+| T2b   | Trackers      | §4.10, §4.9  | Ordem de trackers e de títulos, seção MangaBaka, sync de metadados usando os ajustes, UI de recomendações (com M1b)                          | E2                          | pendente              |
+| S3b   | Configurações | §4.9         | Linhas que faltam em Leitor: botões inferiores, seekbar vertical, HDR, LUT, salvar páginas separadas                                         | E5b                         | pendente              |
+| S8    | Configurações | §4.15        | Avançado: dados, limpar cache e `ClearDatabase`                                                                                              | E8a                         | pendente              |
+| S9    | Configurações | §4.15        | Avançado: rede, segundo plano e bateria                                                                                                      | E8b                         | pendente              |
+| S10   | Configurações | §4.15        | Debug, logs e workers                                                                                                                        | E8c                         | pendente              |
+| X1b   | Extras        | §4.11        | Estatísticas detalhadas (por obra, período, gênero e categoria), contagem de baixados, licenças                                              | F1                          | pendente              |
+| X3    | Extras        | §4.13, §5.5  | Updater in-app                                                                                                                               | F3                          | pendente              |
+| S6b   | Configurações | §4.9, §6.5   | Exportar banco, progresso contado na restauração, checar fontes e trackers faltando antes de restaurar, local padrão gravável no Android 11+ | S6                          | pendente              |
+| U2c   | Paridade UI   | §4.2, §4.12  | Cabeçalho recolhido com título pequeno do J2K (D-210); ícones e capas na migração; extensões obsoletas                                       | U2b                         | pendente              |
+| S7b   | Configurações | §6.6         | Pedir desbloqueio antes de mudar "Exigir desbloqueio"; incógnito por extensão nos detalhes da extensão                                       | S7                          | pendente              |
+| R8c   | Conteúdo      | §6.3         | Botão de exportar EPUB na barra de seleção dos Detalhes                                                                                      | R8b                         | pendente              |
+| S5d   | Configurações | §4.9         | Atualização automática de extensões, baixar adiante nos leitores, uso de armazenamento, downloads simultâneos, limpar histórico de busca     | S5c                         | pendente              |
+| X2c   | Extras        | §4.14        | Atalho que abre o próximo capítulo da obra                                                                                                   | X2b                         | pendente              |
+| N4e   | Fontes        | §4.12, §6.6  | Abrir no WebView no erro da busca global e no erro de atualização dos Detalhes                                                               | N4d                         | pendente              |
+| Q1    | Fechamento    | §10          | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                  | F4                          | pendente (por último) |
+| Q2    | Fechamento    | §10.3, §13.3 | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                    | F5 e os aparelhos pendentes | pendente (por último) |
 
-Próximo lote (5 ajudantes): R8b, S5c, X2b, N4d e R7c; depois U2c, S7b, X3, S8 e S6b.
+Próximo lote (5 ajudantes): U2c, S7b, X3, S8 e S6b; depois S5d, N4e, R8c, X2c e S9.
 
 ## Detalhe dos blocos
 

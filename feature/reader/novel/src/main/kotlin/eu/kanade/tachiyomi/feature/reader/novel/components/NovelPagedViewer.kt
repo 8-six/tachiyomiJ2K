@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,7 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
@@ -43,6 +44,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelParagraphBreaks
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.marksOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -73,7 +75,8 @@ private data class PagedLayout(
 /**
  * The paged mode: the open chapter laid out once at the page width and cut into pages of whole lines, which the
  * pager draws from that one layout. Layouts come from [layouts] when the chapter was measured before with the same
- * width and style. Taps on the side thirds turn pages, past the ends to the next chapters.
+ * width and style. Taps on the side thirds turn pages, past the ends to the next chapters. A long press selects text
+ * on the page; highlights, matches and the selection are painted behind the lines of each page.
  */
 @Composable
 internal fun NovelPagedViewer(
@@ -126,7 +129,7 @@ internal fun NovelPagedViewer(
                 )
             }
 
-        NovelPager(state = state, paged = paged, onEvent = onEvent)
+        NovelPager(state = state, chapter = chapter, paged = paged, onEvent = onEvent)
     }
 }
 
@@ -142,6 +145,7 @@ private fun NovelChapterText.pagedText(settings: NovelReaderSettings): Annotated
 @Composable
 private fun NovelPager(
     state: NovelReaderUiState,
+    chapter: NovelChapterText,
     paged: PagedLayout,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
@@ -151,6 +155,9 @@ private fun NovelPager(
     val scope = rememberCoroutineScope()
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentState by rememberUpdatedState(state)
+    val currentChapter by rememberUpdatedState(chapter)
+    val currentLayout by rememberUpdatedState(layout)
+    val marks = rememberChapterMarks(state = state, chapter = chapter)
     var appliedJump by remember { mutableStateOf<Long?>(null) }
 
     // A new layout keeps the shown offset; a new jump moves to its own offset.
@@ -179,10 +186,11 @@ private fun NovelPager(
                 .testTag(NOVEL_READER_PAGER_TAG)
                 .pointerInput(pages) {
                     detectTapGestures { position ->
-                        val x = position.x / size.width
+                        val offset = currentLayout.offsetOnPage(pages.getOrNull(pagerState.currentPage), position)
 
                         pagerState.onTap(
-                            x = x,
+                            x = position.x / size.width,
+                            toolTap = textToolTap(state = currentState, chapter = currentChapter, offset = offset),
                             state = currentState,
                             scope = scope,
                             onEvent = currentOnEvent,
@@ -192,33 +200,73 @@ private fun NovelPager(
         key = { index -> pages[index].start },
     ) { index ->
         val page = pages[index]
-        val text =
-            remember(page) {
-                AnnotatedString(
-                    layout.layoutInput.text.text
-                        .substring(startIndex = page.start, endIndex = page.end),
-                )
-            }
+        val pageMarks = remember(marks, page) { marks.onPage(page) }
 
-        PageText(layout = layout, page = page, text = text, color = paged.color)
+        PageText(
+            layout = layout,
+            page = page,
+            marks = pageMarks,
+            color = paged.color,
+            modifier =
+                Modifier.selectingOnPage(
+                    chapterPath = chapter.path,
+                    page = page,
+                    layout = { currentLayout },
+                    onEvent = { event -> currentOnEvent(event) },
+                ),
+        )
     }
 }
 
 @Composable
+private fun rememberChapterMarks(
+    state: NovelReaderUiState,
+    chapter: NovelChapterText,
+): NovelMarks {
+    val tools = state.tools
+    val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
+    val accent = MaterialTheme.colorScheme.primary
+
+    return remember(tools, chapter.path, document, chapter.text, accent) {
+        NovelMarks(
+            marks = tools.marksOf(chapterPath = chapter.path, document = document, length = chapter.text.length),
+            colors = NovelMarkColors(accent = accent),
+        )
+    }
+}
+
+// One page cut from the chapter layout, with the marks of the page painted behind its lines.
+@Composable
 private fun PageText(
     layout: TextLayoutResult,
     page: NovelPage,
-    text: AnnotatedString,
+    marks: NovelMarks,
     color: Color,
+    modifier: Modifier = Modifier,
 ) {
+    val text =
+        remember(layout, page) {
+            AnnotatedString(
+                layout.layoutInput.text.text
+                    .substring(startIndex = page.start, endIndex = page.end),
+            )
+        }
+
     Spacer(
         modifier =
-            Modifier
+            modifier
                 .fillMaxSize()
                 .semantics { this.text = text }
-                .drawBehind {
-                    clipRect(bottom = page.bottom - page.top) {
-                        translate(top = -page.top) { drawText(textLayoutResult = layout, color = color) }
+                .drawWithCache {
+                    val painted = PaintedMarks.outline(layout = layout, marks = marks)
+
+                    onDrawBehind {
+                        clipRect(bottom = page.bottom - page.top) {
+                            translate(top = -page.top) {
+                                with(painted) { paint() }
+                                drawText(textLayoutResult = layout, color = color)
+                            }
+                        }
                     }
                 },
     )
@@ -239,24 +287,27 @@ private fun onPageShown(
     }
 }
 
+// The text tools take a tap first ([toolTap]: a highlight opens, a selection closes), then the side thirds turn pages.
 private fun PagerState.onTap(
     x: Float,
+    toolTap: NovelReaderEvent?,
     state: NovelReaderUiState,
     scope: CoroutineScope,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
     val step =
         when {
+            toolTap != null -> 0
             state.isMenuVisible -> 0
             x < EDGE_ZONE -> -1
             x > 1f - EDGE_ZONE -> 1
             else -> 0
         }
 
-    if (step == 0) {
-        onEvent(NovelReaderEvent.MenuToggled)
-    } else {
-        scope.launch { turn(step = step, state = state, onEvent = onEvent) }
+    when {
+        toolTap != null -> onEvent(toolTap)
+        step == 0 -> onEvent(NovelReaderEvent.MenuToggled)
+        else -> scope.launch { turn(step = step, state = state, onEvent = onEvent) }
     }
 }
 

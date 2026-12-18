@@ -25,6 +25,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.imageAt
+import eu.kanade.tachiyomi.feature.reader.novel.state.marksOf
 
 /**
  * One chapter's text with its rich styles, illustrations, ruby, highlights, search matches and selection, laid out
@@ -49,15 +50,18 @@ internal fun NovelChapterBody(
         remember(chapter.text, document) { NovelParagraphBreaks.find(text = chapter.text, document = document) }
 
     val text =
-        remember(chapter.text, document, tools, accent, isBionic, breaks, spacing, lineHeight) {
-            decoratedText(
-                chapterPath = chapter.path,
-                text = chapter.text,
-                document = document,
-                tools = tools,
-                accent = accent,
-            ).withBionic(isBionic)
+        remember(chapter.text, document, accent, isBionic, breaks, spacing, lineHeight) {
+            decoratedText(text = chapter.text, document = document, accent = accent)
+                .withBionic(isBionic)
                 .withParagraphSpacing(breaks = breaks, spacingTenths = spacing, lineHeightTenths = lineHeight)
+        }
+
+    val marks =
+        remember(tools, chapter.path, document, chapter.text, accent) {
+            NovelMarks(
+                marks = tools.marksOf(chapterPath = chapter.path, document = document, length = chapter.text.length),
+                colors = NovelMarkColors(accent = accent),
+            )
         }
 
     val margin = state.settings.horizontalMargin.dp
@@ -92,6 +96,7 @@ internal fun NovelChapterBody(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = margin)
+                .textMarks(layout = { layouts[chapter.path] }, marks = marks)
                 .then(ruby)
                 .then(selecting)
                 .then(tapping),
@@ -120,21 +125,23 @@ private fun Modifier.selectingWords(
         )
     }
 
-/** What a tap at [offset] of [chapter] does: highlights first, then links and illustrations, then the chrome. */
+/**
+ * What a tap at [offset] of [chapter] does: highlights and the selection first, then links and illustrations, then the
+ * chrome.
+ */
 internal fun tapEvent(
     state: NovelReaderUiState,
     chapter: NovelChapterText,
     offset: Int?,
 ): NovelReaderEvent {
-    val highlightId = offset?.let { at -> state.tools.highlightAt(chapter = chapter, offset = at)?.id }
+    val toolTap = textToolTap(state = state, chapter = chapter, offset = offset)
     val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
     val link = offset?.let { at -> document?.linkAt(at) }
     val image = offset?.let { at -> document?.imageAt(at) }
     val imageSource = image?.let { block -> chapter.imageSources[block.resource] }
 
     return when {
-        highlightId != null -> NovelReaderToolEvent.HighlightTapped(highlightId)
-        state.tools.selection != null -> NovelReaderToolEvent.SelectionCleared
+        toolTap != null -> toolTap
         link != null -> NovelReaderToolEvent.LinkTapped(chapterPath = chapter.path, target = link)
         imageSource != null -> NovelReaderToolEvent.ImageTapped(source = imageSource, description = image.alt)
         else -> NovelReaderEvent.MenuToggled

@@ -14,10 +14,9 @@ import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
 import eu.kanade.tachiyomi.feature.reader.novel.state.shownHighlightsOf
+import eu.kanade.tachiyomi.feature.reader.novel.state.topmostAt
 
 private const val HIGHLIGHT_ALPHA = 0.45f
-private const val SELECTION_ALPHA = 0.35f
-private const val MATCH_ALPHA = 0.3f
 private val BionicStyle = SpanStyle(fontWeight = FontWeight.Bold)
 
 /** The highlight's color as drawn behind text, light enough for dark text and paper. */
@@ -34,14 +33,13 @@ internal val NovelHighlightColor.labelRes: Int
         }
 
 /**
- * [text] of [chapterPath] with its [document]'s styles and links, and its highlights, search matches and selection
- * drawn behind the letters. [accent] is the theme color for links, the selection and the shown match.
+ * [text] with its [document]'s styles and links, [accent] being the theme color for links. Highlights, search matches
+ * and the selection are painted behind the laid out text instead (see [textMarks]), so changing them never lays the
+ * chapter out again.
  */
 internal fun decoratedText(
-    chapterPath: String,
     text: String,
     document: NovelChapterDocument?,
-    tools: NovelTextToolsState,
     accent: Color,
 ): AnnotatedString =
     buildAnnotatedString {
@@ -51,35 +49,6 @@ internal fun decoratedText(
         val shownDocument = document?.takeIf { parsed -> parsed.text == text }
 
         if (shownDocument != null) addDocumentStyles(document = shownDocument, linkColor = accent)
-
-        tools.shownHighlightsOf(chapterPath, shownDocument).forEach { highlight ->
-            addBackground(highlight, text.length)
-        }
-
-        val search = tools.search
-
-        if (search.chapterPath == chapterPath) {
-            search.matches.forEachIndexed { index, match ->
-                val color =
-                    if (index ==
-                        search.index
-                    ) {
-                        accent.copy(alpha = SELECTION_ALPHA * 2)
-                    } else {
-                        accent.copy(alpha = MATCH_ALPHA)
-                    }
-
-                addStyle(style = SpanStyle(background = color), start = match.start, end = match.end)
-            }
-        }
-
-        tools.selection?.takeIf { selection -> selection.chapterPath == chapterPath }?.let { selection ->
-            addStyle(
-                style = SpanStyle(background = accent.copy(alpha = SELECTION_ALPHA)),
-                start = selection.start.coerceAtMost(text.length),
-                end = selection.end.coerceAtMost(text.length),
-            )
-        }
     }
 
 /** This text with the start of each word drawn bold when [isBionic] is on; the letters themselves stay the same. */
@@ -98,24 +67,10 @@ internal fun AnnotatedString.withBionic(isBionic: Boolean): AnnotatedString =
         this
     }
 
-/** The highlight under [offset] of [chapter]'s shown text, the latest one when several overlap. */
+/** The highlight under [offset] of [chapter]'s shown text, the top one of the layers when several overlap. */
 internal fun NovelTextToolsState.highlightAt(
     chapter: NovelChapterText,
     offset: Int,
 ): HighlightRecord? =
     shownHighlightsOf(chapter.path, chapter.document?.takeIf { parsed -> parsed.text == chapter.text })
-        .lastOrNull { highlight -> offset in highlight.start until highlight.end }
-
-private fun AnnotatedString.Builder.addBackground(
-    highlight: HighlightRecord,
-    length: Int,
-) {
-    val start = highlight.start.coerceIn(minimumValue = 0, maximumValue = length)
-    val end = highlight.end.coerceIn(minimumValue = start, maximumValue = length)
-
-    addStyle(
-        style = SpanStyle(background = NovelHighlightColor.fromIndex(highlight.color).background()),
-        start = start,
-        end = end,
-    )
-}
+        .topmostAt(offset)

@@ -7,6 +7,27 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Cloudflare and log-in errors in the manga and novel readers offer Open in WebView, and the chapter
+  loads again once when you come back. Novel plugin log-ins kept in the site's web storage are saved
+  when the WebView closes.
+
+- Settings > Advanced > Clear WebView data, after a confirmation.
+
+- Local works have Read as book or Read as comic in the Details menu. The choice is locked, so the
+  startup repair leaves it alone.
+
+- Browse and global search mark results whose title is already in your library from another source,
+  when Show duplicates is on.
+
+- Launcher shortcuts for recently read works and recently used sources, following the Shortcuts
+  settings. J2K's shortcut and search intents (Library, Recents, Updates, History, Browse,
+  Extensions, Downloads, a work, a source, global search from the system or shared text) open the
+  right screen, on a cold start too.
+
+- Recents and Browse have J2K's ⋮ menu (Incognito mode, Settings, Statistics, About, Help). About
+  shows the build time on release and nightly builds, and Extension stores shows how many stores are
+  set up.
+
 - Browse has a Migration entry, as in J2K. It lists the sources that hold library works with their
   counts, sorted alphabetically, by most entries or with missing sources first. A source opens its
   works to migrate one, and All migrates every work of that source.
@@ -767,6 +788,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Hide entries already in library also applies to global search.
+
+- Browse's menu no longer has its own Settings entry; Settings is in the shared menu.
+
 - The reader says when a site wants a Cloudflare check or a log-in, instead of a generic source
   error.
 
@@ -791,6 +816,9 @@ All notable changes to Tachi are recorded here. The format follows
   into the General settings screen.
 
 ### Fixed
+
+- Images in exported EPUBs get safe file names, so names with spaces or symbols no longer break the
+  book.
 
 - Local EPUB books added to the library as manga before the earlier fix move to the novels when the
   app starts. They open in the novel reader and keep their chapters, read marks, history, tracking
@@ -853,6 +881,14 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- The app no longer adds the novel plugins module a second time for debug builds.
+
+- CI sets `TACHI_BUILD_TIME` for release and nightly builds; debug builds leave it empty so they
+  stay cacheable.
+
+- Deep links go through a pure intent-to-route mapping with unit tests; Local reads an exported EPUB
+  back in a test.
 
 - No database migration: two new queries change a stored work's kind in place, moving its categories
   to novel categories with the same name.

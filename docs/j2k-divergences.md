@@ -2869,6 +2869,40 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: also by `cf-mitigated: challenge`; a 401 shows as a log-in error with Open in WebView.
 - **Risk**: a 401 that is not a log-in shows the WebView action needlessly.
 
+### D-218 Read as book or comic for every Local work
+
+- **J2K**: offers the switch only for EPUBs.
+- **Tachi**: offers it for any Local work and locks the choice; merged works cannot switch.
+- **Risk**: a comic folder set to book opens empty in the novel reader.
+
+### D-219 Duplicate badge and global search hiding
+
+- **J2K**: a small colored dot, lowercased titles of any kind; global search always shows library
+  works.
+- **Tachi**: a labeled badge with a TalkBack label, the find-duplicates title rule with the same
+  kind; Hide entries already in library also hides them in global search.
+- **Risk**: users who used global search to find library works no longer see them there.
+
+### D-220 Clear WebView data asks first
+
+- **J2K**: clears at once and also deletes the `app_webview` folder.
+- **Tachi**: asks first and clears cookies and web storage only.
+- **Risk**: cached WebView files stay.
+
+### D-221 Shortcuts by key and refresh on open
+
+- **J2K**: work shortcuts use the database id, show covers and source icons, refresh after updates,
+  and can open the next chapter.
+- **Tachi**: keyed by source and path, app icons, refreshed when the app opens; the next-chapter
+  option is not wired.
+- **Risk**: shortcuts can be stale until the app opens.
+
+### D-222 Overflow and build time
+
+- **J2K**: the store count covers extension stores only; every build shows a build time.
+- **Tachi**: the count includes novel plugin stores; debug builds show no build time.
+- **Risk**: none.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

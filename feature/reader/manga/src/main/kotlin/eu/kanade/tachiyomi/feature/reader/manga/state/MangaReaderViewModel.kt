@@ -80,6 +80,9 @@ class MangaReaderViewModel(
             currentLut = { _state.value.lut },
             onEvent = ::onEvent,
         )
+
+    private val pageActions =
+        PageActionRunner(key = key, services = services, scope = viewModelScope, onEvent = ::onEvent)
     private val preloader =
         NextChapterPreloader(
             key = key,
@@ -93,6 +96,7 @@ class MangaReaderViewModel(
         openSession()
     }
 
+    @Suppress("CyclomaticComplexMethod") // One flat branch per event; each family has its own handler.
     fun onEvent(event: MangaReaderEvent) {
         val before = _state.value
 
@@ -152,6 +156,10 @@ class MangaReaderViewModel(
 
             is MangaReaderRetryEvent -> {
                 webViewRetry.handle(event = event, hasError = before.error != null, reload = ::reload)
+            }
+
+            is MangaReaderPageEvent -> {
+                pageActions.handle(before = before, event = event, chapter = session?.currentChapter)
             }
 
             MangaReaderEvent.Loading,

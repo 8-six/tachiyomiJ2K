@@ -37,6 +37,7 @@ data class MangaReaderUiState(
     val lut: ReaderLut? = null,
     /** Why the last chosen LUT file was rejected, shown in the filter settings until another is chosen. */
     val lutProblem: CubeLutProblem? = null,
+    val pageActions: PageActionsState = PageActionsState(),
 ) {
     val bitmap: ImageBitmap?
         get() = pageImages[currentPage]
@@ -155,6 +156,10 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             reduceViewer(event)
         }
 
+        is MangaReaderPageEvent -> {
+            reducePageAction(event)
+        }
+
         is MangaReaderEvent.VisiblePagesChanged,
         is MangaReaderEvent.PagePrefetchRequested,
         is MangaReaderEvent.Tapped,
@@ -181,6 +186,8 @@ private fun MangaReaderUiState.loading(): MangaReaderUiState =
         nextTransition = null,
         move = null,
         widePages = emptySet(),
+        // The page indices of the sheet and the cover question belong to the chapter that is closing.
+        pageActions = pageActions.copy(sheet = null, coverPage = null),
     )
 
 private fun MangaReaderUiState.reduceViewer(event: MangaReaderViewerEvent): MangaReaderUiState =

@@ -27,6 +27,7 @@ internal fun TestScope.readerServices(
     tracking: TrackProgressSync = NoTracking,
     downloads: ReaderDownloads = RecordingReaderDownloads(),
     luts: ReaderLutFiles = FakeReaderLutFiles(),
+    pageExport: ReaderPageExport = RecordingPageExport(),
 ): MangaReaderServices =
     MangaReaderServices(
         library = library,
@@ -37,6 +38,7 @@ internal fun TestScope.readerServices(
         tracking = tracking,
         downloads = downloads,
         luts = luts,
+        pageExport = pageExport,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 

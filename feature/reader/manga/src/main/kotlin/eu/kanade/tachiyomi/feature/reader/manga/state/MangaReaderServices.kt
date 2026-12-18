@@ -24,5 +24,6 @@ data class MangaReaderServices(
     val tracking: TrackProgressSync,
     val downloads: ReaderDownloads,
     val luts: ReaderLutFiles,
+    val pageExport: ReaderPageExport,
     @param:MangaReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

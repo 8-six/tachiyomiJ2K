@@ -16,14 +16,16 @@ import kotlin.math.abs
 /**
  * Pinch zoom, panning while zoomed and double tap zoom for one paged item. One finger on an unzoomed page, or a pan
  * that hits the page edge, is left to the pager so swipes still turn pages. Single taps go to [onTap] as fractions of
- * the item, because this detector consumes them before the reader's own tap handler.
+ * the item, and long presses to [onLongPress], because this detector consumes them before the reader's own handler.
  */
 internal fun Modifier.pageZoom(
     zoom: PageZoomState,
     onTap: (x: Float, y: Float) -> Unit,
+    onLongPress: () -> Unit,
 ): Modifier =
     pointerInput(zoom) {
         detectTapGestures(
+            onLongPress = { onLongPress() },
             onDoubleTap = { offset ->
                 zoom.toggle(x = offset.x, y = offset.y, width = size.width.toFloat(), height = size.height.toFloat())
             },

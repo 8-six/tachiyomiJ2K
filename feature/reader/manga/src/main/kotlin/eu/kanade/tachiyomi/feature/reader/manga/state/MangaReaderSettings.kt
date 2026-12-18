@@ -68,6 +68,8 @@ data class MangaReaderSettings(
     val flashDurationMillis: Int = DEFAULT_FLASH_MILLIS,
     val flashPageInterval: Int = 1,
     val flashColor: FlashColor = FlashColor.BLACK,
+    /** `reader_long_tap`: a long press opens the page actions even while the menu is hidden. */
+    val isLongTapEnabled: Boolean = true,
 ) {
     companion object {
         /** Reads SharedPreferences, so call it off the main thread. */
@@ -123,6 +125,7 @@ data class MangaReaderSettings(
                 flashDurationMillis = preferences.flashDurationMillis().get(),
                 flashPageInterval = preferences.flashPageInterval().get(),
                 flashColor = preferences.flashColor().get(),
+                isLongTapEnabled = preferences.readWithLongTap().get(),
             )
     }
 }

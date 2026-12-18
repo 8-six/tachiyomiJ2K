@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.state.LongPressedPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageZoomState
@@ -145,8 +146,13 @@ private fun ViewerPageContent(
 ) {
     val zoom = remember { PageZoomState() }
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val currentItem by rememberUpdatedState(page)
     val zoomModifier =
-        Modifier.fillMaxSize().pageZoom(zoom = zoom) { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) }
+        Modifier.fillMaxSize().pageZoom(
+            zoom = zoom,
+            onTap = { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) },
+            onLongPress = { currentOnEvent(MangaReaderEvent.PageLongPressed(LongPressedPages.from(currentItem))) },
+        )
 
     val drawing =
         PageDrawing(

@@ -56,6 +56,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MangaPagedViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
+import eu.kanade.tachiyomi.feature.reader.manga.components.PageActionsHost
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
@@ -184,6 +185,8 @@ fun MangaReaderContent(
                 onEvent = onEvent,
             )
         }
+
+        PageActionsHost(state = state.pageActions, onEvent = onEvent, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 

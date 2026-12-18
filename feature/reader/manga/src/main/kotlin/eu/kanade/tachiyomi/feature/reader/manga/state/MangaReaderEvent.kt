@@ -144,4 +144,33 @@ sealed interface MangaReaderEvent {
 
     /** The reader is shown again, as when the user comes back from the WebView. */
     data object Resumed : MangaReaderRetryEvent
+
+    /** A long press on a page, while the menu shows or `reader_long_tap` is on, opens the page actions. */
+    data class PageLongPressed(
+        val pages: LongPressedPages,
+    ) : MangaReaderPageEvent
+
+    data class PageActionChosen(
+        val action: PageAction,
+    ) : MangaReaderPageEvent
+
+    data object PageActionsDismissed : MangaReaderPageEvent
+
+    /** The user answered yes to using the page as the cover. */
+    data object CoverConfirmed : MangaReaderPageEvent
+
+    data object CoverPromptDismissed : MangaReaderPageEvent
+
+    data class PageActionFinished(
+        val message: PageActionMessage,
+    ) : MangaReaderPageEvent
+
+    data object PageActionMessageShown : MangaReaderPageEvent
+
+    data class PageShareReady(
+        val share: PageShare,
+    ) : MangaReaderPageEvent
+
+    /** The share sheet opened, or no app could take the page. */
+    data object PageShareHandled : MangaReaderPageEvent
 }

@@ -8,7 +8,19 @@ enum class ReaderBackground {
     THEME,
     ;
 
+    /** The ARGB colour J2K fills behind two joined pages: its reader gray, black, or white for every other choice. */
+    val joinColor: Int
+        get() =
+            when (this) {
+                BLACK -> BLACK_ARGB
+                GRAY -> GRAY_ARGB
+                WHITE, THEME -> WHITE_ARGB
+            }
+
     companion object {
+        private const val BLACK_ARGB = 0xFF000000.toInt()
+        private const val GRAY_ARGB = 0xFF202125.toInt()
+        private const val WHITE_ARGB = 0xFFFFFFFF.toInt()
         private const val PREF_GRAY = 4
 
         fun fromPreference(value: Int): ReaderBackground =

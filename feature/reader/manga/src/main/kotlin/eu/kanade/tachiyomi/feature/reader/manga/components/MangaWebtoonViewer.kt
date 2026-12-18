@@ -84,6 +84,7 @@ internal fun MangaWebtoonViewer(
     val ratios = remember { mutableStateMapOf<ViewerPage, Float>() }
     val hideOnScroll = rememberMenuHidingScroll(state = state, onEvent = onEvent)
     val zoomScroll = rememberStripZoomScroll(zoom)
+    val onLongPress = rememberStripLongPressHandler(state, onEvent)
     val isCropped = state.isStripBorderCropped
     val drawing =
         remember(pageColorFilter, isCropped) {
@@ -120,6 +121,7 @@ internal fun MangaWebtoonViewer(
                     Modifier
                         .fillMaxSize()
                         .stripZoomLayer(zoom)
+                        .stripLongPress(listState = listState, onLongPress = onLongPress)
                         .nestedScroll(zoomScroll)
                         .nestedScroll(hideOnScroll)
                         .testTag(MANGA_READER_STRIP_TAG),

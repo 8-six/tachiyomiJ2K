@@ -17,5 +17,6 @@ dependencies {
 
     implementation(libs.junrar)
 
+    testImplementation(projects.core.novel)
     testImplementation(libs.kotlinx.coroutines.test)
 }

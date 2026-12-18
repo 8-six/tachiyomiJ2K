@@ -20,6 +20,7 @@ object NovelEpubWriter {
 
     private const val XML_DECLARATION = """<?xml version="1.0" encoding="UTF-8"?>"""
     private const val XHTML_MEDIA_TYPE = "application/xhtml+xml"
+    private val UNSAFE_NAME = Regex("[^A-Za-z0-9._-]")
 
     private val CONTAINER =
         listOf(
@@ -98,12 +99,14 @@ object NovelEpubWriter {
                 val number = index + 1
                 val body =
                     chapterBody(chapter) { name, resource ->
-                        val href = "images/c${number}_$name"
+                        // A saved file name may hold spaces or characters unsafe in a zip path or an href.
+                        val safeName = name.replace(UNSAFE_NAME, "_")
+                        val href = "images/c${number}_$safeName"
 
                         zip.bytes("OEBPS/$href", resource.bytes)
                         manifest +=
                             Triple(
-                                first = "c${number}_${name.replace(Regex("[^A-Za-z0-9_-]"), "_")}",
+                                first = "c${number}_${safeName.replace(oldChar = '.', newChar = '_')}",
                                 second = href,
                                 third = resource.mediaType,
                             )

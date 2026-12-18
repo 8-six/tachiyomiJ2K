@@ -16,4 +16,5 @@ internal fun idleSettingsAdvancedViewModel(preferences: Preferences): SettingsAd
                 override suspend fun clear(): Int = 0
             },
         libraryRefresh = { true },
+        crashLogs = { null },
     )

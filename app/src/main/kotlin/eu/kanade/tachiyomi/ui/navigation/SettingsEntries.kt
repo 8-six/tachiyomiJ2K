@@ -57,10 +57,12 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             advanced = advanced,
             onAdvancedEvent = advancedViewModel::onEvent,
             onClearDatabase = { backStack.add(ClearDatabaseRoute) },
+            onDebugInfo = { backStack.add(DebugInfoRoute) },
         )
     }
 
     clearDatabaseEntry(graph = graph, onBack = onBack)
+    debugEntries(graph = graph, backStack = backStack, onBack = onBack)
 
     entry<DuplicatesRoute> {
         DuplicatesScreen(

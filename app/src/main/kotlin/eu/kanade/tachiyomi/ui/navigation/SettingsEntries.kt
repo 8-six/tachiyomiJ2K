@@ -28,6 +28,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
             highlightKey = route.highlightKey,
+            onEditCategories = { backStack.add(CategoriesRoute()) },
             tracking = { modifier ->
                 TrackersScreen(
                     viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },

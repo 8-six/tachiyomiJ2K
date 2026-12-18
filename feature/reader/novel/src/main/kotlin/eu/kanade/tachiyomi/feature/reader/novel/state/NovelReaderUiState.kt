@@ -46,6 +46,9 @@ data class NovelReaderUiState(
 }
 
 fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
+    reduced(event).withContentsHeadings(before = this)
+
+private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiState =
     when (event) {
         NovelReaderEvent.Loading -> {
             loading()

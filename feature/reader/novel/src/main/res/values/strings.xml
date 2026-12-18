@@ -83,6 +83,8 @@
     <string name="novel_reader_search_count">%1$d/%2$d</string>
     <string name="novel_reader_search_none">No matches</string>
     <string name="novel_reader_contents">Contents</string>
+    <!-- %1$d: position of the chapter in the contents, for a chapter that has no name. -->
+    <string name="novel_reader_contents_chapter">Chapter %1$d</string>
     <string name="novel_reader_highlights">Highlights and notes</string>
     <string name="novel_reader_highlights_empty">Long press the text to highlight it or add a note.</string>
     <string name="novel_reader_export_markdown">Export as Markdown</string>

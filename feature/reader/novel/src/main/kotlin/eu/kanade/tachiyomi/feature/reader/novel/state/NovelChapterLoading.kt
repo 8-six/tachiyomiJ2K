@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 private const val TAG = "NovelReader"
+private const val FILE_SCHEME = "file://"
 
 /**
  * The chapter as the reader shows it: the HTML of [content] parsed into a document when there is HTML, else the flat
@@ -55,9 +56,30 @@ internal fun Chapter.toNovelText(
             text = document.text,
             document = document.copy(offsets = NovelOffsetMap(legacy = content.text, current = document.text)),
             imageSources = sources.toMap(),
+            imageSizes = imageSizes(document = document, sources = sources),
         )
     }
 }
+
+/**
+ * The size of each image of [document]: read from the header of a local copy, else as its HTML declares it. Reads
+ * files, so it runs with the parsing, off the main thread.
+ */
+internal fun imageSizes(
+    document: NovelChapterDocument,
+    sources: Map<ResourceKey, String>,
+): Map<ResourceKey, NovelImageSize> =
+    buildMap {
+        sources.forEach { (key, source) ->
+            val local = source.takeIf { uri -> uri.startsWith(FILE_SCHEME) }?.removePrefix(FILE_SCHEME)
+            val box = document.resources[key]?.size
+            val width = box?.width
+            val height = box?.height
+            val declared = if (width != null && height != null) NovelImageSize(width = width, height = height) else null
+
+            (local?.let(NovelImageBounds::read) ?: declared)?.let { size -> put(key, size) }
+        }
+    }
 
 /**
  * Loads [chapter] and parses its HTML on [dispatcher], off the main thread. [highlights] whose passage the parsed

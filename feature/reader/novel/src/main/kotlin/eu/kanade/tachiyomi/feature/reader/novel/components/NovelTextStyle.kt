@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.em
@@ -68,6 +69,14 @@ internal fun NovelReaderSettings.textStyle(
         fontFamily = fontFamily ?: font.family(),
         fontSize = textSize.sp,
         lineHeight = (lineHeightTenths / TENTHS).em,
+        // Per line, so a line holding an illustration, a table or a big heading grows instead of drawing over its
+        // neighbours; plain lines still get exactly the chosen height.
+        lineHeightStyle =
+            LineHeightStyle(
+                alignment = LineHeightStyle.Alignment.Proportional,
+                trim = LineHeightStyle.Trim.Both,
+                mode = LineHeightStyle.Mode.PerLine,
+            ),
         letterSpacing = (letterSpacing / HUNDREDTHS).em,
         textAlign = alignment.textAlign(),
         textIndent = TextIndent(firstLine = (indentTenths / TENTHS).em),

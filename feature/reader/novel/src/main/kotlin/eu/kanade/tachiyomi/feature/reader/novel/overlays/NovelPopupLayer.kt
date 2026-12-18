@@ -1,8 +1,5 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -10,13 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
 
@@ -43,18 +35,7 @@ internal fun NovelPopupLayer(
         }
 
         is NovelPopup.Image -> {
-            Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-                AsyncImage(
-                    model = popup.source,
-                    contentDescription = popup.description,
-                    contentScale = ContentScale.Fit,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black)
-                            .clickable(onClickLabel = stringResource(R.string.novel_reader_close), onClick = onDismiss),
-                )
-            }
+            NovelImageViewer(source = popup.source, description = popup.description, onDismiss = onDismiss)
         }
     }
 }

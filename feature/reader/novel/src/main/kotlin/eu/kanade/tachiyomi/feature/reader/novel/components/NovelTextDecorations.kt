@@ -43,10 +43,10 @@ internal fun decoratedText(
     accent: Color,
 ): AnnotatedString =
     buildAnnotatedString {
-        append(text)
-
         // A document parsed from other text than the one shown would put its styles on the wrong letters.
         val shownDocument = document?.takeIf { parsed -> parsed.text == text }
+
+        append(text.withoutTableBreaks(shownDocument))
 
         if (shownDocument != null) addDocumentStyles(document = shownDocument, linkColor = accent)
     }

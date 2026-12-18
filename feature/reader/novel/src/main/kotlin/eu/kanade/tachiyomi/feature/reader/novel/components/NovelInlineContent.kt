@@ -11,77 +11,99 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.isSpecified
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.novel.text.NovelSpan
 import eu.kanade.tachiyomi.core.novel.text.NovelStyle
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImageSize
 import eu.kanade.tachiyomi.feature.reader.novel.state.chapterSpans
 import eu.kanade.tachiyomi.feature.reader.novel.state.imagesByOffset
 
-// Images keep no size in the chapter, so each gets the line's width and a common illustration shape.
-private const val IMAGE_HEIGHT_RATIO = 1.4f
+const val NOVEL_IMAGE_TAG = "novel_image"
+
+// An image of unknown size gets the line's width and a common illustration shape.
+private const val DEFAULT_HEIGHT_RATIO = 1.4f
+
+// No image is taller than most of the window, so the paged mode can still show it on one page.
+private const val MAX_HEIGHT_SHARE = 0.85f
 private const val RUBY_SIZE = 0.5f
-private val DEFAULT_FONT_SIZE = 16.sp
 
 /**
- * One placeholder a line wide for each illustration of [chapter], drawn with Coil from its source. An image without a
- * source keeps its place but stays empty, so offsets and pages do not move when it fails.
+ * One placeholder a line wide for each illustration of [chapter], drawn with Coil from its source at the size of the
+ * placeholder, so the decoded bitmap is never larger than what the screen shows. An image of known size keeps its
+ * shape, and its own width when that is narrower than the line, read as density-independent pixels like CSS pixels.
+ * An image without a source keeps its place but stays empty, so offsets and pages do not move when it fails.
  */
 @Composable
 internal fun rememberInlineImages(
     chapter: NovelChapterText,
-    style: TextStyle,
-    horizontalMargin: Dp,
+    lineWidth: Int,
 ): Map<String, InlineTextContent> {
     val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text } ?: return emptyMap()
     val density = LocalDensity.current
-    val windowWidth = LocalWindowInfo.current.containerSize.width
-    val fontSize = if (style.fontSize.isSpecified) style.fontSize else DEFAULT_FONT_SIZE
-    val fontPx = with(density) { fontSize.toPx() }
-    val widthEm = ((windowWidth - with(density) { horizontalMargin.toPx() } * 2) / fontPx).coerceAtLeast(1f)
+    val maxHeight = LocalWindowInfo.current.containerSize.height * MAX_HEIGHT_SHARE
 
-    return remember(document, chapter.imageSources, widthEm) {
+    return remember(document, chapter.imageSources, chapter.imageSizes, lineWidth, maxHeight, density) {
         document
             .imagesByOffset()
             .entries
             .associate { (offset, image) ->
+                val size = chapter.imageSizes[image.resource]
+                val height =
+                    size.shownHeight(lineWidth = lineWidth.toFloat(), maxHeight = maxHeight, density = density.density)
+
                 imageContentId(offset) to
                     InlineTextContent(
                         placeholder =
-                            Placeholder(
-                                width = widthEm.em,
-                                height = (widthEm * IMAGE_HEIGHT_RATIO).em,
-                                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
-                            ),
+                            with(density) {
+                                Placeholder(
+                                    width = lineWidth.toSp(),
+                                    height = height.toSp(),
+                                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+                                )
+                            },
                     ) {
                         AsyncImage(
                             model = chapter.imageSources[image.resource],
                             contentDescription = image.alt,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().testTag(NOVEL_IMAGE_TAG),
                         )
                     }
             }
     }
 }
 
-/** The ruby spans of [chapter], whose annotations [rubyAnnotations] draws. */
-internal fun rubySpans(chapter: NovelChapterText): List<NovelSpan> =
-    chapter.document
-        ?.takeIf { parsed -> parsed.text == chapter.text }
-        ?.chapterSpans()
-        .orEmpty()
+/** The height in pixels an image of this size takes in a line [lineWidth] pixels wide. */
+internal fun NovelImageSize?.shownHeight(
+    lineWidth: Float,
+    maxHeight: Float,
+    density: Float,
+): Float {
+    val width = if (this == null) lineWidth else minOf(a = lineWidth, b = width * density)
+    val ratio = if (this == null) DEFAULT_HEIGHT_RATIO else height.toFloat() / this.width
+
+    return (width * ratio).coerceIn(minimumValue = 1f, maximumValue = maxHeight.coerceAtLeast(1f))
+}
+
+/** The ruby spans of [chapter] outside its tables, whose annotations [rubyAnnotations] draws. */
+internal fun rubySpans(chapter: NovelChapterText): List<NovelSpan> {
+    val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text } ?: return emptyList()
+    // A table's text sits under its grid placeholder, where the chapter layout has no line to draw above.
+    val tables = document.gridTables().map { table -> table.start until table.start + table.length }
+
+    return document
+        .chapterSpans()
         .filter { span -> span.style == NovelStyle.RUBY && !span.value.isNullOrBlank() }
+        .filter { span -> tables.none { table -> span.start in table } }
+}
 
 /**
  * Draws each annotation of [rubies] at half the text size, centred above its base text in the space the line height

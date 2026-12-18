@@ -29,7 +29,8 @@ internal fun imageContentId(offset: Int): String = "$IMAGE_ID_PREFIX$offset"
 
 /**
  * Draws the document's inline styles, headings, quotes and links over [document]'s text (table headers come bold from
- * the parser), and marks each image character for its inline content. Nothing is inserted, so offsets stay the same.
+ * the parser), and marks each image character and each table's characters for their inline content. Nothing is
+ * inserted, so offsets stay the same.
  */
 internal fun AnnotatedString.Builder.addDocumentStyles(
     document: NovelChapterDocument,
@@ -56,6 +57,15 @@ internal fun AnnotatedString.Builder.addDocumentStyles(
         span.style.spanStyle(value = span.value, linkColor = linkColor)?.let { style ->
             add(style = style, start = span.start, end = span.end)
         }
+    }
+
+    document.gridTables().forEach { table ->
+        addStringAnnotation(
+            tag = INLINE_CONTENT_TAG,
+            annotation = tableContentId(table.start),
+            start = table.start,
+            end = minOf(a = table.start + table.length, b = length),
+        )
     }
 
     document.imagesByOffset().keys.forEach { offset ->

@@ -288,6 +288,11 @@ class ForbiddenContentTest(TreeTest):
 
         self.assertEqual(2, len([problem for problem in self.problems() if "absolute Windows path" in problem]))
 
+    def test_grep_patterns_are_not_windows_paths(self) -> None:
+        self.write("AGENTS.md", 'grep -n "^e' + ':\\|FAILED" log\n')
+
+        self.assertClean()
+
     def test_web_urls_and_relative_paths_pass(self) -> None:
         self.write("AGENTS.md", "See https://example.com/home/x and build/tmp/out and https://a.b/c:/d.\n")
 

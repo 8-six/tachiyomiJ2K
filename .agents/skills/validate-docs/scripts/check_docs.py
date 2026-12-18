@@ -99,7 +99,8 @@ HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 
 UNIX_PATH = re.compile(r"(?<![A-Za-z0-9_.\-])/(?:home|Users|mnt|tmp)/")
-WINDOWS_PATH = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:[\\/](?![\\/])")
+# A drive letter after "^" or before "|" is a grep pattern such as ^e:\|, not a path.
+WINDOWS_PATH = re.compile(r"(?<![A-Za-z0-9^])[A-Za-z]:[\\/](?![\\/|])")
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d]|\.\d)")
 # Built from octets so this file does not hold the addresses it rejects.
 LOCAL_NETWORKS = tuple(

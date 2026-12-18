@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.data.browse
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.local.LocalKindLocks
+import eu.kanade.tachiyomi.data.local.lockAwareLocalSource
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
@@ -21,10 +23,11 @@ class AppSourceCatalogs(
     private val registry: SourceRegistry,
     private val plugins: NovelPluginManager,
     localRoots: LocalRoots,
+    locks: LocalKindLocks,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SourceCatalogs {
     private val localSource by lazy {
-        LocalSource(roots = localRoots, ioDispatcher = ioDispatcher)
+        lockAwareLocalSource(roots = localRoots, ioDispatcher = ioDispatcher, locks = locks)
     }
 
     override fun catalog(sourceId: Long): SourceCatalog? {

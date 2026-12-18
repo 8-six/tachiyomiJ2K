@@ -37,7 +37,11 @@ class EntryViewModel(
         EntryListActions(key = key, settings = editing.chapterSettings, preferences = services.preferences)
     private val favorites =
         EntryFavorites(editing = editing, categories = services.categories, preferences = services.preferences)
+    private val epubActions = EntryEpubActions(key = key, export = services.epub)
     private var downloadsJob: Job? = null
+
+    // Read once per open: whether Local's files are EPUB books does not change while the page shows.
+    private var isLocalEpub: Boolean? = null
     private var watchedPaths: Set<String>? = null
 
     // Read once per open and after each edit: the cover's bytes stay out of the reload after every chapter action.
@@ -85,12 +89,8 @@ class EntryViewModel(
                 refresh()
             }
 
-            EntryWorkEvent.Shared -> {
-                workLink(isShare = true)
-            }
-
-            EntryWorkEvent.OpenedInBrowser -> {
-                workLink(isShare = false)
+            EntryWorkEvent.Shared, EntryWorkEvent.OpenedInBrowser -> {
+                workLink(isShare = event == EntryWorkEvent.Shared)
             }
 
             EntryWorkEvent.LinkHandled -> {
@@ -118,6 +118,10 @@ class EntryViewModel(
 
             is EntryWorkEvent.CoverAccentRead -> {
                 onEvent(EntryHeaderEvent.CoverAccentRead(event.accent))
+            }
+
+            is EntryEpubEvent -> {
+                onEpubEvent(event)
             }
         }
     }
@@ -226,7 +230,47 @@ class EntryViewModel(
             hasCategories = services.categories.getLibraryCategories(kind).isNotEmpty(),
             isCoverThemed = preferences.themeMangaDetails().get(),
             isShowingImages = preferences.renderDescriptionImages().get(),
+            isLocalEpub = localEpub(),
         )
+    }
+
+    private suspend fun localEpub(): Boolean =
+        isLocalEpub ?: (key.sourceId == LOCAL_SOURCE_ID && services.localFiles.isEpub(key)).also { read ->
+            isLocalEpub = read
+        }
+
+    private fun onEpubEvent(event: EntryEpubEvent) {
+        when (event) {
+            EntryEpubEvent.Opened -> openEpubExport()
+            is EntryEpubEvent.TargetPicked -> exportEpub(event.uri)
+        }
+    }
+
+    private fun openEpubExport() {
+        val request = epubActions.request(_state.value)
+
+        _state.update { state ->
+            if (request == null) {
+                state.copy(message = EntryMessage.EpubNothingToExport)
+            } else {
+                state.copy(epubRequest = request)
+            }
+        }
+    }
+
+    // The request leaves the state as soon as the file creator answers, so a recomposition never opens it twice.
+    private fun exportEpub(uri: String?) {
+        val request = _state.value.epubRequest ?: return
+
+        _state.update { state -> state.copy(epubRequest = null, isExportingEpub = uri != null) }
+
+        if (uri == null) return
+
+        viewModelScope.launch {
+            val message = epubActions.run(request = request, target = uri)
+
+            _state.update { state -> state.copy(isExportingEpub = false, message = message) }
+        }
     }
 
     private fun refresh() {

@@ -158,4 +158,17 @@
     <string name="entry_merge_failed">These entries can\'t be merged. Pick an entry of the same type from another source.</string>
     <string name="entry_read_as_book">Read as book</string>
     <string name="entry_read_as_comic">Read as comic</string>
+    <string name="entry_export_epub">Export as EPUB</string>
+    <string name="entry_epub_exporting">Exporting EPUB…</string>
+    <string name="entry_epub_nothing">No downloaded chapters to export</string>
+    <string name="entry_epub_failed">Could not export EPUB</string>
+    <string name="entry_epub_failed_reason">Could not export EPUB: %1$s</string>
+    <plurals name="entry_epub_exported">
+        <item quantity="one">Exported %d chapter as EPUB</item>
+        <item quantity="other">Exported %d chapters as EPUB</item>
+    </plurals>
+    <plurals name="entry_epub_skipped">
+        <item quantity="one">%d chapter was not downloaded and was skipped</item>
+        <item quantity="other">%d chapters were not downloaded and were skipped</item>
+    </plurals>
 </resources>

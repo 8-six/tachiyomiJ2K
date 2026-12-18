@@ -153,4 +153,19 @@
     <string name="entry_merge_failed">Essas entradas não podem ser mescladas. Escolha uma entrada do mesmo tipo em outra fonte.</string>
     <string name="entry_read_as_book">Ler como livro</string>
     <string name="entry_read_as_comic">Ler como quadrinho</string>
+    <string name="entry_export_epub">Exportar como EPUB</string>
+    <string name="entry_epub_exporting">Exportando EPUB…</string>
+    <string name="entry_epub_nothing">Nenhum capítulo baixado para exportar</string>
+    <string name="entry_epub_failed">Não foi possível exportar o EPUB</string>
+    <string name="entry_epub_failed_reason">Não foi possível exportar o EPUB: %1$s</string>
+    <plurals name="entry_epub_exported">
+        <item quantity="one">%d capítulo exportado como EPUB</item>
+        <item quantity="many">%d capítulos exportados como EPUB</item>
+        <item quantity="other">%d capítulos exportados como EPUB</item>
+    </plurals>
+    <plurals name="entry_epub_skipped">
+        <item quantity="one">%d capítulo não estava baixado e foi pulado</item>
+        <item quantity="many">%d capítulos não estavam baixados e foram pulados</item>
+        <item quantity="other">%d capítulos não estavam baixados e foram pulados</item>
+    </plurals>
 </resources>

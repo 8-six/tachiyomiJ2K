@@ -21,8 +21,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 internal class EntryFixture(
     private val scope: TestScope,
     driver: JdbcSqliteDriver,
+    sourceId: Long,
 ) {
-    val key = WorkKey(sourceId = 1L, path = "/blue")
+    val key = WorkKey(sourceId = sourceId, path = "/blue")
     val database = TachiDatabase(driver)
     val queries = database.libraryQueries
     val dispatcher = StandardTestDispatcher(scope.testScheduler)
@@ -36,6 +37,8 @@ internal class EntryFixture(
     val tracking = FakeTrackProgressSync()
     val source = FakeUpdateSource()
     val files = mutableMapOf<String, CoverFile>()
+    val epub = FakeEntryEpubExport()
+    var isLocalEpub = false
 
     private val workId: Long
 
@@ -145,6 +148,8 @@ internal class EntryFixture(
                                 chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
                             ),
                         tracking = tracking,
+                        epub = epub,
+                        localFiles = { isLocalEpub },
                     ),
             )
 
@@ -156,9 +161,10 @@ internal class EntryFixture(
 
 internal suspend fun withFixture(
     scope: TestScope,
+    sourceId: Long = 1L,
     block: suspend EntryFixture.() -> Unit,
 ) {
     JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
-        EntryFixture(scope = scope, driver = driver).block()
+        EntryFixture(scope = scope, driver = driver, sourceId = sourceId).block()
     }
 }

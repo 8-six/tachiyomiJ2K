@@ -17,4 +17,6 @@ data class EntryServices(
     val links: EntryLinks,
     val refresher: EntryRefresher,
     val tracking: TrackProgressSync,
+    val epub: EntryEpubExport,
+    val localFiles: EntryLocalFiles,
 )

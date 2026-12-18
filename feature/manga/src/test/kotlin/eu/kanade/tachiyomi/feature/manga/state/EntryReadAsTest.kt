@@ -19,13 +19,38 @@ class EntryReadAsTest {
     val main = MainDispatcherExtension()
 
     @Test
-    fun `the menu offers the other kind for a local work only`() {
-        val local = EntryUiState(header = EntryHeader(isLocal = true))
+    fun `the menu offers the other kind for a local EPUB work only`() {
+        val local = EntryUiState(header = EntryHeader(isLocal = true, isLocalEpub = true))
 
         assertEquals(MediaKind.NOVEL, local.readAsTarget)
         assertEquals(MediaKind.MANGA, local.copy(kind = MediaKind.NOVEL).readAsTarget)
+        assertNull(EntryUiState(header = EntryHeader(isLocal = true)).readAsTarget)
         assertNull(EntryUiState().readAsTarget)
     }
+
+    @Test
+    fun `the page asks Local whether the work is an EPUB, and other sources never`() =
+        runTest(main.testDispatcher) {
+            withFixture(this, sourceId = 0L) {
+                isLocalEpub = true
+                markInitialized()
+
+                assertEquals(MediaKind.NOVEL, viewModel().state.value.readAsTarget)
+            }
+
+            withFixture(this, sourceId = 0L) {
+                markInitialized()
+
+                assertNull(viewModel().state.value.readAsTarget)
+            }
+
+            withFixture(this) {
+                isLocalEpub = true
+                markInitialized()
+
+                assertNull(viewModel().state.value.readAsTarget)
+            }
+        }
 
     @Test
     fun `reading as a book stores the work as a novel and locks the choice`() =

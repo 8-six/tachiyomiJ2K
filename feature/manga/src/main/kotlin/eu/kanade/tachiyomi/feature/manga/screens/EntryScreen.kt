@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -180,17 +182,21 @@ private fun EntryScaffold(
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
+    EntryEpubExportEffect(request = state.epubRequest, onWorkEvent = actions.onWorkEvent)
 
     Scaffold(
         modifier = modifier,
         topBar = {
-            EntryBar(
-                state = state,
-                isTitleShown = isTitleShown || state.isLoading || state.isMissing,
-                actions = actions,
-                onFilter = { isListSheetOpen = true },
-                onScanlators = { isScanlatorDialogOpen = true },
-            )
+            Column {
+                EntryBar(
+                    state = state,
+                    isTitleShown = isTitleShown || state.isLoading || state.isMissing,
+                    actions = actions,
+                    onFilter = { isListSheetOpen = true },
+                    onScanlators = { isScanlatorDialogOpen = true },
+                )
+                EpubExportProgress(isExporting = state.isExportingEpub)
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = { EntryFloatingAction(state = state, actions = actions) },

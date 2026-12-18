@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.core.data.WorkMetadata
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 
-private const val LOCAL_SOURCE_ID = 0L
+internal const val LOCAL_SOURCE_ID = 0L
 
 /** What the header needs beside the stored metadata: the user's edits, the source and the settings. */
 internal data class HeaderInputs(
@@ -16,6 +16,7 @@ internal data class HeaderInputs(
     val hasCategories: Boolean,
     val isCoverThemed: Boolean,
     val isShowingImages: Boolean,
+    val isLocalEpub: Boolean = false,
 )
 
 /** J2K's header with the user's edits over the source's values, as its `Manga` getters apply custom info. */
@@ -39,6 +40,7 @@ internal fun buildHeader(
             DescriptionParser
                 .parse(raw = custom?.description ?: metadata.description, withImages = inputs.isShowingImages),
         isLocal = key.sourceId == LOCAL_SOURCE_ID,
+        isLocalEpub = key.sourceId == LOCAL_SOURCE_ID && inputs.isLocalEpub,
         hasCategories = inputs.hasCategories,
         isCoverThemed = inputs.isCoverThemed,
     )

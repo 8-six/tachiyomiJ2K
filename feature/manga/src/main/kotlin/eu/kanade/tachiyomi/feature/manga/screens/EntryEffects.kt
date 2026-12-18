@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -12,9 +14,12 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubRequest
 import eu.kanade.tachiyomi.feature.manga.state.EntryLink
 import eu.kanade.tachiyomi.feature.manga.state.EntryMessage
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -65,7 +70,64 @@ private fun messageText(message: EntryMessage): String =
         EntryMessage.RemovedFromLibrary -> {
             stringResource(R.string.entry_removed_from_library)
         }
+
+        is EntryMessage.EpubExported -> {
+            epubExportedText(message)
+        }
+
+        EntryMessage.EpubNothingToExport -> {
+            stringResource(R.string.entry_epub_nothing)
+        }
+
+        is EntryMessage.EpubExportFailed -> {
+            message.reason?.let { reason -> stringResource(R.string.entry_epub_failed_reason, reason) }
+                ?: stringResource(R.string.entry_epub_failed)
+        }
     }
+
+@Composable
+@ReadOnlyComposable
+private fun epubExportedText(message: EntryMessage.EpubExported): String {
+    val exported =
+        pluralStringResource(id = R.plurals.entry_epub_exported, count = message.chapters, message.chapters)
+
+    return if (message.skipped > 0) {
+        exported + ". " +
+            pluralStringResource(id = R.plurals.entry_epub_skipped, count = message.skipped, message.skipped)
+    } else {
+        exported
+    }
+}
+
+/**
+ * Opens the system's file creator for [request], named "<title>.epub" as J2K names its exports, and reports the picked
+ * document, or null when the user backs out or no app can create one.
+ */
+@Composable
+internal fun EntryEpubExportEffect(
+    request: EntryEpubRequest?,
+    onWorkEvent: (EntryWorkEvent) -> Unit,
+) {
+    val report by rememberUpdatedState(onWorkEvent)
+    val creator =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(EPUB_MIME)) { uri ->
+            report(EntryEpubEvent.TargetPicked(uri?.toString()))
+        }
+
+    DisposableEffect(request) {
+        if (request != null) {
+            try {
+                creator.launch(request.fileName)
+            } catch (_: ActivityNotFoundException) {
+                report(EntryEpubEvent.TargetPicked(null))
+            }
+        }
+
+        onDispose {}
+    }
+}
+
+private const val EPUB_MIME = "application/epub+zip"
 
 // Share goes through the system sheet; the work's page opens in the app's WebView when the app passes one, other
 // links in the browser the user picked as default.

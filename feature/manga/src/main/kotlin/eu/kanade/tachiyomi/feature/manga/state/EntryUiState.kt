@@ -28,6 +28,9 @@ data class EntryUiState(
     val source: EntrySource? = null,
     val downloads: Map<String, EntryChapterDownload> = emptyMap(),
     val selection: EntrySelection = EntrySelection(),
+    /** Set while the file creator is to open for an EPUB export. */
+    val epubRequest: EntryEpubRequest? = null,
+    val isExportingEpub: Boolean = false,
 )
 
 @Suppress("CyclomaticComplexMethod") // One flat branch per event; each family has its own reducer.
@@ -100,16 +103,23 @@ private fun EntryUiState.reduceHeader(event: EntryHeaderEvent): EntryUiState =
     }
 
 /**
- * The kind J2K's "Read as" menu entry offers: the other kind, for a Local work only. Local EPUBs can be read as a
- * book or as a comic; a merge keeps one kind, and the data layer refuses it.
+ * The kind J2K's "Read as" menu entry offers: the other kind, for a Local EPUB work only. Local EPUBs can be read as
+ * a book or as a comic; a merge keeps one kind, and the data layer refuses it.
  */
 val EntryUiState.readAsTarget: MediaKind?
     get() =
         when {
-            !header.isLocal -> null
+            !header.isLocalEpub -> null
             kind == MediaKind.NOVEL -> MediaKind.MANGA
             else -> MediaKind.NOVEL
         }
+
+/** "Export as EPUB" shows for a novel with a downloaded chapter, while no export runs. */
+val EntryUiState.isEpubExportable: Boolean
+    get() =
+        kind == MediaKind.NOVEL &&
+            !isExportingEpub &&
+            chapters.any { row -> row.download?.status == EntryDownloadStatus.DOWNLOADED }
 
 /** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
 val EntryUiState.themeAccent: Int?

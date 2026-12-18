@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.data.library.update
 
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.local.LocalKindLocks
+import eu.kanade.tachiyomi.data.local.lockAwareLocalSource
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
@@ -24,10 +26,12 @@ import kotlinx.coroutines.withContext
 class SourceLibraryUpdateSource(
     private val registry: SourceRegistry,
     localRoots: LocalRoots,
+    locks: LocalKindLocks,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : LibraryUpdateSource {
+    // A locked work keeps its kind on each rescan: a book read as a comic gets its files as chapters, not sections.
     private val localSource by lazy {
-        LocalSource(roots = localRoots, ioDispatcher = ioDispatcher)
+        lockAwareLocalSource(roots = localRoots, ioDispatcher = ioDispatcher, locks = locks)
     }
 
     override fun isAvailable(sourceId: Long): Boolean = sourceId == LocalSource.ID || registry.get(sourceId) != null

@@ -29,6 +29,7 @@ class SourceLibraryUpdateSourceTest {
         SourceLibraryUpdateSource(
             registry = registry,
             localRoots = LocalRoots { emptyList() },
+            locks = { null },
             ioDispatcher = UnconfinedTestDispatcher(),
         )
     private val key = WorkKey(sourceId = SOURCE_ID, path = "/manga/1")

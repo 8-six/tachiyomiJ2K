@@ -27,8 +27,10 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.isEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.readAsTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,9 +61,7 @@ internal fun EntryTopBar(
             }
 
             OverflowMenu(
-                isLoaded = isLoaded,
-                readAs = state.readAsTarget.takeIf { isLoaded },
-                hasScanlators = state.scanlators.order.size > 1,
+                state = state.takeIf { isLoaded },
                 actions = actions,
                 onScanlators = onScanlators,
             )
@@ -84,11 +84,10 @@ private fun FilterButton(
     }
 }
 
+// [state] is null until the work loads; only migrate and merge show then.
 @Composable
 private fun OverflowMenu(
-    isLoaded: Boolean,
-    readAs: MediaKind?,
-    hasScanlators: Boolean,
+    state: EntryUiState?,
     actions: EntryActions,
     onScanlators: () -> Unit,
 ) {
@@ -106,15 +105,9 @@ private fun OverflowMenu(
         )
 
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            if (isLoaded) {
-                MenuEntry(R.string.entry_refresh) { pick { actions.onWorkEvent(EntryWorkEvent.Refreshed) } }
-
-                if (hasScanlators) {
-                    MenuEntry(R.string.entry_scanlators) { pick(onScanlators) }
-                }
-
-                readAs?.let { kind ->
-                    ReadAsEntry(kind) { pick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) } }
+            state?.let { loaded ->
+                WorkEntries(state = loaded, onEvent = { event -> pick { actions.onWorkEvent(event) } }) {
+                    pick(onScanlators)
                 }
             }
 
@@ -126,6 +119,27 @@ private fun OverflowMenu(
 
             MenuEntry(R.string.entry_migrate) { pick(actions.onMigrate) }
         }
+    }
+}
+
+@Composable
+private fun WorkEntries(
+    state: EntryUiState,
+    onEvent: (EntryWorkEvent) -> Unit,
+    onScanlators: () -> Unit,
+) {
+    MenuEntry(R.string.entry_refresh) { onEvent(EntryWorkEvent.Refreshed) }
+
+    if (state.scanlators.order.size > 1) {
+        MenuEntry(R.string.entry_scanlators, onScanlators)
+    }
+
+    state.readAsTarget?.let { kind ->
+        ReadAsEntry(kind) { onEvent(EntryWorkEvent.ReadAs(kind)) }
+    }
+
+    if (state.isEpubExportable) {
+        MenuEntry(R.string.entry_export_epub) { onEvent(EntryEpubEvent.Opened) }
     }
 }
 

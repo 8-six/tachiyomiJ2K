@@ -113,6 +113,7 @@ dependencies {
     implementation(projects.core.download)
     implementation(projects.core.extension)
     implementation(projects.core.network)
+    implementation(projects.core.novel)
     implementation(projects.core.ui)
     implementation(projects.core.preferences)
     implementation(projects.feature.browse)

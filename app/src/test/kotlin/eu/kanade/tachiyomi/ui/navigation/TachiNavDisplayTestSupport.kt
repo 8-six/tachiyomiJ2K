@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.feature.manga.state.CoverFile
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloads
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
 import eu.kanade.tachiyomi.feature.manga.state.EntryRefresher
@@ -171,6 +172,8 @@ internal fun graphWithLibrary(
                             chapterSync = SourceChapterSync(database = database, ioDispatcher = dispatcher),
                         ),
                     tracking = FakeTrackProgressSync(),
+                    epub = { _, _, _ -> EntryEpubResult.NothingToExport },
+                    localFiles = { false },
                 ),
         )
 

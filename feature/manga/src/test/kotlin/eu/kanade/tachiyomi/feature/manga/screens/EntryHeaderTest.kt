@@ -58,7 +58,7 @@ class EntryHeaderTest {
 
         composeRule.onNodeWithText("Source not installed").assertExists()
         composeRule.onNodeWithText("No description").assertExists()
-        composeRule.onNodeWithText("Browser").assertDoesNotExist()
+        composeRule.onNodeWithText("WebView").assertDoesNotExist()
         composeRule.onNodeWithText("Share").assertDoesNotExist()
     }
 
@@ -85,7 +85,7 @@ class EntryHeaderTest {
     @Test
     fun `browser, share and the description toggle send their events`() {
         show(headerState())
-        composeRule.onNodeWithText("Browser").performClick()
+        composeRule.onNodeWithText("WebView").performClick()
         composeRule.onNodeWithText("Share").performClick()
         composeRule.onNodeWithTag(ENTRY_DESCRIPTION_TOGGLE_TAG).performClick()
 

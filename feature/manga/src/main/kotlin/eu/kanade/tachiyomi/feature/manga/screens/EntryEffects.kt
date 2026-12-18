@@ -67,17 +67,25 @@ private fun messageText(message: EntryMessage): String =
         }
     }
 
-// Share goes through the system sheet; open uses the browser the user picked as default.
+// Share goes through the system sheet; the work's page opens in the app's WebView when the app passes one, other
+// links in the browser the user picked as default.
 @Composable
 internal fun EntryLinkEffect(
     link: EntryLink?,
     onWorkEvent: (EntryWorkEvent) -> Unit,
+    onOpenWebView: ((url: String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val report by rememberUpdatedState(onWorkEvent)
+    val openWebView by rememberUpdatedState(onOpenWebView)
 
     DisposableEffect(link) {
-        if (link != null) {
+        val webView = openWebView.takeIf { link?.isWebView == true }
+
+        if (link != null && webView != null) {
+            webView(link.url)
+            report(EntryWorkEvent.LinkHandled)
+        } else if (link != null) {
             val intent =
                 if (link.isShare) {
                     Intent.createChooser(

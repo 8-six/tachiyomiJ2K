@@ -258,7 +258,7 @@ class EntryViewModel(
 
     private fun workLink(isShare: Boolean) {
         viewModelScope.launch {
-            onEvent(linkEvent(url = services.links.workUrl(key), isShare = isShare))
+            onEvent(linkEvent(url = services.links.workUrl(key), isShare = isShare, isWebView = !isShare))
         }
     }
 

@@ -204,9 +204,10 @@ internal class EntryChapterActions(
 internal fun linkEvent(
     url: String?,
     isShare: Boolean,
+    isWebView: Boolean = false,
 ): EntryEvent =
     if (url.isNullOrBlank()) {
         EntryEvent.MessageRaised(EntryMessage.LinkUnavailable)
     } else {
-        EntryEvent.LinkReady(EntryLink(url = url, isShare = isShare))
+        EntryEvent.LinkReady(EntryLink(url = url, isShare = isShare, isWebView = isWebView))
     }

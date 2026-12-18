@@ -104,7 +104,7 @@
     <string name="entry_color_pink">Pink</string>
     <string name="entry_in_library">In library</string>
     <string name="entry_edit_categories">Edit categories</string>
-    <string name="entry_browser">Browser</string>
+    <string name="entry_browser">WebView</string>
     <!-- %1$s: the title of the entry the cover belongs to. -->
     <string name="entry_cover_of">Cover of %1$s</string>
     <string name="entry_cover_open">Open cover</string>

@@ -83,6 +83,9 @@ internal fun EntryDestination(
         tracking = tracking,
         onSuggestionOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
         merge = merge,
+        onOpenWebView = { url ->
+            backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
+        },
     )
 
     if (isMergedSourcesOpen) {

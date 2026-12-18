@@ -87,6 +87,7 @@ fun EntryScreen(
     tracking: EntryTracking? = null,
     onSuggestionOpen: (WorkKey) -> Unit = {},
     merge: EntryMerge? = null,
+    onOpenWebView: ((url: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val suggestions by suggestionsViewModel.state.collectAsStateWithLifecycle()
@@ -122,6 +123,7 @@ fun EntryScreen(
                 onSearch,
                 tracking,
                 merge,
+                onOpenWebView,
             ) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
@@ -137,6 +139,7 @@ fun EntryScreen(
                     onSuggestionsEvent = suggestionsViewModel::onEvent,
                     tracking = tracking,
                     merge = merge,
+                    onOpenWebView = onOpenWebView,
                 )
             },
         modifier = modifier,
@@ -176,7 +179,7 @@ private fun EntryScaffold(
     val isTitleShown by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
-    EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent)
+    EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
 
     Scaffold(
         modifier = modifier,

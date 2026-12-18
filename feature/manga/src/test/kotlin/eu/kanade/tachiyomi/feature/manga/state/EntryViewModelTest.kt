@@ -189,6 +189,16 @@ class EntryViewModelTest {
 
                 assertEquals(EntryLink(url = "https://example.org/blue", isShare = true), viewModel.state.value.link)
 
+                // The work's own page opens in the WebView, as J2K's header button does.
+                viewModel.onWorkEvent(EntryWorkEvent.LinkHandled)
+                viewModel.onWorkEvent(EntryWorkEvent.OpenedInBrowser)
+                advanceUntilIdle()
+
+                assertEquals(
+                    EntryLink(url = "https://example.org/blue", isShare = false, isWebView = true),
+                    viewModel.state.value.link,
+                )
+
                 viewModel.onWorkEvent(EntryWorkEvent.LinkHandled)
                 viewModel.onChapterEvent(EntryChapterEvent.OpenedInBrowser("/1"))
                 advanceUntilIdle()

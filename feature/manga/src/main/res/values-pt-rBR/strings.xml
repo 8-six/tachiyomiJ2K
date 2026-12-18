@@ -96,7 +96,7 @@
     <string name="entry_color_pink">Rosa</string>
     <string name="entry_in_library">Na biblioteca</string>
     <string name="entry_edit_categories">Editar categorias</string>
-    <string name="entry_browser">Navegador</string>
+    <string name="entry_browser">WebView</string>
     <string name="entry_cover_of">Capa de %1$s</string>
     <string name="entry_cover_open">Abrir capa</string>
     <string name="entry_close">Fechar</string>

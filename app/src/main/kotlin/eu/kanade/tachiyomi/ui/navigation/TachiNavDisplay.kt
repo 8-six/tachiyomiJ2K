@@ -349,6 +349,7 @@ private fun EntryProviderScope<NavKey>.detailEntries(
     }
 
     migrationEntry(graph = graph, backStack = backStack)
+    webViewEntry(graph = graph, backStack = backStack)
 
     entry<NovelReaderRoute> { route ->
         NovelReaderScreen(

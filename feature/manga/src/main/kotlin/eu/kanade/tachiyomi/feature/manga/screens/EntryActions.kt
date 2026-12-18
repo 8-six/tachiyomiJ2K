@@ -27,4 +27,6 @@ data class EntryActions(
     val tracking: EntryTracking? = null,
     /** The merge menu entry, hidden while null. */
     val merge: EntryMerge? = null,
+    /** Opens the work's page in the app's WebView; without it the page opens in the browser. */
+    val onOpenWebView: ((url: String) -> Unit)? = null,
 )

@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.novel.plugins.NovelNetworkPolicy
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginMeta
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
+import eu.kanade.tachiyomi.novel.plugins.NovelReaderScript
 import eu.kanade.tachiyomi.novel.plugins.NovelRuntimePool
 import eu.kanade.tachiyomi.novel.plugins.NovelWebviewFetcher
 import kotlinx.coroutines.CancellationException
@@ -51,6 +52,13 @@ class NovelPluginManager(
     private val _installed = MutableStateFlow(emptyList<InstalledNovelPlugin>())
     val installed: StateFlow<List<InstalledNovelPlugin>> = _installed.asStateFlow()
     private val pool = NovelRuntimePool(dispatcher = defaultDispatcher) { pluginId -> createContext(pluginId) }
+    private val scriptRunner = NovelReaderScript(bytecode)
+    private val chapterScript =
+        NovelChapterScript(
+            script = { pluginId -> withContext(ioDispatcher) { store.readerScript(pluginId) } },
+            transform = { html, script -> scriptRunner.transform(html = html, script = script) },
+            logger = logger,
+        )
 
     /** Reloads the store and replaces the registered sources of changed or removed plugins. */
     suspend fun reloadInstalled() {
@@ -73,15 +81,16 @@ class NovelPluginManager(
                 .getOrElse { error -> return Result.failure(error) }
 
         val icon = downloadIcon(entry)
+        val script = downloadReaderScript(entry)
 
-        return installPlugin(entry = entry, code = code, icon = icon)
+        return installPlugin(entry = entry, code = code, icon = icon, readerScript = script)
     }
 
     /** Validates [code], saves the plugin files and registers its source. */
     suspend fun install(
         entry: NovelPluginEntry,
         code: String,
-    ): Result<InstalledNovelPlugin> = installPlugin(entry = entry, code = code, icon = null)
+    ): Result<InstalledNovelPlugin> = installPlugin(entry = entry, code = code, icon = null, readerScript = null)
 
     /** Removes the plugin, its storage, bytecode cache and source. Returns whether it was installed. */
     suspend fun uninstall(pluginId: String): Boolean =
@@ -119,6 +128,7 @@ class NovelPluginManager(
         entry: NovelPluginEntry,
         code: String,
         icon: ByteArray?,
+        readerScript: String?,
     ): Result<InstalledNovelPlugin> =
         try {
             require(entry.id.isNotBlank()) { "Plugin id must not be blank" }
@@ -130,7 +140,10 @@ class NovelPluginManager(
                 val meta = loadMeta(entry = entry, code = code)
 
                 pool.invalidate(entry.id)
-                withContext(ioDispatcher) { store.save(entry = entry, meta = meta, code = code, icon = icon) }
+                withContext(ioDispatcher) {
+                    store.save(entry = entry, meta = meta, code = code, icon = icon, readerScript = readerScript)
+                }
+
                 reloadLocked()
                 val plugin =
                     _installed.value.firstOrNull { installed -> installed.id == entry.id }
@@ -168,7 +181,13 @@ class NovelPluginManager(
         for (plugin in plugins) {
             if (previous[plugin.id] == plugin) continue
 
-            val source = NovelPluginSource(meta = plugin.meta, lang = plugin.entry.language, pool = pool)
+            val source =
+                NovelPluginSource(
+                    meta = plugin.meta,
+                    lang = plugin.entry.language,
+                    pool = pool,
+                    chapterScript = chapterScript,
+                )
 
             registry.replace(ownerId(plugin.id), listOf(source))
         }
@@ -224,6 +243,30 @@ class NovelPluginManager(
         ).apply {
             this.site = site
         }
+
+    // The customJS is optional: a failed download installs the plugin without it.
+    private suspend fun downloadReaderScript(entry: NovelPluginEntry): String? {
+        val url =
+            entry.customJS
+                ?.trim()
+                ?.toHttpUrlOrNull()
+                ?.takeIf { candidate -> networkPolicy.allows(candidate) }
+
+        if (url == null) return null
+
+        val script = downloadText(url = url.toString(), maxBytes = MAX_READER_SCRIPT_BYTES, what = "Reader script")
+        val error = script.exceptionOrNull()
+
+        if (error != null) {
+            logger.log(
+                pluginId = entry.id,
+                level = "w",
+                message = "Could not download the reader script: ${error.message ?: error::class.simpleName}",
+            )
+        }
+
+        return script.getOrNull()
+    }
 
     private suspend fun downloadIcon(entry: NovelPluginEntry): ByteArray? {
         val url =
@@ -338,6 +381,7 @@ class NovelPluginManager(
         const val MAX_PLUGIN_CODE_CHARS = 4 shl 20
         const val MAX_PLUGIN_ID_CHARS = 256
         const val MAX_ICON_BYTES = 1L shl 20
+        const val MAX_READER_SCRIPT_BYTES = 256L shl 10
         const val OWNER_PREFIX = "lnreader:"
 
         fun ownerId(pluginId: String): String = OWNER_PREFIX + pluginId

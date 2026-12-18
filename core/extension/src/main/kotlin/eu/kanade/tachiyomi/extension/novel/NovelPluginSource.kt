@@ -30,8 +30,8 @@ import java.util.Locale
  * [getPageList] returns one page that carries the chapter path.
  *
  * The plugin's filters are [getFilterList]: a search with an empty query browses with them, as LNReader does, and a
- * search with a query ignores them, since LNReader's `searchNovels` takes none. Not mapped to [Source]: plugin
- * settings, `resolveUrl`, and the reader script and CSS of the plugin.
+ * search with a query ignores them, since LNReader's `searchNovels` takes none. [chapterScript] runs the plugin's
+ * reader script on each chapter. Not mapped to [Source]: plugin settings, `resolveUrl`, and the plugin's CSS.
  *
  * [lang] is an ISO language code. The plugin metadata has none: the host reads it from the repository index.
  */
@@ -40,6 +40,7 @@ class NovelPluginSource(
     private val meta: NovelPluginMeta,
     override val lang: String,
     private val pool: NovelRuntimePool,
+    private val chapterScript: NovelChapterScript? = null,
 ) : Source,
     NovelTextSource {
     override val id: Long = sourceIdOf(meta.id)
@@ -91,7 +92,11 @@ class NovelPluginSource(
 
     override suspend fun getPageList(chapter: SChapter): List<Page> = listOf(Page(0, chapter.url))
 
-    override suspend fun getChapterText(chapter: SChapter): String = withPlugin { api -> api.parseChapter(chapter.url) }
+    override suspend fun getChapterText(chapter: SChapter): String {
+        val html = withPlugin { api -> api.parseChapter(chapter.url) }
+
+        return chapterScript?.apply(pluginId = meta.id, html = html) ?: html
+    }
 
     private suspend fun <T> withPlugin(block: suspend (NovelPluginApi) -> T): T =
         pool.use(meta.id) { context -> block(NovelPluginApi { method, args -> context.call(method, args) }) }

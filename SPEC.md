@@ -677,10 +677,10 @@ Referência: `master:ui/setting/*` e `feat/novel-support:ui/setting/*` (Reader c
   dados do WebView/cookies; a seção Firebase do J2K não entra (Analytics/Crashlytics excluídos).
 - **Avançado:** segundo plano/bateria (`disable_batt_opt`, `pref_dont_kill_my_app`), dados (limpar
   cache de capítulos/capas/notificações/downloads, `clean_downloaded_chapters`, histórico de itens
-  fora da biblioteca `clear_database`), rede (`clear_cookies`, `doh_provider`, `flaresolverr_*` com
-  teste de conexão, `default_user_agent`), atualização de metadados da biblioteca/tracking
-  (`refresh_lib_meta`, `refresh_teacking_meta` do J2K), importar banco J2K (`LegacyImportDialog`
-  manual), telas de debug (informações, workers, schema de backup) e `dump_crash_logs`.
+  fora da biblioteca `clear_database`), rede (`clear_cookies`, `doh_provider`, `default_user_agent`;
+  sem FlareSolverr), atualização de metadados da biblioteca/tracking (`refresh_lib_meta`,
+  `refresh_teacking_meta` do J2K), importar banco J2K (`LegacyImportDialog` manual), telas de debug
+  (informações, workers, schema de backup) e `dump_crash_logs`.
 - **Sobre:** versão/build, verificar atualizações, links do fork, traduções/ajuda, licenças open
   source, créditos; na fase F.
 
@@ -772,6 +772,9 @@ Referência: `master:ui/webview/WebViewActivity.kt`, `master:ui/webview/BaseWebV
 
 ### 4.15 Telas de debug/avançado
 
+- FlareSolverr foi retirado a pedido do owner (interceptor, ajustes e chaves `flaresolverr_*`); não
+  volta (D-238).
+
 - **Debug info:** versão, ABI, banco, contagens, fonte atual, últimos logs/arquivos; ações de debug
   do J2K adaptadas para Metro (sem service locator em classes de UI; ViewModel expõe comandos).
 - **Worker info:** lista de workers agendados (extensões, biblioteca, backup, updater, downloads),
@@ -825,9 +828,9 @@ Referência: `master:ui/webview/WebViewActivity.kt`, `master:ui/webview/BaseWebV
     original; `:core:novel` concentra documento/parser/EPUB/destaques/estilos e
     `:feature:reader:novel` consome; `:source-novel-plugins` fornece páginas/texto e mantém os
     limites de tamanho, timeout/cancelamento da D-68 e a regra R8 `kotlin.UByteArray`.
-- Contrato de rede: mantém o já entregue em D-68 (cliente OkHttp/DoH/FlareSolverr do app, timeout e
-  cancelamento do host, corpo binário preservado, respostas inválidas/vazias como erro tipado, nunca
-  capítulo vazio publicado no cache).
+- Contrato de rede: mantém o já entregue em D-68 (cliente OkHttp/DoH do app, timeout e cancelamento
+  do host, corpo binário preservado, respostas inválidas/vazias como erro tipado, nunca capítulo
+  vazio publicado no cache).
 
 ### 5.4 Trackers
 
@@ -847,18 +850,18 @@ Referência: `master:ui/webview/WebViewActivity.kt`, `master:ui/webview/BaseWebV
 - Endpoints, payloads, mapeamentos de status/score/datas, User-Agents do fork, renovação de token e
   limites são portados dos arquivos `data/track/<serviço>/*` de `master`/`feat/novel-support`; cada
   cliente tem testes MockWebServer com fixtures gravadas e teste de erro/401/timeout/cancelamento.
-  Rede do tracker usa o `NetworkHelper` do app (DoH/FlareSolverr quando aplicável); `supportsNovels`
-  e `search(query, novel)` seguem a branch novel.
+  Rede do tracker usa o `NetworkHelper` do app (DoH quando aplicável); `supportsNovels` e
+  `search(query, novel)` seguem a branch novel.
 
 ### 5.5 Updater e rede
 
 - Updater: API GitHub de `8-six/tachiyomiJ2K`, parsing de releases/assets como
   `AppUpdateChecker`/`GithubRelease`; downloads para cache do app e instalação via
   PackageInstaller/notification; sem telemetria. Usa cliente OkHttp do app.
-- Rede geral: mantém `core:network` (OkHttp, DoH, FlareSolverr de D-66) e adiciona validação de
-  origem/cookies para WebView; todo I/O fora da main thread; timeouts/cancelamento propagados;
-  respostas limitadas; erros mapeados para mensagens do usuário. Configuração de rede (DoH,
-  FlareSolverr, limpar dados) exposta em Configurações → Avançado.
+- Rede geral: mantém `core:network` (OkHttp, DoH) e adiciona validação de origem/cookies para
+  WebView; todo I/O fora da main thread; timeouts/cancelamento propagados; respostas limitadas;
+  erros mapeados para mensagens do usuário. Configuração de rede (DoH, limpar dados) exposta em
+  Configurações → Avançado.
 
 ## 6. Lógica de domínio
 
@@ -1166,10 +1169,10 @@ nova.
   ausente cai no fallback padrão.
 - Chaves de aparência (`light_theme`, `dark_theme`, `night_mode`, `pref_theme_dark_amoled_key`,
   `ui_*`, `use_large_toolbar`), leitura mangá (`pref_*`/`reader_*` de `PreferenceKeys`),
-  biblioteca/navegação, rede (`doh_provider`, `flaresolverr_*`, `default_user_agent`) e privadas
-  usam os nomes/defaults do J2K; as listas completas são os arquivos de referência. A lista de
-  idiomas em Geral usa o widget transitório `language` (`isPersistent = false`); o valor persistido
-  é `app_language`, lido por `PreferencesHelper.appLanguage()`.
+  biblioteca/navegação, rede (`doh_provider`, `default_user_agent`) e privadas usam os
+  nomes/defaults do J2K; as listas completas são os arquivos de referência. A lista de idiomas em
+  Geral usa o widget transitório `language` (`isPersistent = false`); o valor persistido é
+  `app_language`, lido por `PreferencesHelper.appLanguage()`.
 
 ### 9.3 Backup e formatos
 
@@ -1312,9 +1315,8 @@ documentação: `CHANGELOG.md` em `Unreleased` (Added/Changed/Fixed/Technical),
   de CSS/JS/regras do usuário, fases de recursos offline/a11y ainda não codificadas na branch) —
   registrar como spec futura se o owner pedir.
 - Traduções para os outros 73 locales; apenas inglês e pt-BR.
-- Validação real com contas de tracker/Cloudflare/FlareSolverr e aparelho A54: opcional; testes
-  automatizados usam fixtures e servidores falsos. Ativar releases/CI de release fica fora desta
-  migração.
+- Validação real com contas de tracker/Cloudflare e aparelho A54: opcional; testes automatizados
+  usam fixtures e servidores falsos. Ativar releases/CI de release fica fora desta migração.
 - Fontes externas/arquivos de exemplo privados: usar fixtures sintéticos e fontes/plugins públicos;
   nunca dados reais.
 

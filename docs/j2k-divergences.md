@@ -2944,6 +2944,67 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: shows the version, the build type and the short commit.
 - **Risk**: none.
 
+### D-229 Series shortcut when everything is read
+
+- **J2K**: J2K opens the next chapter.
+- **Tachi**: Opens Details when every chapter is read, and back returns to Details.
+- **Risk**: None.
+
+### D-230 Database export
+
+- **J2K**: exports the raw file.
+- **Tachi**: Copies the database without the novel plugin storage and without `VACUUM INTO`.
+- **Risk**: None for users.
+
+### D-231 Crash logs
+
+- **J2K**: writes logs to a file.
+- **Tachi**: Redacts personal data and hands the log to the share sheet.
+- **Risk**: None.
+
+### D-232 Orphaned sources in migration
+
+- **J2K**: marks missing sources.
+- **Tachi**: Never marks novel plugins as orphaned.
+- **Risk**: None.
+
+### D-233 Webtoon zoom
+
+- **J2K**: has double-tap quick scale.
+- **Tachi**: Has pinch and double-tap zoom, no quick scale.
+- **Risk**: One gesture fewer.
+
+### D-234 Sharpen and LUT
+
+- **J2K**: not present.
+- **Tachi**: Sharpen and LUT need Android 13 (AGSL); the LUT is imported from the reader sheet.
+- **Risk**: Older phones do not show them.
+
+### D-235 Set page as cover
+
+- **J2K**: replaces the cover file.
+- **Tachi**: Always saves a custom cover; saved pages go to Pictures/Tachi with a snackbar.
+- **Risk**: None.
+
+### D-236 Extension auto-update
+
+- **J2K**: notifies after updating.
+- **Tachi**: Installs without a notification.
+- **Risk**: One notification fewer.
+
+### D-237 Overlapping novel highlights
+
+- **J2K**: edits the last stored highlight.
+- **Tachi**: A tap edits the innermost, then the newest highlight, so every one stays reachable.
+- **Risk**: None.
+
+### D-238 FlareSolverr
+
+- **J2K**: supports a FlareSolverr server.
+- **Tachi**: Removed at the owner's request, with its settings and keys; old backup values are
+  ignored. Do not bring it back.
+- **Risk**: Sources behind Cloudflare rely on the WebView solver.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

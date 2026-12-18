@@ -7,6 +7,33 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Details' selection bar can export the selected chapters as an EPUB.
+- A series shortcut opens the next unread chapter, or Details when everything is read, and shows the
+  cover.
+- Migration marks sources whose extension is gone as ORPHANED and lists obsolete sources first.
+- Settings > Advanced can export the database through the system file picker, and can share crash
+  logs with personal data removed, debug info and worker info.
+- Settings > Downloads has sliders for simultaneous downloads (1 to 10) and per source (1 to 15) and
+  shows storage use. Extension updates can install on their own.
+- Settings search finds the DoH, user agent, battery optimization and Don't kill my app rows and
+  highlights the row.
+- The webtoon reader can zoom, zoom out wide pages and pinch, and double pages show right-to-left
+  labels.
+- The manga reader has color presets, contrast, sharpen and `.cube` LUTs (sharpen and LUT on Android
+  13 and up).
+- A long press on a page can save it, share it or set it as the cover.
+- The novel reader's paged mode can select text and save highlights and notes. A tap on a highlight
+  edits it.
+- The novel contents shows the heading of chapters named only by a number, a file name or a path.
+- Links to another chapter of the book open that chapter at the linked spot, even when it is not
+  loaded. Tapping an illustration opens a zoomable viewer. Tables are drawn as grids.
+- Novel reader paragraph spacing, per-series rotation, fullscreen, imported .ttf and .otf fonts and
+  saved custom themes.
+- Details shows tracker recommendations and a Related row (sequels, prequels and so on) from AniList
+  and MangaBaka, a suggestions screen and an "In library" badge. The sort sheet can hide the row.
+- Tracker details can reorder the trackers used and the title style, and has a MangaBaka section.
+  "Sync details when adding a tracker" and "Keep details in sync" now work.
+
 - The app checks for its own updates in the background, downloads them with a progress notification
   and installs them. About has "Check for updates" and shows the build's commit, so two builds of
   one version can be told apart.
@@ -857,7 +884,18 @@ All notable changes to Tachi are recorded here. The format follows
 - Replaced the Start screen with the app shell and moved starting-tab and backup import settings
   into the General settings screen.
 
+### Changed
+
+- The tracking sheet follows the tracker order, logged-in trackers first.
+- The paged novel reader keeps up to 12 measured chapters and does not measure them again on reopen
+  or theme change. Changing highlights or the selection no longer lays the chapter out again.
+- Illustrations in novels keep their real proportions and are decoded at the size shown.
+
 ### Fixed
+
+- Overlapping novel highlights show through each other, and a tap edits the innermost one.
+- Novel illustrations no longer draw over the text around them.
+- The novel reader saves J2K's percent left (`pages_left`).
 
 - Works from newer extensions such as MangaDex loaded no details and no chapters: the app now asks
   the source through its newer update call, which those extensions implement.
@@ -930,7 +968,18 @@ All notable changes to Tachi are recorded here. The format follows
   opened the downloaded CBZ chapter from `Page 1 of 2` to `Page 2 of 2` with pages `CBZ Page 1`/`CBZ
   Page 2` and no fatal exception.
 
+### Removed
+
+- FlareSolverr support, at the owner's request: the interceptor, its settings and the
+  `flaresolverr_*` keys. Old values in a backup are ignored.
+
 ### Technical
+
+- `ProgressSnapshot.pagesLeft`, `TrackService.relations` and `TrackingRepository.libraryMediaIds`
+  are new shared contracts; no DB migration. Tracker suggestions are cached on disk for 3 days (300
+  files).
+- Reader orientation and window effects moved to the shared reader module.
+- Tracker detail settings keep J2K's keys and older single choices for backup compatibility.
 
 - CI, nightly and release builds record the commit in the APK, so the updater can compare nightly
   builds by commit.

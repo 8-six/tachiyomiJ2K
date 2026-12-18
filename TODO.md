@@ -28,7 +28,7 @@ tarefas antigas continuam no apêndice, como referência.
 - **Contagem para o owner:** unidades prontas sobre o total (tabela abaixo). As 18 tarefas antigas
   verificadas e as partes antigas já prontas contam como unidades feitas.
 
-## Feito (81 unidades)
+## Feito (96 unidades)
 
 | Unidade | O que cobre                                                                                                                               | Estado                   |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
@@ -95,38 +95,48 @@ tarefas antigas continuam no apêndice, como referência.
 | X3      | Módulo :updater: releases do fork nos canais estável, beta e nightly, APK por ABI e download verificado                                   | pronto                   |
 | S8      | Limpar histórico de obras fora da biblioteca (ClearDatabase do J2K) em Avançado, numa transação só                                        | pronto                   |
 | S6b     | Fontes e trackers faltando antes de restaurar, progresso por obra na notificação, pasta gravável no Android 11+                           | pronto                   |
-| X3b     | Updater no app: checagem em segundo plano, download com notificação, instalação e "Procurar atualizações" no Sobre, que mostra o commit   | integrado, aguardando CI |
-| S5d     | Baixar adiante nos leitores e "Limpar histórico de busca" em Navegar                                                                      | integrado, aguardando CI |
-| N4e     | Abrir no WebView no erro da busca global e no erro de atualização dos Detalhes, com nova tentativa na volta                               | integrado, aguardando CI |
-| S9      | Avançado: DoH e User-Agent chegam ao cliente de rede; grupos Rede e Atividade em segundo plano                                            | integrado, aguardando CI |
-| S8b     | Limpar cache de capítulos com o tamanho, atualizar capas e dados da biblioteca, busca nas configurações                                   | integrado, aguardando CI |
+| X3b     | Updater no app: checagem em segundo plano, download com notificação, instalação e "Procurar atualizações" no Sobre, que mostra o commit   | pronto                   |
+| S5d     | Baixar adiante nos leitores e "Limpar histórico de busca" em Navegar                                                                      | pronto                   |
+| N4e     | Abrir no WebView no erro da busca global e no erro de atualização dos Detalhes, com nova tentativa na volta                               | pronto                   |
+| S9      | Avançado: DoH e User-Agent chegam ao cliente de rede; grupos Rede e Atividade em segundo plano                                            | pronto                   |
+| S8b     | Limpar cache de capítulos com o tamanho, atualizar capas e dados da biblioteca, busca nas configurações                                   | pronto                   |
+| R8c     | Exportar EPUB pela barra de seleção dos Detalhes                                                                                          | integrado, aguardando CI |
+| X2c     | Atalho da obra abre o próximo capítulo não lido (Detalhes quando tudo foi lido) e mostra a capa                                           | integrado, aguardando CI |
+| U2d     | Fontes órfãs e obsoletas marcadas ORPHANED e listadas primeiro na migração                                                                | integrado, aguardando CI |
+| S6c     | Exportar o banco pelo SAF (sem o armazenamento dos plugins)                                                                               | integrado, aguardando CI |
+| S10     | Avançado: copiar logs de falha sem dados pessoais, info de debug e de workers                                                             | integrado, aguardando CI |
+| S5e     | Downloads simultâneos 1 a 10 e 1 a 15, uso de armazenamento e atualização automática de extensões                                         | integrado, aguardando CI |
+| S9b     | Busca das configurações acha DoH, user agent, bateria e Don't kill my app (FlareSolverr retirado a pedido do owner)                       | integrado, aguardando CI |
+| R1c     | Zoom no webtoon, afastar páginas largas, pinça e rótulos de página dupla no RTL                                                           | integrado, aguardando CI |
+| R2b     | Presets de cor, contraste, nitidez e LUT .cube (nitidez e LUT no Android 13+)                                                             | integrado, aguardando CI |
+| R3b     | Toque longo na página: salvar, compartilhar e usar como capa                                                                              | integrado, aguardando CI |
+| R4b     | Seleção e destaques no modo paginado, destaques sobrepostos editáveis, título do capítulo no sumário                                      | integrado, aguardando CI |
+| R5c     | Imagens com proporção real e zoom, links para capítulos fora da janela, tabelas em grade (escrita vertical foi para R5d)                  | integrado, aguardando CI |
+| R6b     | Espaço entre parágrafos, rotação por série, tela cheia, fontes importadas, temas salvos, cache de layout, anônimo e páginas restantes     | integrado, aguardando CI |
+| M1b     | Recomendações dos trackers, obras relacionadas, tela de sugestões, chave no painel de ordem e selo "Na biblioteca"                        | integrado, aguardando CI |
+| T2b     | Ordem dos trackers e dos títulos, seção do MangaBaka e sincronização de detalhes seguindo os ajustes                                      | integrado, aguardando CI |
 
-## Blocos (19 a fazer)
+## Blocos (13 a fazer)
 
-| Bloco | Trilha        | SPEC         | O que fecha                                                                                                                              | Ex-tarefa                   | Estado                |
-| ----- | ------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------- |
-| R1c   | Leitor mangá  | §4.5.1       | Zoom no webtoon e "afastar páginas largas", slider invertido no RTL, baselines escuro/fonte/pt-BR do grupo webtoon                       | C3                          | pendente              |
-| R4b   | Leitor novel  | §4.5.2       | Seleção e destaques no modo paginado; títulos no sumário (depois de R5); destaques sobrepostos                                           | C4                          | pendente              |
-| R2b   | Leitor mangá  | §4.5.1       | Nitidez, LUT `.cube`, presets de cor e contraste                                                                                         | C3                          | pendente              |
-| R3b   | Leitor mangá  | §4.5.1, §6.2 | Salvar e compartilhar página e usar como capa pelo toque longo (precisa de FileProvider no app)                                          | C3                          | pendente              |
-| R5c   | Leitor novel  | §4.5.2       | Imagens de capítulo baixado e EPUB local, links para capítulos fora da janela, zoom de imagem, layout vertical real, tabela em grade     | C4                          | pendente              |
-| R6b   | Leitor novel  | §4.5.2       | Espaçamento de parágrafo, orientação, tela cheia, incógnito, páginas restantes, fontes importadas, cores e temas salvos, cache de layout | C4                          | pendente              |
-| M1b   | Detalhes      | §4.4         | Recomendadas por tracker, relações, tela de sugestões, chave no painel de ordem, marca "na biblioteca"                                   | C2                          | pendente              |
-| T2b   | Trackers      | §4.10, §4.9  | Ordem de trackers e de títulos, seção MangaBaka, sync de metadados usando os ajustes, UI de recomendações (com M1b)                      | E2                          | pendente              |
-| S3b   | Configurações | §4.9         | Linhas que faltam em Leitor: botões inferiores, seekbar vertical, HDR, LUT, salvar páginas separadas                                     | E5b                         | pendente              |
-| S10   | Configurações | §4.15        | Debug, logs e workers                                                                                                                    | E8c                         | pendente              |
-| X1b   | Extras        | §4.11        | Estatísticas detalhadas (por obra, período, gênero e categoria), contagem de baixados, licenças                                          | F1                          | pendente              |
-| R8c   | Conteúdo      | §6.3         | Botão de exportar EPUB na barra de seleção dos Detalhes                                                                                  | R8b                         | pendente              |
-| X2c   | Extras        | §4.14        | Atalho que abre o próximo capítulo da obra                                                                                               | X2b                         | pendente              |
-| U2d   | Paridade UI   | §4.12        | Marca ORPHANED e ordem de obsoletas primeiro na lista de fontes da migração                                                              | U2c                         | pendente              |
-| S6c   | Configurações | §4.9, §6.5   | Exportar o banco pelo SAF                                                                                                                | S6b                         | pendente              |
-| S5e   | Configurações | §4.9         | Downloads simultâneos (sliders), uso de armazenamento e atualização automática de extensões                                              | S5d                         | pendente              |
-| S9b   | Configurações | §4.15        | Linhas do FlareSolverr e entradas de rede e segundo plano na busca das configurações                                                     | S9                          | pendente              |
-| Q1    | Fechamento    | §10          | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                              | F4                          | pendente (por último) |
-| Q2    | Fechamento    | §10.3, §13.3 | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                | F5 e os aparelhos pendentes | pendente (por último) |
+| Bloco | Trilha        | SPEC            | O que fecha                                                                                                                                     | Ex-tarefa                   | Estado                |
+| ----- | ------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------- |
+| S3b   | Configurações | §4.9            | Linhas que faltam em Leitor: botões inferiores, seekbar vertical, HDR, LUT, salvar páginas separadas                                            | E5b                         | pendente              |
+| X1b   | Extras        | §4.11           | Estatísticas detalhadas (por obra, período, gênero e categoria), contagem de baixados, licenças                                                 | F1                          | pendente              |
+| R5d   | Leitor novel  | §4.5.2          | Escrita vertical (vertical-rl) com layout próprio; imagens e tabelas também no modo paginado                                                    | R5c                         | pendente              |
+| K1    | Contrato      | pedido do owner | AGENTS.md novo (até 150 linhas / 8 KiB): Precedência, Comandos do gate, Mapa dos módulos reais, Invariantes, Roteamento, Paradas; sem CLAUDE.md | novo                        | pendente              |
+| K2    | Contrato      | pedido do owner | Skill validate-docs com check_docs.py só de stdlib, modelos (adr, spec, exec-plan) e passo no CI                                                | novo                        | pendente              |
+| K3    | Contrato      | pedido do owner | docs/rules: estilo Kotlin, Compose e M3 Expressive, testes, commits, segurança                                                                  | novo                        | pendente              |
+| K4    | Contrato      | pedido do owner | docs/product-specs: SPEC.md dividido em um arquivo por recurso, sem perder conteúdo                                                             | novo                        | pendente              |
+| K5    | Contrato      | pedido do owner | docs/adr: decisões e divergências do J2K, FlareSolverr fora, escrita vertical                                                                   | novo                        | pendente              |
+| K6    | Contrato      | pedido do owner | docs/exec-plans: TODO e continuação em active, tech-debt.md com a fila dos celulares                                                            | novo                        | pendente              |
+| K7    | Contrato      | pedido do owner | docs/runbooks e docs/references (mapa de módulos, divergências, referência M3) e docs/README                                                    | novo                        | pendente              |
+| K8    | Contrato      | pedido do owner | Skills run-gate, device-test e j2k-parity                                                                                                       | novo                        | pendente              |
+| Q1    | Fechamento    | §10             | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                     | F4                          | pendente (por último) |
+| Q2    | Fechamento    | §10.3, §13.3    | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                       | F5 e os aparelhos pendentes | pendente (por último) |
 
-Próximo lote (5 ajudantes): R8c, X2c, U2d, S6c e S10; depois S5e, S9b, R1c, R2b e R3b. Correções dos
-testes nos celulares ficam numa fila separada até o TODO fechar.
+Próximo lote: S3b, X1b, R5d e o contrato de docs e agentes (K1 a K8); depois Q1 e Q2. Correções dos
+testes nos celulares ficam numa fila separada até o TODO fechar. FlareSolverr foi retirado a pedido
+do owner e não volta (D-238).
 
 ## Detalhe dos blocos
 

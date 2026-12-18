@@ -7,4 +7,7 @@ enum class SettingsAdvancedNotice {
 
     /** The user agent had a character OkHttp refuses in a header; the old value stays. */
     USER_AGENT_INVALID,
+
+    /** The crash log file could not be written, J2K's "Failed to get logs". */
+    LOGS_FAILED,
 }

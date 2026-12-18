@@ -22,6 +22,9 @@ data class SettingsAdvancedUiState(
     val isClearingChapterCache: Boolean = false,
     /** The result to show once: the files deleted, [CHAPTER_CACHE_CLEAR_FAILED], null nothing to show. */
     val clearedCacheFiles: Int? = null,
+    val isDumpingLogs: Boolean = false,
+    /** The content URI of a dumped log to share once; null nothing to share. */
+    val sharedLog: String? = null,
 )
 
 const val SETTINGS_DOH_DISABLED = -1

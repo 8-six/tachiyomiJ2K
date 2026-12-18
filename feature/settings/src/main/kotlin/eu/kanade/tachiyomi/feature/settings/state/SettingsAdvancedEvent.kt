@@ -32,6 +32,15 @@ sealed interface SettingsAdvancedEvent {
 
     data object ChapterCacheResultShown : SettingsAdvancedEvent
 
+    /** J2K's Dump crash logs: writes the log file, then the screen opens the share sheet for it. */
+    data object DumpLogsRequested : SettingsAdvancedEvent
+
+    /** The share sheet for the dumped log opened. */
+    data object LogShared : SettingsAdvancedEvent
+
+    /** The Debug info row; the screen hands it to navigation. */
+    data object DebugInfoOpened : SettingsAdvancedEvent
+
     data class LibraryRefreshRequested(
         val target: LibraryRefreshTarget,
     ) : SettingsAdvancedEvent

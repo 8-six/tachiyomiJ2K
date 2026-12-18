@@ -48,7 +48,7 @@ class SettingsAdvancedContentScreenshotTest {
 
     // Tall enough for every row, with the network rows changed so their values and restore buttons show.
     @Test
-    @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    @Config(qualifiers = "w360dp-h1240dp-xhdpi")
     fun `english dark network rows changed`() {
         capture(
             darkTheme = true,

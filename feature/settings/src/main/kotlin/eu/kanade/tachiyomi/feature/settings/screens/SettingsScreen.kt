@@ -53,6 +53,7 @@ fun SettingsScreen(
     advanced: SettingsAdvancedUiState = SettingsAdvancedUiState(),
     onAdvancedEvent: (SettingsAdvancedEvent) -> Unit = {},
     onClearDatabase: () -> Unit = {},
+    onDebugInfo: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onEvent =
@@ -173,14 +174,12 @@ fun SettingsScreen(
                 modifier = modifier,
                 state = advanced,
                 onEvent = { event ->
-                    // Opening Clear database is navigation, which the app owns; the rest goes to the ViewModel.
-                    if (event ==
-                        SettingsAdvancedEvent.ClearDatabaseOpened
-                    ) {
-                        onClearDatabase()
-                    } else {
-                        onAdvancedEvent(event)
-                    }
+                    routeAdvancedEvent(
+                        event = event,
+                        onAdvancedEvent = onAdvancedEvent,
+                        onClearDatabase = onClearDatabase,
+                        onDebugInfo = onDebugInfo,
+                    )
                 },
             )
         }
@@ -247,5 +246,21 @@ internal fun Context.openNotificationSettings() {
                 .setData(Uri.fromParts("package", packageName, null))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
+    }
+}
+
+// Opening Clear database or Debug info is navigation, which the app owns; the rest goes to the ViewModel.
+private fun routeAdvancedEvent(
+    event: SettingsAdvancedEvent,
+    onAdvancedEvent: (SettingsAdvancedEvent) -> Unit,
+    onClearDatabase: () -> Unit,
+    onDebugInfo: () -> Unit,
+) {
+    if (event == SettingsAdvancedEvent.ClearDatabaseOpened) {
+        onClearDatabase()
+    } else if (event == SettingsAdvancedEvent.DebugInfoOpened) {
+        onDebugInfo()
+    } else {
+        onAdvancedEvent(event)
     }
 }

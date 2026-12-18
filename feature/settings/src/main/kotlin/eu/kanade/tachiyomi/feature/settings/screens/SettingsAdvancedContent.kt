@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ChapterCacheResultEffect
+import eu.kanade.tachiyomi.feature.settings.components.DebugLogShareEffect
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDataRows
+import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDebugRows
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
@@ -61,6 +63,7 @@ fun SettingsAdvancedContent(
                 when (notice) {
                     SettingsAdvancedNotice.RESTART_REQUIRED -> R.string.requires_app_restart
                     SettingsAdvancedNotice.USER_AGENT_INVALID -> R.string.error_user_agent_string_invalid
+                    SettingsAdvancedNotice.LOGS_FAILED -> R.string.failed_to_get_logs
                 }
 
             currentOnEvent(SettingsAdvancedEvent.NoticeShown)
@@ -78,6 +81,7 @@ fun SettingsAdvancedContent(
     }
 
     ChapterCacheResultEffect(clearedFiles = state.clearedCacheFiles, snackbars = snackbars, onEvent = onEvent)
+    DebugLogShareEffect(sharedLog = state.sharedLog, onEvent = onEvent)
 
     Scaffold(
         modifier = modifier,
@@ -96,6 +100,7 @@ fun SettingsAdvancedContent(
                 summaryRes = R.string.settings_import_legacy_summary,
                 onClick = onImportLegacy,
             )
+            SettingsAdvancedDebugRows(state = state, onEvent = onEvent)
             BackgroundActivityRows(onAlreadyOff = { scope.launch { snackbars.showSnackbar(batteryOff) } })
             SettingsCategory(titleRes = R.string.data_management)
             SettingsAdvancedDataRows(state = state, onEvent = onEvent)

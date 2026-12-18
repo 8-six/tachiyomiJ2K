@@ -5,6 +5,7 @@ import android.os.Looper
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -14,6 +15,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+
+private const val LOG_URI = "content://eu.kanade.tachiyomi.files/logs/tachiyomi_crash_logs.txt"
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsAdvancedViewModelTest {
@@ -26,6 +29,8 @@ class SettingsAdvancedViewModelTest {
     private val preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults())
     private val cache = FakeChapterCacheStore()
     private val refreshes = mutableListOf<LibraryRefreshTarget>()
+    private var dumps = 0
+    private val dumpedLog = CompletableDeferred<String?>()
     private val viewModel =
         SettingsAdvancedViewModel(
             preferences = preferences,
@@ -40,7 +45,52 @@ class SettingsAdvancedViewModelTest {
                     refreshes += target
                     true
                 },
+            crashLogs =
+                CrashLogDumper {
+                    dumps += 1
+                    dumpedLog.await()
+                },
         )
+
+    @Test
+    fun `dump crash logs writes the file once and shares it once`() {
+        viewModel.onEvent(SettingsAdvancedEvent.DumpLogsRequested)
+
+        assertTrue(viewModel.state.value.isDumpingLogs)
+
+        viewModel.onEvent(SettingsAdvancedEvent.DumpLogsRequested)
+        dumpedLog.complete(LOG_URI)
+        idle()
+
+        assertEquals(1, dumps)
+        assertFalse(viewModel.state.value.isDumpingLogs)
+        assertEquals(LOG_URI, viewModel.state.value.sharedLog)
+        assertNull(viewModel.state.value.notice)
+
+        viewModel.onEvent(SettingsAdvancedEvent.LogShared)
+
+        assertNull(viewModel.state.value.sharedLog)
+    }
+
+    @Test
+    fun `a log that cannot be written says so and shares nothing`() {
+        dumpedLog.complete(null)
+
+        viewModel.onEvent(SettingsAdvancedEvent.DumpLogsRequested)
+        idle()
+
+        assertNull(viewModel.state.value.sharedLog)
+        assertEquals(SettingsAdvancedNotice.LOGS_FAILED, viewModel.state.value.notice)
+    }
+
+    @Test
+    fun `opening debug info is left to navigation`() {
+        val before = viewModel.state.value
+
+        viewModel.onEvent(SettingsAdvancedEvent.DebugInfoOpened)
+
+        assertEquals(before, viewModel.state.value)
+    }
 
     @Test
     fun `the cache size is measured on open and again after a clear`() {

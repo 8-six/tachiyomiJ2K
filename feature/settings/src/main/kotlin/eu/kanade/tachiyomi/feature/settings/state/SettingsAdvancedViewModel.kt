@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Settings > Advanced: J2K's Clear WebView data, behind a confirmation, the chapter cache, the library refreshes and
- * the network rows. The network client reads the same J2K keys (`doh_provider`, `default_user_agent`): the user agent
- * on every request, the DoH provider when the client is built.
+ * Settings > Advanced: J2K's Dump crash logs, Clear WebView data behind a confirmation, the chapter cache, the library
+ * refreshes and the network rows. The network client reads the same J2K keys (`doh_provider`, `default_user_agent`):
+ * the user agent on every request, the DoH provider when the client is built.
  */
 @Inject
 class SettingsAdvancedViewModel(
@@ -22,6 +22,7 @@ class SettingsAdvancedViewModel(
     private val webViewData: WebViewDataCleaner,
     private val chapterCache: ChapterCacheStore,
     private val libraryRefresh: LibraryRefreshStarter,
+    private val crashLogs: CrashLogDumper,
 ) : ViewModel() {
     private val dohPreference = preferences.dohProvider()
     private val userAgentPreference = preferences.defaultUserAgent()
@@ -54,14 +55,18 @@ class SettingsAdvancedViewModel(
             }
 
             // Navigation, handled by the screen.
-            SettingsAdvancedEvent.ClearDatabaseOpened -> {}
+            SettingsAdvancedEvent.ClearDatabaseOpened, SettingsAdvancedEvent.DebugInfoOpened -> {}
 
-            SettingsAdvancedEvent.ResultShown -> {
-                _state.update { state -> state.copy(isWebViewCleared = null) }
+            SettingsAdvancedEvent.DumpLogsRequested -> {
+                dumpLogs()
             }
 
-            SettingsAdvancedEvent.NoticeShown -> {
-                _state.update { state -> state.copy(notice = null) }
+            SettingsAdvancedEvent.ResultShown,
+            SettingsAdvancedEvent.NoticeShown,
+            SettingsAdvancedEvent.ChapterCacheResultShown,
+            SettingsAdvancedEvent.LogShared,
+            -> {
+                _state.update { state -> state.consumed(event) }
             }
 
             is SettingsAdvancedEvent.DohProviderChanged -> {
@@ -83,10 +88,6 @@ class SettingsAdvancedViewModel(
 
             SettingsAdvancedEvent.ClearChapterCacheRequested -> {
                 clearChapterCache()
-            }
-
-            SettingsAdvancedEvent.ChapterCacheResultShown -> {
-                _state.update { state -> state.copy(clearedCacheFiles = null) }
             }
 
             is SettingsAdvancedEvent.LibraryRefreshRequested -> {
@@ -149,12 +150,42 @@ class SettingsAdvancedViewModel(
         }
     }
 
+    // A second tap while logcat is still read would write the same file twice.
+    private fun dumpLogs() {
+        if (_state.value.isDumpingLogs) return
+
+        _state.update { state -> state.copy(isDumpingLogs = true) }
+        viewModelScope.launch {
+            val uri = crashLogs.dump()
+
+            _state.update { state ->
+                state.copy(
+                    isDumpingLogs = false,
+                    sharedLog = uri,
+                    notice = if (uri == null) SettingsAdvancedNotice.LOGS_FAILED else state.notice,
+                )
+            }
+        }
+    }
+
     private suspend fun measureChapterCache() {
         val bytes = chapterCache.size()
 
         _state.update { state -> state.copy(chapterCacheBytes = bytes) }
     }
 }
+
+// Clears the one-shot value the screen just showed.
+private fun SettingsAdvancedUiState.consumed(event: SettingsAdvancedEvent): SettingsAdvancedUiState =
+    if (event == SettingsAdvancedEvent.ResultShown) {
+        copy(isWebViewCleared = null)
+    } else if (event == SettingsAdvancedEvent.NoticeShown) {
+        copy(notice = null)
+    } else if (event == SettingsAdvancedEvent.ChapterCacheResultShown) {
+        copy(clearedCacheFiles = null)
+    } else {
+        copy(sharedLog = null)
+    }
 
 /** OkHttp's header value check, which J2K ran before saving: tab and printable ASCII only. */
 internal fun isValidUserAgent(value: String): Boolean = value.all { char -> char == '\t' || char in ' '..'~' }

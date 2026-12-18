@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import android.content.Intent
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,6 +20,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.LibraryRefreshTarget
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedNotice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -231,6 +233,42 @@ class SettingsAdvancedContentTest {
         composeRule.onNodeWithText(string(R.string.dont_kill_my_app)).performScrollTo().performClick()
 
         assertEquals(listOf("https://dontkillmyapp.com/"), opened)
+    }
+
+    @Test
+    fun `the debug rows dump the logs and open debug info`() {
+        val events = showWithEvents(SettingsAdvancedUiState())
+
+        composeRule.onNodeWithText(string(R.string.saves_error_logs)).assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText(string(R.string.dump_crash_logs)).performClick()
+        composeRule.onNodeWithText(string(R.string.pref_debug_info)).performClick()
+
+        assertEquals(
+            listOf(SettingsAdvancedEvent.DumpLogsRequested, SettingsAdvancedEvent.DebugInfoOpened),
+            events,
+        )
+    }
+
+    @Test
+    fun `a dump in progress says so and a failed one shows the error once`() {
+        val events =
+            showWithEvents(SettingsAdvancedUiState(isDumpingLogs = true, notice = SettingsAdvancedNotice.LOGS_FAILED))
+
+        composeRule.onNodeWithText(string(R.string.dumping_crash_logs)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.failed_to_get_logs)).assertIsDisplayed()
+        assertEquals(listOf(SettingsAdvancedEvent.NoticeShown), events)
+    }
+
+    @Test
+    fun `a dumped log opens the share sheet once`() {
+        val events = showWithEvents(SettingsAdvancedUiState(sharedLog = "content://tachi.test/logs/log.txt"))
+
+        composeRule.waitForIdle()
+
+        val chooser = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        assertEquals(listOf(SettingsAdvancedEvent.LogShared), events)
     }
 
     private fun showWithEvents(state: SettingsAdvancedUiState): List<SettingsAdvancedEvent> {

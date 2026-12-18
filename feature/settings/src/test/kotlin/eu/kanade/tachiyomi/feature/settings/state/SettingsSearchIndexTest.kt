@@ -97,6 +97,8 @@ class SettingsSearchIndexTest {
             "chapter cache" to SettingsAdvancedItems.clearChapterCache,
             "refresh library covers" to SettingsAdvancedItems.refreshCovers,
             "refresh library metadata" to SettingsAdvancedItems.refreshMetadata,
+            "dump crash logs" to SettingsAdvancedItems.dumpCrashLogs,
+            "debug info" to SettingsAdvancedItems.debugInfo,
         ).forEach { (query, item) ->
             val hit = index.search(query).first()
 
@@ -112,5 +114,14 @@ class SettingsSearchIndexTest {
         val hits = settingsSearchIndex(resources).search("limpar cache de capitulo")
 
         assertEquals(SettingsAdvancedItems.clearChapterCache.key, hits.first().key)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds the debug rows`() {
+        val index = settingsSearchIndex(resources)
+
+        assertEquals(SettingsAdvancedItems.debugInfo.key, index.search("informacoes de depuracao").first().key)
+        assertEquals(SettingsAdvancedItems.dumpCrashLogs.key, index.search("registros de travamentos").first().key)
     }
 }

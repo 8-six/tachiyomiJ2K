@@ -7,6 +7,20 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library's large header shows J2K's small "Library" title on the toolbar row while the big
+  title scrolls away.
+- The migration source list shows source icons, and a source's work list shows covers, as in J2K.
+- Turning "Require unlock" on or off, or changing "Lock when idle", asks for your fingerprint or
+  device PIN first.
+- The extension details screen has an Incognito switch: reading from that extension's sources saves
+  no progress. Novel plugins have it too.
+- Settings > Advanced has J2K's "Clear history of non-library entries": pick sources by their count
+  of non-library entries, optionally keep entries with read chapters, and clear them in one step.
+  Library works, their chapters, merged entries, downloads and backups are never touched.
+- Before a restore, the dialog lists sources that are not installed and trackers you are not logged
+  in to. A file that is not a backup, or has no entries, is refused.
+- The restore notification counts works (X of N) and shows the current title.
+
 - Details can export a novel's downloaded chapters as an EPUB to a folder you pick, with progress
   and the result shown on screen.
 - Downloaded novel chapters keep their HTML and images, the reader keeps the last two EPUB books
@@ -832,6 +846,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- On Android 11 and later, when the app can't write to J2K's default backup path, automatic backups
+  go to the app's own folder, and Settings says so.
+
 - Images in exported EPUBs get safe file names, so names with spaces or symbols no longer break the
   book.
 
@@ -896,6 +913,12 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- New `:updater` module: checks the fork's GitHub releases on the stable, beta and nightly channels,
+  picks the APK for the device's ABI and verifies the download against the release's SHA256SUMS. The
+  app does not use it yet.
+- New `ClearDatabase.sq` queries and `ClearDatabaseRepository`. Restores take an optional per-work
+  progress listener, and backups can be inspected without restoring them.
 
 - Adds Glance 1.2.0 for the updates widget. Android 12 widget attributes live in `xml-v31`.
 

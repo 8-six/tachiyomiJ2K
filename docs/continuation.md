@@ -48,11 +48,11 @@ J2K estão em `docs/j2k-divergences.md` e o que mudou em `CHANGELOG.md`. Os jour
 O `TODO.md` foi refeito em 2026-12-17 a pedido do owner: o plano por fases (A1–F5) virou blocos por
 módulo que fecham inteiros e entram na PR um a um, sem ordem de fases. A validação no Moto G53 de
 todos os blocos fica junta no bloco `Q2` (por decisão do owner ao fechar B6 só com o CI). Contagem
-para o owner: 71 de 94 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
+para o owner: 76 de 98 unidades prontas (tabelas "Feito" e "Blocos" do `TODO.md`).
 
 Nenhum bloco fica só em branch local: tudo o que os ajudantes entregaram já está na PR, e o que
 sobrou de cada bloco virou um bloco com sufixo (R1c, R4b, R5c, M1b, R2b, T2b, R3b, S3b, N2b, R7b,
-R6b, X1b, S6b, U2c, S7b, R8c, S5d, X2c, N4e).
+R6b, X1b, R8c, S5d, X2c, N4e, U2d, X3b, S8b, S6c).
 
 Ajudantes: a ferramenta de subagente segura a sessão principal até o fim, então eles rodam em lote
 de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira bloco novo. Regras em
@@ -73,5 +73,5 @@ de até 3, um por trilha, com cerca de 35 minutos cada; o que não fechar vira b
 
 ## Divergências e IDs
 
-Os IDs de divergência usados vão até D-222. Use o próximo livre (confira o maior D em
+Os IDs de divergência usados vão até D-226. Use o próximo livre (confira o maior D em
 `docs/j2k-divergences.md` antes de reservar).

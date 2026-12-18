@@ -2903,6 +2903,33 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: the count includes novel plugin stores; debug builds show no build time.
 - **Risk**: none.
 
+### D-223 Updater checks
+
+- **J2K**: downloads the first ABI's APK with no check.
+- **Tachi**: tries every supported ABI, verifies against SHA256SUMS when the release has it, and
+  caps response sizes.
+- **Risk**: none.
+
+### D-224 Unlock prompt for lock settings
+
+- **J2K**: asks only before changing "Require unlock" and shows a toast when the prompt fails.
+- **Tachi**: also asks before "Lock when idle" and both restore marks, and shows nothing on failure.
+- **Risk**: a failed prompt gives no message.
+
+### D-225 Clear database counts
+
+- **J2K**: counts merged members it never deletes; "read" means `last_page_read != 0`.
+- **Tachi**: counts only what it deletes; "read" means a read chapter or a history row with a read
+  time.
+- **Risk**: none.
+
+### D-226 Restore check and progress
+
+- **J2K**: lists missing sources from the backup's source list and updates progress for every work.
+- **Tachi**: takes missing sources from the works themselves, never counts Local or merged, and
+  updates progress about four times a second.
+- **Risk**: none.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

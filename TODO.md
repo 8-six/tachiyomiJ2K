@@ -30,31 +30,31 @@ tarefas antigas continuam no apêndice, como referência.
 
 ## Feito (36 unidades)
 
-| Unidade | O que cobre                                                                               | Estado                   |
-| ------- | ----------------------------------------------------------------------------------------- | ------------------------ |
-| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual      | verificado               |
-| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização      | verificado (CI)          |
-| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                      | verificado               |
-| C6      | Downloads: fila persistente, worker, políticas, notificações                              | verificado               |
-| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                                 | verificado               |
-| C7      | Tela da fila de downloads e armazenamento                                                 | pronto                   |
-| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                                 | pronto                   |
-| D2      | Navegar dentro da fonte e filtros                                                         | pronto                   |
-| D3      | Busca global                                                                              | pronto                   |
-| D4      | Extensões, plugins LNReader, detalhes e repositórios                                      | pronto                   |
-| D5      | Modo Shizuku de instalação e seletor                                                      | pronto                   |
-| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                      | pronto                   |
-| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                                | pronto                   |
-| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                       | pronto                   |
-| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                   | pronto                   |
-| S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                      | pronto                   |
-| T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                      | pronto                   |
-| N1      | Migração por obra e em lote, com flags, confirmação e relatório                           | pronto                   |
-| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado | pronto                   |
-| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos   | pronto                   |
-| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                              | integrado, aguardando CI |
-| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR              | integrado, aguardando CI |
-| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)               | integrado, aguardando CI |
+| Unidade | O que cobre                                                                               | Estado          |
+| ------- | ----------------------------------------------------------------------------------------- | --------------- |
+| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual      | verificado      |
+| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização      | verificado (CI) |
+| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                      | verificado      |
+| C6      | Downloads: fila persistente, worker, políticas, notificações                              | verificado      |
+| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                                 | verificado      |
+| C7      | Tela da fila de downloads e armazenamento                                                 | pronto          |
+| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                                 | pronto          |
+| D2      | Navegar dentro da fonte e filtros                                                         | pronto          |
+| D3      | Busca global                                                                              | pronto          |
+| D4      | Extensões, plugins LNReader, detalhes e repositórios                                      | pronto          |
+| D5      | Modo Shizuku de instalação e seletor                                                      | pronto          |
+| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                      | pronto          |
+| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                                | pronto          |
+| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                       | pronto          |
+| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                   | pronto          |
+| S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                      | pronto          |
+| T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                      | pronto          |
+| N1      | Migração por obra e em lote, com flags, confirmação e relatório                           | pronto          |
+| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado | pronto          |
+| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos   | pronto          |
+| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                              | pronto          |
+| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR              | pronto          |
+| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)               | pronto          |
 
 ## Blocos (27 a fazer)
 

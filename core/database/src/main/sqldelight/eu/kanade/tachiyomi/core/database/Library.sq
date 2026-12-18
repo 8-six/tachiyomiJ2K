@@ -841,3 +841,42 @@ SELECT
     (SELECT COUNT(DISTINCT work_id) FROM tracking) AS tracked_works,
     (SELECT COUNT(*) FROM highlight) AS highlights,
     (SELECT COUNT(DISTINCT merge_id) FROM merged_member) AS merged_works;
+
+libraryStatistics:
+SELECT
+    (SELECT COUNT(*) FROM work WHERE favorite = 1) AS works,
+    (SELECT COUNT(*) FROM work WHERE favorite = 1 AND source_id = 0) AS local_works,
+    (SELECT COUNT(*) FROM chapter JOIN work ON work.id = chapter.work_id WHERE work.favorite = 1) AS chapters,
+    (
+        SELECT COUNT(*) FROM chapter JOIN work ON work.id = chapter.work_id
+        WHERE work.favorite = 1 AND chapter.read = 1
+    ) AS read_chapters,
+    (
+        SELECT COUNT(DISTINCT tracking.work_id) FROM tracking JOIN work ON work.id = tracking.work_id
+        WHERE work.favorite = 1
+    ) AS tracked_works,
+    (SELECT COUNT(DISTINCT source_id) FROM work WHERE favorite = 1) AS sources,
+    (SELECT COALESCE(SUM(read_duration), 0) FROM history) AS read_duration;
+
+libraryStatusCounts:
+SELECT status, COUNT(*) AS works FROM work WHERE favorite = 1 GROUP BY status ORDER BY works DESC, status;
+
+libraryKindCounts:
+SELECT kind, COUNT(*) AS works FROM work WHERE favorite = 1 GROUP BY kind ORDER BY works DESC, kind;
+
+librarySourceCounts:
+SELECT source_id, COUNT(*) AS works FROM work WHERE favorite = 1 GROUP BY source_id ORDER BY works DESC, source_id;
+
+libraryTrackerCounts:
+SELECT
+    tracking.sync_id,
+    COUNT(*) AS works,
+    COALESCE(SUM(CASE WHEN tracking.score > 0 THEN tracking.score ELSE 0 END), 0) AS score_sum,
+    COUNT(CASE WHEN tracking.score > 0 THEN 1 END) AS scored
+FROM tracking JOIN work ON work.id = tracking.work_id
+WHERE work.favorite = 1
+GROUP BY tracking.sync_id
+ORDER BY works DESC, tracking.sync_id;
+
+historyReadSince:
+SELECT last_read, read_duration FROM history WHERE last_read >= :since ORDER BY last_read;

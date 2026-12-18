@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -38,8 +40,22 @@ class MigrationSourcesContentTest {
     private val loaded =
         MigrationSourcesUiState(
             isLoading = false,
+            order = MigrationSourceOrder.Obsolete,
             sources =
                 listOf(
+                    MigrationSourceGroup(
+                        sourceId = 3L,
+                        name = null,
+                        language = "",
+                        works = listOf(work(sourceId = 3L, title = "Berserk")),
+                    ),
+                    MigrationSourceGroup(
+                        sourceId = 4L,
+                        name = "Batoto",
+                        language = "en",
+                        works = listOf(work(sourceId = 4L, title = "Akira")),
+                        isObsolete = true,
+                    ),
                     MigrationSourceGroup(
                         sourceId = 2L,
                         name = "Comick",
@@ -47,12 +63,6 @@ class MigrationSourcesContentTest {
                         works = listOf(blueLock, dandadan),
                     ),
                     MigrationSourceGroup(sourceId = 1L, name = "MangaDex", language = "pt-BR", works = listOf(frieren)),
-                    MigrationSourceGroup(
-                        sourceId = 3L,
-                        name = null,
-                        language = "",
-                        works = listOf(work(sourceId = 3L, title = "Berserk")),
-                    ),
                 ),
         )
 
@@ -83,6 +93,15 @@ class MigrationSourcesContentTest {
 
         assertEquals(listOf(listOf(dandadan.key)), migrated)
         assertEquals(listOf(MigrationSourcesEvent.SourceClosed), events)
+    }
+
+    @Test
+    fun `an orphaned source shows its language and orphaned and a missing source shows not installed`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("English  ORPHANED").assertExists()
+        composeRule.onAllNodesWithText("ORPHANED", substring = true).assertCountEquals(1)
+        composeRule.onAllNodesWithText("Source not installed").assertCountEquals(1)
     }
 
     @Test

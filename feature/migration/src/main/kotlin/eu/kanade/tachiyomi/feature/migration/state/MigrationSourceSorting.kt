@@ -17,6 +17,7 @@ internal fun groupBySource(
                 name = first.sourceName,
                 language = first.sourceLanguage,
                 works = sourceWorks.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, MigrationLibraryWork::title)),
+                isObsolete = first.isSourceObsolete,
             )
         }
 
@@ -34,8 +35,8 @@ internal fun sortSources(
 
             MigrationSourceOrder.MostEntries -> compareByDescending<MigrationSourceGroup> { group -> group.works.size }
 
-            // Sources that are gone come first, so the works that most need a move are on top.
-            MigrationSourceOrder.Obsolete -> compareBy(MigrationSourceGroup::isInstalled)
+            // Sources that are gone or orphaned come first, so the works that most need a move are on top.
+            MigrationSourceOrder.Obsolete -> compareByDescending(MigrationSourceGroup::isStale)
         }
 
     return groups.sortedWith(comparator.then(byName))

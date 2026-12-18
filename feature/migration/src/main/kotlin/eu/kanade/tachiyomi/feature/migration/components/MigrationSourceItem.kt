@@ -12,14 +12,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
 
 /**
- * J2K's `SourceHolder`: the source icon, "Name (count)", the language or a red "not installed", and an "All"
- * button.
+ * J2K's `SourceHolder`: the source icon, "Name (count)", the language or a red "not installed" (with a red "ORPHANED"
+ * after the language for an obsolete source), and an "All" button.
  */
 @Composable
 internal fun MigrationSourceItem(
@@ -45,6 +48,14 @@ internal fun MigrationSourceItem(
                     }
                 }
 
+                group.isObsolete -> {
+                    {
+                        LanguageWithOrphanedLabel(
+                            language = group.language.takeIf(String::isNotEmpty)?.let { languageName(it, locale) },
+                        )
+                    }
+                }
+
                 group.language.isNotEmpty() -> {
                     { Text(languageName(group.language, locale)) }
                 }
@@ -66,4 +77,20 @@ internal fun MigrationSourceItem(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+// J2K's spacing and color: the language, two spaces, then an upper-case "ORPHANED" in the error color.
+@Composable
+private fun LanguageWithOrphanedLabel(language: String?) {
+    val locale = LocalConfiguration.current.locales[0]
+    val orphaned = stringResource(R.string.migration_source_orphaned).uppercase(locale)
+    val errorColor = MaterialTheme.colorScheme.error
+    val text =
+        buildAnnotatedString {
+            if (language != null) append("$language  ")
+
+            withStyle(SpanStyle(color = errorColor)) { append(orphaned) }
+        }
+
+    Text(text = text)
 }

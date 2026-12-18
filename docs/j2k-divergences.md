@@ -2713,6 +2713,30 @@ WorkManager, notifications and the notified set are wired.
   and separate page saving are not listed yet.
 - **Risk**: low; the stored values are the same.
 
+### D-196 Merged source cleanup
+
+- **J2K**: merged chapters of a removed member go away on the next refresh, the last member can't be
+  removed, and hidden member works stay after unmerging.
+- **Tachi**: they are deleted at once with their history; removing the last member is allowed in the
+  data layer (the N3 screen must block it); deleting a merge also deletes members that are only
+  hidden.
+- **Risk**: low; read state lives on the merged work.
+
+### D-197 Novel images copied to the cache
+
+- **J2K**: has no novel reader.
+- **Tachi**: images of downloaded chapters and local EPUBs are copied to the app cache (8 chapters,
+  500 images per chapter, 32 MB per image) so the reader can load them as files.
+- **Risk**: some extra cache space.
+
+### D-198 Novel reader settings tab
+
+- **J2K**: sliders for sizes and margins in the novel branch.
+- **Tachi**: list rows with the reader sheet's ranges; paragraph spacing 0 to 3 em and auto-scroll
+  speed 1 to 10 are our ranges; some saved rows (hyphenation, bionic, spacing, auto-scroll, volume
+  keys) take effect only once R6 reads them.
+- **Risk**: those rows change nothing until R6.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

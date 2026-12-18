@@ -53,6 +53,13 @@ All notable changes to Tachi are recorded here. The format follows
 - Settings > Reader: the defaults new manga start with, in J2K's groups (reading mode, orientation,
   background, fullscreen, cutout, transitions, e-ink flash, auto-scroll, skipping chapters, tap
   zones, scale and zoom, double pages, long strip, volume keys, preload), searchable and resettable.
+- Merged sources: a merged work shows its members' chapters in priority order, without duplicate
+  chapter numbers, and keeps each scanlator. Library updates fetch only the members that take
+  updates and write them with the merge in one step. Removing a merged work or a member leaves no
+  stray chapters, history or hidden works.
+- Settings > Reader has Manga and Novel tabs. The Novel tab sets the novel reader's defaults
+  (reading mode, page animation, keep screen on, theme, font, size, spacing, alignment, margins,
+  volume keys and more) on the keys the reader sheet already writes, and search names the tab.
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
@@ -719,6 +726,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Images in downloaded novel chapters and inside local EPUB books now show offline, from the
+  download folder or the book instead of the website.
+- The manga reader no longer tries to fetch upcoming pages from the network while offline.
 - Opening a source no longer crashes when a stored last used entry is malformed.
 - MyAnimeList and MangaBaka recommendations load instead of always failing.
 - A cancelled metadata refresh on Shikimori or MangaBaka stops instead of going on.
@@ -763,6 +773,8 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- Merged sources use three new queries in `Library.sq`; no DB schema or backup format change.
 
 - The novel reader draws chapter formatting with Coil 3 for images. The reader content loader now
   returns chapter HTML with its base URL, and the reader cache counts it in its memory budget. Saved

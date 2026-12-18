@@ -111,7 +111,7 @@ internal fun NovelChapterBody(
 // The chapter text with its document styles, paragraph spacing and bionic reading. Highlights, search matches and
 // the selection are painted behind it as marks, so changing them does not lay the chapter out again.
 @Composable
-private fun rememberDecoratedText(
+internal fun rememberDecoratedText(
     chapter: NovelChapterText,
     state: NovelReaderUiState,
 ): AnnotatedString {
@@ -149,7 +149,7 @@ private fun rememberMarks(
 
 // A tap on a table cell acts like a tap on the text, and a long press there starts a selection at the cell's word.
 @Composable
-private fun rememberTableGestures(
+internal fun rememberTableGestures(
     chapter: NovelChapterText,
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,

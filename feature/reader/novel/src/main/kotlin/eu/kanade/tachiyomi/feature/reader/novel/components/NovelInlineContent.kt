@@ -45,19 +45,21 @@ private const val RUBY_SIZE = 0.5f
 internal fun rememberInlineImages(
     chapter: NovelChapterText,
     lineWidth: Int,
+    maxHeight: Float? = null,
 ): Map<String, InlineTextContent> {
     val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text } ?: return emptyMap()
     val density = LocalDensity.current
-    val maxHeight = LocalWindowInfo.current.containerSize.height * MAX_HEIGHT_SHARE
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val limit = maxHeight ?: windowHeight * MAX_HEIGHT_SHARE
 
-    return remember(document, chapter.imageSources, chapter.imageSizes, lineWidth, maxHeight, density) {
+    return remember(document, chapter.imageSources, chapter.imageSizes, lineWidth, limit, density) {
         document
             .imagesByOffset()
             .entries
             .associate { (offset, image) ->
                 val size = chapter.imageSizes[image.resource]
                 val height =
-                    size.shownHeight(lineWidth = lineWidth.toFloat(), maxHeight = maxHeight, density = density.density)
+                    size.shownHeight(lineWidth = lineWidth.toFloat(), maxHeight = limit, density = density.density)
 
                 imageContentId(offset) to
                     InlineTextContent(

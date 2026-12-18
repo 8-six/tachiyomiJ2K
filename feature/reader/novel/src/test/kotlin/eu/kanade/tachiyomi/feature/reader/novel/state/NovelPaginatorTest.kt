@@ -46,6 +46,120 @@ class NovelPaginatorTest {
     }
 
     @Test
+    fun `an image that fits stays on the current page and one without room moves on`() {
+        val lines =
+            listOf(
+                NovelLine(start = 0, end = 10, top = 0f, bottom = 20f, isBlank = false),
+                NovelLine(start = 10, end = 11, top = 20f, bottom = 90f, isBlank = false),
+                NovelLine(start = 11, end = 20, top = 90f, bottom = 110f, isBlank = false),
+            )
+        val image = NovelPaginator.ImageSpan(start = 10, end = 11, top = 20f, bottom = 90f)
+        val pages = NovelPaginator.paginate(lines = lines, pageHeight = 100f, images = listOf(image))
+
+        assertEquals(
+            listOf(
+                NovelPage(start = 0, end = 11, top = 0f, bottom = 90f),
+                NovelPage(start = 11, end = 20, top = 90f, bottom = 110f),
+            ),
+            pages,
+        )
+        assertEquals(
+            listOf(
+                NovelPage(start = 0, end = 10, top = 0f, bottom = 80f),
+                NovelPage(start = 10, end = 11, top = 80f, bottom = 120f),
+            ),
+            NovelPaginator.paginate(
+                lines =
+                    listOf(
+                        NovelLine(start = 0, end = 10, top = 0f, bottom = 80f, isBlank = false),
+                        NovelLine(start = 10, end = 11, top = 80f, bottom = 120f, isBlank = false),
+                    ),
+                pageHeight = 100f,
+                images = listOf(NovelPaginator.ImageSpan(start = 10, end = 11, top = 80f, bottom = 120f)),
+            ),
+        )
+    }
+
+    @Test
+    fun `an image taller than the page is fitted to a page of its own`() {
+        val pages =
+            NovelPaginator.paginate(
+                lines = listOf(NovelLine(start = 10, end = 11, top = 20f, bottom = 260f, isBlank = false)),
+                pageHeight = 100f,
+                images = listOf(NovelPaginator.ImageSpan(start = 10, end = 11, top = 20f, bottom = 260f)),
+            )
+
+        assertEquals(1, pages.size)
+        assertEquals(NovelPage(start = 10, end = 11, top = 20f, bottom = 120f), pages[0])
+    }
+
+    @Test
+    fun `a fitting table stays together on the current page or moves on whole`() {
+        val rows =
+            listOf(
+                NovelPaginator.TableRowSpan(start = 10, end = 20, top = 20f, bottom = 40f),
+                NovelPaginator.TableRowSpan(start = 20, end = 30, top = 40f, bottom = 60f),
+            )
+        val lines =
+            listOf(
+                NovelLine(start = 0, end = 10, top = 0f, bottom = 20f, isBlank = false),
+                NovelLine(start = 10, end = 30, top = 20f, bottom = 60f, isBlank = false),
+                NovelLine(start = 30, end = 40, top = 60f, bottom = 80f, isBlank = false),
+            )
+        val pages =
+            NovelPaginator.paginate(
+                lines = lines,
+                pageHeight = 100f,
+                tables = listOf(NovelPaginator.TableSpan(rows = rows)),
+            )
+
+        assertEquals(listOf(NovelPage(start = 0, end = 40, top = 0f, bottom = 80f)), pages)
+        assertEquals(
+            listOf(
+                NovelPage(start = 0, end = 10, top = 0f, bottom = 80f),
+                NovelPage(start = 10, end = 30, top = 80f, bottom = 140f),
+            ),
+            NovelPaginator.paginate(
+                lines =
+                    listOf(
+                        NovelLine(start = 0, end = 10, top = 0f, bottom = 80f, isBlank = false),
+                        NovelLine(start = 10, end = 30, top = 80f, bottom = 140f, isBlank = false),
+                    ),
+                pageHeight = 100f,
+                tables =
+                    listOf(
+                        NovelPaginator.TableSpan(
+                            rows =
+                                listOf(
+                                    NovelPaginator.TableRowSpan(start = 10, end = 20, top = 80f, bottom = 110f),
+                                    NovelPaginator.TableRowSpan(start = 20, end = 30, top = 110f, bottom = 140f),
+                                ),
+                        ),
+                    ),
+            ),
+        )
+    }
+
+    @Test
+    fun `a table taller than the page is split between rows`() {
+        val rows =
+            listOf(
+                NovelPaginator.TableRowSpan(start = 0, end = 10, top = 0f, bottom = 40f),
+                NovelPaginator.TableRowSpan(start = 10, end = 20, top = 40f, bottom = 80f),
+                NovelPaginator.TableRowSpan(start = 20, end = 30, top = 80f, bottom = 120f),
+            )
+        val pages =
+            NovelPaginator.paginate(
+                lines = listOf(NovelLine(start = 0, end = 30, top = 0f, bottom = 120f, isBlank = false)),
+                pageHeight = 100f,
+                tables = listOf(NovelPaginator.TableSpan(rows = rows)),
+            )
+
+        assertEquals(NovelPage(start = 0, end = 20, top = 0f, bottom = 80f), pages[0])
+        assertEquals(NovelPage(start = 20, end = 30, top = 80f, bottom = 120f), pages[1])
+    }
+
+    @Test
     fun `an offset maps to the page that shows it`() {
         val pages = NovelPaginator.paginate(lines(false, false, false, false, false), pageHeight = 45f)
 

@@ -1,33 +1,42 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 /**
- * Splits a laid out chapter into pages of whole lines. A line taller than the page gets a page of its own, and blank
- * lines at the top of a page belong to it without being drawn, so no page opens with an empty gap.
+ * Splits a laid out chapter into pages of whole lines, images and table rows. Text lines taller than a page get a
+ * page of their own, and blank lines at the top of a page belong to it without being drawn, so no page opens with an
+ * empty gap. An image or table that fits a page stays on the current page when it has room, else moves to the next;
+ * an image taller than a page is fitted to it and a taller table is cut between its rows.
  */
 object NovelPaginator {
+    /** An image in the chapter layout: its character range and the placeholder's vertical band. */
+    data class ImageSpan(
+        val start: Int,
+        val end: Int,
+        val top: Float,
+        val bottom: Float,
+    )
+
+    /** One row of a table in the chapter layout: its character range and vertical band. */
+    data class TableRowSpan(
+        val start: Int,
+        val end: Int,
+        val top: Float,
+        val bottom: Float,
+    )
+
+    /** A table in the chapter layout, by its rows in order. */
+    data class TableSpan(
+        val rows: List<TableRowSpan>,
+    )
+
     fun paginate(
         lines: List<NovelLine>,
         pageHeight: Float,
+        images: List<ImageSpan> = emptyList(),
+        tables: List<TableSpan> = emptyList(),
     ): List<NovelPage> {
-        val pages = mutableListOf<NovelPage>()
-        var index = 0
+        val segments = segmentsOf(lines = lines, images = images, tables = tables, pageHeight = pageHeight)
 
-        while (index < lines.size) {
-            val start = lines[index].start
-            var first = index
-
-            while (first < lines.lastIndex && lines[first].isBlank) first++
-
-            val top = lines[first].top
-            var last = first
-
-            while (last < lines.lastIndex && lines[last + 1].bottom - top <= pageHeight) last++
-
-            pages += NovelPage(start = start, end = lines[last].end, top = top, bottom = lines[last].bottom)
-            index = last + 1
-        }
-
-        return pages
+        return pagesOf(segments = segments, pageHeight = pageHeight)
     }
 
     /** The page that shows [offset], or the first page. */
@@ -35,4 +44,131 @@ object NovelPaginator {
         pages: List<NovelPage>,
         offset: Long,
     ): Int = pages.indexOfLast { page -> page.start <= offset }.coerceAtLeast(0)
+
+    private fun segmentsOf(
+        lines: List<NovelLine>,
+        images: List<ImageSpan>,
+        tables: List<TableSpan>,
+        pageHeight: Float,
+    ): List<Segment> {
+        val segments = mutableListOf<Segment>()
+
+        for (line in lines) {
+            val table = tables.firstOrNull { table -> table.rows.any { row -> row.start in line.start until line.end } }
+            val image = images.firstOrNull { image -> image.start in line.start until line.end }
+
+            when {
+                table != null -> segments += tableSegments(table = table, pageHeight = pageHeight)
+                image != null -> segments += imageSegment(image = image, pageHeight = pageHeight)
+                else -> segments += TextSegment(line)
+            }
+        }
+
+        return segments
+    }
+
+    private fun tableSegments(
+        table: TableSpan,
+        pageHeight: Float,
+    ): List<Segment> {
+        val first = table.rows.firstOrNull() ?: return emptyList()
+        val last = table.rows.last()
+
+        return if (last.bottom - first.top <= pageHeight) {
+            listOf(BlockSegment(start = first.start, end = last.end, top = first.top, bottom = last.bottom))
+        } else {
+            table.rows.map { row -> BlockSegment(start = row.start, end = row.end, top = row.top, bottom = row.bottom) }
+        }
+    }
+
+    private fun imageSegment(
+        image: ImageSpan,
+        pageHeight: Float,
+    ): Segment {
+        val height = (image.bottom - image.top).coerceIn(minimumValue = 1f, maximumValue = pageHeight.coerceAtLeast(1f))
+
+        return BlockSegment(start = image.start, end = image.end, top = image.top, bottom = image.top + height)
+    }
+
+    private fun pagesOf(
+        segments: List<Segment>,
+        pageHeight: Float,
+    ): List<NovelPage> {
+        val pages = mutableListOf<NovelPage>()
+        var index = 0
+
+        while (index < segments.size) {
+            val first = firstShown(segments = segments, index = index)
+            val top = segments[first].top
+            val last = lastShown(segments = segments, first = first, top = top, pageHeight = pageHeight)
+
+            pages +=
+                NovelPage(
+                    start = segments[index].start,
+                    end = segments[last].end,
+                    top = top,
+                    bottom = segments[last].bottom,
+                )
+            index = last + 1
+        }
+
+        return pages
+    }
+
+    private fun firstShown(
+        segments: List<Segment>,
+        index: Int,
+    ): Int {
+        var first = index
+
+        while (first < segments.lastIndex && segments[first].isBlank) first++
+
+        return first
+    }
+
+    private fun lastShown(
+        segments: List<Segment>,
+        first: Int,
+        top: Float,
+        pageHeight: Float,
+    ): Int {
+        var last = first
+
+        while (last < segments.lastIndex && segments[last + 1].bottom - top <= pageHeight) last++
+
+        return last
+    }
+
+    private sealed interface Segment {
+        val start: Int
+        val end: Int
+        val top: Float
+        val bottom: Float
+        val isBlank: Boolean
+    }
+
+    private data class TextSegment(
+        override val start: Int,
+        override val end: Int,
+        override val top: Float,
+        override val bottom: Float,
+        override val isBlank: Boolean,
+    ) : Segment {
+        constructor(line: NovelLine) : this(
+            start = line.start,
+            end = line.end,
+            top = line.top,
+            bottom = line.bottom,
+            isBlank = line.isBlank,
+        )
+    }
+
+    private data class BlockSegment(
+        override val start: Int,
+        override val end: Int,
+        override val top: Float,
+        override val bottom: Float,
+    ) : Segment {
+        override val isBlank: Boolean get() = false
+    }
 }

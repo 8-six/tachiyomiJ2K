@@ -14,6 +14,7 @@ data class NovelTableGeometry(
     val boxes: List<NovelTableCellBox>,
     val width: Int,
     val height: Int,
+    val rowTops: List<Int> = emptyList(),
 )
 
 /** The cell under [x], [y] of the table, or null between cells and outside it. */
@@ -69,7 +70,12 @@ fun placedTable(
             )
         }
 
-    return NovelTableGeometry(boxes = boxes, width = widths.sum() + spacing * columnCount, height = tops.last())
+    return NovelTableGeometry(
+        boxes = boxes,
+        width = widths.sum() + spacing * columnCount,
+        height = tops.last(),
+        rowTops = tops,
+    )
 }
 
 private fun columnSizes(

@@ -4,8 +4,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.Constraints
+import eu.kanade.tachiyomi.core.novel.text.NovelAlign
 import eu.kanade.tachiyomi.core.novel.text.NovelTableBlock
 import eu.kanade.tachiyomi.core.novel.text.NovelTableCell
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelCellMetrics
@@ -58,3 +60,11 @@ internal class NovelMeasuredCells(
         return text.subSequence(startIndex = start, endIndex = end)
     }
 }
+
+internal fun NovelAlign.textAlign(): TextAlign =
+    when (this) {
+        NovelAlign.START -> TextAlign.Start
+        NovelAlign.CENTER -> TextAlign.Center
+        NovelAlign.END -> TextAlign.End
+        NovelAlign.JUSTIFY -> TextAlign.Justify
+    }

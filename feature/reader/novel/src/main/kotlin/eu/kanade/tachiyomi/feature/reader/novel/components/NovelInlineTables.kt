@@ -25,10 +25,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
-import eu.kanade.tachiyomi.core.novel.text.NovelAlign
 import eu.kanade.tachiyomi.core.novel.text.NovelTableBlock
 import eu.kanade.tachiyomi.feature.reader.novel.state.placedTable
 
@@ -107,6 +106,69 @@ internal fun AnnotatedString.withPlainTables(document: NovelChapterDocument?): A
 }
 
 /**
+ * The table layouts of [document], measured from the chapter's decorated [text] at [lineWidth] pixels, by the offset
+ * where each table starts. The paged mode places and splits the rows of these grids; the scroll mode draws them
+ * through their inline placeholders.
+ */
+@Composable
+internal fun rememberDrawnTables(
+    document: NovelChapterDocument?,
+    text: AnnotatedString,
+    style: TextStyle,
+    lineWidth: Int,
+): NovelDrawnTables {
+    val tables = remember(document) { document?.gridTables().orEmpty() }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+
+    return remember(tables, text, style, lineWidth, density) {
+        val spacing = with(density) { (CellPadding * 2).roundToPx() }
+
+        NovelDrawnTables(
+            tables =
+                tables.associate { table ->
+                    val metrics = NovelMeasuredCells(table = table, text = text, style = style, measurer = measurer)
+                    val geometry =
+                        placedTable(table = table, metrics = metrics, available = lineWidth, spacing = spacing)
+                    val drawn =
+                        NovelDrawnTable(
+                            table = table,
+                            geometry = geometry,
+                            layouts = metrics.layouts,
+                            spacing = spacing,
+                        )
+
+                    table.start to drawn
+                },
+        )
+    }
+}
+
+/** One inline placeholder for each grid of [drawnTables], a line wide and as tall as the grid. */
+@Composable
+internal fun rememberInlineTableContents(
+    drawnTables: NovelDrawnTables,
+    lineWidth: Int,
+    color: Color,
+    gestures: NovelTableGestures,
+): Map<String, InlineTextContent> {
+    val density = LocalDensity.current
+
+    return remember(drawnTables, lineWidth, color, gestures, density) {
+        drawnTables.tables.entries.associate { (start, drawn) ->
+            tableContentId(start) to
+                tableInlineContent(
+                    drawn = drawn,
+                    lineWidth = lineWidth,
+                    color = color,
+                    gestures = gestures,
+                    density = density,
+                )
+        }
+    }
+}
+
+/**
  * One placeholder for each table of [document], as wide as the line and as tall as its grid, which draws the cells
  * from [text], the chapter's decorated text, so highlights, matches and links show in them. A tap or long press on a
  * cell reports the offset of the chapter text under it through [onTap] and [onLongPress] and [onDrag].
@@ -119,35 +181,34 @@ internal fun rememberInlineTables(
     lineWidth: Int,
     gestures: NovelTableGestures,
 ): Map<String, InlineTextContent> {
-    val tables = remember(document) { document?.gridTables().orEmpty() }
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val color = style.color
+    val drawn = rememberDrawnTables(document = document, text = text, style = style, lineWidth = lineWidth)
 
-    return remember(tables, text, style, lineWidth, density, gestures) {
-        val spacing = with(density) { (CellPadding * 2).roundToPx() }
+    return rememberInlineTableContents(
+        drawnTables = drawn,
+        lineWidth = lineWidth,
+        color = style.color,
+        gestures = gestures,
+    )
+}
 
-        tables.associate { table ->
-            val metrics = NovelMeasuredCells(table = table, text = text, style = style, measurer = measurer)
-            val geometry =
-                placedTable(table = table, metrics = metrics, available = lineWidth, spacing = spacing)
-            val drawn =
-                NovelDrawnTable(table = table, geometry = geometry, layouts = metrics.layouts, spacing = spacing)
-
-            tableContentId(table.start) to
-                InlineTextContent(
-                    placeholder =
-                        with(density) {
-                            Placeholder(
-                                width = lineWidth.toSp(),
-                                height = geometry.height.toSp(),
-                                placeholderVerticalAlign = PlaceholderVerticalAlign.Top,
-                            )
-                        },
-                ) {
-                    TableGrid(drawn = drawn, color = color, gestures = gestures)
-                }
+private fun tableInlineContent(
+    drawn: NovelDrawnTable,
+    lineWidth: Int,
+    color: Color,
+    gestures: NovelTableGestures,
+    density: Density,
+): InlineTextContent {
+    val placeholder =
+        with(density) {
+            Placeholder(
+                width = lineWidth.toSp(),
+                height = drawn.geometry.height.toSp(),
+                placeholderVerticalAlign = PlaceholderVerticalAlign.Top,
+            )
         }
+
+    return InlineTextContent(placeholder = placeholder) {
+        TableGrid(drawn = drawn, color = color, gestures = gestures)
     }
 }
 
@@ -202,11 +263,3 @@ private fun DrawScope.drawTable(
         }
     }
 }
-
-internal fun NovelAlign.textAlign(): TextAlign =
-    when (this) {
-        NovelAlign.START -> TextAlign.Start
-        NovelAlign.CENTER -> TextAlign.Center
-        NovelAlign.END -> TextAlign.End
-        NovelAlign.JUSTIFY -> TextAlign.Justify
-    }

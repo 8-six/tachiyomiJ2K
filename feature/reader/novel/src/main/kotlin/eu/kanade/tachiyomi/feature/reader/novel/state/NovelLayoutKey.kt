@@ -18,6 +18,10 @@ data class NovelLayoutKey(
     val fontScale: Float,
     val isBionic: Boolean,
     val paragraphSpacingTenths: Int,
+    /** A chapter's paged layout depends on its height too when an image is sized to fit a page. */
+    val pageHeight: Int = 0,
+    /** Document styles, tables and image sizes that change the measured text, compressed into one key field. */
+    val contentHash: Int = 0,
 ) {
     companion object {
         /** About three long chapters of laid-out text, or a dozen short ones. */

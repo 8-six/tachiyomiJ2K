@@ -264,11 +264,18 @@ class EntryViewModel(
         }
     }
 
-    // The request leaves the state as soon as the file creator answers, so a recomposition never opens it twice.
+    // The request leaves the state as soon as the file creator answers, so a recomposition never opens it twice. The
+    // picks end once the book is being written, as a bulk action ends them; backing out keeps them.
     private fun exportEpub(uri: String?) {
         val request = _state.value.epubRequest ?: return
 
-        _state.update { state -> state.copy(epubRequest = null, isExportingEpub = uri != null) }
+        _state.update { state ->
+            state.copy(
+                epubRequest = null,
+                isExportingEpub = uri != null,
+                selection = if (uri == null) state.selection else EntrySelection(),
+            )
+        }
 
         if (uri == null) return
 

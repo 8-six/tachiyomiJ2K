@@ -35,6 +35,21 @@ class EntryEpubExportTest {
     }
 
     @Test
+    fun `the selection action shows for a novel with a downloaded pick only`() {
+        val row = EntryChapterRow(path = "/1", title = "One", isRead = false, position = 0L)
+        val chapters = listOf(row.copy(download = downloaded), row.copy(path = "/2"))
+        val novel =
+            EntryUiState(kind = MediaKind.NOVEL, chapters = chapters, selection = EntrySelection(paths = setOf("/1")))
+
+        assertTrue(novel.isSelectionEpubExportable)
+        assertTrue(novel.copy(selection = EntrySelection(paths = setOf("/1", "/2"))).isSelectionEpubExportable)
+        assertFalse(novel.copy(kind = MediaKind.MANGA).isSelectionEpubExportable)
+        assertFalse(novel.copy(isExportingEpub = true).isSelectionEpubExportable)
+        assertFalse(novel.copy(selection = EntrySelection(paths = setOf("/2"))).isSelectionEpubExportable)
+        assertFalse(novel.copy(selection = EntrySelection()).isSelectionEpubExportable)
+    }
+
+    @Test
     fun `exporting asks for a file named after the work and writes every downloaded chapter`() =
         runTest(main.testDispatcher) {
             withNovel(this) {
@@ -80,6 +95,29 @@ class EntryEpubExportTest {
                     viewModel.state.value.epubRequest
                         ?.chapterPaths,
                 )
+
+                viewModel.onWorkEvent(EntryEpubEvent.TargetPicked("content://doc/3"))
+                advanceUntilIdle()
+
+                assertEquals(listOf("/1") to "content://doc/3", epub.exports.single())
+                assertFalse(viewModel.state.value.selection.isActive)
+            }
+        }
+
+    @Test
+    fun `backing out of the file creator keeps the picks`() =
+        runTest(main.testDispatcher) {
+            withNovel(this) {
+                val viewModel = viewModel()
+
+                viewModel.onEvent(EntrySelectionEvent.LongPressed("/3"))
+                viewModel.onWorkEvent(EntryEpubEvent.Opened)
+                viewModel.onWorkEvent(EntryEpubEvent.TargetPicked(null))
+                advanceUntilIdle()
+
+                assertEquals(setOf("/3"), viewModel.state.value.selection.paths)
+                assertTrue(viewModel.state.value.isSelectionEpubExportable)
+                assertTrue(epub.exports.isEmpty())
             }
         }
 

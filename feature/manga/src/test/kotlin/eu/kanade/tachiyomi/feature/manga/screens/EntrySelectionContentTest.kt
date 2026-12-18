@@ -1,7 +1,12 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -12,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -19,10 +25,12 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -77,6 +85,8 @@ class EntrySelectionContentTest {
 
     private val selecting = loaded.copy(selection = EntrySelection(paths = setOf("/3", "/2"), anchor = "/2"))
 
+    private val novelSelecting = selecting.copy(title = "Omniscient Reader", kind = MediaKind.NOVEL)
+
     @Test
     fun aLongPressStartsTheSelection() {
         val events = mutableListOf<EntrySelectionEvent>()
@@ -118,6 +128,42 @@ class EntrySelectionContentTest {
             listOf(EntrySelectionEvent.AllSelected, EntrySelectionEvent.Inverted, EntrySelectionEvent.Cleared),
             events,
         )
+    }
+
+    @Test
+    fun aNovelWithADownloadedPickOffersTheEpubExport() {
+        val events = mutableListOf<EntryWorkEvent>()
+
+        show(novelSelecting, actions = EntryActions(onWorkEvent = { events += it }))
+        composeRule
+            .onNodeWithContentDescription("Export as EPUB")
+            .assertTouchWidthIsEqualTo(48.dp)
+            .assertTouchHeightIsEqualTo(48.dp)
+            .performClick()
+
+        assertEquals(listOf<EntryWorkEvent>(EntryEpubEvent.Opened), events)
+    }
+
+    @Test
+    fun theEpubExportHidesForMangaUndownloadedPicksAndWhileExporting() {
+        var state by mutableStateOf(selecting)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                EntryContent(state = state, actions = EntryActions())
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Export as EPUB").assertDoesNotExist()
+
+        state = novelSelecting.copy(selection = EntrySelection(paths = setOf("/3"), anchor = "/3"))
+        composeRule.onNodeWithContentDescription("Export as EPUB").assertDoesNotExist()
+
+        state = novelSelecting.copy(isExportingEpub = true)
+        composeRule.onNodeWithContentDescription("Export as EPUB").assertDoesNotExist()
+
+        state = novelSelecting
+        composeRule.onNodeWithContentDescription("Export as EPUB").assertExists()
     }
 
     @Test
@@ -181,6 +227,33 @@ class EntrySelectionContentTest {
     @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
     fun entrySelectionFontScale() {
         show(selecting.copy(selection = EntrySelection(paths = setOf("/2"), anchor = "/2")))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun entrySelectionNovelLight() {
+        show(novelSelecting)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun entrySelectionNovelDark() {
+        show(novelSelecting, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun entrySelectionNovelPtBr() {
+        show(novelSelecting)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun entrySelectionNovelFontScale() {
+        show(novelSelecting)
         composeRule.onRoot().captureRoboImage()
     }
 

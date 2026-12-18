@@ -22,10 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /**
  * J2K's action mode over the chapter list: close, the count, select all and invert. Back ends the selection, as the
- * close button does.
+ * close button does. A novel adds "Export as EPUB" while [onExportEpub] is set.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,6 +34,7 @@ internal fun EntrySelectionBar(
     count: Int,
     onEvent: (EntrySelectionEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onExportEpub: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -56,6 +58,15 @@ internal fun EntrySelectionBar(
             )
         },
         actions = {
+            onExportEpub?.let { onClick ->
+                IconButton(onClick = onClick) {
+                    Icon(
+                        painter = painterResource(UiR.drawable.ic_book_24dp),
+                        contentDescription = stringResource(R.string.entry_export_epub),
+                    )
+                }
+            }
+
             IconButton(onClick = { onEvent(EntrySelectionEvent.AllSelected) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_select_all_24dp),

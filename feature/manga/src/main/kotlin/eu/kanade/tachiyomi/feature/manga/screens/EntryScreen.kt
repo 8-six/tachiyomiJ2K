@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
@@ -68,6 +69,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
+import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
 import kotlinx.coroutines.flow.mapNotNull
 
@@ -256,7 +258,11 @@ private fun EntryBar(
     onScanlators: () -> Unit,
 ) {
     if (state.selection.isActive) {
-        EntrySelectionBar(count = state.selection.paths.size, onEvent = actions.onSelectionEvent)
+        EntrySelectionBar(
+            count = state.selection.paths.size,
+            onEvent = actions.onSelectionEvent,
+            onExportEpub = { actions.onWorkEvent(EntryEpubEvent.Opened) }.takeIf { state.isSelectionEpubExportable },
+        )
     } else {
         EntryTopBar(
             state = state,

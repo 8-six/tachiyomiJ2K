@@ -121,6 +121,15 @@ val EntryUiState.isEpubExportable: Boolean
             !isExportingEpub &&
             chapters.any { row -> row.download?.status == EntryDownloadStatus.DOWNLOADED }
 
+/** The selection bar's "Export as EPUB": for a novel with a downloaded pick, while no export runs. */
+val EntryUiState.isSelectionEpubExportable: Boolean
+    get() =
+        kind == MediaKind.NOVEL &&
+            !isExportingEpub &&
+            chapters.any { row ->
+                row.path in selection.paths && row.download?.status == EntryDownloadStatus.DOWNLOADED
+            }
+
 /** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
 val EntryUiState.themeAccent: Int?
     get() = coverAccent.takeIf { header.isCoverThemed }

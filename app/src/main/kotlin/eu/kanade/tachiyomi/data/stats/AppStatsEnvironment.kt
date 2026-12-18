@@ -22,12 +22,12 @@ internal class AppStatsEnvironment(
 ) : StatsEnvironment {
     override fun sourceName(sourceId: Long): String? = downloadSourceName(registry = registry, sourceId = sourceId)
 
-    override fun sourceLanguage(sourceId: Long): String? = registry.get(sourceId)?.language?.ifBlank { null }
+    override fun sourceLanguage(sourceId: Long): String? = registry.get(sourceId)?.run { language.ifBlank { null } }
 
     override fun tenPointScore(
         syncId: Int,
         score: Double,
-    ): Double? = trackers.service(syncId)?.get10PointScore(score.toFloat())?.toDouble()
+    ): Double? = trackers.service(syncId)?.run { get10PointScore(score.toFloat()).toDouble() }
 
     override fun trackerName(syncId: Int): String? = trackers.service(syncId)?.name
 

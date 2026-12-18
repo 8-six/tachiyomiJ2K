@@ -240,6 +240,22 @@ object SettingsItems {
             summaryRes = R.string.settings_import_legacy_summary,
         )
 
+    // J2K's Browse page order: library rows, then extensions with the installer, global search, history, NSFW.
+    private val browseItems: List<SettingsItem>
+        get() =
+            with(SettingsBrowseItems) {
+                listOf(
+                    hideInLibrary,
+                    showDuplicates,
+                    checkExtensionUpdates,
+                    autoUpdateExtensions,
+                    extensionInstaller,
+                    onlySearchPinned,
+                    showSearchHistory,
+                    showNsfw,
+                )
+            }
+
     val all: List<SettingsItem> =
         listOf(
             startingTab,
@@ -284,10 +300,11 @@ object SettingsItems {
             updateEntryRestrictions,
             updateCategories,
             refreshCovers,
-        ) + SettingsReaderItems.all + SettingsNovelItems.all + listOf(extensionInstaller, importLegacy)
+        ) + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all + browseItems + importLegacy
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
-    val actionKeys: Set<String> = setOf(manageNotifications.key, editCategories.key, importLegacy.key)
+    val actionKeys: Set<String> =
+        setOf(manageNotifications.key, editCategories.key, importLegacy.key, SettingsDownloadItems.location.key)
 
     private fun general(
         key: String,

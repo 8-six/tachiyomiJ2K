@@ -22,9 +22,11 @@ internal class SettingsPreferenceBindings(
     private val library = SettingsLibraryBindings(preferences)
     private val reader = SettingsReaderBindings(preferences)
     private val novel = SettingsNovelBindings(preferences)
+    private val downloads = SettingsDownloadBindings(preferences)
+    private val browse = SettingsBrowseBindings(preferences)
 
     // Keys that another preference is restored and marked with.
-    private val linked: Map<String, Preference<*>> = library.linked + novel.linked
+    private val linked: Map<String, Preference<*>> = library.linked + novel.linked + downloads.linked
 
     private val byKey: Map<String, Preference<*>> =
         with(preferences) {
@@ -57,7 +59,7 @@ internal class SettingsPreferenceBindings(
                 renderDescriptionImages(),
                 showChapterMissingWarnings(),
                 extensionInstaller(),
-            ).plus(library.bound + reader.bound + novel.bound)
+            ).plus(library.bound + reader.bound + novel.bound + downloads.bound + browse.bound)
                 .associateBy { preference -> preference.key() }
         }
 
@@ -65,7 +67,10 @@ internal class SettingsPreferenceBindings(
         get() = byKey.keys
 
     /** Fires when any bound preference changes, also from another settings page or another screen. */
-    fun changes(): Flow<Unit> = (byKey.values + linked.values).map { preference -> preference.changes().map {} }.merge()
+    fun changes(): Flow<Unit> =
+        (byKey.values + linked.values + downloads.watched)
+            .map { preference -> preference.changes().map {} }
+            .merge()
 
     fun load(): SettingsUiState =
         with(preferences) {
@@ -104,6 +109,8 @@ internal class SettingsPreferenceBindings(
                 library = library.load(),
                 reader = reader.load(),
                 novel = novel.load(),
+                downloads = downloads.load(),
+                browse = browse.load(),
                 isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 isBelowAndroid13 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
                 // The light theme defaults to Monet exactly where dynamic color works.
@@ -146,11 +153,14 @@ internal class SettingsPreferenceBindings(
 
             is SettingsEvent.NovelReader -> novel.persist(event)
 
+            is SettingsEvent.Downloads -> downloads.persist(event)
+
             is SettingsEvent.Search,
             is SettingsEvent.RestoreDefault,
             SettingsEvent.ManageNotifications,
             SettingsEvent.CategoriesRequested,
             SettingsEvent.EditCategories,
+            SettingsEvent.DownloadLocationRequested,
             -> Unit
         }
     }
@@ -257,8 +267,10 @@ internal class SettingsPreferenceBindings(
     }
 
     private fun persistBrowse(event: SettingsEvent.Browse) {
-        if (event is SettingsEvent.ExtensionInstallerChanged) {
-            preferences.extensionInstaller().set(event.value)
+        when (event) {
+            is SettingsEvent.ExtensionInstallerChanged -> preferences.extensionInstaller().set(event.value)
+            is SettingsEvent.BrowseRow -> browse.persist(event)
+            SettingsEvent.ShizukuMissing, SettingsEvent.ShizukuDialogDismissed -> Unit
         }
     }
 }

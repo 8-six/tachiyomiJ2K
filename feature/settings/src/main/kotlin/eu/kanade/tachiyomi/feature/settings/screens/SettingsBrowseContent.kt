@@ -22,14 +22,19 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
+import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
+import eu.kanade.tachiyomi.feature.settings.state.AUTO_UPDATE_EXTENSIONS_WIFI
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PACKAGE_INSTALLER
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PRIVATE
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_SHIZUKU
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseItems
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
+import eu.kanade.tachiyomi.feature.settings.state.isOn
 
 const val SETTINGS_SHIZUKU_DIALOG_TAG = "settings_shizuku_dialog"
 
@@ -60,18 +65,115 @@ fun SettingsBrowseContent(
                     .padding(padding)
                     .verticalScroll(rememberScrollState()),
         ) {
-            SettingsCategory(titleRes = R.string.settings_extensions)
-            InstallerRow(state = state, onEvent = onEvent, marks = marks)
-
-            if (state.isSilentInstallNoteVisible) {
-                SettingsInfoText(textRes = R.string.ext_installer_summary)
-            }
+            BrowseToggleRow(
+                toggle = SettingsBrowseToggle.HIDE_IN_LIBRARY,
+                state = state,
+                onEvent = onEvent,
+                marks = marks,
+            )
+            BrowseToggleRow(
+                toggle = SettingsBrowseToggle.SHOW_DUPLICATES,
+                state = state,
+                onEvent = onEvent,
+                marks = marks,
+            )
+            ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
+            SearchSection(state = state, onEvent = onEvent, marks = marks)
+            SettingsCategory(titleRes = R.string.nsfw_sources)
+            BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_NSFW, state = state, onEvent = onEvent, marks = marks)
+            SettingsInfoText(textRes = R.string.does_not_prevent_unofficial_nsfw)
         }
     }
 
     if (state.isShizukuDialogVisible) {
         ShizukuMissingDialog(onDismiss = { onEvent(SettingsEvent.ShizukuDialogDismissed) })
     }
+}
+
+@Composable
+private fun ExtensionsSection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.settings_extensions)
+    BrowseToggleRow(
+        toggle = SettingsBrowseToggle.CHECK_EXTENSION_UPDATES,
+        state = state,
+        onEvent = onEvent,
+        marks = marks,
+    )
+
+    // J2K offers automatic updates only while it checks for them.
+    if (state.browse.isOn(SettingsBrowseToggle.CHECK_EXTENSION_UPDATES)) {
+        SettingsChoiceRow(
+            item = SettingsBrowseItems.autoUpdateExtensions,
+            choice =
+                SettingsChoice(
+                    options =
+                        listOf(
+                            stringResource(R.string.over_any_network),
+                            stringResource(R.string.over_wifi_only),
+                            stringResource(R.string.dont_auto_update),
+                        ),
+                    selectedIndex = state.browse.autoUpdateExtensions.coerceIn(minimumValue = 0, maximumValue = 2),
+                    defaultIndex = AUTO_UPDATE_EXTENSIONS_WIFI,
+                ),
+            onSelect = { index -> onEvent(SettingsEvent.AutoUpdateExtensionsChanged(index)) },
+            marks = marks,
+        )
+
+        // Only Shizuku updates an extension that another installer put on the device, as J2K notes.
+        if (state.extensionInstaller != EXTENSION_INSTALLER_SHIZUKU) {
+            SettingsInfoText(textRes = R.string.some_extensions_may_not_update)
+        }
+    }
+
+    InstallerRow(state = state, onEvent = onEvent, marks = marks)
+
+    if (state.isSilentInstallNoteVisible) {
+        SettingsInfoText(textRes = R.string.ext_installer_summary)
+    }
+}
+
+@Composable
+private fun SearchSection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.label_global_search)
+    // J2K's two-button row over a switch: pinned sources only, or every enabled source.
+    SettingsChoiceRow(
+        item = SettingsBrowseItems.onlySearchPinned,
+        choice =
+            SettingsChoice(
+                options = listOf(stringResource(R.string.all_enabled), stringResource(R.string.pinned_only)),
+                selectedIndex = if (state.browse.isOn(SettingsBrowseToggle.ONLY_SEARCH_PINNED)) 1 else 0,
+                defaultIndex = 0,
+            ),
+        onSelect = { index ->
+            onEvent(SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.ONLY_SEARCH_PINNED, index == 1))
+        },
+        marks = marks,
+    )
+    SettingsCategory(titleRes = R.string.search_history)
+    BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_SEARCH_HISTORY, state = state, onEvent = onEvent, marks = marks)
+}
+
+@Composable
+private fun BrowseToggleRow(
+    toggle: SettingsBrowseToggle,
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsSwitchRow(
+        item = toggle.item,
+        checked = state.browse.isOn(toggle),
+        onCheckedChange = { isEnabled -> onEvent(SettingsEvent.BrowseToggleChanged(toggle, isEnabled)) },
+        marks = marks,
+    )
 }
 
 @Composable

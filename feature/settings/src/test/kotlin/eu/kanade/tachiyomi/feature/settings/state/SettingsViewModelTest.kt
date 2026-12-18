@@ -312,6 +312,8 @@ class SettingsViewModelTest {
                 isBelowAndroid13 = loaded.isBelowAndroid13,
                 isDynamicColorAvailable = loaded.isDynamicColorAvailable,
                 dateSampleMillis = loaded.dateSampleMillis,
+                // The default download folder sits in the device's storage, so only the device knows it.
+                downloads = defaults.downloads.copy(location = loaded.downloads.location),
             ),
             loaded,
         )

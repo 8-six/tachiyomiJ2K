@@ -14,8 +14,7 @@ data class SettingsSectionEntry(
     @StringRes val summaryRes: Int,
 )
 
-// J2K's main page groups, without the sections Tachi has not ported yet (Downloads, Backup, Security and
-// About).
+// J2K's main page groups, without the sections Tachi has not ported yet (Backup, Security and About).
 val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
     listOf(
         listOf(
@@ -42,6 +41,12 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 iconRes = R.drawable.ic_read_outline_24dp,
                 titleRes = R.string.reader,
                 summaryRes = R.string.settings_reader_summary,
+            ),
+            SettingsSectionEntry(
+                section = SettingsSection.DOWNLOADS,
+                iconRes = R.drawable.ic_download_24dp,
+                titleRes = R.string.downloads,
+                summaryRes = R.string.settings_downloads_summary,
             ),
         ),
         listOf(

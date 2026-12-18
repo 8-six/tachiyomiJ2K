@@ -20,6 +20,12 @@ sealed interface SettingsEvent {
 
     sealed interface Browse : SettingsEvent
 
+    /** The Browse rows beside the installer, which [SettingsBrowseState] holds. */
+    sealed interface BrowseRow : Browse
+
+    /** The rows of the Downloads page. */
+    sealed interface Downloads : SettingsEvent
+
     sealed interface Library : SettingsEvent
 
     /** The global update rows of the Library page. */
@@ -158,6 +164,41 @@ sealed interface SettingsEvent {
     data object ShizukuMissing : Browse
 
     data object ShizukuDialogDismissed : Browse
+
+    data class BrowseToggleChanged(
+        val toggle: SettingsBrowseToggle,
+        val isEnabled: Boolean,
+    ) : BrowseRow
+
+    /** [value] is J2K's stored choice, see [AUTO_UPDATE_EXTENSIONS_WIFI]. */
+    data class AutoUpdateExtensionsChanged(
+        val value: Int,
+    ) : BrowseRow
+
+    data class DownloadToggleChanged(
+        val toggle: SettingsDownloadToggle,
+        val isEnabled: Boolean,
+    ) : Downloads
+
+    /** [value] is one of [SettingsDownloadChoice.values]. */
+    data class DownloadChoiceChanged(
+        val choice: SettingsDownloadChoice,
+        val value: Int,
+    ) : Downloads
+
+    /** Category ids as strings that remove after read skips. */
+    data class RemoveExcludedCategoriesChanged(
+        val values: Set<String>,
+    ) : Downloads
+
+    /** Category ids as strings; no included category downloads new chapters of every category, as in J2K. */
+    data class DownloadNewCategoriesChanged(
+        val included: Set<String>,
+        val excluded: Set<String>,
+    ) : Downloads
+
+    /** Opens the download storage page, which picks the folder; the screen handles it, the state does not change. */
+    data object DownloadLocationRequested : SettingsEvent
 
     data class RemoveArticlesChanged(
         val isEnabled: Boolean,

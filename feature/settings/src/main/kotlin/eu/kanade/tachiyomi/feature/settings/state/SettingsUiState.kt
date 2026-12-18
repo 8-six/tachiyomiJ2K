@@ -44,6 +44,8 @@ data class SettingsUiState(
     val library: SettingsLibraryState = SettingsLibraryState(),
     val reader: SettingsReaderState = SettingsReaderState(),
     val novel: SettingsNovelState = SettingsNovelState(),
+    val downloads: SettingsDownloadState = SettingsDownloadState(),
+    val browse: SettingsBrowseState = SettingsBrowseState(),
     val isShizukuDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
     val isBelowAndroid13: Boolean = false,
@@ -78,12 +80,15 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
 
         is SettingsEvent.NovelReader -> copy(novel = novel.reduce(event))
 
+        is SettingsEvent.Downloads -> copy(downloads = downloads.reduce(event))
+
         is SettingsEvent.Search -> reduceSearch(event)
 
         is SettingsEvent.RestoreDefault,
         SettingsEvent.ManageNotifications,
         SettingsEvent.CategoriesRequested,
         SettingsEvent.EditCategories,
+        SettingsEvent.DownloadLocationRequested,
         -> this
     }
 
@@ -199,6 +204,7 @@ private fun SettingsUiState.reduceBrowse(event: SettingsEvent.Browse): SettingsU
         is SettingsEvent.ExtensionInstallerChanged -> copy(extensionInstaller = event.value)
         SettingsEvent.ShizukuMissing -> copy(isShizukuDialogVisible = true)
         SettingsEvent.ShizukuDialogDismissed -> copy(isShizukuDialogVisible = false)
+        is SettingsEvent.BrowseRow -> copy(browse = browse.reduce(event))
     }
 
 private fun SettingsUiState.reduceSearch(event: SettingsEvent.Search): SettingsUiState =

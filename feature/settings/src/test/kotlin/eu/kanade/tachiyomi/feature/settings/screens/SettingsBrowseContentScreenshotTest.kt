@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w360dp-h1100dp-mdpi")
 class SettingsBrowseContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -39,19 +39,19 @@ class SettingsBrowseContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w360dp-h1100dp-mdpi")
     fun `portuguese light`() {
         capture(state = shizukuBelow12, darkTheme = false)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w360dp-h1100dp-mdpi")
     fun `portuguese font scale 1_3`() {
         capture(state = shizukuBelow12, darkTheme = false, fontScale = 1.3f)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w360dp-h1100dp-mdpi")
     fun `shizuku missing dialog dark portuguese`() {
         capture(state = SettingsUiState(isShizukuDialogVisible = true), darkTheme = true)
     }

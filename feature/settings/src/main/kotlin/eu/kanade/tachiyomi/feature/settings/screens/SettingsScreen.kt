@@ -19,7 +19,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 /**
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
  * that key comes back here as [highlightKey]. The tracking page comes from the app, which takes it from
- * :feature:tracking, and [onEditCategories] opens the app's Edit categories.
+ * :feature:tracking, [onEditCategories] opens the app's Edit categories and [onDownloadLocation] its download
+ * storage page, which picks the folder.
  */
 @Suppress("LongParameterList", "LongMethod") // Section, state, navigation, search hit, app pages; one branch each.
 @Composable
@@ -32,10 +33,16 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     highlightKey: String? = null,
     onEditCategories: () -> Unit = {},
+    onDownloadLocation: () -> Unit = {},
     tracking: @Composable (Modifier) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val onEvent = rememberSettingsEvents(forward = viewModel::onEvent, onEditCategories = onEditCategories)
+    val onEvent =
+        rememberSettingsEvents(
+            forward = viewModel::onEvent,
+            onEditCategories = onEditCategories,
+            onDownloadLocation = onDownloadLocation,
+        )
 
     when (section) {
         SettingsSection.MAIN -> {
@@ -88,6 +95,16 @@ fun SettingsScreen(
             )
         }
 
+        SettingsSection.DOWNLOADS -> {
+            SettingsDownloadsContent(
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
+            )
+        }
+
         SettingsSection.BROWSE -> {
             SettingsBrowseContent(
                 state = state,
@@ -117,10 +134,12 @@ fun SettingsScreen(
 private fun rememberSettingsEvents(
     forward: (SettingsEvent) -> Unit,
     onEditCategories: () -> Unit,
+    onDownloadLocation: () -> Unit,
 ): (SettingsEvent) -> Unit {
     val context = LocalContext.current
     val currentForward by rememberUpdatedState(forward)
     val currentEditCategories by rememberUpdatedState(onEditCategories)
+    val currentDownloadLocation by rememberUpdatedState(onDownloadLocation)
 
     return remember(context) {
         { event ->
@@ -128,6 +147,8 @@ private fun rememberSettingsEvents(
                 context.openNotificationSettings()
             } else if (event == SettingsEvent.EditCategories) {
                 currentEditCategories()
+            } else if (event == SettingsEvent.DownloadLocationRequested) {
+                currentDownloadLocation()
             } else {
                 currentForward(event)
             }

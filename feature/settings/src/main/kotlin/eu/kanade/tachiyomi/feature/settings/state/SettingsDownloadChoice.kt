@@ -1,0 +1,20 @@
+package eu.kanade.tachiyomi.feature.settings.state
+
+// J2K's choices of how many unread chapters to download ahead; 0 never.
+private val DOWNLOAD_AHEAD_COUNTS = listOf(0, 2, 3, 5, 10)
+
+/** The list rows of Settings > Downloads, with the values J2K stores, in its order, and J2K's default. */
+enum class SettingsDownloadChoice(
+    val item: SettingsItem,
+    val values: List<Int>,
+    val default: Int,
+) {
+    /** -1 never, 0 the last read chapter, up to 4 the fifth to last. */
+    REMOVE_AFTER_READ(SettingsDownloadItems.removeAfterRead, values = (-1..4).toList(), default = -1),
+
+    /** How many unread chapters past the current one to download; 0 never. */
+    DOWNLOAD_AHEAD(SettingsDownloadItems.downloadAhead, values = DOWNLOAD_AHEAD_COUNTS, default = 0),
+
+    /** 0 delete in global updates and ask on the chapters page, 1 always keep, 2 always delete. */
+    DELETE_REMOVED(SettingsDownloadItems.deleteRemoved, values = (0..2).toList(), default = 0),
+}

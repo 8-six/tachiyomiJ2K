@@ -149,15 +149,11 @@ internal fun UpdateCategoriesRow(
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    val categories =
-        listOf(DEFAULT_CATEGORY_ID.toString() to stringResource(R.string.default_category_name)) +
-            library.categories.map { category -> category.id.toString() to categoryLabel(category) }
-
     SettingsCategoryUpdatesRow(
         item = SettingsItems.updateCategories,
         updates =
             SettingsCategoryUpdates(
-                categories = categories,
+                categories = categoryOptions(library),
                 included = library.updateCategories,
                 excluded = library.updateCategoriesExcluded,
             ),
@@ -181,6 +177,13 @@ private fun setChoice(
         noneLabel = noneLabel,
     )
 }
+
+/** The default category and the library's categories, each as its stored id and the label the lists show. */
+@Composable
+@ReadOnlyComposable
+internal fun categoryOptions(library: SettingsLibraryState): List<Pair<String, String>> =
+    listOf(DEFAULT_CATEGORY_ID.toString() to stringResource(R.string.default_category_name)) +
+        library.categories.map { category -> category.id.toString() to categoryLabel(category) }
 
 // Manga and novel categories share one list here, so a novel category says which library it belongs to.
 @Composable

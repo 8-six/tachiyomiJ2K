@@ -135,7 +135,7 @@ internal class NovelLocalImages(
             val bare = relative.substringBefore('#').substringBefore('?')
             val decoded =
                 try {
-                    URLDecoder.decode(bare.replace(oldValue = "+", newValue = "%2B"), Charsets.UTF_8)
+                    URLDecoder.decode(bare.replace(oldValue = "+", newValue = "%2B"), "UTF-8")
                 } catch (error: IllegalArgumentException) {
                     return null
                 }

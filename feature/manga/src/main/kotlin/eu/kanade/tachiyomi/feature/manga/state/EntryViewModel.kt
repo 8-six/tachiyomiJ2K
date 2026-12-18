@@ -109,6 +109,13 @@ class EntryViewModel(
                 onEvent(EntryHeaderEvent.DescriptionToggled)
             }
 
+            is EntryWorkEvent.ReadAs -> {
+                withWork {
+                    editing.kinds.readAs(key = key, kind = event.kind)
+                    null
+                }
+            }
+
             is EntryWorkEvent.CoverAccentRead -> {
                 onEvent(EntryHeaderEvent.CoverAccentRead(event.accent))
             }

@@ -23,11 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.readAsTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +60,7 @@ internal fun EntryTopBar(
 
             OverflowMenu(
                 isLoaded = isLoaded,
+                readAs = state.readAsTarget.takeIf { isLoaded },
                 hasScanlators = state.scanlators.order.size > 1,
                 actions = actions,
                 onScanlators = onScanlators,
@@ -84,6 +87,7 @@ private fun FilterButton(
 @Composable
 private fun OverflowMenu(
     isLoaded: Boolean,
+    readAs: MediaKind?,
     hasScanlators: Boolean,
     actions: EntryActions,
     onScanlators: () -> Unit,
@@ -108,6 +112,10 @@ private fun OverflowMenu(
                 if (hasScanlators) {
                     MenuEntry(R.string.entry_scanlators) { pick(onScanlators) }
                 }
+
+                readAs?.let { kind ->
+                    ReadAsEntry(kind) { pick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) } }
+                }
             }
 
             actions.merge?.let { merge ->
@@ -119,6 +127,14 @@ private fun OverflowMenu(
             MenuEntry(R.string.entry_migrate) { pick(actions.onMigrate) }
         }
     }
+}
+
+@Composable
+private fun ReadAsEntry(
+    kind: MediaKind,
+    onClick: () -> Unit,
+) {
+    MenuEntry(if (kind == MediaKind.NOVEL) R.string.entry_read_as_book else R.string.entry_read_as_comic, onClick)
 }
 
 @Composable

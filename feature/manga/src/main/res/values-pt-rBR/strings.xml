@@ -151,4 +151,6 @@
     <string name="entry_merged_unmerge">Desfazer mesclagem</string>
     <string name="entry_merged_unmerge_question">Desfazer esta mesclagem? A fonte que fornece os detalhes volta à sua biblioteca. Os capítulos mesclados e o histórico deles são apagados.</string>
     <string name="entry_merge_failed">Essas entradas não podem ser mescladas. Escolha uma entrada do mesmo tipo em outra fonte.</string>
+    <string name="entry_read_as_book">Ler como livro</string>
+    <string name="entry_read_as_comic">Ler como quadrinho</string>
 </resources>

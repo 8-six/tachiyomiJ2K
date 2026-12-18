@@ -156,4 +156,6 @@
     <string name="entry_merged_unmerge">Unmerge</string>
     <string name="entry_merged_unmerge_question">Unmerge this entry? The source its details come from goes back to your library. The merged chapters and their history are deleted.</string>
     <string name="entry_merge_failed">These entries can\'t be merged. Pick an entry of the same type from another source.</string>
+    <string name="entry_read_as_book">Read as book</string>
+    <string name="entry_read_as_comic">Read as comic</string>
 </resources>

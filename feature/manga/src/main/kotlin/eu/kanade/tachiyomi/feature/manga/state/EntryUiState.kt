@@ -99,6 +99,18 @@ private fun EntryUiState.reduceHeader(event: EntryHeaderEvent): EntryUiState =
         is EntryHeaderEvent.CoverAccentRead -> copy(coverAccent = event.accent)
     }
 
+/**
+ * The kind J2K's "Read as" menu entry offers: the other kind, for a Local work only. Local EPUBs can be read as a
+ * book or as a comic; a merge keeps one kind, and the data layer refuses it.
+ */
+val EntryUiState.readAsTarget: MediaKind?
+    get() =
+        when {
+            !header.isLocal -> null
+            kind == MediaKind.NOVEL -> MediaKind.MANGA
+            else -> MediaKind.NOVEL
+        }
+
 /** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
 val EntryUiState.themeAccent: Int?
     get() = coverAccent.takeIf { header.isCoverThemed }

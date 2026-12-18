@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import eu.kanade.tachiyomi.core.domain.MediaKind
+
 /** The work's own actions on the details screen. */
 sealed interface EntryWorkEvent {
     /** J2K's favorite button: removes the work, or adds it as the default category setting says. */
@@ -29,6 +31,14 @@ sealed interface EntryWorkEvent {
 
     /** A tap on the description or its More and Less buttons. */
     data object DescriptionToggled : EntryWorkEvent
+
+    /**
+     * J2K's "Read as book" or "Read as comic" for a Local work: stores it as [kind] and locks that choice, so the start
+     * repair and later scans keep it.
+     */
+    data class ReadAs(
+        val kind: MediaKind,
+    ) : EntryWorkEvent
 
     /** The cover loaded and [accent] is its main color, or null when it has none. */
     data class CoverAccentRead(

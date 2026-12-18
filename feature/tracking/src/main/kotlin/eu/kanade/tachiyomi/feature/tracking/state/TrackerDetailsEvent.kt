@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.tracking.state
 
+import eu.kanade.tachiyomi.core.track.metadata.OrderedSelection
+
 sealed interface TrackerDetailsEvent {
     data class Toggled(
         val option: TrackerDetailsSwitch,
@@ -25,6 +27,16 @@ sealed interface TrackerDetailsEvent {
 
     data class MinTagRankPicked(
         val value: Int,
+    ) : TrackerDetailsEvent
+
+    /** A reordered list saved from its dialog; Reset only changes the dialog until it is saved. */
+    data class OrderSaved(
+        val order: TrackerDetailsOrder,
+        val items: List<OrderedSelection.Item>,
+    ) : TrackerDetailsEvent
+
+    data class MangaBakaPicked(
+        val details: MangaBakaDetails,
     ) : TrackerDetailsEvent
 
     data object DialogDismissed : TrackerDetailsEvent

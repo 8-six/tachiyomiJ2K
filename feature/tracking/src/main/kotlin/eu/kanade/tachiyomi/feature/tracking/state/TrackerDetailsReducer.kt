@@ -22,6 +22,8 @@ fun TrackerDetailsUiState.reduce(event: TrackerDetailsEvent): TrackerDetailsUiSt
         is TrackerDetailsEvent.CoverSelectionPicked,
         is TrackerDetailsEvent.TagsModePicked,
         is TrackerDetailsEvent.MinTagRankPicked,
+        is TrackerDetailsEvent.OrderSaved,
+        is TrackerDetailsEvent.MangaBakaPicked,
         -> {
             copy(dialog = null)
         }

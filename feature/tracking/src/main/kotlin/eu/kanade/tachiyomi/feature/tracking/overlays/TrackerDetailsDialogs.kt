@@ -24,14 +24,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
+import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverModes
+import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverTypes
 import eu.kanade.tachiyomi.feature.tracking.components.TagsModes
 import eu.kanade.tachiyomi.feature.tracking.components.labelRes
+import eu.kanade.tachiyomi.feature.tracking.state.MangaBakaDetails
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsPreferences
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
@@ -48,15 +53,117 @@ internal fun TrackerDetailsDialogs(
     val dismiss = { onEvent(TrackerDetailsEvent.DialogDismissed) }
     val settings = state.settings
 
-    when (state.dialog ?: return) {
+    val dialog = state.dialog ?: return
+
+    when (dialog) {
         TrackerDetailsDialog.FIELDS -> {
-            FieldsDialog(
-                settings = settings,
+            MultiChoiceDialog(
+                title = stringResource(R.string.tracker_details_to_sync),
+                options = TrackWorkMetadata.Field.entries.map { it.key to stringResource(it.labelRes) },
+                initial = settings.syncedFields.map { it.key }.toSet(),
                 onSave = { keys -> onEvent(TrackerDetailsEvent.FieldsPicked(keys)) },
                 onDismiss = dismiss,
             )
         }
 
+        TrackerDetailsDialog.TRACKER_ORDER,
+        TrackerDetailsDialog.TITLE_ORDER,
+        TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
+        TrackerDetailsDialog.MANGABAKA_COVER_LANGUAGES,
+        -> {
+            TrackerDetailsOrder.forDialog(dialog)?.let {
+                OrderedSelectionDialog(order = it, state = state, onEvent = onEvent)
+            }
+        }
+
+        TrackerDetailsDialog.COVER_SELECTION,
+        TrackerDetailsDialog.TAGS_MODE,
+        TrackerDetailsDialog.MIN_TAG_RANK,
+        -> {
+            ChoicesDialog(dialog = dialog, settings = settings, onEvent = onEvent)
+        }
+
+        TrackerDetailsDialog.MANGABAKA_COVER_MODE,
+        TrackerDetailsDialog.MANGABAKA_COVER_TYPE,
+        TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES,
+        -> {
+            MangaBakaDialog(dialog = dialog, mangaBaka = settings.mangaBaka, onEvent = onEvent)
+        }
+    }
+}
+
+@Composable
+private fun MangaBakaDialog(
+    dialog: TrackerDetailsDialog,
+    mangaBaka: MangaBakaDetails,
+    onEvent: (TrackerDetailsEvent) -> Unit,
+) {
+    val dismiss = { onEvent(TrackerDetailsEvent.DialogDismissed) }
+    val pick = { details: MangaBakaDetails -> onEvent(TrackerDetailsEvent.MangaBakaPicked(details)) }
+
+    when (dialog) {
+        TrackerDetailsDialog.MANGABAKA_COVER_MODE -> {
+            ChoiceDialog(
+                title = stringResource(R.string.mangabaka_cover),
+                options = MangaBakaCoverModes.map { (_, label) -> stringResource(label) },
+                selectedIndex = MangaBakaCoverModes.indexOfFirst { it.first == mangaBaka.coverMode },
+                onPick = { index ->
+                    pick(mangaBaka.copy(coverMode = MangaBakaCoverModes[index].first))
+                },
+                onDismiss = dismiss,
+            )
+        }
+
+        TrackerDetailsDialog.MANGABAKA_COVER_TYPE -> {
+            ChoiceDialog(
+                title = stringResource(R.string.mangabaka_cover_type),
+                options = MangaBakaCoverTypes.map { (_, label) -> stringResource(label) },
+                selectedIndex = MangaBakaCoverTypes.indexOfFirst { it.first == mangaBaka.coverType },
+                onPick = { index ->
+                    pick(mangaBaka.copy(coverType = MangaBakaCoverTypes[index].first))
+                },
+                onDismiss = dismiss,
+            )
+        }
+
+        TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES -> {
+            val all = MangaBakaMetadataOptions.TAG_CATEGORIES
+
+            MultiChoiceDialog(
+                title = stringResource(R.string.mangabaka_tag_categories),
+                options = all.map { it to it },
+                initial = mangaBaka.tagCategories.ifEmpty { all.toSet() },
+                onSave = { picked ->
+                    pick(mangaBaka.copy(tagCategories = picked))
+                },
+                onDismiss = dismiss,
+            )
+        }
+
+        // The other pickers are not MangaBaka's.
+        TrackerDetailsDialog.FIELDS,
+        TrackerDetailsDialog.TRACKER_ORDER,
+        TrackerDetailsDialog.COVER_SELECTION,
+        TrackerDetailsDialog.TAGS_MODE,
+        TrackerDetailsDialog.TITLE_ORDER,
+        TrackerDetailsDialog.MIN_TAG_RANK,
+        TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
+        TrackerDetailsDialog.MANGABAKA_COVER_LANGUAGES,
+        -> {
+            // Nothing to show here.
+        }
+    }
+}
+
+@Composable
+private fun ChoicesDialog(
+    dialog: TrackerDetailsDialog,
+    settings: TrackerDetailsSettings,
+    onEvent: (TrackerDetailsEvent) -> Unit,
+) {
+    val dismiss = { onEvent(TrackerDetailsEvent.DialogDismissed) }
+
+    when (dialog) {
         TrackerDetailsDialog.COVER_SELECTION -> {
             ChoiceDialog(
                 title = stringResource(R.string.tracker_details_cover),
@@ -89,39 +196,56 @@ internal fun TrackerDetailsDialogs(
                 onDismiss = dismiss,
             )
         }
+
+        // The other pickers have dialogs of their own.
+        TrackerDetailsDialog.FIELDS,
+        TrackerDetailsDialog.TRACKER_ORDER,
+        TrackerDetailsDialog.TITLE_ORDER,
+        TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
+        TrackerDetailsDialog.MANGABAKA_COVER_MODE,
+        TrackerDetailsDialog.MANGABAKA_COVER_LANGUAGES,
+        TrackerDetailsDialog.MANGABAKA_COVER_TYPE,
+        TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES,
+        -> {
+            // Nothing to show here.
+        }
     }
 }
 
+// A list of checkboxes; the callers store every option picked as none, which J2K reads as all.
+@Suppress("UnstableCollections") // The options are built by the dialog that opens this one, once per opening.
 @Composable
-private fun FieldsDialog(
-    settings: TrackerDetailsSettings,
+private fun MultiChoiceDialog(
+    title: String,
+    options: List<Pair<String, String>>,
+    initial: Set<String>,
     onSave: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var picked by rememberSaveable { mutableStateOf(settings.syncedFields.map { it.key }) }
+    var picked by rememberSaveable { mutableStateOf(initial.toList()) }
 
     TachiAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.tracker_details_to_sync)) },
+        title = { Text(text = title) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                TrackWorkMetadata.Field.entries.forEach { field ->
-                    val isChecked = field.key in picked
+                options.forEach { (key, label) ->
+                    val isChecked = key in picked
 
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = TachiTokens.TouchTarget)
-                                .testTag(TRACKER_DETAILS_FIELD_TAG + field.key)
+                                .testTag(TRACKER_DETAILS_FIELD_TAG + key)
                                 .toggleable(value = isChecked, role = Role.Checkbox) { isOn ->
-                                    picked = if (isOn) picked + field.key else picked - field.key
+                                    picked = if (isOn) picked + key else picked - key
                                 },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = isChecked, onCheckedChange = null)
                         Text(
-                            text = stringResource(field.labelRes),
+                            text = label,
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(start = 12.dp),
                         )

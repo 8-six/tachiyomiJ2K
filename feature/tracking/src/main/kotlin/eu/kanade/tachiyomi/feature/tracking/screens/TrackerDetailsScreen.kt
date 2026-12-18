@@ -19,10 +19,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
+import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverModes
+import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverTypes
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsSwitchRow
@@ -30,9 +33,12 @@ import eu.kanade.tachiyomi.feature.tracking.components.SettingsValueRow
 import eu.kanade.tachiyomi.feature.tracking.components.TagsModes
 import eu.kanade.tachiyomi.feature.tracking.components.labelOf
 import eu.kanade.tachiyomi.feature.tracking.components.labelRes
+import eu.kanade.tachiyomi.feature.tracking.components.orderSummary
+import eu.kanade.tachiyomi.feature.tracking.components.titleRes
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackerDetailsDialogs
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSwitch
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
@@ -80,6 +86,7 @@ fun TrackerDetailsContent(
             syncItems(state = state, onEvent = onEvent)
             coverItems(state = state, onEvent = onEvent)
             tagItems(state = state, onEvent = onEvent)
+            mangaBakaItems(state = state, onEvent = onEvent)
         }
     }
 
@@ -106,6 +113,8 @@ private fun LazyListScope.syncItems(
             modifier = Modifier.testTag(TRACKER_DETAILS_ROW_TAG + "fields"),
         )
     }
+
+    orderItem(order = TrackerDetailsOrder.TRACKERS, state = state, onEvent = onEvent)
 
     switchItem(
         option = TrackerDetailsSwitch.ANONYMOUS_TRACKERS,
@@ -189,6 +198,7 @@ private fun LazyListScope.tagItems(
         state = state,
         onEvent = onEvent,
     )
+    orderItem(order = TrackerDetailsOrder.TITLES, state = state, onEvent = onEvent)
     switchItem(
         option = TrackerDetailsSwitch.HIDE_SPOILER_TAGS,
         titleRes = R.string.tracker_hide_spoiler_tags,
@@ -204,6 +214,97 @@ private fun LazyListScope.tagItems(
                     stringResource(R.string.tracker_details_percent, state.settings.minTagRank),
             onClick = { onEvent(TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.MIN_TAG_RANK)) },
             modifier = Modifier.testTag(TRACKER_DETAILS_ROW_TAG + "min_tag_rank"),
+        )
+    }
+}
+
+private fun LazyListScope.mangaBakaItems(
+    state: TrackerDetailsUiState,
+    onEvent: (TrackerDetailsEvent) -> Unit,
+) {
+    val mangaBaka = state.settings.mangaBaka
+
+    item(key = "mangabaka") { SettingsCategory(R.string.mangabaka_details) }
+    orderItem(order = TrackerDetailsOrder.MANGABAKA_TITLES, state = state, onEvent = onEvent)
+    valueItem(
+        dialog = TrackerDetailsDialog.MANGABAKA_COVER_MODE,
+        titleRes = R.string.mangabaka_cover,
+        value = { stringResource(MangaBakaCoverModes.labelOf(mangaBaka.coverMode)) },
+        onEvent = onEvent,
+    )
+
+    // As J2K, the filters of the extra covers only show while one of them is used.
+    if (mangaBaka.isFilteringCovers) {
+        orderItem(order = TrackerDetailsOrder.MANGABAKA_COVER_LANGUAGES, state = state, onEvent = onEvent)
+        valueItem(
+            dialog = TrackerDetailsDialog.MANGABAKA_COVER_TYPE,
+            titleRes = R.string.mangabaka_cover_type,
+            value = { stringResource(MangaBakaCoverTypes.labelOf(mangaBaka.coverType)) },
+            onEvent = onEvent,
+        )
+        switchItem(
+            option = TrackerDetailsSwitch.MANGABAKA_COVER_SAFE_ONLY,
+            titleRes = R.string.mangabaka_cover_safe_only,
+            summaryRes = null,
+            state = state,
+            onEvent = onEvent,
+        )
+    }
+
+    valueItem(
+        dialog = TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES,
+        titleRes = R.string.mangabaka_tag_categories,
+        value = {
+            mangaBaka.tagCategories
+                .takeIf { it.isNotEmpty() && it.size < MangaBakaMetadataOptions.TAG_CATEGORIES.size }
+                ?.let { picked -> MangaBakaMetadataOptions.TAG_CATEGORIES.filter { it in picked }.joinToString() }
+                ?: stringResource(R.string.tracker_details_all)
+        },
+        onEvent = onEvent,
+    )
+    switchItem(
+        option = TrackerDetailsSwitch.MANGABAKA_HIDE_SPOILER_TAGS,
+        titleRes = R.string.mangabaka_hide_spoiler_tags,
+        summaryRes = null,
+        state = state,
+        onEvent = onEvent,
+    )
+    switchItem(
+        option = TrackerDetailsSwitch.MANGABAKA_HIDE_EXPLICIT_TAGS,
+        titleRes = R.string.mangabaka_hide_explicit_tags,
+        summaryRes = null,
+        state = state,
+        onEvent = onEvent,
+    )
+    item(key = "mangabaka_info") { SettingsInfoText(R.string.mangabaka_details_info) }
+}
+
+// An ordered list's row: what is on, first to last.
+private fun LazyListScope.orderItem(
+    order: TrackerDetailsOrder,
+    state: TrackerDetailsUiState,
+    onEvent: (TrackerDetailsEvent) -> Unit,
+) {
+    valueItem(
+        dialog = order.dialog,
+        titleRes = order.titleRes(),
+        value = { orderSummary(order, state) },
+        onEvent = onEvent,
+    )
+}
+
+private fun LazyListScope.valueItem(
+    dialog: TrackerDetailsDialog,
+    @StringRes titleRes: Int,
+    value: @Composable () -> String,
+    onEvent: (TrackerDetailsEvent) -> Unit,
+) {
+    item(key = dialog.name) {
+        SettingsValueRow(
+            titleRes = titleRes,
+            value = value(),
+            onClick = { onEvent(TrackerDetailsEvent.DialogOpened(dialog)) },
+            modifier = Modifier.testTag(TRACKER_DETAILS_ROW_TAG + dialog.name),
         )
     }
 }

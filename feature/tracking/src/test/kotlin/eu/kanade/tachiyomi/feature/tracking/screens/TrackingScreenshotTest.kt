@@ -1,14 +1,19 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToNode
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsOrder
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSwitch
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
@@ -182,6 +187,82 @@ class TrackingScreenshotTest {
         captureScreenRoboImage()
     }
 
+    @Test
+    fun trackerDetailsMangaBakaLight() {
+        trackerDetailsMangaBaka()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun trackerDetailsMangaBakaDark() {
+        trackerDetailsMangaBaka(darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun trackerDetailsMangaBakaFontScale() {
+        trackerDetailsMangaBaka()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun trackerDetailsMangaBakaPtBr() {
+        trackerDetailsMangaBaka()
+    }
+
+    @Test
+    fun trackerOrderDialogLight() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun trackerOrderDialogDark() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER, darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun trackerOrderDialogFontScale() {
+        trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaBakaTitleOrderDialogPtBr() {
+        trackerDetailsDialog(TrackerDetailsDialog.MANGABAKA_TITLE_ORDER)
+    }
+
+    private fun trackerDetailsMangaBaka(darkTheme: Boolean = false) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                TrackerDetailsContent(state = trackerDetailsState, onEvent = {}, onBack = {})
+            }
+        }
+
+        composeRule
+            .onNode(hasScrollAction())
+            .performScrollToNode(
+                hasTestTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsSwitch.MANGABAKA_HIDE_EXPLICIT_TAGS.name),
+            )
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun trackerDetailsDialog(
+        dialog: TrackerDetailsDialog,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                TrackerDetailsContent(state = trackerDetailsState.copy(dialog = dialog), onEvent = {}, onBack = {})
+            }
+        }
+
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
     private fun trackerDetails(
         state: TrackerDetailsUiState,
         darkTheme: Boolean = false,
@@ -232,7 +313,35 @@ class TrackingScreenshotTest {
     }
 
     private companion object {
+        val trackerNames =
+            mapOf(
+                TrackerIds.MANGABAKA to "MangaBaka",
+                TrackerIds.COMICK to "ComicK",
+                TrackerIds.ANILIST to "AniList",
+                TrackerIds.MANGA_UPDATES to "MangaUpdates",
+                TrackerIds.MYANIMELIST to "MyAnimeList",
+                TrackerIds.KITSU to "Kitsu",
+                TrackerIds.SHIKIMORI to "Shikimori",
+                TrackerIds.BANGUMI to "Bangumi",
+                TrackerIds.HIKKA to "Hikka",
+            ).mapKeys { (id, _) -> id.toString() }
+
+        // AniList asked first and Kitsu turned off, as a user might set them.
+        val trackers =
+            TrackerDetailsSettings()
+                .orderDefaults
+                .getValue(TrackerDetailsOrder.TRACKERS)
+                .sortedBy { it.key != TrackerIds.ANILIST.toString() }
+                .map { if (it.key == TrackerIds.KITSU.toString()) it.copy(isEnabled = false) else it }
+
         val trackerDetailsState =
-            TrackerDetailsUiState(settings = TrackerDetailsSettings(fields = setOf("title", "cover", "tags")))
+            TrackerDetailsUiState(
+                settings =
+                    TrackerDetailsSettings(
+                        fields = setOf("title", "cover", "tags"),
+                        orders = TrackerDetailsSettings().orders + (TrackerDetailsOrder.TRACKERS to trackers),
+                    ),
+                trackerNames = trackerNames,
+            )
     }
 }

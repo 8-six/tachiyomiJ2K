@@ -11,8 +11,15 @@ import kotlinx.coroutines.flow.update
 @Inject
 class TrackerDetailsViewModel(
     private val preferences: TrackerDetailsPreferences,
+    catalog: TrackerCatalog,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(TrackerDetailsUiState(settings = preferences.read()))
+    private val _state =
+        MutableStateFlow(
+            TrackerDetailsUiState(
+                settings = preferences.read(),
+                trackerNames = catalog.services.associate { it.id.toString() to it.name },
+            ),
+        )
 
     val state: StateFlow<TrackerDetailsUiState> = _state.asStateFlow()
 
@@ -25,6 +32,8 @@ class TrackerDetailsViewModel(
             is TrackerDetailsEvent.CoverSelectionPicked -> preferences.setCoverSelection(event.value)
             is TrackerDetailsEvent.TagsModePicked -> preferences.setTagsMode(event.value)
             is TrackerDetailsEvent.MinTagRankPicked -> preferences.setMinTagRank(event.value)
+            is TrackerDetailsEvent.OrderSaved -> preferences.setOrder(event.order, event.items)
+            is TrackerDetailsEvent.MangaBakaPicked -> preferences.setMangaBaka(event.details)
             is TrackerDetailsEvent.DialogOpened, TrackerDetailsEvent.DialogDismissed -> Unit
         }
 

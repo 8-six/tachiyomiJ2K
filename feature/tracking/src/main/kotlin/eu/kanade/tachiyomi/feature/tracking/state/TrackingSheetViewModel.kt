@@ -232,7 +232,7 @@ class TrackingSheetViewModel(
         val picked = track.copy(isPrivate = isPrivate)
         val started = work?.let { service.withNewTrackInfo(picked, it.readInfo) } ?: picked
 
-        tracking.save(key, service.bind(started))
+        tracking.link(key, service.bind(started))
     }
 
     // The pickers name their tracker through the dialog they close; the date menu and the overflow menu name it.
@@ -363,7 +363,8 @@ class TrackingSheetViewModel(
     private fun linked(service: TrackService): Track? =
         tracks.firstOrNull { it.syncId == service.id }?.takeIf { service.isLogged }
 
-    // J2K lists logged-in trackers; Tachi lists the logged-out ones after them with a way to log in (D-177).
+    // J2K lists logged-in trackers; Tachi lists the logged-out ones after them with a way to log in (D-177). Both
+    // follow the user's tracker order from the tracker details.
     private fun items(): List<TrackerItem> {
         val isNovel = work?.kind == MediaKind.NOVEL
         val sourceClass = catalog.sources.className(key.sourceId)
@@ -372,7 +373,8 @@ class TrackingSheetViewModel(
             (!isNovel || service.supportsNovels) && (service !is EnhancedTrackService || service.accepts(sourceClass))
         }
 
-        return catalog.services
+        return catalog
+            .ordered()
             .asSequence()
             .filter(isShown)
             .sortedByDescending { service -> service.isLogged }

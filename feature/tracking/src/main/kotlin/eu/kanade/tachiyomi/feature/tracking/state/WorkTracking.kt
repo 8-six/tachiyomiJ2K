@@ -17,6 +17,7 @@ class WorkTracking(
     private val library: LibraryRepository,
     private val history: HistoryRepository,
     private val tracking: TrackingRepository,
+    private val listener: TrackLinkListener,
 ) {
     suspend fun work(key: WorkKey): TrackedWork? {
         val stored = library.getWork(key) ?: return null
@@ -45,6 +46,18 @@ class WorkTracking(
         key: WorkKey,
         track: Track,
     ): Boolean = tracking.saveTracking(key, track.toRecord())
+
+    /** Saves a new link, then tells the [TrackLinkListener]. */
+    suspend fun link(
+        key: WorkKey,
+        track: Track,
+    ): Boolean {
+        val isSaved = save(key, track)
+
+        if (isSaved) listener.onLinked(key, track.syncId)
+
+        return isSaved
+    }
 
     suspend fun delete(
         key: WorkKey,

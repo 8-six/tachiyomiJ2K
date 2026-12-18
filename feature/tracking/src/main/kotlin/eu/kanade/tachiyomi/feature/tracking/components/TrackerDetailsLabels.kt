@@ -2,9 +2,11 @@ package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
+import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions
 import eu.kanade.tachiyomi.core.track.metadata.MetadataApply
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.feature.tracking.R
+import eu.kanade.tachiyomi.feature.tracking.state.MangaBakaDetails
 
 @get:StringRes
 internal val TrackWorkMetadata.Field.labelRes: Int
@@ -34,3 +36,18 @@ internal val TagsModes: List<Pair<String, Int>> =
 
 @StringRes
 internal fun List<Pair<String, Int>>.labelOf(value: String): Int = (firstOrNull { it.first == value } ?: first()).second
+
+/** J2K's MangaBaka cover choices. */
+internal val MangaBakaCoverModes: List<Pair<String, Int>> =
+    listOf(
+        MangaBakaMetadataOptions.COVER_DEFAULT to R.string.mangabaka_cover_default,
+        MangaBakaMetadataOptions.COVER_LATEST to R.string.mangabaka_cover_latest,
+        MangaBakaMetadataOptions.COVER_FIRST to R.string.mangabaka_cover_first,
+    )
+
+internal val MangaBakaCoverTypes: List<Pair<String, Int>> =
+    listOf(
+        MangaBakaMetadataOptions.COVER_TYPE_ANY to R.string.mangabaka_cover_type_any,
+        MangaBakaDetails.COVER_TYPE_VOLUME to R.string.mangabaka_cover_type_volume,
+        MangaBakaDetails.COVER_TYPE_SEASON to R.string.mangabaka_cover_type_season,
+    )

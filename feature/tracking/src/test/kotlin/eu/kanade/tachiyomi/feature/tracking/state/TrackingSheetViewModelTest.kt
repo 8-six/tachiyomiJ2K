@@ -51,6 +51,36 @@ class TrackingSheetViewModelTest {
         }
 
     @Test
+    fun `follows the user's tracker order within logged in and logged out trackers`() =
+        runTest(main.testDispatcher) {
+            withFixture(this) {
+                tracker.logIn()
+                browser.logIn()
+                order = listOf(2, 1)
+                val viewModel = viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(2, 1),
+                    viewModel.state.value.items
+                        .map { it.syncId },
+                )
+
+                order = listOf(1)
+                viewModel.onEvent(TrackingSheetEvent.Opened)
+                advanceUntilIdle()
+
+                // A tracker the order doesn't name keeps its place after the named ones.
+                assertEquals(
+                    listOf(1, 2),
+                    viewModel.state.value.items
+                        .map { it.syncId },
+                )
+            }
+        }
+
+    @Test
     fun `search then pick links the entry with the library's progress and dates`() =
         runTest(main.testDispatcher) {
             withFixture(this) {
@@ -76,6 +106,8 @@ class TrackingSheetViewModelTest {
                 advanceUntilIdle()
 
                 val bound = tracker.bound.single()
+
+                assertEquals(listOf(1), linked)
 
                 assertEquals(1f, bound.lastChapterRead)
                 assertEquals(DAY * 3, bound.startedReadingDate)

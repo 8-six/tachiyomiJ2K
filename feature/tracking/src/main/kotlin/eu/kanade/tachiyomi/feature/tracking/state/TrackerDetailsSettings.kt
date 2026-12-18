@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.track.TrackPreferenceKeys
 import eu.kanade.tachiyomi.core.track.metadata.MetadataApply
 import eu.kanade.tachiyomi.core.track.metadata.MetadataOptions
+import eu.kanade.tachiyomi.core.track.metadata.OrderedSelection
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 
 /** What J2K's tracker details screen shows, read from the J2K preference keys. */
@@ -15,6 +16,13 @@ data class TrackerDetailsSettings(
     val coverSelection: String = TrackPreferenceKeys.COVER_BEST_QUALITY,
     val tagsMode: String = MetadataApply.TAGS_REPLACE,
     val minTagRank: Int = MetadataOptions.DEFAULT_MIN_TAG_RANK,
+    /** Each ordered list as saved, or as its defaults until the user saves one. */
+    val orders: Map<TrackerDetailsOrder, List<OrderedSelection.Item>> = TrackerDetailsOrders.defaults(),
+    /** What Reset puts back in each ordered list. */
+    val orderDefaults: Map<TrackerDetailsOrder, List<OrderedSelection.Item>> = TrackerDetailsOrders.defaults(),
+    val mangaBaka: MangaBakaDetails = MangaBakaDetails(),
+    /** The field keys each tracker id may provide, J2K's `tracker_metadata_fields_<id>`; none is all of them. */
+    val trackerFields: Map<Int, Set<String>> = emptyMap(),
 ) {
     /** The fields that are synced, all of them when none is picked. */
     val syncedFields: Set<TrackWorkMetadata.Field>
@@ -22,3 +30,6 @@ data class TrackerDetailsSettings(
 }
 
 fun TrackerDetailsSettings.isEnabled(option: TrackerDetailsSwitch): Boolean = option in enabled
+
+fun TrackerDetailsSettings.items(order: TrackerDetailsOrder): List<OrderedSelection.Item> =
+    orders[order] ?: TrackerDetailsOrders.defaults().getValue(order)

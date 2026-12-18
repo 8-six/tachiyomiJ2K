@@ -25,13 +25,20 @@ internal class TrackingFixture(
     val browser = FakeOAuthTracker(id = 2, store = store)
     val server = FakeEnhancedTracker(id = 6, store = store)
     val sources = FakeTrackerSources()
-    val catalog = TrackerCatalog(services = listOf(tracker, browser, server), sources = sources)
+
+    /** The user's tracker order the catalog reads. */
+    var order: List<Int> = emptyList()
+    val catalog = TrackerCatalog(services = listOf(tracker, browser, server), sources = sources, order = { order })
+
+    /** The trackers the sheet linked, as the listener heard them. */
+    val linked = mutableListOf<Int>()
     val repository = TrackingRepository(database, dispatcher)
     val tracking =
         WorkTracking(
             library = LibraryRepository(database, dispatcher),
             history = HistoryRepository(database, dispatcher),
             tracking = repository,
+            listener = { _, syncId -> linked += syncId },
         )
 
     private val workId: Long

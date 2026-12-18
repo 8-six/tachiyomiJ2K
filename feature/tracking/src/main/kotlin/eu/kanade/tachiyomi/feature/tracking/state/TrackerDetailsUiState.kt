@@ -6,4 +6,6 @@ import androidx.compose.runtime.Immutable
 data class TrackerDetailsUiState(
     val settings: TrackerDetailsSettings = TrackerDetailsSettings(),
     val dialog: TrackerDetailsDialog? = null,
+    /** The trackers' names by their id as a string, the keys of [TrackerDetailsOrder.TRACKERS]. */
+    val trackerNames: Map<String, String> = emptyMap(),
 )

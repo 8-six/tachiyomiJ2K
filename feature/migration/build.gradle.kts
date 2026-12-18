@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.core.preferences)
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
+    implementation(libs.coil.compose)
     implementation(libs.compose.material.icons.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

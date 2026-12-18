@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues.MigrationSourceOrder
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -117,6 +118,20 @@ class MigrationSourcesViewModelTest {
             viewModel.onEvent(MigrationSourcesEvent.SourceClosed)
 
             assertNull(viewModel.state.value.selectedSourceId)
+        }
+
+    @Test
+    fun `source icons follow the icon flow`() =
+        runTest {
+            val icons = MutableStateFlow(mapOf(1L to "https://example.org/mangadex.png"))
+            val viewModel = MigrationSourcesViewModel(store = store, icons = icons)
+
+            advanceUntilIdle()
+            assertEquals("https://example.org/mangadex.png", viewModel.state.value.icons[1L])
+
+            icons.value = emptyMap()
+            advanceUntilIdle()
+            assertEquals(emptyMap<Long, String>(), viewModel.state.value.icons)
         }
 
     private fun work(

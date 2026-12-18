@@ -112,6 +112,7 @@ class MigrationRepository(
                 kind = kind,
                 sourceName = source?.name,
                 sourceLanguage = source?.language.orEmpty(),
+                coverUrl = row.thumbnail_url,
             )
         }
     }

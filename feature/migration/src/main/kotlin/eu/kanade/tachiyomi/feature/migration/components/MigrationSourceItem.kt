@@ -17,10 +17,14 @@ import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
 
-/** J2K's `SourceHolder`: "Name (count)", the language or a red "not installed", and an "All" button. */
+/**
+ * J2K's `SourceHolder`: the source icon, "Name (count)", the language or a red "not installed", and an "All"
+ * button.
+ */
 @Composable
 internal fun MigrationSourceItem(
     group: MigrationSourceGroup,
+    iconUrl: String?,
     onClick: () -> Unit,
     onAllClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -29,6 +33,7 @@ internal fun MigrationSourceItem(
     val allDescription = stringResource(R.string.migration_source_all_description, group.displayName)
 
     ListItem(
+        leadingContent = { MigrationSourceIcon(name = group.displayName, url = iconUrl) },
         supportingContent =
             when {
                 !group.isInstalled -> {

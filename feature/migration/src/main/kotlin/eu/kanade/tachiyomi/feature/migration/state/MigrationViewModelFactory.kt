@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 class MigrationViewModelFactory(
     private val store: MigrationStore,
     private val preferences: Preferences,
+    private val sourceIcons: MigrationSourceIcons,
 ) {
     fun create(source: WorkKey): MigrationViewModel =
         MigrationViewModel(source = source, store = store, settings = PreferenceMigrationSettings(preferences))
@@ -24,6 +25,7 @@ class MigrationViewModelFactory(
             store = store,
             initialOrder = MigrationSourceOrder.fromValue(order.get()),
             onOrderChanged = { picked -> order.set(picked.value) },
+            icons = sourceIcons.icons,
         )
     }
 }

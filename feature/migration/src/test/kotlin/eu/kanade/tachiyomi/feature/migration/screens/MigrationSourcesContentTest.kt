@@ -130,6 +130,27 @@ class MigrationSourcesContentTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    @Config(qualifiers = "+night")
+    fun migrationSourceWorksDark() {
+        show(loaded.copy(selectedSourceId = 2L), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun migrationSourceWorksLargeFont() {
+        show(loaded.copy(selectedSourceId = 2L))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun migrationSourceWorksPortuguese() {
+        show(loaded.copy(selectedSourceId = 2L))
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun show(
         state: MigrationSourcesUiState,
         darkTheme: Boolean = false,

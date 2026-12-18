@@ -172,6 +172,7 @@ private fun SourceList(
         items(items = state.sources, key = MigrationSourceGroup::sourceId) { group ->
             MigrationSourceItem(
                 group = group,
+                iconUrl = state.icons[group.sourceId],
                 onClick = { onEvent(MigrationSourcesEvent.SourceClicked(group.sourceId)) },
                 onAllClick = { onMigrate(group.works.map(MigrationLibraryWork::key)) },
                 modifier = Modifier.animateItem(),

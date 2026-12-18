@@ -6,12 +6,6 @@ interface NetworkPreferences {
 
     fun defaultUserAgent(): Preference<String>
 
-    fun flareSolverrEnabled(): Preference<Boolean>
-
-    fun flareSolverrUrl(): Preference<String>
-
-    fun flareSolverrTimeout(): Preference<Int>
-
     fun sourceCategories(): Preference<String>
 
     fun globalSearchSourceCategory(): Preference<String>

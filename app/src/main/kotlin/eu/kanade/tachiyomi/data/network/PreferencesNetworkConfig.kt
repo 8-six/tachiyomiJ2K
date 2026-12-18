@@ -23,25 +23,9 @@ class PreferencesNetworkConfig(
                 ?.takeIf { it.isNotBlank() }
                 ?: NetworkHelper.DEFAULT_USER_AGENT
 
-    override val isFlareSolverrEnabled: Boolean
-        get() = preferences.getBoolean(FLARESOLVERR_ENABLED_KEY, false)
-
-    override val flareSolverrUrl: String
-        get() = preferences.getString(FLARESOLVERR_URL_KEY, null) ?: NetworkConfig.DEFAULT_FLARESOLVERR_URL
-
-    override val flareSolverrTimeoutSeconds: Int
-        get() =
-            preferences
-                .getInt(FLARESOLVERR_TIMEOUT_KEY, NetworkConfig.DEFAULT_FLARESOLVERR_TIMEOUT_SECONDS)
-                .takeIf { it > 0 }
-                ?: NetworkConfig.DEFAULT_FLARESOLVERR_TIMEOUT_SECONDS
-
     companion object {
         const val DOH_PROVIDER_KEY = "doh_provider"
         const val USER_AGENT_KEY = "default_user_agent"
-        const val FLARESOLVERR_ENABLED_KEY = "flaresolverr_enabled"
-        const val FLARESOLVERR_URL_KEY = "flaresolverr_url"
-        const val FLARESOLVERR_TIMEOUT_KEY = "flaresolverr_timeout"
     }
 }
 

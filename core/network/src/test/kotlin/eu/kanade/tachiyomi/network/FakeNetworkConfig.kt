@@ -9,9 +9,6 @@ class FakeNetworkConfig : NetworkConfig {
 
     override var dohProvider: Int = -1
     override var defaultUserAgent: String = NetworkHelper.DEFAULT_USER_AGENT
-    override var isFlareSolverrEnabled: Boolean = false
-    override var flareSolverrUrl: String = NetworkConfig.DEFAULT_FLARESOLVERR_URL
-    override var flareSolverrTimeoutSeconds: Int = NetworkConfig.DEFAULT_FLARESOLVERR_TIMEOUT_SECONDS
     override var connectTimeoutSeconds: Int = NetworkConfig.DEFAULT_CONNECT_TIMEOUT_SECONDS
     override var readTimeoutSeconds: Int = NetworkConfig.DEFAULT_READ_TIMEOUT_SECONDS
     override var callTimeoutSeconds: Int = NetworkConfig.DEFAULT_CALL_TIMEOUT_SECONDS

@@ -1,9 +1,12 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
+import android.content.pm.ActivityInfo
+import android.os.Build
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -97,4 +100,27 @@ internal fun ReaderBrightnessEffect(windowBrightness: Float?) {
             }
         }
     }
+}
+
+/** J2K's HDR pages: the window's HDR colour mode lets Ultra HDR pages use the screen's full brightness. */
+@Composable
+internal fun ReaderHdrEffect(isHdr: Boolean) {
+    val activity = LocalActivity.current
+
+    DisposableEffect(activity, isHdr) {
+        val window = activity?.window.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE }
+
+        window?.colorMode = if (isHdr) ActivityInfo.COLOR_MODE_HDR else ActivityInfo.COLOR_MODE_DEFAULT
+
+        onDispose { window?.colorMode = ActivityInfo.COLOR_MODE_DEFAULT }
+    }
+}
+
+/** HDR pages need Android 14's HDR colour mode and a display that can show HDR. */
+@Composable
+@ReadOnlyComposable
+internal fun isHdrSupported(): Boolean {
+    val display = LocalView.current.display
+
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && display?.isHdr == true
 }

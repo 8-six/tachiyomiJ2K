@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.components.isHdrSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.manga.state.CUSTOM_BRIGHTNESS_RANGE
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorFilterMode
@@ -84,6 +85,14 @@ internal fun ReaderFilterSettings(
             isChecked = settings.isColorInverted,
             onCheckedChange = { isChecked -> onChange(ColorSettingChange.InvertedColors(isChecked)) },
         )
+
+        if (isHdrSupported()) {
+            SwitchRow(
+                label = stringResource(R.string.manga_reader_hdr_pages),
+                isChecked = settings.isHdr,
+                onCheckedChange = { isChecked -> onChange(ColorSettingChange.Hdr(isChecked)) },
+            )
+        }
     }
 }
 

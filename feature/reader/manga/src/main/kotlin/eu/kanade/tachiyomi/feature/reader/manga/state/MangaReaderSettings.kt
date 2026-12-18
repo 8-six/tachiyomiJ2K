@@ -40,6 +40,7 @@ data class MangaReaderSettings(
     val colorFilterMode: ColorFilterMode = ColorFilterMode.DEFAULT,
     val isGrayscale: Boolean = false,
     val isColorInverted: Boolean = false,
+    val isHdr: Boolean = false,
 ) {
     companion object {
         /** Reads SharedPreferences, so call it off the main thread. */
@@ -77,6 +78,7 @@ data class MangaReaderSettings(
                 colorFilterMode = ColorFilterMode.fromPreference(preferences.colorFilterMode().get()),
                 isGrayscale = preferences.grayscale().get(),
                 isColorInverted = preferences.invertedColors().get(),
+                isHdr = preferences.readerHdr().get(),
             )
     }
 }

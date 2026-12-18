@@ -72,4 +72,5 @@
     <string name="manga_reader_blend_darken">Escurecer</string>
     <string name="manga_reader_grayscale">Escala de cinza</string>
     <string name="manga_reader_inverted_colors">Cores invertidas</string>
+    <string name="manga_reader_hdr_pages">Páginas HDR</string>
 </resources>

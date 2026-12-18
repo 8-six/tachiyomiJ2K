@@ -56,6 +56,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
@@ -93,6 +94,7 @@ fun MangaReaderScreen(
         orientation = state.orientation,
     )
     ReaderBrightnessEffect(windowBrightness = settings.windowBrightness())
+    ReaderHdrEffect(isHdr = settings.isHdr)
 
     MangaReaderContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
 }

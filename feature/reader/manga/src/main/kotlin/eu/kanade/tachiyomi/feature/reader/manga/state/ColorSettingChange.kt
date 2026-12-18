@@ -32,6 +32,10 @@ sealed interface ColorSettingChange {
     data class InvertedColors(
         val isInverted: Boolean,
     ) : ColorSettingChange
+
+    data class Hdr(
+        val isHdr: Boolean,
+    ) : ColorSettingChange
 }
 
 fun MangaReaderSettings.with(change: ColorSettingChange): MangaReaderSettings =
@@ -43,6 +47,7 @@ fun MangaReaderSettings.with(change: ColorSettingChange): MangaReaderSettings =
         is ColorSettingChange.FilterMode -> copy(colorFilterMode = change.mode)
         is ColorSettingChange.Grayscale -> copy(isGrayscale = change.isGrayscale)
         is ColorSettingChange.InvertedColors -> copy(isColorInverted = change.isInverted)
+        is ColorSettingChange.Hdr -> copy(isHdr = change.isHdr)
     }
 
 /** Writes SharedPreferences, so call it off the main thread. */
@@ -55,6 +60,7 @@ fun Preferences.save(change: ColorSettingChange) {
         is ColorSettingChange.FilterMode -> colorFilterMode().set(change.mode.prefValue)
         is ColorSettingChange.Grayscale -> grayscale().set(change.isGrayscale)
         is ColorSettingChange.InvertedColors -> invertedColors().set(change.isInverted)
+        is ColorSettingChange.Hdr -> readerHdr().set(change.isHdr)
     }
 }
 

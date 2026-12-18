@@ -115,6 +115,7 @@ class ReaderColorsTest {
                 ColorSettingChange.FilterMode(ColorFilterMode.DARKEN),
                 ColorSettingChange.Grayscale(isGrayscale = true),
                 ColorSettingChange.InvertedColors(isInverted = true),
+                ColorSettingChange.Hdr(isHdr = true),
             )
 
         assertEquals(false, defaults.isCustomBrightness)
@@ -124,6 +125,7 @@ class ReaderColorsTest {
         assertEquals(ColorFilterMode.DEFAULT, defaults.colorFilterMode)
         assertEquals(false, defaults.isGrayscale)
         assertEquals(false, defaults.isColorInverted)
+        assertEquals(false, defaults.isHdr)
 
         changes.forEach { change -> preferences.save(change) }
 
@@ -132,6 +134,7 @@ class ReaderColorsTest {
             MangaReaderSettings.read(preferences),
         )
         assertEquals(5, preferences.colorFilterMode().get())
+        assertEquals(true, preferences.readerHdr().get())
     }
 
     private fun assertPixel(

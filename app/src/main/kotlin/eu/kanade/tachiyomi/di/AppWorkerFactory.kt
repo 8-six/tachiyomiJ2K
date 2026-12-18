@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.data.backup.BackupWorkerFactory
 import eu.kanade.tachiyomi.data.download.DownloadWorkerFactory
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
 import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateWorkerFactory
+import eu.kanade.tachiyomi.data.updater.AppUpdateWorkerFactory
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
 
 @Inject
@@ -18,6 +19,7 @@ class AppWorkerFactory(
     private val libraryUpdateFactory: LibraryUpdateWorkerFactory,
     private val trackingUpdateFactory: DelayedTrackingUpdateWorkerFactory,
     private val backupFactory: BackupWorkerFactory,
+    private val appUpdateFactory: AppUpdateWorkerFactory,
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
@@ -29,4 +31,5 @@ class AppWorkerFactory(
             ?: libraryUpdateFactory.createWorker(appContext, workerClassName, workerParameters)
             ?: trackingUpdateFactory.createWorker(appContext, workerClassName, workerParameters)
             ?: backupFactory.createWorker(appContext, workerClassName, workerParameters)
+            ?: appUpdateFactory.createWorker(appContext, workerClassName, workerParameters)
 }

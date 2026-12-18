@@ -29,6 +29,7 @@ class App :
         graph.downloadCoordinator.start()
         graph.libraryUpdateScheduler.startScheduling()
         graph.backupScheduler.startScheduling()
+        graph.appUpdateScheduler.startScheduling()
         graph.localNovelKindRepair.start()
         graph.updatesWidgetLockSync.start()
 

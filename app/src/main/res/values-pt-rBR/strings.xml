@@ -117,4 +117,23 @@
     <string name="appwidget_unavailable_locked">Widget não disponível quando o bloqueio do aplicativo está habilitado</string>
     <string name="no_recent_read_updated_manga">Nenhuma obra lida ou atualizada recentemente</string>
     <string name="appwidget_loading">Carregando…</string>
+    <string name="app_update_channel">Atualizações do app</string>
+    <string name="app_update_progress_channel">Download da atualização do app</string>
+    <string name="app_update_available">Nova versão disponível</string>
+    <string name="app_update_available_beta">Nova versão beta disponível</string>
+    <string name="app_update_available_nightly">Nova versão nightly disponível</string>
+    <string name="app_update_version">Versão %1$s</string>
+    <string name="app_update_download">Baixar</string>
+    <string name="app_update_install">Instalar</string>
+    <string name="app_update_skip">Ignorar</string>
+    <string name="app_update_cancel">Cancelar</string>
+    <string name="app_update_downloading">Baixando atualização</string>
+    <string name="app_update_downloading_percent">Baixando: %1$d%%</string>
+    <string name="app_update_download_error">Não foi possível baixar a atualização. Verifique a conexão e tente de novo.</string>
+    <string name="app_update_install_ready">Toque para instalar a atualização</string>
+    <string name="app_update_install_error">Não foi possível instalar a atualização. Tente de novo pelo aviso de atualização.</string>
+    <string name="app_update_installed_title">Atualização concluída</string>
+    <string name="app_update_installed">Atualizado para %1$s</string>
+    <string name="app_update_no_new">Nenhuma atualização disponível</string>
+    <string name="app_update_check_failed">Não foi possível verificar atualizações. Verifique a conexão e tente de novo.</string>
 </resources>

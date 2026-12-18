@@ -130,6 +130,7 @@ dependencies {
     implementation(projects.feature.tracking)
     implementation(projects.feature.webview)
     implementation(projects.sourceLocal)
+    implementation(projects.updater)
 
     implementation(libs.sqldelight.android.driver)
     implementation(libs.coil.compose)

@@ -72,6 +72,7 @@ import eu.kanade.tachiyomi.ui.browse.testSourceSettingsViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourceViewModelFactory
 import eu.kanade.tachiyomi.ui.browse.testSourcesFilterViewModel
 import eu.kanade.tachiyomi.ui.main.UnusedLibraryUpdateStarter
+import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -376,11 +377,21 @@ private fun fakeGraph(
             }
 
             else -> {
-                browseMember(name = method.name, sources = browseSources)
+                otherMember(name = method.name, sources = browseSources)
                     ?: error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
             }
         }
     } as AppGraph
+
+private fun otherMember(
+    name: String,
+    sources: List<BrowseSource>,
+): Any? =
+    if (name == "getAppUpdateViewModel") {
+        idleAppUpdateViewModel()
+    } else {
+        browseMember(name = name, sources = sources)
+    }
 
 private fun morePreferences(): Preferences {
     val context = RuntimeEnvironment.getApplication()

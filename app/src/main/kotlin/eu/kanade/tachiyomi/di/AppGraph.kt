@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
 import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
 import eu.kanade.tachiyomi.data.shortcut.AppShortcuts
+import eu.kanade.tachiyomi.data.updater.AppUpdateScheduler
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionRepoClient
@@ -31,6 +32,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.MainViewModel
 import eu.kanade.tachiyomi.ui.security.AppLock
 import eu.kanade.tachiyomi.ui.security.SettingsUnlockPrompt
+import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
 
 @Stable
 @Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
@@ -57,6 +59,10 @@ interface AppGraph {
     val libraryUpdateScheduler: LibraryUpdateScheduler
 
     val backupScheduler: BackupScheduler
+
+    val appUpdateScheduler: AppUpdateScheduler
+
+    val appUpdateViewModel: AppUpdateViewModel
 
     val extensionRepoClient: ExtensionRepoClient
 

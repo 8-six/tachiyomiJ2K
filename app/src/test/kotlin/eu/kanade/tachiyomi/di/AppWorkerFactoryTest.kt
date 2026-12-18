@@ -28,11 +28,13 @@ import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunner
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
 import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateWorkerFactory
+import eu.kanade.tachiyomi.data.updater.AppUpdateWorkerFactory
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateInput
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateSource
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorker
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
+import eu.kanade.tachiyomi.ui.updater.appUpdateCheck
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -65,6 +67,13 @@ class AppWorkerFactoryTest {
                 // Lazy, so building the other workers never builds the tracker sync.
                 trackingUpdateFactory = DelayedTrackingUpdateWorkerFactory(lazy { error("unused") }),
                 backupFactory = BackupWorkerFactory(preferences = preferences, backup = lazy { error("unused") }),
+                appUpdateFactory =
+                    AppUpdateWorkerFactory(
+                        check = appUpdateCheck(),
+                        downloader = lazy { error("unused") },
+                        scheduler = lazy { error("unused") },
+                        preferences = preferences,
+                    ),
             )
 
         val downloadWorker =

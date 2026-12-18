@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.navigation.IdleBackupRunner
 import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
+import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -455,6 +456,10 @@ class MainScreenTest {
 
                 "getMoreViewModel" -> {
                     MoreViewModel(preferences)
+                }
+
+                "getAppUpdateViewModel" -> {
+                    idleAppUpdateViewModel()
                 }
 
                 else -> {

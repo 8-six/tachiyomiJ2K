@@ -128,6 +128,15 @@
             android:name=".data.library.update.LibraryUpdateCancelReceiver"
             android:exported="false" />
 
+        <!-- The installer's result comes as an explicit intent; the system sends MY_PACKAGE_REPLACED to it too. -->
+        <receiver
+            android:name=".data.updater.AppUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".appwidget.UpdatesGridGlanceReceiver"
             android:exported="true"

@@ -23,10 +23,12 @@ import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportUiState
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.navigation.TachiNavDisplay
 import eu.kanade.tachiyomi.ui.security.LockGate
+import eu.kanade.tachiyomi.ui.updater.AppUpdateDialog
+import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 
-// The shell hosts one import overlay above every destination, so it forwards the retained dialog ViewModel.
+// The shell hosts the import and update overlays above every destination, so it forwards their retained ViewModels.
 @Suppress("ViewModelForwarding", "LongParameterList") // The lock state and its unlock come from the activity.
 @SuppressLint("ComposeViewModelForwarding")
 @Composable
@@ -38,6 +40,7 @@ fun MainScreen(
     onUnlock: () -> Unit = {},
     viewModel: MainViewModel = viewModel { graph.mainViewModel },
     legacyImportViewModel: LegacyImportViewModel = viewModel { graph.legacyImportViewModel },
+    appUpdateViewModel: AppUpdateViewModel = viewModel { graph.appUpdateViewModel },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val legacyImportState by legacyImportViewModel.state.collectAsStateWithLifecycle()
@@ -97,6 +100,7 @@ fun MainScreen(
                     destinationRequests = destinationRequests.requests,
                 )
                 LegacyImportDialog(viewModel = legacyImportViewModel)
+                AppUpdateDialog(viewModel = appUpdateViewModel)
             }
         }
     }

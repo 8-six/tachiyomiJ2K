@@ -55,7 +55,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
+import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
+import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
@@ -66,6 +68,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
+import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
@@ -89,6 +92,7 @@ fun MangaReaderScreen(
         cutoutBehavior = settings.cutoutBehavior,
         orientation = state.orientation,
     )
+    ReaderBrightnessEffect(windowBrightness = settings.windowBrightness())
 
     MangaReaderContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
 }
@@ -136,8 +140,10 @@ fun MangaReaderContent(
                 .onPreviewKeyEvent(onKeyEvent)
                 .focusable(),
     ) {
-        CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
-            MangaReaderBody(state = state, onEvent = onEvent)
+        Box(modifier = Modifier.fillMaxSize().readerColorOverlay(state.settings)) {
+            CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
+                MangaReaderBody(state = state, onEvent = onEvent)
+            }
         }
 
         ReaderChrome(state = state, isVisible = isChromeVisible, onEvent = onEvent, onBack = onBack)

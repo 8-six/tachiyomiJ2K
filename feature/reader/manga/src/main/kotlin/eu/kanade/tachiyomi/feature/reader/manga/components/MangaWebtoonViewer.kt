@@ -72,6 +72,9 @@ internal fun MangaWebtoonViewer(
     // Page heights stay known after their images are released, so pages above the screen keep their size.
     val ratios = remember { mutableStateMapOf<Int, Float>() }
     val hideOnScroll = rememberMenuHidingScroll(state = state, onEvent = onEvent)
+    val colorFilter = state.settings.pageColorFilter()
+    val drawing =
+        remember(colorFilter) { PageDrawing(contentScale = ContentScale.FillWidth, colorFilter = colorFilter) }
 
     StripPositionEffect(listState = listState, state = state, onEvent = onEvent)
 
@@ -118,6 +121,7 @@ internal fun MangaWebtoonViewer(
                             image = state.pageImages[item - 1],
                             knownRatio = ratios[item - 1],
                             contentDescription = stringResource(R.string.manga_reader_page, item, state.pages.size),
+                            drawing = drawing,
                             onRatioChange = { ratio -> ratios[item - 1] = ratio },
                         )
                     }
@@ -215,8 +219,8 @@ private fun LazyItemScope.StripPage(
     image: ImageBitmap?,
     knownRatio: Float?,
     contentDescription: String,
+    drawing: PageDrawing,
     onRatioChange: (Float) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val ratio = image?.let { decoded -> decoded.width.toFloat() / decoded.height } ?: knownRatio
 
@@ -225,12 +229,12 @@ private fun LazyItemScope.StripPage(
     MangaPage(
         image = image,
         contentDescription = contentDescription,
-        drawing = PageDrawing(contentScale = ContentScale.FillWidth),
+        drawing = drawing,
         modifier =
             if (ratio == null) {
-                modifier.fillParentMaxWidth().fillParentMaxHeight()
+                Modifier.fillParentMaxWidth().fillParentMaxHeight()
             } else {
-                modifier.fillMaxWidth().aspectRatio(ratio)
+                Modifier.fillMaxWidth().aspectRatio(ratio)
             },
     )
 }

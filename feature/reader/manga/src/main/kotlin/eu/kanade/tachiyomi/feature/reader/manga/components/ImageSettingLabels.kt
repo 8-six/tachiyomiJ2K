@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.state.ColorFilterMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
@@ -32,4 +33,15 @@ internal fun ZoomStart.labelRes(): Int =
         ZoomStart.LEFT -> R.string.manga_reader_zoom_left
         ZoomStart.RIGHT -> R.string.manga_reader_zoom_right
         ZoomStart.CENTER -> R.string.manga_reader_zoom_center
+    }
+
+@StringRes
+internal fun ColorFilterMode.labelRes(): Int =
+    when (this) {
+        ColorFilterMode.DEFAULT -> R.string.manga_reader_default
+        ColorFilterMode.MULTIPLY -> R.string.manga_reader_blend_multiply
+        ColorFilterMode.SCREEN -> R.string.manga_reader_blend_screen
+        ColorFilterMode.OVERLAY -> R.string.manga_reader_blend_overlay
+        ColorFilterMode.LIGHTEN -> R.string.manga_reader_blend_lighten
+        ColorFilterMode.DARKEN -> R.string.manga_reader_blend_darken
     }

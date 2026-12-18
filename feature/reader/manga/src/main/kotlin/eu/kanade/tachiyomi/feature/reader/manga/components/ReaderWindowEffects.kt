@@ -76,3 +76,25 @@ internal fun ReaderWindowEffects(
         }
     }
 }
+
+/** J2K's custom brightness: the window's screen brightness, or null for the system's, undone when the reader leaves. */
+@Composable
+internal fun ReaderBrightnessEffect(windowBrightness: Float?) {
+    val activity = LocalActivity.current
+
+    DisposableEffect(activity, windowBrightness) {
+        val window = activity?.window
+        val previous = window?.attributes?.screenBrightness
+
+        window?.attributes =
+            window.attributes.apply {
+                screenBrightness = windowBrightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+
+        onDispose {
+            if (window != null && previous != null) {
+                window.attributes = window.attributes.apply { screenBrightness = previous }
+            }
+        }
+    }
+}

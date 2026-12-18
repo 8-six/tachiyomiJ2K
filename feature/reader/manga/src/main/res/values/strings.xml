@@ -54,4 +54,24 @@
     <string name="manga_reader_zoom_left">Left</string>
     <string name="manga_reader_zoom_right">Right</string>
     <string name="manga_reader_zoom_center">Center</string>
+    <string name="manga_reader_filter">Filter</string>
+    <string name="manga_reader_custom_brightness">Use custom brightness</string>
+    <string name="manga_reader_brightness">Brightness</string>
+    <string name="manga_reader_custom_color_filter">Use custom color filter</string>
+    <string name="manga_reader_red_initial">R</string>
+    <string name="manga_reader_green_initial">G</string>
+    <string name="manga_reader_blue_initial">B</string>
+    <string name="manga_reader_alpha_initial">A</string>
+    <string name="manga_reader_red">Red</string>
+    <string name="manga_reader_green">Green</string>
+    <string name="manga_reader_blue">Blue</string>
+    <string name="manga_reader_alpha">Opacity</string>
+    <string name="manga_reader_color_filter_blend_mode">Color filter blend mode</string>
+    <string name="manga_reader_blend_multiply">Multiply</string>
+    <string name="manga_reader_blend_screen">Screen</string>
+    <string name="manga_reader_blend_overlay">Overlay</string>
+    <string name="manga_reader_blend_lighten">Lighten</string>
+    <string name="manga_reader_blend_darken">Darken</string>
+    <string name="manga_reader_grayscale">Grayscale</string>
+    <string name="manga_reader_inverted_colors">Inverted colors</string>
 </resources>

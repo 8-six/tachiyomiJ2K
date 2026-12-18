@@ -147,6 +147,7 @@ private fun ViewerPageContent(
             contentScale = state.settings.pageScale.contentScale(),
             alignment = state.startAlignment(),
             isBorderCropped = state.settings.isBorderCropped,
+            colorFilter = state.settings.pageColorFilter(),
         )
 
     Box(modifier = modifier.then(zoomModifier)) {

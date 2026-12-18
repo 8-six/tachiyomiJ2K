@@ -55,6 +55,7 @@ internal fun MangaPage(
             modifier = modifier,
             alignment = drawing.alignment,
             contentScale = drawing.contentScale,
+            colorFilter = drawing.colorFilter,
         )
     }
 }

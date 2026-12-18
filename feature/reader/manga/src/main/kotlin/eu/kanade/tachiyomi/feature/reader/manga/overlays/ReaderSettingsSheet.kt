@@ -38,7 +38,10 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
 
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 
-/** J2K's "for this series" choices, the work's own reading mode and rotation, then the paged image settings. */
+/**
+ * J2K's "for this series" choices, the work's own reading mode and rotation, then the paged image settings and the
+ * filter tab's brightness and colours.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ReaderSettingsSheet(
@@ -95,6 +98,9 @@ internal fun ReaderSettingsSheet(
 
             PagedImageSettings(settings = settings, onChange = { change ->
                 onEvent(MangaReaderEvent.ImageSettingChanged(change))
+            })
+            ReaderFilterSettings(settings = settings, onChange = { change ->
+                onEvent(MangaReaderEvent.ColorSettingChanged(change))
             })
         }
     }
@@ -159,7 +165,7 @@ private fun PagedImageSettings(
 }
 
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     label: String,
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -183,7 +189,7 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun SheetHeading(
+internal fun SheetHeading(
     text: String,
     modifier: Modifier = Modifier,
     isTitle: Boolean = false,
@@ -199,7 +205,7 @@ private fun SheetHeading(
 }
 
 @Composable
-private fun OptionRow(
+internal fun OptionRow(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,

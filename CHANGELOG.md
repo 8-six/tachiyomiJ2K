@@ -7,6 +7,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Statistics has detailed views by series type, status, score, length, language, source, tracker,
+  category, tag, start year and reading time by week, with filters and sort. The overview counts
+  downloaded chapters.
+- The novel reader's paged mode shows illustrations, with tap to zoom, and table grids, paginated
+  with the text.
+- Settings > Reader has the J2K rows for the bottom buttons, the vertical seekbar, HDR, a `.cube`
+  LUT file and saving pages in separate folders.
+
 - Details' selection bar can export the selected chapters as an EPUB.
 - A series shortcut opens the next unread chapter, or Details when everything is read, and shows the
   cover.

@@ -1,0 +1,49 @@
+package eu.kanade.tachiyomi.ui.navigation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
+import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
+import eu.kanade.tachiyomi.feature.tracking.screens.TrackerDetailsScreen
+import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
+
+internal fun EntryProviderScope<NavKey>.settingsEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    onBack: () -> Unit,
+    onImportLegacy: () -> Unit,
+) {
+    entry<SettingsRoute> { route ->
+        SettingsScreen(
+            section = route.section,
+            viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
+            onSectionSelect = { section, key -> backStack.add(SettingsRoute(section = section, highlightKey = key)) },
+            onImportLegacy = onImportLegacy,
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+            highlightKey = route.highlightKey,
+            tracking = { modifier ->
+                TrackersScreen(
+                    viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
+                    onBack = onBack,
+                    onDetailsClick = { backStack.add(TrackerDetailsRoute) },
+                    modifier = modifier,
+                )
+            },
+        )
+    }
+
+    entry<TrackerDetailsRoute> {
+        TrackerDetailsScreen(
+            viewModel = viewModel { (graph as TrackingGraph).trackerDetailsViewModel },
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}

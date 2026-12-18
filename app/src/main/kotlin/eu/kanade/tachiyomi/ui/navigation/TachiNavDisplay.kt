@@ -40,10 +40,6 @@ import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
-import eu.kanade.tachiyomi.feature.settings.SettingsGraph
-import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
-import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
-import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
 import eu.kanade.tachiyomi.ui.main.MainContent
@@ -323,24 +319,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     browseEntries(graph = graph, backStack = backStack)
     downloadsEntries(graph = graph, backStack = backStack)
 
-    entry<SettingsRoute> { route ->
-        SettingsScreen(
-            section = route.section,
-            viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
-            onSectionSelect = { section, key -> backStack.add(SettingsRoute(section = section, highlightKey = key)) },
-            onImportLegacy = onImportLegacy,
-            onBack = onBack,
-            modifier = Modifier.fillMaxSize(),
-            highlightKey = route.highlightKey,
-            tracking = { modifier ->
-                TrackersScreen(
-                    viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },
-                    onBack = onBack,
-                    modifier = modifier,
-                )
-            },
-        )
-    }
+    settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)
 }
 
 private fun EntryProviderScope<NavKey>.detailEntries(

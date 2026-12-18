@@ -69,7 +69,10 @@ private fun LazyListScope.buildItems(
         MoreRow(
             icon = R.drawable.ic_more_info_outline_24dp,
             title = stringResource(R.string.about_version),
-            summary = stringResource(R.string.about_version_value, info.versionName, info.buildType),
+            summary =
+                info.shortCommit?.let { commit ->
+                    stringResource(R.string.about_version_commit_value, info.versionName, info.buildType, commit)
+                } ?: stringResource(R.string.about_version_value, info.versionName, info.buildType),
             onClick = null,
         )
     }

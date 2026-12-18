@@ -37,6 +37,7 @@ jobs:
         run: |
           sha=$(git rev-parse --short=7 HEAD)
           echo "SHORT_SHA=$sha" >> "$GITHUB_ENV"
+          echo "TACHI_COMMIT_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "TACHI_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
           echo "TACHI_BUILD_TIME=$(date -u +%Y-%m-%dT%H:%MZ)" >> "$GITHUB_ENV"
           echo "TACHI_VERSION_NAME=nightly-$(date -u +%Y%m%d)-$sha" >> "$GITHUB_ENV"

@@ -137,7 +137,13 @@ class MoreScreenshotTest {
     @Composable
     private fun About() {
         AboutContent(
-            info = AboutInfo(versionName = "1.8.0", buildType = "debug", buildTime = "2026-12-18 10:00"),
+            info =
+                AboutInfo(
+                    versionName = "1.8.0",
+                    buildType = "debug",
+                    buildTime = "2026-12-18 10:00",
+                    commitSha = "e510dc5f1",
+                ),
             onLinkClick = {},
             onCheckForUpdates = {},
             onBack = {},

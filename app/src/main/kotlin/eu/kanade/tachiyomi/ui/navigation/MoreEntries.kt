@@ -33,6 +33,7 @@ private val ABOUT_INFO =
         versionName = BuildConfig.VERSION_NAME,
         buildType = BuildConfig.BUILD_TYPE,
         buildTime = formatBuildTime(BuildConfig.BUILD_TIME),
+        commitSha = BuildConfig.COMMIT_SHA,
     )
 
 internal fun EntryProviderScope<NavKey>.moreEntries(

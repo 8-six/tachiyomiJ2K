@@ -95,6 +95,28 @@ class NovelPluginStore(
         }
     }
 
+    /** Whether a reader script file is stored for the plugin, even one too large to read. */
+    fun hasReaderScript(id: String): Boolean = File(folder(id), READER_SCRIPT).isFile
+
+    /**
+     * Stores [script] as the reader script of the installed plugin [id], leaving its other files as they are. Returns
+     * false when the plugin is not installed.
+     */
+    fun saveReaderScript(
+        id: String,
+        script: String,
+    ): Boolean {
+        require(script.length <= MAX_READER_SCRIPT_CHARS) { "Plugin reader script is too large" }
+
+        val folder = folder(id)
+
+        if (!File(folder, ENTRY).isFile) return false
+
+        writeAtomically(file = File(folder, READER_SCRIPT), bytes = script.toByteArray(Charsets.UTF_8))
+
+        return true
+    }
+
     fun remove(id: String) {
         val folder = folder(id)
 

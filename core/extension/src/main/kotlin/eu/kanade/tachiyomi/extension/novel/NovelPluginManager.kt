@@ -27,6 +27,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 // Collaborators are injected for tests; install, uninstall and reload share one mutex; the pool owns contexts.
 
@@ -49,6 +50,7 @@ class NovelPluginManager(
     private val networkPolicy: NovelNetworkPolicy = NovelNetworkPolicy.PublicOnly,
 ) {
     private val mutex = Mutex()
+    private val backfilled: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val _installed = MutableStateFlow(emptyList<InstalledNovelPlugin>())
     val installed: StateFlow<List<InstalledNovelPlugin>> = _installed.asStateFlow()
     private val pool = NovelRuntimePool(dispatcher = defaultDispatcher) { pluginId -> createContext(pluginId) }
@@ -65,6 +67,38 @@ class NovelPluginManager(
         mutex.withLock {
             reloadLocked()
         }
+    }
+
+    /**
+     * Fetches the reader script (customJS) of installed plugins that declare one but have none stored, such as plugins
+     * installed before reader scripts were kept. At most [MAX_BACKFILL_PER_RUN] plugins are fetched per call. A plugin
+     * is done once its script is saved or it has no usable script URL; a failed download is logged and tried again on
+     * the next call. Returns how many scripts were saved.
+     */
+    suspend fun backfillReaderScripts(): Int {
+        val pending =
+            withContext(ioDispatcher) {
+                _installed.value
+                    .asSequence()
+                    .filter { plugin -> plugin.id !in backfilled && !plugin.entry.customJS.isNullOrBlank() }
+                    .filter { plugin -> !store.hasReaderScript(plugin.id) }
+                    .take(MAX_BACKFILL_PER_RUN)
+                    .toList()
+            }
+
+        var saved = 0
+
+        for (plugin in pending) {
+            val url = readerScriptUrl(plugin.entry)
+            val script = url?.let { address -> fetchReaderScript(entry = plugin.entry, url = address) }
+
+            if (script != null && saveBackfilledScript(plugin = plugin, script = script)) saved++
+
+            // Without a usable URL there is nothing to fetch later; a failed download stays pending.
+            if (url == null || script != null) backfilled += plugin.id
+        }
+
+        return saved
     }
 
     /** Fetches an LNReader repository index. A body above [MAX_INDEX_BYTES] or another format fails. */
@@ -245,15 +279,49 @@ class NovelPluginManager(
         }
 
     // The customJS is optional: a failed download installs the plugin without it.
-    private suspend fun downloadReaderScript(entry: NovelPluginEntry): String? {
-        val url =
-            entry.customJS
-                ?.trim()
-                ?.toHttpUrlOrNull()
-                ?.takeIf { candidate -> networkPolicy.allows(candidate) }
+    private suspend fun downloadReaderScript(entry: NovelPluginEntry): String? =
+        readerScriptUrl(entry)?.let { url -> fetchReaderScript(entry = entry, url = url) }
 
-        if (url == null) return null
+    private fun readerScriptUrl(entry: NovelPluginEntry): HttpUrl? =
+        entry.customJS
+            ?.trim()
+            ?.toHttpUrlOrNull()
+            ?.takeIf { candidate -> networkPolicy.allows(candidate) }
 
+    // Saved only while the same version is installed, so a script never lands on a plugin updated meanwhile.
+    private suspend fun saveBackfilledScript(
+        plugin: InstalledNovelPlugin,
+        script: String,
+    ): Boolean =
+        mutex.withLock {
+            val isSameVersion = _installed.value.firstOrNull { installed -> installed.id == plugin.id } == plugin
+
+            try {
+                isSameVersion && withContext(ioDispatcher) { store.saveReaderScript(id = plugin.id, script = script) }
+            } catch (e: IOException) {
+                logScriptSaveFailure(pluginId = plugin.id, error = e)
+            } catch (e: IllegalArgumentException) {
+                logScriptSaveFailure(pluginId = plugin.id, error = e)
+            }
+        }
+
+    private fun logScriptSaveFailure(
+        pluginId: String,
+        error: Exception,
+    ): Boolean {
+        logger.log(
+            pluginId = pluginId,
+            level = "w",
+            message = "Could not save the reader script: ${error.message ?: error::class.simpleName}",
+        )
+
+        return false
+    }
+
+    private suspend fun fetchReaderScript(
+        entry: NovelPluginEntry,
+        url: HttpUrl,
+    ): String? {
         val script = downloadText(url = url.toString(), maxBytes = MAX_READER_SCRIPT_BYTES, what = "Reader script")
         val error = script.exceptionOrNull()
 
@@ -382,6 +450,7 @@ class NovelPluginManager(
         const val MAX_PLUGIN_ID_CHARS = 256
         const val MAX_ICON_BYTES = 1L shl 20
         const val MAX_READER_SCRIPT_BYTES = 256L shl 10
+        const val MAX_BACKFILL_PER_RUN = 32
         const val OWNER_PREFIX = "lnreader:"
 
         fun ownerId(pluginId: String): String = OWNER_PREFIX + pluginId

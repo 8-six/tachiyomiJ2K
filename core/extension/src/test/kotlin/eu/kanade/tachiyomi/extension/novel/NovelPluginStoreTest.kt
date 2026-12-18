@@ -60,6 +60,21 @@ class NovelPluginStoreTest {
     }
 
     @Test
+    fun `a reader script is added to an installed plugin only`() {
+        val store = NovelPluginStore(File(dir, "plugins"))
+
+        assertFalse(store.saveReaderScript(id = "demo", script = "void 0;"))
+
+        store.save(entry = entry, meta = meta, code = "exports.default = {};")
+
+        assertFalse(store.hasReaderScript("demo"))
+        assertTrue(store.saveReaderScript(id = "demo", script = "void 0;"))
+        assertTrue(store.hasReaderScript("demo"))
+        assertEquals("void 0;", store.readerScript("demo"))
+        assertEquals("exports.default = {};", store.code("demo"))
+    }
+
+    @Test
     fun `an incomplete or corrupt plugin folder is ignored`() {
         val store = NovelPluginStore(File(dir, "plugins"))
         val folder = File(dir, "plugins/demo").apply { mkdirs() }

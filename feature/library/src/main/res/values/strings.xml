@@ -212,4 +212,10 @@
     <string name="library_series_manhua">Manhua</string>
     <string name="library_series_comic">Comic</string>
     <string name="library_series_webtoon">Webtoon</string>
+    <string name="library_find_duplicates">Find duplicates</string>
+    <string name="library_no_duplicates_found">No series is in your library more than once</string>
+    <plurals name="library_duplicate_group">
+        <item quantity="one">%d entry with this title</item>
+        <item quantity="other">%d entries with this title</item>
+    </plurals>
 </resources>

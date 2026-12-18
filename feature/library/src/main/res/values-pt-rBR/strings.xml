@@ -219,4 +219,11 @@
     <string name="library_series_manhua">Manhua</string>
     <string name="library_series_comic">Quadrinho</string>
     <string name="library_series_webtoon">Webtoon</string>
+    <string name="library_find_duplicates">Encontrar duplicatas</string>
+    <string name="library_no_duplicates_found">Nenhuma série está na sua biblioteca mais de uma vez</string>
+    <plurals name="library_duplicate_group">
+        <item quantity="one">%d entrada com este título</item>
+        <item quantity="many">%d entradas com este título</item>
+        <item quantity="other">%d entradas com este título</item>
+    </plurals>
 </resources>

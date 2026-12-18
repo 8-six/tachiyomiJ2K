@@ -9,6 +9,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.library.LibraryGraph
+import eu.kanade.tachiyomi.feature.library.duplicates.DuplicatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.screens.SettingsScreen
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
@@ -35,6 +37,8 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             highlightKey = route.highlightKey,
             onEditCategories = { backStack.add(CategoriesRoute()) },
             onDownloadLocation = { backStack.add(DownloadStorageRoute) },
+            onExtensionRepos = { backStack.add(ReposRoute) },
+            onFindDuplicates = { backStack.add(DuplicatesRoute) },
             backup = backup,
             onBackupAction = backupViewModel::onAction,
             backupFileName = backupViewModel::fileName,
@@ -47,6 +51,16 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
                 )
             },
             about = { modifier -> AppAboutPage(onBack = onBack, modifier = modifier) },
+        )
+    }
+
+    entry<DuplicatesRoute> {
+        DuplicatesScreen(
+            viewModel = viewModel { (graph as LibraryGraph).duplicatesViewModel },
+            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
         )
     }
 

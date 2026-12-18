@@ -6,13 +6,19 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.data.settings.RepositorySettingsCategories
+import eu.kanade.tachiyomi.extension.TrustedExtensionStore
+import eu.kanade.tachiyomi.feature.settings.state.ExtensionTrustRevoker
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategories
 
-/** What the settings pages read from the library. */
+/** What the settings pages read from the library, and the trust store Browse clears. */
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SettingsBindings {
     @Provides
     fun provideLibraryCategories(repository: CategoryRepository): SettingsLibraryCategories =
         RepositorySettingsCategories(repository)
+
+    @Provides
+    fun provideExtensionTrustRevoker(store: TrustedExtensionStore): ExtensionTrustRevoker =
+        ExtensionTrustRevoker(store::revokeAll)
 }

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.reader
 
 import androidx.compose.ui.graphics.ImageBitmap
+import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
@@ -13,11 +14,48 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Response
 import java.io.ByteArrayOutputStream
 
+@Suppress("TooManyFunctions") // Each reader entry point resolves a merged chapter to its member before loading.
 internal class RemoteReaderContent(
     private val sources: SourceRegistry,
     private val cache: ReaderCache,
 ) {
+    // A merged work's chapter is read through its member's source, as J2K's MergedSource forwards it.
     suspend fun pageNames(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<List<String>> =
+        MergedChapterPath.resolve(key, chapterPath).let { origin ->
+            memberPageNames(key = origin.memberKey, chapterPath = origin.chapterPath)
+        }
+
+    suspend fun page(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ImageBitmap> =
+        MergedChapterPath.resolve(key, chapterPath).let { origin ->
+            memberPage(key = origin.memberKey, chapterPath = origin.chapterPath, name = name)
+        }
+
+    suspend fun novelChapter(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> =
+        MergedChapterPath.resolve(key, chapterPath).let { origin ->
+            memberNovelChapter(key = origin.memberKey, chapterPath = origin.chapterPath)
+        }
+
+    suspend fun prefetchPage(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ) {
+        val origin = MergedChapterPath.resolve(key, chapterPath)
+
+        memberPrefetchPage(key = origin.memberKey, chapterPath = origin.chapterPath, name = name)
+    }
+
+    private suspend fun memberPageNames(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<List<String>> {
@@ -37,7 +75,7 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun page(
+    private suspend fun memberPage(
         key: WorkKey,
         chapterPath: String,
         name: String,
@@ -55,7 +93,7 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun novelChapter(
+    private suspend fun memberNovelChapter(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<NovelChapterContent> {
@@ -197,7 +235,7 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun prefetchPage(
+    private suspend fun memberPrefetchPage(
         key: WorkKey,
         chapterPath: String,
         name: String,

@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.di.AppGraph
@@ -20,6 +21,7 @@ import eu.kanade.tachiyomi.feature.more.MoreGraph
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.components.MoreMenuItems
 import eu.kanade.tachiyomi.feature.more.screens.AboutContent
+import eu.kanade.tachiyomi.feature.more.screens.LicensesContent
 import eu.kanade.tachiyomi.feature.more.screens.MoreActions
 import eu.kanade.tachiyomi.feature.more.screens.StatsContent
 import eu.kanade.tachiyomi.feature.more.screens.StatsDetailsContent
@@ -69,17 +71,24 @@ internal fun EntryProviderScope<NavKey>.moreEntries(
     }
 
     entry<AboutRoute> {
-        AppAboutPage(graph = graph, onBack = onBack, modifier = Modifier.fillMaxSize())
+        AppAboutPage(graph = graph, backStack = backStack, onBack = onBack, modifier = Modifier.fillMaxSize())
+    }
+
+    entry<LicensesRoute> {
+        val libraries by produceLibraries(R.raw.aboutlibraries)
+
+        LicensesContent(libraries = libraries, onBack = onBack, modifier = Modifier.fillMaxSize())
     }
 }
 
 /**
- * The About page with this build's version; links open in the browser. A found update opens the main screen's dialog,
- * which shares the update with this page's check.
+ * The About page with this build's version; links open in the browser and the licenses open on [backStack]. A found
+ * update opens the main screen's dialog, which shares the update with this page's check.
  */
 @Composable
 internal fun AppAboutPage(
     graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     updates: AppUpdateViewModel = viewModel { graph.appUpdateViewModel },
@@ -105,6 +114,7 @@ internal fun AppAboutPage(
         info = ABOUT_INFO,
         onLinkClick = uriHandler::openUri,
         onCheckForUpdates = updates::checkNow,
+        onLicensesClick = { backStack.add(LicensesRoute) },
         onBack = onBack,
         modifier = modifier,
         isCheckingForUpdates = isChecking,

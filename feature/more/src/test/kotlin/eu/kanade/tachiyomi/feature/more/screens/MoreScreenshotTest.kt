@@ -146,6 +146,7 @@ class MoreScreenshotTest {
                 ),
             onLinkClick = {},
             onCheckForUpdates = {},
+            onLicensesClick = {},
             onBack = {},
         )
     }

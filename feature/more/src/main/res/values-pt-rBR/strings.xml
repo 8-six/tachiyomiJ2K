@@ -21,6 +21,7 @@
     <string name="about_help_translate">Ajude a traduzir</string>
     <string name="about_github">GitHub</string>
     <string name="about_issues">Relatar um problema</string>
+    <string name="about_open_source_licenses">Licenças de código aberto</string>
 
     <string name="stats_loading">Carregando estatísticas</string>
     <string name="stats_load_failed">Não foi possível carregar as estatísticas</string>

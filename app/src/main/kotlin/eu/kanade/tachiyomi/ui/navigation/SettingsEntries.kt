@@ -53,7 +53,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
                     modifier = modifier,
                 )
             },
-            about = { modifier -> AppAboutPage(graph = graph, onBack = onBack, modifier = modifier) },
+            about = { modifier ->
+                AppAboutPage(graph = graph, backStack = backStack, onBack = onBack, modifier = modifier)
+            },
             advanced = advanced,
             onAdvancedEvent = advancedViewModel::onEvent,
             onClearDatabase = { backStack.add(ClearDatabaseRoute) },

@@ -3,6 +3,16 @@ plugins {
     alias(libs.plugins.tachi.android.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.metro)
+    alias(libs.plugins.aboutlibraries)
+}
+
+aboutLibraries {
+    // The generated definitions must be reproducible offline: no remote license or funding lookups.
+    offlineMode = true
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+    }
 }
 
 val keystorePath: Provider<String> = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
@@ -123,6 +133,7 @@ dependencies {
     implementation(projects.feature.manga)
     implementation(projects.feature.migration)
     implementation(projects.feature.more)
+    implementation(libs.aboutlibraries.compose.m3)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
     implementation(projects.feature.recents)

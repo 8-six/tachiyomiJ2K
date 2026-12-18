@@ -15,13 +15,14 @@ import eu.kanade.tachiyomi.feature.more.components.MoreRow
 import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 
-/** J2K's About screen. Links open in the browser through [onLinkClick]. */
+/** J2K's About screen. Links open in the browser through [onLinkClick]; [onLicensesClick] opens the licenses. */
 @Suppress("LongParameterList") // The update check's action and its running state are two of J2K's rows.
 @Composable
 fun AboutContent(
     info: AboutInfo,
     onLinkClick: (String) -> Unit,
     onCheckForUpdates: () -> Unit,
+    onLicensesClick: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     isCheckingForUpdates: Boolean = false,
@@ -37,7 +38,7 @@ fun AboutContent(
                 onCheckForUpdates = onCheckForUpdates,
                 isCheckingForUpdates = isCheckingForUpdates,
             )
-            linkItems(onLinkClick = onLinkClick)
+            linkItems(onLinkClick = onLinkClick, onLicensesClick = onLicensesClick)
         }
     }
 }
@@ -89,7 +90,10 @@ private fun LazyListScope.buildItems(
     }
 }
 
-private fun LazyListScope.linkItems(onLinkClick: (String) -> Unit) {
+private fun LazyListScope.linkItems(
+    onLinkClick: (String) -> Unit,
+    onLicensesClick: () -> Unit,
+) {
     item { HorizontalDivider() }
     item {
         MoreRow(
@@ -113,6 +117,14 @@ private fun LazyListScope.linkItems(onLinkClick: (String) -> Unit) {
             icon = R.drawable.ic_more_bug_report_24dp,
             title = stringResource(R.string.about_issues),
             onClick = { onLinkClick(MoreLinks.ISSUES) },
+        )
+    }
+
+    item {
+        MoreRow(
+            icon = R.drawable.ic_more_license_24dp,
+            title = stringResource(R.string.about_open_source_licenses),
+            onClick = onLicensesClick,
         )
     }
 }

@@ -144,14 +144,8 @@ private fun hopperActions(
     onSelectSingle: ((Int) -> Unit)?,
     onLongPress: () -> Unit,
 ): LibraryHopperActions {
-    val jump: (Int) -> Unit = { position ->
-        if (onSelectSingle != null) {
-            onSelectSingle(position)
-            scope.launch { scroller.scrollTo(0) }
-        } else {
-            sections.headerIndexes.getOrNull(position)?.let { index -> scope.launch { scroller.scrollTo(index) } }
-        }
-    }
+    val jump =
+        libraryHopperJump(sections = sections, scroller = scroller, scope = scope, onSelectSingle = onSelectSingle)
 
     return LibraryHopperActions(
         onPrevious = {
@@ -242,3 +236,19 @@ internal fun LibraryHopperFab(
         }
     }
 }
+
+/** Jumps to a category, as the selector and the empty search both do. */
+internal fun libraryHopperJump(
+    sections: LibraryHopperSections,
+    scroller: LibraryScroller,
+    scope: CoroutineScope,
+    onSelectSingle: ((Int) -> Unit)?,
+): (Int) -> Unit =
+    { position ->
+        if (onSelectSingle != null) {
+            onSelectSingle(position)
+            scope.launch { scroller.scrollTo(0) }
+        } else {
+            sections.headerIndexes.getOrNull(position)?.let { index -> scope.launch { scroller.scrollTo(index) } }
+        }
+    }

@@ -261,6 +261,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
             reselectEvents = libraryReselectEvents,
+            onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
         )
     }
 

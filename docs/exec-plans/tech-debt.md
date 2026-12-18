@@ -46,6 +46,10 @@ MangaDex showing 0 chapters (`05a75174f`) and the commit missing from About (`90
 | 11 | Macrobenchmarks never ran on a device; the baseline profile files are empty                    | `:benchmark`, `:app`                   | Q1, recorded in [performance.md](../references/performance.md)                        |
 | 12 | SAF downloads skip the free-space check (`availableBytes` is null)                             | `:core:download`, `SafDownloadStorage` | Keep unless a user reports full-disk failures                                         |
 | 13 | Tracker logins and the Cloudflare WebView flow were tested only with fakes and stubs           | `:core:track`, `:feature:webview`      | Optional real-account run, never with the owner's accounts in tests                   |
+| 14 | The library has no full filter sheet (series type, tracker, filter order), though `LibraryFilter` already carries `seriesType` and `trackerId` | `:feature:library`, `ExpandedFilterSheet` in J2K | Own block; J2K `FilterBottomSheet.kt:218` is the reference |
+| 15 | The library search has no token sheet (`author:`, `tag:`, AND/OR/NOT); the parser exists, the UI does not | `:feature:library`, J2K `LibraryController.kt:2216` | Own block, after item 14 |
+| 16 | "Search in all categories" while the library shows one category is not widened, and the preference is never read | `LibrarySectionBuilder.kt` | Seed `isSearchAllCategories` from the preference and add the toggle to the search card |
+| 17 | The drawer has no predictive back, and the cover to detail transition is a plain navigation | `:feature:library`, `:app` | Own block after the Home visual pass |
 
 ## P3: tests, docs and code health
 

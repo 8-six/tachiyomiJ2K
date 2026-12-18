@@ -252,6 +252,9 @@ internal data class LibrarySearchBarState(
     val suggestion: String? = null,
     val history: List<String> = emptyList(),
     val onHistoryClear: () -> Unit = {},
+    // The titles the empty search offers to jump to, and the jump itself.
+    val categories: List<String> = emptyList(),
+    val onCategoryJump: (Int) -> Unit = {},
     // Bumped to move the focus into the field, as the category selector's long press does.
     val focusRequest: Int = 0,
 )
@@ -339,13 +342,29 @@ private fun LibrarySearchCard(
                 actions()
             }
 
-            LibrarySearchHistory(
+            SearchSuggestions(
                 searchState = searchState,
                 isVisible = isFocused && searchState.field.text.isEmpty(),
                 onSearch = search,
+                onCategoryPick = { index ->
+                    searchState.onCategoryJump(index)
+                    close()
+                },
             )
         }
     }
+}
+
+// Under the open, empty card: the categories to jump to, then this session's recent searches.
+@Composable
+private fun SearchSuggestions(
+    searchState: LibrarySearchBarState,
+    isVisible: Boolean,
+    onSearch: (String) -> Unit,
+    onCategoryPick: (Int) -> Unit,
+) {
+    LibrarySearchCategories(titles = searchState.categories, isVisible = isVisible, onPick = onCategoryPick)
+    LibrarySearchHistory(searchState = searchState, isVisible = isVisible, onSearch = onSearch)
 }
 
 // The J2K search action: a tap opens the search and a long press searches the current hint.

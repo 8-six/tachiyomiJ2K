@@ -159,6 +159,8 @@
     <string name="library_sort_ascending">Crescente</string>
     <string name="library_sort_descending">Decrescente</string>
     <string name="library_search_suggestion_hint">Pesquisar “%1$s”</string>
+    <string name="library_search_categories">Ir para uma categoria</string>
+    <string name="library_search_global">Pesquisar em todas as fontes por “%1$s”</string>
     <string name="library_search_recent">Pesquisas recentes</string>
     <string name="library_search_history_clear">Limpar histórico</string>
     <string name="library_move_to_categories">Mover para categorias</string>

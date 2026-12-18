@@ -167,6 +167,16 @@ class LibraryContentTest {
     }
 
     @Test
+    fun `search without matches offers the search across all sources`() {
+        val queries = mutableListOf<String>()
+
+        show(LibraryUiState(isLoading = false, searchQuery = "zzz"), onGlobalSearch = { queries += it })
+        composeRule.onNodeWithText("Search all sources for “zzz”").performClick()
+
+        assertEquals(listOf("zzz"), queries)
+    }
+
+    @Test
     fun `typing in the search card searches the library and the keyboard action saves it`() {
         val events = mutableListOf<LibraryEvent>()
 
@@ -463,6 +473,7 @@ class LibraryContentTest {
         onEntryClick: (WorkKey) -> Unit = {},
         onBrowseClick: () -> Unit = {},
         reselectEvents: Flow<Unit> = emptyFlow(),
+        onGlobalSearch: ((String) -> Unit)? = null,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -479,6 +490,7 @@ class LibraryContentTest {
                         onImportClick = {},
                         onBrowseClick = onBrowseClick,
                         reselectEvents = reselectEvents,
+                        onGlobalSearch = onGlobalSearch,
                     )
                 }
             }

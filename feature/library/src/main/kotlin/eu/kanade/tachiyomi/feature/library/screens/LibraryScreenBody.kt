@@ -50,6 +50,7 @@ internal fun LibraryScreenBody(
                 scroller = scroller,
                 bottomPadding = bottomPadding,
                 onEvent = callbacks.onMoveEvent,
+                onGlobalSearch = callbacks.onGlobalSearch,
                 onEntryClick = callbacks.onEntryClick,
                 onBrowseClick = callbacks.onBrowseClick,
                 onSortClick = callbacks.onSortClick,

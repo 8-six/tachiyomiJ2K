@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library search offers a row that searches all sources while a query is typed, and an empty search lists the
+  categories to jump to.
 - The library filter drawer keeps the list and the category selector clear of it, steps back to its chips on Back,
   opens the display options from the filter button when expanded, and hides after a long scroll, as in J2K.
 - The density setting defaults to Comfortable, its roomiest step is named Material, and the Library sort, group and

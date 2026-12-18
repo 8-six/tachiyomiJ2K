@@ -2,9 +2,12 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
@@ -25,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -50,6 +54,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
+import eu.kanade.tachiyomi.feature.library.components.LibraryGlobalSearchRow
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
@@ -91,6 +96,7 @@ fun LibraryScreen(
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
+    onGlobalSearch: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -122,6 +128,7 @@ fun LibraryScreen(
         modifier = modifier,
         overflowItems = overflowItems,
         reselectEvents = reselectEvents,
+        onGlobalSearch = onGlobalSearch,
     )
 }
 
@@ -137,6 +144,7 @@ fun LibraryContent(
     onBrowseClick: () -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
+    onGlobalSearch: ((String) -> Unit)? = null,
 ) {
     var drawer by rememberLibraryDrawerStage(reselectEvents)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
@@ -159,6 +167,17 @@ fun LibraryContent(
     val density = LocalDensity.current
 
     val drawerHeightDp = with(density) { drawerHeight.toDp() }
+    val scope = rememberCoroutineScope()
+    val categoryJump: (Int) -> Unit =
+        sections?.let { found ->
+            libraryHopperJump(
+                sections = found,
+                scroller = scroller,
+                scope = scope,
+                onSelectSingle = hopperState.onSelectSingle,
+            )
+        } ?: {}
+
     val drawerHider = rememberDrawerHideOnScroll(stage = drawer, onHide = { drawer = LibraryDrawerStage.HIDDEN })
 
     val refreshing =
@@ -186,6 +205,8 @@ fun LibraryContent(
                 searchField = searchField,
                 subtitle = sections?.takeIf { state.display.isCurrentCategoryShown }?.run { titles.getOrNull(current) },
                 searchFocusRequest = searchRequest,
+                categories = sections?.titles.orEmpty(),
+                onCategoryJump = categoryJump,
                 scrollBehavior = topBarScroll,
                 isLargeToolbar = isLargeToolbar,
                 onEvent = onEvent,
@@ -248,6 +269,7 @@ fun LibraryContent(
                     onStageChange = { stage -> drawer = stage },
                     onSheetChange = { sheet -> shownSheet = sheet },
                     onDrawerHeightChange = { height -> drawerHeight = height },
+                    onGlobalSearch = onGlobalSearch,
                 ),
             drawer = drawer,
             modifier = Modifier.padding(padding).fillMaxSize(),
@@ -264,7 +286,8 @@ fun LibraryContent(
     LibrarySelectionHost(state = state, onEvent = onEvent)
 }
 
-@Suppress("LongParameterList") // The top bar reads the state and sends search, filter and import actions.
+// The top bar reads the state and sends search, filter and import actions; the titles come from the screen state.
+@Suppress("LongParameterList", "UnstableCollections")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LibraryScreenTopBar(
@@ -277,6 +300,8 @@ private fun LibraryScreenTopBar(
     onImportClick: () -> Unit,
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
     onFilterClick: () -> Unit,
+    categories: List<String>,
+    onCategoryJump: (Int) -> Unit,
     isFilterActive: Boolean,
     searchFocusRequest: Int,
 ) {
@@ -291,6 +316,8 @@ private fun LibraryScreenTopBar(
                 history = state.searchHistory,
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
                 focusRequest = searchFocusRequest,
+                categories = categories,
+                onCategoryJump = onCategoryJump,
             ),
         scrollBehavior = scrollBehavior,
         isLargeToolbar = isLargeToolbar,
@@ -343,8 +370,10 @@ internal fun LibraryBody(
     onSortClick: (LibrarySection) -> Unit,
     searchField: TextFieldState,
     modifier: Modifier = Modifier,
+    onGlobalSearch: ((String) -> Unit)? = null,
 ) {
     val hasEntries = state.hasEntries
+    val globalQuery = state.searchQuery.trim().takeIf { query -> query.isNotEmpty() && onGlobalSearch != null }
 
     when {
         state.isLoading && !hasEntries -> {
@@ -363,41 +392,98 @@ internal fun LibraryBody(
         }
 
         hasEntries -> {
-            LibrarySectionsGrid(
-                model = model,
-                onEntryClick = onEntryClick,
-                onEvent = onEvent,
-                scroller = scroller,
-                contentPadding =
-                    PaddingValues(start = GridEdge, top = GridEdge, end = GridEdge, bottom = bottomPadding),
-                onSortClick = onSortClick,
-                modifier = modifier.fillMaxSize(),
-            )
-        }
-
-        state.isFilterActive -> {
-            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyState(
-                    title = stringResource(R.string.library_no_matches),
-                    icon = Icons.Default.Search,
-                    actionLabel = stringResource(R.string.library_clear_filters),
-                    onAction = {
-                        searchField.clearText()
-                        onEvent(LibraryEvent.SearchCleared)
-                        onEvent(LibraryEvent.FilterReset)
-                    },
+            LibraryResults(
+                globalQuery = globalQuery,
+                onGlobalSearch = onGlobalSearch,
+                modifier = modifier,
+            ) { gridModifier ->
+                LibrarySectionsGrid(
+                    model = model,
+                    onEntryClick = onEntryClick,
+                    onEvent = onEvent,
+                    scroller = scroller,
+                    contentPadding =
+                        PaddingValues(start = GridEdge, top = GridEdge, end = GridEdge, bottom = bottomPadding),
+                    onSortClick = onSortClick,
+                    modifier = gridModifier,
                 )
             }
         }
 
         else -> {
-            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyState(
-                    title = stringResource(R.string.library_empty),
-                    actionLabel = stringResource(R.string.library_browse),
-                    onAction = onBrowseClick,
-                )
+            LibraryEmptyBody(
+                state = state,
+                searchField = searchField,
+                onEvent = onEvent,
+                onBrowseClick = onBrowseClick,
+                globalQuery = globalQuery,
+                onGlobalSearch = onGlobalSearch,
+                modifier = modifier,
+            )
+        }
+    }
+}
+
+// The results; while a query is typed J2K's search across all sources sits on top of them. The scroll state is
+// hoisted in the scroller, so the grid keeps its place when the row comes or goes.
+@Suppress("ContentSlotReused")
+@Composable
+private fun LibraryResults(
+    globalQuery: String?,
+    onGlobalSearch: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
+    grid: @Composable (Modifier) -> Unit,
+) {
+    if (globalQuery == null) {
+        grid(modifier.fillMaxSize())
+    } else {
+        Column(modifier = modifier.fillMaxSize()) {
+            LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
+            grid(Modifier.weight(1f).fillMaxWidth())
+        }
+    }
+}
+
+// What the library shows with nothing to list: no matches for a search or filter, or an empty library.
+@Suppress("LongParameterList") // The state, the search field and the three actions the empty states offer.
+@Composable
+private fun LibraryEmptyBody(
+    state: LibraryUiState,
+    searchField: TextFieldState,
+    onEvent: (LibraryEvent) -> Unit,
+    onBrowseClick: () -> Unit,
+    globalQuery: String?,
+    onGlobalSearch: ((String) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    if (state.isFilterActive) {
+        Column(
+            modifier = modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (globalQuery != null) {
+                LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
             }
+
+            EmptyState(
+                title = stringResource(R.string.library_no_matches),
+                icon = Icons.Default.Search,
+                actionLabel = stringResource(R.string.library_clear_filters),
+                onAction = {
+                    searchField.clearText()
+                    onEvent(LibraryEvent.SearchCleared)
+                    onEvent(LibraryEvent.FilterReset)
+                },
+            )
+        }
+    } else {
+        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyState(
+                title = stringResource(R.string.library_empty),
+                actionLabel = stringResource(R.string.library_browse),
+                onAction = onBrowseClick,
+            )
         }
     }
 }

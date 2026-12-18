@@ -67,6 +67,8 @@ data class SettingsUiState(
         get() = isBelowAndroid12 && extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
 }
 
+// One flat branch per event family; each family reduces in its own function.
+@Suppress("CyclomaticComplexMethod")
 fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
     when (event) {
         is SettingsEvent.General -> reduceGeneral(event)

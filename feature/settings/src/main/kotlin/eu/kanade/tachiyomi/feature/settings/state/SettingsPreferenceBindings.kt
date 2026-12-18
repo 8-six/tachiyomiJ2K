@@ -168,6 +168,7 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.Backup -> backup.persist(event)
 
             is SettingsEvent.Security -> security.persist(event)
+
             is SettingsEvent.AppUpdate -> appUpdate.persist(event)
 
             is SettingsEvent.Search,

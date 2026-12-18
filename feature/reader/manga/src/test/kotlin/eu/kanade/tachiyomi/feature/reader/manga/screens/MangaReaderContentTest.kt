@@ -13,10 +13,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -130,6 +132,44 @@ class MangaReaderContentTest {
         val tap = events.filterIsInstance<MangaReaderEvent.Tapped>().single()
 
         assertTrue(abs(tap.x - 0.5f) < 0.05f && abs(tap.y - 0.5f) < 0.05f)
+    }
+
+    @Test
+    fun aTapOnTheStripReportsWhereItLanded() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(
+            loaded.copy(isMenuVisible = false, viewerFlags = ReadingMode.WEBTOON.flagValue),
+            onEvent = { events += it },
+        )
+        composeRule.onNodeWithTag(MANGA_READER_STRIP_TAG).performTouchInput { click(center) }
+        composeRule.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MILLIS)
+
+        val tap = events.filterIsInstance<MangaReaderEvent.Tapped>().single()
+
+        assertTrue(abs(tap.x - 0.5f) < 0.05f && abs(tap.y - 0.5f) < 0.05f)
+    }
+
+    @Test
+    fun draggingTheSliderLeftGoesForwardInTheRightToLeftPager() {
+        val events = mutableListOf<MangaReaderEvent>()
+        val sixPages = loaded.copy(pages = List(6) { page -> "${page + 1}" }, currentPage = 2)
+
+        show(sixPages.copy(viewerFlags = ReadingMode.RIGHT_TO_LEFT.flagValue), onEvent = { events += it })
+        composeRule.onNodeWithTag(MANGA_READER_SLIDER_TAG).performTouchInput { swipe(start = center, end = centerLeft) }
+
+        assertEquals(MangaReaderEvent.PageSelected(5), events.filterIsInstance<MangaReaderEvent.PageSelected>().last())
+    }
+
+    @Test
+    fun draggingTheSliderLeftGoesBackInOtherModes() {
+        val events = mutableListOf<MangaReaderEvent>()
+        val sixPages = loaded.copy(pages = List(6) { page -> "${page + 1}" }, currentPage = 2)
+
+        show(sixPages.copy(viewerFlags = ReadingMode.WEBTOON.flagValue), onEvent = { events += it })
+        composeRule.onNodeWithTag(MANGA_READER_SLIDER_TAG).performTouchInput { swipe(start = center, end = centerLeft) }
+
+        assertEquals(MangaReaderEvent.PageSelected(0), events.filterIsInstance<MangaReaderEvent.PageSelected>().last())
     }
 
     @Test

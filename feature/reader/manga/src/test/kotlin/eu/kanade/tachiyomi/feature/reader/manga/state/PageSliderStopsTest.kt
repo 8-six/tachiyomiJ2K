@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
+import androidx.compose.ui.unit.LayoutDirection
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -23,9 +24,27 @@ class PageSliderStopsTest {
         // Cover alone, then 2-3, 4-5 and 6 alone.
         assertEquals(listOf(0, 1, 3, 5), stops.map { stop -> stop.page })
         assertEquals(1, stops.indexOfPage(2))
-        assertEquals("2-3", doubleRtl.currentPageLabel)
-        assertEquals("2-3", doubleRtl.copy(currentPage = 1).currentPageLabel)
         assertEquals("1", doubleRtl.copy(currentPage = 0).currentPageLabel)
+    }
+
+    @Test
+    fun `a spread is labelled in the order it is drawn, as J2K does`() {
+        val doubleLtr = doubleRtl.copy(viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue)
+        val invertedLtr = doubleLtr.copy(settings = doubleLtr.settings.copy(isDoublePageInverted = true))
+
+        assertEquals("3-2", doubleRtl.currentPageLabel)
+        assertEquals("3-2", doubleRtl.copy(currentPage = 1).currentPageLabel)
+        assertEquals("2-3", doubleLtr.currentPageLabel)
+        assertEquals("3-2", invertedLtr.currentPageLabel)
+    }
+
+    @Test
+    fun `the slider runs right to left only in the right to left pager`() {
+        assertEquals(LayoutDirection.Rtl, doubleRtl.sliderLayoutDirection)
+
+        ReadingMode.entries.filter { mode -> mode != ReadingMode.RIGHT_TO_LEFT }.forEach { mode ->
+            assertEquals(LayoutDirection.Ltr, doubleRtl.copy(viewerFlags = mode.flagValue).sliderLayoutDirection)
+        }
     }
 
     @Test

@@ -46,7 +46,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
@@ -58,6 +57,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.currentPageLabel
 import eu.kanade.tachiyomi.feature.reader.manga.state.indexOfPage
+import eu.kanade.tachiyomi.feature.reader.manga.state.sliderLayoutDirection
 import eu.kanade.tachiyomi.feature.reader.manga.state.sliderStops
 import kotlin.math.roundToInt
 
@@ -117,7 +117,7 @@ internal fun MangaReaderBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
-    val direction = if (state.readingMode == ReadingMode.RIGHT_TO_LEFT) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val direction = state.sliderLayoutDirection
 
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(

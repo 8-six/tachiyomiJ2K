@@ -222,6 +222,12 @@ private fun DrawerActions(
         horizontalArrangement = Arrangement.spacedBy(ChipGap),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+        DrawerAction(
+            icon = painterResource(R.drawable.ic_label_outline_24dp),
+            label = stringResource(R.string.library_group_by),
+            onClick = actions.onGroupByClick,
+        )
+
         state.areAllExpanded?.let { areAllExpanded ->
             DrawerAction(
                 icon =

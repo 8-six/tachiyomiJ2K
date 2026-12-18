@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +23,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
@@ -79,33 +83,68 @@ private fun LayoutChoice(
     val target = sections.getOrNull(targetIndex.coerceAtMost(sections.lastIndex))
 
     if (isPerCategoryOffered) {
-        LibrarySettingsGroup(
-            items =
-                listOfNotNull(
-                    SheetItem.Switch(
-                        label = stringResource(R.string.library_display_layout_per_category),
-                        isChecked = display.isLayoutPerCategory,
-                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isLayoutPerCategory = isOn)) },
-                        subtitle = stringResource(R.string.library_display_layout_per_category_summary),
-                    ),
-                    layoutTargetMenu(sections = sections, selected = targetIndex) { index -> targetIndex = index }
-                        .takeIf { isPerCategory },
-                ),
+        PerCategorySwitch(
+            isChecked = display.isLayoutPerCategory,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isLayoutPerCategory = isOn)) },
         )
     }
 
     val targetId = target?.sectionId()
 
-    LibraryLayoutPicker(
-        selected = if (isPerCategory && targetId != null) display.layoutFor(targetId) else display.layout,
-        onSelect = { layout ->
-            if (isPerCategory && targetId != null) {
-                onDisplayChange(display.copy(categoryLayouts = display.categoryLayouts + (targetId to layout)))
-            } else {
-                onDisplayChange(display.copy(layout = layout))
-            }
-        },
-    )
+    if (isPerCategory && targetId != null) {
+        // Compact: the category to edit in a menu, then its four layouts as one button group.
+        LibrarySettingsGroup(
+            items =
+                listOf(
+                    layoutTargetMenu(sections = sections, selected = targetIndex) { index -> targetIndex = index },
+                ),
+        )
+
+        val layouts = LibraryLayout.entries
+
+        LibrarySheetChoice(
+            options = layouts.map { layout -> stringResource(layout.labelRes()) },
+            selected = layouts.indexOf(display.layoutFor(targetId)),
+            onSelect = { index ->
+                onDisplayChange(display.copy(categoryLayouts = display.categoryLayouts + (targetId to layouts[index])))
+            },
+        )
+    } else {
+        LibraryLayoutPicker(
+            selected = display.layout,
+            onSelect = { layout -> onDisplayChange(display.copy(layout = layout)) },
+        )
+    }
+}
+
+// A plain row on the sheet's own surface, set apart from the layout previews below it.
+@Composable
+private fun PerCategorySwitch(
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = isChecked, role = Role.Switch, onValueChange = onCheckedChange)
+                .padding(horizontal = DisplaySheetEdge + 4.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.library_display_layout_per_category),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(R.string.library_display_layout_per_category_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Switch(checked = isChecked, onCheckedChange = null)
+    }
 }
 
 @Composable
@@ -142,6 +181,11 @@ private fun displaySwitches(
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isOutlineOnCovers = isOn)) },
         ),
         compactAuthors.takeIf { display.layout == LibraryLayout.COMPACT_GRID },
+        SheetItem.Switch(
+            label = stringResource(R.string.library_display_hide_start_reading),
+            isChecked = display.isStartReadingHidden,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isStartReadingHidden = isOn)) },
+        ),
     )
 }
 

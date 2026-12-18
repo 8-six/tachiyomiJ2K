@@ -74,7 +74,8 @@ class LibraryFilterDrawerTest {
     }
 
     @Test
-    fun `the expanded drawer offers the fold and display actions`() {
+    fun `the expanded drawer offers the group, fold and display actions`() {
+        var group = 0
         var display = 0
         var isFoldRequested: Boolean? = null
 
@@ -83,13 +84,16 @@ class LibraryFilterDrawerTest {
             actions =
                 LibraryFilterSheetActions(
                     onExpandAll = { isFoldRequested = it },
+                    onGroupByClick = { group++ },
                     onDisplayOptionsClick = { display++ },
                 ),
         )
 
+        composeRule.onNodeWithText("Group library by…").performClick()
         composeRule.onNodeWithText("Display options").performClick()
         composeRule.onNodeWithText("Collapse all categories").performClick()
 
+        assertEquals(1, group)
         assertEquals(1, display)
         assertEquals(false, isFoldRequested)
     }

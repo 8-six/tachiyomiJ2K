@@ -24,6 +24,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -291,10 +293,15 @@ private class LibraryGridItems(
         itemKey: String,
         modifier: Modifier = Modifier,
     ) {
+        val haptics = LocalHapticFeedback.current
+
         LibraryListItem(
             entry = entry,
             onClick = { click(entry.key) },
-            onLongClick = { longClick(entry.key) },
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                longClick(entry.key)
+            },
             isOutlined = display.isOutlineOnCovers,
             isSelected = entry.key in model.selectedKeys,
             modifier =
@@ -315,12 +322,16 @@ private class LibraryGridItems(
         layout: LibraryLayout = display.layout,
     ) {
         val ratio = entry.id?.let(model.coverRatios::get)
+        val haptics = LocalHapticFeedback.current
 
         LibraryGridItem(
             entry = entry,
             layout = layout,
             onClick = { click(entry.key) },
-            onLongClick = { longClick(entry.key) },
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                longClick(entry.key)
+            },
             modifier =
                 modifier.libraryDraggedItem(
                     state = reorder,
@@ -332,6 +343,8 @@ private class LibraryGridItems(
             isOutlined = display.isOutlineOnCovers,
             isAuthorShown = display.isCompactGridAuthors,
             isSelected = entry.key in model.selectedKeys,
+            isStartReadingShown = !display.isStartReadingHidden && !model.isSelecting,
+            onStartReading = { click(entry.key) },
         )
     }
 

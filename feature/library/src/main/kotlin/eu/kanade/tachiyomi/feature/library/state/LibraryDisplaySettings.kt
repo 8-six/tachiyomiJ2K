@@ -16,6 +16,10 @@ data class LibraryDisplaySettings(
     val isLayoutPerCategory: Boolean = false,
     // J2K's "Show all categories": off shows one category at a time, picked with the category selector.
     val isAllCategoriesShown: Boolean = true,
+    // J2K's "Always show current category" (`category_in_title`): the search card names the category in view.
+    val isCurrentCategoryShown: Boolean = false,
+    // J2K's `hide_reading_button`: the play button on a cover that opens the entry.
+    val isStartReadingHidden: Boolean = false,
     val categoryLayouts: Map<String, LibraryLayout> = emptyMap(),
     val isSourceBadgeShown: Boolean = false,
     val isShowingEmptyCategoriesWhileFiltering: Boolean = false,

@@ -46,6 +46,8 @@ internal class LibraryPreferencesAdapter(
                 isCategoryUpdateButtonHidden = library.hideCategoryUpdateButton().get(),
                 isLayoutPerCategory = library.layoutPerCategory().get(),
                 isAllCategoriesShown = preferences.showAllCategories().get(),
+                isCurrentCategoryShown = preferences.showCategoryInTitle().get(),
+                isStartReadingHidden = library.hideStartReadingButton().get(),
                 hopperGravity = preferences.hopperGravity().get(),
                 categoryLayouts = decodeCategoryLayouts(library.categoryLayouts().get()),
                 isSourceBadgeShown = library.sourceBadge().get(),
@@ -111,6 +113,8 @@ internal class LibraryPreferencesAdapter(
             preferences.hideCategoryUpdateButton(),
             preferences.layoutPerCategory(),
             preferences.showAllCategories(),
+            preferences.showCategoryInTitle(),
+            preferences.hideStartReadingButton(),
             preferences.categoryLayouts(),
             preferences.showEmptyCategoriesWhileFiltering(),
             preferences.showLibrarySearchSuggestions(),
@@ -209,6 +213,8 @@ internal class LibraryPreferencesAdapter(
         library.hideCategoryUpdateButton().set(settings.isCategoryUpdateButtonHidden)
         library.layoutPerCategory().set(settings.isLayoutPerCategory)
         preferences.showAllCategories().set(settings.isAllCategoriesShown)
+        preferences.showCategoryInTitle().set(settings.isCurrentCategoryShown)
+        library.hideStartReadingButton().set(settings.isStartReadingHidden)
         library.categoryLayouts().set(encodeCategoryLayouts(settings.categoryLayouts))
         library.sourceBadge().set(settings.isSourceBadgeShown)
         library.showEmptyCategoriesWhileFiltering().set(settings.isShowingEmptyCategoriesWhileFiltering)

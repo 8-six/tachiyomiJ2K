@@ -82,7 +82,6 @@ internal fun LibraryCategoriesTab(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
     onEditCategories: () -> Unit = {},
-    onGroupBy: () -> Unit = {},
 ) {
     val hidings = HopperHiding.entries
     val longPresses = HopperLongPress.entries
@@ -104,6 +103,12 @@ internal fun LibraryCategoriesTab(
                         isChecked = display.isAllCategoriesShown,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
                         subtitle = stringResource(R.string.library_categories_show_all_summary),
+                    ),
+                    SheetItem.Switch(
+                        label = stringResource(R.string.library_categories_show_current),
+                        isChecked = display.isCurrentCategoryShown,
+                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isCurrentCategoryShown = isOn)) },
+                        subtitle = stringResource(R.string.library_categories_show_current_summary),
                     ),
                     SheetItem.Switch(
                         label = stringResource(R.string.library_categories_hide_update_button),
@@ -135,34 +140,20 @@ internal fun LibraryCategoriesTab(
             onSelect = { index -> onDisplayChange(display.copy(hopperHiding = hidings[index])) },
         )
 
-        CategoryLinks(onEditCategories = onEditCategories, onGroupBy = onGroupBy)
+        CategoryLinks(onEditCategories = onEditCategories)
     }
 }
 
-// The two ways out of the categories group: to the category editor and to the grouping sheet.
+// The way out of the categories group: to the category editor.
 @Composable
-private fun CategoryLinks(
-    onEditCategories: () -> Unit,
-    onGroupBy: () -> Unit,
-) {
-    Column {
-        TextButton(
-            onClick = onEditCategories,
-            modifier = Modifier.padding(horizontal = DisplaySheetEdge - 12.dp),
-        ) {
-            Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = stringResource(R.string.library_add_edit_categories))
-        }
-
-        TextButton(
-            onClick = onGroupBy,
-            modifier = Modifier.padding(horizontal = DisplaySheetEdge - 12.dp),
-        ) {
-            Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = stringResource(R.string.library_group_by))
-        }
+private fun CategoryLinks(onEditCategories: () -> Unit) {
+    TextButton(
+        onClick = onEditCategories,
+        modifier = Modifier.padding(horizontal = DisplaySheetEdge - 12.dp),
+    ) {
+        Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(text = stringResource(R.string.library_add_edit_categories))
     }
 }
 

@@ -7,13 +7,16 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library search card centers its content and swaps its icon and hint with a short fade. A cover shows a
+  start reading button that opens the entry for now, with a switch to hide it, and "Always show current
+  category" is a switch that is off by default. The selection, the pull to refresh and the drawer scrim move
+  with the Material motion specs.
 - The library can keep one layout per category, shows one category at a time when "Show all categories"
   is off, and places the category selector by `hopper_gravity`. The selector's arrows follow what the list
   can still scroll, with a long press to the start or the end. The search folds the big title while it is
   active, and the overflow menu has groups, a summary for incognito and an icon on the backup import.
 - The library hides the category refresh button by default, with a switch in the display options. The
-  second tap on the Library icon opens the display options, which now hold the grouping. The filter
-  drawer moves with J2K's sheet timings.
+  filter drawer moves with J2K's sheet timings.
 - The library's section refresh button turns while its update runs, the sort arrow turns between
   directions and the selection circle scales. The cover badge draws J2K's flag pictures with the
   slanted divider, the section header has no fill, and the search card, selection bar, filter drawer

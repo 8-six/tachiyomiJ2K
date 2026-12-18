@@ -18,7 +18,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import coil3.annotation.ExperimentalCoilApi
@@ -223,7 +222,7 @@ class LibraryContentTest {
 
     @Test
     fun `search card shows the section on screen`() {
-        show(loaded)
+        show(loaded.copy(display = loaded.display.copy(isCurrentCategoryShown = true)))
 
         composeRule.onNodeWithText("Search title, tags, source").assertExists()
         composeRule.onAllNodesWithText("Reading").assertCountEquals(2)
@@ -290,21 +289,23 @@ class LibraryContentTest {
 
         reselects.tryEmit(Unit)
         composeRule.waitForIdle()
-        // The second tap goes straight to the display options.
+        composeRule.onNodeWithText("Display options").assertExists()
+
+        reselects.tryEmit(Unit)
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
     }
 
     @Test
-    fun `group by in the display sheet swaps it for the grouping sheet`() {
+    fun `group by swaps the filter drawer for the grouping sheet`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Filter").performClick()
-        composeRule.onNodeWithText("Display options").performClick()
-        composeRule.onNodeWithText("Group library by…").performScrollTo().performClick()
+        composeRule.onNodeWithText("Group library by…").performClick()
         composeRule.waitForIdle()
 
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertExists()
         composeRule.onNodeWithText("Tag").performClick()
         composeRule.waitForIdle()

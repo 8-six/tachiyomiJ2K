@@ -3063,22 +3063,6 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner asked for it.
 - **Risk**: none, the pull to refresh and the section menu still update.
 
-### D-246 The second tap on the Library icon opens the display options
-
-- **J2K**: the tap steps the filter sheet through peek, expanded and closed.
-- **Tachi**: peek, then the display options sheet. "Group library by" lives in that sheet.
-- **Why**: the owner asked for it.
-- **Risk**: the filter drawer's expanded state is reached only by its handle or the filter button.
-
-### D-247 Layout per category
-
-- **J2K**: one layout for the whole library.
-- **Tachi**: an optional "Layout per category" switch in the display options. With it on, each category keeps
-  its own layout (`library_layout_per_category` and `library_category_layouts`, Tachi-only keys). One grid holds
-  every category, a list category spans the row, and the staggered grid falls back to the uniform one.
-- **Why**: the owner asked for it. The default stays one layout for all.
-- **Risk**: the staggered grid is not available per category.
-
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

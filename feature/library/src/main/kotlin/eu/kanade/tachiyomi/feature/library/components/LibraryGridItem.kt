@@ -1,7 +1,15 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -11,17 +19,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,12 +56,14 @@ import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
+import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
@@ -84,17 +104,20 @@ internal fun LibraryGridItem(
     isOutlined: Boolean = true,
     isAuthorShown: Boolean = false,
     isSelected: Boolean = false,
+    isStartReadingShown: Boolean = false,
+    onStartReading: () -> Unit = {},
 ) {
     val description = libraryEntryDescription(entry)
     val corner = MaterialTheme.shapes.medium
     val author = entry.authorText()
     // A picked tile sits in a soft secondary container frame, as in J2K.
-    val frame =
-        if (isSelected) {
-            Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.large)
-        } else {
-            Modifier
-        }
+    val frameColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "selection frame",
+    )
+    val frame = Modifier.background(frameColor, MaterialTheme.shapes.large)
+    val isPlayShown = isStartReadingShown && entry.unreadCount > 0 && !isSelected
 
     // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
@@ -122,21 +145,98 @@ internal fun LibraryGridItem(
                         coverAspectRatio.coerceIn(minimumValue = MIN_COVER_ASPECT, maximumValue = MAX_COVER_ASPECT),
                     ),
         ) {
-            if (layout == LibraryLayout.COMPACT_GRID) {
-                CompactTitle(
-                    title = entry.title,
-                    author = author.takeIf { isAuthorShown },
-                    modifier = Modifier.align(Alignment.BottomStart),
-                )
-            }
-
-            if (isSelected) {
-                LibrarySelectedCheck()
-            }
+            GridCoverOverlay(
+                entry = entry,
+                layout = layout,
+                author = author.takeIf { isAuthorShown },
+                isSelected = isSelected,
+                isPlayShown = isPlayShown,
+                onStartReading = onStartReading,
+            )
         }
 
         if (layout == LibraryLayout.COMFORTABLE_GRID) {
             ComfortableText(title = entry.title, author = author)
+        }
+    }
+}
+
+// What sits over the cover: the compact title, the selection check and the start reading button.
+@Suppress("LongParameterList") // Each part of the overlay has its own input.
+@Composable
+private fun BoxScope.GridCoverOverlay(
+    entry: LibraryEntryItem,
+    layout: LibraryLayout,
+    author: String?,
+    isSelected: Boolean,
+    isPlayShown: Boolean,
+    onStartReading: () -> Unit,
+) {
+    if (layout == LibraryLayout.COMPACT_GRID) {
+        CompactTitle(
+            title = entry.title,
+            author = author,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(end = if (isPlayShown) StartReadingClearance else 0.dp),
+        )
+    }
+
+    val checkProgress by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "selection check",
+    )
+
+    if (checkProgress > 0f) {
+        Box(
+            modifier =
+                Modifier.matchParentSize().graphicsLayer {
+                    alpha = checkProgress.coerceIn(minimumValue = 0f, maximumValue = 1f)
+                    scaleX = checkProgress
+                    scaleY = checkProgress
+                },
+        ) {
+            LibrarySelectedCheck()
+        }
+    }
+
+    StartReadingButton(isVisible = isPlayShown, onClick = onStartReading)
+}
+
+private val StartReadingClearance = 44.dp
+private val StartReadingSize = 36.dp
+
+// J2K's play button on the cover. For now it opens the entry, like a tap on the cover does.
+@Composable
+private fun BoxScope.StartReadingButton(
+    isVisible: Boolean,
+    onClick: () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier = Modifier.align(Alignment.BottomEnd),
+        enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
+        exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(),
+    ) {
+        Box(
+            modifier = Modifier.size(TachiTokens.TouchTarget).clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(StartReadingSize)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(R.string.library_start_reading),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
         }
     }
 }

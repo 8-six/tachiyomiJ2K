@@ -19,10 +19,11 @@ internal const val LIBRARY_PULL_INDICATOR_TAG = "library_pull_indicator"
 internal fun Modifier.libraryPullToRefresh(
     state: PullToRefreshState,
     isEnabled: Boolean,
+    isRefreshing: Boolean,
     onEvent: (LibraryEvent) -> Unit,
 ): Modifier =
     pullToRefresh(
-        isRefreshing = false,
+        isRefreshing = isRefreshing,
         state = state,
         enabled = isEnabled,
         onRefresh = { onEvent(LibraryEvent.UpdateRequested) },
@@ -32,11 +33,12 @@ internal fun Modifier.libraryPullToRefresh(
 @Composable
 internal fun LibraryPullIndicator(
     state: PullToRefreshState,
+    isRefreshing: Boolean,
     modifier: Modifier = Modifier,
 ) {
     PullToRefreshDefaults.Indicator(
         state = state,
-        isRefreshing = false,
+        isRefreshing = isRefreshing,
         modifier = modifier.testTag(LIBRARY_PULL_INDICATOR_TAG),
     )
 }

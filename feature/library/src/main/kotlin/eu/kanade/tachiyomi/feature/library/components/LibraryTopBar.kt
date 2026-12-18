@@ -1,9 +1,16 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -14,10 +21,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,11 +31,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
@@ -59,13 +60,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
@@ -171,16 +170,23 @@ private fun SearchRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // J2K's selection mode takes the search card's place while entries are picked.
-            if (selectionBar != null) {
-                selectionBar(Modifier.weight(1f))
-            } else {
-                LibrarySearchCard(
-                    searchState = search,
-                    onActiveChange = onActiveChange,
-                    elevation = elevation,
-                    modifier = Modifier.weight(1f),
-                    actions = actions,
-                )
+            AnimatedContent(
+                targetState = selectionBar != null,
+                modifier = Modifier.weight(1f),
+                transitionSpec = { libraryFadeThrough() },
+                label = "search or selection",
+            ) { isSelecting ->
+                if (isSelecting && selectionBar != null) {
+                    selectionBar(Modifier.fillMaxWidth())
+                } else {
+                    LibrarySearchCard(
+                        searchState = search,
+                        onActiveChange = onActiveChange,
+                        elevation = elevation,
+                        modifier = Modifier.fillMaxWidth(),
+                        actions = actions,
+                    )
+                }
             }
         }
     }
@@ -304,19 +310,16 @@ private fun LibrarySearchCard(
         shadowElevation = elevation,
     ) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isActive) {
-                    TachiIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.library_search_close),
-                        onClick = close,
-                    )
-                } else {
-                    SearchIconButton(
-                        onClick = { focusRequester.requestFocus() },
-                        onLongClick = searchState.suggestion?.let { hint -> { search(hint.removeSuffix("…")) } },
-                    )
-                }
+            Row(
+                modifier = Modifier.heightIn(min = SearchCardHeight),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchLeadingIcon(
+                    isActive = isActive,
+                    onClose = close,
+                    onOpen = { focusRequester.requestFocus() },
+                    onLongClick = searchState.suggestion?.let { hint -> { search(hint.removeSuffix("…")) } },
+                )
 
                 SearchField(
                     search = searchState,
@@ -347,32 +350,6 @@ private fun LibrarySearchCard(
 
 // The J2K search action: a tap opens the search and a long press searches the current hint.
 @Composable
-private fun SearchIconButton(
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
-) {
-    Box(
-        modifier =
-            Modifier
-                .size(TachiTokens.TouchTarget)
-                .clip(CircleShape)
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    role = Role.Button,
-                    onClickLabel = stringResource(R.string.library_search),
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = stringResource(R.string.library_search),
-            modifier = Modifier.size(TachiTokens.Icon),
-        )
-    }
-}
-
-@Composable
 private fun SearchField(
     search: LibrarySearchBarState,
     interactionSource: MutableInteractionSource,
@@ -402,17 +379,27 @@ private fun SearchField(
             Box(contentAlignment = Alignment.CenterStart) {
                 if (search.field.text.isEmpty()) {
                     Column {
-                        Text(
-                            text = hint,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-
-                        search.subtitle?.takeIf { !isFocused }?.let { subtitle ->
+                        Crossfade(
+                            targetState = hint,
+                            animationSpec = tween(durationMillis = SEARCH_TEXT_MILLIS),
+                            label = "search hint",
+                        ) { text ->
                             Text(
-                                text = subtitle,
+                                text = text,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = !isFocused && search.subtitle != null,
+                            enter = fadeIn(tween(SEARCH_TEXT_MILLIS)) + expandVertically(tween(SEARCH_TEXT_MILLIS)),
+                            exit = fadeOut(tween(SEARCH_TEXT_MILLIS)) + shrinkVertically(tween(SEARCH_TEXT_MILLIS)),
+                        ) {
+                            Text(
+                                text = search.subtitle.orEmpty(),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = SubtitleSize),
                                 color = colors.onSurfaceVariant,
                                 maxLines = 1,
@@ -463,3 +450,5 @@ private fun searchFoldTarget(
         state.contentOffset >= 0f -> 0f
         else -> null
     }
+
+internal const val SEARCH_TEXT_MILLIS = 150

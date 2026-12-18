@@ -41,7 +41,6 @@ internal fun LibraryUiState.displaySheetState(): LibraryDisplaySheetState =
     LibraryDisplaySheetState(display = display, badges = badgeSettings, sections = sections)
 
 /** The J2K `Display options`, as one sheet with a group each for the display, the badges and the categories. */
-@Suppress("LongParameterList") // The three settings groups and their callbacks are separate inputs.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryDisplaySheet(
@@ -50,7 +49,6 @@ internal fun LibraryDisplaySheet(
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
     onDismiss: () -> Unit,
     onEditCategories: () -> Unit = {},
-    onGroupBy: () -> Unit = {},
 ) {
     // M3 leaves a 72 dp margin above an expanded modal sheet; the content scrolls inside what is left.
     val maxHeight =
@@ -73,12 +71,10 @@ internal fun LibraryDisplaySheet(
             onBadgesChange = onBadgesChange,
             modifier = Modifier.heightIn(max = maxHeight),
             onEditCategories = onEditCategories,
-            onGroupBy = onGroupBy,
         )
     }
 }
 
-@Suppress("LongParameterList") // The three settings groups and their callbacks are separate inputs.
 @Composable
 internal fun LibraryDisplaySheetContent(
     state: LibraryDisplaySheetState,
@@ -86,7 +82,6 @@ internal fun LibraryDisplaySheetContent(
     onBadgesChange: (LibraryBadgeSettings) -> Unit,
     modifier: Modifier = Modifier,
     onEditCategories: () -> Unit = {},
-    onGroupBy: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -106,7 +101,6 @@ internal fun LibraryDisplaySheetContent(
             display = state.display,
             onDisplayChange = onDisplayChange,
             onEditCategories = onEditCategories,
-            onGroupBy = onGroupBy,
         )
     }
 }

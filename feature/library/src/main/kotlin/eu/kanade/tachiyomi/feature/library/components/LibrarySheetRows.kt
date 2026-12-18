@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -113,7 +114,7 @@ private fun SwitchItem(
         enabled = item.isEnabled,
         shapes = shapes,
         colors = ListItemDefaults.segmentedColors(),
-        supportingContent = item.subtitle?.let { text -> { Text(text) } },
+        supportingContent = item.subtitle?.let { text -> { Text(text, modifier = Modifier.animateContentSize()) } },
         trailingContent = { Switch(checked = item.isChecked, onCheckedChange = null, enabled = item.isEnabled) },
         content = { Text(item.label) },
     )

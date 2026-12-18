@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.recents.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.recents.R
 
@@ -33,7 +33,7 @@ internal fun RecentsOverflowMenu(overflowItems: @Composable (onDismiss: () -> Un
             modifier = Modifier.testTag(RECENTS_MORE_TAG),
         )
 
-        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        TachiDropdownMenu(isExpanded = isExpanded, onDismiss = { isExpanded = false }) {
             overflowItems { isExpanded = false }
         }
     }

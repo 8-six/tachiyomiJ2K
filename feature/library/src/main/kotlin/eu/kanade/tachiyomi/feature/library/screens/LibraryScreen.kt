@@ -136,8 +136,8 @@ fun LibraryContent(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
+    var drawer by rememberLibraryDrawerStage(reselectEvents)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
-    var drawer by rememberLibraryDrawerStage(reselectEvents) { shownSheet = LibrarySheet.DISPLAY }
 
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
@@ -154,10 +154,17 @@ fun LibraryContent(
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
     val pullState = rememberPullToRefreshState()
 
+    val refreshing =
+        modifier.libraryPullToRefresh(
+            state = pullState,
+            isEnabled = !state.isSelecting,
+            isRefreshing = state.runningUpdate != null,
+            onEvent = onEvent,
+        )
+
     Scaffold(
         modifier =
-            modifier
-                .libraryPullToRefresh(state = pullState, isEnabled = !state.isSelecting, onEvent = onEvent)
+            refreshing
                 .nestedScroll(topBarScroll.nestedScrollConnection)
                 .then(
                     if (state.display.hopperHiding == HopperHiding.WHILE_SCROLLING) {
@@ -170,7 +177,7 @@ fun LibraryContent(
             LibraryScreenTopBar(
                 state = state,
                 searchField = searchField,
-                subtitle = sections?.run { titles.getOrNull(current) },
+                subtitle = sections?.takeIf { state.display.isCurrentCategoryShown }?.run { titles.getOrNull(current) },
                 searchFocusRequest = searchRequest,
                 scrollBehavior = topBarScroll,
                 isLargeToolbar = isLargeToolbar,

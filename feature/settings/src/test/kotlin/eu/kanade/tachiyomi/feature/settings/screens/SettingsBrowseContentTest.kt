@@ -77,6 +77,26 @@ class SettingsBrowseContentTest {
     }
 
     @Test
+    fun `stores row opens the stores page and revoke asks before it clears`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.extension_repos)).performClick()
+        composeRule.onNodeWithText(string(R.string.ext_revoke_trust)).performClick()
+
+        assertEquals(listOf(SettingsEvent.ExtensionReposRequested, SettingsEvent.RevokeTrustRequested), events)
+    }
+
+    @Test
+    fun `revoke dialog confirms or cancels`() {
+        show(SettingsUiState(isRevokeTrustDialogVisible = true))
+
+        composeRule.onNodeWithTag(SETTINGS_REVOKE_TRUST_DIALOG_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.revoke)).performClick()
+
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.RevokeTrustConfirmed), events)
+    }
+
+    @Test
     @Config(qualifiers = "pt-rBR-w360dp-h1200dp-xhdpi")
     fun `uses Portuguese labels`() {
         show(SettingsUiState())

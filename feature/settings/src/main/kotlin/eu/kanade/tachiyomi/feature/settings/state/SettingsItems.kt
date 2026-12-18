@@ -173,6 +173,15 @@ object SettingsItems {
             categoryRes = R.string.settings_general,
         )
 
+    // An action, not a preference: it opens the duplicates page, under J2K's key.
+    val findDuplicates =
+        library(
+            key = "find_duplicates",
+            titleRes = R.string.find_duplicates,
+            summaryRes = R.string.find_duplicates_summary,
+            categoryRes = R.string.settings_general,
+        )
+
     // An action, not a preference: it opens Edit categories.
     val editCategories = library("edit_categories", R.string.edit_categories, categoryRes = R.string.categories)
 
@@ -256,8 +265,10 @@ object SettingsItems {
                     hideInLibrary,
                     showDuplicates,
                     checkExtensionUpdates,
+                    extensionRepos,
                     autoUpdateExtensions,
                     extensionInstaller,
+                    revokeTrust,
                     onlySearchPinned,
                     showSearchHistory,
                     showNsfw,
@@ -318,13 +329,22 @@ object SettingsItems {
             updateEntryRestrictions,
             updateCategories,
             refreshCovers,
-        ) + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all + browseItems +
+            findDuplicates,
+        ) + SettingsAppUpdateItems.all + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all +
+            browseItems +
             securityItems + SettingsBackupItems.all + importLegacy
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> =
-        setOf(manageNotifications.key, editCategories.key, importLegacy.key, SettingsDownloadItems.location.key) +
-            SettingsBackupItems.actionKeys
+        setOf(
+            manageNotifications.key,
+            editCategories.key,
+            findDuplicates.key,
+            importLegacy.key,
+            SettingsDownloadItems.location.key,
+            SettingsBrowseItems.extensionRepos.key,
+            SettingsBrowseItems.revokeTrust.key,
+        ) + SettingsBackupItems.actionKeys
 
     private fun general(
         key: String,

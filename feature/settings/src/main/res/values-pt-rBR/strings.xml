@@ -406,4 +406,17 @@
     <string name="restoring_backup">Restaurando backup</string>
     <string name="backup_created">Backup criado</string>
     <string name="file_picker_error">Nenhum app seletor de arquivos encontrado</string>
+    <string name="auto_updates">Atualizações automáticas</string>
+    <string name="auto_update_app">Atualizações automáticas para o app</string>
+    <string name="update_to_nightly">Versões nightly</string>
+    <string name="update_to_nightly_summary">Atualiza para a versão mais recente do app no GitHub sempre que ela mudar. Versões nightly podem ser instáveis. Com as atualizações automáticas ativadas, elas são instaladas sozinhas</string>
+    <string name="check_for_beta_releases">Procurar por atualizações beta</string>
+    <string name="try_new_features">Teste novas funções antes do lançamento oficial. Versões beta podem ser instáveis e são fornecidas para dar feedback ao programador.</string>
+    <string name="warning">Aviso</string>
+    <string name="warning_enroll_into_beta">Versões betas podem ser instáveis e pode acontecer de ser preciso limpar os dados do app.</string>
+    <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
+    <string name="ext_revoke_trust_confirm">As extensões desconhecidas em que você confiou vão pedir sua confiança de novo. As extensões já carregadas continuam funcionando até o app reiniciar.</string>
+    <string name="revoke">Revogar</string>
+    <string name="find_duplicates">Encontrar duplicatas</string>
+    <string name="find_duplicates_summary">Séries adicionadas à biblioteca mais de uma vez</string>
 </resources>

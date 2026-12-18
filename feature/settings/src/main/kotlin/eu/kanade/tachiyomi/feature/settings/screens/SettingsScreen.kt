@@ -22,7 +22,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 /**
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
  * that key comes back here as [highlightKey]. The app hands in the tracking page from :feature:tracking and
- * [about] from :feature:more; [onEditCategories] opens the app's Edit categories and [onDownloadLocation] its
+ * [about] from :feature:more; [onEditCategories] opens the app's Edit categories, [onExtensionRepos] its extension
+ * stores, [onFindDuplicates] the library duplicates page and [onDownloadLocation] its
  * download storage page, which picks the folder. The backup page shows [backup], the manual backup
  * that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with [backupFileName].
  */
@@ -38,6 +39,8 @@ fun SettingsScreen(
     highlightKey: String? = null,
     onEditCategories: () -> Unit = {},
     onDownloadLocation: () -> Unit = {},
+    onExtensionRepos: () -> Unit = {},
+    onFindDuplicates: () -> Unit = {},
     backup: SettingsBackupUiState = SettingsBackupUiState(),
     onBackupAction: (SettingsBackupAction) -> Unit = {},
     backupFileName: () -> String = { "" },
@@ -50,6 +53,8 @@ fun SettingsScreen(
             forward = viewModel::onEvent,
             onEditCategories = onEditCategories,
             onDownloadLocation = onDownloadLocation,
+            onExtensionRepos = onExtensionRepos,
+            onFindDuplicates = onFindDuplicates,
         )
 
     when (section) {
@@ -173,20 +178,28 @@ private fun rememberSettingsEvents(
     forward: (SettingsEvent) -> Unit,
     onEditCategories: () -> Unit,
     onDownloadLocation: () -> Unit,
+    onExtensionRepos: () -> Unit,
+    onFindDuplicates: () -> Unit,
 ): (SettingsEvent) -> Unit {
     val context = LocalContext.current
     val currentForward by rememberUpdatedState(forward)
-    val currentEditCategories by rememberUpdatedState(onEditCategories)
-    val currentDownloadLocation by rememberUpdatedState(onDownloadLocation)
+    val pages by rememberUpdatedState(
+        mapOf(
+            SettingsEvent.EditCategories to onEditCategories,
+            SettingsEvent.DownloadLocationRequested to onDownloadLocation,
+            SettingsEvent.ExtensionReposRequested to onExtensionRepos,
+            SettingsEvent.FindDuplicatesRequested to onFindDuplicates,
+        ),
+    )
 
     return remember(context) {
         { event ->
+            val page = pages[event]
+
             if (event == SettingsEvent.ManageNotifications) {
                 context.openNotificationSettings()
-            } else if (event == SettingsEvent.EditCategories) {
-                currentEditCategories()
-            } else if (event == SettingsEvent.DownloadLocationRequested) {
-                currentDownloadLocation()
+            } else if (page != null) {
+                page()
             } else {
                 currentForward(event)
             }

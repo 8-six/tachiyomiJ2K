@@ -30,6 +30,21 @@ object SettingsBrowseItems {
             categoryRes = R.string.settings_extensions,
         )
 
+    // J2K's key for the row that opens the extension stores page.
+    val extensionRepos =
+        item(
+            key = "pref_edit_extension_repos",
+            titleRes = R.string.extension_repos,
+            categoryRes = R.string.settings_extensions,
+        )
+
+    val revokeTrust =
+        item(
+            key = "ext_revoke_trust",
+            titleRes = R.string.ext_revoke_trust,
+            categoryRes = R.string.settings_extensions,
+        )
+
     val onlySearchPinned =
         item(
             key = PreferenceKeys.ONLY_SEARCH_PINNED,

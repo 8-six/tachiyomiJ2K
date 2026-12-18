@@ -49,7 +49,9 @@ data class SettingsUiState(
     val backup: SettingsBackupState = SettingsBackupState(),
     val browse: SettingsBrowseState = SettingsBrowseState(),
     val security: SettingsSecurityState = SettingsSecurityState(),
+    val appUpdate: SettingsAppUpdateState = SettingsAppUpdateState(),
     val isShizukuDialogVisible: Boolean = false,
+    val isRevokeTrustDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
     val isBelowAndroid13: Boolean = false,
     val isDynamicColorAvailable: Boolean = false,
@@ -87,6 +89,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
 
         is SettingsEvent.Backup -> copy(backup = backup.reduce(event))
 
+        is SettingsEvent.AppUpdate -> copy(appUpdate = appUpdate.reduce(event))
+
         is SettingsEvent.Search -> reduceSearch(event)
 
         is SettingsEvent.Security -> copy(security = security.reduce(event))
@@ -96,6 +100,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         SettingsEvent.CategoriesRequested,
         SettingsEvent.EditCategories,
         SettingsEvent.DownloadLocationRequested,
+        SettingsEvent.ExtensionReposRequested,
+        SettingsEvent.FindDuplicatesRequested,
         -> this
     }
 
@@ -209,10 +215,31 @@ private fun SettingsUiState.reduceDetailsPage(event: SettingsEvent.DetailsPage):
 
 private fun SettingsUiState.reduceBrowse(event: SettingsEvent.Browse): SettingsUiState =
     when (event) {
-        is SettingsEvent.ExtensionInstallerChanged -> copy(extensionInstaller = event.value)
-        SettingsEvent.ShizukuMissing -> copy(isShizukuDialogVisible = true)
-        SettingsEvent.ShizukuDialogDismissed -> copy(isShizukuDialogVisible = false)
-        is SettingsEvent.BrowseRow -> copy(browse = browse.reduce(event))
+        is SettingsEvent.ExtensionInstallerChanged -> {
+            copy(extensionInstaller = event.value)
+        }
+
+        SettingsEvent.ShizukuMissing -> {
+            copy(isShizukuDialogVisible = true)
+        }
+
+        SettingsEvent.ShizukuDialogDismissed -> {
+            copy(isShizukuDialogVisible = false)
+        }
+
+        SettingsEvent.RevokeTrustRequested -> {
+            copy(isRevokeTrustDialogVisible = true)
+        }
+
+        SettingsEvent.RevokeTrustDismissed, SettingsEvent.RevokeTrustConfirmed -> {
+            copy(
+                isRevokeTrustDialogVisible = false,
+            )
+        }
+
+        is SettingsEvent.BrowseRow -> {
+            copy(browse = browse.reduce(event))
+        }
     }
 
 private fun SettingsUiState.reduceSearch(event: SettingsEvent.Search): SettingsUiState =

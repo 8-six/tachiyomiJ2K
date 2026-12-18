@@ -403,4 +403,17 @@
     <string name="restoring_backup">Restoring backup</string>
     <string name="backup_created">Backup created</string>
     <string name="file_picker_error">No file picker app found</string>
+    <string name="auto_updates">Auto-updates</string>
+    <string name="auto_update_app">Auto-update app</string>
+    <string name="update_to_nightly">Nightly builds</string>
+    <string name="update_to_nightly_summary">Update to the latest build of the app from GitHub whenever it changes. Nightly builds can be unstable. With automatic updates on, they install on their own</string>
+    <string name="check_for_beta_releases">Check for beta releases</string>
+    <string name="try_new_features">Try new features before they\'re officially released. Beta releases may be unstable and are provided to give feedback to the developer.</string>
+    <string name="warning">Warning</string>
+    <string name="warning_enroll_into_beta">Beta releases may be unstable and could require clearing app data.</string>
+    <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
+    <string name="ext_revoke_trust_confirm">Unknown extensions you trusted will ask for your trust again. Extensions already loaded keep working until the app restarts.</string>
+    <string name="revoke">Revoke</string>
+    <string name="find_duplicates">Find duplicates</string>
+    <string name="find_duplicates_summary">Series added to the library more than once</string>
 </resources>

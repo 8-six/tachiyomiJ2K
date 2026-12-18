@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
+    private val trust: ExtensionTrustRevoker = ExtensionTrustRevoker {},
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
@@ -34,6 +35,7 @@ class SettingsViewModel(
         } else if (applied == SettingsEvent.CategoriesRequested) {
             loadCategories()
         } else {
+            if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
             change(applied)
         }
     }
@@ -74,6 +76,8 @@ class SettingsViewModel(
                 isSearchOpen = current.isSearchOpen,
                 searchQuery = current.searchQuery,
                 isShizukuDialogVisible = current.isShizukuDialogVisible,
+                isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,
+                appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
                 dateSampleMillis = current.dateSampleMillis,
             )
         }

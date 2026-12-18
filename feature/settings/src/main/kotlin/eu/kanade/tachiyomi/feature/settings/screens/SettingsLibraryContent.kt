@@ -126,6 +126,11 @@ private fun GeneralSection(
         marks = marks,
     )
     MarkDuplicateReadRow(library = library, onEvent = onEvent, marks = marks)
+    SettingsActionRow(
+        item = SettingsItems.findDuplicates,
+        onClick = { onEvent(SettingsEvent.FindDuplicatesRequested) },
+        marks = marks,
+    )
 }
 
 @Composable

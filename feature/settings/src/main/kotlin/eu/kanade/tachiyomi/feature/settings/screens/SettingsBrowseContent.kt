@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
@@ -37,6 +38,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 
 const val SETTINGS_SHIZUKU_DIALOG_TAG = "settings_shizuku_dialog"
+const val SETTINGS_REVOKE_TRUST_DIALOG_TAG = "settings_revoke_trust_dialog"
 
 /** J2K's Shizuku download page, which the dialog opens when Shizuku is missing. */
 const val SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download"
@@ -88,6 +90,10 @@ fun SettingsBrowseContent(
     if (state.isShizukuDialogVisible) {
         ShizukuMissingDialog(onDismiss = { onEvent(SettingsEvent.ShizukuDialogDismissed) })
     }
+
+    if (state.isRevokeTrustDialogVisible) {
+        RevokeTrustDialog(onEvent = onEvent)
+    }
 }
 
 @Composable
@@ -101,6 +107,11 @@ private fun ExtensionsSection(
         toggle = SettingsBrowseToggle.CHECK_EXTENSION_UPDATES,
         state = state,
         onEvent = onEvent,
+        marks = marks,
+    )
+    SettingsActionRow(
+        item = SettingsBrowseItems.extensionRepos,
+        onClick = { onEvent(SettingsEvent.ExtensionReposRequested) },
         marks = marks,
     )
 
@@ -134,6 +145,12 @@ private fun ExtensionsSection(
     if (state.isSilentInstallNoteVisible) {
         SettingsInfoText(textRes = R.string.ext_installer_summary)
     }
+
+    SettingsActionRow(
+        item = SettingsBrowseItems.revokeTrust,
+        onClick = { onEvent(SettingsEvent.RevokeTrustRequested) },
+        marks = marks,
+    )
 }
 
 @Composable
@@ -227,6 +244,27 @@ private fun ShizukuMissingDialog(onDismiss: () -> Unit) {
             }
         },
         modifier = Modifier.testTag(SETTINGS_SHIZUKU_DIALOG_TAG),
+    )
+}
+
+// J2K revokes at once and toasts that a restart is needed; a confirmation first keeps a stray tap harmless.
+@Composable
+private fun RevokeTrustDialog(onEvent: (SettingsEvent) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onEvent(SettingsEvent.RevokeTrustDismissed) },
+        title = { Text(text = stringResource(R.string.ext_revoke_trust)) },
+        text = { Text(text = stringResource(R.string.ext_revoke_trust_confirm)) },
+        confirmButton = {
+            TextButton(onClick = { onEvent(SettingsEvent.RevokeTrustConfirmed) }) {
+                Text(text = stringResource(R.string.revoke))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onEvent(SettingsEvent.RevokeTrustDismissed) }) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        },
+        modifier = Modifier.testTag(SETTINGS_REVOKE_TRUST_DIALOG_TAG),
     )
 }
 

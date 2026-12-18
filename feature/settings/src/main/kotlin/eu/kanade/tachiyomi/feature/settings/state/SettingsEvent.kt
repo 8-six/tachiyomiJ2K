@@ -20,6 +20,9 @@ sealed interface SettingsEvent {
 
     sealed interface Browse : SettingsEvent
 
+    /** The Auto-updates rows of the General page, which [SettingsAppUpdateState] holds. */
+    sealed interface AppUpdate : SettingsEvent
+
     /** The Browse rows beside the installer, which [SettingsBrowseState] holds. */
     sealed interface BrowseRow : Browse
 
@@ -188,6 +191,38 @@ sealed interface SettingsEvent {
     data object ShizukuMissing : Browse
 
     data object ShizukuDialogDismissed : Browse
+
+    /** Asks before J2K's "Revoke trusted unknown extensions" forgets every trust decision. */
+    data object RevokeTrustRequested : Browse
+
+    data object RevokeTrustDismissed : Browse
+
+    /** The view model clears the trusted extensions; extensions already loaded stay until the app restarts. */
+    data object RevokeTrustConfirmed : Browse
+
+    /** Opens the extension stores page; the screen handles it, the state does not change. */
+    data object ExtensionReposRequested : SettingsEvent
+
+    /** Opens the library duplicates page; the screen handles it, the state does not change. */
+    data object FindDuplicatesRequested : SettingsEvent
+
+    /** [value] is J2K's stored choice, see [APP_AUTO_UPDATE_WIFI]. */
+    data class AppAutoUpdateChanged(
+        val value: Int,
+    ) : AppUpdate
+
+    data class NightlyChanged(
+        val isEnabled: Boolean,
+    ) : AppUpdate
+
+    data class BetaChanged(
+        val isEnabled: Boolean,
+    ) : AppUpdate
+
+    /** The user turned betas on: J2K shows its warning first and enrolls only on OK. */
+    data object BetaWarningRequested : AppUpdate
+
+    data object BetaWarningDismissed : AppUpdate
 
     data class BrowseToggleChanged(
         val toggle: SettingsBrowseToggle,

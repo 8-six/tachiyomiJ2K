@@ -54,6 +54,7 @@ class StatsViewModel(
                         sources = repository.getSourceCounts(),
                         trackers = repository.getTrackerStatistics(),
                         days = repository.getReadingDays(since = since, zone = zone),
+                        downloadedChapters = environment.downloadedChapters(),
                     )
 
                 _state.value = data.toUiState(environment = environment, today = today)

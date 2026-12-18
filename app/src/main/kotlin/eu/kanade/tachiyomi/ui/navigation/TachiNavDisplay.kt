@@ -337,7 +337,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     downloadsEntries(graph = graph, backStack = backStack)
 
     settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)
-    moreEntries(graph = graph, onBack = onBack)
+    moreEntries(graph = graph, backStack = backStack, onBack = onBack)
 }
 
 private fun EntryProviderScope<NavKey>.detailEntries(

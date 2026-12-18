@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.feature.more.components.MoreMenuItems
 import eu.kanade.tachiyomi.feature.more.screens.AboutContent
 import eu.kanade.tachiyomi.feature.more.screens.MoreActions
 import eu.kanade.tachiyomi.feature.more.screens.StatsContent
+import eu.kanade.tachiyomi.feature.more.screens.StatsDetailsContent
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.more.state.formatBuildTime
@@ -38,6 +39,7 @@ private val ABOUT_INFO =
 
 internal fun EntryProviderScope<NavKey>.moreEntries(
     graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
 ) {
     entry<StatsRoute> {
@@ -47,6 +49,19 @@ internal fun EntryProviderScope<NavKey>.moreEntries(
         StatsContent(
             state = state,
             onRetry = viewModel::retry,
+            onOpenDetails = { backStack.add(StatsDetailsRoute) },
+            onBack = onBack,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<StatsDetailsRoute> {
+        val viewModel = viewModel { (graph as MoreGraph).statsDetailsViewModel }
+        val state by viewModel.state.collectAsStateWithLifecycle()
+
+        StatsDetailsContent(
+            state = state,
+            onEvent = viewModel::onEvent,
             onBack = onBack,
             modifier = Modifier.fillMaxSize(),
         )

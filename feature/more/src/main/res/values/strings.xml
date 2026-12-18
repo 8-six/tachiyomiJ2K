@@ -56,4 +56,46 @@
     <string name="stats_status_publishing_finished">Publishing finished</string>
     <string name="stats_status_cancelled">Cancelled</string>
     <string name="stats_status_on_hiatus">On hiatus</string>
+    <string name="stats_downloaded">Downloaded</string>
+    <string name="stats_details">Detailed statistics</string>
+    <string name="stats_details_empty">No series match these filters</string>
+    <string name="stats_stat_series_type">Series type</string>
+    <string name="stats_stat_status">Status</string>
+    <string name="stats_stat_score">Score</string>
+    <string name="stats_stat_length">Length</string>
+    <string name="stats_stat_language">Language</string>
+    <string name="stats_stat_source">Source</string>
+    <string name="stats_stat_tracker">Tracker</string>
+    <string name="stats_stat_category">Category</string>
+    <string name="stats_stat_tag">Tag</string>
+    <string name="stats_stat_start_year">Start year</string>
+    <string name="stats_sort_count">Most series</string>
+    <string name="stats_sort_progress">Most chapters read</string>
+    <string name="stats_sort_score">Highest mean score</string>
+    <string name="stats_series_manhwa">Manhwa</string>
+    <string name="stats_series_manhua">Manhua</string>
+    <string name="stats_series_comic">Comic</string>
+    <string name="stats_series_webtoon">Webtoon</string>
+    <string name="stats_not_rated">Not rated</string>
+    <string name="stats_not_tracked">Not tracked</string>
+    <string name="stats_not_started">Not started</string>
+    <string name="stats_default_category">Default</string>
+    <string name="stats_filter_clear">Clear</string>
+    <!-- Chapters read of all the chapters of the series in a group. -->
+    <plurals name="stats_chapters_progress">
+        <item quantity="one">%1$d of %2$d chapter read</item>
+        <item quantity="other">%1$d of %2$d chapters read</item>
+    </plurals>
+    <!-- Chapters of one title read in the week shown. -->
+    <plurals name="stats_period_chapters">
+        <item quantity="one">%1$d chapter read</item>
+        <item quantity="other">%1$d chapters read</item>
+    </plurals>
+    <!-- First and last day of the week shown. -->
+    <string name="stats_period_range">%1$s – %2$s</string>
+    <!-- Time read in the week shown. -->
+    <string name="stats_period_total">Total %1$s</string>
+    <string name="stats_period_previous">Previous week</string>
+    <string name="stats_period_next">Next week</string>
+    <string name="stats_period_empty">Nothing read this week</string>
 </resources>

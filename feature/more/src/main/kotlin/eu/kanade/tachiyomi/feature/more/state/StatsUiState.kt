@@ -11,6 +11,7 @@ data class StatsUiState(
     val sources: List<StatsSlice> = emptyList(),
     val trackers: List<StatsSlice> = emptyList(),
     val days: List<StatsDay> = emptyList(),
+    val downloadedChapters: Long = 0L,
 ) {
     val isEmpty: Boolean
         get() = !isLoading && !isLoadFailed && overview.works == 0L

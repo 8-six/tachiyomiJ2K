@@ -5,14 +5,16 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.core.data.StatisticsRepository
+import eu.kanade.tachiyomi.core.data.stats.StatsDetailsRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.data.stats.AppStatsEnvironment
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.more.state.StatsEnvironment
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
 import kotlinx.coroutines.CoroutineDispatcher
 
-/** What the Statistics screen of :feature:more reads. */
+/** What the Statistics screens of :feature:more read. */
 @BindingContainer
 @ContributesTo(AppScope::class)
 object StatsBindings {
@@ -23,8 +25,22 @@ object StatsBindings {
     ): StatisticsRepository = StatisticsRepository(database = database, ioDispatcher = ioDispatcher)
 
     @Provides
+    fun provideStatsDetailsRepository(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): StatsDetailsRepository = StatsDetailsRepository(database = database, ioDispatcher = ioDispatcher)
+
+    @Provides
     fun provideStatsEnvironment(
         registry: SourceRegistry,
         trackers: TrackerCatalog,
-    ): StatsEnvironment = AppStatsEnvironment(registry = registry, trackers = trackers)
+        downloads: DownloadIndexStore,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): StatsEnvironment =
+        AppStatsEnvironment(
+            registry = registry,
+            trackers = trackers,
+            downloads = downloads,
+            ioDispatcher = ioDispatcher,
+        )
 }

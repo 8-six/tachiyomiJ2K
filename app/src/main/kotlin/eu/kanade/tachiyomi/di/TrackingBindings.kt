@@ -15,10 +15,10 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.track.EnhancedSourceSettings
 import eu.kanade.tachiyomi.core.track.TrackCredentials
-import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsCache
-import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsRepository
 import eu.kanade.tachiyomi.core.track.metadata.TrackMetadataSync
 import eu.kanade.tachiyomi.core.track.metadata.trackerOrder
+import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsCache
+import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsRepository
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus

@@ -152,7 +152,7 @@ class MoreScreenshotTest {
 
     @Composable
     private fun Stats(state: StatsUiState) {
-        StatsContent(state = state, onRetry = {}, onBack = {})
+        StatsContent(state = state, onRetry = {}, onOpenDetails = {}, onBack = {})
     }
 
     private fun capture(

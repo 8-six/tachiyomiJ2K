@@ -14,4 +14,5 @@ data class StatsData(
     val sources: List<StatisticsCount<Long>>,
     val trackers: List<TrackerStatistics>,
     val days: List<ReadingDay>,
+    val downloadedChapters: Long = 0L,
 )

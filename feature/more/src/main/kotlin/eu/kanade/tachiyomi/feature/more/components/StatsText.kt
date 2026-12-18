@@ -3,10 +3,13 @@ package eu.kanade.tachiyomi.feature.more.components
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsLabel
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /** SManga status codes as J2K names them; unknown codes read as Unknown. */
@@ -34,6 +37,18 @@ internal fun StatsLabel.text(): String =
             name
         }
 
+        is StatsLabel.Resource -> {
+            stringResource(id)
+        }
+
+        is StatsLabel.Series -> {
+            stringResource(seriesTypeName(type))
+        }
+
+        is StatsLabel.Language -> {
+            languageName(tag)
+        }
+
         is StatsLabel.Kind -> {
             stringResource(
                 when (kind) {
@@ -43,6 +58,26 @@ internal fun StatsLabel.text(): String =
             )
         }
     }
+
+@StringRes
+internal fun seriesTypeName(type: SeriesType): Int =
+    when (type) {
+        SeriesType.MANGA -> R.string.stats_type_manga
+        SeriesType.MANHWA -> R.string.stats_series_manhwa
+        SeriesType.MANHUA -> R.string.stats_series_manhua
+        SeriesType.COMIC -> R.string.stats_series_comic
+        SeriesType.WEBTOON -> R.string.stats_series_webtoon
+    }
+
+// A language tag in the reader's language, as J2K names source languages; "all" and odd tags stay as they are.
+@Composable
+@ReadOnlyComposable
+private fun languageName(tag: String): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val name = Locale.forLanguageTag(tag).getDisplayName(locale)
+
+    return if (name.isBlank()) tag else name.replaceFirstChar { char -> char.titlecase(locale) }
+}
 
 /** Read time as J2K shows it: minutes, then hours and minutes, then days and hours. */
 @Composable

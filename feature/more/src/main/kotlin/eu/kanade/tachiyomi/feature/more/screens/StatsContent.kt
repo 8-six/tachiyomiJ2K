@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,11 +31,15 @@ import eu.kanade.tachiyomi.feature.more.state.StatsUiState
 
 private const val MAX_SOURCES_IN_CHART = 10
 
-/** J2K's statistics: totals, then works by status, type, source and tracker, and the last week of reading. */
+/**
+ * J2K's statistics: totals and the way to the detailed ones, then works by status, type, source and tracker, and the
+ * last week of reading.
+ */
 @Composable
 fun StatsContent(
     state: StatsUiState,
     onRetry: () -> Unit,
+    onOpenDetails: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,14 +68,25 @@ fun StatsContent(
             }
 
             else -> {
-                LazyColumn(modifier = bodyModifier) { statsItems(state) }
+                LazyColumn(modifier = bodyModifier) {
+                    statsItems(state = state, onOpenDetails = onOpenDetails)
+                }
             }
         }
     }
 }
 
-private fun LazyListScope.statsItems(state: StatsUiState) {
+private fun LazyListScope.statsItems(
+    state: StatsUiState,
+    onOpenDetails: () -> Unit,
+) {
     item(key = "totals") { Totals(state) }
+    item(key = "details") {
+        FilledTonalButton(onClick = onOpenDetails, modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(text = stringResource(R.string.stats_details))
+        }
+    }
+
     item(key = "week") {
         StatsSection(title = stringResource(R.string.stats_read_last_week)) { StatsWeek(days = StatsDays(state.days)) }
     }
@@ -122,6 +139,7 @@ private fun Totals(state: StatsUiState) {
         StatsTile(value = overview.readChapters.toString(), label = stringResource(R.string.stats_read))
         StatsTile(value = overview.trackedWorks.toString(), label = stringResource(R.string.stats_tracked))
         StatsTile(value = overview.localWorks.toString(), label = stringResource(R.string.stats_local))
+        StatsTile(value = state.downloadedChapters.toString(), label = stringResource(R.string.stats_downloaded))
         StatsTile(value = overview.sources.toString(), label = stringResource(R.string.stats_sources))
         StatsTile(value = durationText(overview.readDuration), label = stringResource(R.string.stats_read_duration))
     }

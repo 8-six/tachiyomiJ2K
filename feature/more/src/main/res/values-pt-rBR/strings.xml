@@ -52,4 +52,44 @@
     <string name="stats_status_publishing_finished">Publicação encerrada</string>
     <string name="stats_status_cancelled">Cancelado</string>
     <string name="stats_status_on_hiatus">Em hiato</string>
+    <string name="stats_downloaded">Baixados</string>
+    <string name="stats_details">Estatísticas detalhadas</string>
+    <string name="stats_details_empty">Nenhuma série corresponde a estes filtros</string>
+    <string name="stats_stat_series_type">Tipo de série</string>
+    <string name="stats_stat_status">Status</string>
+    <string name="stats_stat_score">Nota</string>
+    <string name="stats_stat_length">Tamanho</string>
+    <string name="stats_stat_language">Idioma</string>
+    <string name="stats_stat_source">Fonte</string>
+    <string name="stats_stat_tracker">Rastreador</string>
+    <string name="stats_stat_category">Categoria</string>
+    <string name="stats_stat_tag">Tag</string>
+    <string name="stats_stat_start_year">Ano de início</string>
+    <string name="stats_sort_count">Mais séries</string>
+    <string name="stats_sort_progress">Mais capítulos lidos</string>
+    <string name="stats_sort_score">Maior nota média</string>
+    <string name="stats_series_manhwa">Manhwa</string>
+    <string name="stats_series_manhua">Manhua</string>
+    <string name="stats_series_comic">Quadrinho</string>
+    <string name="stats_series_webtoon">Webtoon</string>
+    <string name="stats_not_rated">Sem nota</string>
+    <string name="stats_not_tracked">Não rastreado</string>
+    <string name="stats_not_started">Não iniciado</string>
+    <string name="stats_default_category">Padrão</string>
+    <string name="stats_filter_clear">Limpar</string>
+    <plurals name="stats_chapters_progress">
+        <item quantity="one">%1$d de %2$d capítulo lido</item>
+        <item quantity="many">%1$d de %2$d capítulos lidos</item>
+        <item quantity="other">%1$d de %2$d capítulos lidos</item>
+    </plurals>
+    <plurals name="stats_period_chapters">
+        <item quantity="one">%1$d capítulo lido</item>
+        <item quantity="many">%1$d capítulos lidos</item>
+        <item quantity="other">%1$d capítulos lidos</item>
+    </plurals>
+    <string name="stats_period_range">%1$s – %2$s</string>
+    <string name="stats_period_total">Total %1$s</string>
+    <string name="stats_period_previous">Semana anterior</string>
+    <string name="stats_period_next">Próxima semana</string>
+    <string name="stats_period_empty">Nada lido nesta semana</string>
 </resources>

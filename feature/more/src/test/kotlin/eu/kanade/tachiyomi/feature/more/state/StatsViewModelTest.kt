@@ -59,6 +59,7 @@ class StatsViewModelTest {
                 assertFalse(state.isLoading)
                 assertFalse(state.isEmpty)
                 assertEquals(1L, state.overview.works)
+                assertEquals(4L, state.downloadedChapters)
                 assertEquals(listOf(StatsSlice(StatsLabel.Status(1), 1L)), state.statuses)
                 assertEquals(listOf(StatsSlice(StatsLabel.Kind(MediaKind.MANGA), 1L)), state.kinds)
                 assertEquals(listOf(StatsSlice(StatsLabel.Named("Bato"), 1L)), state.sources)
@@ -105,6 +106,7 @@ class StatsViewModelTest {
                     now = NOW,
                     sources = mapOf(5L to "Bato"),
                     trackers = mapOf(2 to "AniList"),
+                    downloaded = 4L,
                 ),
         )
 

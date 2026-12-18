@@ -14,6 +14,7 @@ internal fun StatsData.toUiState(
     return StatsUiState(
         isLoading = false,
         overview = overview,
+        downloadedChapters = downloadedChapters,
         statuses = statuses.map { count -> StatsSlice(StatsLabel.Status(count.value), count.works) },
         kinds = kinds.map { count -> StatsSlice(StatsLabel.Kind(count.value), count.works) },
         sources =

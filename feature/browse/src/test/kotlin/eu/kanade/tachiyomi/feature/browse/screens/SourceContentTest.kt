@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -19,6 +21,8 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogRequest
 import eu.kanade.tachiyomi.domain.catalog.CatalogState
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
@@ -138,6 +142,36 @@ class SourceContentTest {
     }
 
     @Test
+    fun `a cloudflare failure explains it and opens the webview`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(WEB_ERROR, onEvent = { events += it })
+        composeRule
+            .onNodeWithText("The site asks for a Cloudflare check. Open it in WebView to pass it.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(SOURCE_ERROR_WEBVIEW_TAG).assertHeightIsAtLeast(48.dp).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.WebViewOpened), events)
+    }
+
+    @Test
+    fun `a failure the webview cannot fix offers only retry`() {
+        show(ERROR.copy(webUrl = "https://mangadex.example"))
+
+        composeRule.onNodeWithTag(SOURCE_ERROR_WEBVIEW_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the top bar opens an http source's site in the webview`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(LOADED.copy(webUrl = "https://mangadex.example"), onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Open in WebView").assertHeightIsAtLeast(48.dp).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.WebViewOpened), events)
+    }
+
+    @Test
     fun `a later page that failed shows a retry row under the results`() {
         val events = mutableListOf<SourceEvent>()
         val failed = LOADED.copy(catalog = LOADED.catalog?.copy(load = CatalogLoad.Failed(page = 2, message = "")))
@@ -215,6 +249,16 @@ class SourceContentTest {
         val ERROR =
             LOADED.copy(
                 catalog = CatalogState(request = REQUEST, load = CatalogLoad.Failed(page = 1, message = "HTTP 503")),
+            )
+
+        val WEB_ERROR =
+            ERROR.copy(
+                webUrl = "https://mangadex.example",
+                catalog =
+                    CatalogState(
+                        request = REQUEST,
+                        load = CatalogLoad.Failed(page = 1, message = "", webIssue = CatalogWebIssue.CLOUDFLARE),
+                    ),
             )
 
         val SAVED = SearchHistoryEntry(id = 2L, query = "blue", sourceId = 7L, name = "Blue ones")

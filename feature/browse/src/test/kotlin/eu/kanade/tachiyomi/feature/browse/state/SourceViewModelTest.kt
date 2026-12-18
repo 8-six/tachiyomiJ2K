@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -61,6 +62,50 @@ class SourceViewModelTest {
 
             assertEquals(CatalogLoad.Idle, viewModel.state.value.load)
             assertEquals(3, viewModel.paths().size)
+        }
+
+    @Test
+    fun `a cloudflare failure carries its issue and the source's site`() =
+        withViewModel(catalog = failingWith(CatalogWebIssue.CLOUDFLARE, failures = 1)) { _, viewModel ->
+            val load = viewModel.state.value.load
+
+            assertEquals(
+                CatalogLoad.Failed(page = 1, message = "HTTP 503", webIssue = CatalogWebIssue.CLOUDFLARE),
+                load,
+            )
+            assertEquals("https://mangadex.example", viewModel.state.value.webUrl)
+        }
+
+    @Test
+    fun `coming back from the webview retries a failed page once`() =
+        withViewModel(catalog = failingWith(CatalogWebIssue.LOGIN, failures = 2)) { fixture, viewModel ->
+            viewModel.onEvent(SourceEvent.WebViewOpened)
+            viewModel.onEvent(SourceEvent.Resumed)
+            advanceUntilIdle()
+
+            // The retry failed too; another resume without a new visit to the WebView leaves the error alone.
+            assertEquals(2, fixture.source.calls.size)
+            viewModel.onEvent(SourceEvent.Resumed)
+            advanceUntilIdle()
+            assertEquals(2, fixture.source.calls.size)
+
+            viewModel.onEvent(SourceEvent.WebViewOpened)
+            viewModel.onEvent(SourceEvent.Resumed)
+            advanceUntilIdle()
+
+            assertEquals(CatalogLoad.Idle, viewModel.state.value.load)
+            assertEquals(3, viewModel.paths().size)
+        }
+
+    @Test
+    fun `a resume without the webview or without an error loads nothing`() =
+        withViewModel { fixture, viewModel ->
+            viewModel.onEvent(SourceEvent.Resumed)
+            viewModel.onEvent(SourceEvent.WebViewOpened)
+            viewModel.onEvent(SourceEvent.Resumed)
+            advanceUntilIdle()
+
+            assertEquals(1, fixture.source.calls.size)
         }
 
     @Test
@@ -412,6 +457,15 @@ class SourceViewModelTest {
         viewModel.onEvent(SourceEvent.SearchSubmitted)
         advanceUntilIdle()
     }
+
+    private fun failingWith(
+        issue: CatalogWebIssue,
+        failures: Int,
+    ): FakeSourceCatalog =
+        FakeSourceCatalog().apply {
+            this.failures = failures
+            failureIssue = issue
+        }
 
     private fun SourceViewModel.paths(): List<String> = state.value.entries.map { entry -> entry.item.key.path }
 

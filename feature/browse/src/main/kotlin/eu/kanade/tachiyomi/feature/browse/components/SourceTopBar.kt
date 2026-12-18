@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import kotlinx.coroutines.flow.drop
 
 const val SOURCE_SEARCH_TAG = "source_search"
+const val SOURCE_WEBVIEW_TAG = "source_webview"
 
 /**
  * J2K's browse source toolbar: the source name, a search that runs on the keyboard's search key, the grid or list
@@ -91,6 +92,20 @@ internal fun SourceTopBar(
             }
 
             if (!state.isUnavailable) DisplayToggle(isList = state.display.isList, onEvent = onEvent)
+
+            // J2K's Open in WebView: the source's site, to log in or pass a check before the list loads.
+            if (state.webUrl != null && !state.isSearchOpen) {
+                IconButton(
+                    onClick = { onEvent(SourceEvent.WebViewOpened) },
+                    modifier = Modifier.size(TachiTokens.TouchTarget).testTag(SOURCE_WEBVIEW_TAG),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_open_in_webview_24dp),
+                        contentDescription = stringResource(R.string.source_open_in_webview),
+                        modifier = Modifier.size(TachiTokens.Icon),
+                    )
+                }
+            }
 
             if (state.isConfigurable) {
                 TachiIconButton(

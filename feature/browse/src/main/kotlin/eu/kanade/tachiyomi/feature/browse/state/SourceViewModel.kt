@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.browse.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.MembershipSnapshot
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.catalog.CatalogEvent
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogRequest
@@ -36,6 +37,7 @@ class SourceViewModel(
     private val logger = Logger.getLogger(SourceViewModel::class.java.name)
     private var loadJob: Job? = null
     private var removed: MembershipSnapshot? = null
+    private val webViewRetry = WebViewReturnRetry()
 
     val state: StateFlow<SourceUiState> = _state.asStateFlow()
 
@@ -64,6 +66,14 @@ class SourceViewModel(
             is SourceEvent.Results -> onResultsEvent(event)
             is SourceEvent.Filters -> onFiltersEvent(event)
             is SourceEvent.Entries -> onEntriesEvent(event)
+            is SourceEvent.WebView -> onWebViewEvent(event)
+        }
+    }
+
+    private fun onWebViewEvent(event: SourceEvent.WebView) {
+        when (event) {
+            SourceEvent.WebViewOpened -> webViewRetry.onOpened()
+            SourceEvent.Resumed -> if (webViewRetry.onReturned() && _state.value.load is CatalogLoad.Failed) retry()
         }
     }
 
@@ -76,7 +86,7 @@ class SourceViewModel(
             is SourceEvent.SearchTextChanged -> _state.update { it.copy(searchText = event.text) }
             SourceEvent.SearchSubmitted -> submitSearch()
             SourceEvent.NextPageRequested -> page(CatalogEvent.NextPageRequested)
-            SourceEvent.RetryRequested -> page(CatalogEvent.RetryRequested)
+            SourceEvent.RetryRequested -> retry()
             SourceEvent.DisplayModeToggled -> services.preferences.browseAsList().run { set(!get()) }
         }
     }
@@ -335,6 +345,8 @@ class SourceViewModel(
         loadPending()
     }
 
+    private fun retry() = page(CatalogEvent.RetryRequested)
+
     private fun page(event: CatalogEvent) {
         _state.update { state -> state.copy(catalog = state.catalog?.reduce(event)) }
         loadPending()
@@ -364,7 +376,11 @@ class SourceViewModel(
                         @Suppress("TooGenericExceptionCaught") error: Exception, // A source can throw anything.
                     ) {
                         logger.log(Level.WARNING, "Page ${loading.page} of source $sourceId failed", error)
-                        CatalogEvent.PageFailed(page = loading.page, message = error.message.orEmpty())
+                        CatalogEvent.PageFailed(
+                            page = loading.page,
+                            message = error.message.orEmpty(),
+                            webIssue = source.webIssue(error),
+                        )
                     }
 
                 _state.update { state -> state.copy(catalog = state.catalog?.reduce(event)) }
@@ -447,6 +463,7 @@ class SourceViewModel(
                     hasLatest = catalog.hasLatest,
                     isConfigurable = catalog.isConfigurable,
                     isLocal = catalog.isLocal,
+                    webUrl = catalog.webUrl,
                     isLatest = isLatest && catalog.hasLatest,
                     catalog = CatalogState(request = CatalogRequest(sourceId = sourceId, kind = catalog.kind)),
                 )

@@ -186,6 +186,19 @@ class CatalogNavigationTest {
 
     @ParameterizedTest
     @EnumSource(MediaKind::class)
+    fun `a failed page keeps the issue the webview can fix and a retry clears it`(kind: MediaKind) {
+        val request = request(kind = kind)
+        val failed =
+            CatalogState(request = request)
+                .reduce(CatalogEvent.RequestChanged(request))
+                .reduce(CatalogEvent.PageFailed(page = 1, message = "", webIssue = CatalogWebIssue.CLOUDFLARE))
+
+        assertEquals(CatalogLoad.Failed(page = 1, message = "", webIssue = CatalogWebIssue.CLOUDFLARE), failed.load)
+        assertEquals(CatalogLoad.Loading(page = 1), failed.reduce(CatalogEvent.RetryRequested).load)
+    }
+
+    @ParameterizedTest
+    @EnumSource(MediaKind::class)
     fun `end of list stops further pages and refresh resets state`(kind: MediaKind) {
         val request = request(kind = kind)
         val item = item(kind = kind, path = "/only")

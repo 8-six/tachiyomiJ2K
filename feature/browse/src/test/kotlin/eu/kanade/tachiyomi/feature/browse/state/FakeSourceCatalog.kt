@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import kotlinx.coroutines.CompletableDeferred
 
 /** A source whose pages the test writes: three results a page, three pages, unless a test changes [pages]. */
@@ -13,6 +14,7 @@ internal class FakeSourceCatalog(
     override val hasLatest: Boolean = true,
     private val filters: List<SourceFilter> = emptyList(),
     private val sourceId: Long = SOURCE_ID,
+    override val webUrl: String? = "https://mangadex.example",
 ) : SourceCatalog {
     override val kind: MediaKind = MediaKind.MANGA
     override val isLocal: Boolean = false
@@ -24,11 +26,16 @@ internal class FakeSourceCatalog(
     /** The next calls that throw, as a broken extension or a lost connection would. */
     var failures: Int = 0
 
+    /** What the app's adapter would classify the failures as. */
+    var failureIssue: CatalogWebIssue? = null
+
     /** While set, a page of this section waits for [gate]. */
     var blockedSection: CatalogSection? = null
     val gate = CompletableDeferred<Unit>()
 
     var pages: (CatalogSection, Int) -> CatalogPage = { section, page -> defaultPage(section, page) }
+
+    override fun webIssue(error: Throwable): CatalogWebIssue? = failureIssue
 
     override suspend fun defaultFilters(): List<SourceFilter> = filters
 

@@ -8,13 +8,18 @@ import eu.kanade.tachiyomi.data.reader.callSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
+import eu.kanade.tachiyomi.extension.novel.NovelPluginSource
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.browse.state.SourceCatalog
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
+import eu.kanade.tachiyomi.network.WebAccessIssue
+import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -31,6 +36,10 @@ internal class SourceCatalogAdapter(
     override val hasLatest: Boolean = source.supportsLatest
 
     override val isLocal: Boolean = source.id == LocalSource.ID
+
+    override val webUrl: String? = sourceWebUrl(source)
+
+    override fun webIssue(error: Throwable): CatalogWebIssue? = catalogWebIssue(error)
 
     override suspend fun defaultFilters(): List<SourceFilter> =
         withContext(ioDispatcher) {
@@ -99,3 +108,26 @@ internal class SourceCatalogAdapter(
         const val TAG = "SourceCatalog"
     }
 }
+
+/** J2K's Open in WebView address: an extension's base URL or a plugin's site; Local has none. */
+internal fun sourceWebUrl(source: Source): String? =
+    when (source) {
+        is HttpSource -> source.baseUrl
+        is NovelPluginSource -> source.site
+        else -> null
+    }?.takeIf { url -> url.startsWith("http://") || url.startsWith("https://") }
+
+/** The [WebAccessIssue] behind a failed call, as the browse screens name it; a plugin reports its HTTP status apart. */
+internal fun catalogWebIssue(error: Throwable): CatalogWebIssue? =
+    when (WebAccessIssue.from(error) ?: pluginIssue(error)) {
+        WebAccessIssue.CLOUDFLARE -> CatalogWebIssue.CLOUDFLARE
+        WebAccessIssue.LOGIN -> CatalogWebIssue.LOGIN
+        null -> null
+    }
+
+private fun pluginIssue(error: Throwable): WebAccessIssue? =
+    generateSequence(error) { it.cause?.takeIf { cause -> cause !== it } }
+        .take(MAX_CAUSE_DEPTH)
+        .firstNotNullOfOrNull { cause -> (cause as? NovelPluginException)?.status?.let(WebAccessIssue::ofStatus) }
+
+private const val MAX_CAUSE_DEPTH = 8

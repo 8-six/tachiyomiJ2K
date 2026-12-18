@@ -19,6 +19,8 @@ data class SourceUiState(
     val hasLatest: Boolean = false,
     val isConfigurable: Boolean = false,
     val isLocal: Boolean = false,
+    /** The source's site for J2K's Open in WebView; null when it has none. */
+    val webUrl: String? = null,
     val catalog: CatalogState? = null,
     /** J2K's Latest button; a search or a filter runs over it until both are cleared. */
     val isLatest: Boolean = false,

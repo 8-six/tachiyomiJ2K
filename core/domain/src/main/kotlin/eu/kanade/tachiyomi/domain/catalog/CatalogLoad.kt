@@ -10,5 +10,7 @@ sealed interface CatalogLoad {
     data class Failed(
         val page: Int,
         val message: String,
+        /** Set when the WebView can fix the failure; the screen then offers to open it. */
+        val webIssue: CatalogWebIssue? = null,
     ) : CatalogLoad
 }

@@ -5,7 +5,10 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -15,6 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +32,19 @@ class SourceCatalogAdapterTest {
     private val source = FakeSource()
     private val catalog =
         SourceCatalogAdapter(source = source, isConfigurable = true, ioDispatcher = UnconfinedTestDispatcher())
+
+    @Test
+    fun `a cloudflare check or a 401 is a failure the webview can fix and others are not`() {
+        assertEquals(CatalogWebIssue.CLOUDFLARE, catalog.webIssue(IOException(CloudflareChallengeException())))
+        assertEquals(CatalogWebIssue.LOGIN, catalog.webIssue(HttpException(code = 401)))
+        assertNull(catalog.webIssue(HttpException(code = 503)))
+        assertNull(catalog.webIssue(IOException("offline")))
+    }
+
+    @Test
+    fun `a source without a site has no webview address`() {
+        assertNull(catalog.webUrl)
+    }
 
     @Test
     fun `the source's name, latest support and kind come through`() {

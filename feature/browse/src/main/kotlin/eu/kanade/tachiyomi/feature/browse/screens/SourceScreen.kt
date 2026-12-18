@@ -28,12 +28,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
-import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceFilterSheet
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryActions
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryList
+import eu.kanade.tachiyomi.feature.browse.components.SourceLoadError
 import eu.kanade.tachiyomi.feature.browse.components.SourceModeToolbar
 import eu.kanade.tachiyomi.feature.browse.components.SourceNoticeEffect
 import eu.kanade.tachiyomi.feature.browse.components.SourceRemoveDialog
@@ -61,17 +62,28 @@ const val SOURCE_SCREEN_TAG = "source_screen"
 // Room under the results for J2K's floating Popular, Latest and Filter buttons.
 private val ToolbarRoom = 88.dp
 
-/** J2K's BrowseSourceController: one source's Popular, Latest and search, with filters and the search history. */
+/**
+ * J2K's BrowseSourceController: one source's Popular, Latest and search, with filters and the search history.
+ * [onWebViewClick] opens the source's site; a failed page loads again once when the screen shows after it.
+ */
+@Suppress("LongParameterList") // One callback per destination the screen leaves for.
 @Composable
 fun SourceScreen(
     viewModel: SourceViewModel,
     onBack: () -> Unit,
     onEntryClick: (WorkKey) -> Unit,
     onSettingsClick: () -> Unit,
+    onWebViewClick: (url: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val latestOnEntryClick by rememberUpdatedState(onEntryClick)
+    val latestOnWebViewClick by rememberUpdatedState(onWebViewClick)
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(SourceEvent.Resumed)
+        onPauseOrDispose {}
+    }
 
     // The work is stored before it opens, so its details find it; the screen opens it once.
     LaunchedEffect(viewModel) {
@@ -85,7 +97,11 @@ fun SourceScreen(
 
     SourceContent(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            viewModel.onEvent(event)
+
+            if (event == SourceEvent.WebViewOpened) state.webUrl?.let(latestOnWebViewClick)
+        },
         onBack = onBack,
         onSettingsClick = onSettingsClick,
         modifier = modifier,
@@ -192,11 +208,10 @@ private fun SourceBody(
         }
 
         load is CatalogLoad.Failed -> {
-            ErrorState(
-                title = stringResource(R.string.source_load_failed),
-                message = load.message.ifBlank { null },
-                retryLabel = stringResource(R.string.source_retry),
+            SourceLoadError(
+                failed = load,
                 onRetry = { onEvent(SourceEvent.RetryRequested) },
+                onOpenWebView = state.webUrl?.let { { onEvent(SourceEvent.WebViewOpened) } },
                 modifier = fill,
             )
         }

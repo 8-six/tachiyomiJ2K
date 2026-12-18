@@ -13,6 +13,9 @@ sealed interface SourceEvent {
     /** A result and the library. */
     sealed interface Entries : SourceEvent
 
+    /** The source's site in the WebView, and the return from it. */
+    sealed interface WebView : SourceEvent
+
     /** J2K's Popular button: the source's own list, without search or filters. */
     data object PopularSelected : Results
 
@@ -33,6 +36,12 @@ sealed interface SourceEvent {
     data object RetryRequested : Results
 
     data object DisplayModeToggled : Results
+
+    /** The source's site opened in the WebView, from the top bar or from a failed page. */
+    data object WebViewOpened : WebView
+
+    /** The screen shows again; after the WebView it retries a failed page once, as J2K's reader does. */
+    data object Resumed : WebView
 
     data object FilterSheetOpened : Filters
 

@@ -75,6 +75,33 @@ class SourceScreenshotTest {
     }
 
     @Test
+    fun sourceWebViewErrorLight() {
+        show(SourceContentTest.WEB_ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun sourceWebViewErrorDark() {
+        show(SourceContentTest.WEB_ERROR, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun sourceWebViewErrorFontScale13() {
+        show(SourceContentTest.WEB_ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun sourceWebViewErrorPortuguese() {
+        show(SourceContentTest.WEB_ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun sourceHistory() {
         show(SourceContentTest.HISTORY)
         composeRule.onRoot().captureRoboImage()

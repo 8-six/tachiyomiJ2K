@@ -141,6 +141,9 @@ private fun EntryProviderScope<NavKey>.sourceEntries(
             onBack = { backStack.removeLastOrNull() },
             onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onSettingsClick = { backStack.add(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
+            onWebViewClick = { url ->
+                backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = route.name))
+            },
             modifier = Modifier.fillMaxSize(),
         )
     }

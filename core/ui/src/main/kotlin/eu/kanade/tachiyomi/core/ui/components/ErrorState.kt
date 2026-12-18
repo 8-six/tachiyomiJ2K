@@ -21,6 +21,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.R
 
 // State layout exposes title, message, retry label and icon together.
+
+/** A failure with an optional retry; [secondaryAction] goes under it, as the WebView that can fix the failure. */
 @Suppress("LongParameterList")
 @Composable
 fun ErrorState(
@@ -30,6 +32,7 @@ fun ErrorState(
     retryLabel: String? = null,
     onRetry: (() -> Unit)? = null,
     icon: ImageVector = Icons.Default.Warning,
+    secondaryAction: (@Composable () -> Unit)? = null,
 ) {
     val spacing = LocalTachiSpacing.current
     val buttonLabel = retryLabel ?: stringResource(R.string.ui_retry)
@@ -68,5 +71,7 @@ fun ErrorState(
         if (onRetry != null) {
             TachiButton(text = buttonLabel, onClick = onRetry)
         }
+
+        secondaryAction?.invoke()
     }
 }

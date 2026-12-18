@@ -87,4 +87,30 @@ class SettingsSearchIndexTest {
 
         assertEquals(SettingsItems.dateFormat.key, hits.first().key)
     }
+
+    @Test
+    fun `search finds the advanced data rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "clear history of non-library" to SettingsAdvancedItems.clearDatabase,
+            "chapter cache" to SettingsAdvancedItems.clearChapterCache,
+            "refresh library covers" to SettingsAdvancedItems.refreshCovers,
+            "refresh library metadata" to SettingsAdvancedItems.refreshMetadata,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals(SettingsSection.ADVANCED, hit.section)
+            assertEquals(resources.getString(R.string.settings_advanced), hit.breadcrumb)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds the advanced data rows`() {
+        val hits = settingsSearchIndex(resources).search("limpar cache de capitulo")
+
+        assertEquals(SettingsAdvancedItems.clearChapterCache.key, hits.first().key)
+    }
 }

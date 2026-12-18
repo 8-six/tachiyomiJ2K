@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.state.LibraryRefreshTarget
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import org.junit.Assert.assertEquals
@@ -77,6 +78,61 @@ class SettingsAdvancedContentTest {
             listOf(SettingsAdvancedEvent.ClearWebViewRequested, SettingsAdvancedEvent.ClearWebViewConfirmed),
             events,
         )
+    }
+
+    @Test
+    fun `the data rows show the cache size and send their events`() {
+        val events = mutableListOf<SettingsAdvancedEvent>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsAdvancedContent(
+                    onImportLegacy = {},
+                    onBack = {},
+                    state = SettingsAdvancedUiState(chapterCacheBytes = 0L),
+                    onEvent = { event -> events += event },
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.used_, "0 B"))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.clear_chapter_cache)).performClick()
+        composeRule.onNodeWithText(string(R.string.clear_database)).performClick()
+        composeRule.onNodeWithText(string(R.string.refresh_library_covers)).performClick()
+        composeRule.onNodeWithText(string(R.string.refresh_library_metadata)).performClick()
+
+        assertEquals(
+            listOf(
+                SettingsAdvancedEvent.ClearChapterCacheRequested,
+                SettingsAdvancedEvent.ClearDatabaseOpened,
+                SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.COVERS),
+                SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.METADATA),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `a cleared cache shows the deleted count once`() {
+        val events = mutableListOf<SettingsAdvancedEvent>()
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsAdvancedContent(
+                    onImportLegacy = {},
+                    onBack = {},
+                    state = SettingsAdvancedUiState(clearedCacheFiles = 3),
+                    onEvent = { event -> events += event },
+                )
+            }
+        }
+
+        val message = RuntimeEnvironment.getApplication().resources.getQuantityString(R.plurals.cache_cleared, 3, 3)
+
+        composeRule.onNodeWithText(message).assertIsDisplayed()
+        assertEquals(listOf(SettingsAdvancedEvent.ChapterCacheResultShown), events)
     }
 
     @Test

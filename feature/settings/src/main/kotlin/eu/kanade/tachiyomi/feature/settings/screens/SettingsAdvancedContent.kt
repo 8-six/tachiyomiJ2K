@@ -28,6 +28,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.components.ChapterCacheResultEffect
+import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDataRows
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
@@ -75,6 +77,8 @@ fun SettingsAdvancedContent(
         }
     }
 
+    ChapterCacheResultEffect(clearedFiles = state.clearedCacheFiles, snackbars = snackbars, onEvent = onEvent)
+
     Scaffold(
         modifier = modifier,
         topBar = { SettingsTopBar(titleRes = R.string.settings_advanced, onBack = onBack) },
@@ -94,11 +98,7 @@ fun SettingsAdvancedContent(
             )
             BackgroundActivityRows(onAlreadyOff = { scope.launch { snackbars.showSnackbar(batteryOff) } })
             SettingsCategory(titleRes = R.string.data_management)
-            SettingsSectionRow(
-                titleRes = R.string.clear_database,
-                summaryRes = R.string.clear_database_summary,
-                onClick = { onEvent(SettingsAdvancedEvent.ClearDatabaseOpened) },
-            )
+            SettingsAdvancedDataRows(state = state, onEvent = onEvent)
             SettingsSectionRow(
                 titleRes = R.string.clear_webview_data,
                 summaryRes = R.string.clear_webview_data_summary,

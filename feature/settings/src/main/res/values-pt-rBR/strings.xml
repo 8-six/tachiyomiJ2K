@@ -436,6 +436,18 @@
     <string name="clear_webview_data_confirm">Isso desconecta você de todos os sites e das verificações do Cloudflare feitas no WebView. Fontes que exigem login pedirão de novo.</string>
     <string name="webview_data_deleted">Dados do WebView limpos</string>
     <string name="webview_data_delete_failed">Não foi possível limpar os dados do WebView</string>
+    <string name="clear_chapter_cache">Limpar cache de capítulo</string>
+    <string name="used_">Total usado: %1$s</string>
+    <plurals name="cache_cleared">
+        <item quantity="one">Cache limpo. %d arquivo foi excluído</item>
+        <item quantity="many">Cache limpo. %d arquivos foram excluídos</item>
+        <item quantity="other">Cache limpo. %d arquivos foram excluídos</item>
+    </plurals>
+    <string name="cache_delete_error">Ocorreu um erro ao limpar</string>
+    <string name="refresh_library_covers">Atualizar capas da biblioteca</string>
+    <string name="refresh_library_covers_summary">Atualiza as capas dos itens da sua biblioteca a partir das fontes</string>
+    <string name="refresh_library_metadata">Atualizar metadados da biblioteca</string>
+    <string name="updates_covers_genres_desc">Atualiza capas, gêneros, descrições e informações do estado dos ítens</string>
     <string name="clear_database">Limpar histórico de itens fora da biblioteca</string>
     <string name="clear_database_summary">Exclua o histórico de itens que não estão salvos em sua biblioteca</string>
     <plurals name="clear_database_source_item_count">

@@ -12,14 +12,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Settings > Advanced: J2K's Clear WebView data, behind a confirmation, and the network rows. The network client
- * reads the same J2K keys (`doh_provider`, `default_user_agent`): the user agent on every request, the DoH provider
- * when the client is built.
+ * Settings > Advanced: J2K's Clear WebView data, behind a confirmation, the chapter cache, the library refreshes and
+ * the network rows. The network client reads the same J2K keys (`doh_provider`, `default_user_agent`): the user agent
+ * on every request, the DoH provider when the client is built.
  */
 @Inject
 class SettingsAdvancedViewModel(
     preferences: Preferences,
     private val webViewData: WebViewDataCleaner,
+    private val chapterCache: ChapterCacheStore,
+    private val libraryRefresh: LibraryRefreshStarter,
 ) : ViewModel() {
     private val dohPreference = preferences.dohProvider()
     private val userAgentPreference = preferences.defaultUserAgent()
@@ -33,6 +35,7 @@ class SettingsAdvancedViewModel(
                 _state.update { state -> state.withNetwork() }
             }
         }
+        viewModelScope.launch { measureChapterCache() }
     }
 
     fun onEvent(event: SettingsAdvancedEvent) {
@@ -75,6 +78,18 @@ class SettingsAdvancedViewModel(
             SettingsAdvancedEvent.UserAgentRestored -> {
                 userAgentPreference.delete()
                 _state.update { state -> state.withNetwork() }
+            }
+
+            SettingsAdvancedEvent.ClearChapterCacheRequested -> {
+                clearChapterCache()
+            }
+
+            SettingsAdvancedEvent.ChapterCacheResultShown -> {
+                _state.update { state -> state.copy(clearedCacheFiles = null) }
+            }
+
+            is SettingsAdvancedEvent.LibraryRefreshRequested -> {
+                libraryRefresh.start(event.target)
             }
         }
     }
@@ -119,6 +134,24 @@ class SettingsAdvancedViewModel(
 
             _state.update { state -> state.copy(isClearingWebView = false, isWebViewCleared = isCleared) }
         }
+    }
+
+    private fun clearChapterCache() {
+        if (_state.value.isClearingChapterCache) return
+
+        _state.update { state -> state.copy(isClearingChapterCache = true) }
+        viewModelScope.launch {
+            val deleted = chapterCache.clear() ?: CHAPTER_CACHE_CLEAR_FAILED
+
+            _state.update { state -> state.copy(isClearingChapterCache = false, clearedCacheFiles = deleted) }
+            measureChapterCache()
+        }
+    }
+
+    private suspend fun measureChapterCache() {
+        val bytes = chapterCache.size()
+
+        _state.update { state -> state.copy(chapterCacheBytes = bytes) }
     }
 }
 

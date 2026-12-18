@@ -27,4 +27,12 @@ sealed interface SettingsAdvancedEvent {
     data object DohProviderRestored : SettingsAdvancedEvent
 
     data object NoticeShown : SettingsAdvancedEvent
+
+    data object ClearChapterCacheRequested : SettingsAdvancedEvent
+
+    data object ChapterCacheResultShown : SettingsAdvancedEvent
+
+    data class LibraryRefreshRequested(
+        val target: LibraryRefreshTarget,
+    ) : SettingsAdvancedEvent
 }

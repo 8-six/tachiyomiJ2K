@@ -432,6 +432,17 @@
     <string name="clear_webview_data_confirm">This signs you out of every site and Cloudflare check passed in the WebView. Sources that need a log-in ask for it again.</string>
     <string name="webview_data_deleted">WebView data cleared</string>
     <string name="webview_data_delete_failed">Could not clear the WebView data</string>
+    <string name="clear_chapter_cache">Clear chapter cache</string>
+    <string name="used_">Used: %1$s</string>
+    <plurals name="cache_cleared">
+        <item quantity="one">Cache cleared. %d file has been deleted</item>
+        <item quantity="other">Cache cleared. %d files have been deleted</item>
+    </plurals>
+    <string name="cache_delete_error">Error occurred while clearing</string>
+    <string name="refresh_library_covers">Refresh library covers</string>
+    <string name="refresh_library_covers_summary">Updates the covers of the entries in your library from their sources</string>
+    <string name="refresh_library_metadata">Refresh library metadata</string>
+    <string name="updates_covers_genres_desc">Updates covers, genres, description and entries status information</string>
     <string name="clear_database">Clear history of non-library entries</string>
     <string name="clear_database_summary">Delete history for entries that are not saved in your library</string>
     <plurals name="clear_database_source_item_count">

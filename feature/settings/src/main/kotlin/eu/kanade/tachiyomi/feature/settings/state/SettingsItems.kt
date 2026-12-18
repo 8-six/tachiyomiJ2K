@@ -333,7 +333,7 @@ object SettingsItems {
             findDuplicates,
         ) + SettingsAppUpdateItems.all + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all +
             browseItems +
-            securityItems + SettingsBackupItems.all + importLegacy
+            securityItems + SettingsBackupItems.all + importLegacy + SettingsAdvancedItems.all
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> =
@@ -346,7 +346,7 @@ object SettingsItems {
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
             SettingsBrowseItems.clearSearchHistory.key,
-        ) + SettingsBackupItems.actionKeys
+        ) + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
 
     private fun general(
         key: String,

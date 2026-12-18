@@ -15,6 +15,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val CACHE_BYTES = 12_582_912L
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h640dp-xhdpi")
@@ -50,14 +52,17 @@ class SettingsAdvancedContentScreenshotTest {
     fun `english dark network rows changed`() {
         capture(
             darkTheme = true,
-            state = SettingsAdvancedUiState(dohProvider = 4, userAgent = "Tachi/1.0", isUserAgentModified = true),
+            state =
+                SettingsAdvancedUiState(
+                    chapterCacheBytes = CACHE_BYTES,
+                    dohProvider = 4, userAgent = "Tachi/1.0", isUserAgentModified = true),
         )
     }
 
     private fun capture(
         darkTheme: Boolean,
         fontScale: Float? = null,
-        state: SettingsAdvancedUiState = SettingsAdvancedUiState(),
+        state: SettingsAdvancedUiState = SettingsAdvancedUiState(chapterCacheBytes = CACHE_BYTES),
     ) {
         composeRule.setContent {
             val density = LocalDensity.current

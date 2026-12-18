@@ -24,14 +24,61 @@ class SettingsAdvancedViewModelTest {
             .getApplication()
             .getSharedPreferences("advanced-vm-${System.nanoTime()}", Context.MODE_PRIVATE)
     private val preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults())
+    private val cache = FakeChapterCacheStore()
+    private val refreshes = mutableListOf<LibraryRefreshTarget>()
     private val viewModel =
         SettingsAdvancedViewModel(
-            preferences,
-            WebViewDataCleaner {
-                clears += 1
-                isClearOk
-            },
+            preferences = preferences,
+            webViewData =
+                WebViewDataCleaner {
+                    clears += 1
+                    isClearOk
+                },
+            chapterCache = cache,
+            libraryRefresh =
+                LibraryRefreshStarter { target ->
+                    refreshes += target
+                    true
+                },
         )
+
+    @Test
+    fun `the cache size is measured on open and again after a clear`() {
+        idle()
+
+        assertEquals(CACHE_BYTES, viewModel.state.value.chapterCacheBytes)
+
+        viewModel.onEvent(SettingsAdvancedEvent.ClearChapterCacheRequested)
+        idle()
+
+        assertEquals(1, cache.clears)
+        assertEquals(0L, viewModel.state.value.chapterCacheBytes)
+        assertEquals(2, viewModel.state.value.clearedCacheFiles)
+        assertFalse(viewModel.state.value.isClearingChapterCache)
+
+        viewModel.onEvent(SettingsAdvancedEvent.ChapterCacheResultShown)
+
+        assertNull(viewModel.state.value.clearedCacheFiles)
+    }
+
+    @Test
+    fun `a cache that cannot be cleared reports the failure`() {
+        cache.isFailing = true
+
+        viewModel.onEvent(SettingsAdvancedEvent.ClearChapterCacheRequested)
+        idle()
+
+        assertEquals(CHAPTER_CACHE_CLEAR_FAILED, viewModel.state.value.clearedCacheFiles)
+        assertEquals(CACHE_BYTES, viewModel.state.value.chapterCacheBytes)
+    }
+
+    @Test
+    fun `the refresh rows start the library update with their target`() {
+        viewModel.onEvent(SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.COVERS))
+        viewModel.onEvent(SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.METADATA))
+
+        assertEquals(listOf(LibraryRefreshTarget.COVERS, LibraryRefreshTarget.METADATA), refreshes)
+    }
 
     @Test
     fun `the row asks first and cancel clears nothing`() {

@@ -3,6 +3,9 @@ package eu.kanade.tachiyomi.feature.settings.state
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 
+/** [SettingsAdvancedUiState.clearedCacheFiles] when the chapter cache could not be cleared. */
+const val CHAPTER_CACHE_CLEAR_FAILED = -1
+
 @Immutable
 data class SettingsAdvancedUiState(
     val isClearWebViewConfirmVisible: Boolean = false,
@@ -14,6 +17,12 @@ data class SettingsAdvancedUiState(
     val userAgent: String = PreferenceDefaults.DEFAULT_USER_AGENT,
     val isUserAgentModified: Boolean = false,
     val notice: SettingsAdvancedNotice? = null,
+
+    /** The reader chapter cache size in bytes; null until it is measured. */
+    val chapterCacheBytes: Long? = null,
+    val isClearingChapterCache: Boolean = false,
+    /** The result to show once: the files deleted, [CHAPTER_CACHE_CLEAR_FAILED], null nothing to show. */
+    val clearedCacheFiles: Int? = null,
 )
 
 const val SETTINGS_DOH_DISABLED = -1

@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -42,20 +43,23 @@ class SourceLibraryUpdateSource(
     // Through getMangaUpdate: newer extensions such as MangaDex override only it, and the old getMangaDetails and
     // getChapterList then fall back to parse methods they never implement. Its default still calls those two.
     override suspend fun details(key: WorkKey): SourceWorkDetails =
-        withContext(ioDispatcher) {
-            val source = source(key)
-            val update = source.getMangaUpdate(key.toSManga(), emptyList(), fetchDetails = true, fetchChapters = false)
-
-            update.manga().toUpdateDetails()
-        }
+        withContext(ioDispatcher) { update(key = key, isDetails = true).manga().toUpdateDetails() }
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> =
         withContext(ioDispatcher) {
-            val source = source(key)
-            val update = source.getMangaUpdate(key.toSManga(), emptyList(), fetchDetails = false, fetchChapters = true)
-
-            update.chapters().map { chapter -> chapter.toSourceChapter() }
+            update(key = key, isDetails = false).chapters().map { chapter -> chapter.toSourceChapter() }
         }
+
+    private suspend fun update(
+        key: WorkKey,
+        isDetails: Boolean,
+    ): SMangaUpdate =
+        source(key).getMangaUpdate(
+            manga = key.toSManga(),
+            chapters = emptyList(),
+            fetchDetails = isDetails,
+            fetchChapters = !isDetails,
+        )
 
     private fun source(key: WorkKey): Source =
         if (key.sourceId == LocalSource.ID) {

@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,17 +9,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -35,7 +31,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -43,6 +38,10 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.tracking.R
+import eu.kanade.tachiyomi.feature.tracking.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
+import eu.kanade.tachiyomi.feature.tracking.components.SettingsSwitchRow
+import eu.kanade.tachiyomi.feature.tracking.components.SettingsValueRow
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerAccountRow
 import eu.kanade.tachiyomi.feature.tracking.components.errorText
 import eu.kanade.tachiyomi.feature.tracking.overlays.TrackersDialogs
@@ -54,12 +53,14 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersViewModel
 
 const val TRACKERS_SCORING_TAG = "trackers_scoring"
+const val TRACKERS_DETAILS_TAG = "trackers_details"
 
 /** Settings > Tracking, as J2K's tracking settings. */
 @Composable
 fun TrackersScreen(
     viewModel: TrackersViewModel,
     onBack: () -> Unit,
+    onDetailsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -78,7 +79,13 @@ fun TrackersScreen(
         }
     }
 
-    TrackersContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
+    TrackersContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onDetailsClick = onDetailsClick,
+        modifier = modifier,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,6 +95,7 @@ fun TrackersContent(
     onEvent: (TrackersEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onDetailsClick: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -125,7 +133,7 @@ fun TrackersContent(
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
             progressItems(state = state, onEvent = onEvent)
-            serviceItems(state = state, onEvent = onEvent)
+            serviceItems(state = state, onEvent = onEvent, onDetailsClick = onDetailsClick)
             enhancedItems(state = state, onEvent = onEvent)
         }
     }
@@ -137,9 +145,9 @@ private fun LazyListScope.progressItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
 ) {
-    item(key = "progress") { Category(R.string.tracking_progress) }
+    item(key = "progress") { SettingsCategory(R.string.tracking_progress) }
     item(key = "after_reading") {
-        SwitchRow(
+        SettingsSwitchRow(
             titleRes = R.string.tracking_update_after_reading,
             isChecked = state.progress.isUpdatedAfterReading,
             onChange = { onEvent(TrackersEvent.UpdateAfterReadingToggled(it)) },
@@ -147,7 +155,7 @@ private fun LazyListScope.progressItems(
     }
 
     item(key = "marked_read") {
-        SwitchRow(
+        SettingsSwitchRow(
             titleRes = R.string.tracking_update_marked_read,
             isChecked = state.progress.isUpdatedWhenMarkedRead,
             onChange = { onEvent(TrackersEvent.UpdateWhenMarkedReadToggled(it)) },
@@ -155,7 +163,7 @@ private fun LazyListScope.progressItems(
     }
 
     item(key = "auto_sync") {
-        SwitchRow(
+        SettingsSwitchRow(
             titleRes = R.string.tracking_auto_sync,
             summaryRes = R.string.tracking_auto_sync_summary,
             isChecked = state.progress.isAutoSyncedFromTrackers,
@@ -167,8 +175,9 @@ private fun LazyListScope.progressItems(
 private fun LazyListScope.serviceItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
+    onDetailsClick: () -> Unit,
 ) {
-    item(key = "services") { Category(R.string.tracking_services) }
+    item(key = "services") { SettingsCategory(R.string.tracking_services) }
 
     state.services.forEach { account ->
         item(key = "service_${account.syncId}") {
@@ -183,7 +192,16 @@ private fun LazyListScope.serviceItems(
         }
     }
 
-    item(key = "services_info") { InfoText(R.string.tracking_info) }
+    item(key = "services_info") { SettingsInfoText(R.string.tracking_info) }
+    item(key = "details") { SettingsCategory(R.string.tracker_details) }
+    item(key = "details_settings") {
+        SettingsValueRow(
+            titleRes = R.string.tracker_details,
+            value = stringResource(R.string.tracker_details_settings_summary),
+            onClick = onDetailsClick,
+            modifier = Modifier.testTag(TRACKERS_DETAILS_TAG),
+        )
+    }
 }
 
 private fun LazyListScope.enhancedItems(
@@ -192,12 +210,12 @@ private fun LazyListScope.enhancedItems(
 ) {
     if (state.enhanced.isEmpty()) return
 
-    item(key = "enhanced") { Category(R.string.tracking_enhanced_services) }
+    item(key = "enhanced") { SettingsCategory(R.string.tracking_enhanced_services) }
     items(state.enhanced, key = { account -> "enhanced_${account.syncId}" }) { account ->
         TrackerAccountRow(account = account, onClick = { onEvent(TrackersEvent.EnhancedToggled(account.syncId)) })
     }
 
-    item(key = "enhanced_info") { InfoText(R.string.tracking_enhanced_info) }
+    item(key = "enhanced_info") { SettingsInfoText(R.string.tracking_enhanced_info) }
 }
 
 private fun TrackerAccount.clickEvent(): TrackersEvent =
@@ -229,50 +247,6 @@ private fun ScoringRow(
     ) {
         Text(text = stringResource(R.string.tracking_update_scoring_type, name))
     }
-}
-
-@Composable
-private fun Category(
-    @StringRes titleRes: Int,
-) {
-    Text(
-        text = stringResource(titleRes),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-    )
-}
-
-@Composable
-private fun SwitchRow(
-    @StringRes titleRes: Int,
-    isChecked: Boolean,
-    onChange: (Boolean) -> Unit,
-    @StringRes summaryRes: Int? = null,
-) {
-    ListItem(
-        supportingContent = summaryRes?.let { summary -> { Text(text = stringResource(summary)) } },
-        trailingContent = { Switch(checked = isChecked, onCheckedChange = null) },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .toggleable(value = isChecked, role = Role.Switch, onValueChange = onChange),
-    ) {
-        Text(text = stringResource(titleRes))
-    }
-}
-
-@Composable
-private fun InfoText(
-    @StringRes textRes: Int,
-) {
-    Text(
-        text = stringResource(textRes),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
 }
 
 @Preview

@@ -5,7 +5,11 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingDialog
@@ -137,6 +141,60 @@ class TrackingScreenshotTest {
         trackersDialog(trackersState.copy(dialog = TrackersDialog.Logout(TrackerIds.MYANIMELIST)))
     }
 
+    @Test
+    fun trackerDetailsLight() {
+        trackerDetails(trackerDetailsState)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun trackerDetailsDark() {
+        trackerDetails(trackerDetailsState, darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun trackerDetailsFontScale() {
+        trackerDetails(trackerDetailsState)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun trackerDetailsPtBr() {
+        trackerDetails(trackerDetailsState)
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-night-xhdpi")
+    fun trackerDetailsFieldsDialogPtBrDark() {
+        composeRule.setContent {
+            TachiTheme(darkTheme = true, dynamicColor = false) {
+                TrackerDetailsContent(
+                    state = trackerDetailsState.copy(dialog = TrackerDetailsDialog.FIELDS),
+                    onEvent = {},
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    private fun trackerDetails(
+        state: TrackerDetailsUiState,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                TrackerDetailsContent(state = state, onEvent = {}, onBack = {})
+            }
+        }
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun sheet(
         state: TrackingSheetUiState,
         darkTheme: Boolean = false,
@@ -171,5 +229,10 @@ class TrackingScreenshotTest {
         composeRule.setContent { TrackersSample(state = state, darkTheme = darkTheme) }
         composeRule.waitForIdle()
         captureScreenRoboImage()
+    }
+
+    private companion object {
+        val trackerDetailsState =
+            TrackerDetailsUiState(settings = TrackerDetailsSettings(fields = setOf("title", "cover", "tags")))
     }
 }

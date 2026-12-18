@@ -5,6 +5,7 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.backup.BackupWorkerFactory
 import eu.kanade.tachiyomi.data.download.DownloadWorkerFactory
 import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
 import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateWorkerFactory
@@ -16,6 +17,7 @@ class AppWorkerFactory(
     private val downloadFactory: DownloadWorkerFactory,
     private val libraryUpdateFactory: LibraryUpdateWorkerFactory,
     private val trackingUpdateFactory: DelayedTrackingUpdateWorkerFactory,
+    private val backupFactory: BackupWorkerFactory,
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
@@ -26,4 +28,5 @@ class AppWorkerFactory(
             ?: downloadFactory.createWorker(appContext, workerClassName, workerParameters)
             ?: libraryUpdateFactory.createWorker(appContext, workerClassName, workerParameters)
             ?: trackingUpdateFactory.createWorker(appContext, workerClassName, workerParameters)
+            ?: backupFactory.createWorker(appContext, workerClassName, workerParameters)
 }

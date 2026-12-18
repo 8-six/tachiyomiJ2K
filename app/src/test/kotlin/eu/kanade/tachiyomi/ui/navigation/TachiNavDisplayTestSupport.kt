@@ -55,6 +55,7 @@ import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
@@ -325,6 +326,10 @@ private fun fakeGraph(
 
             "getSettingsViewModel" -> {
                 settingsViewModel()
+            }
+
+            "getSettingsBackupViewModel" -> {
+                SettingsBackupViewModel(IdleBackupRunner())
             }
 
             "getLibraryViewModel" -> {

@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
@@ -20,6 +22,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
     onImportLegacy: () -> Unit,
 ) {
     entry<SettingsRoute> { route ->
+        val backupViewModel = viewModel { (graph as SettingsGraph).settingsBackupViewModel }
+        val backup by backupViewModel.state.collectAsStateWithLifecycle()
+
         SettingsScreen(
             section = route.section,
             viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
@@ -30,6 +35,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             highlightKey = route.highlightKey,
             onEditCategories = { backStack.add(CategoriesRoute()) },
             onDownloadLocation = { backStack.add(DownloadStorageRoute) },
+            backup = backup,
+            onBackupAction = backupViewModel::onAction,
+            backupFileName = backupViewModel::fileName,
             tracking = { modifier ->
                 TrackersScreen(
                     viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },

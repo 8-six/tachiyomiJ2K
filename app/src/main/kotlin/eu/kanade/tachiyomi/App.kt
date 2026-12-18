@@ -25,6 +25,7 @@ class App :
         graph.extensionStartup.start()
         graph.downloadCoordinator.start()
         graph.libraryUpdateScheduler.startScheduling()
+        graph.backupScheduler.startScheduling()
     }
 
     // Covers the user set on a work live in the database, so Coil needs a fetcher for them.

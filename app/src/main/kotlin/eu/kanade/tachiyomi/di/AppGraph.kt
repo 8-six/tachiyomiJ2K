@@ -8,6 +8,7 @@ import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
@@ -46,6 +47,8 @@ interface AppGraph {
     val downloadCoordinator: DownloadCoordinator
 
     val libraryUpdateScheduler: LibraryUpdateScheduler
+
+    val backupScheduler: BackupScheduler
 
     val extensionRepoClient: ExtensionRepoClient
 

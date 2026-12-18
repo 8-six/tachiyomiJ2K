@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.backup.BackupWorkerFactory
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.download.DownloadNotifier
 import eu.kanade.tachiyomi.data.download.DownloadWorker
@@ -63,6 +64,7 @@ class AppWorkerFactoryTest {
                 libraryUpdateFactory = libraryUpdateFactory(),
                 // Lazy, so building the other workers never builds the tracker sync.
                 trackingUpdateFactory = DelayedTrackingUpdateWorkerFactory(lazy { error("unused") }),
+                backupFactory = BackupWorkerFactory(preferences = preferences, backup = lazy { error("unused") }),
             )
 
         val downloadWorker =

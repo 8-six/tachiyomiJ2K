@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
@@ -41,6 +42,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.FakePreferenceStore
 import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
+import eu.kanade.tachiyomi.ui.navigation.IdleBackupRunner
 import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -433,6 +435,10 @@ class MainScreenTest {
 
                 "getSettingsViewModel" -> {
                     SettingsViewModel(preferences, ShizukuInstallCheck { true })
+                }
+
+                "getSettingsBackupViewModel" -> {
+                    SettingsBackupViewModel(IdleBackupRunner())
                 }
 
                 "getLibraryViewModel" -> {

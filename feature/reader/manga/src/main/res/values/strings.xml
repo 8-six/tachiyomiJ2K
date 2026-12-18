@@ -42,6 +42,8 @@
     <string name="manga_reader_invert_double_pages">Invert double pages</string>
     <string name="manga_reader_split_wide_pages">Split wide pages</string>
     <string name="manga_reader_crop_borders">Crop borders</string>
+    <string name="manga_reader_enable_zoom_out">Enable zoom out</string>
+    <string name="manga_reader_disable_pinch_zoom">Disable pinch to zoom</string>
     <string name="manga_reader_side_padding">Side padding</string>
     <string name="manga_reader_page_gap">Page gap</string>
     <string name="manga_reader_none">None</string>

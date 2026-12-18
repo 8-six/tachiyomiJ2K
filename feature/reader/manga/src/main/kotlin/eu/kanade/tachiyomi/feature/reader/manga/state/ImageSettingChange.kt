@@ -41,6 +41,19 @@ sealed interface ImageSettingChange {
         val isInverted: Boolean,
     ) : ImageSettingChange
 
+    /** The long strip's zoom switches. */
+    sealed interface WebtoonZoom : ImageSettingChange
+
+    /** `webtoon_enable_zoom_out`: the strip can be pinched down to half its width to see more of it at once. */
+    data class WebtoonZoomOut(
+        val isEnabled: Boolean,
+    ) : WebtoonZoom
+
+    /** `webtoon_disable_zoom`: J2K turns off only the pinch; double tap still zooms. */
+    data class WebtoonPinchZoomDisabled(
+        val isDisabled: Boolean,
+    ) : WebtoonZoom
+
     /** A percent of the screen width on each side of the strip. */
     data class SidePadding(
         val percent: Int,
@@ -63,6 +76,8 @@ fun MangaReaderSettings.with(change: ImageSettingChange): MangaReaderSettings =
         is ImageSettingChange.WebtoonBordersCropped -> copy(isWebtoonBorderCropped = change.isCropped)
         is ImageSettingChange.WebtoonSplit -> copy(isWebtoonSplit = change.isSplit)
         is ImageSettingChange.WebtoonDoublePagesInverted -> copy(isWebtoonDoublePageInverted = change.isInverted)
+        is ImageSettingChange.WebtoonZoomOut -> copy(isWebtoonZoomOutEnabled = change.isEnabled)
+        is ImageSettingChange.WebtoonPinchZoomDisabled -> copy(isWebtoonPinchZoomDisabled = change.isDisabled)
         is ImageSettingChange.SidePadding -> copy(webtoonSidePadding = change.percent)
         is ImageSettingChange.PageGap -> copy(webtoonPageGap = change.dp)
     }
@@ -79,7 +94,15 @@ fun Preferences.save(change: ImageSettingChange) {
         is ImageSettingChange.WebtoonBordersCropped -> cropBordersWebtoon().set(change.isCropped)
         is ImageSettingChange.WebtoonSplit -> webtoonPageLayout().set(if (change.isSplit) WEBTOON_SPLIT_PAGES else 0)
         is ImageSettingChange.WebtoonDoublePagesInverted -> webtoonInvertDoublePages().set(change.isInverted)
+        is ImageSettingChange.WebtoonZoom -> saveZoom(change)
         is ImageSettingChange.SidePadding -> webtoonSidePadding().set(change.percent)
         is ImageSettingChange.PageGap -> webtoonPageGap().set(change.dp)
+    }
+}
+
+private fun Preferences.saveZoom(change: ImageSettingChange.WebtoonZoom) {
+    when (change) {
+        is ImageSettingChange.WebtoonZoomOut -> webtoonEnableZoomOut().set(change.isEnabled)
+        is ImageSettingChange.WebtoonPinchZoomDisabled -> webtoonDisableZoom().set(change.isDisabled)
     }
 }

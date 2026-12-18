@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageRegion
@@ -64,10 +66,14 @@ private data class StripPosition(
     val lastItem: Int,
 )
 
-/** J2K's long strip: pages stacked edge to edge, or with gaps, with the configured side padding. */
+/**
+ * J2K's long strip: pages stacked edge to edge, or with gaps, with the configured side padding. [zoom] outlives a
+ * chapter change, as J2K's strip keeps its zoom into the next chapter.
+ */
 @Composable
 internal fun MangaWebtoonViewer(
     state: MangaReaderUiState,
+    zoom: StripZoomState,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,6 +81,7 @@ internal fun MangaWebtoonViewer(
     // Page heights stay known after their images are released, so pages above the screen keep their size.
     val ratios = remember { mutableStateMapOf<ViewerPage, Float>() }
     val hideOnScroll = rememberMenuHidingScroll(state = state, onEvent = onEvent)
+    val zoomScroll = rememberStripZoomScroll(zoom)
     val colorFilter = state.settings.pageColorFilter()
     val isCropped = state.isStripBorderCropped
     val drawing =
@@ -82,10 +89,9 @@ internal fun MangaWebtoonViewer(
             PageDrawing(contentScale = ContentScale.FillWidth, isBorderCropped = isCropped, colorFilter = colorFilter)
         }
 
-    val viewerPages = state.viewerPages
-
     StripPositionEffect(listState = listState, state = state, onEvent = onEvent)
     ReaderAutomationEffect(state = state, onEvent = onEvent, strip = listState)
+    StripZoomOutEffect(zoom = zoom, isEnabled = state.settings.isWebtoonZoomOutEnabled)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val sidePadding = maxWidth * state.settings.webtoonSidePadding / PERCENT
@@ -93,6 +99,7 @@ internal fun MangaWebtoonViewer(
             state.settings.webtoonPageGap.dp +
                 if (state.readingMode == ReadingMode.CONTINUOUS_VERTICAL) LongStripWithGapsPageMargin else 0.dp
         val stepPixels = constraints.maxHeight * TAP_SCROLL_SCREEN_FRACTION
+        val transitionHeight = maxHeight / 2
         val initialMoveId = remember { state.move?.id }
 
         LaunchedEffect(state.move) {
@@ -101,37 +108,61 @@ internal fun MangaWebtoonViewer(
             if (move != null && move.id != initialMoveId) listState.moveTo(move = move, stepPixels = stepPixels)
         }
 
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().nestedScroll(hideOnScroll).testTag(MANGA_READER_STRIP_TAG),
-            contentPadding = PaddingValues(horizontal = sidePadding),
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            // Keys keep the strip on the same page when a page decoded wide is split into two items above it.
-            items(count = state.lastItem + 1, key = { item ->
-                stripKey(item = item, viewerPages = viewerPages)
-            }) { item ->
-                when (item) {
-                    0 -> {
-                        StripTransition(
-                            transition = state.previousTransition,
-                            minHeight = maxHeight / 2,
-                            onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
-                        )
-                    }
+        StripZoomBox(zoom = zoom, isPinchEnabled = !state.settings.isWebtoonPinchZoomDisabled, onEvent = onEvent) {
+            LazyColumn(
+                state = listState,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .stripZoomLayer(zoom)
+                        .nestedScroll(zoomScroll)
+                        .nestedScroll(hideOnScroll)
+                        .testTag(MANGA_READER_STRIP_TAG),
+                contentPadding = PaddingValues(horizontal = sidePadding),
+                verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                stripItems(
+                    state = state,
+                    transitionHeight = transitionHeight,
+                    drawing = drawing,
+                    ratios = ratios,
+                    onEvent = onEvent,
+                )
+            }
+        }
+    }
+}
 
-                    state.lastItem -> {
-                        StripTransition(
-                            transition = state.nextTransition,
-                            minHeight = maxHeight / 2,
-                            onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
-                        )
-                    }
+private fun LazyListScope.stripItems(
+    state: MangaReaderUiState,
+    transitionHeight: Dp,
+    drawing: PageDrawing,
+    ratios: SnapshotStateMap<ViewerPage, Float>,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    val viewerPages = state.viewerPages
 
-                    else -> {
-                        StripPage(page = viewerPages[item - 1], state = state, drawing = drawing, ratios = ratios)
-                    }
-                }
+    // Keys keep the strip on the same page when a page decoded wide is split into two items above it.
+    items(count = state.lastItem + 1, key = { item -> stripKey(item = item, viewerPages = viewerPages) }) { item ->
+        when (item) {
+            0 -> {
+                StripTransition(
+                    transition = state.previousTransition,
+                    minHeight = transitionHeight,
+                    onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                )
+            }
+
+            state.lastItem -> {
+                StripTransition(
+                    transition = state.nextTransition,
+                    minHeight = transitionHeight,
+                    onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
+                )
+            }
+
+            else -> {
+                StripPage(page = viewerPages[item - 1], state = state, drawing = drawing, ratios = ratios)
             }
         }
     }

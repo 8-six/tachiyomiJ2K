@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -48,6 +49,7 @@ internal fun WebtoonImageSettings(
                 )
             },
         )
+        ZoomSwitches(settings = settings, onChange = onChange)
         SwitchRow(
             label = stringResource(R.string.manga_reader_split_wide_pages),
             isChecked = settings.isWebtoonSplit,
@@ -85,4 +87,22 @@ internal fun WebtoonImageSettings(
             onValueChange = { value -> onChange(ImageSettingChange.PageGap(value)) },
         )
     }
+}
+
+// J2K puts the zoom switches right after the crop switch.
+@Composable
+private fun ColumnScope.ZoomSwitches(
+    settings: MangaReaderSettings,
+    onChange: (ImageSettingChange) -> Unit,
+) {
+    SwitchRow(
+        label = stringResource(R.string.manga_reader_enable_zoom_out),
+        isChecked = settings.isWebtoonZoomOutEnabled,
+        onCheckedChange = { isChecked -> onChange(ImageSettingChange.WebtoonZoomOut(isChecked)) },
+    )
+    SwitchRow(
+        label = stringResource(R.string.manga_reader_disable_pinch_zoom),
+        isChecked = settings.isWebtoonPinchZoomDisabled,
+        onCheckedChange = { isChecked -> onChange(ImageSettingChange.WebtoonPinchZoomDisabled(isChecked)) },
+    )
 }

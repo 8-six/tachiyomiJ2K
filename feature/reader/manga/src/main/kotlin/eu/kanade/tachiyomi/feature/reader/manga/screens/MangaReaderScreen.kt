@@ -70,6 +70,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
+import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
@@ -241,6 +242,9 @@ private fun MangaReaderBody(
     val windowSize = LocalWindowInfo.current.containerSize
     val isLandscape = windowSize.width > windowSize.height
 
+    // J2K's strip keeps its zoom into the next chapter; another reading mode starts unzoomed.
+    val stripZoom = remember(state.readingMode) { StripZoomState() }
+
     DisposableEffect(isLandscape) {
         currentOnEvent(MangaReaderEvent.LandscapeChanged(isLandscape))
         onDispose {}
@@ -283,7 +287,12 @@ private fun MangaReaderBody(
                 if (state.readingMode.isPaged) {
                     MangaPagedViewer(state = state, onEvent = onEvent, modifier = viewerModifier)
                 } else {
-                    MangaWebtoonViewer(state = state, onEvent = onEvent, modifier = viewerModifier)
+                    MangaWebtoonViewer(
+                        state = state,
+                        zoom = stripZoom,
+                        onEvent = onEvent,
+                        modifier = viewerModifier,
+                    )
                 }
             }
         }

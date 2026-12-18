@@ -40,6 +40,8 @@
     <string name="manga_reader_invert_double_pages">Inverter páginas duplas</string>
     <string name="manga_reader_split_wide_pages">Dividir páginas largas</string>
     <string name="manga_reader_crop_borders">Cortar bordas</string>
+    <string name="manga_reader_enable_zoom_out">Ativar zoom para fora</string>
+    <string name="manga_reader_disable_pinch_zoom">Desativar zoom com pinça</string>
     <string name="manga_reader_side_padding">Margem lateral</string>
     <string name="manga_reader_page_gap">Espaço entre páginas</string>
     <string name="manga_reader_none">Nenhuma</string>

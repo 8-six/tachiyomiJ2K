@@ -14,6 +14,8 @@ class ImageSettingChangeTest {
         assertEquals(false, settings.isBorderCropped)
         assertEquals(PageScale.FIT_SCREEN, settings.pageScale)
         assertEquals(ZoomStart.AUTOMATIC, settings.zoomStart)
+        assertEquals(false, settings.isWebtoonZoomOutEnabled)
+        assertEquals(false, settings.isWebtoonPinchZoomDisabled)
     }
 
     @Test
@@ -30,6 +32,8 @@ class ImageSettingChangeTest {
                 ImageSettingChange.WebtoonBordersCropped(isCropped = true),
                 ImageSettingChange.WebtoonSplit(isSplit = true),
                 ImageSettingChange.WebtoonDoublePagesInverted(isInverted = true),
+                ImageSettingChange.WebtoonZoomOut(isEnabled = true),
+                ImageSettingChange.WebtoonPinchZoomDisabled(isDisabled = true),
                 ImageSettingChange.SidePadding(percent = 15),
                 ImageSettingChange.PageGap(dp = 8),
             )
@@ -48,6 +52,10 @@ class ImageSettingChangeTest {
         assertEquals(expected.isWebtoonBorderCropped, read.isWebtoonBorderCropped)
         assertEquals(expected.isWebtoonSplit, read.isWebtoonSplit)
         assertEquals(expected.isWebtoonDoublePageInverted, read.isWebtoonDoublePageInverted)
+        assertEquals(expected.isWebtoonZoomOutEnabled, read.isWebtoonZoomOutEnabled)
+        assertEquals(expected.isWebtoonPinchZoomDisabled, read.isWebtoonPinchZoomDisabled)
+        assertEquals(true, preferences.webtoonEnableZoomOut().get())
+        assertEquals(true, preferences.webtoonDisableZoom().get())
         assertEquals(expected.webtoonSidePadding, read.webtoonSidePadding)
         assertEquals(expected.webtoonPageGap, read.webtoonPageGap)
         assertEquals(1, preferences.webtoonPageLayout().get())

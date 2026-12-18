@@ -49,6 +49,9 @@ class MangaReaderImageSettingsTest {
             settings = MangaReaderSettings(pageLayout = PageLayout.DOUBLE_PAGES, isBorderCropped = true),
         )
 
+    private val webtoonSheet =
+        sheet.copy(viewerFlags = ReadingMode.WEBTOON.flagValue, settings = sheet.settings.copy(webtoonPageGap = 8))
+
     private val spread =
         MangaReaderUiState(
             isLoading = false,
@@ -90,6 +93,8 @@ class MangaReaderImageSettingsTest {
         composeRule.onNodeWithText("Fit screen").assertDoesNotExist()
         composeRule.onNodeWithText("Split wide pages").performScrollTo().performClick()
         composeRule.onNodeWithText("Crop borders").performScrollTo().performClick()
+        composeRule.onNodeWithText("Enable zoom out").performScrollTo().performClick()
+        composeRule.onNodeWithText("Disable pinch to zoom").performScrollTo().performClick()
         composeRule.onNodeWithText("Side padding").performScrollTo()
         composeRule.onAllNodesWithText("None").assertCountEquals(2)
 
@@ -97,6 +102,8 @@ class MangaReaderImageSettingsTest {
 
         assertTrue(ImageSettingChange.WebtoonSplit(isSplit = true) in changes)
         assertTrue(ImageSettingChange.WebtoonBordersCropped(isCropped = true) in changes)
+        assertTrue(ImageSettingChange.WebtoonZoomOut(isEnabled = true) in changes)
+        assertTrue(ImageSettingChange.WebtoonPinchZoomDisabled(isDisabled = true) in changes)
     }
 
     @Test
@@ -113,9 +120,31 @@ class MangaReaderImageSettingsTest {
 
     @Test
     fun mangaReaderWebtoonImageSettingsLight() {
-        show(
-            sheet.copy(viewerFlags = ReadingMode.WEBTOON.flagValue, settings = sheet.settings.copy(webtoonPageGap = 8)),
-        )
+        show(webtoonSheet)
+        composeRule.onNodeWithText("8 dp").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun mangaReaderWebtoonImageSettingsDark() {
+        show(webtoonSheet, darkTheme = true)
+        composeRule.onNodeWithText("8 dp").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun mangaReaderWebtoonImageSettingsFontScale() {
+        show(webtoonSheet)
+        composeRule.onNodeWithText("8 dp").performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaReaderWebtoonImageSettingsPortuguese() {
+        show(webtoonSheet)
         composeRule.onNodeWithText("8 dp").performScrollTo()
         captureScreenRoboImage()
     }

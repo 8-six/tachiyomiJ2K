@@ -81,7 +81,7 @@ internal class SourceCatalogAdapter(
         return CatalogItem(
             key = WorkKey(sourceId = source.id, path = url),
             title = details.title,
-            kind = kind,
+            kind = itemKind(this),
             author = details.author,
             artist = details.artist,
             description = details.description,
@@ -89,6 +89,11 @@ internal class SourceCatalogAdapter(
             thumbnailUrl = details.thumbnailUrl,
         )
     }
+
+    // Local is one source for comics and books: a folder of EPUB books is a novel, so it opens in the novel reader
+    // and keeps text offsets. The catalog's own kind stays manga, as J2K lists Local with the manga sources.
+    private fun itemKind(manga: SManga): MediaKind =
+        if ((source as? LocalSource)?.isNovel(manga) == true) MediaKind.NOVEL else kind
 
     private companion object {
         const val TAG = "SourceCatalog"

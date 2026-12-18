@@ -29,4 +29,46 @@ internal class NovelDrawnTable(
             table.start + box.cell.block.start + layout.getOffsetForPosition(inside)
         }
     }
+
+    /** The rows whose vertical band overlaps [top]..[bottom]. */
+    fun rowsIn(
+        top: Float,
+        bottom: Float,
+    ): List<Int> {
+        val tops = geometry.rowTops
+
+        return if (tops.size == table.rows.size + 1) {
+            table.rows.indices.filter { index -> tops[index + 1] > top && tops[index] < bottom }
+        } else {
+            table.rows.indices.toList()
+        }
+    }
+
+    /** The text of the rows whose vertical band overlaps [top]..[bottom]. */
+    fun textIn(
+        top: Float,
+        bottom: Float,
+    ): String {
+        val rows = rowsIn(top = top, bottom = bottom)
+        val cells = rows.flatMap { index -> table.rows[index] }
+        val start = cells.minOfOrNull { cell -> cell.block.start }
+        val end = cells.maxOfOrNull { cell -> cell.block.start + cell.block.length }
+
+        return when {
+            rows.isEmpty() || rows.size == table.rows.size -> {
+                table.text
+            }
+
+            start == null || end == null -> {
+                table.text
+            }
+
+            else -> {
+                table.text.substring(
+                    startIndex = start.coerceIn(minimumValue = 0, maximumValue = table.text.length),
+                    endIndex = end.coerceIn(minimumValue = 0, maximumValue = table.text.length),
+                )
+            }
+        }
+    }
 }

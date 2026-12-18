@@ -12,6 +12,8 @@ internal data class PagedBlocks(
     val annotations: List<Pair<String, AnnotatedString.Range<Placeholder>>>,
     val placeholders: List<AnnotatedString.Range<Placeholder>>,
     val inlineContent: Map<String, InlineTextContent>,
+    val imageContents: Map<String, InlineTextContent>,
     val drawnTables: NovelDrawnTables,
+    val gestures: NovelTableGestures,
     val contentHash: Int,
 )

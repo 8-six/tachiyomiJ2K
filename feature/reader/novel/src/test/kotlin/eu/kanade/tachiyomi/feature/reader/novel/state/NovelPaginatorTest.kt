@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class NovelPaginatorTest {
@@ -157,6 +158,59 @@ class NovelPaginatorTest {
 
         assertEquals(NovelPage(start = 0, end = 20, top = 0f, bottom = 80f), pages[0])
         assertEquals(NovelPage(start = 20, end = 30, top = 80f, bottom = 120f), pages[1])
+    }
+
+    @Test
+    fun `a table row taller than the page is split at its cell line boundaries`() {
+        val row =
+            NovelPaginator.TableRowSpan(
+                start = 0,
+                end = 30,
+                top = 0f,
+                bottom = 160f,
+                cuts = listOf(60f, 120f),
+            )
+        val pages =
+            NovelPaginator.paginate(
+                lines = listOf(NovelLine(start = 0, end = 30, top = 0f, bottom = 160f, isBlank = false)),
+                pageHeight = 80f,
+                tables = listOf(NovelPaginator.TableSpan(rows = listOf(row))),
+            )
+
+        assertEquals(
+            listOf(
+                NovelPage(start = 0, end = 30, top = 0f, bottom = 60f),
+                NovelPage(start = 0, end = 30, top = 60f, bottom = 120f),
+                NovelPage(start = 0, end = 30, top = 120f, bottom = 160f),
+            ),
+            pages,
+        )
+        assertTrue(pages.all { page -> page.bottom - page.top <= 80f })
+    }
+
+    @Test
+    fun `a table row taller than the page without line cuts is split to fit`() {
+        val row = NovelPaginator.TableRowSpan(start = 0, end = 30, top = 0f, bottom = 250f)
+        val pages =
+            NovelPaginator.paginate(
+                lines = listOf(NovelLine(start = 0, end = 30, top = 0f, bottom = 250f, isBlank = false)),
+                pageHeight = 100f,
+                tables = listOf(NovelPaginator.TableSpan(rows = listOf(row))),
+            )
+
+        assertEquals(
+            listOf(
+                NovelPage(start = 0, end = 30, top = 0f, bottom = 100f),
+                NovelPage(start = 0, end = 30, top = 100f, bottom = 200f),
+                NovelPage(start = 0, end = 30, top = 200f, bottom = 250f),
+            ),
+            pages,
+        )
+    }
+
+    @Test
+    fun `an empty chapter has no pages`() {
+        assertEquals(emptyList<NovelPage>(), NovelPaginator.paginate(lines = emptyList(), pageHeight = 100f))
     }
 
     @Test

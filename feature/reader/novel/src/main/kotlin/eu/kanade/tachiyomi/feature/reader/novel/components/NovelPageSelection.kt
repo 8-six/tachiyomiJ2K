@@ -41,18 +41,24 @@ internal fun NovelMarks.onPage(page: NovelPage): NovelMarks =
 
 /**
  * A long press on [page] selects the word under it and dragging extends the selection over the page, as in the
- * scrolling modes. [layout] is read at each touch, so a new layout of the same pages is used at once.
+ * scrolling modes. A long press on a table is left to the table's own handler, which knows the cell under it.
+ * [layout] is read at each touch, so a new layout of the same pages is used at once.
  */
 internal fun Modifier.selectingOnPage(
     chapterPath: String,
     page: NovelPage,
     layout: () -> TextLayoutResult,
+    isInTable: (Int) -> Boolean,
     onEvent: (NovelReaderEvent) -> Unit,
 ): Modifier =
     pointerInput(chapterPath, page) {
         detectDragGesturesAfterLongPress(
             onDragStart = { position ->
-                onEvent(NovelReaderToolEvent.SelectionStarted(chapterPath, layout().offsetOnPage(page, position)))
+                val offset = layout().offsetOnPage(page, position)
+
+                if (!isInTable(offset)) {
+                    onEvent(NovelReaderToolEvent.SelectionStarted(chapterPath, offset))
+                }
             },
             onDrag = { change, _ ->
                 onEvent(NovelReaderToolEvent.SelectionExtended(layout().offsetOnPage(page, change.position)))

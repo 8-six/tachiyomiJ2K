@@ -120,14 +120,16 @@ internal fun rememberDrawnTables(
     val tables = remember(document) { document?.gridTables().orEmpty() }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    // The color is drawn, not measured, so a theme change keeps the measured grids.
+    val measured = remember(style) { style.copy(color = Color.Unspecified) }
 
-    return remember(tables, text, style, lineWidth, density) {
+    return remember(tables, text, measured, lineWidth, density) {
         val spacing = with(density) { (CellPadding * 2).roundToPx() }
 
         NovelDrawnTables(
             tables =
                 tables.associate { table ->
-                    val metrics = NovelMeasuredCells(table = table, text = text, style = style, measurer = measurer)
+                    val metrics = NovelMeasuredCells(table = table, text = text, style = measured, measurer = measurer)
                     val geometry =
                         placedTable(table = table, metrics = metrics, available = lineWidth, spacing = spacing)
                     val drawn =
@@ -208,26 +210,43 @@ private fun tableInlineContent(
         }
 
     return InlineTextContent(placeholder = placeholder) {
-        TableGrid(drawn = drawn, color = color, gestures = gestures)
+        TableGrid(
+            drawn = drawn,
+            color = color,
+            gestures = gestures,
+            sliceTop = 0f,
+            sliceBottom = drawn.geometry.height.toFloat(),
+        )
     }
 }
 
+/** The grid of [drawn], or only the rows between [sliceTop] and [sliceBottom], in table pixels. */
 @Composable
-private fun TableGrid(
+internal fun TableGrid(
     drawn: NovelDrawnTable,
     color: Color,
     gestures: NovelTableGestures,
+    sliceTop: Float,
+    sliceBottom: Float,
 ) {
     val tapping =
-        Modifier.pointerInput(drawn, gestures) {
-            detectTapGestures { position -> drawn.offsetAt(position)?.let(gestures.onTap) }
+        Modifier.pointerInput(drawn, gestures, sliceTop) {
+            detectTapGestures { position ->
+                drawn.offsetAt(Offset(x = position.x, y = position.y + sliceTop))?.let(gestures.onTap)
+            }
         }
 
     val selecting =
-        Modifier.pointerInput(drawn, gestures) {
+        Modifier.pointerInput(drawn, gestures, sliceTop) {
             detectDragGesturesAfterLongPress(
-                onDragStart = { position -> drawn.offsetAt(position)?.let(gestures.onLongPress) },
-                onDrag = { change, _ -> drawn.offsetAt(change.position)?.let(gestures.onDrag) },
+                onDragStart = { position ->
+                    drawn.offsetAt(Offset(x = position.x, y = position.y + sliceTop))?.let(gestures.onLongPress)
+                },
+                onDrag = { change, _ ->
+                    drawn
+                        .offsetAt(Offset(x = change.position.x, y = change.position.y + sliceTop))
+                        ?.let(gestures.onDrag)
+                },
             )
         }
 
@@ -236,30 +255,38 @@ private fun TableGrid(
             Modifier
                 .fillMaxSize()
                 .testTag(NOVEL_TABLE_TAG)
-                .semantics { text = AnnotatedString(drawn.table.text) }
+                .semantics { text = AnnotatedString(drawn.textIn(top = sliceTop, bottom = sliceBottom)) }
                 .then(tapping)
                 .then(selecting),
     ) {
-        drawTable(drawn = drawn, color = color)
+        drawTable(drawn = drawn, color = color, sliceTop = sliceTop, sliceBottom = sliceBottom)
     }
 }
 
 private fun DrawScope.drawTable(
     drawn: NovelDrawnTable,
     color: Color,
+    sliceTop: Float,
+    sliceBottom: Float,
 ) {
     val border = color.copy(alpha = BORDER_ALPHA)
     val stroke = Stroke(width = BorderWidth.toPx())
     val inset = drawn.spacing / 2f
 
-    drawn.geometry.boxes.forEach { box ->
-        val topLeft = Offset(x = box.x.toFloat(), y = box.y.toFloat())
+    for (box in drawn.geometry.boxes) {
+        if (box.y + box.height <= sliceTop || box.y >= sliceBottom) continue
+
+        val topLeft = Offset(x = box.x.toFloat(), y = box.y - sliceTop)
         val size = Size(width = box.width.toFloat(), height = box.height.toFloat())
 
         if (box.cell.isHeader) drawRect(color = color.copy(alpha = HEADER_ALPHA), topLeft = topLeft, size = size)
         drawRect(color = border, topLeft = topLeft, size = size, style = stroke)
         drawn.layouts[box.cell]?.let { layout ->
-            drawText(textLayoutResult = layout, topLeft = Offset(x = box.x + inset, y = box.y + inset))
+            drawText(
+                textLayoutResult = layout,
+                color = color,
+                topLeft = Offset(x = box.x + inset, y = box.y - sliceTop + inset),
+            )
         }
     }
 }

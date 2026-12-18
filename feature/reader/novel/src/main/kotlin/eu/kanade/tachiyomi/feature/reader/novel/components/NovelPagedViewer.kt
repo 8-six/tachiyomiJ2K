@@ -96,7 +96,15 @@ internal fun NovelPagedViewer(
                 blocks = blocks,
             )
 
-        NovelPager(state = state, chapter = chapter, paged = paged, onEvent = onEvent)
+        val appearance = remember(style.color, blocks.gestures) { PagedAppearance(style.color, blocks.gestures) }
+
+        NovelPager(
+            state = state,
+            chapter = chapter,
+            paged = paged,
+            appearance = appearance,
+            onEvent = onEvent,
+        )
     }
 }
 
@@ -144,7 +152,9 @@ private fun rememberPagedBlocks(
         annotations = annotations,
         placeholders = remember(annotations) { annotations.map { (_, range) -> range } },
         inlineContent = inlineContent,
+        imageContents = images,
         drawnTables = drawnTables,
+        gestures = gestures,
         contentHash = contentHash,
     )
 }
@@ -174,7 +184,9 @@ private fun rememberPagedLayout(
             density,
             settings.isBionic,
             settings.paragraphSpacingTenths,
-            blocks,
+            blocks.shownText,
+            blocks.placeholders,
+            blocks.contentHash,
         ) {
             val key =
                 NovelLayoutKey(
@@ -201,23 +213,7 @@ private fun rememberPagedLayout(
             }
         }
 
-    val content =
-        remember(layout, blocks.annotations, blocks.inlineContent) {
-            pagedContent(layout = layout, annotations = blocks.annotations, inlineContent = blocks.inlineContent)
-        }
-
-    val paged =
-        remember(layout, content, blocks.drawnTables, height, style.color) {
-            pagedLayout(
-                layout = layout,
-                content = content,
-                tables = blocks.drawnTables,
-                pageHeight = height.toFloat(),
-                color = style.color,
-            )
-        }
-
-    return paged
+    return rememberPagedContent(layout = layout, blocks = blocks, height = height)
 }
 
 @Composable
@@ -225,6 +221,7 @@ private fun NovelPager(
     state: NovelReaderUiState,
     chapter: NovelChapterText,
     paged: PagedLayout,
+    appearance: PagedAppearance,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
     val layout = paged.text
@@ -236,6 +233,7 @@ private fun NovelPager(
     val currentChapter by rememberUpdatedState(chapter)
     val currentLayout by rememberUpdatedState(layout)
     val marks = rememberChapterMarks(state = state, chapter = chapter)
+    val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
 
     PagerJumps(state = state, paged = paged, pagerState = pagerState, onEvent = onEvent)
 
@@ -261,7 +259,7 @@ private fun NovelPager(
                         )
                     }
                 },
-        key = { index -> pages[index].start },
+        key = { index -> "${pages[index].start}:${pages[index].top.toBits()}" },
     ) { index ->
         val page = pages[index]
         val pageMarks = remember(marks, page) { marks.onPage(page) }
@@ -270,11 +268,13 @@ private fun NovelPager(
             paged = paged,
             page = page,
             marks = pageMarks,
+            appearance = appearance,
             modifier =
                 Modifier.selectingOnPage(
                     chapterPath = chapter.path,
                     page = page,
                     layout = { currentLayout },
+                    isInTable = { offset -> document.hasTableAt(offset) },
                     onEvent = { event -> currentOnEvent(event) },
                 ),
         )
@@ -296,18 +296,22 @@ private fun PagerJumps(
 
     // A new layout keeps the shown offset; a new jump moves to its own offset.
     LaunchedEffect(state.jump?.id, pages) {
-        val jump = state.jump
-        val offset = if (jump == null || appliedJump == jump.id) currentStateValue.offset else jump.offset
+        if (pages.isNotEmpty()) {
+            val jump = state.jump
+            val offset = if (jump == null || appliedJump == jump.id) currentStateValue.offset else jump.offset
 
-        pagerState.scrollToPage(NovelPaginator.pageOf(pages = pages, offset = offset))
-        appliedJump = jump?.id ?: -1L
+            pagerState.scrollToPage(NovelPaginator.pageOf(pages = pages, offset = offset))
+            appliedJump = jump?.id ?: -1L
+        }
     }
 
     LaunchedEffect(pagerState, pages) {
-        snapshotFlow { appliedJump?.let { pagerState.settledPage } }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { index -> onPageShown(pages = pages, index = index, onEvent = currentOnEventValue) }
+        if (pages.isNotEmpty()) {
+            snapshotFlow { appliedJump?.let { pagerState.settledPage } }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .collect { index -> onPageShown(pages = pages, index = index, onEvent = currentOnEventValue) }
+        }
     }
 }
 
@@ -335,6 +339,7 @@ private fun PageText(
     paged: PagedLayout,
     page: NovelPage,
     marks: NovelMarks,
+    appearance: PagedAppearance,
     modifier: Modifier = Modifier,
 ) {
     val layout = paged.text
@@ -359,13 +364,13 @@ private fun PageText(
                             clipRect(bottom = page.bottom - page.top) {
                                 translate(top = -page.top) {
                                     with(painted) { paint() }
-                                    drawText(textLayoutResult = layout, color = paged.color)
+                                    drawText(textLayoutResult = layout, color = appearance.color)
                                 }
                             }
                         }
                     },
         )
-        PagedOverlays(content = paged.content, page = page)
+        PagedOverlays(content = paged.content, page = page, appearance = appearance)
     }
 }
 

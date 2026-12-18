@@ -4,7 +4,8 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
  * Splits a laid out chapter into pages of whole lines, images and table rows. Text lines taller than a page get a
  * page of their own, and blank lines at the top of a page belong to it without being drawn, so no page opens with an
  * empty gap. An image or table that fits a page stays on the current page when it has room, else moves to the next;
- * an image taller than a page is fitted to it and a taller table is cut between its rows.
+ * an image taller than a page is fitted to it and a taller table is cut between its rows, or inside an over-height
+ * row at its cells' text line boundaries.
  */
 object NovelPaginator {
     /** An image in the chapter layout: its character range and the placeholder's vertical band. */
@@ -15,12 +16,13 @@ object NovelPaginator {
         val bottom: Float,
     )
 
-    /** One row of a table in the chapter layout: its character range and vertical band. */
+    /** One row of a table in the chapter layout: its character range, its vertical band and its line boundaries. */
     data class TableRowSpan(
         val start: Int,
         val end: Int,
         val top: Float,
         val bottom: Float,
+        val cuts: List<Float> = emptyList(),
     )
 
     /** A table in the chapter layout, by its rows in order. */
@@ -39,11 +41,15 @@ object NovelPaginator {
         return pagesOf(segments = segments, pageHeight = pageHeight)
     }
 
-    /** The page that shows [offset], or the first page. */
+    /** The page that shows [offset], or the first page. A row split across pages maps to its first part. */
     fun pageOf(
         pages: List<NovelPage>,
         offset: Long,
-    ): Int = pages.indexOfLast { page -> page.start <= offset }.coerceAtLeast(0)
+    ): Int =
+        pages
+            .indexOfFirst { page -> offset < page.end }
+            .takeIf { index -> index >= 0 }
+            ?: pages.lastIndex.coerceAtLeast(0)
 
     private fun segmentsOf(
         lines: List<NovelLine>,
@@ -77,8 +83,37 @@ object NovelPaginator {
         return if (last.bottom - first.top <= pageHeight) {
             listOf(BlockSegment(start = first.start, end = last.end, top = first.top, bottom = last.bottom))
         } else {
-            table.rows.map { row -> BlockSegment(start = row.start, end = row.end, top = row.top, bottom = row.bottom) }
+            table.rows.flatMap { row -> rowSegments(row = row, pageHeight = pageHeight) }
         }
+    }
+
+    private fun rowSegments(
+        row: TableRowSpan,
+        pageHeight: Float,
+    ): List<Segment> {
+        val height = pageHeight.coerceAtLeast(1f)
+
+        if (row.bottom - row.top <= height) {
+            return listOf(BlockSegment(start = row.start, end = row.end, top = row.top, bottom = row.bottom))
+        }
+
+        val segments = mutableListOf<Segment>()
+        var top = row.top
+
+        while (top < row.bottom) {
+            val limit = top + height
+            val cut =
+                if (row.bottom <= limit) {
+                    row.bottom
+                } else {
+                    row.cuts.filter { cut -> cut > top && cut <= limit }.maxOrNull() ?: minOf(a = limit, b = row.bottom)
+                }
+
+            segments += BlockSegment(start = row.start, end = row.end, top = top, bottom = cut)
+            top = cut
+        }
+
+        return segments
     }
 
     private fun imageSegment(

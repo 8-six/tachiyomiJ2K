@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
@@ -28,7 +29,8 @@ internal data class PagedContent(
         val id: String,
         val offset: Int,
         val rect: Rect,
-        val content: InlineTextContent,
+        val image: InlineTextContent? = null,
+        val table: NovelDrawnTable? = null,
     )
 }
 
@@ -47,7 +49,7 @@ internal fun TextLayoutResult.novelLines(): List<NovelLine> {
             bottom = getLineBottom(line),
             isBlank = text.subSequence(startIndex = start, endIndex = end).isBlank(),
         )
-    }
+    }.filter { line -> line.end > line.start }
 }
 
 /** The ranges of [text] that become placeholders, in the order they were measured. */
@@ -68,17 +70,29 @@ internal fun inlinePlaceholders(
 internal fun pagedContent(
     layout: TextLayoutResult,
     annotations: List<Pair<String, AnnotatedString.Range<Placeholder>>>,
-    inlineContent: Map<String, InlineTextContent>,
+    images: Map<String, InlineTextContent>,
+    tables: NovelDrawnTables,
 ): PagedContent {
     val rects = layout.placeholderRects
     val blocks = mutableListOf<PagedContent.PagedBlock>()
 
-    annotations.forEachIndexed { index, (id, range) ->
-        val rect = rects.getOrNull(index)
-        val content = inlineContent[id]
+    for (index in annotations.indices) {
+        val (id, range) = annotations[index]
+        val rect = rects.getOrNull(index) ?: continue
+        val drawnTable = tables.tables[range.start]
 
-        if (rect != null && content != null) {
-            blocks += PagedContent.PagedBlock(id = id, offset = range.start, rect = rect, content = content)
+        if (drawnTable != null) {
+            blocks +=
+                PagedContent.PagedBlock(
+                    id = id,
+                    offset = range.start,
+                    rect = rect,
+                    table = drawnTable,
+                )
+        } else {
+            images[id]?.let { image ->
+                blocks += PagedContent.PagedBlock(id = id, offset = range.start, rect = rect, image = image)
+            }
         }
     }
 
@@ -112,12 +126,16 @@ internal fun PagedContent.tableSpans(tables: NovelDrawnTables): List<NovelPagina
                 table.rows.mapIndexed { index, cells ->
                     val rowStart = cells.minOf { cell -> cell.block.start }
                     val rowEnd = cells.maxOf { cell -> cell.block.start + cell.block.length }
+                    val rowTop = tops[index]
+                    val rowBottom = tops[index + 1]
+                    val cuts = rowCuts(drawn = drawn, top = rowTop, bottom = rowBottom)
 
                     NovelPaginator.TableRowSpan(
                         start = table.start + rowStart,
                         end = table.start + rowEnd,
-                        top = block.rect.top + tops[index],
-                        bottom = block.rect.top + tops[index + 1],
+                        top = block.rect.top + rowTop,
+                        bottom = block.rect.top + rowBottom,
+                        cuts = cuts.map { cut -> block.rect.top + cut },
                     )
                 }
 
@@ -128,13 +146,35 @@ internal fun PagedContent.tableSpans(tables: NovelDrawnTables): List<NovelPagina
     return spans
 }
 
+private fun rowCuts(
+    drawn: NovelDrawnTable,
+    top: Int,
+    bottom: Int,
+): List<Float> {
+    val inset = drawn.spacing / 2f
+    val cuts = sortedSetOf<Float>()
+
+    for (box in drawn.geometry.boxes) {
+        val layout = drawn.layouts[box.cell]
+
+        if (layout != null && box.y < bottom && box.y + box.height > top) {
+            for (line in 0 until layout.lineCount) {
+                val cut = box.y + inset + layout.getLineBottom(line)
+
+                if (cut > top && cut <= bottom - drawn.spacing) cuts += cut
+            }
+        }
+    }
+
+    return cuts.toList()
+}
+
 /** The pages of [layout] with its illustrations and tables split across them. */
 internal fun pagedLayout(
     layout: TextLayoutResult,
     content: PagedContent,
     tables: NovelDrawnTables,
     pageHeight: Float,
-    color: Color,
 ): PagedLayout =
     PagedLayout(
         text = layout,
@@ -145,29 +185,88 @@ internal fun pagedLayout(
                 images = content.imageSpans(tables = tables),
                 tables = content.tableSpans(tables = tables),
             ),
-        color = color,
         content = content,
     )
 
-/** Draws the illustrations and table grids of [content] that overlap [page], clipped to the page's box. */
+/** The blocks and pages of [layout], kept together so a theme change draws them again without repaginating. */
+@Composable
+internal fun rememberPagedContent(
+    layout: TextLayoutResult,
+    blocks: PagedBlocks,
+    height: Int,
+): PagedLayout {
+    val content =
+        remember(layout, blocks.annotations, blocks.imageContents, blocks.drawnTables) {
+            pagedContent(
+                layout = layout,
+                annotations = blocks.annotations,
+                images = blocks.imageContents,
+                tables = blocks.drawnTables,
+            )
+        }
+
+    return remember(layout, content, height) {
+        pagedLayout(
+            layout = layout,
+            content = content,
+            tables = blocks.drawnTables,
+            pageHeight = height.toFloat(),
+        )
+    }
+}
+
+/**
+ * Draws the illustrations and table grids of [content] that overlap [page], clipped to the page's box. A table is
+ * composed and drawn only for the slice of its rows that falls inside the page, so its rows on other pages are
+ * neither drawn, hit-tested nor announced here.
+ */
 @Composable
 internal fun PagedOverlays(
     content: PagedContent,
     page: NovelPage,
+    appearance: PagedAppearance,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
 
     Box(modifier = modifier.fillMaxSize()) {
         content.blocks.forEach { block ->
-            if (block.rect.bottom > page.top && block.rect.top < page.bottom) {
-                val left = with(density) { block.rect.left.toDp() }
-                val top = with(density) { (block.rect.top - page.top).toDp() }
-                val width = with(density) { block.rect.width.toDp() }
-                val height = with(density) { block.rect.height.toDp() }
+            val top = maxOf(a = block.rect.top, b = page.top)
+            val bottom = minOf(a = block.rect.bottom, b = page.bottom)
 
-                Box(modifier = Modifier.offset(x = left, y = top).size(width = width, height = height)) {
-                    block.content.children("")
+            if (bottom > top) {
+                val left = with(density) { block.rect.left.toDp() }
+                val offset = with(density) { (top - page.top).toDp() }
+                val width = with(density) { block.rect.width.toDp() }
+                val height = with(density) { (bottom - top).toDp() }
+                val sliceTop = top - block.rect.top
+                val sliceBottom = bottom - block.rect.top
+                val table = block.table
+                val image = block.image
+                val isClipped = block.rect.top < page.top || block.rect.bottom > page.bottom
+
+                Box(
+                    modifier =
+                        Modifier
+                            .offset(x = left, y = offset)
+                            .size(width = width, height = height)
+                            .then(if (isClipped) Modifier.clipToBounds() else Modifier),
+                ) {
+                    when {
+                        table != null -> {
+                            TableGrid(
+                                drawn = table,
+                                color = appearance.color,
+                                gestures = appearance.gestures,
+                                sliceTop = sliceTop,
+                                sliceBottom = sliceBottom,
+                            )
+                        }
+
+                        image != null -> {
+                            image.children("")
+                        }
+                    }
                 }
             }
         }

@@ -473,6 +473,13 @@ WHERE id = ?;
 updateWorkContentTypeLocked:
 UPDATE work SET content_type_locked = ? WHERE id = ?;
 
+-- Works of one source stored with a kind the user did not lock, for repairs that recheck the kind.
+unlockedWorksOfSourceKind:
+SELECT source_id, path FROM work WHERE source_id = ? AND kind = ? AND content_type_locked = 0 ORDER BY path;
+
+updateWorkKind:
+UPDATE work SET kind = ? WHERE id = ?;
+
 updateWorkChapterFlags:
 UPDATE work SET chapter_flags = ? WHERE id = ?;
 

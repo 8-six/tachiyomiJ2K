@@ -23,6 +23,9 @@ class LibraryEditingRepository(
     /** The user's edits of a work's metadata and cover over what the source gives. */
     val custom = WorkCustomEditing(queries = queries, ioDispatcher = ioDispatcher)
 
+    /** Repairs of a work's stored kind, such as a local book saved as a manga. */
+    val kinds = WorkKindEditing(queries = queries, ioDispatcher = ioDispatcher)
+
     /** The details screen's per-work chapter sort, filters and scanlator choices. */
     val chapterSettings = WorkChapterSettings(queries = queries, ioDispatcher = ioDispatcher)
 

@@ -89,7 +89,13 @@ internal fun AnnotatedString.withPlainTables(document: NovelChapterDocument?): A
             tables.forEach { table ->
                 val end = minOf(a = table.start + table.length, b = this@withPlainTables.length)
 
-                append(this@withPlainTables.subSequence(startIndex = from, endIndex = table.start))
+                // An empty cut would keep a table's annotation as an empty placeholder that is never laid out.
+                if (table.start >
+                    from
+                ) {
+                    append(this@withPlainTables.subSequence(startIndex = from, endIndex = table.start))
+                }
+
                 append(this@withPlainTables.text.substring(startIndex = table.start, endIndex = end))
                 addStringAnnotation(
                     tag = INLINE_CONTENT_TAG,
@@ -100,7 +106,11 @@ internal fun AnnotatedString.withPlainTables(document: NovelChapterDocument?): A
                 from = end
             }
 
-            append(this@withPlainTables.subSequence(startIndex = from, endIndex = this@withPlainTables.length))
+            if (this@withPlainTables.length >
+                from
+            ) {
+                append(this@withPlainTables.subSequence(startIndex = from, endIndex = this@withPlainTables.length))
+            }
         }
     }
 }

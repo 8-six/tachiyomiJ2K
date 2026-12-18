@@ -147,6 +147,25 @@ class NovelPagedRichBlocksTest {
     }
 
     @Test
+    fun aTableAtTheStartOfTheChapterPaginatesAndShowsItsRows() {
+        val tableOnly = chapter(html = tableOnlyHtml())
+        val offset = tableOnly.text.indexOf(lastLabel).toLong()
+
+        show(paged(loaded(tableOnly)).copy(offset = offset))
+        composeRule.waitForIdle()
+
+        assertTrue(lastLabel in tableTokens())
+    }
+
+    @Test
+    fun aTableAtTheStartOfTheChapterShowsInTheScrollMode() {
+        show(loaded(chapter(html = tableOnlyHtml())))
+        composeRule.waitForIdle()
+
+        assertTrue(rowLabel(0) in tableTokens())
+    }
+
+    @Test
     fun theRowsOfASplitTableOnTheSecondPageAreHitTestableAndAnnounced() {
         val events = mutableListOf<NovelReaderEvent>()
         val offset = splitTableChapter.text.indexOf(lastLabel).toLong()
@@ -302,6 +321,15 @@ class NovelPagedRichBlocksTest {
         composeRule.waitForIdle()
         composeRule.onRoot().captureRoboImage()
     }
+
+    private fun tableOnlyHtml(): String =
+        "<table>" +
+            (0..29).joinToString(separator = "") { index ->
+                val label = rowLabel(index)
+
+                "<tr><td>$label</td><td>$label</td><td>$label</td></tr>"
+            } +
+            "</table>"
 
     private fun chapter(html: String): NovelChapterText {
         val document =

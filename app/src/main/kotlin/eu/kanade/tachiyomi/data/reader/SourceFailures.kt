@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.data.reader
 
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
 import eu.kanade.tachiyomi.network.HttpException
+import eu.kanade.tachiyomi.network.WebAccessIssue
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import kotlinx.coroutines.TimeoutCancellationException
 import java.io.IOException
@@ -20,6 +22,8 @@ internal fun sourceFailure(error: Throwable): ChapterContentFailure =
 
 private fun directFailure(error: Throwable): ChapterContentFailure? =
     when (error) {
+        is CloudflareChallengeException -> ChapterContentFailure.CLOUDFLARE
+
         is HttpException -> httpFailure(error.code)
 
         is NovelPluginException -> error.status?.let(::httpFailure)
@@ -35,7 +39,11 @@ private fun directFailure(error: Throwable): ChapterContentFailure? =
     }
 
 private fun httpFailure(code: Int): ChapterContentFailure =
-    if (code == HTTP_TOO_MANY_REQUESTS) ChapterContentFailure.RATE_LIMITED else ChapterContentFailure.SOURCE_ERROR
+    when {
+        code == HTTP_TOO_MANY_REQUESTS -> ChapterContentFailure.RATE_LIMITED
+        WebAccessIssue.ofStatus(code) == WebAccessIssue.LOGIN -> ChapterContentFailure.LOGIN_REQUIRED
+        else -> ChapterContentFailure.SOURCE_ERROR
+    }
 
 private const val HTTP_TOO_MANY_REQUESTS = 429
 private const val MAX_CAUSE_DEPTH = 8

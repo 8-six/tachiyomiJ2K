@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.reader
 
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
+import eu.kanade.tachiyomi.network.CloudflareChallengeException
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -56,6 +57,20 @@ class SourceFailuresTest {
         assertEquals(
             ChapterContentFailure.NETWORK,
             sourceFailure(NovelPluginException(message = "fetch failed", cause = UnknownHostException("site"))),
+        )
+    }
+
+    @Test
+    fun `a failed cloudflare check and a 401 offer the webview`() {
+        assertEquals(ChapterContentFailure.CLOUDFLARE, sourceFailure(CloudflareChallengeException()))
+        assertEquals(
+            ChapterContentFailure.CLOUDFLARE,
+            sourceFailure(IllegalStateException(CloudflareChallengeException())),
+        )
+        assertEquals(ChapterContentFailure.LOGIN_REQUIRED, sourceFailure(HttpException(401)))
+        assertEquals(
+            ChapterContentFailure.LOGIN_REQUIRED,
+            sourceFailure(NovelPluginException(message = "Unauthorized", status = 401)),
         )
     }
 }

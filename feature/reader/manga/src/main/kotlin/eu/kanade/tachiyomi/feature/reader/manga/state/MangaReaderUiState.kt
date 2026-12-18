@@ -26,6 +26,11 @@ data class MangaReaderUiState(
     val move: ReaderMove? = null,
     val widePages: Set<Int> = emptySet(),
     val isLandscape: Boolean = false,
+    val isAutomationRunning: Boolean = false,
+    /** The last page change flash; the overlay shows each new [ReaderFlash.id] once. */
+    val flash: ReaderFlash? = null,
+    /** Page changes counted for `pref_reader_flash_interval` while the flash is on. */
+    val flashCount: Int = 0,
 ) {
     val bitmap: ImageBitmap?
         get() = pageImages[currentPage]
@@ -56,6 +61,10 @@ data class MangaReaderUiState(
                 TransitionSide.NEXT -> lastItem
                 null -> itemOfPage(currentPage)
             }
+
+    /** J2K's end of the reader: the last chapter's closing transition, where automation stops. */
+    val isAtEndOfReader: Boolean
+        get() = shownTransition == TransitionSide.NEXT && !hasNextChapter
 
     /** The other page of the spread the reader shows, which is decoded and counted as read with it. */
     val companionPage: Int?
@@ -111,7 +120,11 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         }
 
         is MangaReaderEvent.LoadFailed -> {
-            copy(isLoading = false, error = event.error, pages = emptyList(), pageImages = emptyMap())
+            failed(event.error)
+        }
+
+        is MangaReaderAutomationEvent -> {
+            reduceAutomation(event)
         }
 
         is MangaReaderViewerEvent -> {
@@ -183,12 +196,17 @@ private fun MangaReaderUiState.reduceViewer(event: MangaReaderViewerEvent): Mang
         }
     }
 
-private fun MangaReaderUiState.showPage(index: Int): MangaReaderUiState =
-    if (pages.isEmpty()) {
-        this
-    } else {
-        copy(currentPage = index.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex), shownTransition = null)
-    }
+private fun MangaReaderUiState.failed(error: ReaderError): MangaReaderUiState =
+    copy(isLoading = false, error = error, pages = emptyList(), pageImages = emptyMap(), isAutomationRunning = false)
+
+private fun MangaReaderUiState.showPage(index: Int): MangaReaderUiState {
+    if (pages.isEmpty()) return this
+
+    val page = index.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex)
+    val shown = copy(currentPage = page, shownTransition = null)
+
+    return if (page != currentPage) shown.withPageChangeFlash() else shown
+}
 
 private fun MangaReaderUiState.selectPage(page: Int): MangaReaderUiState =
     if (pages.isEmpty()) {
@@ -208,7 +226,11 @@ private fun MangaReaderUiState.reduceChoice(event: MangaReaderViewerEvent): Mang
         }
 
         is MangaReaderEvent.ReadingModeSelected -> {
-            copy(viewerFlags = ReadingMode.withMode(viewerFlags = viewerFlags, mode = event.mode))
+            // J2K stops automation whenever it swaps the viewer.
+            copy(
+                viewerFlags = ReadingMode.withMode(viewerFlags = viewerFlags, mode = event.mode),
+                isAutomationRunning = false,
+            )
         }
 
         is MangaReaderEvent.OrientationSelected -> {

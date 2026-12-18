@@ -77,6 +77,7 @@ internal fun MangaWebtoonViewer(
         remember(colorFilter) { PageDrawing(contentScale = ContentScale.FillWidth, colorFilter = colorFilter) }
 
     StripPositionEffect(listState = listState, state = state, onEvent = onEvent)
+    ReaderAutomationEffect(state = state, onEvent = onEvent, strip = listState)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val sidePadding = maxWidth * state.settings.webtoonSidePadding / PERCENT

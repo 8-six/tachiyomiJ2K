@@ -68,6 +68,7 @@ private const val CHROME_ALPHA = 0.95f
 @Composable
 internal fun MangaReaderTopBar(
     state: MangaReaderUiState,
+    onEvent: (MangaReaderEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -96,6 +97,7 @@ internal fun MangaReaderTopBar(
                     onClick = onBack,
                 )
             },
+            actions = { AutomationButton(state = state, onEvent = onEvent) },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         )
     }

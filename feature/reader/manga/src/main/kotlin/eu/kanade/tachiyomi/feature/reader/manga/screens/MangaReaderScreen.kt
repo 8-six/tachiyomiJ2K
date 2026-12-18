@@ -7,6 +7,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -41,6 +43,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -56,6 +59,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.MangaReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.MangaWebtoonViewer
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
@@ -128,6 +132,11 @@ fun MangaReaderContent(
                 )
             }
 
+        // J2K stops hands-free reading on any key press, then handles the key as usual.
+        if (currentState.isAutomationRunning && event.type == KeyEventType.KeyDown) {
+            currentOnEvent(MangaReaderEvent.AutomationStopped)
+        }
+
         result?.action?.let { action -> currentOnEvent(MangaReaderEvent.ActionRequested(action)) }
         result?.isHandled == true
     }
@@ -142,11 +151,19 @@ fun MangaReaderContent(
                 .onPreviewKeyEvent(onKeyEvent)
                 .focusable(),
     ) {
-        Box(modifier = Modifier.fillMaxSize().readerColorOverlay(state.settings)) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .readerColorOverlay(state.settings)
+                    .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent),
+        ) {
             CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
                 MangaReaderBody(state = state, onEvent = onEvent)
             }
         }
+
+        ReaderFlashOverlay(flash = state.flash)
 
         ReaderChrome(state = state, isVisible = isChromeVisible, onEvent = onEvent, onBack = onBack)
 
@@ -176,7 +193,7 @@ private fun BoxScope.ReaderChrome(
         enter = slideInVertically { height -> -height } + fadeIn(),
         exit = slideOutVertically { height -> -height } + fadeOut(),
     ) {
-        MangaReaderTopBar(state = state, onBack = onBack)
+        MangaReaderTopBar(state = state, onEvent = onEvent, onBack = onBack)
     }
 
     AnimatedVisibility(
@@ -261,6 +278,22 @@ private fun MangaReaderBody(
         }
     }
 }
+
+// J2K stops hands-free reading as soon as a finger touches the page, before the touch scrolls or taps.
+private fun Modifier.stopAutomationOnTouch(
+    isRunning: Boolean,
+    onEvent: (MangaReaderEvent) -> Unit,
+): Modifier =
+    if (isRunning) {
+        pointerInput(onEvent) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onEvent(MangaReaderEvent.AutomationStopped)
+            }
+        }
+    } else {
+        this
+    }
 
 @Composable
 @ReadOnlyComposable

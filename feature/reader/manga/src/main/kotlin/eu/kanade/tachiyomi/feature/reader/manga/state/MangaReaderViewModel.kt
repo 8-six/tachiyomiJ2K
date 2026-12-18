@@ -105,6 +105,8 @@ class MangaReaderViewModel(
             }
 
             MangaReaderEvent.PauseRequested -> {
+                // J2K stops hands-free reading whenever the reader pauses.
+                onEvent(MangaReaderEvent.AutomationStopped)
                 progress.saveOnExit()
             }
 
@@ -114,6 +116,10 @@ class MangaReaderViewModel(
             }
 
             is MangaReaderEvent.ColorSettingChanged -> {
+                viewModelScope.launch(services.ioDispatcher) { services.preferences.save(event.change) }
+            }
+
+            is MangaReaderEvent.AutomationSettingChanged -> {
                 viewModelScope.launch(services.ioDispatcher) { services.preferences.save(event.change) }
             }
 
@@ -133,6 +139,8 @@ class MangaReaderViewModel(
             is MangaReaderEvent.SettingsLoaded,
             is MangaReaderEvent.ChapterLoaded,
             is MangaReaderEvent.LoadFailed,
+            MangaReaderEvent.AutomationToggled,
+            MangaReaderEvent.AutomationStopped,
             -> {}
         }
     }

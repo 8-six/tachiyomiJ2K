@@ -73,6 +73,8 @@ internal fun MangaPagedViewer(
         if (move is ReaderMove.ToItem && move.id != initialMoveId) pagerState.moveTo(move)
     }
 
+    ReaderAutomationEffect(state = state, onEvent = onEvent)
+
     val pageModifier = Modifier.fillMaxSize().testTag(MANGA_READER_PAGER_TAG)
 
     if (state.readingMode == ReadingMode.VERTICAL) {

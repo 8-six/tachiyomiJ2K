@@ -1,9 +1,15 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.preferences.FlashColor
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.preferences.TappingInvertMode
+
+// J2K's defaults for the automation and flash preferences.
+private const val DEFAULT_AUTO_SCROLL_SPEED = 5
+private const val DEFAULT_AUTO_FLIP_SECONDS = 5
+private const val DEFAULT_FLASH_MILLIS = 100
 
 /** The reader preferences one session reads when it opens, with J2K's keys and defaults. */
 @Immutable
@@ -41,6 +47,13 @@ data class MangaReaderSettings(
     val isGrayscale: Boolean = false,
     val isColorInverted: Boolean = false,
     val isHdr: Boolean = false,
+    val autoScrollSpeed: Int = DEFAULT_AUTO_SCROLL_SPEED,
+    val autoFlipInterval: Int = DEFAULT_AUTO_FLIP_SECONDS,
+    val automationDuration: Int = 0,
+    val isFlashOnPageChange: Boolean = false,
+    val flashDurationMillis: Int = DEFAULT_FLASH_MILLIS,
+    val flashPageInterval: Int = 1,
+    val flashColor: FlashColor = FlashColor.BLACK,
 ) {
     companion object {
         /** Reads SharedPreferences, so call it off the main thread. */
@@ -79,6 +92,13 @@ data class MangaReaderSettings(
                 isGrayscale = preferences.grayscale().get(),
                 isColorInverted = preferences.invertedColors().get(),
                 isHdr = preferences.readerHdr().get(),
+                autoScrollSpeed = preferences.autoScrollSpeed().get(),
+                autoFlipInterval = preferences.autoFlipInterval().get(),
+                automationDuration = preferences.automationDuration().get(),
+                isFlashOnPageChange = preferences.flashOnPageChange().get(),
+                flashDurationMillis = preferences.flashDurationMillis().get(),
+                flashPageInterval = preferences.flashPageInterval().get(),
+                flashColor = preferences.flashColor().get(),
             )
     }
 }

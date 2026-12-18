@@ -73,4 +73,18 @@
     <string name="manga_reader_grayscale">Escala de cinza</string>
     <string name="manga_reader_inverted_colors">Cores invertidas</string>
     <string name="manga_reader_hdr_pages">Páginas HDR</string>
+    <string name="manga_reader_automation">Rolagem automática</string>
+    <string name="manga_reader_automation_start">Iniciar rolagem automática</string>
+    <string name="manga_reader_automation_stop">Parar rolagem automática</string>
+    <string name="manga_reader_automation_finished">Rolagem automática parada</string>
+    <string name="manga_reader_automation_scroll_speed">Velocidade de rolagem (webtoon)</string>
+    <string name="manga_reader_automation_flip_interval">Segundos por página (paginado)</string>
+    <string name="manga_reader_automation_duration">Parar após (minutos, 0 = nunca)</string>
+    <string name="manga_reader_flash_on_page_change">Piscar ao trocar de página</string>
+    <string name="manga_reader_flash_duration">Duração do piscar (ms)</string>
+    <string name="manga_reader_flash_interval">Piscar a cada (páginas)</string>
+    <string name="manga_reader_flash_with">Piscar com</string>
+    <string name="manga_reader_flash_black">Preto</string>
+    <string name="manga_reader_flash_white">Branco</string>
+    <string name="manga_reader_flash_white_then_black">Branco e preto</string>
 </resources>

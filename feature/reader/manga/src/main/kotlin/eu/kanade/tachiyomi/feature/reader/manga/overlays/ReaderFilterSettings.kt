@@ -134,7 +134,7 @@ private fun ColorFilterControls(
 }
 
 @Composable
-private fun ValueSlider(
+internal fun ValueSlider(
     spec: SliderSpec,
     value: Int,
     isEnabled: Boolean,
@@ -145,7 +145,9 @@ private fun ValueSlider(
     val spacing = LocalTachiSpacing.current
     val currentValue by rememberUpdatedState(value)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
-    val slider = remember(range) { SliderState(value.toFloat(), 0, range.first.toFloat()..range.last.toFloat()) }
+    val steps = spec.step.takeIf { step -> step > 1 }?.let { step -> (range.last - range.first) / step - 1 } ?: 0
+    val slider =
+        remember(range, steps) { SliderState(value.toFloat(), steps, range.first.toFloat()..range.last.toFloat()) }
 
     LaunchedEffect(slider) {
         snapshotFlow { currentValue }.collect { stored -> slider.value = stored.toFloat() }
@@ -184,9 +186,13 @@ private fun ValueSlider(
 
 private val ValueWidth = 32.dp
 
-/** A slider's accessible name, value range and the channel initial J2K shows before colour sliders. */
-private data class SliderSpec(
+/**
+ * A slider's accessible name, value range, the step between its stops and the channel initial J2K shows before
+ * colour sliders.
+ */
+internal data class SliderSpec(
     val label: String,
     val range: IntRange,
     val initial: String? = null,
+    val step: Int = 1,
 )

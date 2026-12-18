@@ -104,6 +104,17 @@ sealed interface MangaReaderEvent {
         val isLandscape: Boolean,
     ) : MangaReaderEvent
 
+    /** An automation or page change flash setting changed in the reader sheet. */
+    data class AutomationSettingChanged(
+        val change: AutomationSettingChange,
+    ) : MangaReaderAutomationEvent
+
+    /** The toolbar's auto-scroll button: starts hands-free reading, or stops it while it runs. */
+    data object AutomationToggled : MangaReaderAutomationEvent
+
+    /** A touch, a key, a pause, the end of the reader or the configured duration stops hands-free reading. */
+    data object AutomationStopped : MangaReaderAutomationEvent
+
     data object PreviousChapterRequested : MangaReaderEvent
 
     data object NextChapterRequested : MangaReaderEvent

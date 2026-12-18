@@ -74,7 +74,7 @@ internal class SettingsPreferenceBindings(
 
     /** Fires when any bound preference changes, also from another settings page or another screen. */
     fun changes(): Flow<Unit> =
-        (byKey.values + linked.values + downloads.watched + backup.watched)
+        (byKey.values + linked.values + downloads.watched + backup.watched + browse.watched)
             .map { preference -> preference.changes().map {} }
             .merge()
 

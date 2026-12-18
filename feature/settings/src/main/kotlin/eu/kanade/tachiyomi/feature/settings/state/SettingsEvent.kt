@@ -229,6 +229,9 @@ sealed interface SettingsEvent {
         val isEnabled: Boolean,
     ) : BrowseRow
 
+    /** J2K's "Clear history" of the browse search history; saved searches stay. */
+    data object SearchHistoryCleared : BrowseRow
+
     /** [value] is J2K's stored choice, see [AUTO_UPDATE_EXTENSIONS_WIFI]. */
     data class AutoUpdateExtensionsChanged(
         val value: Int,

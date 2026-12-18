@@ -271,6 +271,7 @@ object SettingsItems {
                     revokeTrust,
                     onlySearchPinned,
                     showSearchHistory,
+                    clearSearchHistory,
                     showNsfw,
                 )
             }
@@ -344,6 +345,7 @@ object SettingsItems {
             SettingsDownloadItems.location.key,
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
+            SettingsBrowseItems.clearSearchHistory.key,
         ) + SettingsBackupItems.actionKeys
 
     private fun general(

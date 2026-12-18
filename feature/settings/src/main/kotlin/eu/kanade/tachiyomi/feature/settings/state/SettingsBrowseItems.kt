@@ -59,6 +59,14 @@ object SettingsBrowseItems {
             categoryRes = R.string.search_history,
         )
 
+    // J2K's key for the row that clears the recent searches of Browse.
+    val clearSearchHistory =
+        item(
+            key = "pref_clear_search_history",
+            titleRes = R.string.clear_history,
+            categoryRes = R.string.search_history,
+        )
+
     val showNsfw =
         item(
             key = PreferenceKeys.SHOW_NSFW_SOURCE,

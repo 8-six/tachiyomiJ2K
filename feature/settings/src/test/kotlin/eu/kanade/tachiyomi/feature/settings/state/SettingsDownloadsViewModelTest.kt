@@ -115,6 +115,23 @@ class SettingsDownloadsViewModelTest {
     }
 
     @Test
+    fun `clear search history empties the recent searches and keeps saved ones`() {
+        preferences.browseSearchHistory().set("""[{"id":1,"query":"one"}]""")
+        preferences.savedSearches().set("""[{"id":2,"query":"two","name":"Saved"}]""")
+        val viewModel = viewModel()
+
+        assertTrue(viewModel.state.value.browse.hasSearchHistory)
+
+        viewModel.onEvent(SettingsEvent.SearchHistoryCleared)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(viewModel.state.value.browse.hasSearchHistory)
+        assertFalse(hasStoredSearches(preferences.browseSearchHistory().get()))
+        assertTrue(preferences.savedSearches().get().contains("Saved"))
+        assertFalse(SettingsBrowseItems.clearSearchHistory.key in viewModel.state.value.modifiedKeys)
+    }
+
+    @Test
     fun `browse events persist j2k's keys and restore puts the default back`() {
         val viewModel = viewModel()
 

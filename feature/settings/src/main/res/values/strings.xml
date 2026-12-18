@@ -339,6 +339,7 @@
     <string name="sources_to_search">Sources to search</string>
     <string name="all_enabled">All enabled</string>
     <string name="pinned_only">Pinned only</string>
+    <string name="clear_history">Clear history</string>
     <string name="search_history">Search history</string>
     <string name="show_recent_searches">Show recent searches</string>
     <string name="nsfw_sources">NSFW (18+) sources</string>

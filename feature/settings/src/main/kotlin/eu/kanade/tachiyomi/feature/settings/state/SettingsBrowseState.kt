@@ -11,6 +11,8 @@ data class SettingsBrowseState(
     val toggles: Map<SettingsBrowseToggle, Boolean> =
         SettingsBrowseToggle.entries.associateWith { toggle -> toggle.isOnByDefault },
     val autoUpdateExtensions: Int = AUTO_UPDATE_EXTENSIONS_WIFI,
+    // J2K shows "Clear history" only while there is a recent search to clear.
+    val hasSearchHistory: Boolean = false,
 )
 
 fun SettingsBrowseState.isOn(toggle: SettingsBrowseToggle): Boolean = toggles[toggle] ?: toggle.isOnByDefault
@@ -19,4 +21,5 @@ internal fun SettingsBrowseState.reduce(event: SettingsEvent.BrowseRow): Setting
     when (event) {
         is SettingsEvent.BrowseToggleChanged -> copy(toggles = toggles + (event.toggle to event.isEnabled))
         is SettingsEvent.AutoUpdateExtensionsChanged -> copy(autoUpdateExtensions = event.value)
+        SettingsEvent.SearchHistoryCleared -> copy(hasSearchHistory = false)
     }

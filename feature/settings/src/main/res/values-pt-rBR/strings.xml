@@ -340,6 +340,7 @@
     <string name="sources_to_search">Fontes a pesquisar</string>
     <string name="all_enabled">Todas ativadas</string>
     <string name="pinned_only">Somente fixadas</string>
+    <string name="clear_history">Limpar histórico</string>
     <string name="search_history">Histórico de pesquisa</string>
     <string name="show_recent_searches">Mostrar pesquisas recentes</string>
     <string name="nsfw_sources">Fontes NSFW (+18)</string>

@@ -181,6 +181,14 @@ private fun SearchSection(
     )
     SettingsCategory(titleRes = R.string.search_history)
     BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_SEARCH_HISTORY, state = state, onEvent = onEvent, marks = marks)
+
+    if (state.browse.hasSearchHistory) {
+        SettingsActionRow(
+            item = SettingsBrowseItems.clearSearchHistory,
+            onClick = { onEvent(SettingsEvent.SearchHistoryCleared) },
+            marks = marks,
+        )
+    }
 }
 
 @Composable

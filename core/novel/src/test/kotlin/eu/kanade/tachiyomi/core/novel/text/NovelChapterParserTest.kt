@@ -241,6 +241,26 @@ class NovelChapterParserTest {
     }
 
     @Test
+    fun `links to other documents of the book keep their href, other schemes are dropped`() {
+        fun linkOf(
+            html: String,
+            baseUrl: String? = null,
+        ) = (NovelChapterParser.parse(html = html, baseUrl = baseUrl).blocks.single() as NovelTextBlock)
+            .runs
+            .firstNotNullOfOrNull { run -> run.payload }
+
+        assertEquals(
+            InlinePayload.Link(LinkTarget.Relative("../Text/s2.xhtml#n1")),
+            linkOf("<p><a href='../Text/s2.xhtml#n1'>the second part</a></p>"),
+        )
+        assertEquals(
+            InlinePayload.Link(LinkTarget.External("https://example.org/novel/c2")),
+            linkOf(html = "<p><a href='c2'>the second part</a></p>", baseUrl = "https://example.org/novel/c1"),
+        )
+        assertEquals(null, linkOf("<p><a href='mailto:a@b.c'>mail</a></p>"))
+    }
+
+    @Test
     fun `vertical writing is detected from the CSS`() {
         assertTrue(NovelChapterParser.parse("<div style=\"writing-mode:vertical-rl;\"><p>縦書き</p></div>").isVertical)
         assertTrue(!NovelChapterParser.parse("<p>横書き</p>").isVertical)

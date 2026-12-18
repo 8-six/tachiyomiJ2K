@@ -131,6 +131,9 @@ object NovelChapterParser {
             RegexOption.IGNORE_CASE,
         )
 
+    // A path without a scheme, such as `s2.xhtml#n1` or `../Text/s2.xhtml`; `mailto:` and other schemes stay out.
+    private val RELATIVE_LINK = Regex("""^(?![a-zA-Z][a-zA-Z0-9+.-]*:)(?!//)[^\s]+$""")
+
     private val SCENE_BREAK = Regex("""^[\s*\-_~=#◇◆●•·.o0xX✦❖※]{3,}$""")
 
     @Suppress("LongParameterList") // Every input but the HTML is optional, and callers pass the ones they have by name.
@@ -981,6 +984,10 @@ object NovelChapterParser {
                 legacy || url.toHttpUrlOrNull() != null || isRootRelative -> {
                     LinkTarget
                         .External(url)
+                }
+
+                RELATIVE_LINK.matches(href) -> {
+                    LinkTarget.Relative(href)
                 }
 
                 else -> {

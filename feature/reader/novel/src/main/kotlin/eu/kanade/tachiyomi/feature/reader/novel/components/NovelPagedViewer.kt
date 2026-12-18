@@ -158,23 +158,7 @@ private fun NovelPager(
     val currentChapter by rememberUpdatedState(chapter)
     val currentLayout by rememberUpdatedState(layout)
     val marks = rememberChapterMarks(state = state, chapter = chapter)
-    var appliedJump by remember { mutableStateOf<Long?>(null) }
-
-    // A new layout keeps the shown offset; a new jump moves to its own offset.
-    LaunchedEffect(state.jump?.id, pages) {
-        val jump = state.jump
-        val offset = if (jump == null || appliedJump == jump.id) currentState.offset else jump.offset
-
-        pagerState.scrollToPage(NovelPaginator.pageOf(pages = pages, offset = offset))
-        appliedJump = jump?.id ?: -1L
-    }
-
-    LaunchedEffect(pagerState, pages) {
-        snapshotFlow { appliedJump?.let { pagerState.settledPage } }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { index -> onPageShown(pages = pages, index = index, onEvent = currentOnEvent) }
-    }
+    PagerJumps(state = state, pages = pages, pagerState = pagerState, onEvent = onEvent)
 
     NovelPagerMotion(pagerState = pagerState, state = state, onEvent = onEvent)
 
@@ -215,6 +199,35 @@ private fun NovelPager(
                     onEvent = { event -> currentOnEvent(event) },
                 ),
         )
+    }
+}
+
+// Moves the pager to a jump's offset, keeps the shown offset on a new layout, and reports each settled page.
+@Composable
+private fun PagerJumps(
+    state: NovelReaderUiState,
+    pages: List<NovelPage>,
+    pagerState: PagerState,
+    onEvent: (NovelReaderEvent) -> Unit,
+) {
+    val currentStateValue by rememberUpdatedState(state)
+    val currentOnEventValue by rememberUpdatedState(onEvent)
+    var appliedJump by remember { mutableStateOf<Long?>(null) }
+
+    // A new layout keeps the shown offset; a new jump moves to its own offset.
+    LaunchedEffect(state.jump?.id, pages) {
+        val jump = state.jump
+        val offset = if (jump == null || appliedJump == jump.id) currentStateValue.offset else jump.offset
+
+        pagerState.scrollToPage(NovelPaginator.pageOf(pages = pages, offset = offset))
+        appliedJump = jump?.id ?: -1L
+    }
+
+    LaunchedEffect(pagerState, pages) {
+        snapshotFlow { appliedJump?.let { pagerState.settledPage } }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { index -> onPageShown(pages = pages, index = index, onEvent = currentOnEventValue) }
     }
 }
 

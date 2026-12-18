@@ -25,6 +25,9 @@ sealed interface SettingsEvent {
     /** The global update rows of the Library page. */
     sealed interface LibraryUpdate : Library
 
+    /** The rows of the Reader page; each writes the reader default that new entries start with. */
+    sealed interface Reader : SettingsEvent
+
     sealed interface Search : SettingsEvent
 
     data class StartingTabChanged(
@@ -213,6 +216,17 @@ sealed interface SettingsEvent {
     data class RefreshCoversChanged(
         val isEnabled: Boolean,
     ) : LibraryUpdate
+
+    data class ReaderToggleChanged(
+        val toggle: SettingsReaderToggle,
+        val isEnabled: Boolean,
+    ) : Reader
+
+    /** [value] is what the preference stores, or the ordinal for the rows [SettingsReaderChoice] names. */
+    data class ReaderChoiceChanged(
+        val choice: SettingsReaderChoice,
+        val value: Int,
+    ) : Reader
 
     /** Reads the categories again, as the Library page opens or comes back from Edit categories. */
     data object CategoriesRequested : SettingsEvent

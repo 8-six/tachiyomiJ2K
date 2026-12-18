@@ -20,6 +20,7 @@ internal class SettingsPreferenceBindings(
     private val preferences: Preferences,
 ) {
     private val library = SettingsLibraryBindings(preferences)
+    private val reader = SettingsReaderBindings(preferences)
 
     private val byKey: Map<String, Preference<*>> =
         with(preferences) {
@@ -53,6 +54,7 @@ internal class SettingsPreferenceBindings(
                 showChapterMissingWarnings(),
                 extensionInstaller(),
             ).plus(library.bound)
+                .plus(reader.bound)
                 .associateBy { preference -> preference.key() }
         }
 
@@ -98,6 +100,7 @@ internal class SettingsPreferenceBindings(
                 isChapterMissingWarningShown = showChapterMissingWarnings().get(),
                 extensionInstaller = extensionInstaller().get(),
                 library = library.load(),
+                reader = reader.load(),
                 isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 isBelowAndroid13 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
                 // The light theme defaults to Monet exactly where dynamic color works.
@@ -135,6 +138,8 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.Browse -> persistBrowse(event)
 
             is SettingsEvent.Library -> library.persist(event)
+
+            is SettingsEvent.Reader -> reader.persist(event)
 
             is SettingsEvent.Search,
             is SettingsEvent.RestoreDefault,

@@ -5,6 +5,7 @@ enum class SettingsSection {
     GENERAL,
     APPEARANCE,
     LIBRARY,
+    READER,
     BROWSE,
     TRACKING,
     ADVANCED,

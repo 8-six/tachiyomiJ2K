@@ -42,6 +42,7 @@ data class SettingsUiState(
     val isChapterMissingWarningShown: Boolean = true,
     val extensionInstaller: Int = EXTENSION_INSTALLER_PACKAGE_INSTALLER,
     val library: SettingsLibraryState = SettingsLibraryState(),
+    val reader: SettingsReaderState = SettingsReaderState(),
     val isShizukuDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
     val isBelowAndroid13: Boolean = false,
@@ -71,6 +72,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         is SettingsEvent.Browse -> reduceBrowse(event)
 
         is SettingsEvent.Library -> copy(library = library.reduce(event))
+
+        is SettingsEvent.Reader -> copy(reader = reader.reduce(event))
 
         is SettingsEvent.Search -> reduceSearch(event)
 

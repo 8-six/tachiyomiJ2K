@@ -73,6 +73,7 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText(string(R.string.settings_general)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_reader_summary)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_browse_summary)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_tracking)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_advanced)).performClick()
@@ -82,6 +83,7 @@ class SettingsScreenTest {
             listOf(
                 SettingsSection.GENERAL to null,
                 SettingsSection.APPEARANCE to null,
+                SettingsSection.READER to null,
                 SettingsSection.BROWSE to null,
                 SettingsSection.TRACKING to null,
                 SettingsSection.ADVANCED to null,

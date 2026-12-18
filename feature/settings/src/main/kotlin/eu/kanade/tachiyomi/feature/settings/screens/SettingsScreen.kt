@@ -78,6 +78,16 @@ fun SettingsScreen(
             )
         }
 
+        SettingsSection.READER -> {
+            SettingsReaderContent(
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
+            )
+        }
+
         SettingsSection.BROWSE -> {
             SettingsBrowseContent(
                 state = state,

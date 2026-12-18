@@ -25,21 +25,22 @@ const val BROWSE_GROUPING_TAG = "browse_grouping_action"
 const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
 const val BROWSE_EXTENSIONS_TAG = "browse_extensions_action"
 const val BROWSE_MIGRATION_TAG = "browse_migration_action"
-const val BROWSE_SETTINGS_TAG = "browse_settings_action"
 
 /**
- * The overflow at the end of the search pill: grouping, extensions, migration, local folders and settings. J2K's
- * Browse sheet keeps extensions and migration as two tabs side by side, so they stay next to each other here.
+ * The overflow at the end of the search pill: grouping, extensions, migration and local folders, then the app's
+ * [overflowItems] (J2K's incognito, Settings, Statistics, About and Help), as J2K's Browse ⋮ opens the same main
+ * menu as Library and Recents. J2K's Browse sheet keeps extensions and migration as two tabs side by side, so they
+ * stay next to each other here.
  */
 @Suppress("LongParameterList") // One callback per menu entry.
 @Composable
 internal fun BrowseOverflowMenu(
     isGroupedByRepository: Boolean,
     onGroupingClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     onLocalFoldersClick: (() -> Unit)?,
     onExtensionsClick: (() -> Unit)? = null,
     onMigrationClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val close = { isExpanded = false }
@@ -95,14 +96,7 @@ internal fun BrowseOverflowMenu(
                 )
             }
 
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.browse_settings)) },
-                onClick = {
-                    isExpanded = false
-                    onSettingsClick()
-                },
-                modifier = Modifier.testTag(BROWSE_SETTINGS_TAG),
-            )
+            overflowItems?.invoke(close)
         }
     }
 }

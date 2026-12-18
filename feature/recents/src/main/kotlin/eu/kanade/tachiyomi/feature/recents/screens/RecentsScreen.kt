@@ -68,6 +68,7 @@ fun RecentsScreen(
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     onDownloadsClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -88,6 +89,7 @@ fun RecentsScreen(
         modifier = modifier,
         onOptionsClick = { isOptionsShown = true },
         onDownloadsClick = onDownloadsClick,
+        overflowItems = overflowItems,
     )
 
     if (isOptionsShown) {
@@ -111,6 +113,7 @@ fun RecentsContent(
     modifier: Modifier = Modifier,
     onOptionsClick: (() -> Unit)? = null,
     onDownloadsClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -136,6 +139,7 @@ fun RecentsContent(
                 field = searchField,
                 scrollBehavior = topBarScroll,
                 actions = { RecentsTopBarButtons(onDownloads = onDownloadsClick, onOptions = onOptionsClick) },
+                overflowItems = overflowItems,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

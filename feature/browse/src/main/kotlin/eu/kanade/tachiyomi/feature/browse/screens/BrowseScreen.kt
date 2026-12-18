@@ -40,8 +40,8 @@ const val BROWSE_SCREEN_TAG = "browse_screen"
 const val BROWSE_FILTER_TAG = "browse_filter_action"
 
 /**
- * What leaving Browse can lead to: a source, its latest titles, the filter screen, settings, local folders, a
- * source's own settings or a global search.
+ * What leaving Browse can lead to: a source, its latest titles, the filter screen, local folders, a source's own
+ * settings, a global search or the app's main overflow (Settings among it).
  */
 @Suppress("LongParameterList") // The ViewModel and the ways out of the screen.
 @Composable
@@ -49,13 +49,13 @@ fun BrowseScreen(
     viewModel: BrowseViewModel,
     onSourceClick: (source: BrowseSource, isLatest: Boolean) -> Unit,
     onFilterClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
     onExtensionsClick: (() -> Unit)? = null,
     onMigrationClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -64,13 +64,13 @@ fun BrowseScreen(
         onEvent = viewModel::onEvent,
         onSourceClick = onSourceClick,
         onFilterClick = onFilterClick,
-        onSettingsClick = onSettingsClick,
         modifier = modifier,
         onLocalFoldersClick = onLocalFoldersClick,
         onSourceSettingsClick = onSourceSettingsClick,
         onGlobalSearch = onGlobalSearch,
         onExtensionsClick = onExtensionsClick,
         onMigrationClick = onMigrationClick,
+        overflowItems = overflowItems,
     )
 }
 
@@ -82,13 +82,13 @@ fun BrowseContent(
     onEvent: (BrowseEvent) -> Unit,
     onSourceClick: (source: BrowseSource, isLatest: Boolean) -> Unit,
     onFilterClick: () -> Unit,
-    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
     onExtensionsClick: (() -> Unit)? = null,
     onMigrationClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -126,10 +126,10 @@ fun BrowseContent(
                     BrowseOverflowMenu(
                         isGroupedByRepository = state.grouping == BrowseGrouping.REPOSITORY,
                         onGroupingClick = { onEvent(BrowseEvent.GroupingToggled) },
-                        onSettingsClick = onSettingsClick,
                         onLocalFoldersClick = onLocalFoldersClick,
                         onExtensionsClick = onExtensionsClick,
                         onMigrationClick = onMigrationClick,
+                        overflowItems = overflowItems,
                     )
                 },
             )
@@ -184,7 +184,6 @@ private fun BrowseContentPreview() {
             onEvent = {},
             onSourceClick = { _, _ -> },
             onFilterClick = {},
-            onSettingsClick = {},
         )
     }
 }

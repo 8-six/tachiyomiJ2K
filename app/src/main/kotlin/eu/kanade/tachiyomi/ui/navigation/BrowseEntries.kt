@@ -31,7 +31,6 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.add(SourceRoute(sourceId = source.id, name = source.name, isLatest = isLatest))
             },
             onFilterClick = { backStack.add(SourcesFilterRoute) },
-            onSettingsClick = { backStack.add(SettingsRoute()) },
             modifier = Modifier.fillMaxSize(),
             onLocalFoldersClick = { backStack.add(LocalFoldersRoute) },
             onSourceSettingsClick = { source ->
@@ -40,6 +39,9 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
             onExtensionsClick = { backStack.add(ExtensionsRoute) },
             onMigrationClick = { backStack.add(MigrationSourcesRoute) },
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
         )
     }
 

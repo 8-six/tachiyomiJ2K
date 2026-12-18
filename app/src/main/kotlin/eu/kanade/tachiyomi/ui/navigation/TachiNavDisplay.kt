@@ -290,6 +290,9 @@ private fun EntryProviderScope<NavKey>.shellEntries(
             },
             modifier = Modifier.fillMaxSize(),
             onDownloadsClick = { backStack.add(DownloadsRoute) },
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
         )
     }
 
@@ -304,6 +307,9 @@ private fun EntryProviderScope<NavKey>.shellEntries(
                 backStack.add(readerRoute(route = entry, chapterPath = chapterPath, kind = work.kind))
             },
             modifier = Modifier.fillMaxSize(),
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
         )
     }
 
@@ -318,6 +324,9 @@ private fun EntryProviderScope<NavKey>.shellEntries(
                 backStack.add(readerRoute(route = entry, chapterPath = chapterPath, kind = work.kind))
             },
             modifier = Modifier.fillMaxSize(),
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
         )
     }
 

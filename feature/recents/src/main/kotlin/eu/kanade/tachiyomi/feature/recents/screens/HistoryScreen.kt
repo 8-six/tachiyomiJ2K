@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 
+@Suppress("LongParameterList") // Both ViewModels, the ways out of the screen and the app's overflow.
 @Composable
 fun HistoryScreen(
     viewModel: HistoryViewModel,
@@ -53,6 +54,7 @@ fun HistoryScreen(
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -70,6 +72,7 @@ fun HistoryScreen(
         onChapterClick = onChapterClick,
         modifier = modifier,
         onOptionsClick = { isOptionsShown = true },
+        overflowItems = overflowItems,
     )
 
     if (isOptionsShown) {
@@ -92,6 +95,7 @@ fun HistoryContent(
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     onOptionsClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -109,6 +113,7 @@ fun HistoryContent(
                 field = searchField,
                 scrollBehavior = topBarScroll,
                 actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
+                overflowItems = overflowItems,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

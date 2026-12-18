@@ -159,7 +159,6 @@ class BrowseScreenshotTest {
                         onEvent = {},
                         onSourceClick = { _, _ -> },
                         onFilterClick = {},
-                        onSettingsClick = {},
                     )
                 }
             }

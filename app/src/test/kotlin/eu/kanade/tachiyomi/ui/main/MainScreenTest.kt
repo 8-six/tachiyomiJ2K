@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
+import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
@@ -389,6 +390,7 @@ class MainScreenTest {
         )
     }
 
+    @Suppress("LongMethod") // One answer per graph accessor that the main tabs reach.
     private fun createGraph(): AppGraph {
         val interfaces =
             arrayOf(
@@ -449,6 +451,10 @@ class MainScreenTest {
 
                 "getBrowseViewModel" -> {
                     testBrowseViewModel(preferences = preferences)
+                }
+
+                "getMoreViewModel" -> {
+                    MoreViewModel(preferences)
                 }
 
                 else -> {

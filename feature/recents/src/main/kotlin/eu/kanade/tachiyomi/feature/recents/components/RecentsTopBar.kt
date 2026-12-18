@@ -41,7 +41,11 @@ import eu.kanade.tachiyomi.feature.recents.R
 
 private val SearchCardShape = RoundedCornerShape(24.dp)
 
-/** The J2K Recents top bar: the big tab title that scrolls away and the floating search card. */
+/**
+ * The J2K Recents top bar: the big tab title that scrolls away and the floating search card, whose [actions] end
+ * with J2K's main overflow when the app gives its [overflowItems].
+ */
+@Suppress("LongParameterList") // The title, the search field and the card's buttons.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecentsTopBar(
@@ -50,12 +54,16 @@ internal fun RecentsTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
         TachiCollapsingTitle(title = title, scrollBehavior = scrollBehavior)
         RecentsSearchCard(
             field = field,
-            actions = actions,
+            actions = {
+                actions()
+                overflowItems?.let { items -> RecentsOverflowMenu(overflowItems = items) }
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
         )
     }

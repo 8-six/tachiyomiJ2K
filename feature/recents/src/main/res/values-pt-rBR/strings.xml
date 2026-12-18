@@ -3,6 +3,7 @@
     <string name="recents_history">Histórico</string>
     <string name="recents_search">Pesquisar recentes…</string>
     <string name="recents_search_clear">Limpar pesquisa</string>
+    <string name="recents_more_options">Mais opções</string>
     <string name="recents_kind_all">Todos</string>
     <string name="recents_kind_manga">Mangá</string>
     <string name="recents_kind_novel">Novel</string>

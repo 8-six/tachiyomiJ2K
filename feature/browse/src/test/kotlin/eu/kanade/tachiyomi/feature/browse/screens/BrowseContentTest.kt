@@ -1,6 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -26,7 +32,6 @@ import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MIGRATION_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
-import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
@@ -39,6 +44,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+private const val APP_ITEM_TAG = "app_overflow_item"
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -220,16 +227,36 @@ class BrowseContentTest {
     }
 
     @Test
-    fun `the overflow menu opens settings and hides local folders without a callback`() {
-        var isSettingsOpened = false
+    fun `the overflow menu puts the app's items after Browse's own and hides local folders without a callback`() {
+        var isAppItemClicked = false
 
-        show(loaded, onSettingsClick = { isSettingsOpened = true })
+        show(
+            loaded,
+            onMigrationClick = {},
+            overflowItems = { onDismiss ->
+                DropdownMenuItem(
+                    text = { Text("Settings") },
+                    onClick = {
+                        onDismiss()
+                        isAppItemClicked = true
+                    },
+                    modifier = Modifier.testTag(APP_ITEM_TAG),
+                )
+            },
+        )
 
         composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
         composeRule.onNodeWithTag(BROWSE_LOCAL_FOLDERS_TAG).assertDoesNotExist()
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
 
-        assertTrue(isSettingsOpened)
+        val migrationTop = composeRule.onNodeWithTag(BROWSE_MIGRATION_TAG).getUnclippedBoundsInRoot().top
+        val appItemTop = composeRule.onNodeWithTag(APP_ITEM_TAG).getUnclippedBoundsInRoot().top
+
+        assertTrue(appItemTop > migrationTop)
+
+        composeRule.onNodeWithTag(APP_ITEM_TAG).performClick()
+
+        assertTrue(isAppItemClicked)
+        composeRule.onNodeWithTag(APP_ITEM_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -300,11 +327,11 @@ class BrowseContentTest {
         onEvent: (BrowseEvent) -> Unit = {},
         onSourceClick: (BrowseSource, Boolean) -> Unit = { _, _ -> },
         onFilterClick: () -> Unit = {},
-        onSettingsClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
         onExtensionsClick: (() -> Unit)? = null,
         onMigrationClick: (() -> Unit)? = null,
+        overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -313,11 +340,11 @@ class BrowseContentTest {
                     onEvent = onEvent,
                     onSourceClick = onSourceClick,
                     onFilterClick = onFilterClick,
-                    onSettingsClick = onSettingsClick,
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
                     onExtensionsClick = onExtensionsClick,
                     onMigrationClick = onMigrationClick,
+                    overflowItems = overflowItems,
                 )
             }
         }

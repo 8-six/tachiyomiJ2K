@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.recents.state.UpdatesViewModel
 import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 
+@Suppress("LongParameterList") // Both ViewModels, the ways out of the screen and the app's overflow.
 @Composable
 fun UpdatesScreen(
     viewModel: UpdatesViewModel,
@@ -57,6 +58,7 @@ fun UpdatesScreen(
     onWorkClick: (WorkKey) -> Unit,
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -74,6 +76,7 @@ fun UpdatesScreen(
         onChapterClick = onChapterClick,
         modifier = modifier,
         onOptionsClick = { isOptionsShown = true },
+        overflowItems = overflowItems,
     )
 
     if (isOptionsShown) {
@@ -96,6 +99,7 @@ fun UpdatesContent(
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     onOptionsClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -121,6 +125,7 @@ fun UpdatesContent(
                     )
                     onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) }
                 },
+                overflowItems = overflowItems,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

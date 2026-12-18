@@ -29,7 +29,6 @@ import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
-import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.downloads.DownloadsGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
@@ -49,6 +48,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionSearch
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.more.MoreGraph
+import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
 import eu.kanade.tachiyomi.feature.recents.SystemRecentsClock
@@ -87,7 +87,7 @@ internal fun string(
 /** Opens Settings from the Browse overflow menu. */
 internal fun SemanticsNodeInteractionsProvider.openSettingsFromBrowse() {
     onNodeWithTag(BROWSE_MORE_TAG).performClick()
-    onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+    onNodeWithTag(MORE_MENU_SETTINGS_TAG).performClick()
 }
 
 internal fun withDatabase(block: (TachiDatabase) -> Unit) {

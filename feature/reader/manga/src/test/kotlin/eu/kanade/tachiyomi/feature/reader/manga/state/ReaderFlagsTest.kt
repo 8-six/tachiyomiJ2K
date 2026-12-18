@@ -28,8 +28,17 @@ class ReaderFlagsTest {
 
     @Test
     fun `settings read J2K's defaults`() {
-        // J2K's default bottom buttons are all shortcuts this reader does not have yet.
-        assertEquals(MangaReaderSettings(), MangaReaderSettings.read(testPreferences()))
+        val settings = MangaReaderSettings.read(testPreferences())
+
+        assertEquals(MangaReaderSettings(), settings)
+        // J2K's chapter list button has no shortcut here, so its default leaves WebView, the strip crop and layout.
+        assertEquals(
+            listOf(ReaderBottomButton.WEBVIEW, ReaderBottomButton.CROP_BORDERS_WEBTOON, ReaderBottomButton.PAGE_LAYOUT),
+            settings.bottomButtons,
+        )
+        assertEquals(setOf(ReadingMode.WEBTOON, ReadingMode.CONTINUOUS_VERTICAL), settings.verticalSeekbarModes)
+        assertEquals(65, settings.verticalSeekbarHeightPercent)
+        assertEquals(false, settings.isVerticalSeekbarDockedLeft)
     }
 
     @Test
@@ -48,6 +57,35 @@ class ReaderFlagsTest {
         assertEquals(true, settings.isVolumeKeysEnabled)
         assertEquals(ReaderBackground.BLACK, settings.background)
         assertEquals(10, settings.webtoonSidePadding)
-        assertEquals(listOf(ReaderBottomButton.ROTATION), settings.bottomButtons)
+        assertEquals(listOf(ReaderBottomButton.WEBVIEW, ReaderBottomButton.ROTATION), settings.bottomButtons)
+    }
+
+    @Test
+    fun `the vertical bar follows j2k's modes, side and height`() {
+        val preferences = testPreferences()
+
+        preferences.readerVerticalSeekbarModes().set(setOf("1", "9", "x"))
+        preferences.readerVerticalSeekbarDockLeft().set(true)
+        preferences.readerVerticalSeekbarHeightPercent().set(80)
+
+        val settings = MangaReaderSettings.read(preferences)
+
+        assertEquals(setOf(ReadingMode.LEFT_TO_RIGHT), settings.verticalSeekbarModes)
+        assertEquals(true, settings.isVerticalSeekbarDockedLeft)
+        assertEquals(80, settings.verticalSeekbarHeightPercent)
+    }
+
+    @Test
+    fun `each bottom button shows only in the viewers j2k shows it in`() {
+        val paged = ReadingMode.RIGHT_TO_LEFT
+        val strip = ReadingMode.WEBTOON
+
+        assertEquals(true, ReaderBottomButton.CROP_BORDERS_PAGED.isShownIn(paged))
+        assertEquals(false, ReaderBottomButton.CROP_BORDERS_PAGED.isShownIn(strip))
+        assertEquals(true, ReaderBottomButton.CROP_BORDERS_WEBTOON.isShownIn(strip))
+        assertEquals(false, ReaderBottomButton.CROP_BORDERS_WEBTOON.isShownIn(paged))
+        assertEquals(false, ReaderBottomButton.PAGE_LAYOUT.isShownIn(strip))
+        assertEquals(true, ReaderBottomButton.WEBVIEW.isShownIn(strip))
+        assertEquals(true, ReaderBottomButton.ROTATION.isShownIn(paged))
     }
 }

@@ -20,7 +20,9 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_PAGER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_STRIP_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.components.MANGA_READER_VERTICAL_BAR_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.state.ChapterTransition
+import eu.kanade.tachiyomi.feature.reader.manga.state.ImageSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
@@ -78,6 +80,15 @@ class MangaReaderContentTest {
                     background = ReaderBackground.BLACK,
                     bottomButtons = listOf(ReaderBottomButton.READING_MODE, ReaderBottomButton.ROTATION),
                 ),
+        )
+
+    // A long strip with J2K's default buttons and its vertical bar.
+    private val strip =
+        loaded.copy(
+            pages = List(24) { page -> "${page + 1}" },
+            currentPage = 6,
+            viewerFlags = ReadingMode.WEBTOON.flagValue,
+            settings = MangaReaderSettings(background = ReaderBackground.BLACK),
         )
 
     private val transition =
@@ -166,10 +177,56 @@ class MangaReaderContentTest {
         val events = mutableListOf<MangaReaderEvent>()
         val sixPages = loaded.copy(pages = List(6) { page -> "${page + 1}" }, currentPage = 2)
 
-        show(sixPages.copy(viewerFlags = ReadingMode.WEBTOON.flagValue), onEvent = { events += it })
+        val noVerticalBar = sixPages.settings.copy(verticalSeekbarModes = emptySet())
+
+        show(
+            sixPages.copy(viewerFlags = ReadingMode.WEBTOON.flagValue, settings = noVerticalBar),
+            onEvent = { events += it },
+        )
         composeRule.onNodeWithTag(MANGA_READER_SLIDER_TAG).performTouchInput { swipe(start = center, end = centerLeft) }
 
         assertEquals(MangaReaderEvent.PageSelected(0), events.filterIsInstance<MangaReaderEvent.PageSelected>().last())
+    }
+
+    @Test
+    fun theLongStripUsesJ2ksVerticalBarAndDraggingDownGoesForward() {
+        val events = mutableListOf<MangaReaderEvent>()
+        val sixPages = loaded.copy(pages = List(6) { page -> "${page + 1}" }, currentPage = 2)
+
+        show(sixPages.copy(viewerFlags = ReadingMode.WEBTOON.flagValue), onEvent = { events += it })
+        composeRule.onNodeWithTag(MANGA_READER_VERTICAL_BAR_TAG).assertExists()
+        composeRule.onNodeWithTag(MANGA_READER_SLIDER_TAG).performTouchInput {
+            swipe(start = center, end = bottomCenter)
+        }
+
+        assertEquals(MangaReaderEvent.PageSelected(5), events.filterIsInstance<MangaReaderEvent.PageSelected>().last())
+    }
+
+    @Test
+    fun thePagersKeepTheHorizontalBar() {
+        show(loaded.copy(viewerFlags = ReadingMode.RIGHT_TO_LEFT.flagValue))
+
+        composeRule.onNodeWithTag(MANGA_READER_VERTICAL_BAR_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(MANGA_READER_SLIDER_TAG).assertExists()
+    }
+
+    @Test
+    fun theCropShortcutCropsThePagedViewer() {
+        val events = mutableListOf<MangaReaderEvent>()
+        val buttons =
+            loaded.settings.copy(
+                bottomButtons = listOf(ReaderBottomButton.WEBVIEW, ReaderBottomButton.CROP_BORDERS_PAGED),
+            )
+
+        show(
+            loaded.copy(viewerFlags = ReadingMode.RIGHT_TO_LEFT.flagValue, settings = buttons),
+            onEvent = { events += it },
+        )
+        // No WebView to open, so its button stays out of the bar.
+        composeRule.onNodeWithContentDescription("Open in WebView").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Crop borders").performClick()
+
+        assertTrue(MangaReaderEvent.ImageSettingChanged(ImageSettingChange.BordersCropped(true)) in events)
     }
 
     @Test
@@ -272,6 +329,33 @@ class MangaReaderContentTest {
     }
 
     @Test
+    fun mangaReaderVerticalBarLight() {
+        show(strip, onOpenInWebView = {})
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun mangaReaderVerticalBarDark() {
+        show(strip.copy(settings = strip.settings.copy(isVerticalSeekbarDockedLeft = true)), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun mangaReaderVerticalBarFontScale() {
+        show(strip, onOpenInWebView = {})
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaReaderVerticalBarPortuguese() {
+        show(strip, onOpenInWebView = {})
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun mangaReaderLight() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
@@ -348,10 +432,11 @@ class MangaReaderContentTest {
         darkTheme: Boolean = false,
         onEvent: (MangaReaderEvent) -> Unit = {},
         onBack: () -> Unit = {},
+        onOpenInWebView: (() -> Unit)? = null,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                MangaReaderContent(state = state, onEvent = onEvent, onBack = onBack)
+                MangaReaderContent(state = state, onEvent = onEvent, onBack = onBack, onOpenInWebView = onOpenInWebView)
             }
         }
     }

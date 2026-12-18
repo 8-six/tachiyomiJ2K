@@ -11,6 +11,13 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 private const val DEFAULT_AUTO_SCROLL_SPEED = 5
 private const val DEFAULT_AUTO_FLIP_SECONDS = 5
 private const val DEFAULT_FLASH_MILLIS = 100
+private const val DEFAULT_VERTICAL_SEEKBAR_HEIGHT_PERCENT = 65
+
+// J2K's defaults: the chapter list button ("vc") has no counterpart here.
+private val DEFAULT_BOTTOM_BUTTONS =
+    listOf(ReaderBottomButton.WEBVIEW, ReaderBottomButton.CROP_BORDERS_WEBTOON, ReaderBottomButton.PAGE_LAYOUT)
+
+private val DEFAULT_VERTICAL_SEEKBAR_MODES = setOf(ReadingMode.WEBTOON, ReadingMode.CONTINUOUS_VERTICAL)
 
 /** J2K's `webtoon_page_layout` value for splitting wide pages; 0 keeps them whole. */
 internal const val WEBTOON_SPLIT_PAGES = 1
@@ -30,7 +37,12 @@ data class MangaReaderSettings(
     val isFullscreen: Boolean = true,
     val isKeepScreenOn: Boolean = true,
     val isPageTransitionAnimated: Boolean = true,
-    val bottomButtons: List<ReaderBottomButton> = emptyList(),
+    val bottomButtons: List<ReaderBottomButton> = DEFAULT_BOTTOM_BUTTONS,
+    /** `reader_vertical_seekbar_modes`: the reading modes whose page seekbar runs down the side of the screen. */
+    val verticalSeekbarModes: Set<ReadingMode> = DEFAULT_VERTICAL_SEEKBAR_MODES,
+    val isVerticalSeekbarDockedLeft: Boolean = false,
+    /** The vertical bar's share of the height between the top and bottom bars. */
+    val verticalSeekbarHeightPercent: Int = DEFAULT_VERTICAL_SEEKBAR_HEIGHT_PERCENT,
     val hideThreshold: Int = PreferenceValues.ReaderHideThreshold.LOW.threshold,
     val webtoonSidePadding: Int = 0,
     val webtoonPageGap: Int = 0,
@@ -89,6 +101,9 @@ data class MangaReaderSettings(
                 isKeepScreenOn = preferences.keepScreenOn().get(),
                 isPageTransitionAnimated = preferences.pageTransitions().get(),
                 bottomButtons = ReaderBottomButton.fromPreference(preferences.readerBottomButtons().get()),
+                verticalSeekbarModes = verticalSeekbarModes(preferences.readerVerticalSeekbarModes().get()),
+                isVerticalSeekbarDockedLeft = preferences.readerVerticalSeekbarDockLeft().get(),
+                verticalSeekbarHeightPercent = preferences.readerVerticalSeekbarHeightPercent().get(),
                 hideThreshold = preferences.webtoonReaderHideThreshold().get().threshold,
                 webtoonSidePadding = preferences.webtoonSidePadding().get(),
                 webtoonPageGap = preferences.webtoonPageGap().get(),
@@ -128,5 +143,9 @@ data class MangaReaderSettings(
                 flashColor = preferences.flashColor().get(),
                 isLongTapEnabled = preferences.readWithLongTap().get(),
             )
+
+        // J2K stores the modes as ReadingModeType flags in strings.
+        private fun verticalSeekbarModes(stored: Set<String>): Set<ReadingMode> =
+            stored.mapNotNull { value -> value.toIntOrNull()?.let(ReadingMode::fromFlag) }.toSet()
     }
 }

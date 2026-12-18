@@ -63,6 +63,10 @@ data class MangaReaderUiState(
                 )
             }
 
+    /** Whether `reader_vertical_seekbar_modes` puts the page seekbar down the side in the shown reading mode. */
+    val isVerticalSeekbar: Boolean
+        get() = readingMode in settings.verticalSeekbarModes
+
     /** J2K's long strip with gaps crops with the paged preference, the gapless strips with their own. */
     val isStripBorderCropped: Boolean
         get() =

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -29,8 +30,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,9 +48,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -62,11 +68,14 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffec
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
+import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
+import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.pageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -175,7 +184,13 @@ fun MangaReaderContent(
 
         ReaderFlashOverlay(flash = state.flash)
 
-        ReaderChrome(state = state, isVisible = isChromeVisible, onEvent = onEvent, onBack = onBack)
+        ReaderChrome(
+            state = state,
+            isVisible = isChromeVisible,
+            onEvent = onEvent,
+            onBack = onBack,
+            onOpenInWebView = onOpenInWebView,
+        )
 
         if (state.isSettingsSheetVisible) {
             ReaderSettingsSheet(
@@ -230,13 +245,26 @@ private fun BoxScope.ReaderChrome(
     isVisible: Boolean,
     onEvent: (MangaReaderEvent) -> Unit,
     onBack: () -> Unit,
+    onOpenInWebView: (() -> Unit)?,
 ) {
     val isPageNumberVisible =
         !isVisible && state.settings.isPageNumberShown && state.pages.isNotEmpty() && state.shownTransition == null
+    val density = LocalDensity.current
+    var topBarHeight by remember { mutableIntStateOf(0) }
+    var bottomBarHeight by remember { mutableIntStateOf(0) }
+    // The space J2K gives the vertical bar: between the toolbar and the bottom bar, less a small gap.
+    val barSpace =
+        with(density) { (LocalWindowInfo.current.containerSize.height - topBarHeight - bottomBarHeight).toDp() } -
+            LocalTachiSpacing.current.medium
+    val isVerticalBar = state.isVerticalSeekbar && barSpace > VERTICAL_BAR_MIN_SPACE
 
     AnimatedVisibility(
         visible = isVisible,
-        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        modifier =
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .onSizeChanged { size -> topBarHeight = size.height },
         enter = slideInVertically { height -> -height } + fadeIn(),
         exit = slideOutVertically { height -> -height } + fadeOut(),
     ) {
@@ -245,12 +273,29 @@ private fun BoxScope.ReaderChrome(
 
     AnimatedVisibility(
         visible = isVisible,
-        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+        modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .onSizeChanged { size -> bottomBarHeight = size.height },
         enter = slideInVertically { height -> height } + fadeIn(),
         exit = slideOutVertically { height -> height } + fadeOut(),
     ) {
-        MangaReaderBottomBar(state = state, onEvent = onEvent)
+        MangaReaderBottomBar(
+            state = state,
+            onEvent = onEvent,
+            isPageSeekShown = !isVerticalBar,
+            onOpenInWebView = onOpenInWebView,
+        )
     }
+
+    VerticalBarSlot(
+        state = state,
+        isVisible = isVisible && isVerticalBar,
+        bottomBarHeight = with(density) { bottomBarHeight.toDp() },
+        space = barSpace,
+        onEvent = onEvent,
+    )
 
     if (isPageNumberVisible) {
         PageNumberLabel(
@@ -261,6 +306,32 @@ private fun BoxScope.ReaderChrome(
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(LocalTachiSpacing.current.small),
         )
+    }
+}
+
+// J2K's vertical seekbar, on the side the settings pick, just above the bottom bar.
+@Composable
+private fun BoxScope.VerticalBarSlot(
+    state: MangaReaderUiState,
+    isVisible: Boolean,
+    bottomBarHeight: Dp,
+    space: Dp,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier =
+            Modifier
+                .align(if (state.settings.isVerticalSeekbarDockedLeft) Alignment.BottomStart else Alignment.BottomEnd)
+                .padding(bottom = bottomBarHeight + spacing.small)
+                .padding(horizontal = spacing.small)
+                .height(verticalBarHeight(space = space, percent = state.settings.verticalSeekbarHeightPercent)),
+        enter = fadeIn(),
+        exit = fadeOut(),
+    ) {
+        VerticalPageBar(state = state, onEvent = onEvent)
     }
 }
 

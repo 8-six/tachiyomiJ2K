@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.library.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -49,10 +48,10 @@ import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryHopper
+import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
-import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
@@ -72,7 +71,9 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 // The system picker does not know the .tachibk type, so every file is offered.
@@ -93,6 +94,7 @@ fun LibraryScreen(
     onEditCategories: (MediaKind) -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
+    reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -123,10 +125,11 @@ fun LibraryScreen(
         onBrowseClick = onBrowseClick,
         modifier = modifier,
         overflowItems = overflowItems,
+        reselectEvents = reselectEvents,
     )
 }
 
-@Suppress("LongParameterList") // State, events and the three navigation callbacks are stable inputs.
+@Suppress("LongParameterList", "LongMethod") // The Scaffold slots and the navigation callbacks are stable inputs.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryContent(
@@ -137,7 +140,11 @@ fun LibraryContent(
     modifier: Modifier = Modifier,
     onBrowseClick: () -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
+    reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
+    var drawer by rememberLibraryDrawerStage(reselectEvents)
+    var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
+
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
 
@@ -166,39 +173,45 @@ fun LibraryContent(
                 onEvent = onEvent,
                 onImportClick = onImportClick,
                 overflowItems = overflowItems,
+                onFilterClick = { drawer = drawer.toggledExpanded() },
+                isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
             )
         },
         snackbarHost = { SnackbarHost(moves.host) },
         floatingActionButton = {
-            hopper?.let { sections ->
+            hopper?.takeIf { drawer == LibraryDrawerStage.HIDDEN }?.let { sections ->
                 LibraryHopperSlot(sections = sections, scroller = scroller, scrollBehavior = hopperScroll)
             }
         },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            LibraryImportStatusBar(
-                status = state.importStatus,
-                onDismiss = { onEvent(LibraryEvent.ImportStatusDismissed) },
-            )
-
-            Box(modifier = Modifier.weight(1f)) {
-                LibraryBody(
-                    state = state,
-                    model = model,
-                    scroller = scroller,
-                    bottomPadding = if (hopper != null) HopperClearance else GridEdge,
-                    onEvent = moves.onEvent,
+        LibraryScreenBody(
+            state = state,
+            model = model,
+            scroller = scroller,
+            searchField = searchField,
+            pullState = pullState,
+            bottomPadding = if (hopper != null) HopperClearance else GridEdge,
+            callbacks =
+                LibraryBodyCallbacks(
+                    onEvent = onEvent,
+                    onMoveEvent = moves.onEvent,
                     onEntryClick = onEntryClick,
                     onBrowseClick = onBrowseClick,
                     onSortClick = sortSheet::open,
-                    searchField = searchField,
-                )
-
-                LibraryPullIndicator(state = pullState, modifier = Modifier.align(Alignment.TopCenter))
-            }
-        }
+                    onStageChange = { stage -> drawer = stage },
+                    onSheetChange = { sheet -> shownSheet = sheet },
+                ),
+            drawer = drawer,
+            modifier = Modifier.padding(padding).fillMaxSize(),
+        )
     }
 
+    LibrarySheetHost(
+        sheet = shownSheet,
+        state = state,
+        onEvent = onEvent,
+        onSheetChange = { sheet -> shownSheet = sheet },
+    )
     LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)
 }
@@ -215,9 +228,9 @@ private fun LibraryScreenTopBar(
     onEvent: (LibraryEvent) -> Unit,
     onImportClick: () -> Unit,
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
+    onFilterClick: () -> Unit,
+    isFilterActive: Boolean,
 ) {
-    var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
-
     LibraryTopBar(
         title = stringResource(state.selectedKind.libraryTitle()),
         search =
@@ -233,7 +246,7 @@ private fun LibraryScreenTopBar(
         isLargeToolbar = isLargeToolbar,
         selectionBar = state.librarySelectionBar(onEvent),
         actions = {
-            LibraryFilterButton(isActive = state.filter.isActive, onClick = { shownSheet = LibrarySheet.FILTER })
+            LibraryFilterButton(isActive = isFilterActive, onClick = onFilterClick)
             LibraryOverflowMenu(
                 isImportEnabled = state.importStatus != LibraryImportStatus.Running,
                 onImportClick = onImportClick,
@@ -241,8 +254,6 @@ private fun LibraryScreenTopBar(
             )
         },
     )
-
-    LibrarySheetHost(sheet = shownSheet, state = state, onEvent = onEvent) { sheet -> shownSheet = sheet }
 }
 
 @Composable
@@ -330,7 +341,7 @@ private fun MediaKind.libraryTitle(): Int =
 
 @Suppress("LongParameterList") // State, the grid model and the callbacks the body needs.
 @Composable
-private fun LibraryBody(
+internal fun LibraryBody(
     state: LibraryUiState,
     model: LibraryGridModel,
     scroller: LibraryScroller,

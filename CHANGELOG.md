@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library has the J2K filter drawer above the navigation bar: it peeks as one row of filter
+  chips and expands to group by, fold all and display options. Tapping the current page's navigation
+  icon steps it, and the toolbar filter button opens it.
 - Statistics has detailed views by series type, status, score, length, language, source, tracker,
   category, tag, start year and reading time, with a chart, row search, ranks and percentages, J2K
   filter chips with clear all, and weeks that follow the locale with day and week steps and a date

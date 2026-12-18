@@ -87,13 +87,8 @@ fun TachiNavDisplay(
 
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
-    val handleDestinationSelect: (MainDestination) -> Unit = { destination ->
-        selectDestination(
-            backStack = backStack,
-            currentDestination = currentDestination,
-            destination = destination,
-        )
-    }
+    val reselectEvents = rememberReselectEvents()
+    val handleDestinationSelect = destinationSelectHandler(backStack, currentDestination, reselectEvents)
 
     val handleBack: () -> Unit = {
         navigateBack(
@@ -131,6 +126,7 @@ fun TachiNavDisplay(
                         onBack = handleBack,
                         onImportLegacy = onImportLegacy,
                         libraryReloadEvents = libraryReloadEvents,
+                        libraryReselectEvents = reselectEvents,
                         onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                     )
                 },
@@ -158,7 +154,7 @@ private fun NovelFallbackEffect(
     }
 }
 
-private fun selectDestination(
+internal fun selectDestination(
     backStack: NavBackStack<NavKey>,
     currentDestination: MainDestination?,
     destination: MainDestination,
@@ -215,12 +211,14 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
     libraryReloadEvents: Flow<Unit>,
+    libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
 ) {
     libraryEntry(
         graph = graph,
         backStack = backStack,
         libraryReloadEvents = libraryReloadEvents,
+        libraryReselectEvents = libraryReselectEvents,
         onBrowseClick = onBrowseClick,
     )
     shellEntries(
@@ -236,6 +234,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     libraryReloadEvents: Flow<Unit>,
+    libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
 ) {
     entry<LibraryRoute> { route ->
@@ -261,6 +260,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
+            reselectEvents = libraryReselectEvents,
         )
     }
 

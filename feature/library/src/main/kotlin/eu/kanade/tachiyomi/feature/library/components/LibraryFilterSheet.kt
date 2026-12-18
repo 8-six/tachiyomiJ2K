@@ -195,7 +195,7 @@ internal fun LibraryUiState.filterSheetState(): LibraryFilterSheetState =
     )
 
 @Composable
-private fun LibraryFilterGroup.labels(): LibraryFilterLabels =
+internal fun LibraryFilterGroup.labels(): LibraryFilterLabels =
     when (this) {
         LibraryFilterGroup.UNREAD_PROGRESS -> {
             filterLabels(first = R.string.library_filter_not_started, second = R.string.library_filter_in_progress)

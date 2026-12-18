@@ -38,7 +38,7 @@ import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_SHEET_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_DRAWER_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_HISTORY_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_SHEET_TAG
@@ -50,6 +50,9 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibraryLoadError
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -258,12 +261,12 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `the filter button opens the filter sheet`() {
+    fun `the filter button opens the filter drawer`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Filter").performClick()
-        composeRule.onNodeWithTag(LIBRARY_FILTER_SHEET_TAG).assertExists()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
         composeRule.onNodeWithText("Unread").performClick()
         composeRule.onNodeWithText("Collapse all categories").performClick()
 
@@ -272,7 +275,28 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `group by swaps the filter sheet for the grouping sheet`() {
+    fun `tapping the current page icon steps the filter drawer`() {
+        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+        show(loaded, reselectEvents = reselects)
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
+
+        reselects.tryEmit(Unit)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
+        composeRule.onNodeWithText("Display options").assertDoesNotExist()
+
+        reselects.tryEmit(Unit)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Display options").assertExists()
+
+        reselects.tryEmit(Unit)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `group by swaps the filter drawer for the grouping sheet`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
@@ -280,7 +304,7 @@ class LibraryContentTest {
         composeRule.onNodeWithText("Group library by…").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(LIBRARY_FILTER_SHEET_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(LIBRARY_GROUPING_SHEET_TAG).assertExists()
         composeRule.onNodeWithText("Tag").performClick()
         composeRule.waitForIdle()
@@ -290,7 +314,7 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `display options swap the filter sheet for the display sheet`() {
+    fun `display options swap the filter drawer for the display sheet`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
@@ -298,7 +322,7 @@ class LibraryContentTest {
         composeRule.onNodeWithText("Display options").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(LIBRARY_FILTER_SHEET_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
         composeRule.onNodeWithText("List").performClick()
 
@@ -437,6 +461,7 @@ class LibraryContentTest {
         onEvent: (LibraryEvent) -> Unit = {},
         onEntryClick: (WorkKey) -> Unit = {},
         onBrowseClick: () -> Unit = {},
+        reselectEvents: Flow<Unit> = emptyFlow(),
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -452,6 +477,7 @@ class LibraryContentTest {
                         onEntryClick = onEntryClick,
                         onImportClick = {},
                         onBrowseClick = onBrowseClick,
+                        reselectEvents = reselectEvents,
                     )
                 }
             }

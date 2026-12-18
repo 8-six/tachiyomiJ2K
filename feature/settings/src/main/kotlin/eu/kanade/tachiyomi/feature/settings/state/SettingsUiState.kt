@@ -67,6 +67,10 @@ data class SettingsUiState(
     // Below Android 12 only Shizuku and private installs update extensions without a prompt, as J2K explains there.
     val isSilentInstallNoteVisible: Boolean
         get() = isBelowAndroid12 && extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
+
+    // J2K's canAutoInstallUpdates: the package installer updates without a prompt only from Android 12.
+    val isAutoUpdateAvailable: Boolean
+        get() = !isBelowAndroid12 || extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
 }
 
 // One flat branch per event family; each family reduces in its own function.
@@ -104,6 +108,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         SettingsEvent.CategoriesRequested,
         SettingsEvent.EditCategories,
         SettingsEvent.DownloadLocationRequested,
+        SettingsEvent.StorageUsageRequested,
+        SettingsEvent.DownloadUsageRequested,
         SettingsEvent.ExtensionReposRequested,
         SettingsEvent.FindDuplicatesRequested,
         -> this

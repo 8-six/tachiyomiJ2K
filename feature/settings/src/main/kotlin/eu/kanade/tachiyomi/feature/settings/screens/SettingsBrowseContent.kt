@@ -120,8 +120,8 @@ private fun ExtensionsSection(
                 ?.let { count -> pluralStringResource(R.plurals.extension_store_count, count, count) },
     )
 
-    // J2K offers automatic updates only while it checks for them.
-    if (state.browse.isOn(SettingsBrowseToggle.CHECK_EXTENSION_UPDATES)) {
+    // J2K offers automatic updates only while it checks for them and the installer can update without a prompt.
+    if (state.browse.isOn(SettingsBrowseToggle.CHECK_EXTENSION_UPDATES) && state.isAutoUpdateAvailable) {
         SettingsChoiceRow(
             item = SettingsBrowseItems.autoUpdateExtensions,
             choice =

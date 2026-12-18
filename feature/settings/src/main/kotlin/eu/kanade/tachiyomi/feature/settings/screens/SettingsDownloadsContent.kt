@@ -14,7 +14,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdates
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdatesRow
@@ -38,7 +37,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 import eu.kanade.tachiyomi.feature.settings.state.value
 
-/** J2K's Settings > Downloads, without the storage usage and concurrency rows (see the download storage page). */
+/** J2K's Settings > Downloads; the location and storage usage rows open the download storage page. */
 @Composable
 fun SettingsDownloadsContent(
     state: SettingsUiState,
@@ -51,9 +50,11 @@ fun SettingsDownloadsContent(
     val downloads = state.downloads
     val library = state.library
 
-    // The category rows list the categories, which can change in Edit categories while this page is away.
+    // The category rows list the categories, which can change in Edit categories while this page is away, and the
+    // storage page can delete downloads.
     LifecycleResumeEffect(onEvent) {
         onEvent(SettingsEvent.CategoriesRequested)
+        onEvent(SettingsEvent.DownloadUsageRequested)
 
         onPauseOrDispose {}
     }
@@ -69,30 +70,7 @@ fun SettingsDownloadsContent(
                     .padding(padding)
                     .verticalScroll(rememberScrollState()),
         ) {
-            SettingsActionRow(
-                item = SettingsDownloadItems.location,
-                onClick = { onEvent(SettingsEvent.DownloadLocationRequested) },
-                marks = marks,
-                summary = downloads.location,
-            )
-            ToggleRow(
-                toggle = SettingsDownloadToggle.ONLY_OVER_WIFI,
-                downloads = downloads,
-                onEvent = onEvent,
-                marks = marks,
-            )
-            ToggleRow(
-                toggle = SettingsDownloadToggle.SAVE_AS_CBZ,
-                downloads = downloads,
-                onEvent = onEvent,
-                marks = marks,
-            )
-            ToggleRow(
-                toggle = SettingsDownloadToggle.SPLIT_TALL_IMAGES,
-                downloads = downloads,
-                onEvent = onEvent,
-                marks = marks,
-            )
+            DownloadStorageRows(downloads = downloads, onEvent = onEvent, marks = marks)
             RemoveSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)
             DownloadNewSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)
             DownloadAheadSection(downloads = downloads, onEvent = onEvent, marks = marks)
@@ -134,7 +112,7 @@ private fun RemoveSection(
     marks: SettingsMarks,
 ) {
     SettingsCategory(titleRes = R.string.remove_after_read)
-    ToggleRow(
+    DownloadToggleRow(
         toggle = SettingsDownloadToggle.REMOVE_WHEN_MARKED_READ,
         downloads = downloads,
         onEvent = onEvent,
@@ -185,7 +163,7 @@ private fun RemoveSection(
         )
     }
 
-    ToggleRow(
+    DownloadToggleRow(
         toggle = SettingsDownloadToggle.REMOVE_BOOKMARKED,
         downloads = downloads,
         onEvent = onEvent,
@@ -201,7 +179,12 @@ private fun DownloadNewSection(
     marks: SettingsMarks,
 ) {
     SettingsCategory(titleRes = R.string.download_new_chapters)
-    ToggleRow(toggle = SettingsDownloadToggle.DOWNLOAD_NEW, downloads = downloads, onEvent = onEvent, marks = marks)
+    DownloadToggleRow(
+        toggle = SettingsDownloadToggle.DOWNLOAD_NEW,
+        downloads = downloads,
+        onEvent = onEvent,
+        marks = marks,
+    )
 
     if (downloads.isOn(SettingsDownloadToggle.DOWNLOAD_NEW)) {
         SettingsCategoryUpdatesRow(
@@ -246,7 +229,7 @@ private fun DownloadAheadSection(
 }
 
 @Composable
-private fun ToggleRow(
+internal fun DownloadToggleRow(
     toggle: SettingsDownloadToggle,
     downloads: SettingsDownloadState,
     onEvent: (SettingsEvent) -> Unit,
@@ -300,6 +283,7 @@ private fun SettingsDownloadsPreview() {
                         SettingsDownloadState(
                             toggles = mapOf(SettingsDownloadToggle.DOWNLOAD_NEW to true),
                             location = "primary:TachiyomiJ2K/downloads",
+                            usedBytes = 734_003_200L,
                         ),
                     library =
                         SettingsLibraryState(categories = listOf(SettingsLibraryCategory(id = 1, name = "Reading"))),

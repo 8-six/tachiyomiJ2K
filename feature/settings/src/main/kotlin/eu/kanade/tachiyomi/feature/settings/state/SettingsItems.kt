@@ -343,6 +343,7 @@ object SettingsItems {
             findDuplicates.key,
             importLegacy.key,
             SettingsDownloadItems.location.key,
+            SettingsDownloadItems.storageUsage.key,
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
             SettingsBrowseItems.clearSearchHistory.key,

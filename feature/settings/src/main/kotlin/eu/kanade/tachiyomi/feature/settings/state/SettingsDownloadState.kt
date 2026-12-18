@@ -15,6 +15,8 @@ data class SettingsDownloadState(
     val removeExcludedCategories: Set<String> = emptySet(),
     val downloadNewCategories: Set<String> = emptySet(),
     val downloadNewCategoriesExcluded: Set<String> = emptySet(),
+    /** The bytes the downloads use, as the storage page totals them; null until the page has sized the folder. */
+    val usedBytes: Long? = null,
 )
 
 fun SettingsDownloadState.isOn(toggle: SettingsDownloadToggle): Boolean = toggles[toggle] ?: toggle.isOnByDefault

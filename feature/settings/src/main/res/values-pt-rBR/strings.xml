@@ -299,7 +299,24 @@
     <string name="settings_downloads_summary">Pasta, downloads automáticos, exclusão</string>
     <string name="downloads">Downloads</string>
     <string name="download_location">Pasta de download</string>
+    <string name="storage_usage">Uso de armazenamento</string>
+    <string name="storage_usage_summary">Veja quanto espaço os downloads de cada fonte ocupam e exclua-os</string>
+    <string name="storage_usage_total">Downloads: %1$s</string>
     <string name="only_download_over_wifi">Fazer download apenas via Wi-Fi</string>
+    <string name="concurrent_source_downloads">Downloads simultâneos de fontes</string>
+    <string name="concurrent_source_downloads_summary">Fontes baixando ao mesmo tempo</string>
+    <string name="concurrent_page_downloads">Downloads simultâneos de páginas</string>
+    <string name="concurrent_page_downloads_summary">Páginas baixadas ao mesmo tempo por fonte</string>
+    <plurals name="num_sources">
+        <item quantity="one">%1$d fonte</item>
+        <item quantity="many">%1$d fontes</item>
+        <item quantity="other">%1$d fontes</item>
+    </plurals>
+    <plurals name="num_pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="many">%1$d páginas</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
     <string name="save_chapters_as_cbz">Salvar como arquivo CBZ</string>
     <string name="split_tall_images">Dividir imagens compridas</string>
     <string name="split_tall_images_summary">Melhora o desempenho do leitor</string>

@@ -299,7 +299,22 @@
     <string name="settings_downloads_summary">Location, automatic downloads, removal</string>
     <string name="downloads">Downloads</string>
     <string name="download_location">Download location</string>
+    <string name="storage_usage">Storage usage</string>
+    <string name="storage_usage_summary">See how much space each source\'s downloads use and delete them</string>
+    <string name="storage_usage_total">Downloads: %1$s</string>
     <string name="only_download_over_wifi">Only download over Wi-Fi</string>
+    <string name="concurrent_source_downloads">Concurrent source downloads</string>
+    <string name="concurrent_source_downloads_summary">Sources downloading at the same time</string>
+    <string name="concurrent_page_downloads">Concurrent page downloads</string>
+    <string name="concurrent_page_downloads_summary">Pages downloaded simultaneously per source</string>
+    <plurals name="num_sources">
+        <item quantity="one">%1$d source</item>
+        <item quantity="other">%1$d sources</item>
+    </plurals>
+    <plurals name="num_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
     <string name="save_chapters_as_cbz">Save as CBZ archive</string>
     <string name="split_tall_images">Split tall images</string>
     <string name="split_tall_images_summary">Improves reader performance</string>

@@ -24,6 +24,8 @@ internal class SettingsDownloadBindings(
     private val choices: Map<SettingsDownloadChoice, Preference<Int>> =
         with(preferences) {
             mapOf(
+                SettingsDownloadChoice.CONCURRENT_SOURCES to numberOfConcurrentSourceDownloads(),
+                SettingsDownloadChoice.CONCURRENT_PAGES to numberOfConcurrentPageDownloads(),
                 SettingsDownloadChoice.REMOVE_AFTER_READ to removeAfterReadSlots(),
                 SettingsDownloadChoice.DOWNLOAD_AHEAD to autoDownloadWhileReading(),
                 SettingsDownloadChoice.DELETE_REMOVED to deleteRemovedChapters(),

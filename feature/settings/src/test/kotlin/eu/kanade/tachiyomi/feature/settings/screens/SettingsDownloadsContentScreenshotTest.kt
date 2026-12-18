@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The whole Downloads page with every conditional row shown and two changed rows. */
+/** The whole Downloads page with every conditional row shown, three changed rows and a sized folder. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = DOWNLOADS_PAGE)
@@ -52,8 +52,10 @@ class SettingsDownloadsContentScreenshotTest {
                         (SettingsDownloadToggle.DOWNLOAD_NEW to true),
                 choices =
                     SettingsDownloadChoice.entries.associateWith { it.default } +
-                        (SettingsDownloadChoice.REMOVE_AFTER_READ to 1),
+                        (SettingsDownloadChoice.REMOVE_AFTER_READ to 1) +
+                        (SettingsDownloadChoice.CONCURRENT_PAGES to 10),
                 location = "primary:TachiyomiJ2K/downloads",
+                usedBytes = 734_003_200L,
                 downloadNewCategories = setOf("1"),
             )
         val state =
@@ -64,6 +66,7 @@ class SettingsDownloadsContentScreenshotTest {
                     setOf(
                         SettingsDownloadToggle.DOWNLOAD_NEW.item.key,
                         SettingsDownloadChoice.REMOVE_AFTER_READ.item.key,
+                        SettingsDownloadChoice.CONCURRENT_PAGES.item.key,
                     ),
             )
 
@@ -82,4 +85,4 @@ class SettingsDownloadsContentScreenshotTest {
     }
 }
 
-private const val DOWNLOADS_PAGE = "w360dp-h1800dp-mdpi"
+private const val DOWNLOADS_PAGE = "w360dp-h2100dp-mdpi"

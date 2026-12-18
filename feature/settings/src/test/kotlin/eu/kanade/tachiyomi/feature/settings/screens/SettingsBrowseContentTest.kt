@@ -63,6 +63,24 @@ class SettingsBrowseContentTest {
     }
 
     @Test
+    fun `automatic updates show where the installer updates without a prompt, as j2k's canAutoInstallUpdates`() {
+        show(SettingsUiState(isBelowAndroid12 = true))
+
+        composeRule.onNodeWithText(string(R.string.auto_update_extensions)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(R.string.some_extensions_may_not_update)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `automatic updates send j2k's network choice below android 12 with shizuku`() {
+        show(SettingsUiState(extensionInstaller = EXTENSION_INSTALLER_SHIZUKU, isBelowAndroid12 = true))
+
+        composeRule.onNodeWithText(string(R.string.auto_update_extensions)).performClick()
+        composeRule.onNodeWithText(string(R.string.over_any_network)).performClick()
+
+        assertEquals(listOf(SettingsEvent.AutoUpdateExtensionsChanged(0)), events)
+    }
+
+    @Test
     fun `shows the silent install note only when the state asks for it`() {
         show(SettingsUiState(extensionInstaller = EXTENSION_INSTALLER_SHIZUKU, isBelowAndroid12 = true))
 

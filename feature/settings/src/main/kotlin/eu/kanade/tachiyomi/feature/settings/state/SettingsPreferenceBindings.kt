@@ -177,6 +177,8 @@ internal class SettingsPreferenceBindings(
             SettingsEvent.CategoriesRequested,
             SettingsEvent.EditCategories,
             SettingsEvent.DownloadLocationRequested,
+            SettingsEvent.StorageUsageRequested,
+            SettingsEvent.DownloadUsageRequested,
             SettingsEvent.ExtensionReposRequested,
             SettingsEvent.FindDuplicatesRequested,
             -> Unit

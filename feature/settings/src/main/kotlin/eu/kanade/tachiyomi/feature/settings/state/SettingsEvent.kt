@@ -273,6 +273,12 @@ sealed interface SettingsEvent {
     /** Opens the download storage page, which picks the folder; the screen handles it, the state does not change. */
     data object DownloadLocationRequested : SettingsEvent
 
+    /** Opens the download storage page from the storage usage row; the screen handles it, as the location row. */
+    data object StorageUsageRequested : SettingsEvent
+
+    /** Sizes the downloads again, as the Downloads page opens or comes back from the storage page. */
+    data object DownloadUsageRequested : SettingsEvent
+
     data class RemoveArticlesChanged(
         val isEnabled: Boolean,
     ) : Library

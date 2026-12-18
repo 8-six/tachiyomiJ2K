@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -16,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsDownloadsViewModelTest {
@@ -57,6 +59,11 @@ class SettingsDownloadsViewModelTest {
             assertEquals(removeExcludeCategories().key(), SettingsDownloadItems.removeExcludedCategories.key)
             assertEquals(downloadNewChaptersInCategories().key(), SettingsDownloadItems.downloadNewCategories.key)
             assertEquals(downloadsDirectory().key(), SettingsDownloadItems.location.key)
+            assertEquals(
+                numberOfConcurrentSourceDownloads().key(),
+                SettingsDownloadChoice.CONCURRENT_SOURCES.item.key,
+            )
+            assertEquals(numberOfConcurrentPageDownloads().key(), SettingsDownloadChoice.CONCURRENT_PAGES.item.key)
             assertEquals(hideInLibraryItems().key(), SettingsBrowseToggle.HIDE_IN_LIBRARY.item.key)
             assertEquals(showDuplicateInLibraryItems().key(), SettingsBrowseToggle.SHOW_DUPLICATES.item.key)
             assertEquals(automaticExtUpdates().key(), SettingsBrowseToggle.CHECK_EXTENSION_UPDATES.item.key)
@@ -92,6 +99,86 @@ class SettingsDownloadsViewModelTest {
             ),
             viewModel.state.value.modifiedKeys,
         )
+    }
+
+    @Test
+    fun `the concurrency sliders store j2k's keys, read 5 by default and restore it`() {
+        val viewModel = viewModel()
+
+        assertEquals(
+            5,
+            viewModel.state.value.downloads
+                .value(SettingsDownloadChoice.CONCURRENT_SOURCES),
+        )
+        assertEquals(
+            5,
+            viewModel.state.value.downloads
+                .value(SettingsDownloadChoice.CONCURRENT_PAGES),
+        )
+
+        viewModel.onEvent(SettingsEvent.DownloadChoiceChanged(SettingsDownloadChoice.CONCURRENT_SOURCES, 2))
+        viewModel.onEvent(SettingsEvent.DownloadChoiceChanged(SettingsDownloadChoice.CONCURRENT_PAGES, 12))
+
+        assertEquals(2, preferences.numberOfConcurrentSourceDownloads().get())
+        assertEquals(12, preferences.numberOfConcurrentPageDownloads().get())
+        assertEquals(
+            setOf(SettingsDownloadItems.concurrentSources.key, SettingsDownloadItems.concurrentPages.key),
+            viewModel.state.value.modifiedKeys,
+        )
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsDownloadItems.concurrentSources.key))
+
+        assertEquals(5, preferences.numberOfConcurrentSourceDownloads().get())
+        assertEquals(
+            5,
+            viewModel.state.value.downloads
+                .value(SettingsDownloadChoice.CONCURRENT_SOURCES),
+        )
+    }
+
+    @Test
+    fun `the storage size loads when asked and survives a reload`() {
+        var bytes = 1_024L
+        val viewModel =
+            SettingsViewModel(
+                preferences = preferences,
+                shizuku = ShizukuInstallCheck { true },
+                downloadUsage = SettingsDownloadUsage { bytes },
+            )
+
+        assertNull(viewModel.state.value.downloads.usedBytes)
+
+        viewModel.onEvent(SettingsEvent.DownloadUsageRequested)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(1_024L, viewModel.state.value.downloads.usedBytes)
+
+        preferences.saveChaptersAsCBZ().set(false)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(1_024L, viewModel.state.value.downloads.usedBytes)
+
+        bytes = 0L
+        viewModel.onEvent(SettingsEvent.DownloadUsageRequested)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(0L, viewModel.state.value.downloads.usedBytes)
+        assertTrue(SettingsDownloadItems.storageUsage.key in SettingsItems.actionKeys)
+    }
+
+    @Test
+    fun `an unreadable downloads folder leaves the size unknown`() {
+        val viewModel =
+            SettingsViewModel(
+                preferences = preferences,
+                shizuku = ShizukuInstallCheck { true },
+                downloadUsage = SettingsDownloadUsage { throw IOException("gone") },
+            )
+
+        viewModel.onEvent(SettingsEvent.DownloadUsageRequested)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertNull(viewModel.state.value.downloads.usedBytes)
     }
 
     @Test

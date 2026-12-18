@@ -10,6 +10,14 @@ object SettingsDownloadItems {
     // An action: it opens the download storage page, which picks the folder and moves nothing by itself.
     val location = item(PreferenceKeys.DOWNLOADS_DIRECTORY, R.string.download_location)
 
+    // An action as well: it opens the same storage page, where the usage of each work folder is listed.
+    val storageUsage =
+        item(
+            key = "pref_storage_usage",
+            titleRes = R.string.storage_usage,
+            summaryRes = R.string.storage_usage_summary,
+        )
+
     val onlyOverWifi = item(PreferenceKeys.DOWNLOAD_ONLY_OVER_WIFI, R.string.only_download_over_wifi)
 
     val saveAsCbz = item("save_chapter_as_cbz", R.string.save_chapters_as_cbz)
@@ -19,6 +27,20 @@ object SettingsDownloadItems {
             key = "split_tall_images",
             titleRes = R.string.split_tall_images,
             summaryRes = R.string.split_tall_images_summary,
+        )
+
+    val concurrentSources =
+        item(
+            key = "concurrent_source_downloads",
+            titleRes = R.string.concurrent_source_downloads,
+            summaryRes = R.string.concurrent_source_downloads_summary,
+        )
+
+    val concurrentPages =
+        item(
+            key = "concurrent_page_downloads",
+            titleRes = R.string.concurrent_page_downloads,
+            summaryRes = R.string.concurrent_page_downloads_summary,
         )
 
     val removeWhenMarkedRead =
@@ -81,9 +103,12 @@ object SettingsDownloadItems {
     val all: List<SettingsItem> =
         listOf(
             location,
+            storageUsage,
             onlyOverWifi,
             saveAsCbz,
             splitTallImages,
+            concurrentSources,
+            concurrentPages,
             removeWhenMarkedRead,
             removeAfterRead,
             removeExcludedCategories,

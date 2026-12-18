@@ -6,6 +6,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.settings.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,8 +14,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.logging.Level
+import java.util.logging.Logger
 
 @Inject
+@Suppress("LongParameterList") // The preferences and each app service a settings page reads or runs.
 class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
@@ -22,11 +26,13 @@ class SettingsViewModel(
     // Before categories, so a trailing lambda still means the categories.
     private val authenticator: SettingsAuthenticator = SettingsAuthenticator { true },
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
+    private val downloadUsage: SettingsDownloadUsage = SettingsDownloadUsage { 0L },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
     private val mutableState = MutableStateFlow(bindings.load())
     private var authentication: Job? = null
+    private val logger = Logger.getLogger(SettingsViewModel::class.java.name)
 
     val state: StateFlow<SettingsUiState> = mutableState.asStateFlow()
 
@@ -53,6 +59,8 @@ class SettingsViewModel(
             restore(applied.key)
         } else if (applied == SettingsEvent.CategoriesRequested) {
             loadCategories()
+        } else if (applied == SettingsEvent.DownloadUsageRequested) {
+            loadDownloadUsage()
         } else {
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
             change(applied)
@@ -96,12 +104,31 @@ class SettingsViewModel(
         }
     }
 
+    // An unreadable folder leaves the size unknown, and the row falls back to J2K's summary.
+    @Suppress("TooGenericExceptionCaught") // The storage may be a SAF tree, which throws what its provider throws.
+    private fun loadDownloadUsage() {
+        viewModelScope.launch {
+            val bytes =
+                try {
+                    downloadUsage.totalBytes()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logger.log(Level.WARNING, "Cannot size the downloads folder", error)
+                    null
+                }
+
+            mutableState.update { current -> current.copy(downloads = current.downloads.copy(usedBytes = bytes)) }
+        }
+    }
+
     private fun reload() {
         mutableState.update { current ->
             val loaded = bindings.load()
 
             loaded.copy(
                 library = loaded.library.copy(categories = current.library.categories),
+                downloads = loaded.downloads.copy(usedBytes = current.downloads.usedBytes),
                 isSearchOpen = current.isSearchOpen,
                 searchQuery = current.searchQuery,
                 isShizukuDialogVisible = current.isShizukuDialogVisible,

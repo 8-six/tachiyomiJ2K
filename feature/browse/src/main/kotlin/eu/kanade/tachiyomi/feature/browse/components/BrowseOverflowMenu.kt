@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -23,9 +24,14 @@ const val BROWSE_MORE_TAG = "browse_more_action"
 const val BROWSE_GROUPING_TAG = "browse_grouping_action"
 const val BROWSE_LOCAL_FOLDERS_TAG = "browse_local_folders_action"
 const val BROWSE_EXTENSIONS_TAG = "browse_extensions_action"
+const val BROWSE_MIGRATION_TAG = "browse_migration_action"
 const val BROWSE_SETTINGS_TAG = "browse_settings_action"
 
-/** The overflow at the end of the search pill: grouping, extensions, local folders and settings. */
+/**
+ * The overflow at the end of the search pill: grouping, extensions, migration, local folders and settings. J2K's
+ * Browse sheet keeps extensions and migration as two tabs side by side, so they stay next to each other here.
+ */
+@Suppress("LongParameterList") // One callback per menu entry.
 @Composable
 internal fun BrowseOverflowMenu(
     isGroupedByRepository: Boolean,
@@ -33,8 +39,10 @@ internal fun BrowseOverflowMenu(
     onSettingsClick: () -> Unit,
     onLocalFoldersClick: (() -> Unit)?,
     onExtensionsClick: (() -> Unit)? = null,
+    onMigrationClick: (() -> Unit)? = null,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
+    val close = { isExpanded = false }
 
     Box {
         TachiIconButton(
@@ -61,24 +69,29 @@ internal fun BrowseOverflowMenu(
             )
 
             if (onExtensionsClick != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.browse_extensions)) },
-                    onClick = {
-                        isExpanded = false
-                        onExtensionsClick()
-                    },
-                    modifier = Modifier.testTag(BROWSE_EXTENSIONS_TAG),
+                ClosingMenuItem(
+                    label = R.string.browse_extensions,
+                    tag = BROWSE_EXTENSIONS_TAG,
+                    onClick = onExtensionsClick,
+                    onClose = close,
+                )
+            }
+
+            if (onMigrationClick != null) {
+                ClosingMenuItem(
+                    label = R.string.browse_migration,
+                    tag = BROWSE_MIGRATION_TAG,
+                    onClick = onMigrationClick,
+                    onClose = close,
                 )
             }
 
             if (onLocalFoldersClick != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.browse_local_folders)) },
-                    onClick = {
-                        isExpanded = false
-                        onLocalFoldersClick()
-                    },
-                    modifier = Modifier.testTag(BROWSE_LOCAL_FOLDERS_TAG),
+                ClosingMenuItem(
+                    label = R.string.browse_local_folders,
+                    tag = BROWSE_LOCAL_FOLDERS_TAG,
+                    onClick = onLocalFoldersClick,
+                    onClose = close,
                 )
             }
 
@@ -92,4 +105,22 @@ internal fun BrowseOverflowMenu(
             )
         }
     }
+}
+
+// The menu closes before the entry acts, so a screen it opens does not come back to an open menu.
+@Composable
+private fun ClosingMenuItem(
+    @StringRes label: Int,
+    tag: String,
+    onClick: () -> Unit,
+    onClose: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        onClick = {
+            onClose()
+            onClick()
+        },
+        modifier = Modifier.testTag(tag),
+    )
 }

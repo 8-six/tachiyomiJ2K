@@ -113,4 +113,5 @@
         <item quantity="many">%1$d de %2$d fontes pesquisadas</item>
         <item quantity="other">%1$d de %2$d fontes pesquisadas</item>
     </plurals>
+    <string name="browse_migration">Migração</string>
 </resources>

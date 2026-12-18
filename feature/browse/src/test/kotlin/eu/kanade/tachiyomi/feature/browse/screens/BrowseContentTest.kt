@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_EXTENSIONS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MIGRATION_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SETTINGS_TAG
@@ -244,6 +245,19 @@ class BrowseContentTest {
     }
 
     @Test
+    fun `the migration entry sits after extensions and opens the migration sources`() {
+        var isMigrationOpened = false
+
+        show(loaded, onExtensionsClick = {}, onMigrationClick = { isMigrationOpened = true })
+
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
+        composeRule.onNodeWithText("Migration").assertIsDisplayed()
+        composeRule.onNodeWithTag(BROWSE_MIGRATION_TAG).performClick()
+
+        assertTrue(isMigrationOpened)
+    }
+
+    @Test
     fun `a long press offers the pin and the settings of a configurable source`() {
         val events = mutableListOf<BrowseEvent>()
         val configured = mutableListOf<Long>()
@@ -290,6 +304,7 @@ class BrowseContentTest {
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
         onExtensionsClick: (() -> Unit)? = null,
+        onMigrationClick: (() -> Unit)? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -302,6 +317,7 @@ class BrowseContentTest {
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
                     onExtensionsClick = onExtensionsClick,
+                    onMigrationClick = onMigrationClick,
                 )
             }
         }

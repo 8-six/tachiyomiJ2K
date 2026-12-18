@@ -110,4 +110,5 @@
         <item quantity="one">%1$d of %2$d source searched</item>
         <item quantity="other">%1$d of %2$d sources searched</item>
     </plurals>
+    <string name="browse_migration">Migration</string>
 </resources>

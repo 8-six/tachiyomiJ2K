@@ -139,9 +139,21 @@ private fun NovelReaderUiState.reduceContents(event: NovelContentsEvent): NovelR
         is NovelReaderToolEvent.ContentsEntrySelected -> {
             withTools { copy(sheet = NovelToolSheet.NONE) }.jumpedInWindow(chapterPath = event.chapterPath, offset = 0L)
         }
+
+        is NovelReaderToolEvent.LinkTapped -> {
+            followedLink(chapterPath = event.chapterPath, target = event.target)
+        }
+
+        is NovelReaderToolEvent.ImageTapped -> {
+            withTools { copy(popup = NovelPopup.Image(source = event.source, description = event.description)) }
+        }
+
+        NovelReaderToolEvent.PopupDismissed -> {
+            withTools { copy(popup = null) }
+        }
     }
 
-private inline fun NovelReaderUiState.withTools(
+internal inline fun NovelReaderUiState.withTools(
     change: NovelTextToolsState.() -> NovelTextToolsState,
 ): NovelReaderUiState = copy(tools = tools.change())
 
@@ -162,7 +174,7 @@ private fun NovelReaderUiState.atSearchMatch(): NovelReaderUiState {
 }
 
 // A chapter outside the window is opened by the view model instead.
-private fun NovelReaderUiState.jumpedInWindow(
+internal fun NovelReaderUiState.jumpedInWindow(
     chapterPath: String?,
     offset: Long,
 ): NovelReaderUiState =

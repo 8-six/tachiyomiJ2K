@@ -6,6 +6,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import eu.kanade.tachiyomi.core.data.HighlightRecord
+import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
@@ -29,17 +30,22 @@ internal val NovelHighlightColor.labelRes: Int
         }
 
 /**
- * [text] of [chapterPath] with its highlights, search matches and selection drawn behind the letters. [accent] is
- * the theme color for the selection and the shown match.
+ * [text] of [chapterPath] with its [document]'s styles and links, and its highlights, search matches and selection
+ * drawn behind the letters. [accent] is the theme color for links, the selection and the shown match.
  */
 internal fun decoratedText(
     chapterPath: String,
     text: String,
+    document: NovelChapterDocument?,
     tools: NovelTextToolsState,
     accent: Color,
 ): AnnotatedString =
     buildAnnotatedString {
         append(text)
+
+        // A document parsed from other text than the one shown would put its styles on the wrong letters.
+        if (document != null && document.text == text) addDocumentStyles(document = document, linkColor = accent)
+
         tools.highlightsOf(chapterPath).forEach { highlight -> addBackground(highlight, text.length) }
 
         val search = tools.search

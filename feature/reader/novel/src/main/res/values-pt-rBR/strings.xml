@@ -69,4 +69,7 @@
     <string name="novel_reader_highlight_green">Destaque verde</string>
     <string name="novel_reader_highlight_blue">Destaque azul</string>
     <string name="novel_reader_highlight_pink">Destaque rosa</string>
+    <string name="novel_reader_close">Fechar</string>
+    <string name="novel_reader_open_link">Abrir este link no navegador?</string>
+    <string name="novel_reader_open">Abrir</string>
 </resources>

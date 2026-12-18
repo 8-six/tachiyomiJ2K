@@ -16,15 +16,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.novel.document.linkAt
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.imageAt
 
 /**
- * One chapter's text with its highlights, search matches and selection, laid out into [layouts]. A long press selects
- * a word and dragging extends it; a tap on a highlight edits it, a tap elsewhere closes the selection or the menu.
+ * One chapter's text with its rich styles, illustrations, ruby, highlights, search matches and selection, laid out
+ * into [layouts]. A long press selects a word and dragging extends it; a tap on a highlight edits it, a tap on a link
+ * or an illustration follows or opens it, a tap elsewhere closes the selection or the menu.
  */
 @Composable
 internal fun NovelChapterBody(
@@ -36,34 +40,41 @@ internal fun NovelChapterBody(
 ) {
     val accent = MaterialTheme.colorScheme.primary
     val tools = state.tools
+    val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
     val text =
-        remember(chapter.text, tools, accent) {
-            decoratedText(chapterPath = chapter.path, text = chapter.text, tools = tools, accent = accent)
+        remember(chapter.text, document, tools, accent) {
+            decoratedText(
+                chapterPath = chapter.path,
+                text = chapter.text,
+                document = document,
+                tools = tools,
+                accent = accent,
+            )
         }
 
+    val margin = state.settings.horizontalMargin.dp
+    val images = rememberInlineImages(chapter = chapter, style = style, horizontalMargin = margin)
+    val rubies = remember(chapter.document, chapter.text) { rubySpans(chapter) }
+    val measurer = rememberTextMeasurer()
+
     val currentState by rememberUpdatedState(state)
+    val currentChapter by rememberUpdatedState(chapter)
     val currentOnEvent by rememberUpdatedState(onEvent)
     val offsetAt = { position: Offset -> layouts[chapter.path]?.getOffsetForPosition(position) }
     val selecting =
-        Modifier.pointerInput(chapter.path) {
-            detectDragGesturesAfterLongPress(
-                onDragStart = { position ->
-                    offsetAt(position)?.let { offset ->
-                        currentOnEvent(NovelReaderToolEvent.SelectionStarted(chapter.path, offset))
-                    }
-                },
-                onDrag = { change, _ ->
-                    offsetAt(change.position)?.let { offset ->
-                        currentOnEvent(NovelReaderToolEvent.SelectionExtended(offset))
-                    }
-                },
-            )
-        }
+        Modifier.selectingWords(
+            chapterPath = chapter.path,
+            offsetAt = offsetAt,
+            onEvent = { event -> currentOnEvent(event) },
+        )
+    val ruby =
+        Modifier
+            .rubyAnnotations(rubies = rubies, measurer = measurer, style = style, layout = { layouts[chapter.path] })
 
     val tapping =
         Modifier.pointerInput(chapter.path) {
             detectTapGestures { position ->
-                currentOnEvent(tapEvent(state = currentState, chapterPath = chapter.path, offset = offsetAt(position)))
+                currentOnEvent(tapEvent(state = currentState, chapter = currentChapter, offset = offsetAt(position)))
             }
         }
 
@@ -72,24 +83,52 @@ internal fun NovelChapterBody(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = state.settings.horizontalMargin.dp)
+                .padding(horizontal = margin)
+                .then(ruby)
                 .then(selecting)
                 .then(tapping),
         style = style,
+        inlineContent = images,
         onTextLayout = { result -> layouts[chapter.path] = result },
     )
 }
 
-private fun tapEvent(
-    state: NovelReaderUiState,
+// A long press selects the word at its offset, and dragging after it extends the selection.
+private fun Modifier.selectingWords(
     chapterPath: String,
+    offsetAt: (Offset) -> Int?,
+    onEvent: (NovelReaderEvent) -> Unit,
+): Modifier =
+    pointerInput(chapterPath) {
+        detectDragGesturesAfterLongPress(
+            onDragStart = { position ->
+                offsetAt(position)?.let { offset ->
+                    onEvent(NovelReaderToolEvent.SelectionStarted(chapterPath, offset))
+                }
+            },
+            onDrag = { change, _ ->
+                offsetAt(change.position)?.let { offset -> onEvent(NovelReaderToolEvent.SelectionExtended(offset)) }
+            },
+        )
+    }
+
+/** What a tap at [offset] of [chapter] does: highlights first, then links and illustrations, then the chrome. */
+internal fun tapEvent(
+    state: NovelReaderUiState,
+    chapter: NovelChapterText,
     offset: Int?,
 ): NovelReaderEvent {
-    val highlightId = offset?.let { at -> state.tools.highlightAt(chapterPath = chapterPath, offset = at)?.id }
+    val highlightId = offset?.let { at -> state.tools.highlightAt(chapterPath = chapter.path, offset = at)?.id }
+    val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
+    val link = offset?.let { at -> document?.linkAt(at) }
+    val image = offset?.let { at -> document?.imageAt(at) }
+    val imageSource = image?.let { block -> chapter.imageSources[block.resource] }
 
     return when {
         highlightId != null -> NovelReaderToolEvent.HighlightTapped(highlightId)
         state.tools.selection != null -> NovelReaderToolEvent.SelectionCleared
+        link != null -> NovelReaderToolEvent.LinkTapped(chapterPath = chapter.path, target = link)
+        imageSource != null -> NovelReaderToolEvent.ImageTapped(source = imageSource, description = image.alt)
         else -> NovelReaderEvent.MenuToggled
     }
 }

@@ -46,6 +46,9 @@ internal class NovelTextTools(
             is NovelReaderToolEvent.SearchQueryChanged,
             NovelReaderToolEvent.SearchNext,
             NovelReaderToolEvent.SearchPrevious,
+            is NovelReaderToolEvent.LinkTapped,
+            is NovelReaderToolEvent.ImageTapped,
+            NovelReaderToolEvent.PopupDismissed,
             -> Unit
         }
     }

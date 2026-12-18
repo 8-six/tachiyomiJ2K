@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSelectionBar
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelContentsSheet
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelHighlightEditor
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelHighlightsSheet
+import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelPopupLayer
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
@@ -111,6 +112,9 @@ internal fun BoxScope.NovelTextToolsLayer(
 
     HighlightEditor(state = state, onEvent = onEvent)
     ToolSheet(state = state, onEvent = onEvent)
+    tools.popup?.let { popup ->
+        NovelPopupLayer(popup = popup, onDismiss = { onEvent(NovelReaderToolEvent.PopupDismissed) })
+    }
 }
 
 @Composable

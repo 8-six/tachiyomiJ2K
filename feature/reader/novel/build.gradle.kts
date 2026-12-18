@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.core.ui)
     implementation(libs.compose.material.icons.core)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.coil.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     testImplementation(projects.core.testing)

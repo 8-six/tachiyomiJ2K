@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import eu.kanade.tachiyomi.core.data.HighlightRecord
+import eu.kanade.tachiyomi.core.novel.document.LinkTarget
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 
 /** Selection, highlights, search and contents. Offsets are into the text of the chapter they name. */
@@ -74,4 +75,18 @@ sealed interface NovelReaderToolEvent : NovelReaderEvent {
     data class ContentsEntrySelected(
         val chapterPath: String,
     ) : NovelContentsEvent
+
+    /** A tap on a link of [chapterPath]. */
+    data class LinkTapped(
+        val chapterPath: String,
+        val target: LinkTarget,
+    ) : NovelContentsEvent
+
+    /** A tap on an illustration, to show it on its own. */
+    data class ImageTapped(
+        val source: String,
+        val description: String?,
+    ) : NovelContentsEvent
+
+    data object PopupDismissed : NovelContentsEvent
 }

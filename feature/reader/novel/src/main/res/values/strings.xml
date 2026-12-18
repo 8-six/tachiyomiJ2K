@@ -78,4 +78,7 @@
     <string name="novel_reader_highlight_green">Green highlight</string>
     <string name="novel_reader_highlight_blue">Blue highlight</string>
     <string name="novel_reader_highlight_pink">Pink highlight</string>
+    <string name="novel_reader_close">Close</string>
+    <string name="novel_reader_open_link">Open this link in the browser?</string>
+    <string name="novel_reader_open">Open</string>
 </resources>

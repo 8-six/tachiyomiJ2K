@@ -1,8 +1,16 @@
 package eu.kanade.tachiyomi.feature.reader.novel.state
 
-/** One loaded chapter of the reader's window. Offsets into [text] are the UTF-16 offsets that progress stores. */
+import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
+import eu.kanade.tachiyomi.core.novel.document.ResourceKey
+
+/**
+ * One loaded chapter of the reader's window. Offsets into [text] are the UTF-16 offsets that progress stores. A
+ * chapter parsed into a [document] has `text == document.text`, and its images load from [imageSources].
+ */
 data class NovelChapterText(
     val path: String,
     val title: String,
     val text: String,
+    val document: NovelChapterDocument? = null,
+    val imageSources: Map<ResourceKey, String> = emptyMap(),
 )

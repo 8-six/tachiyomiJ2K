@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsGroup
 import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsPeriodWork
+import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -118,5 +119,18 @@ class StatsDetailsMapperTest {
             ),
             work.toRow(),
         )
+    }
+
+    @Test
+    fun `the score and length lists drop the empty groups`() {
+        val rows =
+            listOf(
+                StatsDetailsRow(label = StatsLabel.Named("1"), count = 0),
+                StatsDetailsRow(label = StatsLabel.Named("2"), count = 3),
+            )
+
+        assertEquals(listOf(3), rows.filterEmpty(StatsStat.SCORE).map { it.count })
+        assertEquals(listOf(3), rows.filterEmpty(StatsStat.LENGTH).map { it.count })
+        assertEquals(listOf(0, 3), rows.filterEmpty(StatsStat.STATUS).map { it.count })
     }
 }

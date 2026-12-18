@@ -1,5 +1,9 @@
 package eu.kanade.tachiyomi.data.stats
 
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.download.DownloadIndex
 import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadWorkKey
@@ -19,47 +23,79 @@ class AppStatsEnvironmentTest {
     private val dispatcher = StandardTestDispatcher()
 
     @Test
-    fun `downloaded chapters count every work's folders but not unfinished ones`() =
-        runTest(dispatcher) {
-            val index = DownloadIndex()
-
-            index.restore(
-                mapOf(
-                    DownloadWorkKey(sourceId = 1L, workPath = "/a") to setOf("ch 1", "ch 2", "ch 3_tmp"),
-                    DownloadWorkKey(sourceId = 2L, workPath = "/b") to setOf("ch 1.cbz"),
-                ),
-            )
-
-            assertEquals(3L, environment(DownloadIndexStore(index = index)).downloadedChapters())
+    fun `downloaded chapters count library works only and not unfinished ones`() =
+        withEnvironment(
+            index = libraryIndex(),
+            seed = { driver ->
+                driver.execute(
+                    identifier = null,
+                    sql =
+                        "INSERT INTO work (id, source_id, path, title, kind, favorite) " +
+                            "VALUES (1, 1, '/a', 'A', 'MANGA', 1), (2, 2, '/b', 'B', 'MANGA', 1), " +
+                            "(3, 1, '/c', 'C', 'MANGA', 0)",
+                    parameters = 0,
+                )
+            },
+        ) { environment ->
+            assertEquals(3L, environment.downloadedChapters())
         }
 
     @Test
-    fun `an installed source gives its language and unknown ones none`() {
-        val registry = SourceRegistry()
-
-        registry.replace(owner = "test", sources = listOf(source(id = 5L, lang = "pt-BR"), source(id = 6L, lang = "")))
-        val environment = environment(registry = registry)
-
-        assertEquals("pt-BR", environment.sourceLanguage(5L))
-        assertNull(environment.sourceLanguage(6L))
-        assertNull(environment.sourceLanguage(7L))
-    }
+    fun `an installed source gives its language and unknown ones none`() =
+        withEnvironment { environment ->
+            assertEquals("pt-BR", environment.sourceLanguage(5L))
+            assertNull(environment.sourceLanguage(6L))
+            assertNull(environment.sourceLanguage(7L))
+        }
 
     @Test
-    fun `a tracker that isn't set up has no 10 point score`() {
-        assertNull(environment().tenPointScore(syncId = 2, score = 80.0))
+    fun `a tracker that isn't set up has no 10 point score`() =
+        withEnvironment { environment ->
+            assertNull(environment.tenPointScore(syncId = 2, score = 80.0))
+        }
+
+    private fun libraryIndex(): DownloadIndexStore {
+        val index = DownloadIndex()
+
+        index.restore(
+            mapOf(
+                DownloadWorkKey(sourceId = 1L, workPath = "/a") to setOf("ch 1", "ch 2", "ch 3_tmp"),
+                DownloadWorkKey(sourceId = 2L, workPath = "/b") to setOf("ch 1.cbz"),
+                DownloadWorkKey(sourceId = 1L, workPath = "/c") to setOf("ch 1", "ch 2", "ch 3"),
+                DownloadWorkKey(sourceId = 3L, workPath = "/a") to setOf("ch 1"),
+            ),
+        )
+
+        return DownloadIndexStore(index = index)
     }
 
-    private fun environment(
-        downloads: DownloadIndexStore = DownloadIndexStore(),
-        registry: SourceRegistry = SourceRegistry(),
-    ): AppStatsEnvironment =
-        AppStatsEnvironment(
-            registry = registry,
-            trackers = TrackerCatalog(services = emptyList(), sources = NoTrackerSources),
-            downloads = downloads,
-            ioDispatcher = dispatcher,
-        )
+    private fun withEnvironment(
+        index: DownloadIndexStore = DownloadIndexStore(),
+        seed: (SqlDriver) -> Unit = {},
+        block: suspend (AppStatsEnvironment) -> Unit,
+    ) {
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+            val database = TachiDatabase(driver)
+            val registry = SourceRegistry()
+
+            registry.replace(
+                owner = "test",
+                sources = listOf(source(id = 5L, lang = "pt-BR"), source(id = 6L, lang = "")),
+            )
+            seed(driver)
+
+            val environment =
+                AppStatsEnvironment(
+                    registry = registry,
+                    trackers = TrackerCatalog(services = emptyList(), sources = NoTrackerSources),
+                    downloads = index,
+                    library = LibraryRepository(database, dispatcher),
+                    ioDispatcher = dispatcher,
+                )
+
+            runTest(dispatcher) { block(environment) }
+        }
+    }
 
     private fun source(
         id: Long,

@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -27,7 +26,6 @@ internal fun StatsBars(
 ) {
     val largest = slices.items.maxOfOrNull { slice -> slice.works }?.coerceAtLeast(1L) ?: 1L
     val palette = statsPalette()
-    val locale = LocalConfiguration.current.locales[0]
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -44,11 +42,7 @@ internal fun StatsBars(
 
                 slice.meanScore?.let { score ->
                     Text(
-                        text =
-                            stringResource(
-                                R.string.stats_mean_score,
-                                String.format(locale, "%.1f", score),
-                            ),
+                        text = stringResource(R.string.stats_mean_score, scoreText(score)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

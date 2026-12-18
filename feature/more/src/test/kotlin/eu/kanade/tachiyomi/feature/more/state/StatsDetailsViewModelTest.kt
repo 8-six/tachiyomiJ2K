@@ -61,8 +61,9 @@ class StatsDetailsViewModelTest {
 
     @Test
     fun `sources are named by the app and fall back to their id`() =
-        withViewModel { viewModel, _ ->
+        withViewModel { viewModel, scope ->
             viewModel.onEvent(StatsDetailsEvent.StatSelected(StatsStat.SOURCE))
+            scope.advanceUntilIdle()
 
             val state = viewModel.state.value
 
@@ -76,8 +77,9 @@ class StatsDetailsViewModelTest {
 
     @Test
     fun `a filter narrows the groups and clearing it brings them back`() =
-        withViewModel { viewModel, _ ->
+        withViewModel { viewModel, scope ->
             viewModel.onEvent(StatsDetailsEvent.FilterToggled(StatsKey.Status(2)))
+            scope.advanceUntilIdle()
 
             assertEquals(
                 listOf(1),
@@ -91,6 +93,7 @@ class StatsDetailsViewModelTest {
             )
 
             viewModel.onEvent(StatsDetailsEvent.FilterCleared(StatsFilterKind.STATUS))
+            scope.advanceUntilIdle()
 
             assertEquals(
                 listOf(2, 1),
@@ -101,8 +104,9 @@ class StatsDetailsViewModelTest {
 
     @Test
     fun `tags, categories and the sort follow j2k`() =
-        withViewModel { viewModel, _ ->
+        withViewModel { viewModel, scope ->
             viewModel.onEvent(StatsDetailsEvent.StatSelected(StatsStat.TAG))
+            scope.advanceUntilIdle()
 
             assertEquals(
                 listOf(StatsLabel.Named("Action"), StatsLabel.Named("Drama")),
@@ -112,6 +116,7 @@ class StatsDetailsViewModelTest {
 
             viewModel.onEvent(StatsDetailsEvent.StatSelected(StatsStat.CATEGORY))
             viewModel.onEvent(StatsDetailsEvent.SortSelected(StatsSort.PROGRESS_DESC))
+            scope.advanceUntilIdle()
 
             val state = viewModel.state.value
 
@@ -202,6 +207,7 @@ class StatsDetailsViewModelTest {
                     sources = mapOf(5L to "Bato", 6L to "Webtoons"),
                     languages = mapOf(5L to "en", 6L to "ko", 7L to "en"),
                 ),
+            defaultDispatcher = main.testDispatcher,
         )
 
     // One: Bato, ongoing, 1 of 3 read, in Reading. Two: Webtoons, completed, read this week. Three: unknown source.

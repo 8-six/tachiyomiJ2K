@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.stats.StatsGroup
 import eu.kanade.tachiyomi.core.data.stats.StatsKey
 import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsPeriodWork
+import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.feature.more.R
 
 /** The name of a group; values J2K leaves out (not rated, not tracked and so on) read as fixed names. */
@@ -90,6 +91,22 @@ internal fun StatsGroup.toRow(environment: StatsEnvironment): StatsDetailsRow =
         totalChapters = totalChapters,
         readDuration = readDuration,
     )
+
+internal fun List<StatsDetailsRow>.filterEmpty(stat: StatsStat): List<StatsDetailsRow> =
+    when (stat) {
+        StatsStat.SCORE, StatsStat.LENGTH -> filter { row -> row.count > 0 }
+
+        StatsStat.SERIES_TYPE,
+        StatsStat.STATUS,
+        StatsStat.READ_DURATION,
+        StatsStat.LANGUAGE,
+        StatsStat.SOURCE,
+        StatsStat.TRACKER,
+        StatsStat.CATEGORY,
+        StatsStat.TAG,
+        StatsStat.START_YEAR,
+        -> this
+    }
 
 internal fun StatsPeriodWork.toRow(): StatsDetailsRow =
     StatsDetailsRow(

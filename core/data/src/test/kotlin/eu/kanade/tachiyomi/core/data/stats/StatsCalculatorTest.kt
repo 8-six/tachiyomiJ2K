@@ -102,6 +102,7 @@ class StatsCalculatorTest {
         assertEquals(1, groups.single { it.key == StatsKey.Score(7) }.count)
         assertEquals(1, groups.single { it.key == StatsKey.Score(9) }.count)
         assertEquals(1, groups.last().count)
+        assertNull(groups.single { it.key == StatsKey.Score(7) }.meanScore)
     }
 
     @Test

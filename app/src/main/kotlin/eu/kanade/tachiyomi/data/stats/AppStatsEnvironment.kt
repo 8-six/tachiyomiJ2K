@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.data.stats
 
+import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.download.DownloadIndexStore
 import eu.kanade.tachiyomi.core.download.DownloadLayout
+import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.data.download.downloadSourceName
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.more.state.StatsEnvironment
@@ -18,6 +20,7 @@ internal class AppStatsEnvironment(
     private val registry: SourceRegistry,
     private val trackers: TrackerCatalog,
     private val downloads: DownloadIndexStore,
+    private val library: LibraryRepository,
     private val ioDispatcher: CoroutineDispatcher,
 ) : StatsEnvironment {
     override fun sourceName(sourceId: Long): String? = downloadSourceName(registry = registry, sourceId = sourceId)
@@ -35,13 +38,25 @@ internal class AppStatsEnvironment(
 
     override fun zone(): ZoneId = ZoneId.systemDefault()
 
-    // J2K counts the chapters of library works; the index holds every work with downloads.
-    override suspend fun downloadedChapters(): Long =
-        withContext(ioDispatcher) {
-            downloads.withLockedIndex { index ->
-                index.snapshot().values.sumOf { names ->
-                    names.count { name -> !name.endsWith(DownloadLayout.TMP_SUFFIX) }.toLong()
+    // J2K counts the chapters of library works only; the index holds every work with downloads.
+    override suspend fun downloadedChapters(): Long {
+        val libraryKeys =
+            library
+                .getLibraryEntries()
+                .mapTo(mutableSetOf()) { entry ->
+                    DownloadWorkKey(sourceId = entry.key.sourceId, workPath = entry.key.path)
                 }
+
+        return withContext(ioDispatcher) {
+            downloads.withLockedIndex { index ->
+                index
+                    .snapshot()
+                    .filterKeys { key -> key in libraryKeys }
+                    .values
+                    .sumOf { names ->
+                        names.count { name -> !name.endsWith(DownloadLayout.TMP_SUFFIX) }.toLong()
+                    }
             }
         }
+    }
 }

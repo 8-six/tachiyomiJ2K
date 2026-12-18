@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.more.state
 
+import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.data.LibraryOverview
 
+@Immutable
 data class StatsUiState(
     val isLoading: Boolean = true,
     val isLoadFailed: Boolean = false,

@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.more.state
 
+import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 
 /** J2K's detailed statistics: the library grouped by one stat, or the reading of one week for the read duration. */
+@Immutable
 data class StatsDetailsUiState(
     val isLoading: Boolean = true,
     val isLoadFailed: Boolean = false,

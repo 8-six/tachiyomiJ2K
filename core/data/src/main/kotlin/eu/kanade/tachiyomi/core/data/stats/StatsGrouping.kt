@@ -55,7 +55,7 @@ internal class StatsGrouping(
             works.groupBy { work -> facts.workScore(work)?.let(::scoreKey) }
 
         return ((MIN_SCORE..MAX_SCORE).toList() + listOf(null)).map { score ->
-            group(key = StatsKey.Score(score), works = byScore[score].orEmpty(), meanScore = score?.toDouble())
+            group(key = StatsKey.Score(score), works = byScore[score].orEmpty(), meanScore = null)
         }
     }
 

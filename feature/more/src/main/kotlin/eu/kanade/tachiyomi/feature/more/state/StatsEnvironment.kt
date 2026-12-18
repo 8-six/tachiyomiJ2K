@@ -12,5 +12,5 @@ interface StatsEnvironment : StatsLookup {
     fun nowMillis(): Long
 
     /** The chapters in the download folders, temporary ones left out. */
-    suspend fun downloadedChapters(): Long = 0L
+    suspend fun downloadedChapters(): Long
 }

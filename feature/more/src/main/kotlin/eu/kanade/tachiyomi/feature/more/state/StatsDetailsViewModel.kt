@@ -5,16 +5,20 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.stats.StatsCalculator
 import eu.kanade.tachiyomi.core.data.stats.StatsDetailsRepository
+import eu.kanade.tachiyomi.core.data.stats.StatsOptions
 import eu.kanade.tachiyomi.core.data.stats.StatsQuery
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.core.data.stats.StatsWork
+import eu.kanade.tachiyomi.feature.more.MoreDefaultDispatcher
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.util.logging.Level
@@ -29,13 +33,16 @@ import java.util.logging.Logger
 class StatsDetailsViewModel(
     private val repository: StatsDetailsRepository,
     private val environment: StatsEnvironment,
+    @param:MoreDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val _state = MutableStateFlow(StatsDetailsUiState())
     private val calculator = StatsCalculator(environment)
     private val logger = Logger.getLogger(StatsDetailsViewModel::class.java.name)
     private var works: List<StatsWork> = emptyList()
+    private var options: StatsOptions? = null
     private var query = StatsQuery()
     private var periodEnd: LocalDate = today()
+    private var computeJob: Job? = null
     private var periodJob: Job? = null
 
     val state: StateFlow<StatsDetailsUiState> = _state.asStateFlow()
@@ -82,6 +89,8 @@ class StatsDetailsViewModel(
         viewModelScope.launch {
             try {
                 works = repository.getWorks()
+                options = withContext(defaultDispatcher) { calculator.options(works) }
+
                 show()
             } catch (error: CancellationException) {
                 throw error
@@ -93,6 +102,7 @@ class StatsDetailsViewModel(
 
     // Grouping a library is quick, so only the week of the read duration goes back to the database.
     private fun show() {
+        computeJob?.cancel()
         periodJob?.cancel()
 
         if (query.stat == StatsStat.READ_DURATION) {
@@ -101,21 +111,36 @@ class StatsDetailsViewModel(
             return
         }
 
-        val filters =
-            calculator
-                .options(works)
-                .toFilterGroups(filter = query.filter, environment = environment)
-                .filter { group -> group.kind.stat != query.stat }
+        val current = query
 
-        _state.value =
-            StatsDetailsUiState(
-                isLoading = false,
-                stat = query.stat,
-                sort = query.sort,
-                filters = filters,
-                rows = calculator.groups(works = works, query = query).map { group -> group.toRow(environment) },
-            )
+        computeJob =
+            viewModelScope.launch {
+                val filters = withContext(defaultDispatcher) { filterGroups(current) }
+
+                _state.value =
+                    StatsDetailsUiState(
+                        isLoading = false,
+                        stat = current.stat,
+                        sort = current.sort,
+                        filters = filters,
+                        rows = withContext(defaultDispatcher) { rows(current) },
+                    )
+            }
     }
+
+    private fun filterGroups(query: StatsQuery): List<StatsFilterGroup> {
+        val known = options ?: calculator.options(works)
+
+        return known
+            .toFilterGroups(filter = query.filter, environment = environment)
+            .filter { group -> group.kind.stat != query.stat }
+    }
+
+    private fun rows(query: StatsQuery): List<StatsDetailsRow> =
+        calculator
+            .groups(works = works, query = query)
+            .map { group -> group.toRow(environment) }
+            .filterEmpty(query.stat)
 
     private fun showPeriod() {
         val zone = environment.zone()

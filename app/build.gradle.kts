@@ -7,6 +7,10 @@ plugins {
 
 val keystorePath: Provider<String> = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
 
+// J2K's About "Build time", as yyyy-MM-dd'T'HH:mm'Z' in UTC. CI sets it for release and nightly builds; a clock read
+// here would change BuildConfig on every run and defeat the build and configuration caches.
+val buildTime: String = providers.environmentVariable("TACHI_BUILD_TIME").orElse("").get()
+
 val trackerSecrets =
     listOf(
         "KITSU_CLIENT_ID" to "TACHI_KITSU_CLIENT_ID",
@@ -58,6 +62,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Fixed, so debug builds stay cacheable; About hides the row when it is empty.
+            buildConfigField("String", "BUILD_TIME", "\"\"")
         }
 
         release {
@@ -65,6 +71,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+            buildConfigField("String", "BUILD_TIME", "\"$buildTime\"")
         }
 
         create("nightly") {

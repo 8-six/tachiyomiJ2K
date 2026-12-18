@@ -20,8 +20,14 @@ import eu.kanade.tachiyomi.feature.more.screens.MoreActions
 import eu.kanade.tachiyomi.feature.more.screens.StatsContent
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
+import eu.kanade.tachiyomi.feature.more.state.formatBuildTime
 
-private val ABOUT_INFO = AboutInfo(versionName = BuildConfig.VERSION_NAME, buildType = BuildConfig.BUILD_TYPE)
+private val ABOUT_INFO =
+    AboutInfo(
+        versionName = BuildConfig.VERSION_NAME,
+        buildType = BuildConfig.BUILD_TYPE,
+        buildTime = formatBuildTime(BuildConfig.BUILD_TIME),
+    )
 
 internal fun EntryProviderScope<NavKey>.moreEntries(
     graph: AppGraph,

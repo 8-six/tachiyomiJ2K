@@ -7,6 +7,19 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The app checks for its own updates in the background, downloads them with a progress notification
+  and installs them. About has "Check for updates" and shows the build's commit, so two builds of
+  one version can be told apart.
+- Readers queue the next chapters for download while you read downloaded chapters (J2K's download
+  ahead).
+- Settings > Browse has J2K's "Clear search history".
+- A global search error and a failed refresh in Details offer "Open in WebView", and the refresh
+  runs again when you come back.
+- Settings > Advanced has the Network group (DoH provider, user agent) and the Background activity
+  group (battery optimization, Don't kill my app).
+- Settings > Advanced shows the chapter cache size and can clear it, and can refresh the library's
+  covers or details from their sources. Settings search finds these rows.
+
 - The library's large header shows J2K's small "Library" title on the toolbar row while the big
   title scrolls away.
 - The migration source list shows source icons, and a source's work list shows covers, as in J2K.
@@ -846,6 +859,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Works from newer extensions such as MangaDex loaded no details and no chapters: the app now asks
+  the source through its newer update call, which those extensions implement.
+- The DoH provider and user agent settings now reach the network client.
+- Every web source error in Browse offers "Open in WebView", as in J2K.
+
 - On Android 11 and later, when the app can't write to J2K's default backup path, automatic backups
   go to the app's own folder, and Settings says so.
 
@@ -913,6 +931,10 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- CI, nightly and release builds record the commit in the APK, so the updater can compare nightly
+  builds by commit.
+- The library update has a covers target.
 
 - New `:updater` module: checks the fork's GitHub releases on the stable, beta and nightly channels,
   picks the APK for the device's ABI and verifies the download against the release's SHA256SUMS. The

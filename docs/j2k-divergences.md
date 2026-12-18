@@ -2930,6 +2930,20 @@ WorkManager, notifications and the notified set are wired.
   updates progress about four times a second.
 - **Risk**: none.
 
+### D-227 Battery optimization row
+
+- **J2K**: asks to ignore battery optimization for the app directly.
+- **Tachi**: opens the system's battery optimization list, since the direct request needs a
+  permission the manifest does not hold. When optimization is already off, the row only says so, as
+  in J2K.
+- **Risk**: one more tap.
+
+### D-228 Version row on About
+
+- **J2K**: debug builds show the commit count and commit.
+- **Tachi**: shows the version, the build type and the short commit.
+- **Risk**: none.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

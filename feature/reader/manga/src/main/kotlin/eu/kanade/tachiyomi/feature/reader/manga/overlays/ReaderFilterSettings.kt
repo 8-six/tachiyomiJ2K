@@ -1,7 +1,11 @@
 package eu.kanade.tachiyomi.feature.reader.manga.overlays
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,7 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -30,25 +37,47 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.components.isHdrSupported
+import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.manga.state.CUSTOM_BRIGHTNESS_RANGE
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorFilterMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ColorPreset
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderColorMatrix
+import eu.kanade.tachiyomi.feature.reader.manga.state.SHARPEN_RANGE
 import eu.kanade.tachiyomi.feature.reader.manga.state.channel
 import eu.kanade.tachiyomi.feature.reader.manga.state.withChannel
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import eu.kanade.tachiyomi.feature.reader.shared.lut.reasonRes
 import kotlin.math.roundToInt
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_BRIGHTNESS_SLIDER_TAG = "manga_reader_brightness_slider"
+const val MANGA_READER_CONTRAST_SLIDER_TAG = "manga_reader_contrast_slider"
+const val MANGA_READER_SHARPEN_SLIDER_TAG = "manga_reader_sharpen_slider"
+const val MANGA_READER_LUT_FILE_TAG = "manga_reader_lut_file"
+const val MANGA_READER_LUT_PROBLEM_TAG = "manga_reader_lut_problem"
+
+// J2K's sharpening slider moves in steps of 5.
+private const val SHARPEN_STEP = 5
+
+// .cube files have no registered MIME type, so the picker offers every file, as in J2K.
+private const val ANY_FILE = "*/*"
 
 private const val CHANNEL_MAX = 255
 private val CHANNEL_RANGE = 0..CHANNEL_MAX
 
-/** J2K's filter tab: custom brightness, the colour filter with its blend mode, grayscale and inverted colours. */
+/**
+ * J2K's filter tab: custom brightness, the colour filter with its blend mode, grayscale, inverted colours, the colour
+ * preset and contrast, then sharpening and the colour LUT where the GPU shader runs, and HDR pages.
+ */
 @Composable
 internal fun ReaderFilterSettings(
     settings: MangaReaderSettings,
+    lutProblem: CubeLutProblem?,
     onChange: (ColorSettingChange) -> Unit,
+    onLutFilePick: (uri: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small)) {
@@ -85,6 +114,16 @@ internal fun ReaderFilterSettings(
             isChecked = settings.isColorInverted,
             onCheckedChange = { isChecked -> onChange(ColorSettingChange.InvertedColors(isChecked)) },
         )
+        PresetAndContrast(settings = settings, onChange = onChange)
+
+        if (isPageShaderSupported) {
+            ShaderControls(
+                settings = settings,
+                lutProblem = lutProblem,
+                onChange = onChange,
+                onLutFilePick = onLutFilePick,
+            )
+        }
 
         if (isHdrSupported()) {
             SwitchRow(
@@ -93,6 +132,135 @@ internal fun ReaderFilterSettings(
                 onCheckedChange = { isChecked -> onChange(ColorSettingChange.Hdr(isChecked)) },
             )
         }
+    }
+}
+
+@Composable
+private fun PresetAndContrast(
+    settings: MangaReaderSettings,
+    onChange: (ColorSettingChange) -> Unit,
+) = SettingsGroup {
+    SheetHeading(text = stringResource(R.string.manga_reader_color_preset))
+    Column(modifier = Modifier.selectableGroup()) {
+        ColorPreset.entries.forEach { preset ->
+            OptionRow(
+                label = stringResource(preset.labelRes()),
+                isSelected = preset == settings.colorPreset,
+                onClick = { onChange(ColorSettingChange.Preset(preset)) },
+            )
+        }
+    }
+
+    SheetHeading(text = stringResource(R.string.manga_reader_contrast))
+    ValueSlider(
+        spec =
+            SliderSpec(
+                label = stringResource(R.string.manga_reader_contrast),
+                range = ReaderColorMatrix.CONTRAST_RANGE,
+            ),
+        value = settings.contrast,
+        isEnabled = true,
+        onValueChange = { value -> onChange(ColorSettingChange.Contrast(value)) },
+        modifier = Modifier.testTag(MANGA_READER_CONTRAST_SLIDER_TAG),
+    )
+}
+
+// Sharpening and the LUT run in the page shader, so they show only where it does (API 33+).
+@Composable
+private fun ShaderControls(
+    settings: MangaReaderSettings,
+    lutProblem: CubeLutProblem?,
+    onChange: (ColorSettingChange) -> Unit,
+    onLutFilePick: (uri: String) -> Unit,
+) = SettingsGroup {
+    SheetHeading(text = stringResource(R.string.manga_reader_sharpen))
+    ValueSlider(
+        spec =
+            SliderSpec(
+                label = stringResource(R.string.manga_reader_sharpen),
+                range = SHARPEN_RANGE,
+                step = SHARPEN_STEP,
+            ),
+        value = settings.sharpen,
+        isEnabled = true,
+        onValueChange = { value -> onChange(ColorSettingChange.Sharpen(value)) },
+        modifier = Modifier.testTag(MANGA_READER_SHARPEN_SLIDER_TAG),
+    )
+    LutControls(
+        settings = settings,
+        problem = lutProblem,
+        onChange = onChange,
+        onFilePick = onLutFilePick,
+    )
+}
+
+// J2K shows the switch once a file was chosen; the file row picks a new one, which turns the LUT on.
+@Composable
+private fun LutControls(
+    settings: MangaReaderSettings,
+    problem: CubeLutProblem?,
+    onChange: (ColorSettingChange) -> Unit,
+    onFilePick: (uri: String) -> Unit,
+) = SettingsGroup {
+    val currentOnFilePick by rememberUpdatedState(onFilePick)
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let { chosen -> currentOnFilePick(chosen.toString()) }
+        }
+
+    if (settings.lutName.isNotBlank()) {
+        SwitchRow(
+            label = stringResource(R.string.manga_reader_color_lut_named, settings.lutName),
+            isChecked = settings.isLutEnabled,
+            onCheckedChange = { isChecked -> onChange(ColorSettingChange.LutEnabled(isChecked)) },
+        )
+    }
+
+    ActionRow(
+        title = stringResource(R.string.manga_reader_color_lut_file),
+        summary = settings.lutName.ifBlank { stringResource(R.string.manga_reader_color_lut_none) },
+        onClick = { picker.launch(arrayOf(ANY_FILE)) },
+        modifier = Modifier.testTag(MANGA_READER_LUT_FILE_TAG),
+    )
+
+    problem?.let { found ->
+        Text(
+            text = stringResource(SharedR.string.reader_color_lut_invalid, stringResource(found.reasonRes())),
+            modifier =
+                Modifier
+                    .padding(horizontal = LocalTachiSpacing.current.large)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag(MANGA_READER_LUT_PROBLEM_TAG),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun ActionRow(
+    title: String,
+    summary: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .sizeIn(minHeight = TachiTokens.TouchTarget)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = spacing.large, vertical = spacing.small),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(text = title, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = summary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -197,3 +365,9 @@ internal data class SliderSpec(
     val step: Int = 1,
     val valueLabel: (Int) -> String = Int::toString,
 )
+
+// One column with the sheet's spacing, so a group of rows emits a single layout.
+@Composable
+private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.small), content = content)
+}

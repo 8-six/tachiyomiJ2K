@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
+import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,17 +19,26 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_BRIGHTNESS_SLIDER_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_CONTRAST_SLIDER_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_LUT_FILE_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_LUT_PROBLEM_TAG
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.MANGA_READER_SHARPEN_SLIDER_TAG
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorFilterMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ColorPreset
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorSettingChange
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -53,6 +64,19 @@ class MangaReaderFilterSettingsTest {
                     colorFilterMode = ColorFilterMode.MULTIPLY,
                     isGrayscale = true,
                 ),
+        )
+
+    private val lutSheet =
+        sheet.copy(
+            settings =
+                MangaReaderSettings(
+                    colorPreset = ColorPreset.SEPIA,
+                    contrast = 20,
+                    sharpen = 40,
+                    isLutEnabled = true,
+                    lutName = "film.cube",
+                ),
+            lutProblem = CubeLutProblem.BAD_ENTRY,
         )
 
     private val filteredPage =
@@ -89,6 +113,99 @@ class MangaReaderFilterSettingsTest {
         assertTrue(ColorSettingChange.FilterMode(ColorFilterMode.SCREEN) in changes)
         assertTrue(ColorSettingChange.Grayscale(isGrayscale = false) in changes)
         assertTrue(ColorSettingChange.InvertedColors(isInverted = true) in changes)
+    }
+
+    @Test
+    fun presetAndLutSwitchSendColorSettings() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(lutSheet, onEvent = { events += it })
+        composeRule.onNodeWithText("Dark pages, same colors").performScrollTo().performClick()
+        composeRule.onNodeWithText("Color LUT: film.cube").performScrollTo().performClick()
+
+        val changes = events.filterIsInstance<MangaReaderEvent.ColorSettingChanged>().map { event -> event.change }
+
+        assertTrue(ColorSettingChange.Preset(ColorPreset.DARK_PAGES) in changes)
+        assertTrue(ColorSettingChange.LutEnabled(isEnabled = false) in changes)
+    }
+
+    @Test
+    fun contrastAndSharpenSlidersShowTheirValues() {
+        show(lutSheet)
+
+        composeRule.onNodeWithTag(MANGA_READER_CONTRAST_SLIDER_TAG).performScrollTo()
+        composeRule.onNodeWithContentDescription("Contrast").assertIsEnabled()
+        composeRule.onNodeWithTag(MANGA_READER_SHARPEN_SLIDER_TAG).performScrollTo()
+        composeRule.onNodeWithContentDescription("Sharpen (GPU)").assertIsEnabled()
+        composeRule.onNodeWithText("40").assertIsDisplayed()
+    }
+
+    @Test
+    fun noLutSwitchUntilAFileIsChosen() {
+        show(sheet)
+
+        composeRule.onNodeWithTag(MANGA_READER_LUT_FILE_TAG).performScrollTo()
+        composeRule.onNodeWithText("No file chosen").assertIsDisplayed()
+        composeRule.onNodeWithText("Color LUT:", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun lutFileRowOpensTheSystemPicker() {
+        show(sheet)
+
+        composeRule.onNodeWithTag(MANGA_READER_LUT_FILE_TAG).performScrollTo().performClick()
+
+        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT, started?.action)
+    }
+
+    @Test
+    fun aRejectedLutSaysWhy() {
+        show(lutSheet)
+
+        composeRule
+            .onNodeWithText("Not a usable .cube LUT: a table line is not three numbers")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun mangaReaderLutSettingsLight() {
+        show(lutSheet)
+        composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun mangaReaderLutSettingsDark() {
+        show(lutSheet, darkTheme = true)
+        composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun mangaReaderLutSettingsFontScale() {
+        show(lutSheet)
+        composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun mangaReaderLutSettingsPortuguese() {
+        show(lutSheet)
+        composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun mangaReaderPresetSettingsLight() {
+        show(lutSheet)
+        composeRule.onNodeWithTag(MANGA_READER_CONTRAST_SLIDER_TAG).performScrollTo()
+        captureScreenRoboImage()
     }
 
     @Test
@@ -129,6 +246,21 @@ class MangaReaderFilterSettingsTest {
         show(sheet)
         composeRule.onNodeWithText("Cores invertidas").performScrollTo()
         captureScreenRoboImage()
+    }
+
+    @Test
+    fun mangaReaderPresetPage() {
+        show(
+            filteredPage.copy(
+                settings =
+                    MangaReaderSettings(
+                        background = ReaderBackground.WHITE,
+                        colorPreset = ColorPreset.SEPIA,
+                        contrast = 30,
+                    ),
+            ),
+        )
+        composeRule.onRoot().captureRoboImage()
     }
 
     @Test

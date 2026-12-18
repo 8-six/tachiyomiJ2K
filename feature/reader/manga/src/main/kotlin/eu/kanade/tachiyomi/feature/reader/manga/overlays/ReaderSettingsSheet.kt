@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 
@@ -47,6 +48,7 @@ const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 internal fun ReaderSettingsSheet(
     viewerFlags: Int,
     settings: MangaReaderSettings,
+    lutProblem: CubeLutProblem?,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,9 +100,12 @@ internal fun ReaderSettingsSheet(
 
             ImageSettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
 
-            ReaderFilterSettings(settings = settings, onChange = { change ->
-                onEvent(MangaReaderEvent.ColorSettingChanged(change))
-            })
+            ReaderFilterSettings(
+                settings = settings,
+                lutProblem = lutProblem,
+                onChange = { change -> onEvent(MangaReaderEvent.ColorSettingChanged(change)) },
+                onLutFilePick = { uri -> onEvent(MangaReaderEvent.LutFileChosen(uri)) },
+            )
             ReaderAutomationSettings(settings = settings, onChange = { change ->
                 onEvent(MangaReaderEvent.AutomationSettingChanged(change))
             })

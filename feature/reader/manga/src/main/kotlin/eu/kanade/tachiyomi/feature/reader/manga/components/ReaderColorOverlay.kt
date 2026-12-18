@@ -3,11 +3,9 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.dimAlpha
 import eu.kanade.tachiyomi.feature.reader.manga.state.filterColor
-import eu.kanade.tachiyomi.feature.reader.manga.state.pageColorMatrix
 
 /**
  * J2K's colour filter and brightness overlays drawn over the viewer in its own draw pass: the filter blends with
@@ -28,5 +26,3 @@ internal fun Modifier.readerColorOverlay(settings: MangaReaderSettings): Modifie
         }
     }
 }
-
-internal fun MangaReaderSettings.pageColorFilter(): ColorFilter? = pageColorMatrix()?.let(ColorFilter::colorMatrix)

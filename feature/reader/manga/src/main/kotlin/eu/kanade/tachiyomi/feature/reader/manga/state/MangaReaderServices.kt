@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderIoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
 import kotlinx.coroutines.CoroutineDispatcher
 
 /** What a manga reader session reads and writes beyond its own state. */
@@ -22,5 +23,6 @@ data class MangaReaderServices(
     val preferences: Preferences,
     val tracking: TrackProgressSync,
     val downloads: ReaderDownloads,
+    val luts: ReaderLutFiles,
     @param:MangaReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

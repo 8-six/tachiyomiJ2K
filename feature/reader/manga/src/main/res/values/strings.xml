@@ -83,6 +83,18 @@
     <string name="manga_reader_blend_darken">Darken</string>
     <string name="manga_reader_grayscale">Grayscale</string>
     <string name="manga_reader_inverted_colors">Inverted colors</string>
+    <string name="manga_reader_color_preset">Color preset</string>
+    <string name="manga_reader_color_preset_none">None</string>
+    <string name="manga_reader_color_preset_sepia">Sepia</string>
+    <string name="manga_reader_color_preset_warm">Warm</string>
+    <string name="manga_reader_color_preset_cool">Cool</string>
+    <string name="manga_reader_color_preset_dark_pages">Dark pages, same colors</string>
+    <string name="manga_reader_contrast">Contrast</string>
+    <string name="manga_reader_sharpen">Sharpen (GPU)</string>
+    <!-- %1$s: the file name of the chosen .cube LUT. -->
+    <string name="manga_reader_color_lut_named">Color LUT: %1$s</string>
+    <string name="manga_reader_color_lut_file">Color LUT file (.cube)</string>
+    <string name="manga_reader_color_lut_none">No file chosen</string>
     <string name="manga_reader_hdr_pages">HDR pages</string>
     <string name="manga_reader_automation">Auto-scroll</string>
     <string name="manga_reader_automation_start">Start auto-scroll</string>

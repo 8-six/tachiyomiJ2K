@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 
@@ -25,6 +26,7 @@ internal fun TestScope.readerServices(
     exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
     tracking: TrackProgressSync = NoTracking,
     downloads: ReaderDownloads = RecordingReaderDownloads(),
+    luts: ReaderLutFiles = FakeReaderLutFiles(),
 ): MangaReaderServices =
     MangaReaderServices(
         library = library,
@@ -34,6 +36,7 @@ internal fun TestScope.readerServices(
         preferences = preferences,
         tracking = tracking,
         downloads = downloads,
+        luts = luts,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -60,8 +61,11 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderBrightnessEffec
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderFlashOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
+import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
+import eu.kanade.tachiyomi.feature.reader.manga.components.pageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
+import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -72,6 +76,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
+import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 
@@ -165,17 +170,7 @@ fun MangaReaderContent(
                 .onPreviewKeyEvent(onKeyEvent)
                 .focusable(),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .readerColorOverlay(state.settings)
-                    .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent),
-        ) {
-            CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
-                MangaReaderBody(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
-            }
-        }
+        ReaderPages(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
 
         ReaderFlashOverlay(flash = state.flash)
 
@@ -185,7 +180,42 @@ fun MangaReaderContent(
             ReaderSettingsSheet(
                 viewerFlags = state.viewerFlags,
                 settings = state.settings,
+                lutProblem = state.lutProblem,
                 onEvent = onEvent,
+            )
+        }
+    }
+}
+
+// The pages under the colour overlay and the page effects. The effects are remembered by the settings, so the shader
+// effect and the page filter are only rebuilt when they change.
+@Composable
+private fun ReaderPages(
+    state: MangaReaderUiState,
+    onEvent: (MangaReaderEvent) -> Unit,
+    onOpenInWebView: (() -> Unit)?,
+) {
+    val pageEffects = remember(state.settings, state.lut) { state.pageEffects(isGpuSupported = isPageShaderSupported) }
+    val renderEffect = rememberPageRenderEffect(pageEffects)
+    val pageColorFilter =
+        remember(pageEffects, renderEffect) {
+            pageEffects.colorMatrix?.takeIf { renderEffect == null }?.let(ColorFilter::colorMatrix)
+        }
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .readerColorOverlay(state.settings)
+                .pageRenderEffect(renderEffect)
+                .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
+            MangaReaderBody(
+                state = state,
+                pageColorFilter = pageColorFilter,
+                onEvent = onEvent,
+                onOpenInWebView = onOpenInWebView,
             )
         }
     }
@@ -234,6 +264,7 @@ private fun BoxScope.ReaderChrome(
 @Composable
 private fun MangaReaderBody(
     state: MangaReaderUiState,
+    pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
     onOpenInWebView: (() -> Unit)?,
 ) {
@@ -285,11 +316,17 @@ private fun MangaReaderBody(
             // A new chapter or reading mode starts a fresh viewer at the current position.
             key(state.chapterTitle, state.pages, state.readingMode) {
                 if (state.readingMode.isPaged) {
-                    MangaPagedViewer(state = state, onEvent = onEvent, modifier = viewerModifier)
+                    MangaPagedViewer(
+                        state = state,
+                        pageColorFilter = pageColorFilter,
+                        onEvent = onEvent,
+                        modifier = viewerModifier,
+                    )
                 } else {
                     MangaWebtoonViewer(
                         state = state,
                         zoom = stripZoom,
+                        pageColorFilter = pageColorFilter,
                         onEvent = onEvent,
                         modifier = viewerModifier,
                     )

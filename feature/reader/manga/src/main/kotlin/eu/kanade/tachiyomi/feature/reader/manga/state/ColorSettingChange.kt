@@ -36,7 +36,33 @@ sealed interface ColorSettingChange {
     data class Hdr(
         val isHdr: Boolean,
     ) : ColorSettingChange
+
+    data class Preset(
+        val preset: ColorPreset,
+    ) : ColorSettingChange
+
+    /** Percent either way, in [ReaderColorMatrix.CONTRAST_RANGE]. */
+    data class Contrast(
+        val value: Int,
+    ) : ColorSettingChange
+
+    /** In [SHARPEN_RANGE]; 0 is off. */
+    data class Sharpen(
+        val value: Int,
+    ) : ColorSettingChange
+
+    data class LutEnabled(
+        val isEnabled: Boolean,
+    ) : ColorSettingChange
+
+    /** A `.cube` file was saved as the LUT: J2K turns the LUT on with it. */
+    data class LutChosen(
+        val name: String,
+    ) : ColorSettingChange
 }
+
+/** J2K's sharpening slider, in percent of the strongest sharpening. */
+val SHARPEN_RANGE = 0..100
 
 fun MangaReaderSettings.with(change: ColorSettingChange): MangaReaderSettings =
     when (change) {
@@ -48,19 +74,68 @@ fun MangaReaderSettings.with(change: ColorSettingChange): MangaReaderSettings =
         is ColorSettingChange.Grayscale -> copy(isGrayscale = change.isGrayscale)
         is ColorSettingChange.InvertedColors -> copy(isColorInverted = change.isInverted)
         is ColorSettingChange.Hdr -> copy(isHdr = change.isHdr)
+        is ColorSettingChange.Preset -> copy(colorPreset = change.preset)
+        is ColorSettingChange.Contrast -> copy(contrast = change.value.coerceIn(ReaderColorMatrix.CONTRAST_RANGE))
+        is ColorSettingChange.Sharpen -> copy(sharpen = change.value.coerceIn(SHARPEN_RANGE))
+        is ColorSettingChange.LutEnabled -> copy(isLutEnabled = change.isEnabled)
+        is ColorSettingChange.LutChosen -> copy(lutName = change.name, isLutEnabled = true)
     }
 
 /** Writes SharedPreferences, so call it off the main thread. */
 fun Preferences.save(change: ColorSettingChange) {
     when (change) {
-        is ColorSettingChange.CustomBrightnessEnabled -> customBrightness().set(change.isEnabled)
-        is ColorSettingChange.Brightness -> customBrightnessValue().set(change.value.coerceIn(CUSTOM_BRIGHTNESS_RANGE))
-        is ColorSettingChange.ColorFilterEnabled -> colorFilter().set(change.isEnabled)
-        is ColorSettingChange.FilterColor -> colorFilterValue().set(change.argb)
-        is ColorSettingChange.FilterMode -> colorFilterMode().set(change.mode.prefValue)
-        is ColorSettingChange.Grayscale -> grayscale().set(change.isGrayscale)
-        is ColorSettingChange.InvertedColors -> invertedColors().set(change.isInverted)
-        is ColorSettingChange.Hdr -> readerHdr().set(change.isHdr)
+        is ColorSettingChange.CustomBrightnessEnabled -> {
+            customBrightness().set(change.isEnabled)
+        }
+
+        is ColorSettingChange.Brightness -> {
+            customBrightnessValue().set(change.value.coerceIn(CUSTOM_BRIGHTNESS_RANGE))
+        }
+
+        is ColorSettingChange.ColorFilterEnabled -> {
+            colorFilter().set(change.isEnabled)
+        }
+
+        is ColorSettingChange.FilterColor -> {
+            colorFilterValue().set(change.argb)
+        }
+
+        is ColorSettingChange.FilterMode -> {
+            colorFilterMode().set(change.mode.prefValue)
+        }
+
+        is ColorSettingChange.Grayscale -> {
+            grayscale().set(change.isGrayscale)
+        }
+
+        is ColorSettingChange.InvertedColors -> {
+            invertedColors().set(change.isInverted)
+        }
+
+        is ColorSettingChange.Hdr -> {
+            readerHdr().set(change.isHdr)
+        }
+
+        is ColorSettingChange.Preset -> {
+            readerColorPreset().set(change.preset.prefValue)
+        }
+
+        is ColorSettingChange.Contrast -> {
+            readerContrast().set(change.value.coerceIn(ReaderColorMatrix.CONTRAST_RANGE))
+        }
+
+        is ColorSettingChange.Sharpen -> {
+            readerSharpen().set(change.value.coerceIn(SHARPEN_RANGE))
+        }
+
+        is ColorSettingChange.LutEnabled -> {
+            readerLutEnabled().set(change.isEnabled)
+        }
+
+        is ColorSettingChange.LutChosen -> {
+            readerLutName().set(change.name)
+            readerLutEnabled().set(true)
+        }
     }
 }
 

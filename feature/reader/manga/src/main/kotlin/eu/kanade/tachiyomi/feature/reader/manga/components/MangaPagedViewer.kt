@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
 @Composable
 internal fun MangaPagedViewer(
     state: MangaReaderUiState,
+    pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -79,7 +81,7 @@ internal fun MangaPagedViewer(
 
     if (state.readingMode == ReadingMode.VERTICAL) {
         VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
-            PagerItem(state = state, item = item, onEvent = onEvent)
+            PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
         }
     } else {
         HorizontalPager(
@@ -87,7 +89,7 @@ internal fun MangaPagedViewer(
             modifier = modifier.then(pageModifier),
             reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
         ) { item ->
-            PagerItem(state = state, item = item, onEvent = onEvent)
+            PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
         }
     }
 }
@@ -100,6 +102,7 @@ private suspend fun PagerState.moveTo(move: ReaderMove.ToItem) {
 private fun PagerItem(
     state: MangaReaderUiState,
     item: Int,
+    pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,7 +128,7 @@ private fun PagerItem(
 
             else -> {
                 state.viewerPages.getOrNull(item - 1)?.let { page ->
-                    ViewerPageContent(state = state, page = page, onEvent = onEvent)
+                    ViewerPageContent(state = state, page = page, colorFilter = pageColorFilter, onEvent = onEvent)
                 }
             }
         }
@@ -136,6 +139,7 @@ private fun PagerItem(
 private fun ViewerPageContent(
     state: MangaReaderUiState,
     page: ViewerPage,
+    colorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -149,7 +153,7 @@ private fun ViewerPageContent(
             contentScale = state.settings.pageScale.contentScale(),
             alignment = state.startAlignment(),
             isBorderCropped = state.settings.isBorderCropped,
-            colorFilter = state.settings.pageColorFilter(),
+            colorFilter = colorFilter,
         )
 
     Box(modifier = modifier.then(zoomModifier)) {

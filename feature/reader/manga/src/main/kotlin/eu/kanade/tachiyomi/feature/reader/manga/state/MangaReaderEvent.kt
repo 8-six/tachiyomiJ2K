@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 
 sealed interface MangaReaderEvent {
     data object Loading : MangaReaderEvent
@@ -98,6 +100,21 @@ sealed interface MangaReaderEvent {
     data class ColorSettingChanged(
         val change: ColorSettingChange,
     ) : MangaReaderEvent
+
+    /** A document picked in the system file picker, to import as the colour LUT. */
+    data class LutFileChosen(
+        val uri: String,
+    ) : MangaReaderLutEvent
+
+    /** The saved colour LUT was read, or a chosen one was imported. */
+    data class LutLoaded(
+        val lut: ReaderLut,
+    ) : MangaReaderLutEvent
+
+    /** The chosen file is not a usable LUT; the previous LUT stays. */
+    data class LutImportFailed(
+        val problem: CubeLutProblem,
+    ) : MangaReaderLutEvent
 
     /** Automatic page layout shows double pages only while the reader is wider than tall. */
     data class LandscapeChanged(

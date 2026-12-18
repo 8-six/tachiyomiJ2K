@@ -103,6 +103,48 @@ class ReaderColorsTest {
     }
 
     @Test
+    fun `presets map a pixel as J2K's preset matrices do`() {
+        val pixel = floatArrayOf(200f, 100f, 50f)
+
+        assertPixel(floatArrayOf(164.95f, 146.8f, 114.35f), MangaReaderSettings(colorPreset = ColorPreset.SEPIA), pixel)
+        assertPixel(floatArrayOf(200f, 95f, 41f), MangaReaderSettings(colorPreset = ColorPreset.WARM), pixel)
+        assertPixel(floatArrayOf(176f, 95f, 50f), MangaReaderSettings(colorPreset = ColorPreset.COOL), pixel)
+    }
+
+    @Test
+    fun `dark pages turn white paper black and black ink white`() {
+        val settings = MangaReaderSettings(colorPreset = ColorPreset.DARK_PAGES)
+
+        assertPixel(floatArrayOf(0f, 0f, 0f), settings, floatArrayOf(255f, 255f, 255f))
+        assertPixel(floatArrayOf(255f, 255f, 255f), settings, floatArrayOf(0f, 0f, 0f))
+    }
+
+    @Test
+    fun `contrast scales around mid gray and is clamped to J2K's range`() {
+        val pixel = floatArrayOf(200f, 100f, 50f)
+
+        assertPixel(floatArrayOf(236f, 86f, 11f), MangaReaderSettings(contrast = 50), pixel)
+        assertPixel(floatArrayOf(164f, 114f, 89f), MangaReaderSettings(contrast = -50), pixel)
+        assertEquals(50, MangaReaderSettings().with(ColorSettingChange.Contrast(80)).contrast)
+        assertEquals(-50, MangaReaderSettings().with(ColorSettingChange.Contrast(-80)).contrast)
+        assertEquals(100, MangaReaderSettings().with(ColorSettingChange.Sharpen(150)).sharpen)
+    }
+
+    @Test
+    fun `inversion stays last, after contrast`() {
+        val settings = MangaReaderSettings(contrast = 50, isColorInverted = true)
+
+        assertPixel(floatArrayOf(19f, 169f, 244f), settings, floatArrayOf(200f, 100f, 50f))
+    }
+
+    @Test
+    fun `unknown preset values fall back to none`() {
+        assertEquals(ColorPreset.NONE, ColorPreset.fromPreference(9))
+        assertEquals(ColorPreset.DARK_PAGES, ColorPreset.fromPreference(4))
+        assertNull(MangaReaderSettings(colorPreset = ColorPreset.NONE, contrast = 0).pageColorMatrix())
+    }
+
+    @Test
     fun `colour settings default off and round-trip through J2K's keys`() {
         val preferences = testPreferences()
         val defaults = MangaReaderSettings.read(preferences)
@@ -116,6 +158,11 @@ class ReaderColorsTest {
                 ColorSettingChange.Grayscale(isGrayscale = true),
                 ColorSettingChange.InvertedColors(isInverted = true),
                 ColorSettingChange.Hdr(isHdr = true),
+                ColorSettingChange.Preset(ColorPreset.COOL),
+                ColorSettingChange.Contrast(value = -20),
+                ColorSettingChange.Sharpen(value = 35),
+                ColorSettingChange.LutEnabled(isEnabled = false),
+                ColorSettingChange.LutChosen(name = "film.cube"),
             )
 
         assertEquals(false, defaults.isCustomBrightness)
@@ -126,6 +173,11 @@ class ReaderColorsTest {
         assertEquals(false, defaults.isGrayscale)
         assertEquals(false, defaults.isColorInverted)
         assertEquals(false, defaults.isHdr)
+        assertEquals(ColorPreset.NONE, defaults.colorPreset)
+        assertEquals(0, defaults.contrast)
+        assertEquals(0, defaults.sharpen)
+        assertEquals(false, defaults.isLutEnabled)
+        assertEquals("", defaults.lutName)
 
         changes.forEach { change -> preferences.save(change) }
 
@@ -135,6 +187,12 @@ class ReaderColorsTest {
         )
         assertEquals(5, preferences.colorFilterMode().get())
         assertEquals(true, preferences.readerHdr().get())
+        assertEquals(3, preferences.readerColorPreset().get())
+        assertEquals(-20, preferences.readerContrast().get())
+        assertEquals(35, preferences.readerSharpen().get())
+        // Choosing a file turns the LUT on, as in J2K.
+        assertEquals(true, preferences.readerLutEnabled().get())
+        assertEquals("film.cube", preferences.readerLutName().get())
     }
 
     private fun assertPixel(

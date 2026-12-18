@@ -4,8 +4,9 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -96,7 +97,8 @@ class MangaReaderImageSettingsTest {
         composeRule.onNodeWithText("Enable zoom out").performScrollTo().performClick()
         composeRule.onNodeWithText("Disable pinch to zoom").performScrollTo().performClick()
         composeRule.onNodeWithText("Side padding").performScrollTo()
-        composeRule.onAllNodesWithText("None").assertCountEquals(2)
+        // The two slider values; the colour preset's "None" option is a radio row.
+        composeRule.onAllNodes(hasText("None") and !isSelectable()).assertCountEquals(2)
 
         val changes = events.filterIsInstance<MangaReaderEvent.ImageSettingChanged>().map { event -> event.change }
 

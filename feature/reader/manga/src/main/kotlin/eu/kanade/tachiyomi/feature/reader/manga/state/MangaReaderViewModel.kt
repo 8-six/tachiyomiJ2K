@@ -72,6 +72,14 @@ class MangaReaderViewModel(
             onImages = { images -> onEvent(MangaReaderEvent.PageImagesChanged(images)) },
             onFailure = { failure -> onEvent(MangaReaderEvent.LoadFailed(failure.toReaderError())) },
         )
+    private val luts =
+        ReaderLutLoader(
+            luts = services.luts,
+            ioDispatcher = services.ioDispatcher,
+            scope = viewModelScope,
+            currentLut = { _state.value.lut },
+            onEvent = ::onEvent,
+        )
     private val preloader =
         NextChapterPreloader(
             key = key,
@@ -89,6 +97,7 @@ class MangaReaderViewModel(
         val before = _state.value
 
         _state.update { it.reduce(event) }
+        luts.handle(event)
 
         when (event) {
             is MangaReaderViewerEvent -> {
@@ -149,6 +158,7 @@ class MangaReaderViewModel(
             is MangaReaderEvent.SettingsLoaded,
             is MangaReaderEvent.ChapterLoaded,
             is MangaReaderEvent.LoadFailed,
+            is MangaReaderLutEvent,
             MangaReaderEvent.AutomationToggled,
             MangaReaderEvent.AutomationStopped,
             -> {}

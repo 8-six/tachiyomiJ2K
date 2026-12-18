@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.ColorFilterMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ColorPreset
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
@@ -44,4 +45,14 @@ internal fun ColorFilterMode.labelRes(): Int =
         ColorFilterMode.OVERLAY -> R.string.manga_reader_blend_overlay
         ColorFilterMode.LIGHTEN -> R.string.manga_reader_blend_lighten
         ColorFilterMode.DARKEN -> R.string.manga_reader_blend_darken
+    }
+
+@StringRes
+internal fun ColorPreset.labelRes(): Int =
+    when (this) {
+        ColorPreset.NONE -> R.string.manga_reader_color_preset_none
+        ColorPreset.SEPIA -> R.string.manga_reader_color_preset_sepia
+        ColorPreset.WARM -> R.string.manga_reader_color_preset_warm
+        ColorPreset.COOL -> R.string.manga_reader_color_preset_cool
+        ColorPreset.DARK_PAGES -> R.string.manga_reader_color_preset_dark_pages
     }

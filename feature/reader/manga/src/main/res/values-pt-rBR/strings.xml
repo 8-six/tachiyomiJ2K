@@ -79,6 +79,17 @@
     <string name="manga_reader_blend_darken">Escurecer</string>
     <string name="manga_reader_grayscale">Escala de cinza</string>
     <string name="manga_reader_inverted_colors">Cores invertidas</string>
+    <string name="manga_reader_color_preset">Predefinição de cor</string>
+    <string name="manga_reader_color_preset_none">Nenhuma</string>
+    <string name="manga_reader_color_preset_sepia">Sépia</string>
+    <string name="manga_reader_color_preset_warm">Quente</string>
+    <string name="manga_reader_color_preset_cool">Fria</string>
+    <string name="manga_reader_color_preset_dark_pages">Páginas escuras, mesmas cores</string>
+    <string name="manga_reader_contrast">Contraste</string>
+    <string name="manga_reader_sharpen">Nitidez (GPU)</string>
+    <string name="manga_reader_color_lut_named">LUT de cores: %1$s</string>
+    <string name="manga_reader_color_lut_file">Arquivo de LUT de cores (.cube)</string>
+    <string name="manga_reader_color_lut_none">Nenhum arquivo escolhido</string>
     <string name="manga_reader_hdr_pages">Páginas HDR</string>
     <string name="manga_reader_automation">Rolagem automática</string>
     <string name="manga_reader_automation_start">Iniciar rolagem automática</string>

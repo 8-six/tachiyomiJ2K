@@ -14,6 +14,10 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDownloads
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutFiles
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLutImport
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -102,6 +106,79 @@ class MangaReaderViewerSessionTest {
             assertEquals(true, saved["pref_color_filter_key"])
             assertEquals(FILTER_ARGB, saved["color_filter_value"])
             assertEquals(true, saved["pref_grayscale"])
+        }
+
+    @Test
+    fun `a LUT turned on is read once the reader opens`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            val luts = FakeReaderLutFiles(saved = lut())
+
+            fixture.store.put(key = "pref_reader_lut_enabled", value = true)
+            fixture.store.put(key = "pref_reader_lut_name", value = "film.cube")
+
+            val viewModel = fixture.open("/c1", luts = luts)
+
+            assertEquals(luts.saved, viewModel.state.value.lut)
+            assertEquals("film.cube", viewModel.state.value.settings.lutName)
+            assertEquals(1, luts.loads)
+        }
+
+    @Test
+    fun `a LUT is read only when it is turned on`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            val luts = FakeReaderLutFiles(saved = lut())
+            val viewModel = fixture.open("/c1", luts = luts)
+
+            assertEquals(0, luts.loads)
+
+            viewModel.onEvent(MangaReaderEvent.ColorSettingChanged(ColorSettingChange.LutEnabled(isEnabled = true)))
+            advanceUntilIdle()
+
+            assertEquals(luts.saved, viewModel.state.value.lut)
+            assertEquals(true, fixture.store.raw()["pref_reader_lut_enabled"])
+        }
+
+    @Test
+    fun `an imported LUT is applied, named and turned on`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            val imported = lut()
+            val luts = FakeReaderLutFiles(importResult = ReaderLutImport.Imported(name = "teal.cube", lut = imported))
+            val viewModel = fixture.open("/c1", luts = luts)
+
+            viewModel.onEvent(MangaReaderEvent.LutFileChosen("content://docs/teal.cube"))
+            advanceUntilIdle()
+
+            val saved = fixture.store.raw()
+
+            assertEquals(listOf("content://docs/teal.cube"), luts.imports)
+            assertEquals(imported, viewModel.state.value.lut)
+            assertEquals(true, viewModel.state.value.settings.isLutEnabled)
+            assertEquals("teal.cube", saved["pref_reader_lut_name"])
+            assertEquals(true, saved["pref_reader_lut_enabled"])
+        }
+
+    @Test
+    fun `a rejected file shows why and keeps the LUT in use`() =
+        session(chapters = listOf(Seed(path = "/c1", title = "Chapter 1", number = 1.0))) { fixture ->
+            val current = lut()
+            val luts =
+                FakeReaderLutFiles(saved = current, importResult = ReaderLutImport.Invalid(CubeLutProblem.BAD_ENTRY))
+
+            fixture.store.put(key = "pref_reader_lut_enabled", value = true)
+            fixture.store.put(key = "pref_reader_lut_name", value = "film.cube")
+
+            val viewModel = fixture.open("/c1", luts = luts)
+
+            viewModel.onEvent(MangaReaderEvent.LutFileChosen("content://docs/notes.txt"))
+            advanceUntilIdle()
+
+            assertEquals(CubeLutProblem.BAD_ENTRY, viewModel.state.value.lutProblem)
+            assertEquals(current, viewModel.state.value.lut)
+            assertEquals("film.cube", fixture.store.raw()["pref_reader_lut_name"])
+
+            viewModel.onEvent(MangaReaderEvent.LutFileChosen("content://docs/notes.txt"))
+
+            assertEquals(null, viewModel.state.value.lutProblem)
         }
 
     @Test
@@ -244,6 +321,8 @@ class MangaReaderViewerSessionTest {
             assertEquals(listOf("/c1"), downloads.opened)
         }
 
+    private fun lut(): ReaderLut = ReaderLut(size = 2, texture = ImageBitmap(width = 4, height = 2))
+
     private data class Seed(
         val path: String,
         val title: String,
@@ -263,6 +342,7 @@ class MangaReaderViewerSessionTest {
             chapterPath: String,
             exitProgress: ReaderExitProgress = ReaderExitProgress { _, _, _ -> },
             downloads: ReaderDownloads = RecordingReaderDownloads(),
+            luts: ReaderLutFiles = FakeReaderLutFiles(),
         ): MangaReaderViewModel {
             val services =
                 scope.readerServices(
@@ -272,6 +352,7 @@ class MangaReaderViewerSessionTest {
                     preferences = testPreferences(store),
                     exitProgress = exitProgress,
                     downloads = downloads,
+                    luts = luts,
                 )
             val viewModel = MangaReaderViewModel(key = key, startChapterPath = chapterPath, services = services)
 

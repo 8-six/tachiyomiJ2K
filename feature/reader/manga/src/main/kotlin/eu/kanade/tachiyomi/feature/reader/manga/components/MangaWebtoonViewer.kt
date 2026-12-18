@@ -29,6 +29,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -74,6 +75,7 @@ private data class StripPosition(
 internal fun MangaWebtoonViewer(
     state: MangaReaderUiState,
     zoom: StripZoomState,
+    pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -82,11 +84,14 @@ internal fun MangaWebtoonViewer(
     val ratios = remember { mutableStateMapOf<ViewerPage, Float>() }
     val hideOnScroll = rememberMenuHidingScroll(state = state, onEvent = onEvent)
     val zoomScroll = rememberStripZoomScroll(zoom)
-    val colorFilter = state.settings.pageColorFilter()
     val isCropped = state.isStripBorderCropped
     val drawing =
-        remember(colorFilter, isCropped) {
-            PageDrawing(contentScale = ContentScale.FillWidth, isBorderCropped = isCropped, colorFilter = colorFilter)
+        remember(pageColorFilter, isCropped) {
+            PageDrawing(
+                contentScale = ContentScale.FillWidth,
+                isBorderCropped = isCropped,
+                colorFilter = pageColorFilter,
+            )
         }
 
     StripPositionEffect(listState = listState, state = state, onEvent = onEvent)

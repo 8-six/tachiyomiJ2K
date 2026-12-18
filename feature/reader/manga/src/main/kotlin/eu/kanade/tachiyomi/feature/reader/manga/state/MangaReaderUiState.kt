@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 import kotlin.math.abs
 
 @Immutable
@@ -31,6 +33,10 @@ data class MangaReaderUiState(
     val flash: ReaderFlash? = null,
     /** Page changes counted for `pref_reader_flash_interval` while the flash is on. */
     val flashCount: Int = 0,
+    /** The saved colour LUT, read once it is turned on. */
+    val lut: ReaderLut? = null,
+    /** Why the last chosen LUT file was rejected, shown in the filter settings until another is chosen. */
+    val lutProblem: CubeLutProblem? = null,
 ) {
     val bitmap: ImageBitmap?
         get() = pageImages[currentPage]
@@ -131,6 +137,10 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
 
         is MangaReaderEvent.LandscapeChanged -> {
             copy(isLandscape = event.isLandscape)
+        }
+
+        is MangaReaderLutEvent -> {
+            reduceLut(event)
         }
 
         is MangaReaderEvent.LoadFailed -> {

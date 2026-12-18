@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +63,8 @@ private val ItemPadding = 4.dp
 private val OverlayPadding = 4.dp
 private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
+private val BadgeInsetStart = 3.dp
+private val BadgeInsetTop = 2.dp
 private val SubtitleSpacing = 2.dp
 
 /**
@@ -197,45 +199,46 @@ internal fun LibraryCover(
             Modifier
         }
 
-    Box(
-        modifier =
-            modifier
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .then(outline),
-    ) {
-        if (isBehindTitleShown) {
-            Text(
-                text = entry.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = BEHIND_TITLE_LINES,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.Center).padding(OverlayPadding),
-            )
+    Box(modifier = modifier) {
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .then(outline),
+        ) {
+            if (isBehindTitleShown) {
+                Text(
+                    text = entry.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = BEHIND_TITLE_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.Center).padding(OverlayPadding),
+                )
+            }
+
+            val cover = coverModel(entry)
+
+            if (cover != null) {
+                AsyncImage(
+                    model = cover,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            overlay()
         }
 
-        val cover = coverModel(entry)
-
-        if (cover != null) {
-            AsyncImage(
-                model = cover,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        overlay()
-
+        // As in J2K, the badge sits on the cover's corner and reaches a little past it.
         if (isBadgeShown) {
-            val corner = shape as? RoundedCornerShape
-
             LibraryCoverBadge(
                 badge = entry.badge,
-                shape = corner?.let(::coverCornerBadgeShape) ?: MaterialTheme.shapes.small,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopStart).offset(x = -BadgeInsetStart, y = -BadgeInsetTop),
             )
         }
     }

@@ -28,4 +28,11 @@
     <string name="reader_color_lut_problem_count">a tabela não tem LUT_3D_SIZE³ linhas</string>
     <string name="reader_color_lut_problem_too_large">o arquivo tem mais de 16 MB</string>
     <string name="reader_color_lut_problem_unreadable">não foi possível ler o arquivo. Escolha-o de novo</string>
+
+    <string name="reader_rotation">Rotação</string>
+    <string name="reader_rotation_free">Livre</string>
+    <string name="reader_rotation_portrait">Retrato</string>
+    <string name="reader_rotation_landscape">Paisagem</string>
+    <string name="reader_rotation_locked_portrait">Retrato travado</string>
+    <string name="reader_rotation_locked_landscape">Paisagem travada</string>
 </resources>

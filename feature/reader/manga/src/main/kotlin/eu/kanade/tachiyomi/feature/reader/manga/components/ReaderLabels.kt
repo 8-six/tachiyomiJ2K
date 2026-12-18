@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.reader.manga.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import eu.kanade.tachiyomi.feature.reader.manga.R
-import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.core.designsystem.R as DesignR
 
@@ -25,14 +24,4 @@ internal fun ReadingMode.iconRes(): Int =
         ReadingMode.VERTICAL -> DesignR.drawable.ic_reader_vertical_24dp
         ReadingMode.WEBTOON -> DesignR.drawable.ic_reader_webtoon_24dp
         ReadingMode.CONTINUOUS_VERTICAL -> DesignR.drawable.ic_reader_continuous_vertical_24dp
-    }
-
-@StringRes
-internal fun ReaderOrientation.labelRes(): Int =
-    when (this) {
-        ReaderOrientation.FREE -> R.string.manga_reader_rotation_free
-        ReaderOrientation.PORTRAIT -> R.string.manga_reader_rotation_portrait
-        ReaderOrientation.LANDSCAPE -> R.string.manga_reader_rotation_landscape
-        ReaderOrientation.LOCKED_PORTRAIT -> R.string.manga_reader_rotation_locked_portrait
-        ReaderOrientation.LOCKED_LANDSCAPE -> R.string.manga_reader_rotation_locked_landscape
     }

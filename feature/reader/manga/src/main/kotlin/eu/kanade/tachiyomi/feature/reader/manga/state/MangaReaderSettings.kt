@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.preferences.FlashColor
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.preferences.TappingInvertMode
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 
 // J2K's defaults for the automation and flash preferences.
 private const val DEFAULT_AUTO_SCROLL_SPEED = 5

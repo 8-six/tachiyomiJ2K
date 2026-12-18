@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
 import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 import kotlin.math.abs

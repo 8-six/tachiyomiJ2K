@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

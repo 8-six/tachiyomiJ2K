@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.reader.manga.state
+package eu.kanade.tachiyomi.feature.reader.shared
 
 import android.content.pm.ActivityInfo
 

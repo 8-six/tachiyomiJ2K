@@ -10,4 +10,5 @@ android {
 
 dependencies {
     api(projects.core.data)
+    implementation(libs.androidx.activity.compose)
 }

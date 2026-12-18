@@ -53,13 +53,15 @@ import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
-import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.currentPageLabel
 import eu.kanade.tachiyomi.feature.reader.manga.state.indexOfPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.sliderLayoutDirection
 import eu.kanade.tachiyomi.feature.reader.manga.state.sliderStops
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.labelRes
 import kotlin.math.roundToInt
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_SLIDER_TAG = "manga_reader_slider"
 const val MANGA_READER_PAGE_NUMBER_TAG = "manga_reader_page_number"
@@ -337,7 +339,7 @@ private fun RotationShortcut(
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         ShortcutButton(
             painter = painterResource(R.drawable.ic_screen_rotation_24dp),
-            description = stringResource(R.string.manga_reader_rotation),
+            description = stringResource(SharedR.string.reader_rotation),
             onClick = { isExpanded = true },
         )
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {

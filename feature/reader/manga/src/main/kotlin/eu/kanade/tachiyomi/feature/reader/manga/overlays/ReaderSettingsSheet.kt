@@ -32,10 +32,12 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageLayout
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
-import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.ZoomStart
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.labelRes
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_SETTINGS_TAG = "manga_reader_settings"
 
@@ -82,7 +84,7 @@ internal fun ReaderSettingsSheet(
                 }
             }
 
-            SheetHeading(text = stringResource(R.string.manga_reader_rotation))
+            SheetHeading(text = stringResource(SharedR.string.reader_rotation))
             Column(modifier = Modifier.selectableGroup()) {
                 OptionRow(
                     label = defaultLabel,

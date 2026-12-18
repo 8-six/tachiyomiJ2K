@@ -604,6 +604,13 @@ private fun saveChapterProgress(
         path = chapter.path,
     )
 
+    val pagesLeft = progress.pagesLeft
+
+    // Only a save that moves the stored offset to this one also stores how much of the chapter is left.
+    if (pagesLeft != null && progress.position.index >= chapter.position) {
+        queries.savePagesLeft(pages_left = pagesLeft.toLong(), work_id = chapter.work_id, path = chapter.path)
+    }
+
     return merged
 }
 

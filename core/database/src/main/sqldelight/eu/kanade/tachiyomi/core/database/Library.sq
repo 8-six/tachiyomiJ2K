@@ -406,6 +406,10 @@ WHERE work_id = ? AND path = ?;
 saveProgress:
 UPDATE chapter SET position = ?, read = ? WHERE work_id = ? AND path = ?;
 
+-- A novel's remaining percent, written with its character offset as J2K's NovelProgress does.
+savePagesLeft:
+UPDATE chapter SET pages_left = ? WHERE work_id = ? AND path = ?;
+
 -- Marks every chapter of a work read or unread at once; unread chapters start again at the first page.
 setWorkChaptersRead:
 UPDATE chapter

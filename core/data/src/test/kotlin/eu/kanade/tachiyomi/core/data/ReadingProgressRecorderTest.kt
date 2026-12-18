@@ -308,4 +308,40 @@ class ReadingProgressRecorderTest {
                 assertTrue(tracking.read.isEmpty())
             }
         }
+
+    @Test
+    fun `a novel save stores the percent left with a forward offset and keeps it on a backward one`() =
+        runTest {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val seed = WorkSeed(sourceId = 7L, path = "/work", kind = MediaKind.NOVEL)
+                val workId = database.libraryQueries.insertWorkRow(seed)
+                val opened = ProgressSnapshot(chapterPath = "/c1", position = ReadingPosition.Text(0), isRead = false)
+
+                database.libraryQueries.insertChapter(
+                    work_id = workId,
+                    path = "/c1",
+                    title = "Chapter 1",
+                    source_order = 0,
+                    position = 0,
+                    read = false,
+                    bookmarked = false,
+                )
+
+                val forward = opened.copy(position = ReadingPosition.Text(600), pagesLeft = 40)
+                val saved = checkNotNull(library.saveReaderProgress(key = key, progress = forward, previous = opened))
+
+                library.saveReaderProgress(
+                    key = key,
+                    progress = opened.copy(position = ReadingPosition.Text(100), pagesLeft = 90),
+                    previous = saved,
+                )
+
+                val stored = database.libraryQueries.chapterByKey(workId, "/c1").executeAsOne()
+
+                assertEquals(600L, stored.position)
+                assertEquals(40L, stored.pages_left)
+            }
+        }
 }

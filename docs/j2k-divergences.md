@@ -2760,6 +2760,29 @@ WorkManager, notifications and the notified set are wired.
   checks are on; storage usage, concurrent downloads and some browse rows are not listed yet.
 - **Risk**: some saved rows have no effect until S5b.
 
+### D-202 Statistics totals and scores
+
+- **J2K**: converts tracker scores to a 10-point mean and shows downloaded and logged-in counts.
+- **Tachi**: each tracker shows its raw mean in its own scale, and the downloaded count is missing
+  until block X1b.
+- **Risk**: a 100-point mean next to a 10-point one can be misread.
+
+### D-203 Typed reader errors
+
+- **J2K**: shows the raw exception message; LNReader runs a plugin's reader script inside its
+  WebView.
+- **Tachi**: shows a typed message with Retry; the script runs once on the chapter HTML without a
+  DOM.
+- **Risk**: less detail for odd plugin errors; scripts that need DOM events do nothing.
+
+### D-204 Unmerge carries progress and removes downloads
+
+- **J2K**: unmerge carries no progress back and leaves the merged download folder; the merged folder
+  name follows the app language.
+- **Tachi**: read state, last page and bookmarks go back to the restored entry, the merged downloads
+  are deleted, and the folder is always "Merged source".
+- **Risk**: a user who expected to keep merged downloads loses them.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

@@ -70,6 +70,16 @@ All notable changes to Tachi are recorded here. The format follows
   new chapters by category, download ahead, delete removed chapters), and Settings > Browse gains
   hide entries in library, the duplicate badge, extension update checks, sources to search, recent
   searches and the NSFW switch. Some of these are saved before the app acts on them (block S5b).
+- More, About and Statistics screens: incognito mode and links to the download queue, categories,
+  statistics, settings, About and help; About with version, release notes and this fork's GitHub;
+  Statistics with library totals, last week's reading and charts by status, type, source and
+  tracker. They are reachable from the app once the menu entry lands (block U1).
+- The reader error screen has a Retry button in the manga and novel readers, and errors now say
+  whether the site limited requests, took too long, could not be reached or the source failed.
+- Novel plugins that ship a reader script now have it applied to chapters; if it fails, the original
+  chapter is shown.
+- Merging keeps what you read, your last page and your bookmarks from every merged source, and
+  unmerging gives them back. A merged entry keeps the title and details you edited.
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
@@ -736,6 +746,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Chapters of a merged entry open and download through the source they came from, and leaving
+  chapters take their downloads with them.
 - The novel reader now follows the bionic reading, hyphenation and volume-key settings; before, they
   were saved but ignored.
 - Images in downloaded novel chapters and inside local EPUB books now show offline, from the
@@ -786,6 +798,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
+- Library statistics queries in core/data and a new `:feature:more` module. The plugin store keeps a
+  plugin's reader script as `reader.js`. `docs/m3-expressive-reference.md` is the design reference
+  for UI work.
 - Merged sources use four new queries in `Library.sq` (including `updateWorkDateAdded`); no DB
   schema or backup format change.
 

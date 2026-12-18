@@ -44,6 +44,15 @@ All notable changes to Tachi are recorded here. The format follows
 - Settings > Library: J2K's options for categories (default category, subcategories, a link to Edit
   categories) and global updates (frequency, device restrictions, titles to skip, categories to
   include or exclude, cover refresh), all searchable and resettable.
+- Novel chapters now show their formatting, images, links, footnotes and ruby instead of plain
+  paragraphs. Progress and highlights saved before stay in place, and a chapter whose HTML can't be
+  read falls back to plain text.
+- Long-strip settings in the manga reader sheet: crop borders, split wide pages into two stacked
+  halves, invert them, side padding and page gap, using J2K's saved settings. The page slider moves
+  one spread at a time in double-page mode and shows both pages, such as "3-4".
+- Settings > Reader: the defaults new manga start with, in J2K's groups (reading mode, orientation,
+  background, fullscreen, cutout, transitions, e-ink flash, auto-scroll, skipping chapters, tap
+  zones, scale and zoom, double pages, long strip, volume keys, preload), searchable and resettable.
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
@@ -755,8 +764,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
-- The novel reader can draw chapter formatting, illustrations, footnotes, ruby, tables and links
-  (with Coil 3 for images). It stays off until the app hands it parsed chapters.
+- The novel reader draws chapter formatting with Coil 3 for images. The reader content loader now
+  returns chapter HTML with its base URL, and the reader cache counts it in its memory budget. Saved
+  offsets stay in the old plain-text coordinates and are mapped to the formatted text.
 
 - Each work in a batch migration is applied in its own transaction, so one failure does not stop the
   others. Split and cropped manga pages draw a region of the decoded bitmap instead of keeping a

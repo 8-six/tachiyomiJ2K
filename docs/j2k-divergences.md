@@ -2681,7 +2681,7 @@ WorkManager, notifications and the notified set are wired.
 - **J2K**: draws images at their size, gives large images a page, and lays out vertical text.
 - **Tachi**: images use a fixed 1:1.4 shape, vertical writing falls back to horizontal, ruby sits in
   the line gap, tables are tab-separated text, and anchors to chapters not loaded are ignored.
-- **Risk**: vertical Japanese and Chinese books read horizontally until R5b.
+- **Risk**: vertical Japanese and Chinese books read horizontally until R5c.
 
 ### D-192 Library settings rows
 
@@ -2690,6 +2690,28 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: those rows are left out (no route yet), manga and novel categories share one list with
   a "(Novels)" suffix, and no permission prompt is shown.
 - **Risk**: update notifications may be missed if the permission was never granted.
+
+### D-193 Novel progress keeps flat-text offsets
+
+- **J2K**: reads and stores offsets against its own chapter text.
+- **Tachi**: stored progress and highlights stay in the old plain-text coordinates and are mapped to
+  the formatted text when shown; highlights are found by their quote first.
+- **Risk**: a position inside text whose spacing changed lands near the old spot, not exactly on it.
+
+### D-194 Long-strip split and slider
+
+- **J2K**: a split wide page is one stacked bitmap with a 15 dp gap, cropped after stacking.
+- **Tachi**: the halves are two strip items with the normal page gap, cropped before splitting; the
+  slider has one stop per spread and is not reversed in right-to-left mode.
+- **Risk**: low; spacing differs slightly.
+
+### D-195 Reader settings page
+
+- **J2K**: a Reader page with Manga and Novel tabs, sliders for numbers, no auto-scroll group.
+- **Tachi**: one manga page for now (Novel comes with S4), list dialogs with the same steps, an
+  auto-scroll group on the same keys as the reader sheet; bottom buttons, vertical seekbar, HDR, LUT
+  and separate page saving are not listed yet.
+- **Risk**: low; the stored values are the same.
 
 ## Checked and kept equal
 

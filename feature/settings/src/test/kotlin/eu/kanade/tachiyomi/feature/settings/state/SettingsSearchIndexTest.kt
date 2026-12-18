@@ -35,7 +35,8 @@ class SettingsSearchIndexTest {
         val keys = SettingsItems.all.map { it.key }
 
         assertEquals(keys.size, keys.toSet().size)
-        assertEquals(keys.toSet() - SettingsItems.actionKeys, bindings.keys)
+        // The Advanced page's own view model holds its network values, so the shared bindings leave them out.
+        assertEquals(keys.toSet() - SettingsItems.actionKeys - SettingsAdvancedItems.storedKeys, bindings.keys)
     }
 
     @Test
@@ -123,5 +124,58 @@ class SettingsSearchIndexTest {
 
         assertEquals(SettingsAdvancedItems.debugInfo.key, index.search("informacoes de depuracao").first().key)
         assertEquals(SettingsAdvancedItems.dumpCrashLogs.key, index.search("registros de travamentos").first().key)
+    }
+
+    @Test
+    fun `search finds the network and background activity rows under their category`() {
+        val index = settingsSearchIndex(resources)
+        val network = "Advanced > Network"
+        val background = "Advanced > Background activity"
+
+        listOf(
+            Triple("dns over https", SettingsAdvancedItems.doh, network),
+            Triple("user agent", SettingsAdvancedItems.userAgent, network),
+            Triple("battery optimization", SettingsAdvancedItems.disableBatteryOptimization, background),
+            Triple("kill my app", SettingsAdvancedItems.dontKillMyApp, background),
+        ).forEach { (query, item, breadcrumb) ->
+            val hit = index.search(query).first()
+
+            assertEquals(query, item.key, hit.key)
+            assertEquals(SettingsSection.ADVANCED, hit.section)
+            assertEquals(breadcrumb, hit.breadcrumb)
+        }
+    }
+
+    @Test
+    fun `a network category search lists every network row`() {
+        val keys = settingsSearchIndex(resources).search("advanced network").mapNotNull { it.key }
+
+        assertEquals(listOf(SettingsAdvancedItems.doh.key, SettingsAdvancedItems.userAgent.key), keys)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds the network and background activity rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            Triple("dns sobre https", SettingsAdvancedItems.doh, "Avançado > Rede"),
+            Triple("user agent padrao", SettingsAdvancedItems.userAgent, "Avançado > Rede"),
+            Triple(
+                "otimizacao da bateria",
+                SettingsAdvancedItems.disableBatteryOptimization,
+                "Avançado > Atividades em segundo plano",
+            ),
+            Triple(
+                "encerram os servicos",
+                SettingsAdvancedItems.dontKillMyApp,
+                "Avançado > Atividades em segundo plano",
+            ),
+        ).forEach { (query, item, breadcrumb) ->
+            val hit = index.search(query).first()
+
+            assertEquals(query, item.key, hit.key)
+            assertEquals(breadcrumb, hit.breadcrumb)
+        }
     }
 }

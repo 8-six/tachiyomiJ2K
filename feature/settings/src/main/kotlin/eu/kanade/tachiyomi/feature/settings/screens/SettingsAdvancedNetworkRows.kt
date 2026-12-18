@@ -24,17 +24,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTitle
 import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_DOH_DISABLED
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
-import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import android.R as AndroidR
 
 const val SETTINGS_DOH_KEY = "doh_provider"
@@ -56,30 +56,25 @@ private val DOH_PROVIDERS =
         8 to R.string.quad_101,
     )
 
-private val dohItem =
-    SettingsItem(key = SETTINGS_DOH_KEY, section = SettingsSection.ADVANCED, titleRes = R.string.doh)
-
-private val userAgentItem =
-    SettingsItem(
-        key = SETTINGS_USER_AGENT_KEY,
-        section = SettingsSection.ADVANCED,
-        titleRes = R.string.user_agent_string,
-    )
-
-/** J2K's Network category: the DoH provider and the user agent, each with its restore button when changed. */
+/**
+ * J2K's Network category: the DoH provider and the user agent, each with its restore button when changed.
+ * [highlightKey] is the row a search opened.
+ */
 @Composable
 internal fun SettingsAdvancedNetworkRows(
     state: SettingsAdvancedUiState,
     onEvent: (SettingsAdvancedEvent) -> Unit,
+    highlightKey: String? = null,
 ) {
     val marks =
-        remember(state.dohProvider, state.isUserAgentModified, onEvent) {
+        remember(state.dohProvider, state.isUserAgentModified, highlightKey, onEvent) {
             SettingsMarks(
                 modifiedKeys =
                     buildSet {
                         if (state.dohProvider != SETTINGS_DOH_DISABLED) add(SETTINGS_DOH_KEY)
                         if (state.isUserAgentModified) add(SETTINGS_USER_AGENT_KEY)
                     },
+                highlightKey = highlightKey,
                 onRestore = { key ->
                     val event =
                         if (key == SETTINGS_DOH_KEY) {
@@ -99,7 +94,7 @@ internal fun SettingsAdvancedNetworkRows(
 
     SettingsCategory(titleRes = R.string.network)
     SettingsChoiceRow(
-        item = dohItem,
+        item = SettingsAdvancedItems.doh,
         choice = SettingsChoice(options = options, selectedIndex = selected, defaultIndex = 0),
         onSelect = { index -> onEvent(SettingsAdvancedEvent.DohProviderChanged(DOH_PROVIDERS[index].first)) },
         marks = marks,
@@ -113,23 +108,26 @@ private fun UserAgentRow(
     marks: SettingsMarks,
     onEvent: (SettingsAdvancedEvent) -> Unit,
 ) {
+    val userAgentItem = SettingsAdvancedItems.userAgent
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
 
-    ListItem(
-        supportingContent = { Text(text = state.userAgent) },
-        trailingContent =
-            if (state.isUserAgentModified) {
-                { RestoreButton(item = userAgentItem, defaultLabel = null, marks = marks) }
-            } else {
-                null
-            },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = TachiTokens.TouchTarget)
-                .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
-    ) {
-        SettingsTitle(item = userAgentItem, isModified = state.isUserAgentModified)
+    SettingsHighlight(isHighlighted = userAgentItem.key == marks.highlightKey) {
+        ListItem(
+            supportingContent = { Text(text = state.userAgent) },
+            trailingContent =
+                if (state.isUserAgentModified) {
+                    { RestoreButton(item = userAgentItem, defaultLabel = null, marks = marks) }
+                } else {
+                    null
+                },
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = TachiTokens.TouchTarget)
+                    .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
+        ) {
+            SettingsTitle(item = userAgentItem, isModified = state.isUserAgentModified)
+        }
     }
 
     if (isDialogOpen) {

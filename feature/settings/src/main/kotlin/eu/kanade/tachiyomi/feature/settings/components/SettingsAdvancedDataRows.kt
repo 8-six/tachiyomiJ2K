@@ -5,6 +5,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -16,14 +17,14 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 
-private val NO_MARKS = SettingsMarks()
-
 /** J2K's data rows of Settings > Advanced: the chapter cache, Clear database and the library refreshes. */
 @Composable
 internal fun SettingsAdvancedDataRows(
     state: SettingsAdvancedUiState,
     onEvent: (SettingsAdvancedEvent) -> Unit,
+    highlightKey: String? = null,
 ) {
+    val marks = remember(highlightKey) { SettingsMarks(highlightKey = highlightKey) }
     val context = LocalContext.current
     val cacheSummary =
         state.chapterCacheBytes?.let { bytes ->
@@ -33,23 +34,23 @@ internal fun SettingsAdvancedDataRows(
     SettingsActionRow(
         item = SettingsAdvancedItems.clearChapterCache,
         onClick = { onEvent(SettingsAdvancedEvent.ClearChapterCacheRequested) },
-        marks = NO_MARKS,
+        marks = marks,
         summary = cacheSummary,
     )
     SettingsActionRow(
         item = SettingsAdvancedItems.clearDatabase,
         onClick = { onEvent(SettingsAdvancedEvent.ClearDatabaseOpened) },
-        marks = NO_MARKS,
+        marks = marks,
     )
     SettingsActionRow(
         item = SettingsAdvancedItems.refreshCovers,
         onClick = { onEvent(SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.COVERS)) },
-        marks = NO_MARKS,
+        marks = marks,
     )
     SettingsActionRow(
         item = SettingsAdvancedItems.refreshMetadata,
         onClick = { onEvent(SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.METADATA)) },
-        marks = NO_MARKS,
+        marks = marks,
     )
 }
 

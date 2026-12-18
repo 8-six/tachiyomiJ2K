@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.LibraryRefreshTarget
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedNotice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import org.junit.Assert.assertEquals
@@ -269,6 +270,21 @@ class SettingsAdvancedContentTest {
 
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         assertEquals(listOf(SettingsAdvancedEvent.LogShared), events)
+    }
+
+    @Test
+    fun `a search hit scrolls the network row into view`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsAdvancedContent(
+                    onImportLegacy = {},
+                    onBack = {},
+                    highlightKey = SettingsAdvancedItems.userAgent.key,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(string(R.string.user_agent_string)).assertIsDisplayed()
     }
 
     private fun showWithEvents(state: SettingsAdvancedUiState): List<SettingsAdvancedEvent> {

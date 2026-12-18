@@ -30,12 +30,15 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.ChapterCacheResultEffect
 import eu.kanade.tachiyomi.feature.settings.components.DebugLogShareEffect
+import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDataRows
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedDebugRows
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedNotice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ import android.R as AndroidR
 
 const val SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG = "settings_clear_webview_confirm"
 
+@Suppress("LongParameterList") // State, events, back, the legacy import and a search hit.
 @Composable
 fun SettingsAdvancedContent(
     onImportLegacy: () -> Unit,
@@ -50,12 +54,61 @@ fun SettingsAdvancedContent(
     modifier: Modifier = Modifier,
     state: SettingsAdvancedUiState = SettingsAdvancedUiState(),
     onEvent: (SettingsAdvancedEvent) -> Unit = {},
+    highlightKey: String? = null,
 ) {
     val snackbars = remember { SnackbarHostState() }
-    val resources = LocalResources.current
-    val currentOnEvent by rememberUpdatedState(onEvent)
     val scope = rememberCoroutineScope()
     val batteryOff = stringResource(R.string.battery_optimization_disabled)
+
+    AdvancedResultEffects(state = state, snackbars = snackbars, onEvent = onEvent)
+
+    Scaffold(
+        modifier = modifier,
+        topBar = { SettingsTopBar(titleRes = R.string.settings_advanced, onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbars) },
+    ) { padding ->
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState()),
+        ) {
+            SettingsSectionRow(
+                titleRes = R.string.settings_import_legacy,
+                summaryRes = R.string.settings_import_legacy_summary,
+                onClick = onImportLegacy,
+            )
+            SettingsAdvancedDebugRows(state = state, onEvent = onEvent, highlightKey = highlightKey)
+            BackgroundActivityRows(
+                highlightKey = highlightKey,
+                onAlreadyOff = { scope.launch { snackbars.showSnackbar(batteryOff) } },
+            )
+            SettingsCategory(titleRes = R.string.data_management)
+            SettingsAdvancedDataRows(state = state, onEvent = onEvent, highlightKey = highlightKey)
+            SettingsSectionRow(
+                titleRes = R.string.clear_webview_data,
+                summaryRes = R.string.clear_webview_data_summary,
+                onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewRequested) },
+            )
+            SettingsAdvancedNetworkRows(state = state, onEvent = onEvent, highlightKey = highlightKey)
+        }
+    }
+
+    if (state.isClearWebViewConfirmVisible) {
+        ClearWebViewDialog(onEvent = onEvent)
+    }
+}
+
+// The page's one-shot results, each shown once as a snackbar or the share sheet.
+@Composable
+private fun AdvancedResultEffects(
+    state: SettingsAdvancedUiState,
+    snackbars: SnackbarHostState,
+    onEvent: (SettingsAdvancedEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
 
     LaunchedEffect(state.notice) {
         state.notice?.let { notice ->
@@ -82,58 +135,28 @@ fun SettingsAdvancedContent(
 
     ChapterCacheResultEffect(clearedFiles = state.clearedCacheFiles, snackbars = snackbars, onEvent = onEvent)
     DebugLogShareEffect(sharedLog = state.sharedLog, onEvent = onEvent)
-
-    Scaffold(
-        modifier = modifier,
-        topBar = { SettingsTopBar(titleRes = R.string.settings_advanced, onBack = onBack) },
-        snackbarHost = { SnackbarHost(snackbars) },
-    ) { padding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-        ) {
-            SettingsSectionRow(
-                titleRes = R.string.settings_import_legacy,
-                summaryRes = R.string.settings_import_legacy_summary,
-                onClick = onImportLegacy,
-            )
-            SettingsAdvancedDebugRows(state = state, onEvent = onEvent)
-            BackgroundActivityRows(onAlreadyOff = { scope.launch { snackbars.showSnackbar(batteryOff) } })
-            SettingsCategory(titleRes = R.string.data_management)
-            SettingsAdvancedDataRows(state = state, onEvent = onEvent)
-            SettingsSectionRow(
-                titleRes = R.string.clear_webview_data,
-                summaryRes = R.string.clear_webview_data_summary,
-                onClick = { onEvent(SettingsAdvancedEvent.ClearWebViewRequested) },
-            )
-            SettingsAdvancedNetworkRows(state = state, onEvent = onEvent)
-        }
-    }
-
-    if (state.isClearWebViewConfirmVisible) {
-        ClearWebViewDialog(onEvent = onEvent)
-    }
 }
 
 // J2K's Background activity category; both rows leave the app, so they hold no value.
 @Composable
-private fun BackgroundActivityRows(onAlreadyOff: () -> Unit) {
+private fun BackgroundActivityRows(
+    highlightKey: String?,
+    onAlreadyOff: () -> Unit,
+) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val marks = remember(highlightKey) { SettingsMarks(highlightKey = highlightKey) }
 
     SettingsCategory(titleRes = R.string.label_background_activity)
-    SettingsSectionRow(
-        titleRes = R.string.disable_battery_optimization,
-        summaryRes = R.string.disable_if_issues_with_updating,
+    SettingsActionRow(
+        item = SettingsAdvancedItems.disableBatteryOptimization,
         onClick = { if (!context.openBatterySettings()) onAlreadyOff() },
+        marks = marks,
     )
-    SettingsSectionRow(
-        titleRes = R.string.dont_kill_my_app,
-        summaryRes = R.string.about_dont_kill_my_app,
+    SettingsActionRow(
+        item = SettingsAdvancedItems.dontKillMyApp,
         onClick = { uriHandler.openUri(DONT_KILL_MY_APP_URL) },
+        marks = marks,
     )
 }
 

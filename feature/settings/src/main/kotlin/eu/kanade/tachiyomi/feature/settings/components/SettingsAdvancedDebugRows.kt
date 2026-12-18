@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -16,14 +17,14 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
 
-private val NO_MARKS = SettingsMarks()
-
 /** J2K's first rows of Settings > Advanced: Dump crash logs and Debug info. */
 @Composable
 internal fun SettingsAdvancedDebugRows(
     state: SettingsAdvancedUiState,
     onEvent: (SettingsAdvancedEvent) -> Unit,
+    highlightKey: String? = null,
 ) {
+    val marks = remember(highlightKey) { SettingsMarks(highlightKey = highlightKey) }
     val dumpSummary =
         if (state.isDumpingLogs) {
             stringResource(R.string.dumping_crash_logs)
@@ -34,13 +35,13 @@ internal fun SettingsAdvancedDebugRows(
     SettingsActionRow(
         item = SettingsAdvancedItems.dumpCrashLogs,
         onClick = { onEvent(SettingsAdvancedEvent.DumpLogsRequested) },
-        marks = NO_MARKS,
+        marks = marks,
         summary = dumpSummary,
     )
     SettingsActionRow(
         item = SettingsAdvancedItems.debugInfo,
         onClick = { onEvent(SettingsAdvancedEvent.DebugInfoOpened) },
-        marks = NO_MARKS,
+        marks = marks,
     )
 }
 

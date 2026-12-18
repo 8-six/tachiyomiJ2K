@@ -173,6 +173,7 @@ fun SettingsScreen(
                 onBack = onBack,
                 modifier = modifier,
                 state = advanced,
+                highlightKey = highlightKey,
                 onEvent = { event ->
                     routeAdvancedEvent(
                         event = event,

@@ -1,0 +1,30 @@
+-- J2K's Clear database: works outside the library, per source. A work that is part of a merge is kept, as in
+-- J2K, because removing it would break the merged entry in the library.
+
+nonLibrarySourceCounts:
+SELECT source_id, COUNT(*) AS work_count
+FROM work
+WHERE favorite = 0
+  AND id NOT IN (SELECT work_id FROM merged_member)
+  AND id NOT IN (SELECT merge_id FROM merged_member)
+GROUP BY source_id;
+
+deleteNonLibraryWorks:
+DELETE FROM work
+WHERE favorite = 0
+  AND source_id IN :source_ids
+  AND id NOT IN (SELECT work_id FROM merged_member)
+  AND id NOT IN (SELECT merge_id FROM merged_member);
+
+-- Keeps works with a read chapter or reading progress, J2K's "keep entries with read chapters".
+deleteNonLibraryUnreadWorks:
+DELETE FROM work
+WHERE favorite = 0
+  AND source_id IN :source_ids
+  AND id NOT IN (SELECT work_id FROM merged_member)
+  AND id NOT IN (SELECT merge_id FROM merged_member)
+  AND id NOT IN (SELECT work_id FROM chapter WHERE read = 1)
+  AND id NOT IN (SELECT work_id FROM history WHERE last_read > 0);
+
+deleteHistoryWithoutLastRead:
+DELETE FROM history WHERE last_read = 0;

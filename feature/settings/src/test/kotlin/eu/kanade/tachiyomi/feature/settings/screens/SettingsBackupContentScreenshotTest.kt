@@ -1,0 +1,98 @@
+package eu.kanade.tachiyomi.feature.settings.screens
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The Backup and restore page with automatic backups on, and the create dialog with sensitive settings ticked. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = BACKUP_PAGE)
+class SettingsBackupContentScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun `backup light`() = capture(isDark = false)
+
+    @Test
+    fun `backup dark`() = capture(isDark = true)
+
+    @Test
+    fun `backup font scale 1_3`() = capture(isDark = false, fontScale = 1.3f)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
+    fun `backup portuguese`() = capture(isDark = false)
+
+    @Test
+    fun `create dialog light`() = capture(isDark = false, isDialogOpen = true)
+
+    @Test
+    fun `create dialog dark`() = capture(isDark = true, isDialogOpen = true)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
+    fun `create dialog portuguese font scale 1_3`() = capture(isDark = false, fontScale = 1.3f, isDialogOpen = true)
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun capture(
+        isDark: Boolean,
+        fontScale: Float = 1f,
+        isDialogOpen: Boolean = false,
+    ) {
+        val state =
+            SettingsUiState(
+                backup =
+                    SettingsBackupState(
+                        choices = mapOf(SettingsBackupChoice.INTERVAL to 24, SettingsBackupChoice.SLOTS to 2),
+                        location = "primary:TachiyomiJ2K/backup",
+                    ),
+                modifiedKeys = setOf(SettingsBackupItems.interval.key),
+            )
+        val backup =
+            SettingsBackupUiState(
+                createOptions =
+                    (SettingsBackupOption.defaults + SettingsBackupOption.PRIVATE_SETTINGS).takeIf { isDialogOpen },
+            )
+
+        composeRule.setContent {
+            val density = LocalDensity.current
+
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                TachiTheme(darkTheme = isDark, dynamicColor = false) {
+                    SettingsBackupContent(state = state, backup = backup, onEvent = {}, onAction = {}, onBack = {})
+                }
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        // A dialog is a window of its own, which only a capture of the whole screen shows.
+        if (isDialogOpen) {
+            captureScreenRoboImage()
+        } else {
+            composeRule.onRoot().captureRoboImage()
+        }
+    }
+}
+
+private const val BACKUP_PAGE = "w360dp-h1000dp-mdpi"

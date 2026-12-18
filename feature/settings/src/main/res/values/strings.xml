@@ -351,4 +351,47 @@
     <string name="settings_about_summary">Version, updates, licenses</string>
     <string name="hide_notification_content">Hide notification content</string>
     <string name="hide_notification_content_summary">Hide the entry and chapter names in update and download notifications</string>
+    <!-- Backup and restore -->
+    <string name="backup_and_restore">Backup and restore</string>
+    <string name="settings_backup_summary">Create, restore, automatic backups</string>
+    <string name="create_backup">Create backup</string>
+    <string name="can_be_used_to_restore">Can be used to restore current library</string>
+    <string name="restore_backup">Restore backup</string>
+    <string name="restore_from_backup_file">Restore library from backup file</string>
+    <string name="automatic_backups">Automatic backups</string>
+    <string name="backup_frequency">Backup frequency</string>
+    <string name="every_6_hours">Every 6 hours</string>
+    <string name="backup_location">Backup location</string>
+    <string name="max_auto_backups">Max automatic backups</string>
+    <string name="backup_info">Automatic backups are highly recommended. You should keep copies in other places as well. Backups may contain sensitive data including any stored passwords; be careful if sharing.</string>
+    <string name="what_should_backup">What do you want to backup?</string>
+    <string name="what_should_restore">What do you want to restore?</string>
+    <string name="library_entries">Library entries</string>
+    <string name="chapters">Chapters</string>
+    <string name="tracking">Tracking</string>
+    <string name="history">History</string>
+    <string name="custom_manga_info">Custom series info</string>
+    <string name="all_read_manga">All read series</string>
+    <string name="app_settings">App settings</string>
+    <string name="source_settings">Source settings</string>
+    <string name="extension_repos">Extension stores</string>
+    <string name="private_settings">Include sensitive settings (e.g. tracker login tokens)</string>
+    <string name="private_settings_warning">Anyone with this file can sign in to your trackers. Keep it private.</string>
+    <string name="create">Create</string>
+    <string name="restore">Restore</string>
+    <string name="restore_content_full">Data from the backup file will be restored.\n\nYou will need to install any missing extensions and log in to tracking services afterwards to use them.</string>
+    <string name="restore_completed">Restore completed</string>
+    <plurals name="restore_completed_message">
+        <item quantity="one">%1$d entry restored, %2$d items skipped</item>
+        <item quantity="other">%1$d entries restored, %2$d items skipped</item>
+    </plurals>
+    <string name="restore_skipped">Skipped</string>
+    <string name="restore_skipped_item">%1$s: %2$s</string>
+    <string name="restore_error">Failed to restore backup</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="backup_or_restore_in_progress">A backup or restore is already running</string>
+    <string name="creating_backup">Creating backup</string>
+    <string name="restoring_backup">Restoring backup</string>
+    <string name="backup_created">Backup created</string>
+    <string name="file_picker_error">No file picker app found</string>
 </resources>

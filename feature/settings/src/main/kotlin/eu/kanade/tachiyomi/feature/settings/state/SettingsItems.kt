@@ -309,11 +309,12 @@ object SettingsItems {
             updateCategories,
             refreshCovers,
         ) + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all + browseItems +
-            hideNotificationContent + importLegacy
+            hideNotificationContent + SettingsBackupItems.all + importLegacy
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> =
-        setOf(manageNotifications.key, editCategories.key, importLegacy.key, SettingsDownloadItems.location.key)
+        setOf(manageNotifications.key, editCategories.key, importLegacy.key, SettingsDownloadItems.location.key) +
+            SettingsBackupItems.actionKeys
 
     private fun general(
         key: String,

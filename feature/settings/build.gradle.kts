@@ -14,6 +14,7 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.backup)
     implementation(projects.core.preferences)
 
     implementation(libs.androidx.activity.compose)

@@ -46,6 +46,7 @@ data class SettingsUiState(
     val reader: SettingsReaderState = SettingsReaderState(),
     val novel: SettingsNovelState = SettingsNovelState(),
     val downloads: SettingsDownloadState = SettingsDownloadState(),
+    val backup: SettingsBackupState = SettingsBackupState(),
     val browse: SettingsBrowseState = SettingsBrowseState(),
     val isShizukuDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
@@ -82,6 +83,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         is SettingsEvent.NovelReader -> copy(novel = novel.reduce(event))
 
         is SettingsEvent.Downloads -> copy(downloads = downloads.reduce(event))
+
+        is SettingsEvent.Backup -> copy(backup = backup.reduce(event))
 
         is SettingsEvent.Search -> reduceSearch(event)
 

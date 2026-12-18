@@ -405,6 +405,7 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
+        // The main page is taller than this screen since Backup and restore joined it.
         composeRule.onNodeWithText(string(R.string.settings_advanced)).performScrollTo().assertIsDisplayed()
     }
 

@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 
@@ -20,7 +22,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
  * that key comes back here as [highlightKey]. The app hands in the tracking page from :feature:tracking and
  * [about] from :feature:more; [onEditCategories] opens the app's Edit categories and [onDownloadLocation] its
- * download storage page, which picks the folder.
+ * download storage page, which picks the folder. The backup page shows [backup], the manual backup
+ * that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with [backupFileName].
  */
 @Suppress("LongParameterList", "LongMethod") // Section, state, navigation, search hit, app pages; one branch each.
 @Composable
@@ -34,6 +37,9 @@ fun SettingsScreen(
     highlightKey: String? = null,
     onEditCategories: () -> Unit = {},
     onDownloadLocation: () -> Unit = {},
+    backup: SettingsBackupUiState = SettingsBackupUiState(),
+    onBackupAction: (SettingsBackupAction) -> Unit = {},
+    backupFileName: () -> String = { "" },
     tracking: @Composable (Modifier) -> Unit = {},
     about: @Composable (Modifier) -> Unit = {},
 ) {
@@ -118,6 +124,19 @@ fun SettingsScreen(
 
         SettingsSection.TRACKING -> {
             tracking(modifier)
+        }
+
+        SettingsSection.BACKUP -> {
+            SettingsBackupContent(
+                state = state,
+                backup = backup,
+                onEvent = onEvent,
+                onAction = onBackupAction,
+                onBack = onBack,
+                modifier = modifier,
+                highlightKey = highlightKey,
+                fileName = backupFileName,
+            )
         }
 
         SettingsSection.SECURITY -> {

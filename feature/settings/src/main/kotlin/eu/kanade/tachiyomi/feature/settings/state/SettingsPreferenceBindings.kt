@@ -24,6 +24,7 @@ internal class SettingsPreferenceBindings(
     private val novel = SettingsNovelBindings(preferences)
     private val downloads = SettingsDownloadBindings(preferences)
     private val browse = SettingsBrowseBindings(preferences)
+    private val backup = SettingsBackupBindings(preferences)
 
     // Keys that another preference is restored and marked with.
     private val linked: Map<String, Preference<*>> = library.linked + novel.linked + downloads.linked
@@ -60,7 +61,7 @@ internal class SettingsPreferenceBindings(
                 renderDescriptionImages(),
                 showChapterMissingWarnings(),
                 extensionInstaller(),
-            ).plus(library.bound + reader.bound + novel.bound + downloads.bound + browse.bound)
+            ).plus(library.bound + reader.bound + novel.bound + downloads.bound + browse.bound + backup.bound)
                 .associateBy { preference -> preference.key() }
         }
 
@@ -69,7 +70,7 @@ internal class SettingsPreferenceBindings(
 
     /** Fires when any bound preference changes, also from another settings page or another screen. */
     fun changes(): Flow<Unit> =
-        (byKey.values + linked.values + downloads.watched)
+        (byKey.values + linked.values + downloads.watched + backup.watched)
             .map { preference -> preference.changes().map {} }
             .merge()
 
@@ -112,6 +113,7 @@ internal class SettingsPreferenceBindings(
                 reader = reader.load(),
                 novel = novel.load(),
                 downloads = downloads.load(),
+                backup = backup.load(),
                 browse = browse.load(),
                 isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 isBelowAndroid13 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
@@ -156,6 +158,8 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.NovelReader -> novel.persist(event)
 
             is SettingsEvent.Downloads -> downloads.persist(event)
+
+            is SettingsEvent.Backup -> backup.persist(event)
 
             is SettingsEvent.Search,
             is SettingsEvent.RestoreDefault,

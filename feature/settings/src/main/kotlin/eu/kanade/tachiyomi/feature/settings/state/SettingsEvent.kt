@@ -26,6 +26,9 @@ sealed interface SettingsEvent {
     /** The rows of the Downloads page. */
     sealed interface Downloads : SettingsEvent
 
+    /** The automatic backup rows of the Backup and restore page. */
+    sealed interface Backup : SettingsEvent
+
     sealed interface Library : SettingsEvent
 
     /** The global update rows of the Library page. */
@@ -201,6 +204,17 @@ sealed interface SettingsEvent {
         val included: Set<String>,
         val excluded: Set<String>,
     ) : Downloads
+
+    /** [value] is one of [SettingsBackupChoice.values]. */
+    data class BackupChoiceChanged(
+        val choice: SettingsBackupChoice,
+        val value: Int,
+    ) : Backup
+
+    /** The folder the system picker returned; the page has already taken the permission to keep writing to it. */
+    data class BackupLocationChanged(
+        val uri: String,
+    ) : Backup
 
     /** Opens the download storage page, which picks the folder; the screen handles it, the state does not change. */
     data object DownloadLocationRequested : SettingsEvent

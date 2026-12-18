@@ -51,8 +51,8 @@ class StatsDetailsContentTest {
     fun `the sort chip picks a sort`() {
         show(StatsDetailsSamples.byType)
 
-        composeRule.onNodeWithText("Most series").performClick()
-        composeRule.onNodeWithText("Highest mean score").performClick()
+        composeRule.onNodeWithText("Most entries").performClick()
+        composeRule.onNodeWithText("Mean tracking score").performClick()
 
         assertEquals(StatsDetailsEvent.SortSelected(StatsSort.MEAN_SCORE_DESC), events.last())
     }
@@ -78,7 +78,7 @@ class StatsDetailsContentTest {
         val manga = "Manga, 24 (70.6%), Mean score 7.8 · 812 of 1430 chapters read · 1d"
 
         composeRule.onNodeWithContentDescription(manga).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Not rated, 1 (2.9%), 0 of 1 chapter read").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Not rated, 1 (2.9%) · 0 of 1 chapter read").assertIsDisplayed()
     }
 
     @Test
@@ -89,7 +89,7 @@ class StatsDetailsContentTest {
         composeRule
             .onNodeWithContentDescription("01., Solo Leveling, 1h 40min, Webtoons · 12 chapters read")
             .assertIsDisplayed()
-        composeRule.onAllNodesWithText("Most series").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Most entries").assertCountEquals(0)
         composeRule.onNodeWithContentDescription("Next week").assertIsNotEnabled()
         composeRule.onNodeWithContentDescription("Previous week").performClick()
 
@@ -136,8 +136,8 @@ class StatsDetailsContentTest {
         }
 
         composeRule.onNodeWithText("37").assertIsDisplayed()
-        composeRule.onNodeWithText("Downloaded").assertIsDisplayed()
-        composeRule.onNodeWithText("Detailed statistics").performClick()
+        composeRule.onNodeWithText("Downloaded chapters").assertIsDisplayed()
+        composeRule.onNodeWithText("Statistics details").performClick()
 
         assertEquals(true, isOpened)
     }
@@ -174,13 +174,14 @@ class StatsDetailsContentTest {
     fun `search filters the rows by label`() {
         show(StatsDetailsSamples.byType)
 
+        composeRule.onNodeWithContentDescription("Search").performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("webtoon")
 
         composeRule
             .onNodeWithContentDescription("Manga, 24 (70.6%), Mean score 7.8 · 812 of 1430 chapters read · 1d")
             .assertDoesNotExist()
         composeRule
-            .onNodeWithContentDescription("Webtoon, 9 (100.0%), 240 of 600 chapters read · 2h")
+            .onNodeWithContentDescription("Webtoon, 9 (100%) · 240 of 600 chapters read · 2h")
             .assertIsDisplayed()
     }
 

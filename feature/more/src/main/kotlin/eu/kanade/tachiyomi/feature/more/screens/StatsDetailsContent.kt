@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +26,14 @@ import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.feature.more.R
-import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.components.StatsDetailsChart
 import eu.kanade.tachiyomi.feature.more.components.StatsDetailsChips
 import eu.kanade.tachiyomi.feature.more.components.StatsDetailsRowItem
+import eu.kanade.tachiyomi.feature.more.components.StatsDetailsTopBar
 import eu.kanade.tachiyomi.feature.more.components.StatsPeriodActions
 import eu.kanade.tachiyomi.feature.more.components.StatsPeriodRow
 import eu.kanade.tachiyomi.feature.more.components.StatsRowStyle
+import eu.kanade.tachiyomi.feature.more.components.StatsSortRow
 import eu.kanade.tachiyomi.feature.more.components.statsPalette
 import eu.kanade.tachiyomi.feature.more.components.text
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
@@ -52,10 +52,24 @@ fun StatsDetailsContent(
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    var isSearching by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { MoreTopBar(title = stringResource(R.string.stats_details), onBack = onBack) },
+        topBar = {
+            StatsDetailsTopBar(
+                title = stringResource(R.string.stats_details),
+                isSearching = isSearching,
+                query = query,
+                onQueryChange = { value -> query = value },
+                onSearchOpen = { isSearching = true },
+                onSearchClose = {
+                    isSearching = false
+                    query = ""
+                },
+                onBack = onBack,
+            )
+        },
     ) { padding ->
         val bodyModifier = Modifier.fillMaxSize().padding(padding)
 
@@ -86,16 +100,6 @@ fun StatsDetailsContent(
                 }
 
                 LazyColumn(modifier = bodyModifier) {
-                    item(key = "search") {
-                        OutlinedTextField(
-                            value = query,
-                            onValueChange = { value -> query = value },
-                            label = { Text(text = stringResource(R.string.stats_search_rows)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                        )
-                    }
-
                     detailsItems(
                         state = state,
                         rows = visibleRows,
@@ -117,6 +121,13 @@ private fun LazyListScope.detailsItems(
     onOpenWork: (WorkKey) -> Unit,
 ) {
     item(key = "chips") { StatsDetailsChips(state = state, onEvent = onEvent) }
+
+    // The read duration lists one work per row for a week: it has no sort to pick, as in J2K.
+    if (state.stat != StatsStat.READ_DURATION) {
+        item(key = "sort") {
+            StatsSortRow(sort = state.sort, onSortSelect = { sort -> onEvent(StatsDetailsEvent.SortSelected(sort)) })
+        }
+    }
 
     state.period?.let { period ->
         item(key = "period") {
@@ -194,6 +205,7 @@ private fun LazyListScope.rowItems(
     val isByDuration = state.stat == StatsStat.READ_DURATION
     val largest = rows.maxOfOrNull { row -> if (isByDuration) row.readDuration else row.count.toLong() } ?: 1L
     val total = rows.sumOf { row -> row.count }
+    val totalRead = rows.sumOf { row -> row.chaptersRead }
 
     itemsIndexed(rows, key = { index, row -> "$index:${row.label}" }) { index, row ->
         StatsDetailsRowItem(
@@ -203,6 +215,7 @@ private fun LazyListScope.rowItems(
                 StatsRowStyle(
                     index = index,
                     totalCount = total,
+                    totalChaptersRead = totalRead,
                     largest = largest,
                     color = palette[index % palette.size],
                     isByDuration = isByDuration,

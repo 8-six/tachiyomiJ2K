@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 internal data class StatsRowStyle(
     val index: Int,
     val totalCount: Int,
+    val totalChaptersRead: Int,
     val largest: Long,
     val color: Color,
     val isByDuration: Boolean,

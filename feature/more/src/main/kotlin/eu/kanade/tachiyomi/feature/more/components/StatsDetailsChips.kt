@@ -1,9 +1,12 @@
 package eu.kanade.tachiyomi.feature.more.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Checkbox
@@ -13,32 +16,47 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.data.stats.StatsSort
 import eu.kanade.tachiyomi.core.data.stats.StatsStat
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsEvent
 import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
 import eu.kanade.tachiyomi.feature.more.state.StatsFilterGroup
+import eu.kanade.tachiyomi.feature.more.state.StatsFilterKind
 
-/** J2K's chips over the chart: the stat shown, its sort and the filters of the other stats. */
-@OptIn(ExperimentalLayoutApi::class)
+/** J2K's chip row above the chart: the stat shown and the filters of the other stats. */
 @Composable
 internal fun StatsDetailsChips(
     state: StatsDetailsUiState,
     onEvent: (StatsDetailsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FlowRow(
-        modifier = modifier.padding(horizontal = 16.dp),
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .horizontalScroll(state = rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        StatsMenuChip(label = stringResource(statName(state.stat)), isSelected = true) { close ->
+        if (state.filters.any { group -> group.isActive }) {
+            TextButton(onClick = { onEvent(StatsDetailsEvent.FiltersCleared) }) {
+                Text(text = stringResource(R.string.stats_filters_clear_all))
+            }
+        }
+
+        StatsMenuChip(
+            label = stringResource(statName(state.stat)),
+            isSelected = false,
+            iconRes = R.drawable.ic_more_query_stats_24dp,
+        ) { close ->
             StatsStat.entries.forEach { stat ->
                 ChoiceItem(text = stringResource(statName(stat)), isChosen = stat == state.stat) {
                     close()
@@ -47,24 +65,7 @@ internal fun StatsDetailsChips(
             }
         }
 
-        if (state.isSortable) {
-            StatsMenuChip(label = stringResource(sortName(state.sort)), isSelected = false) { close ->
-                StatsSort.entries.forEach { sort ->
-                    ChoiceItem(text = stringResource(sortName(sort)), isChosen = sort == state.sort) {
-                        close()
-                        onEvent(StatsDetailsEvent.SortSelected(sort))
-                    }
-                }
-            }
-        }
-
         state.filters.forEach { group -> FilterChip(group = group, onEvent = onEvent) }
-
-        if (state.filters.any { group -> group.isActive }) {
-            TextButton(onClick = { onEvent(StatsDetailsEvent.FiltersCleared) }) {
-                Text(text = stringResource(R.string.stats_filters_clear_all))
-            }
-        }
     }
 }
 
@@ -96,6 +97,7 @@ private fun FilterChip(
     StatsMenuChip(
         label = label,
         isSelected = group.isActive,
+        iconRes = if (group.isActive) null else filterIcon(group.kind),
         onClear =
             if (group.isActive) {
                 { onEvent(StatsDetailsEvent.FilterCleared(group.kind)) }
@@ -124,6 +126,16 @@ private fun FilterChip(
         }
     }
 }
+
+@DrawableRes
+private fun filterIcon(kind: StatsFilterKind): Int? =
+    when (kind) {
+        StatsFilterKind.SERIES_TYPE -> R.drawable.ic_stats_style_24dp
+        StatsFilterKind.STATUS -> R.drawable.ic_stats_clock_24dp
+        StatsFilterKind.LANGUAGE -> R.drawable.ic_more_translate_24dp
+        StatsFilterKind.CATEGORY -> R.drawable.ic_more_label_outline_24dp
+        StatsFilterKind.SOURCE -> null
+    }
 
 @Composable
 private fun ChoiceItem(

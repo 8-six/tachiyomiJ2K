@@ -28,11 +28,11 @@
     <string name="stats_load_failed">Couldn\'t load statistics</string>
     <string name="stats_retry">Retry</string>
     <string name="stats_empty">Add works to your library to see statistics</string>
-    <string name="stats_works">Works</string>
-    <string name="stats_chapters">Chapters</string>
-    <string name="stats_read">Read</string>
-    <string name="stats_tracked">Tracked</string>
-    <string name="stats_local">Local</string>
+    <string name="stats_works">Titles in library</string>
+    <string name="stats_chapters">Total chapters</string>
+    <string name="stats_read">Read chapters</string>
+    <string name="stats_tracked">Tracked titles</string>
+    <string name="stats_local">Local titles</string>
     <string name="stats_sources">Sources</string>
     <string name="stats_read_duration">Read duration</string>
     <string name="stats_by_status">By status</string>
@@ -53,8 +53,21 @@
     <string name="stats_status_publishing_finished">Publishing finished</string>
     <string name="stats_status_cancelled">Cancelled</string>
     <string name="stats_status_on_hiatus">On hiatus</string>
-    <string name="stats_downloaded">Downloaded</string>
-    <string name="stats_details">Detailed statistics</string>
+    <string name="stats_downloaded">Downloaded chapters</string>
+    <string name="stats_details">Statistics details</string>
+    <string name="stats_view_details">View detailed statistics</string>
+    <string name="stats_general">General</string>
+    <string name="stats_status_distribution">Status distribution</string>
+    <string name="stats_score_distribution">Score distribution</string>
+    <string name="stats_search">Search</string>
+    <string name="stats_search_close">Close search</string>
+    <string name="stats_search_clear">Clear search</string>
+    <string name="stats_sort_by">Sort by</string>
+    <string name="stats_count">Count</string>
+    <string name="stats_chapters_read">Read chapters</string>
+    <string name="stats_percent_zero">(0%)</string>
+    <string name="stats_mean_tracking_score">Mean tracking score</string>
+    <string name="stats_none">None</string>
     <string name="stats_details_empty">No series match these filters</string>
     <string name="stats_stat_series_type">Series type</string>
     <string name="stats_stat_status">Status</string>
@@ -66,9 +79,9 @@
     <string name="stats_stat_category">Category</string>
     <string name="stats_stat_tag">Tag</string>
     <string name="stats_stat_start_year">Start year</string>
-    <string name="stats_sort_count">Most series</string>
-    <string name="stats_sort_progress">Most chapters read</string>
-    <string name="stats_sort_score">Highest mean score</string>
+    <string name="stats_sort_count">Most entries</string>
+    <string name="stats_sort_progress">Read chapters</string>
+    <string name="stats_sort_score">Mean tracking score</string>
     <string name="stats_series_manhwa">Manhwa</string>
     <string name="stats_series_manhua">Manhua</string>
     <string name="stats_series_comic">Comic</string>
@@ -83,7 +96,7 @@
         <item quantity="other">%1$d selected</item>
     </plurals>
     <string name="stats_filters_clear_all">Clear all</string>
-    <string name="stats_search_rows">Search rows</string>
+    <string name="stats_search_rows">Search statistics</string>
     <string name="stats_search_empty">Nothing matches your search</string>
     <!-- Chapters read of all the chapters of the series in a group. -->
     <plurals name="stats_chapters_progress">

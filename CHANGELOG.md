@@ -8,8 +8,7 @@ All notable changes to Tachi are recorded here. The format follows
 ### Added
 
 - Library category headers swipe right to refresh and left to edit categories. The selection count rolls, icon buttons
-  show a tooltip on long press, the snackbar rides above the filter drawer, the selector lists item counts and the
-  "⋯" menu opens with round buttons for settings, statistics and help. The big title folds in any short window.
+  show a tooltip on long press, the snackbar rides above the filter drawer, and the selector lists item counts. The big title folds in any short window.
 - The library search card centers its content and swaps its icon and hint with a short fade. A cover shows a
   start reading button that opens the entry for now, with a switch to hide it, and "Always show current
   category" is a switch that is off by default. The selection, the pull to refresh and the drawer scrim move

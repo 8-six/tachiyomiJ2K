@@ -32,4 +32,15 @@ object MergedChapterPath {
             null
         }
     }
+
+    /**
+     * Where a chapter of [workKey] is read or downloaded from: the member and its own path for a merged work's
+     * chapter, as J2K's MergedSource forwards pages, else the work and path unchanged.
+     */
+    fun resolve(
+        workKey: WorkKey,
+        chapterPath: String,
+    ): Origin =
+        decode(chapterPath)?.takeIf { workKey.sourceId == MERGED_SOURCE_ID }
+            ?: Origin(memberKey = workKey, chapterPath = chapterPath)
 }

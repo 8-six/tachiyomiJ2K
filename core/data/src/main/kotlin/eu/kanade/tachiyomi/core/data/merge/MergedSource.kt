@@ -33,6 +33,7 @@ class MergedSource(
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val writer = ChapterListWriter(queries)
+    private val progress = MergedReadProgress(queries)
 
     /** The combined chapters from what the members have stored; reads no network. */
     suspend fun chapters(mergeKey: WorkKey): List<SourceChapter> =
@@ -178,10 +179,12 @@ class MergedSource(
             error("No chapters found")
         }
 
-        return MergedRefresh(
-            chapters = combined,
-            result = writer.write(work = work, chapters = combined, fetchedAt = fetchedAt),
-        )
+        val result = writer.write(work = work, chapters = combined, fetchedAt = fetchedAt)
+
+        // As J2K's refresh, a chapter read in any member is read in the merge, so merging loses no progress.
+        progress.importInto(work.id)
+
+        return MergedRefresh(chapters = combined, result = result)
     }
 
     private fun combineStored(mergeId: Long): List<SourceChapter> {

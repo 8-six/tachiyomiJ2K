@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data
 
 import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
+import eu.kanade.tachiyomi.core.data.merge.MergedReadProgress
 import eu.kanade.tachiyomi.core.data.merge.MergedWorkWriter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -14,6 +15,7 @@ class MergeRepository(
 ) {
     private val queries: LibraryQueries = database.libraryQueries
     private val mergedWorkWriter = MergedWorkWriter(queries)
+    private val progress = MergedReadProgress(queries)
 
     /**
      * Merges [otherKey] into [baseKey] in one transaction, as J2K's MergeManager.merge: a merged [baseKey] takes
@@ -202,8 +204,14 @@ class MergeRepository(
             queries.transactionWithResult {
                 val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
                 val primary = merge?.let(mergedWorkWriter::restoreInfoMember)
+                val primaryWork =
+                    primary?.let { key -> queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne() }
 
-                if (merge != null && primary != null) mergedWorkWriter.deleteMerge(merge)
+                if (merge != null && primaryWork != null) {
+                    progress.exportTo(mergeId = merge.id, member = primaryWork)
+                    mergedWorkWriter.deleteMerge(merge)
+                }
+
                 primary
             }
         }

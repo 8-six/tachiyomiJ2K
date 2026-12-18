@@ -150,10 +150,34 @@ internal class MergedWorkWriter(
         }
 
         copyTracking(fromId = base.id, toId = merge.id)
+        copyCustomInfo(fromId = base.id, toId = merge.id)
         insertMember(mergeId = merge.id, member = base, priority = 0L, isInfo = true)
         insertMember(mergeId = merge.id, member = other, priority = 1L, isInfo = false)
 
         return key
+    }
+
+    // The merged work shows what the user edited on the work it replaces: title, details, genres and cover.
+    private fun copyCustomInfo(
+        fromId: Long,
+        toId: Long,
+    ) {
+        queries.customInfoWithCoverByWork(fromId).executeAsOneOrNull()?.let { info ->
+            queries.insertWorkCustomInfo(
+                work_id = toId,
+                title = info.title,
+                artist = info.artist,
+                author = info.author,
+                description = info.description,
+                status = info.status,
+                genres_overridden = info.genres_overridden,
+                cover = info.cover,
+            )
+        }
+
+        queries.customGenresByWork(fromId).executeAsList().forEachIndexed { position, name ->
+            queries.insertWorkCustomGenre(work_id = toId, position = position.toLong(), name = name)
+        }
     }
 
     // Only trackers [toId] lacks, so a restored member keeps its own tracking.

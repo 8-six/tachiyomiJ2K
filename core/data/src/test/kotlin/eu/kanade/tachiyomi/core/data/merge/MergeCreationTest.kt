@@ -21,6 +21,38 @@ class MergeCreationTest {
     private val third = WorkKey(sourceId = 3L, path = "/third")
 
     @Test
+    fun `the merged work keeps the title and details the user edited on the base`() =
+        runTest {
+            MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->
+                val queries = fixture.queries
+                val baseId = fixture.work(base, isFavorite = true)
+
+                fixture.work(other, isFavorite = false)
+                queries.insertWorkCustomInfo(
+                    work_id = baseId,
+                    title = "My title",
+                    artist = null,
+                    author = "Me",
+                    description = null,
+                    status = null,
+                    genres_overridden = 1L,
+                    cover = null,
+                )
+                queries.insertWorkCustomGenre(work_id = baseId, position = 0L, name = "Mine")
+
+                val repository = MergeRepository(fixture.database, StandardTestDispatcher(testScheduler))
+                val mergedKey = checkNotNull(repository.merge(baseKey = base, otherKey = other))
+                val mergedId =
+                    queries.workByKey(source_id = mergedKey.sourceId, path = mergedKey.path).executeAsOne().id
+                val info = queries.customInfoByWork(mergedId).executeAsOne()
+
+                assertEquals("My title", info.title)
+                assertEquals("Me", info.author)
+                assertEquals(listOf("Mine"), queries.customGenresByWork(mergedId).executeAsList())
+            }
+        }
+
+    @Test
     fun `merging two works makes a merged work in the base's place`() =
         runTest {
             MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data.migration
 
 import eu.kanade.tachiyomi.core.data.LibrarySnapshotReader
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -86,6 +87,31 @@ class MigrationRepository(
                 kind = found.work.kind,
                 chapterCount = found.chapters.size,
                 sourceName = sources(found.work.kind).firstOrNull { option -> option.id == work.sourceId }?.name,
+            )
+        }
+    }
+
+    override suspend fun libraryWorks(): List<MigrationLibraryWork> {
+        val rows =
+            withContext(ioDispatcher) {
+                libraryQueries.works().executeAsList().filter { row ->
+                    row.favorite && row.source_id != LOCAL_SOURCE_ID && row.source_id != MERGED_SOURCE_ID
+                }
+            }
+
+        val installed =
+            MediaKind.entries.associateWith { kind -> sources(kind).associateBy(MigrationSourceOption::id) }
+
+        return rows.map { row ->
+            val kind = MediaKind.valueOf(row.kind)
+            val source = installed[kind]?.get(row.source_id)
+
+            MigrationLibraryWork(
+                key = WorkKey(sourceId = row.source_id, path = row.path),
+                title = row.title,
+                kind = kind,
+                sourceName = source?.name,
+                sourceLanguage = source?.language.orEmpty(),
             )
         }
     }
@@ -257,5 +283,8 @@ class MigrationRepository(
 
     private companion object {
         const val MAX_ONLINE_CANDIDATES = 30
+
+        // Local works are files on the device and have nowhere to move from, as in J2K's list.
+        const val LOCAL_SOURCE_ID = 0L
     }
 }

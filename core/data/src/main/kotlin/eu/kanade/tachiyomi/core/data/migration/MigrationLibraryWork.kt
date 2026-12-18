@@ -1,0 +1,16 @@
+package eu.kanade.tachiyomi.core.data.migration
+
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+
+/**
+ * One library work as J2K's migration source list counts it. [sourceName] is null when no installed source has
+ * the id, which J2K shows as "not installed".
+ */
+data class MigrationLibraryWork(
+    val key: WorkKey,
+    val title: String,
+    val kind: MediaKind,
+    val sourceName: String?,
+    val sourceLanguage: String = "",
+)

@@ -21,6 +21,9 @@ interface MigrationStore {
 
     suspend fun describe(work: WorkKey): MigrationWorkSummary? = null
 
+    /** The library works a migration can start from: every favorite outside the local and merged sources. */
+    suspend fun libraryWorks(): List<MigrationLibraryWork> = emptyList()
+
     suspend fun autoMatch(
         source: WorkKey,
         options: MigrationSearchOptions,

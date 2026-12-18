@@ -45,5 +45,9 @@ class App :
 
     // Covers the user set on a work live in the database, so Coil needs a fetcher for them.
     override fun newImageLoader(context: PlatformContext): ImageLoader =
-        CoverImageLoader.create(context = context, customCovers = { key -> graph.libraryEditing.custom.cover(key) })
+        CoverImageLoader.create(
+            context = context,
+            customCovers = { key -> graph.libraryEditing.custom.cover(key) },
+            callFactory = { graph.networkHelper.client },
+        )
 }

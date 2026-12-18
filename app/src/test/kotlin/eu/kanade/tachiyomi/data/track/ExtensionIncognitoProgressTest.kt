@@ -50,7 +50,9 @@ class ExtensionIncognitoProgressTest {
             ),
             PreferenceDefaults(),
         )
-    private val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema)
+
+    // Register SQLite JDBC in this classloader even when Robolectric tests ran earlier in the same worker.
+    private val driver = registeredSqliteDriver()
     private val database = TachiDatabase(driver)
     private val dispatcher = UnconfinedTestDispatcher()
     private val library = LibraryRepository(database, dispatcher)
@@ -170,4 +172,11 @@ class ExtensionIncognitoProgressTest {
         const val PRIVATE_PACKAGE = "pkg.private"
         const val PAGE = 4L
     }
+}
+
+@Suppress("MissingUseCall") // The test class closes the driver in its @After.
+private fun registeredSqliteDriver(): JdbcSqliteDriver {
+    Class.forName("org.sqlite.JDBC")
+
+    return JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema)
 }

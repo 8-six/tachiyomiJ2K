@@ -74,6 +74,9 @@ class AppStatsEnvironmentTest {
         seed: (SqlDriver) -> Unit = {},
         block: suspend (AppStatsEnvironment) -> Unit,
     ) {
+        // The test's own class loader registers the SQLite driver; DriverManager only sees drivers loaded through it.
+        Class.forName("org.sqlite.JDBC")
+
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
             val database = TachiDatabase(driver)
             val registry = SourceRegistry()

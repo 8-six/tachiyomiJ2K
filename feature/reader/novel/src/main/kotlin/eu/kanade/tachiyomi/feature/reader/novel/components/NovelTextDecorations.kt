@@ -5,9 +5,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
+import eu.kanade.tachiyomi.core.novel.text.NovelBionic
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
@@ -16,6 +18,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.shownHighlightsOf
 private const val HIGHLIGHT_ALPHA = 0.45f
 private const val SELECTION_ALPHA = 0.35f
 private const val MATCH_ALPHA = 0.3f
+private val BionicStyle = SpanStyle(fontWeight = FontWeight.Bold)
 
 /** The highlight's color as drawn behind text, light enough for dark text and paper. */
 internal fun NovelHighlightColor.background(): Color = Color(argb).copy(alpha = HIGHLIGHT_ALPHA)
@@ -77,6 +80,22 @@ internal fun decoratedText(
                 end = selection.end.coerceAtMost(text.length),
             )
         }
+    }
+
+/** This text with the start of each word drawn bold when [isBionic] is on; the letters themselves stay the same. */
+internal fun AnnotatedString.withBionic(isBionic: Boolean): AnnotatedString =
+    if (isBionic) {
+        val ranges = NovelBionic.boldRanges(text)
+
+        buildAnnotatedString {
+            append(this@withBionic)
+
+            for (index in ranges.indices step 2) {
+                addStyle(style = BionicStyle, start = ranges[index], end = ranges[index + 1])
+            }
+        }
+    } else {
+        this
     }
 
 /** The highlight under [offset] of [chapter]'s shown text, the latest one when several overlap. */

@@ -6,6 +6,8 @@
     <string name="novel_reader_progress">Progresso do capítulo</string>
     <string name="novel_reader_percent">%1$d%%</string>
     <string name="novel_reader_settings">Configurações do leitor</string>
+    <string name="novel_reader_auto_scroll_start">Iniciar rolagem automática</string>
+    <string name="novel_reader_auto_scroll_stop">Parar rolagem automática</string>
     <string name="novel_reader_retry">Tentar de novo</string>
     <string name="novel_reader_reading_mode">Modo de leitura</string>
     <string name="novel_reader_for_this_series">Para esta série</string>

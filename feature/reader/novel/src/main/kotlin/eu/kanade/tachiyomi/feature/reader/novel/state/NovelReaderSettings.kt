@@ -26,6 +26,11 @@ data class NovelReaderSettings(
     val alignment: NovelTextAlign = NovelTextAlign.LEFT,
     val isPageAnimated: Boolean = true,
     val isKeepScreenOn: Boolean = true,
+    val isHyphenated: Boolean = true,
+    val isBionic: Boolean = false,
+    val autoScrollSpeed: Int = DEFAULT_AUTO_SCROLL_SPEED,
+    val isVolumeKeys: Boolean = false,
+    val isVolumeKeysInverted: Boolean = false,
 ) {
     val readingMode: NovelReadingMode
         get() = seriesReadingMode ?: defaultReadingMode
@@ -36,12 +41,14 @@ data class NovelReaderSettings(
         const val DEFAULT_LINE_HEIGHT_TENTHS = 15
         const val DEFAULT_HORIZONTAL_MARGIN = 20
         const val DEFAULT_VERTICAL_MARGIN = 16
+        const val DEFAULT_AUTO_SCROLL_SPEED = 4
 
         val TextSizes = 12..32
         val LineHeights = 10..25
         val LetterSpacings = -5..20
         val Indents = 0..40
         val Margins = 0..64
+        val AutoScrollSpeeds = 1..10
 
         /** Reads SharedPreferences, so call it off the main thread. */
         fun read(
@@ -68,6 +75,11 @@ data class NovelReaderSettings(
                 alignment = NovelTextAlign.fromPreference(preferences.novelAlignment().get()),
                 isPageAnimated = preferences.novelPageAnimation().get(),
                 isKeepScreenOn = preferences.novelKeepScreenOn().get(),
+                isHyphenated = preferences.novelHyphenation().get(),
+                isBionic = preferences.novelBionicReading().get(),
+                autoScrollSpeed = preferences.novelAutoScrollSpeed().get().coerceIn(AutoScrollSpeeds),
+                isVolumeKeys = preferences.novelVolumeKeys().get(),
+                isVolumeKeysInverted = preferences.novelVolumeKeysInverted().get(),
             )
     }
 }

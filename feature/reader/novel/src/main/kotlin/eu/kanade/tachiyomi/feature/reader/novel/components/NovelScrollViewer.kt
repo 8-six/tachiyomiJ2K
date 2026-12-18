@@ -98,6 +98,12 @@ internal fun NovelScrollViewer(
             .collect { shown -> currentOnEvent(NovelReaderEvent.OffsetShown(shown.offset, shown.chapterPath)) }
     }
 
+    NovelScrollMotion(
+        listState = listState,
+        state = state,
+        isPositioned = { isPositioned },
+        onEvent = { currentOnEvent(it) },
+    )
     ReportWindowEdges(listState = listState, isPositioned = { isPositioned }, onEvent = { currentOnEvent(it) })
     ReportSingleChapterFit(
         listState = listState,

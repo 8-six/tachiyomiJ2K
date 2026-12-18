@@ -23,6 +23,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -62,6 +63,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelToolSheet
 
 const val NOVEL_READER_SLIDER_TAG = "novel_reader_slider"
+const val NOVEL_READER_AUTO_SCROLL_TAG = "novel_reader_auto_scroll"
 
 private val PercentWidth = 48.dp
 
@@ -237,6 +239,10 @@ private fun ShortcutRow(
         Row(horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             ReadingModeShortcut(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                AutoScrollButton(state = state, onEvent = onEvent)
+            }
+
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 TachiIconButton(
                     icon = Icons.Filled.Settings,
                     contentDescription = stringResource(R.string.novel_reader_settings),
@@ -244,6 +250,31 @@ private fun ShortcutRow(
                 )
             }
         }
+    }
+}
+
+// J2K's auto-scroll action: scrolls the text, or turns pages in the paged mode, until a touch or a key stops it.
+@Composable
+private fun AutoScrollButton(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isRunning = state.isAutoScrolling
+    val label =
+        stringResource(
+            if (isRunning) R.string.novel_reader_auto_scroll_stop else R.string.novel_reader_auto_scroll_start,
+        )
+
+    IconButton(
+        onClick = { onEvent(NovelReaderEvent.AutoScrollToggled) },
+        modifier = modifier.testTag(NOVEL_READER_AUTO_SCROLL_TAG),
+        enabled = isRunning || state.isReady,
+    ) {
+        Icon(
+            painter = painterResource(if (isRunning) R.drawable.ic_novel_pause_24dp else R.drawable.ic_novel_play_24dp),
+            contentDescription = label,
+        )
     }
 }
 

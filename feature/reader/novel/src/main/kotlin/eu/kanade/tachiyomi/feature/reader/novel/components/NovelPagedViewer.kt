@@ -69,9 +69,14 @@ internal fun NovelPagedViewer(
     BoxWithConstraints(modifier = modifier) {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
+        val isBionic = state.settings.isBionic
         val layout =
-            remember(chapter.text, style, width) {
-                measurer.measure(text = chapter.text, style = style, constraints = Constraints(maxWidth = width))
+            remember(chapter.text, style, width, isBionic) {
+                measurer.measure(
+                    text = AnnotatedString(chapter.text).withBionic(isBionic),
+                    style = style,
+                    constraints = Constraints(maxWidth = width),
+                )
             }
 
         val paged =
@@ -116,6 +121,8 @@ private fun NovelPager(
             .collect { index -> onPageShown(pages = pages, index = index, onEvent = currentOnEvent) }
     }
 
+    NovelPagerMotion(pagerState = pagerState, state = state, onEvent = onEvent)
+
     HorizontalPager(
         state = pagerState,
         modifier =
@@ -145,18 +152,27 @@ private fun NovelPager(
                 )
             }
 
-        Spacer(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .semantics { this.text = text }
-                    .drawBehind {
-                        clipRect(bottom = page.bottom - page.top) {
-                            translate(top = -page.top) { drawText(layout) }
-                        }
-                    },
-        )
+        PageText(layout = layout, page = page, text = text)
     }
+}
+
+@Composable
+private fun PageText(
+    layout: TextLayoutResult,
+    page: NovelPage,
+    text: AnnotatedString,
+) {
+    Spacer(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .semantics { this.text = text }
+                .drawBehind {
+                    clipRect(bottom = page.bottom - page.top) {
+                        translate(top = -page.top) { drawText(layout) }
+                    }
+                },
+    )
 }
 
 private fun onPageShown(
@@ -188,14 +204,26 @@ private fun PagerState.onTap(
             else -> 0
         }
 
+    if (step == 0) {
+        onEvent(NovelReaderEvent.MenuToggled)
+    } else {
+        scope.launch { turn(step = step, state = state, onEvent = onEvent) }
+    }
+}
+
+/** Moves [step] pages, past either end to the chapter there. */
+internal suspend fun PagerState.turn(
+    step: Int,
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+) {
     val target = currentPage + step
 
     when {
-        step == 0 -> onEvent(NovelReaderEvent.MenuToggled)
         target < 0 -> if (state.hasPreviousChapter) onEvent(NovelReaderEvent.PreviousChapterRequested)
         target >= pageCount -> if (state.hasNextChapter) onEvent(NovelReaderEvent.NextChapterRequested)
-        state.settings.isPageAnimated -> scope.launch { animateScrollToPage(target) }
-        else -> scope.launch { scrollToPage(target) }
+        state.settings.isPageAnimated -> animateScrollToPage(target)
+        else -> scrollToPage(target)
     }
 }
 

@@ -6,6 +6,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,11 +23,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -47,7 +61,9 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
+import android.view.KeyEvent as AndroidKeyEvent
 
 const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
 
@@ -84,10 +100,30 @@ fun NovelReaderContent(
     val paper = remember(state.settings) { state.settings.paper() }
     val style = remember(state.settings, paper) { state.settings.textStyle(color = paper.text) }
     val isChromeVisible = state.isMenuVisible || state.error != null
+    val focusRequester = remember { FocusRequester() }
+    val currentState by rememberUpdatedState(state)
+    val currentOnEvent by rememberUpdatedState(onEvent)
 
-    Box(modifier = modifier.fillMaxSize().background(paper.background).testTag(NOVEL_READER_ROOT_TAG)) {
+    // Focus can only move to the reader once it is laid out, a frame after it enters the composition.
+    LaunchedEffect(focusRequester) {
+        withFrameNanos {}
+        focusRequester.requestFocus()
+    }
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(paper.background)
+                .testTag(NOVEL_READER_ROOT_TAG)
+                .focusRequester(focusRequester)
+                .onPreviewKeyEvent { event -> onReaderKey(event, currentState, currentOnEvent) }
+                .focusable(),
+    ) {
         CompositionLocalProvider(LocalContentColor provides paper.text) {
-            NovelReaderBody(state = state, style = style, onEvent = onEvent)
+            Box(modifier = Modifier.fillMaxSize().stopAutoScrollOnTouch(state.isAutoScrolling, onEvent)) {
+                NovelReaderBody(state = state, style = style, onEvent = onEvent)
+            }
         }
 
         AnimatedVisibility(
@@ -113,6 +149,48 @@ fun NovelReaderContent(
         if (state.isReady) NovelTextToolsLayer(state = state, onEvent = onEvent)
     }
 }
+
+// Any key stops auto-scroll, as in J2K. The volume keys turn a screen when Settings > Reader > Novel allows it and
+// the menu is closed; their presses and releases are both kept from the system so the volume stays the same.
+private fun onReaderKey(
+    event: KeyEvent,
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+): Boolean {
+    val isDown = event.type == KeyEventType.KeyDown
+    val key =
+        when (event.nativeKeyEvent.keyCode) {
+            AndroidKeyEvent.KEYCODE_VOLUME_UP -> NovelVolumeKey.UP
+            AndroidKeyEvent.KEYCODE_VOLUME_DOWN -> NovelVolumeKey.DOWN
+            else -> null
+        }
+
+    val isForward = key?.isForward(settings = state.settings, isMenuVisible = state.isMenuVisible)
+
+    if (state.isAutoScrolling && isDown) onEvent(NovelReaderEvent.AutoScrollStopped)
+
+    if (isForward != null && isDown && event.nativeKeyEvent.repeatCount == 0) {
+        onEvent(NovelReaderEvent.PageTurnRequested(isForward = isForward))
+    }
+
+    return isForward != null
+}
+
+// The first touch anywhere on the text stops auto-scroll and still reaches the text below.
+private fun Modifier.stopAutoScrollOnTouch(
+    isRunning: Boolean,
+    onEvent: (NovelReaderEvent) -> Unit,
+): Modifier =
+    if (isRunning) {
+        pointerInput(onEvent) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onEvent(NovelReaderEvent.AutoScrollStopped)
+            }
+        }
+    } else {
+        this
+    }
 
 @Composable
 private fun NovelReaderBody(

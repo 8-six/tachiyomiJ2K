@@ -154,6 +154,9 @@ class NovelReaderViewModel(
             is NovelReaderEvent.ProgressSelected,
             NovelReaderEvent.MenuToggled,
             is NovelReaderEvent.SettingsSheetVisibilityChanged,
+            NovelReaderEvent.AutoScrollToggled,
+            NovelReaderEvent.AutoScrollStopped,
+            is NovelReaderEvent.PageTurnRequested,
             -> Unit
         }
     }

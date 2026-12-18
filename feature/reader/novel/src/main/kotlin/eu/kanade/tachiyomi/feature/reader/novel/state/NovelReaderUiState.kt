@@ -25,6 +25,8 @@ data class NovelReaderUiState(
     val isMenuVisible: Boolean = false,
     val isSettingsSheetVisible: Boolean = false,
     val tools: NovelTextToolsState = NovelTextToolsState(),
+    val isAutoScrolling: Boolean = false,
+    val pageTurn: NovelPageTurn? = null,
 ) {
     val currentChapter: NovelChapterText?
         get() = chapters.firstOrNull { chapter -> chapter.path == currentChapterPath }
@@ -76,6 +78,11 @@ fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
         NovelReaderEvent.StartReached,
         NovelReaderEvent.ContentFitsViewport,
         NovelReaderEvent.PauseRequested,
+        -> {
+            // Leaving the reader stops hands-free reading, as J2K does.
+            copy(isAutoScrolling = false)
+        }
+
         NovelReaderEvent.PreviousChapterRequested,
         NovelReaderEvent.NextChapterRequested,
         -> {
@@ -185,12 +192,31 @@ private fun NovelReaderUiState.reduceDisplay(event: NovelReaderDisplayEvent): No
             copy(settings = changed, jump = repositioned())
         }
 
+        NovelReaderEvent.AutoScrollToggled -> {
+            // Starting hides the menu so the text is in view, as the manga reader does.
+            val isStarting = !isAutoScrolling && isReady
+
+            copy(isAutoScrolling = isStarting, isMenuVisible = isMenuVisible && !isStarting)
+        }
+
+        NovelReaderEvent.AutoScrollStopped -> {
+            copy(isAutoScrolling = false)
+        }
+
+        is NovelReaderEvent.PageTurnRequested -> {
+            copy(
+                isAutoScrolling = false,
+                pageTurn = NovelPageTurn(isForward = event.isForward, id = (pageTurn?.id ?: 0L) + 1),
+            )
+        }
+
         is NovelReaderEvent.ReadingModeSelected -> {
             val changed = settings.copy(seriesReadingMode = event.mode)
             val isContinuous = changed.readingMode == NovelReadingMode.CONTINUOUS
 
             copy(
                 settings = changed,
+                isAutoScrolling = false,
                 chapters = if (isContinuous) chapters else chapters.filter { it.path == currentChapterPath },
                 isAppending = isAppending && isContinuous,
                 appendError = appendError.takeIf { isContinuous },

@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.em
@@ -66,6 +67,8 @@ internal fun NovelReaderSettings.textStyle(color: Color): TextStyle =
         letterSpacing = (letterSpacing / HUNDREDTHS).em,
         textAlign = alignment.textAlign(),
         textIndent = TextIndent(firstLine = (indentTenths / TENTHS).em),
+        // Hyphens only change where lines wrap; the hyphen is drawn, not inserted, so offsets stay the same.
+        hyphens = if (isHyphenated) Hyphens.Auto else Hyphens.None,
     )
 
 private fun NovelTextAlign.textAlign(): TextAlign =

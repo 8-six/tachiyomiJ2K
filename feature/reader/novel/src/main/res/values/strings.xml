@@ -7,6 +7,8 @@
     <!-- %1$d: how much of the chapter is read, from 0 to 100. -->
     <string name="novel_reader_percent">%1$d%%</string>
     <string name="novel_reader_settings">Reader settings</string>
+    <string name="novel_reader_auto_scroll_start">Start auto-scroll</string>
+    <string name="novel_reader_auto_scroll_stop">Stop auto-scroll</string>
     <string name="novel_reader_retry">Retry</string>
     <string name="novel_reader_reading_mode">Reading mode</string>
     <string name="novel_reader_for_this_series">For this series</string>

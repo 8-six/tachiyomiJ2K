@@ -82,6 +82,17 @@ sealed interface NovelReaderEvent {
         val settings: NovelReaderSettings,
     ) : NovelReaderDisplayEvent
 
+    /** The play button starts hands-free reading, or stops it. */
+    data object AutoScrollToggled : NovelReaderDisplayEvent
+
+    /** A touch, a key, the end of the book or leaving the reader stops hands-free reading. */
+    data object AutoScrollStopped : NovelReaderDisplayEvent
+
+    /** A volume key asks to move one screen forward or back. */
+    data class PageTurnRequested(
+        val isForward: Boolean,
+    ) : NovelReaderDisplayEvent
+
     /** The series reading mode, or null to follow the default mode. */
     data class ReadingModeSelected(
         val mode: NovelReadingMode?,

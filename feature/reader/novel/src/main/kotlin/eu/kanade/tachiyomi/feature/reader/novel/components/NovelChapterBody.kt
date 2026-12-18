@@ -41,15 +41,16 @@ internal fun NovelChapterBody(
     val accent = MaterialTheme.colorScheme.primary
     val tools = state.tools
     val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
+    val isBionic = state.settings.isBionic
     val text =
-        remember(chapter.text, document, tools, accent) {
+        remember(chapter.text, document, tools, accent, isBionic) {
             decoratedText(
                 chapterPath = chapter.path,
                 text = chapter.text,
                 document = document,
                 tools = tools,
                 accent = accent,
-            )
+            ).withBionic(isBionic)
         }
 
     val margin = state.settings.horizontalMargin.dp

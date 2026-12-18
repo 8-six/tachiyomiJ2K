@@ -47,6 +47,20 @@ class MergeRepository(
             }
         }
 
+    /** The merged work's chapter paths, only those from [memberKey] when given; for clearing their downloads. */
+    suspend fun chapterPaths(
+        mergeKey: WorkKey,
+        memberKey: WorkKey? = null,
+    ): List<String> =
+        withContext(ioDispatcher) {
+            val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
+            val paths = merge?.let { work -> queries.chapters(work.id).executeAsList().map { chapter -> chapter.path } }
+
+            paths.orEmpty().filter { path ->
+                memberKey == null || MergedChapterPath.decode(path)?.memberKey == memberKey
+            }
+        }
+
     suspend fun saveMember(
         mergeKey: WorkKey,
         member: MergedMemberRecord,

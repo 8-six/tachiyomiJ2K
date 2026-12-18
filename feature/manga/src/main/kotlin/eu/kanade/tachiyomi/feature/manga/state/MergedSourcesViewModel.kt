@@ -11,11 +11,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** J2K's merged sources sheet: the members of [mergeKey], their priority, info member and chapter updates. */
+/**
+ * J2K's merged sources sheet: the members of [mergeKey], their priority, info member and chapter updates. As in J2K,
+ * every change refreshes the merged work with [refresh], so the details screen shows the new chapters and details.
+ */
 class MergedSourcesViewModel(
     private val mergeKey: WorkKey,
     private val repository: MergeRepository,
     private val sourceName: (sourceId: Long) -> String,
+    private val refresh: suspend (WorkKey) -> Unit = {},
+    private val deleteDownloads: suspend (chapterPaths: List<String>) -> Unit = {},
 ) : ViewModel() {
     private val _state = MutableStateFlow(MergedSourcesUiState())
     private var members: List<MergedMemberRecord> = emptyList()
@@ -98,6 +103,7 @@ class MergedSourcesViewModel(
         viewModelScope.launch {
             repository.replaceMembers(mergeKey = mergeKey, members = updated)
             reload()
+            refresh(mergeKey)
         }
     }
 
@@ -109,14 +115,19 @@ class MergedSourcesViewModel(
         if (!_state.value.isRemovable) return
 
         viewModelScope.launch {
+            // The removed member's chapters leave the merge with their downloads; the downloads go first, while the
+            // chapters that name them are still stored.
+            deleteDownloads(repository.chapterPaths(mergeKey = mergeKey, memberKey = removal.key))
             repository.deleteMember(mergeKey = mergeKey, memberKey = removal.key)
             reload()
+            refresh(mergeKey)
         }
     }
 
     private fun unmerge() {
         _state.update { current -> current.copy(isUnmergeAsked = false) }
         viewModelScope.launch {
+            deleteDownloads(repository.chapterPaths(mergeKey))
             val restored = repository.unmerge(mergeKey)
 
             _state.update { current -> current.copy(restoredKey = restored) }

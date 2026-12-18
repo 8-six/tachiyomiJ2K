@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.MergeRepository
+import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
@@ -30,6 +31,8 @@ class MergedSourcesViewModelTest {
     private val first = WorkKey(sourceId = 1L, path = "/first")
     private val second = WorkKey(sourceId = 2L, path = "/second")
     private val third = WorkKey(sourceId = 3L, path = "/third")
+    private val refreshed = mutableListOf<WorkKey>()
+    private val deletedDownloads = mutableListOf<List<String>>()
 
     @AfterEach
     fun close() {
@@ -73,6 +76,7 @@ class MergedSourcesViewModelTest {
             assertEquals(listOf(0, 1, 2), stored.map { member -> member.priority })
             assertEquals(listOf(false, true, false), stored.map { member -> member.isInfo })
             assertEquals(listOf(true, true, false), stored.map { member -> member.getChapterUpdates })
+            assertEquals(List(size = 3) { mergeKey }, refreshed)
             assertEquals(
                 stored.map { member -> member.memberKey },
                 viewModel.state.value.rows
@@ -83,7 +87,9 @@ class MergedSourcesViewModelTest {
     @Test
     fun `removing asks first and never removes the last member`() =
         runTest(main.testDispatcher) {
-            val viewModel = viewModel(merged())
+            val mergeKey = merged()
+            val secondChapter = storeChapter(mergeKey = mergeKey, memberKey = second)
+            val viewModel = viewModel(mergeKey)
 
             advanceUntilIdle()
             viewModel.onEvent(MergedSourcesEvent.RemoveAsked(second))
@@ -112,12 +118,16 @@ class MergedSourcesViewModelTest {
                     .map { row -> row.key },
             )
             assertFalse(viewModel.state.value.isRemovable)
+            assertEquals(listOf(listOf(secondChapter), emptyList<String>()), deletedDownloads)
+            assertEquals(listOf(mergeKey, mergeKey), refreshed)
         }
 
     @Test
     fun `unmerging asks first and reports the restored work`() =
         runTest(main.testDispatcher) {
-            val viewModel = viewModel(merged())
+            val mergeKey = merged()
+            val chapter = storeChapter(mergeKey = mergeKey, memberKey = third)
+            val viewModel = viewModel(mergeKey)
 
             advanceUntilIdle()
             viewModel.onEvent(MergedSourcesEvent.UnmergeAsked)
@@ -129,6 +139,7 @@ class MergedSourcesViewModelTest {
 
             assertFalse(viewModel.state.value.isUnmergeAsked)
             assertEquals(first, viewModel.state.value.restoredKey)
+            assertEquals(listOf(listOf(chapter)), deletedDownloads)
 
             viewModel.onEvent(MergedSourcesEvent.RestoredOpened)
 
@@ -140,7 +151,11 @@ class MergedSourcesViewModelTest {
         runTest(main.testDispatcher) {
             val mergeKey = merged()
             val pick =
-                MergePickViewModel(baseKey = mergeKey, repository = MergeRepository(database, main.testDispatcher))
+                MergePickViewModel(
+                    baseKey = mergeKey,
+                    repository = MergeRepository(database, main.testDispatcher),
+                    refresh = { key -> refreshed += key },
+                )
 
             pick.pick(mergeKey)
             advanceUntilIdle()
@@ -153,6 +168,8 @@ class MergedSourcesViewModelTest {
 
             assertEquals(mergeKey, pick.state.value.mergedKey)
             assertFalse(pick.state.value.isRejected)
+            // Only the merge that went through is refreshed.
+            assertEquals(listOf(mergeKey), refreshed)
         }
 
     private suspend fun merged(): WorkKey {
@@ -185,5 +202,28 @@ class MergedSourcesViewModelTest {
             mergeKey = mergeKey,
             repository = MergeRepository(database, main.testDispatcher),
             sourceName = { sourceId -> "Source $sourceId" },
+            refresh = { key -> refreshed += key },
+            deleteDownloads = { paths -> deletedDownloads += paths },
         )
+
+    private fun storeChapter(
+        mergeKey: WorkKey,
+        memberKey: WorkKey,
+    ): String {
+        val queries = database.libraryQueries
+        val mergeId = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOne().id
+        val path = MergedChapterPath.encode(memberKey, "/1")
+
+        queries.insertChapter(
+            work_id = mergeId,
+            path = path,
+            title = "Chapter 1",
+            source_order = 0L,
+            position = 0L,
+            read = false,
+            bookmarked = false,
+        )
+
+        return path
+    }
 }

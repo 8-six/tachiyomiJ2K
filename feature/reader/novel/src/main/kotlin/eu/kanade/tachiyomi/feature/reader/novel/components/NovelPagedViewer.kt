@@ -158,7 +158,8 @@ private fun NovelPager(
     val currentChapter by rememberUpdatedState(chapter)
     val currentLayout by rememberUpdatedState(layout)
     val marks = rememberChapterMarks(state = state, chapter = chapter)
-    PagerJumps(state = state, pages = pages, pagerState = pagerState, onEvent = onEvent)
+
+    PagerJumps(state = state, paged = paged, pagerState = pagerState, onEvent = onEvent)
 
     NovelPagerMotion(pagerState = pagerState, state = state, onEvent = onEvent)
 
@@ -206,10 +207,11 @@ private fun NovelPager(
 @Composable
 private fun PagerJumps(
     state: NovelReaderUiState,
-    pages: List<NovelPage>,
+    paged: PagedLayout,
     pagerState: PagerState,
     onEvent: (NovelReaderEvent) -> Unit,
 ) {
+    val pages = paged.pages
     val currentStateValue by rememberUpdatedState(state)
     val currentOnEventValue by rememberUpdatedState(onEvent)
     var appliedJump by remember { mutableStateOf<Long?>(null) }

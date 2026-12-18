@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ContentBounds
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageSide
 import eu.kanade.tachiyomi.feature.reader.manga.state.findContentBounds
+import eu.kanade.tachiyomi.feature.reader.manga.state.pageRegion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -46,22 +47,40 @@ internal fun MangaPage(
         }
     } else {
         val bounds by rememberContentBounds(image = image, isEnabled = drawing.isBorderCropped)
-        val painter =
-            remember(image, bounds, drawing.side) { image.regionPainter(bounds = bounds, side = drawing.side) }
 
-        Image(
-            painter = painter,
+        PageImage(
+            image = image,
+            bounds = bounds,
             contentDescription = contentDescription,
+            drawing = drawing,
             modifier = modifier,
-            alignment = drawing.alignment,
-            contentScale = drawing.contentScale,
-            colorFilter = drawing.colorFilter,
         )
     }
 }
 
+/** A decoded page drawn from its [bounds], which the caller found when it also needs the drawn size. */
 @Composable
-private fun rememberContentBounds(
+internal fun PageImage(
+    image: ImageBitmap,
+    bounds: ContentBounds?,
+    contentDescription: String,
+    drawing: PageDrawing,
+    modifier: Modifier = Modifier,
+) {
+    val painter = remember(image, bounds, drawing.side) { image.regionPainter(bounds = bounds, side = drawing.side) }
+
+    Image(
+        painter = painter,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        alignment = drawing.alignment,
+        contentScale = drawing.contentScale,
+        colorFilter = drawing.colorFilter,
+    )
+}
+
+@Composable
+internal fun rememberContentBounds(
     image: ImageBitmap,
     isEnabled: Boolean,
 ) = produceState<ContentBounds?>(initialValue = null, image, isEnabled) {
@@ -88,15 +107,12 @@ private fun ImageBitmap.regionPainter(
     bounds: ContentBounds?,
     side: PageSide?,
 ): BitmapPainter {
-    val area = bounds ?: ContentBounds(left = 0, top = 0, right = width, bottom = height)
-    val middle = area.left + area.width / 2
-    val left = if (side == PageSide.RIGHT) middle else area.left
-    val right = if (side == PageSide.LEFT) middle else area.right
+    val region = pageRegion(width = width, height = height, bounds = bounds, side = side)
 
     return BitmapPainter(
         image = this,
-        srcOffset = IntOffset(x = left, y = area.top),
-        srcSize = IntSize(width = right - left, height = area.height),
+        srcOffset = IntOffset(x = region.left, y = region.top),
+        srcSize = IntSize(width = region.width, height = region.height),
     )
 }
 

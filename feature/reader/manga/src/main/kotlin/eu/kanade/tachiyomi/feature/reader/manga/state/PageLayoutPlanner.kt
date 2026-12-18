@@ -26,6 +26,27 @@ fun planViewerPages(
         }
     }
 
+/**
+ * J2K's long strip over [pageCount] pages: with [isSplitWide], a wide page becomes its two halves stacked one above the
+ * other, the left half on top unless [isRightOnTop], as J2K's webtoon split ignores the reading direction.
+ */
+fun planStripPages(
+    pageCount: Int,
+    widePages: Set<Int>,
+    isSplitWide: Boolean,
+    isRightOnTop: Boolean,
+): List<ViewerPage> =
+    (0 until pageCount).flatMap { page ->
+        if (isSplitWide && page in widePages) {
+            val top = if (isRightOnTop) PageSide.RIGHT else PageSide.LEFT
+            val bottom = if (isRightOnTop) PageSide.LEFT else PageSide.RIGHT
+
+            listOf(ViewerPage.Half(page = page, side = top), ViewerPage.Half(page = page, side = bottom))
+        } else {
+            listOf(ViewerPage.Single(page))
+        }
+    }
+
 /** The index of the item that shows [page], or the nearest earlier one while the layout settles. */
 fun List<ViewerPage>.indexOfPage(page: Int): Int {
     val exact = indexOfFirst { item -> item.page == page || (item as? ViewerPage.Double)?.second == page }

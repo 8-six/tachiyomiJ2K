@@ -41,13 +41,27 @@ data class MangaReaderUiState(
     val orientation: ReaderOrientation
         get() = ReaderOrientation.resolve(viewerFlags = viewerFlags, defaultFlag = settings.defaultOrientation)
 
-    /** The paged viewer's items; a long strip shows every page alone. */
+    /** The viewer's items: pages, spreads or halves in the paged modes, pages or stacked halves in a long strip. */
     val viewerPages: List<ViewerPage>
         get() =
             if (readingMode.isPaged) {
                 planViewerPages(pageCount = pages.size, widePages = widePages, options = layoutOptions())
             } else {
-                pages.indices.map { page -> ViewerPage.Single(page) }
+                planStripPages(
+                    pageCount = pages.size,
+                    widePages = widePages,
+                    isSplitWide = settings.isWebtoonSplit,
+                    isRightOnTop = settings.isWebtoonDoublePageInverted,
+                )
+            }
+
+    /** J2K's long strip with gaps crops with the paged preference, the gapless strips with their own. */
+    val isStripBorderCropped: Boolean
+        get() =
+            if (readingMode == ReadingMode.CONTINUOUS_VERTICAL) {
+                settings.isBorderCropped
+            } else {
+                settings.isWebtoonBorderCropped
             }
 
     val lastItem: Int

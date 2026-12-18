@@ -3,7 +3,7 @@
     <!-- %1$d: current page number. %2$d: total pages. -->
     <string name="manga_reader_page">Page %1$d of %2$d</string>
     <!-- %1$d: current page number. %2$d: total pages. -->
-    <string name="manga_reader_page_number">%1$d / %2$d</string>
+    <string name="manga_reader_page_number">%1$s / %2$d</string>
     <string name="manga_reader_back">Back</string>
     <string name="manga_reader_page_slider">Page</string>
     <string name="manga_reader_previous_chapter">Previous chapter</string>
@@ -42,6 +42,13 @@
     <string name="manga_reader_invert_double_pages">Invert double pages</string>
     <string name="manga_reader_split_wide_pages">Split wide pages</string>
     <string name="manga_reader_crop_borders">Crop borders</string>
+    <string name="manga_reader_side_padding">Side padding</string>
+    <string name="manga_reader_page_gap">Page gap</string>
+    <string name="manga_reader_none">None</string>
+    <!-- %d: percent of the screen width. -->
+    <string name="manga_reader_percent">%d%%</string>
+    <!-- %d: density independent pixels. -->
+    <string name="manga_reader_dp">%d dp</string>
     <string name="manga_reader_scale_type">Scale type</string>
     <string name="manga_reader_scale_fit_screen">Fit screen</string>
     <string name="manga_reader_scale_stretch">Stretch</string>

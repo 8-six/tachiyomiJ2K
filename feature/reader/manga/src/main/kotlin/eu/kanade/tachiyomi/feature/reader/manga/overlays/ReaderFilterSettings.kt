@@ -176,7 +176,7 @@ internal fun ValueSlider(
             enabled = isEnabled,
         )
         Text(
-            text = value.toString(),
+            text = spec.valueLabel(value),
             modifier = Modifier.widthIn(min = ValueWidth),
             style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.End,
@@ -187,12 +187,13 @@ internal fun ValueSlider(
 private val ValueWidth = 32.dp
 
 /**
- * A slider's accessible name, value range, the step between its stops and the channel initial J2K shows before
- * colour sliders.
+ * A slider's accessible name, value range, the step between its stops, the channel initial J2K shows before colour
+ * sliders and how the value is written beside it.
  */
 internal data class SliderSpec(
     val label: String,
     val range: IntRange,
     val initial: String? = null,
     val step: Int = 1,
+    val valueLabel: (Int) -> String = Int::toString,
 )

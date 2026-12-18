@@ -56,6 +56,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.currentPageLabel
+import eu.kanade.tachiyomi.feature.reader.manga.state.indexOfPage
+import eu.kanade.tachiyomi.feature.reader.manga.state.sliderStops
 import kotlin.math.roundToInt
 
 const val MANGA_READER_SLIDER_TAG = "manga_reader_slider"
@@ -160,7 +163,7 @@ private fun PageSeekRow(
                 horizontalArrangement = Arrangement.spacedBy(spacing.small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = (state.currentPage + 1).takeIf { state.pages.isNotEmpty() }?.toString().orEmpty())
+                Text(text = state.currentPageLabel.takeIf { state.pages.isNotEmpty() }.orEmpty())
                 PageSlider(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
                 Text(
                     text =
@@ -187,33 +190,41 @@ private fun PageSlider(
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val lastIndex = state.pages.lastIndex
+    val stops = state.sliderStops
+    val lastIndex = stops.lastIndex
     val description = stringResource(R.string.manga_reader_page_slider)
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val currentStops by rememberUpdatedState(stops)
+    val stop = stops.indexOfPage(state.currentPage)
+    val currentStop by rememberUpdatedState(stop)
     val slider =
         remember(lastIndex) {
             SliderState(
-                state.currentPage.toFloat(),
+                stop.toFloat(),
                 maxOf(a = lastIndex - 1, b = 0),
                 0f..maxOf(a = lastIndex, b = 1).toFloat(),
             )
         }
 
-    val currentPage by rememberUpdatedState(state.currentPage)
-
     LaunchedEffect(slider) {
-        snapshotFlow { currentPage }.collect { page -> slider.value = page.toFloat() }
+        snapshotFlow { currentStop }.collect { stop -> slider.value = stop.toFloat() }
     }
 
-    // J2K turns pages while the seekbar is dragged, not only when it is let go.
+    // J2K turns pages while the seekbar is dragged, not only when it is let go; a spread is one stop.
     Slider(
         state = slider,
         onValueChange = { value ->
-            val page = value.roundToInt()
+            val stop = value.roundToInt()
 
             slider.value = value
 
-            if (page != state.currentPage) currentOnEvent(MangaReaderEvent.PageSelected(page))
+            if (stop !=
+                currentStop
+            ) {
+                currentStops.getOrNull(stop)?.let { item ->
+                    currentOnEvent(MangaReaderEvent.PageSelected(item.page))
+                }
+            }
         },
         modifier =
             modifier
@@ -391,7 +402,7 @@ internal fun PageNumberLabel(
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
     ) {
         Text(
-            text = stringResource(R.string.manga_reader_page_number, state.currentPage + 1, state.pages.size),
+            text = stringResource(R.string.manga_reader_page_number, state.currentPageLabel, state.pages.size),
             modifier = Modifier.padding(horizontal = spacing.medium, vertical = spacing.extraSmall),
             style = MaterialTheme.typography.labelLarge,
         )

@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,7 +43,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.pageRegion
 import eu.kanade.tachiyomi.feature.reader.manga.state.visiblePagesEvent
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -70,11 +73,16 @@ internal fun MangaWebtoonViewer(
 ) {
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.currentItem)
     // Page heights stay known after their images are released, so pages above the screen keep their size.
-    val ratios = remember { mutableStateMapOf<Int, Float>() }
+    val ratios = remember { mutableStateMapOf<ViewerPage, Float>() }
     val hideOnScroll = rememberMenuHidingScroll(state = state, onEvent = onEvent)
     val colorFilter = state.settings.pageColorFilter()
+    val isCropped = state.isStripBorderCropped
     val drawing =
-        remember(colorFilter) { PageDrawing(contentScale = ContentScale.FillWidth, colorFilter = colorFilter) }
+        remember(colorFilter, isCropped) {
+            PageDrawing(contentScale = ContentScale.FillWidth, isBorderCropped = isCropped, colorFilter = colorFilter)
+        }
+
+    val viewerPages = state.viewerPages
 
     StripPositionEffect(listState = listState, state = state, onEvent = onEvent)
     ReaderAutomationEffect(state = state, onEvent = onEvent, strip = listState)
@@ -99,7 +107,10 @@ internal fun MangaWebtoonViewer(
             contentPadding = PaddingValues(horizontal = sidePadding),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            items(count = state.lastItem + 1) { item ->
+            // Keys keep the strip on the same page when a page decoded wide is split into two items above it.
+            items(count = state.lastItem + 1, key = { item ->
+                stripKey(item = item, viewerPages = viewerPages)
+            }) { item ->
                 when (item) {
                     0 -> {
                         StripTransition(
@@ -118,13 +129,7 @@ internal fun MangaWebtoonViewer(
                     }
 
                     else -> {
-                        StripPage(
-                            image = state.pageImages[item - 1],
-                            knownRatio = ratios[item - 1],
-                            contentDescription = stringResource(R.string.manga_reader_page, item, state.pages.size),
-                            drawing = drawing,
-                            onRatioChange = { ratio -> ratios[item - 1] = ratio },
-                        )
+                        StripPage(page = viewerPages[item - 1], state = state, drawing = drawing, ratios = ratios)
                     }
                 }
             }
@@ -194,6 +199,16 @@ private suspend fun LazyListState.moveTo(
     }
 }
 
+private fun stripKey(
+    item: Int,
+    viewerPages: List<ViewerPage>,
+): String =
+    when (val page = viewerPages.getOrNull(item - 1)) {
+        null -> if (item == 0) "previous" else "next"
+        is ViewerPage.Half -> "${page.page}-${page.side}"
+        is ViewerPage.Single, is ViewerPage.Double -> page.page.toString()
+    }
+
 private fun LazyListLayoutInfo.stripPosition(): StripPosition? {
     // J2K's current page in a long strip is the last one whose bottom edge is on screen.
     val visible = visibleItemsInfo
@@ -217,25 +232,58 @@ private fun StripTransition(
 
 @Composable
 private fun LazyItemScope.StripPage(
+    page: ViewerPage,
+    state: MangaReaderUiState,
+    drawing: PageDrawing,
+    ratios: SnapshotStateMap<ViewerPage, Float>,
+) {
+    StripPageImage(
+        image = state.pageImages[page.page],
+        knownRatio = ratios[page],
+        contentDescription = stringResource(R.string.manga_reader_page, page.page + 1, state.pages.size),
+        drawing = drawing.copy(side = (page as? ViewerPage.Half)?.side),
+        onRatioChange = { ratio -> ratios[page] = ratio },
+    )
+}
+
+@Composable
+private fun LazyItemScope.StripPageImage(
     image: ImageBitmap?,
     knownRatio: Float?,
     contentDescription: String,
     drawing: PageDrawing,
     onRatioChange: (Float) -> Unit,
 ) {
-    val ratio = image?.let { decoded -> decoded.width.toFloat() / decoded.height } ?: knownRatio
+    if (image == null) {
+        MangaPage(
+            image = null,
+            contentDescription = contentDescription,
+            drawing = drawing,
+            modifier =
+                if (knownRatio == null) {
+                    Modifier.fillParentMaxWidth().fillParentMaxHeight()
+                } else {
+                    Modifier.fillMaxWidth().aspectRatio(knownRatio)
+                },
+        )
+    } else {
+        // The drawn region, cropped or halved, sets the height, so the strip has no empty bands.
+        val bounds by rememberContentBounds(image = image, isEnabled = drawing.isBorderCropped)
+        val region =
+            remember(image, bounds, drawing.side) {
+                pageRegion(width = image.width, height = image.height, bounds = bounds, side = drawing.side)
+            }
 
-    if (image != null && ratio != null) SideEffect { onRatioChange(ratio) }
+        val ratio = region.width.toFloat() / region.height.coerceAtLeast(1)
 
-    MangaPage(
-        image = image,
-        contentDescription = contentDescription,
-        drawing = drawing,
-        modifier =
-            if (ratio == null) {
-                Modifier.fillParentMaxWidth().fillParentMaxHeight()
-            } else {
-                Modifier.fillMaxWidth().aspectRatio(ratio)
-            },
-    )
+        SideEffect { onRatioChange(ratio) }
+
+        PageImage(
+            image = image,
+            bounds = bounds,
+            contentDescription = contentDescription,
+            drawing = drawing,
+            modifier = Modifier.fillMaxWidth().aspectRatio(ratio),
+        )
+    }
 }

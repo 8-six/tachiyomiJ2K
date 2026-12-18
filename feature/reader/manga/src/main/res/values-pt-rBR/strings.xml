@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="manga_reader_page">Página %1$d de %2$d</string>
-    <string name="manga_reader_page_number">%1$d / %2$d</string>
+    <string name="manga_reader_page_number">%1$s / %2$d</string>
     <string name="manga_reader_back">Voltar</string>
     <string name="manga_reader_page_slider">Página</string>
     <string name="manga_reader_previous_chapter">Capítulo anterior</string>
@@ -40,6 +40,11 @@
     <string name="manga_reader_invert_double_pages">Inverter páginas duplas</string>
     <string name="manga_reader_split_wide_pages">Dividir páginas largas</string>
     <string name="manga_reader_crop_borders">Cortar bordas</string>
+    <string name="manga_reader_side_padding">Margem lateral</string>
+    <string name="manga_reader_page_gap">Espaço entre páginas</string>
+    <string name="manga_reader_none">Nenhuma</string>
+    <string name="manga_reader_percent">%d%%</string>
+    <string name="manga_reader_dp">%d dp</string>
     <string name="manga_reader_scale_type">Tipo de escala</string>
     <string name="manga_reader_scale_fit_screen">Ajustar à tela</string>
     <string name="manga_reader_scale_stretch">Esticar</string>

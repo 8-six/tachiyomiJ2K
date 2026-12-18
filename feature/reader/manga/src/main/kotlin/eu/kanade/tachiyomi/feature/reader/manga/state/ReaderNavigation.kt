@@ -151,8 +151,10 @@ fun MangaReaderUiState.visiblePagesEvent(
     firstItem: Int,
     lastItem: Int,
 ): MangaReaderEvent.VisiblePagesChanged? {
-    val first = maxOf(a = firstItem, b = 1) - 1
-    val last = minOf(a = lastItem, b = pages.size) - 1
+    // Items and pages differ once a wide page is split into two items.
+    val items = viewerPages
+    val first = items.getOrNull(maxOf(a = firstItem, b = 1) - 1)?.page ?: Int.MAX_VALUE
+    val last = items.getOrNull(minOf(a = lastItem, b = items.size) - 1)?.page ?: -1
 
     return if (pages.isEmpty() ||
         last < first

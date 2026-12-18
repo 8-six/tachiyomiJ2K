@@ -3,7 +3,9 @@ package eu.kanade.tachiyomi.feature.reader.manga.screens
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -77,6 +79,45 @@ class MangaReaderImageSettingsTest {
         assertTrue(ImageSettingChange.WidePagesSplit(isSplit = true) in changes)
         assertTrue(ImageSettingChange.BordersCropped(isCropped = false) in changes)
         assertTrue(ImageSettingChange.Scale(PageScale.FIT_WIDTH) in changes)
+    }
+
+    @Test
+    fun aLongStripShowsItsOwnImageSettings() {
+        val events = mutableListOf<MangaReaderEvent>()
+        val webtoon = sheet.copy(viewerFlags = ReadingMode.WEBTOON.flagValue)
+
+        show(webtoon, onEvent = { events += it })
+        composeRule.onNodeWithText("Fit screen").assertDoesNotExist()
+        composeRule.onNodeWithText("Split wide pages").performScrollTo().performClick()
+        composeRule.onNodeWithText("Crop borders").performScrollTo().performClick()
+        composeRule.onNodeWithText("Side padding").performScrollTo()
+        composeRule.onAllNodesWithText("None").assertCountEquals(2)
+
+        val changes = events.filterIsInstance<MangaReaderEvent.ImageSettingChanged>().map { event -> event.change }
+
+        assertTrue(ImageSettingChange.WebtoonSplit(isSplit = true) in changes)
+        assertTrue(ImageSettingChange.WebtoonBordersCropped(isCropped = true) in changes)
+    }
+
+    @Test
+    fun theGappedStripUsesThePagedCropSwitch() {
+        val events = mutableListOf<MangaReaderEvent>()
+
+        show(sheet.copy(viewerFlags = ReadingMode.CONTINUOUS_VERTICAL.flagValue), onEvent = { events += it })
+        composeRule.onNodeWithText("Crop borders").performScrollTo().performClick()
+
+        val changes = events.filterIsInstance<MangaReaderEvent.ImageSettingChanged>().map { event -> event.change }
+
+        assertTrue(ImageSettingChange.BordersCropped(isCropped = false) in changes)
+    }
+
+    @Test
+    fun mangaReaderWebtoonImageSettingsLight() {
+        show(
+            sheet.copy(viewerFlags = ReadingMode.WEBTOON.flagValue, settings = sheet.settings.copy(webtoonPageGap = 8)),
+        )
+        composeRule.onNodeWithText("8 dp").performScrollTo()
+        captureScreenRoboImage()
     }
 
     @Test

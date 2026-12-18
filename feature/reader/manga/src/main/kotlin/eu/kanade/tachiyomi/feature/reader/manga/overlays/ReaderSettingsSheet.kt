@@ -96,9 +96,8 @@ internal fun ReaderSettingsSheet(
                 }
             }
 
-            PagedImageSettings(settings = settings, onChange = { change ->
-                onEvent(MangaReaderEvent.ImageSettingChanged(change))
-            })
+            ImageSettings(viewerFlags = viewerFlags, settings = settings, onEvent = onEvent)
+
             ReaderFilterSettings(settings = settings, onChange = { change ->
                 onEvent(MangaReaderEvent.ColorSettingChanged(change))
             })
@@ -106,6 +105,27 @@ internal fun ReaderSettingsSheet(
                 onEvent(MangaReaderEvent.AutomationSettingChanged(change))
             })
         }
+    }
+}
+
+// As in J2K, the sheet shows the image settings of the viewer in use.
+@Composable
+private fun ImageSettings(
+    viewerFlags: Int,
+    settings: MangaReaderSettings,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    val shownMode = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode)
+    val onImageChange = { change: ImageSettingChange -> onEvent(MangaReaderEvent.ImageSettingChanged(change)) }
+
+    if (shownMode.isPaged) {
+        PagedImageSettings(settings = settings, onChange = onImageChange)
+    } else {
+        WebtoonImageSettings(
+            settings = settings,
+            hasGaps = shownMode == ReadingMode.CONTINUOUS_VERTICAL,
+            onChange = onImageChange,
+        )
     }
 }
 

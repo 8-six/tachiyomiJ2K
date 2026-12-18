@@ -27,6 +27,11 @@ class ImageSettingChangeTest {
                 ImageSettingChange.BordersCropped(isCropped = true),
                 ImageSettingChange.Scale(PageScale.FIT_WIDTH),
                 ImageSettingChange.Start(ZoomStart.CENTER),
+                ImageSettingChange.WebtoonBordersCropped(isCropped = true),
+                ImageSettingChange.WebtoonSplit(isSplit = true),
+                ImageSettingChange.WebtoonDoublePagesInverted(isInverted = true),
+                ImageSettingChange.SidePadding(percent = 15),
+                ImageSettingChange.PageGap(dp = 8),
             )
 
         changes.forEach { change -> preferences.save(change) }
@@ -40,6 +45,14 @@ class ImageSettingChangeTest {
         assertEquals(expected.isBorderCropped, read.isBorderCropped)
         assertEquals(expected.pageScale, read.pageScale)
         assertEquals(expected.zoomStart, read.zoomStart)
+        assertEquals(expected.isWebtoonBorderCropped, read.isWebtoonBorderCropped)
+        assertEquals(expected.isWebtoonSplit, read.isWebtoonSplit)
+        assertEquals(expected.isWebtoonDoublePageInverted, read.isWebtoonDoublePageInverted)
+        assertEquals(expected.webtoonSidePadding, read.webtoonSidePadding)
+        assertEquals(expected.webtoonPageGap, read.webtoonPageGap)
+        assertEquals(1, preferences.webtoonPageLayout().get())
+        assertEquals(15, preferences.webtoonSidePadding().get())
+        assertEquals(8, preferences.webtoonPageGap().get())
         assertEquals(1, preferences.pageLayout().get())
         assertEquals(4, preferences.zoomStart().get())
     }

@@ -11,6 +11,9 @@ private const val DEFAULT_AUTO_SCROLL_SPEED = 5
 private const val DEFAULT_AUTO_FLIP_SECONDS = 5
 private const val DEFAULT_FLASH_MILLIS = 100
 
+/** J2K's `webtoon_page_layout` value for splitting wide pages; 0 keeps them whole. */
+internal const val WEBTOON_SPLIT_PAGES = 1
+
 /** The reader preferences one session reads when it opens, with J2K's keys and defaults. */
 @Immutable
 data class MangaReaderSettings(
@@ -38,6 +41,9 @@ data class MangaReaderSettings(
     val isDoublePageInverted: Boolean = false,
     val isWidePageSplit: Boolean = false,
     val isBorderCropped: Boolean = false,
+    val isWebtoonBorderCropped: Boolean = false,
+    val isWebtoonSplit: Boolean = false,
+    val isWebtoonDoublePageInverted: Boolean = false,
     val zoomStart: ZoomStart = ZoomStart.AUTOMATIC,
     val isCustomBrightness: Boolean = false,
     val customBrightness: Int = 0,
@@ -83,6 +89,9 @@ data class MangaReaderSettings(
                 isDoublePageInverted = preferences.invertDoublePages().get(),
                 isWidePageSplit = preferences.automaticSplitsPage().get(),
                 isBorderCropped = preferences.cropBorders().get(),
+                isWebtoonBorderCropped = preferences.cropBordersWebtoon().get(),
+                isWebtoonSplit = preferences.webtoonPageLayout().get() == WEBTOON_SPLIT_PAGES,
+                isWebtoonDoublePageInverted = preferences.webtoonInvertDoublePages().get(),
                 zoomStart = ZoomStart.fromPreference(preferences.zoomStart().get()),
                 isCustomBrightness = preferences.customBrightness().get(),
                 customBrightness = preferences.customBrightnessValue().get(),

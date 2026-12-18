@@ -92,6 +92,7 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     onEditCategories: (MediaKind) -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -121,6 +122,7 @@ fun LibraryScreen(
         onImportClick = { picker.launch(BACKUP_MIME_TYPES) },
         onBrowseClick = onBrowseClick,
         modifier = modifier,
+        overflowItems = overflowItems,
     )
 }
 
@@ -134,6 +136,7 @@ fun LibraryContent(
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
     onBrowseClick: () -> Unit = {},
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val hopperScroll =
@@ -160,6 +163,7 @@ fun LibraryContent(
                 scrollBehavior = topBarScroll,
                 onEvent = onEvent,
                 onImportClick = onImportClick,
+                overflowItems = overflowItems,
             )
         },
         snackbarHost = { SnackbarHost(moves.host) },
@@ -207,6 +211,7 @@ private fun LibraryScreenTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onEvent: (LibraryEvent) -> Unit,
     onImportClick: () -> Unit,
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
 ) {
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
 
@@ -228,6 +233,7 @@ private fun LibraryScreenTopBar(
             LibraryOverflowMenu(
                 isImportEnabled = state.importStatus != LibraryImportStatus.Running,
                 onImportClick = onImportClick,
+                overflowItems = overflowItems,
             )
         },
     )

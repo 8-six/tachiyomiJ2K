@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.navigation.IdleBackupRunner
+import eu.kanade.tachiyomi.ui.navigation.idleSettingsAdvancedViewModel
 import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
 import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -470,7 +471,7 @@ class MainScreenTest {
     }
 
     private fun advancedViewModel(name: String): SettingsAdvancedViewModel? =
-        if (name == "getSettingsAdvancedViewModel") SettingsAdvancedViewModel(preferences) { true } else null
+        if (name == "getSettingsAdvancedViewModel") idleSettingsAdvancedViewModel(preferences) else null
 
     private fun libraryViewModel(): LibraryViewModel =
         LibraryViewModel(

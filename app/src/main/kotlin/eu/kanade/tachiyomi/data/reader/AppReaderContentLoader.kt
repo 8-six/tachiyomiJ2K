@@ -302,7 +302,7 @@ class AppReaderContentLoader(
         return result
     }
 
-    private companion object {
+    internal companion object {
         const val NOVEL_IMAGES_DIR = "reader-novel-images"
     }
 }

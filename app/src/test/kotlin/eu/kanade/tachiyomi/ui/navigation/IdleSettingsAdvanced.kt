@@ -1,0 +1,19 @@
+package eu.kanade.tachiyomi.ui.navigation
+
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.state.ChapterCacheStore
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
+
+/** An Advanced settings ViewModel whose actions all succeed and touch nothing, for navigation tests. */
+internal fun idleSettingsAdvancedViewModel(preferences: Preferences): SettingsAdvancedViewModel =
+    SettingsAdvancedViewModel(
+        preferences = preferences,
+        webViewData = { true },
+        chapterCache =
+            object : ChapterCacheStore {
+                override suspend fun size(): Long = 0L
+
+                override suspend fun clear(): Int = 0
+            },
+        libraryRefresh = { true },
+    )

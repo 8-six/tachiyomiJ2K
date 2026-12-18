@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,6 +67,7 @@ import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
+import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
@@ -152,7 +154,9 @@ fun LibraryContent(
     val scroller = rememberLibraryScroller()
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
     val model = rememberLibraryGridModel(state)
-    val hopper = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
+    val sections = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
+    val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
+    var searchRequest by rememberSaveable { mutableIntStateOf(0) }
     val sortSheet = rememberLibrarySortSheetTarget()
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
     val pullState = rememberPullToRefreshState()
@@ -162,12 +166,19 @@ fun LibraryContent(
             modifier
                 .libraryPullToRefresh(state = pullState, isEnabled = !state.isSelecting, onEvent = onEvent)
                 .nestedScroll(topBarScroll.nestedScrollConnection)
-                .nestedScroll(hopperScroll),
+                .then(
+                    if (state.display.hopperHiding == HopperHiding.WHILE_SCROLLING) {
+                        Modifier.nestedScroll(hopperScroll)
+                    } else {
+                        Modifier
+                    },
+                ),
         topBar = {
             LibraryScreenTopBar(
                 state = state,
                 searchField = searchField,
-                subtitle = hopper?.run { titles.getOrNull(current) },
+                subtitle = sections?.run { titles.getOrNull(current) },
+                searchFocusRequest = searchRequest,
                 scrollBehavior = topBarScroll,
                 isLargeToolbar = isLargeToolbar,
                 onEvent = onEvent,
@@ -180,7 +191,19 @@ fun LibraryContent(
         snackbarHost = { SnackbarHost(moves.host) },
         floatingActionButton = {
             hopper?.takeIf { drawer == LibraryDrawerStage.HIDDEN }?.let { sections ->
-                LibraryHopperSlot(sections = sections, scroller = scroller, scrollBehavior = hopperScroll)
+                LibraryHopperSlot(
+                    sections = sections,
+                    scroller = scroller,
+                    scrollBehavior = hopperScroll,
+                    onLongPress =
+                        libraryHopperLongPress(
+                            state = state,
+                            onEvent = onEvent,
+                            onSheetChange = { sheet -> shownSheet = sheet },
+                            onSearch = { searchRequest++ },
+                            onEntryClick = onEntryClick,
+                        ),
+                )
             }
         },
     ) { padding ->
@@ -230,6 +253,7 @@ private fun LibraryScreenTopBar(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
     onFilterClick: () -> Unit,
     isFilterActive: Boolean,
+    searchFocusRequest: Int,
 ) {
     LibraryTopBar(
         title = stringResource(state.selectedKind.libraryTitle()),
@@ -241,6 +265,7 @@ private fun LibraryScreenTopBar(
                 suggestion = state.searchSuggestion.takeIf { state.display.isShowingSearchSuggestions },
                 history = state.searchHistory,
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
+                focusRequest = searchFocusRequest,
             ),
         scrollBehavior = scrollBehavior,
         isLargeToolbar = isLargeToolbar,
@@ -319,6 +344,7 @@ private fun LibraryHopperSlot(
     sections: LibraryHopperSections,
     scroller: LibraryScroller,
     scrollBehavior: FloatingToolbarScrollBehavior,
+    onLongPress: () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -330,6 +356,7 @@ private fun LibraryHopperSlot(
             }
         },
         scrollBehavior = scrollBehavior,
+        onLongPress = onLongPress,
     )
 }
 

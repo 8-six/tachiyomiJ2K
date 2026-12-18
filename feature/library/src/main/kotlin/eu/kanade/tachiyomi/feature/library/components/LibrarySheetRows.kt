@@ -1,86 +1,176 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-internal val SheetRowEdge = 24.dp
-private val RowHeight = 56.dp
-private val RowGap = 16.dp
+internal val DisplaySheetEdge = 16.dp
+private val SheetBlockGap = 8.dp
+private val ChoiceGap = 8.dp
 
-/** A J2K sheet radio row; the whole row picks the option. */
+/** One row of a settings group in a display sheet tab. */
+@Immutable
+internal sealed interface SheetItem {
+    /** A switch; [subtitle] explains the option, or why it is off when [isEnabled] is false. */
+    data class Switch(
+        val label: String,
+        val isChecked: Boolean,
+        val onCheckedChange: (Boolean) -> Unit,
+        val subtitle: String? = null,
+        val isEnabled: Boolean = true,
+    ) : SheetItem
+
+    /** A pick of one option from a menu, with the picked option shown under the label. */
+    data class Menu(
+        val label: String,
+        val options: List<String>,
+        val selected: Int,
+        val onSelect: (Int) -> Unit,
+    ) : SheetItem
+}
+
+/**
+ * Settings that belong together as one group of M3 Expressive segmented list items: rounded cards
+ * with a small gap, the outer corners rounder than the inner ones.
+ */
+@Suppress("UnstableCollections") // The tabs build the items once per change.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun LibrarySheetRadioRow(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
+internal fun LibrarySettingsGroup(
+    items: List<SheetItem>,
+    modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = RowHeight)
-                .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-                .padding(horizontal = SheetRowEdge),
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        RadioButton(selected = isSelected, onClick = null)
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        items.forEachIndexed { index, item ->
+            val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
+
+            when (item) {
+                is SheetItem.Switch -> SwitchItem(item = item, shapes = shapes)
+                is SheetItem.Menu -> MenuItem(item = item, shapes = shapes)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SwitchItem(
+    item: SheetItem.Switch,
+    shapes: ListItemShapes,
+) {
+    ListItem(
+        checked = item.isChecked,
+        onCheckedChange = item.onCheckedChange,
+        enabled = item.isEnabled,
+        shapes = shapes,
+        colors = ListItemDefaults.segmentedColors(),
+        supportingContent = item.subtitle?.let { text -> { Text(text) } },
+        trailingContent = { Switch(checked = item.isChecked, onCheckedChange = null, enabled = item.isEnabled) },
+        content = { Text(item.label) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MenuItem(
+    item: SheetItem.Menu,
+    shapes: ListItemShapes,
+) {
+    var isExpanded by remember { mutableStateOf(false) }
+
+    Box {
+        ListItem(
+            onClick = { isExpanded = true },
+            shapes = shapes,
+            colors = ListItemDefaults.segmentedColors(),
+            supportingContent = { Text(item.options.getOrElse(item.selected) { "" }) },
+            trailingContent = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+            content = { Text(item.label) },
+        )
+
+        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            item.options.forEachIndexed { index, option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        isExpanded = false
+                        item.onSelect(index)
+                    },
+                )
+            }
+        }
     }
 }
 
 /**
- * A J2K sheet switch row; the whole row toggles. [subtitle] explains the option, or why it is off
- * when [isEnabled] is false.
+ * A pick of one option as Expressive toggle buttons, the picked one filled. The options wrap onto
+ * a new line when they do not fit, so a large font never clips a label.
  */
+@Suppress("UnstableCollections") // The tabs build the labels once per change.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun LibrarySheetSwitchRow(
-    label: String,
-    isChecked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    subtitle: String? = null,
-    isEnabled: Boolean = true,
+internal fun LibrarySheetChoice(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
 ) {
-    val colors = MaterialTheme.colorScheme
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = RowHeight)
-                .toggleable(value = isChecked, enabled = isEnabled, role = Role.Switch, onValueChange = onCheckedChange)
-                .padding(horizontal = SheetRowEdge, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(RowGap),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge, vertical = SheetBlockGap),
+        verticalArrangement = Arrangement.spacedBy(ChoiceGap),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (isEnabled) colors.onSurface else colors.onSurface.copy(alpha = DISABLED_ALPHA),
-            )
-            subtitle?.let { text ->
-                Text(text = text, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            }
+        title?.let { text ->
+            Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
 
-        Switch(checked = isChecked, onCheckedChange = null, enabled = isEnabled)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalArrangement = Arrangement.spacedBy(ChoiceGap),
+        ) {
+            options.forEachIndexed { index, option ->
+                ToggleButton(
+                    checked = index == selected,
+                    onCheckedChange = { onSelect(index) },
+                    shapes =
+                        when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                ) {
+                    Text(text = option, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
     }
 }
-
-private const val DISABLED_ALPHA = 0.38f

@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -20,9 +23,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.library.R
 
 /**
@@ -36,6 +43,7 @@ internal fun LibraryCategoryHopper(
     onJump: (Int) -> Unit,
     modifier: Modifier = Modifier,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
+    onLongPress: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val current = sections.current
@@ -56,7 +64,7 @@ internal fun LibraryCategoryHopper(
             Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.library_previous_category))
         }
 
-        CategoryMenu(sections = sections, onJump = onJump)
+        CategoryMenu(sections = sections, onJump = onJump, onLongPress = onLongPress)
 
         IconButton(onClick = { onJump(current + 1) }, enabled = current < sections.titles.lastIndex) {
             Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.library_next_category))
@@ -68,11 +76,24 @@ internal fun LibraryCategoryHopper(
 private fun CategoryMenu(
     sections: LibraryHopperSections,
     onJump: (Int) -> Unit,
+    onLongPress: () -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Box {
-        IconButton(onClick = { isExpanded = true }) {
+        // A tap lists the categories; a long press runs the action chosen in the display options.
+        Box(
+            modifier =
+                Modifier
+                    .size(TachiTokens.TouchTarget)
+                    .clip(CircleShape)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClick = { isExpanded = true },
+                        onLongClick = onLongPress,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 painter = painterResource(R.drawable.ic_label_outline_24dp),
                 contentDescription = stringResource(R.string.library_categories),

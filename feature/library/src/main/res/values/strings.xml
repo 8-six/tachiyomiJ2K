@@ -218,4 +218,12 @@
         <item quantity="one">%d entry with this title</item>
         <item quantity="other">%d entries with this title</item>
     </plurals>
+    <string name="library_categories_hide_selector">Hide category selector</string>
+    <string name="library_categories_hide_never">Never</string>
+    <string name="library_categories_hide_while_scrolling">While scrolling</string>
+    <string name="library_categories_hide_always">Always</string>
+    <string name="library_categories_long_press">Long press on the category selector</string>
+    <string name="library_categories_long_press_search">Search</string>
+    <string name="library_categories_long_press_expand">Expand or collapse all categories</string>
+    <string name="library_categories_long_press_random">Open random series</string>
 </resources>

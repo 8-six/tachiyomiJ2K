@@ -48,6 +48,11 @@ internal class LibraryPreferencesAdapter(
                 isShowingSearchSuggestions = library.showLibrarySearchSuggestions().get(),
                 isCollapsedDynamicAtBottom = library.collapsedDynamicAtBottom().get(),
                 isLargeToolbar = preferences.useLargeToolbar().get(),
+                hopperHiding = readHopperHiding(),
+                hopperLongPress =
+                    HopperLongPress.entries.getOrElse(preferences.hopperLongPressAction().get()) {
+                        HopperLongPress.SEARCH
+                    },
             )
 
         return LibraryPreferenceSnapshot(
@@ -117,6 +122,9 @@ internal class LibraryPreferencesAdapter(
             preferences.removeArticles(),
             preferences.smartScanlatorMerge(),
             preferences.useLargeToolbar(),
+            preferences.hideHopper(),
+            preferences.autohideHopper(),
+            preferences.hopperLongPressAction(),
         ).map { preference -> preference.changes().map { } }
 
     fun lastUsedCategoryOrder(kind: MediaKind): Int = lastCategoryPreference(kind).get()
@@ -192,7 +200,18 @@ internal class LibraryPreferencesAdapter(
         library.showEmptyCategoriesWhileFiltering().set(settings.isShowingEmptyCategoriesWhileFiltering)
         library.showLibrarySearchSuggestions().set(settings.isShowingSearchSuggestions)
         library.collapsedDynamicAtBottom().set(settings.isCollapsedDynamicAtBottom)
+        preferences.hideHopper().set(settings.hopperHiding == HopperHiding.ALWAYS)
+        preferences.autohideHopper().set(settings.hopperHiding == HopperHiding.WHILE_SCROLLING)
+        preferences.hopperLongPressAction().set(settings.hopperLongPress.ordinal)
     }
+
+    // J2K stores it as two flags: hidden for good wins, then hidden while scrolling, else never hidden.
+    private fun readHopperHiding(): HopperHiding =
+        when {
+            preferences.hideHopper().get() -> HopperHiding.ALWAYS
+            preferences.autohideHopper().get() -> HopperHiding.WHILE_SCROLLING
+            else -> HopperHiding.NEVER
+        }
 
     fun setCollapsedCategories(ids: Set<Long>) {
         library.collapsedCategories().set(ids.mapTo(mutableSetOf()) { id -> id.toString() })

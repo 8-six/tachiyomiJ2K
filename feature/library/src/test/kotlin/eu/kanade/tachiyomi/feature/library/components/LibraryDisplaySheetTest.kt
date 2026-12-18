@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -56,7 +55,7 @@ class LibraryDisplaySheetTest {
         composeRule.onNodeWithText("Compact grid").performClick()
 
         assertEquals(LibraryLayout.COMPACT_GRID, latest.display.layout)
-        composeRule.onNodeWithText("Compact grid").assertIsSelected()
+        composeRule.onNodeWithText("Compact grid").assertIsOn()
         composeRule.onNodeWithText("Show authors in compact grid").performClick()
         assertEquals(true, latest.display.isCompactGridAuthors)
     }

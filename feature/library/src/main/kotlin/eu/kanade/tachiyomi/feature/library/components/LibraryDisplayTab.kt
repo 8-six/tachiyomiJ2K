@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -44,52 +43,59 @@ internal fun LibraryDisplayTab(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val layouts = LibraryLayout.entries
+
     Column(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.selectableGroup()) {
-            LibraryLayout.entries.forEach { layout ->
-                LibrarySheetRadioRow(
-                    label = stringResource(layout.labelRes()),
-                    isSelected = display.layout == layout,
-                    onClick = { onDisplayChange(display.copy(layout = layout)) },
-                )
-            }
-        }
+        LibrarySheetChoice(
+            options = layouts.map { layout -> stringResource(layout.labelRes()) },
+            selected = layouts.indexOf(display.layout),
+            onSelect = { index -> onDisplayChange(display.copy(layout = layouts[index])) },
+        )
 
         GridSizeRow(
             gridSize = display.gridSize,
             onGridSizeChange = { size -> onDisplayChange(display.copy(gridSize = size)) },
         )
 
-        LibrarySheetSwitchRow(
+        LibrarySettingsGroup(items = displaySwitches(display = display, onDisplayChange = onDisplayChange))
+    }
+}
+
+@Composable
+private fun displaySwitches(
+    display: LibraryDisplaySettings,
+    onDisplayChange: (LibraryDisplaySettings) -> Unit,
+): List<SheetItem> {
+    val staggeredNote = stringResource(R.string.library_display_staggered_needs_non_uniform)
+
+    val compactAuthors =
+        SheetItem.Switch(
+            label = stringResource(R.string.library_display_compact_authors),
+            isChecked = display.isCompactGridAuthors,
+            onCheckedChange = { isOn -> onDisplayChange(display.copy(isCompactGridAuthors = isOn)) },
+        )
+
+    return listOfNotNull(
+        SheetItem.Switch(
             label = stringResource(R.string.library_display_uniform_covers),
             isChecked = display.isUniformGrid,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isUniformGrid = isOn)) },
-        )
+        ),
         // J2K keeps the staggered grid visible but off while covers are uniform, and says why.
-        LibrarySheetSwitchRow(
+        SheetItem.Switch(
             label = stringResource(R.string.library_display_staggered_grid),
             isChecked = display.isStaggeredGrid,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isStaggeredGrid = isOn)) },
-            subtitle =
-                stringResource(R.string.library_display_staggered_needs_non_uniform).takeIf {
-                    display.isUniformGrid
-                },
+            subtitle = staggeredNote.takeIf { display.isUniformGrid },
             isEnabled = !display.isUniformGrid,
-        )
-        LibrarySheetSwitchRow(
+        ),
+        SheetItem.Switch(
             label = stringResource(R.string.library_display_cover_outline),
             isChecked = display.isOutlineOnCovers,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isOutlineOnCovers = isOn)) },
-        )
-
-        if (display.layout == LibraryLayout.COMPACT_GRID) {
-            LibrarySheetSwitchRow(
-                label = stringResource(R.string.library_display_compact_authors),
-                isChecked = display.isCompactGridAuthors,
-                onCheckedChange = { isOn -> onDisplayChange(display.copy(isCompactGridAuthors = isOn)) },
-            )
-        }
-    }
+        ),
+        compactAuthors.takeIf { display.layout == LibraryLayout.COMPACT_GRID },
+    )
 }
 
 @Composable
@@ -114,7 +120,7 @@ private fun GridSizeRow(
 
     val columns = libraryGridColumns(widthDp = widthDp, gridSize = gridStepToSize(step))
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SheetRowEdge)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

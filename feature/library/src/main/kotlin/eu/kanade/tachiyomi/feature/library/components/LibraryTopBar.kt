@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -225,7 +226,21 @@ internal data class LibrarySearchBarState(
     val suggestion: String? = null,
     val history: List<String> = emptyList(),
     val onHistoryClear: () -> Unit = {},
+    // Bumped to move the focus into the field, as the category selector's long press does.
+    val focusRequest: Int = 0,
 )
+
+// A request above zero moves the focus once, as the category selector's long press asks for.
+@Suppress("UnnecessaryLaunchedEffect") // requestFocus needs the field in the tree, so it waits a frame.
+@Composable
+private fun FocusOnRequest(
+    request: Int,
+    focusRequester: FocusRequester,
+) {
+    LaunchedEffect(request) {
+        if (request > 0) focusRequester.requestFocus()
+    }
+}
 
 @Composable
 private fun LibrarySearchCard(
@@ -243,6 +258,8 @@ private fun LibrarySearchCard(
         searchState.field.clearText()
         focusManager.clearFocus()
     }
+
+    FocusOnRequest(request = searchState.focusRequest, focusRequester = focusRequester)
 
     BackHandler(enabled = isActive, onBack = close)
 

@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Library display options use Material 3 Expressive: connected buttons for layout, badge mode and
+  tabs, and grouped list items for the switches. Categories adds Hide category selector (Never, While
+  scrolling, Always) and the long press action of the selector: search, fold all, display options,
+  group by or a random series.
 - The library has the J2K filter drawer above the navigation bar: it peeks as one row of filter
   chips and expands to group by, fold all and display options. Tapping the current page's navigation
   icon steps it, and the toolbar filter button opens it.

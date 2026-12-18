@@ -17,6 +17,16 @@ interface ReaderContentLoader {
         name: String,
     ): ChapterContentResult<ImageBitmap>
 
+    /**
+     * The page's encoded bytes, as stored or sent by the site, for saving, sharing or a cover. A loader that only
+     * draws pages keeps this default, and those actions then report the page as unreadable.
+     */
+    suspend fun mangaPageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray> = ChapterContentResult.Failed(ChapterContentFailure.UNREADABLE)
+
     /** Best-effort warm-up for an upcoming page; failures are ignored and the page request reports them later. */
     suspend fun prefetchMangaPage(
         key: WorkKey,

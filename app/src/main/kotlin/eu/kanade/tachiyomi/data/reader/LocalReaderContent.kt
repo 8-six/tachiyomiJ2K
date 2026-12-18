@@ -48,6 +48,16 @@ internal class LocalReaderContent(
             }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
 
+    fun pageBytes(
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray> =
+        localSource.openPages(readerChapter(chapterPath))?.use { opened ->
+            val bytes = if (name in opened.names) opened.open(name)?.use { stream -> stream.readBytes() } else null
+
+            if (bytes == null) failed(ChapterContentFailure.FILE_NOT_FOUND) else ChapterContentResult.Ready(bytes)
+        } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
+
     // Only the asked section is read; its images are copied out of the EPUB so the reader loads them as files. The book
     // stays open in [books], so the next section does not open the archive and parse its package document again.
     fun novelChapter(chapterPath: String): ChapterContentResult<NovelChapterContent> {

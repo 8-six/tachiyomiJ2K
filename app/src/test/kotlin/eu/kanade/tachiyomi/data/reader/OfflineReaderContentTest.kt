@@ -144,6 +144,34 @@ class OfflineReaderContentTest {
         }
 
     @Test
+    fun `page bytes for saving come unchanged from the download or the local folder`() =
+        runTest {
+            val source = CountingHttpSource()
+            val key = WorkKey(sourceId = source.id, path = "/work/bytes")
+            val localKey = WorkKey(sourceId = LOCAL_SOURCE_ID, path = "bytes-local")
+            val downloaded = pngBytes(width = 3, height = 2)
+            val local = pngBytes(width = 5, height = 4)
+
+            seed(key = key, workTitle = "Bytes Work", chapterPath = "/chapter/bytes", kind = MediaKind.MANGA)
+            writeDownloaded(
+                path = "Counting Source/Bytes Work/Chapter 1.cbz",
+                bytes = CbzArchive.encode(mapOf("001.png" to downloaded)),
+            )
+            File(localStorage, "bytes-local/chapter/001.png").apply {
+                check(parentFile?.mkdirs() == true)
+                writeBytes(local)
+            }
+
+            val loader = loader(registry = registry(source))
+            val fromDownload = loader.mangaPageBytes(key = key, chapterPath = "/chapter/bytes", name = "001.png")
+            val fromLocal = loader.mangaPageBytes(key = localKey, chapterPath = "bytes-local/chapter", name = "001.png")
+
+            assertTrue(downloaded.contentEquals(ready(fromDownload)))
+            assertTrue(local.contentEquals(ready(fromLocal)))
+            assertEquals(0, source.pageListCalls)
+        }
+
+    @Test
     fun `prefetch of a non downloaded remote chapter queries the source`() =
         runTest {
             val source = CountingHttpSource()

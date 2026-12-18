@@ -25,7 +25,7 @@ import java.io.File
 /** Reads downloaded chapters first, then local files or the sources registered by installed extensions and plugins. */
 @Inject
 @ContributesBinding(AppScope::class)
-@Suppress("LongParameterList") // Each injected dependency backs one content origin or the image copies.
+@Suppress("LongParameterList", "TooManyFunctions") // One dependency per content origin, one function per loader call.
 class AppReaderContentLoader(
     application: Application,
     localRoots: LocalRoots,
@@ -96,6 +96,28 @@ class AppReaderContentLoader(
 
             else -> {
                 withContext(ioDispatcher) { remote.page(key = key, chapterPath = chapterPath, name = name) }
+            }
+        }
+    }
+
+    override suspend fun mangaPageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray> {
+        val downloaded = offline.mangaPageBytes(key = key, chapterPath = chapterPath, name = name)
+
+        return when {
+            downloaded != null -> {
+                downloaded
+            }
+
+            key.sourceId == LocalSource.ID -> {
+                withContext(ioDispatcher) { local.pageBytes(chapterPath = chapterPath, name = name) }
+            }
+
+            else -> {
+                withContext(ioDispatcher) { remote.pageBytes(key = key, chapterPath = chapterPath, name = name) }
             }
         }
     }

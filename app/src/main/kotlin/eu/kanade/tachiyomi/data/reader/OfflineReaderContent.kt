@@ -65,13 +65,25 @@ internal class OfflineReaderContent(
         key: WorkKey,
         chapterPath: String,
         name: String,
-    ): ChapterContentResult<ImageBitmap>? {
+    ): ChapterContentResult<ImageBitmap>? =
+        when (val bytes = mangaPageBytes(key = key, chapterPath = chapterPath, name = name)) {
+            null -> null
+            is ChapterContentResult.Failed -> bytes
+            is ChapterContentResult.Ready -> withContext(ioDispatcher) { decodePageBitmap(bytes.content) }
+        }
+
+    /** Null when [chapterPath] has no download, so the caller reads the chapter from its source instead. */
+    suspend fun mangaPageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray>? {
         val target = resolveTarget(key = key, chapterPath = chapterPath) ?: return null
 
         return withContext(ioDispatcher) {
             when (val read = reader.readMangaPage(target = target, name = name)) {
                 is OfflineRead.Failed -> offlineFailure(read.failure)
-                is OfflineRead.Ready -> decodePageBitmap(read.value.bytes)
+                is OfflineRead.Ready -> ChapterContentResult.Ready(read.value.bytes)
             }
         }
     }

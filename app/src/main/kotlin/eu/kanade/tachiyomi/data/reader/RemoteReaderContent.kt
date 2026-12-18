@@ -33,6 +33,17 @@ internal class RemoteReaderContent(
         chapterPath: String,
         name: String,
     ): ChapterContentResult<ImageBitmap> =
+        when (val bytes = pageBytes(key = key, chapterPath = chapterPath, name = name)) {
+            is ChapterContentResult.Failed -> bytes
+            is ChapterContentResult.Ready -> decodePageBitmap(bytes.content)
+        }
+
+    /** The page as the site sent it, for saving or sharing; the reader's byte cache serves a page already shown. */
+    suspend fun pageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray> =
         MergedChapterPath.resolve(key, chapterPath).let { origin ->
             memberPage(key = origin.memberKey, chapterPath = origin.chapterPath, name = name)
         }
@@ -79,7 +90,7 @@ internal class RemoteReaderContent(
         key: WorkKey,
         chapterPath: String,
         name: String,
-    ): ChapterContentResult<ImageBitmap> {
+    ): ChapterContentResult<ByteArray> {
         val source = sources.get(key.sourceId)
 
         return if (source !is HttpSource) {
@@ -155,7 +166,7 @@ internal class RemoteReaderContent(
         source: HttpSource,
         chapterPath: String,
         name: String,
-    ): ChapterContentResult<ImageBitmap> {
+    ): ChapterContentResult<ByteArray> {
         val index = name.toIntOrNull()
 
         return if (index == null) {
@@ -172,24 +183,7 @@ internal class RemoteReaderContent(
                     if (page == null) {
                         failed(ChapterContentFailure.PAGE_MISSING)
                     } else {
-                        when (
-                            val bytes =
-                                loadPageBytes(
-                                    key = key,
-                                    source = source,
-                                    chapterPath = chapterPath,
-                                    name = name,
-                                    page = page,
-                                )
-                        ) {
-                            is ChapterContentResult.Failed -> {
-                                bytes
-                            }
-
-                            is ChapterContentResult.Ready -> {
-                                decodePageBitmap(bytes.content)
-                            }
-                        }
+                        loadPageBytes(key = key, source = source, chapterPath = chapterPath, name = name, page = page)
                     }
                 }
             }

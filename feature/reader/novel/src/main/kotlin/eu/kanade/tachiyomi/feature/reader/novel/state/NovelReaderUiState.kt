@@ -86,6 +86,7 @@ fun NovelReaderUiState.reduce(event: NovelReaderEvent): NovelReaderUiState =
         NovelReaderEvent.PreviousChapterRequested,
         NovelReaderEvent.NextChapterRequested,
         NovelReaderEvent.RetryRequested,
+        is NovelReaderWebViewEvent,
         -> {
             this
         }

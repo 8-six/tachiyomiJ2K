@@ -81,11 +81,13 @@ fun MangaReaderScreen(
     viewModel: MangaReaderViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = state.settings
 
     LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(MangaReaderEvent.Resumed)
         onPauseOrDispose { viewModel.onEvent(MangaReaderEvent.PauseRequested) }
     }
 
@@ -98,7 +100,19 @@ fun MangaReaderScreen(
     ReaderBrightnessEffect(windowBrightness = settings.windowBrightness())
     ReaderHdrEffect(isHdr = settings.isHdr)
 
-    MangaReaderContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
+    MangaReaderContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        modifier = modifier,
+        onOpenInWebView =
+            onOpenInWebView?.let { open ->
+                {
+                    viewModel.onEvent(MangaReaderEvent.WebViewOpened)
+                    open(viewModel.currentChapterPath)
+                }
+            },
+    )
 }
 
 @Composable
@@ -107,6 +121,7 @@ fun MangaReaderContent(
     onEvent: (MangaReaderEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: (() -> Unit)? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
     val currentState by rememberUpdatedState(state)
@@ -157,7 +172,7 @@ fun MangaReaderContent(
                     .stopAutomationOnTouch(isRunning = state.isAutomationRunning, onEvent = onEvent),
         ) {
             CompositionLocalProvider(LocalContentColor provides state.settings.background.contentColor()) {
-                MangaReaderBody(state = state, onEvent = onEvent)
+                MangaReaderBody(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
             }
         }
 
@@ -219,6 +234,7 @@ private fun BoxScope.ReaderChrome(
 private fun MangaReaderBody(
     state: MangaReaderUiState,
     onEvent: (MangaReaderEvent) -> Unit,
+    onOpenInWebView: (() -> Unit)?,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
     val error = state.error
@@ -238,7 +254,11 @@ private fun MangaReaderBody(
         }
 
         error != null -> {
-            ReaderErrorContent(error = error, onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) })
+            ReaderErrorContent(
+                error = error,
+                onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) },
+                onOpenInWebView = onOpenInWebView,
+            )
         }
 
         else -> {

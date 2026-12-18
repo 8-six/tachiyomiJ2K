@@ -353,6 +353,55 @@ class MangaReaderViewModelTest {
         }
 
     @Test
+    fun `coming back from the WebView retries a cloudflare failure once`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 0L)
+
+                var calls = 0
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader(pagesByChapter = emptyMap()) {
+                        override suspend fun mangaPageNames(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<List<String>> {
+                            calls += 1
+
+                            return ChapterContentResult.Failed(ChapterContentFailure.CLOUDFLARE)
+                        }
+                    }
+
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = readerServices(database = database, library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(1, calls)
+                assertEquals("/c1", viewModel.currentChapterPath)
+
+                viewModel.onEvent(MangaReaderEvent.WebViewOpened)
+                viewModel.onEvent(MangaReaderEvent.Resumed)
+                advanceUntilIdle()
+                // The retry failed too: the error stays and showing the reader again does not retry.
+                viewModel.onEvent(MangaReaderEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(2, calls)
+                assertEquals(ReaderError.CONTENT_CLOUDFLARE, viewModel.state.value.error)
+            }
+        }
+
+    @Test
     fun `a shown page decodes its neighbor, warms the page after it and a gesture warms another page`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->

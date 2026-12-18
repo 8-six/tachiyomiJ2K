@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.session.ReadingSession
 import eu.kanade.tachiyomi.domain.session.ReadingSessionResult
 import eu.kanade.tachiyomi.domain.session.ResumePositionResult
@@ -56,6 +57,11 @@ class NovelReaderViewModel(
             scope = viewModelScope,
         )
     private var session: ReadingSession? = null
+    private val webViewRetry = WebViewReturnRetry()
+
+    /** The chapter the reader shows or failed to load, for its web address. */
+    val currentChapterPath: String
+        get() = session?.currentChapterPath ?: startChapterPath
     private var workTitle: String = ""
     private var chapterRequestId: Long = 0L
     private var chapterLoad: Job? = null
@@ -112,6 +118,7 @@ class NovelReaderViewModel(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod") // One short branch per event.
     fun onEvent(event: NovelReaderEvent) {
         val before = _state.value
         val hasNext = before.hasNextChapter
@@ -133,6 +140,8 @@ class NovelReaderViewModel(
             NovelReaderEvent.PauseRequested -> progress.saveOnExit()
 
             NovelReaderEvent.RetryRequested -> if (session == null) openSession() else loadCurrentChapter()
+
+            is NovelReaderWebViewEvent -> webViewRetry.handle(event, hasError = before.error != null, retry = ::onEvent)
 
             NovelReaderEvent.NextChapterRequested -> moveChapter(isAllowed = hasNext) { it.movedToNext() }
 

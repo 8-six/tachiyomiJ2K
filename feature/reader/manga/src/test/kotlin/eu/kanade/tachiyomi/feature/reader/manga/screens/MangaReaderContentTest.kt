@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
+import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -208,6 +209,26 @@ class MangaReaderContentTest {
         composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).assertHeightIsAtLeast(48.dp).performClick()
 
         assertTrue(MangaReaderEvent.RetryRequested in events)
+    }
+
+    @Test
+    fun loginErrorOpensTheWebView() {
+        var opened = 0
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                MangaReaderContent(
+                    state = MangaReaderUiState(isLoading = false, error = ReaderError.CONTENT_LOGIN_REQUIRED),
+                    onEvent = {},
+                    onBack = {},
+                    onOpenInWebView = { opened++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(READER_ERROR_WEBVIEW_TAG).assertHeightIsAtLeast(48.dp).performClick()
+
+        assertEquals(1, opened)
     }
 
     @Test

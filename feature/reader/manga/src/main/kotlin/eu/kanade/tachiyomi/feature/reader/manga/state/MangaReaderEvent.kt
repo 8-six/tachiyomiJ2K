@@ -120,5 +120,11 @@ sealed interface MangaReaderEvent {
     data object NextChapterRequested : MangaReaderEvent
 
     /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */
-    data object RetryRequested : MangaReaderEvent
+    data object RetryRequested : MangaReaderRetryEvent
+
+    /** The error's Open in WebView button: the failed load runs again once when the reader is shown again. */
+    data object WebViewOpened : MangaReaderRetryEvent
+
+    /** The reader is shown again, as when the user comes back from the WebView. */
+    data object Resumed : MangaReaderRetryEvent
 }

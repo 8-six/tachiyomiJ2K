@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
+import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -204,6 +205,26 @@ class NovelReaderContentTest {
         composeRule.onNodeWithTag(READER_ERROR_RETRY_TAG).assertHeightIsAtLeast(48.dp).performClick()
 
         assertTrue(NovelReaderEvent.RetryRequested in events)
+    }
+
+    @Test
+    fun cloudflareErrorOpensTheWebView() {
+        var opened = 0
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                NovelReaderContent(
+                    state = NovelReaderUiState(isLoading = false, error = ReaderError.CONTENT_CLOUDFLARE),
+                    onEvent = {},
+                    onBack = {},
+                    onOpenInWebView = { opened++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(READER_ERROR_WEBVIEW_TAG).assertHeightIsAtLeast(48.dp).performClick()
+
+        assertEquals(1, opened)
     }
 
     @Test

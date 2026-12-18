@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.core.data.ReadingProgressRecorder
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.session.ReadingSession
 import eu.kanade.tachiyomi.domain.session.ReadingSessionResult
 import eu.kanade.tachiyomi.domain.session.ResumePositionResult
@@ -39,10 +40,15 @@ class MangaReaderViewModel(
     private val kind = MediaKind.MANGA
     private val content = services.content
     private var session: ReadingSession? = null
+
+    /** The chapter the reader shows or failed to load, for its web address. */
+    val currentChapterPath: String
+        get() = session?.currentChapterPath ?: startChapterPath
     private var workTitle: String = ""
     private var visiblePages: IntRange? = null
     private var chapterRequestId: Long = 0L
     private var chapterLoad: Job? = null
+    private val webViewRetry = WebViewReturnRetry()
     private val progress =
         ReaderProgressTracker(
             key = key,
@@ -133,8 +139,8 @@ class MangaReaderViewModel(
                 moveChapter(next = event == MangaReaderEvent.NextChapterRequested)
             }
 
-            MangaReaderEvent.RetryRequested -> {
-                reload()
+            is MangaReaderRetryEvent -> {
+                webViewRetry.handle(event = event, hasError = before.error != null, reload = ::reload)
             }
 
             MangaReaderEvent.Loading,

@@ -68,12 +68,14 @@ fun NovelReaderScreen(
     viewModel: NovelReaderViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val view = LocalView.current
     val isKeepScreenOn = state.settings.isKeepScreenOn
 
     LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(NovelReaderEvent.Resumed)
         onPauseOrDispose { viewModel.onEvent(NovelReaderEvent.PauseRequested) }
     }
 
@@ -83,7 +85,19 @@ fun NovelReaderScreen(
         onDispose { view.keepScreenOn = false }
     }
 
-    NovelReaderContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
+    NovelReaderContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        modifier = modifier,
+        onOpenInWebView =
+            onOpenInWebView?.let { open ->
+                {
+                    viewModel.onEvent(NovelReaderEvent.WebViewOpened)
+                    open(viewModel.currentChapterPath)
+                }
+            },
+    )
 }
 
 @Composable
@@ -92,6 +106,7 @@ fun NovelReaderContent(
     onEvent: (NovelReaderEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: (() -> Unit)? = null,
 ) {
     val paper = remember(state.settings) { state.settings.paper() }
     val style = remember(state.settings, paper) { state.settings.textStyle(color = paper.text) }
@@ -118,7 +133,7 @@ fun NovelReaderContent(
     ) {
         CompositionLocalProvider(LocalContentColor provides paper.text) {
             Box(modifier = Modifier.fillMaxSize().stopAutoScrollOnTouch(state.isAutoScrolling, onEvent)) {
-                NovelReaderBody(state = state, style = style, onEvent = onEvent)
+                NovelReaderBody(state = state, style = style, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
             }
         }
 
@@ -193,6 +208,7 @@ private fun NovelReaderBody(
     state: NovelReaderUiState,
     style: TextStyle,
     onEvent: (NovelReaderEvent) -> Unit,
+    onOpenInWebView: (() -> Unit)?,
 ) {
     val error = state.error
     val mode = state.settings.readingMode
@@ -205,7 +221,11 @@ private fun NovelReaderBody(
         }
 
         error != null -> {
-            ReaderErrorContent(error = error, onRetry = { onEvent(NovelReaderEvent.RetryRequested) })
+            ReaderErrorContent(
+                error = error,
+                onRetry = { onEvent(NovelReaderEvent.RetryRequested) },
+                onOpenInWebView = onOpenInWebView,
+            )
         }
 
         else -> {

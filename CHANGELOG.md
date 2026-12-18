@@ -13,7 +13,11 @@ All notable changes to Tachi are recorded here. The format follows
   range picker. A read-duration row opens the series. The overview counts downloaded chapters of
   library series.
 - The novel reader's paged mode shows illustrations, with tap to zoom, and table grids, paginated
-  with the text.
+  with the text. A table taller than a page continues on the next page, and a table at the start of
+  a chapter opens.
+- About has an Open source licenses row that opens the list of libraries with their licenses.
+- Statistics details look like J2K: search in the top bar, one row of filter chips, a sort control,
+  a donut chart and cards with count, read chapters and read duration.
 - Settings > Reader has the J2K rows for the bottom buttons, the vertical seekbar, HDR, a `.cube`
   LUT file and saving pages in separate folders.
 

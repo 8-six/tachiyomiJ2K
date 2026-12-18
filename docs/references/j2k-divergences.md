@@ -3020,6 +3020,23 @@ WorkManager, notifications and the notified set are wired.
   fit the space left; a taller table is cut between rows.
 - **Risk**: More blank space at the end of a page before a table.
 
+### D-241 Statistics details
+
+- **J2K**: sorts every stat, lists the chart's rows by label colors fixed per stat, and opens the
+  filtered library from a row.
+- **Tachi**: Read duration lists one work per row with no sort. A row of a series type, status or
+  other group does not open the library, because the app has no filtered library route yet.
+  Percentages count the rows shown, so a search changes them.
+- **Risk**: None.
+
+### D-242 Open source licenses
+
+- **J2K**: Google's `oss-licenses` plugin and `OssLicensesMenuActivity`.
+- **Tachi**: AboutLibraries in the app theme
+  ([ADR 0012](../adr/0012-use-aboutlibraries-for-licenses.md)), because the Google activity is
+  deprecated and its task disables the configuration cache.
+- **Risk**: None.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

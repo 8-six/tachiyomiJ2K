@@ -161,6 +161,7 @@ class AppWorkerFactoryTest {
                 object : ExtensionUpdateSettings {
                     override val isUpdateCheckEnabled: Boolean = false
                 },
+            autoInstaller = { emptySet() },
         )
 
     private class MemoryQueuePersistence : DownloadQueuePersistence {

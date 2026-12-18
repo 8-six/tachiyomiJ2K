@@ -5,15 +5,24 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.download.DownloadLayout
+import eu.kanade.tachiyomi.core.download.DownloadStorage
+import eu.kanade.tachiyomi.core.download.DownloadUsageScanner
 import eu.kanade.tachiyomi.data.settings.RepositorySettingsCategories
 import eu.kanade.tachiyomi.extension.TrustedExtensionStore
 import eu.kanade.tachiyomi.feature.extensions.state.ReposCatalog
 import eu.kanade.tachiyomi.feature.settings.state.ExtensionTrustRevoker
+import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadUsage
 import eu.kanade.tachiyomi.feature.settings.state.SettingsExtensionStores
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategories
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
-/** What the settings pages read from the library and the extension stores, and the trust store Browse clears. */
+/**
+ * What the settings pages read from the library, the download folder and the extension stores, and the trust store
+ * Browse clears.
+ */
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SettingsBindings {
@@ -28,4 +37,15 @@ object SettingsBindings {
     @Provides
     fun provideExtensionTrustRevoker(store: TrustedExtensionStore): ExtensionTrustRevoker =
         ExtensionTrustRevoker(store::revokeAll)
+
+    // Sized off the main thread, as the downloads storage page sizes its list.
+    @Provides
+    fun provideDownloadUsage(
+        storage: DownloadStorage,
+        layout: DownloadLayout,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): SettingsDownloadUsage =
+        SettingsDownloadUsage {
+            withContext(ioDispatcher) { DownloadUsageScanner(storage = storage, layout = layout).totalBytes() }
+        }
 }

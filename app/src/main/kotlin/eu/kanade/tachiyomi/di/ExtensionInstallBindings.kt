@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.os.Build
 import android.widget.Toast
 import androidx.annotation.StringRes
+import androidx.work.WorkManager
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -10,7 +13,9 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.extension.AndroidExtensionPackages
 import eu.kanade.tachiyomi.extension.AndroidShizukuBridge
+import eu.kanade.tachiyomi.extension.ExtensionAutoUpdateMode
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.ExtensionInstallerMode
@@ -18,6 +23,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionPackages
 import eu.kanade.tachiyomi.extension.ExtensionTrust
 import eu.kanade.tachiyomi.extension.InstallConfirmationNotifier
+import eu.kanade.tachiyomi.extension.InstallState
 import eu.kanade.tachiyomi.extension.InstallerApkVerifier
 import eu.kanade.tachiyomi.extension.InstallerDownloader
 import eu.kanade.tachiyomi.extension.PreferredExtensionInstaller
@@ -27,9 +33,13 @@ import eu.kanade.tachiyomi.extension.ShizukuAvailability
 import eu.kanade.tachiyomi.extension.ShizukuExtensionInstaller
 import eu.kanade.tachiyomi.extension.ShizukuFallback
 import eu.kanade.tachiyomi.extension.SystemExtensionInstaller
+import eu.kanade.tachiyomi.extension.update.AppExtensionAutoInstaller
+import eu.kanade.tachiyomi.extension.update.ExtensionAutoInstaller
+import eu.kanade.tachiyomi.extension.update.scheduleUnmeteredUpdateCheck
 import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import eu.kanade.tachiyomi.network.NetworkHelper
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -139,6 +149,49 @@ object ExtensionInstallBindings {
             ioDispatcher = ioDispatcher,
             onInstalled = { pkgName -> manager.onPackageReplaced(pkgName) },
         )
+
+    // J2K's ExtensionUpdateJob checks: canAutoInstallUpdates(checkIfShizukuIsRunning = true) and the packages the
+    // app installed, which are the only ones an update can replace without a prompt.
+    @Suppress("LongParameterList") // A provider takes each collaborator of the constructor it calls.
+    @Provides
+    fun provideExtensionAutoInstaller(
+        application: Application,
+        preferences: Preferences,
+        packages: AndroidExtensionPackages,
+        manager: ExtensionManager,
+        bridge: AndroidShizukuBridge,
+        coordinator: ExtensionInstallCoordinator,
+    ): ExtensionAutoInstaller {
+        val installer = { ExtensionInstallerMode.fromValue(preferences.extensionInstaller().get()) }
+        val isShizukuReady = { bridge.availability() == ShizukuAvailability.READY }
+        val isAndroid12 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+        return AppExtensionAutoInstaller(
+            mode = { ExtensionAutoUpdateMode.fromValue(preferences.autoUpdateExtensions().get()) },
+            canInstallSilently = {
+                when (installer()) {
+                    ExtensionInstallerMode.PACKAGE_INSTALLER -> isAndroid12
+                    ExtensionInstallerMode.SHIZUKU -> isAndroid12 || isShizukuReady()
+                    ExtensionInstallerMode.PRIVATE -> true
+                }
+            },
+            isMetered = {
+                application.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered != false
+            },
+            canUpdate = { pkgName ->
+                val installed = manager.installed.value.firstOrNull { extension -> extension.pkgName == pkgName }
+
+                when {
+                    installer() == ExtensionInstallerMode.SHIZUKU -> isShizukuReady()
+                    installed == null -> false
+                    !installed.isShared -> true
+                    else -> isAndroid12 && packages.isInstalledBy(pkgName, installerPackage = application.packageName)
+                }
+            },
+            install = { extension -> coordinator.install(extension).lastOrNull() == InstallState.Installed },
+            retryWhenUnmetered = { scheduleUnmeteredUpdateCheck(WorkManager.getInstance(application)) },
+        )
+    }
 }
 
 @StringRes

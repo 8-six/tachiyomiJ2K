@@ -3,7 +3,9 @@ package eu.kanade.tachiyomi.extension.update
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import eu.kanade.tachiyomi.extension.ExtensionUpdateCheckNetwork
@@ -45,4 +47,15 @@ fun scheduleExtensionUpdateCheck(
 
 fun cancelExtensionUpdateCheck(workManager: WorkManager) {
     workManager.cancelUniqueWork(ExtensionUpdateWorker.WORK_NAME)
+    workManager.cancelUniqueWork(ExtensionUpdateWorker.UNMETERED_WORK_NAME)
+}
+
+/** J2K's runJobAgain: one more check once the connection is unmetered, so Wi-Fi-only updates install then. */
+fun scheduleUnmeteredUpdateCheck(workManager: WorkManager) {
+    val request =
+        OneTimeWorkRequestBuilder<ExtensionUpdateWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+            .build()
+
+    workManager.enqueueUniqueWork(ExtensionUpdateWorker.UNMETERED_WORK_NAME, ExistingWorkPolicy.KEEP, request)
 }

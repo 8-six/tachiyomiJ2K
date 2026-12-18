@@ -22,10 +22,11 @@ import org.robolectric.Shadows.shadowOf
 @RunWith(RobolectricTestRunner::class)
 class SettingsBackupViewModelTest {
     private val runner = FakeBackupRunner()
+    private val exporter = FakeDatabaseExporter()
 
     @Test
     fun `the create dialog ticks j2k's defaults, everything but sensitive settings`() {
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.CreateRequested)
 
@@ -39,7 +40,7 @@ class SettingsBackupViewModelTest {
 
     @Test
     fun `library entries stay ticked and sensitive settings add the private flag`() {
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.CreateRequested)
         viewModel.onAction(SettingsBackupAction.CreateOptionChanged(SettingsBackupOption.LIBRARY_ENTRIES, false))
@@ -59,7 +60,7 @@ class SettingsBackupViewModelTest {
 
     @Test
     fun `backing out of the file creator writes nothing`() {
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.CreateRequested)
         viewModel.onAction(SettingsBackupAction.CreateConfirmed)
@@ -70,7 +71,7 @@ class SettingsBackupViewModelTest {
 
     @Test
     fun `restore asks what to restore and passes j2k's restore flags`() {
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.RestoreFileChosen("content://file.tachibk"))
         idle()
@@ -91,7 +92,7 @@ class SettingsBackupViewModelTest {
         val check = BackupRestoreCheck(missingSources = listOf("MangaDex"), missingTrackers = listOf("AniList"))
 
         runner.checkResult = SettingsRestoreCheck.Ready(check)
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.RestoreFileChosen("content://file.tachibk"))
         idle()
@@ -107,7 +108,7 @@ class SettingsBackupViewModelTest {
     @Test
     fun `a file j2k refuses opens no restore dialog and restores nothing`() {
         runner.checkResult = SettingsRestoreCheck.Empty
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.RestoreFileChosen("content://empty.tachibk"))
         idle()
@@ -123,7 +124,7 @@ class SettingsBackupViewModelTest {
     @Test
     fun `backing out of the file picker checks nothing`() {
         runner.checkResult = SettingsRestoreCheck.Invalid("bad")
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.RestoreFileChosen(null))
         idle()
@@ -135,7 +136,7 @@ class SettingsBackupViewModelTest {
     @Test
     fun `a start while a job runs shows the busy message and opens no dialog`() {
         runner.status.value = SettingsBackupStatus.Restoring
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
 
         viewModel.onAction(SettingsBackupAction.CreateRequested)
         idle()
@@ -146,7 +147,7 @@ class SettingsBackupViewModelTest {
 
     @Test
     fun `the restore report reaches the page and dismissing clears it`() {
-        val viewModel = SettingsBackupViewModel(runner)
+        val viewModel = SettingsBackupViewModel(runner, exporter)
         val report =
             BackupRestoreReport(
                 restoredWorks = 3,
@@ -206,6 +207,56 @@ class SettingsBackupViewModelTest {
 
         assertFalse(viewModel.state.value.backup.isFileLocation)
         assertEquals("primary:Backups", viewModel.state.value.backup.location)
+    }
+
+    @Test
+    fun `export writes to the picked document and names the file as j2k`() {
+        val viewModel = SettingsBackupViewModel(runner, exporter)
+
+        viewModel.onAction(SettingsBackupAction.ExportRequested)
+        viewModel.onAction(SettingsBackupAction.ExportDocumentChosen("content://tachiyomi.db"))
+        idle()
+
+        assertEquals("tachiyomi_2026-12-18_10-30.db", viewModel.databaseFileName())
+        assertEquals(listOf("content://tachiyomi.db"), exporter.exported)
+        assertFalse(viewModel.state.value.isExportBusyMessageVisible)
+    }
+
+    @Test
+    fun `backing out of the export's file creator exports nothing`() {
+        val viewModel = SettingsBackupViewModel(runner, exporter)
+
+        viewModel.onAction(SettingsBackupAction.ExportRequested)
+        viewModel.onAction(SettingsBackupAction.ExportDocumentChosen(null))
+
+        assertTrue(exporter.exported.isEmpty())
+    }
+
+    @Test
+    fun `an export asked for while one runs shows its message again`() {
+        exporter.status.value = SettingsExportStatus.Exporting
+        val viewModel = SettingsBackupViewModel(runner, exporter)
+
+        viewModel.onAction(SettingsBackupAction.ExportRequested)
+        idle()
+        assertTrue(viewModel.state.value.isExportBusyMessageVisible)
+
+        viewModel.onAction(SettingsBackupAction.BusyMessageShown)
+        idle()
+        assertFalse(viewModel.state.value.isExportBusyMessageVisible)
+    }
+
+    @Test
+    fun `the export's result reaches the page and showing it clears it`() {
+        val viewModel = SettingsBackupViewModel(runner, exporter)
+
+        exporter.status.value = SettingsExportStatus.Failed("disk full")
+        idle()
+        assertEquals(SettingsExportStatus.Failed("disk full"), viewModel.state.value.export)
+
+        viewModel.onAction(SettingsBackupAction.ExportResultShown)
+        idle()
+        assertEquals(SettingsExportStatus.Idle, viewModel.state.value.export)
     }
 
     // The page's state merges the runner's on the main looper, which Robolectric runs only when asked.

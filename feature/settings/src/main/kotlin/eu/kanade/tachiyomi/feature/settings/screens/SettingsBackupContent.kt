@@ -1,10 +1,8 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,18 +25,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.components.BACKUP_MIME
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackupCreateDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackupFailedDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsExportDatabaseRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsExportMessages
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInvalidBackupDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreReportDialog
+import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
+import eu.kanade.tachiyomi.feature.settings.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
@@ -49,14 +52,13 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isAutomatic
-import eu.kanade.tachiyomi.feature.settings.state.isRunning
 import eu.kanade.tachiyomi.feature.settings.state.value
 
 /**
- * J2K's Settings > Backup and restore. [backup] is the manual backup and restore, which [onAction] drives;
- * [fileName] names the file the system creator suggests. The database export of J2K's fork is not here.
+ * J2K's Settings > Backup and restore. [backup] is the manual backup, restore and database export, which [onAction]
+ * drives; [fileName] and [databaseFileName] name the files the system creator suggests.
  */
-@Suppress("LongParameterList") // Page state, job state, two callbacks, the file name and the page's usual ones.
+@Suppress("LongParameterList") // Page state, job state, two callbacks, the file names and the page's usual ones.
 @Composable
 fun SettingsBackupContent(
     state: SettingsUiState,
@@ -67,6 +69,7 @@ fun SettingsBackupContent(
     modifier: Modifier = Modifier,
     highlightKey: String? = null,
     fileName: () -> String = { "" },
+    databaseFileName: () -> String = { "" },
 ) {
     val context = LocalContext.current
     val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
@@ -77,14 +80,10 @@ fun SettingsBackupContent(
             onAction(SettingsBackupAction.CreateDocumentChosen(uri?.toString()))
         }
 
-    val openBackup =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            onAction(SettingsBackupAction.RestoreFileChosen(uri?.toString()))
-        }
-
     val openFolder = rememberFolderPicker(onEvent)
 
     BackupMessages(backup = backup, snackbars = snackbars, onAction = onAction)
+    SettingsExportMessages(backup = backup, snackbars = snackbars, onAction = onAction)
 
     Scaffold(
         modifier = modifier,
@@ -103,15 +102,8 @@ fun SettingsBackupContent(
                 onClick = { onAction(SettingsBackupAction.CreateRequested) },
                 marks = marks,
             )
-            SettingsActionRow(
-                item = SettingsBackupItems.restore,
-                onClick = {
-                    onAction(SettingsBackupAction.RestoreRequested)
-
-                    if (!backup.status.isRunning) context.launchPicker { openBackup.launch(arrayOf(ANY_MIME)) }
-                },
-                marks = marks,
-            )
+            SettingsRestoreRow(backup = backup, onAction = onAction, marks = marks)
+            SettingsExportDatabaseRow(backup = backup, onAction = onAction, marks = marks, fileName = databaseFileName)
             AutomaticSection(
                 backup = state.backup,
                 onEvent = onEvent,
@@ -308,15 +300,6 @@ private fun rememberFolderPicker(onEvent: (SettingsEvent) -> Unit): ManagedActiv
     }
 }
 
-// The picker may be missing on stripped-down systems, as J2K's file_picker_error says.
-private fun Context.launchPicker(launch: () -> Unit) {
-    try {
-        launch()
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.file_picker_error, Toast.LENGTH_LONG).show()
-    }
-}
-
 // Automatic backups write to the folder long after the picker closed, and a manual backup runs after it too.
 private fun Context.keepAccess(uri: Uri) {
     try {
@@ -329,8 +312,6 @@ private fun Context.keepAccess(uri: Uri) {
     }
 }
 
-private const val BACKUP_MIME = "application/octet-stream"
-private const val ANY_MIME = "*/*"
 private const val AUTOMATIC_FOLDER = "automatic"
 
 @Preview

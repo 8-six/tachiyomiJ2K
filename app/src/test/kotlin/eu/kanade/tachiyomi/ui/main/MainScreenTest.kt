@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.navigation.IdleBackupRunner
+import eu.kanade.tachiyomi.ui.navigation.IdleDatabaseExporter
 import eu.kanade.tachiyomi.ui.navigation.idleSettingsAdvancedViewModel
 import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
 import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
@@ -444,7 +445,7 @@ class MainScreenTest {
                 }
 
                 "getSettingsBackupViewModel" -> {
-                    SettingsBackupViewModel(IdleBackupRunner())
+                    SettingsBackupViewModel(IdleBackupRunner(), IdleDatabaseExporter())
                 }
 
                 "getLibraryViewModel" -> {

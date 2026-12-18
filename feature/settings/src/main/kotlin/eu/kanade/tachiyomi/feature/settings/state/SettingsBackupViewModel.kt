@@ -11,10 +11,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** J2K's Create backup and Restore backup: the option dialogs here, the job in [SettingsBackupRunner]. */
+/**
+ * J2K's Create backup, Restore backup and Export database: the option dialogs here, the jobs in
+ * [SettingsBackupRunner] and [SettingsDatabaseExporter].
+ */
 @Inject
 class SettingsBackupViewModel(
     private val runner: SettingsBackupRunner,
+    private val exporter: SettingsDatabaseExporter,
 ) : ViewModel() {
     private val dialogs = MutableStateFlow(SettingsBackupUiState())
 
@@ -22,15 +26,19 @@ class SettingsBackupViewModel(
     private var pendingFlags: Int? = null
 
     val state: StateFlow<SettingsBackupUiState> =
-        combine(dialogs, runner.status) { current, status -> current.copy(status = status) }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.Eagerly,
-                initialValue = dialogs.value.copy(status = runner.status.value),
-            )
+        combine(dialogs, runner.status, exporter.status) { current, status, export ->
+            current.copy(status = status, export = export)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = dialogs.value.copy(status = runner.status.value, export = exporter.status.value),
+        )
 
     /** The name the file creator suggests. */
     fun fileName(): String = runner.fileName()
+
+    /** The name the file creator suggests for the database export. */
+    fun databaseFileName(): String = exporter.fileName()
 
     fun onAction(action: SettingsBackupAction) {
         when (action) {
@@ -60,14 +68,7 @@ class SettingsBackupViewModel(
             }
 
             is SettingsBackupAction.RestoreOptionChanged -> {
-                dialogs.update { current ->
-                    val options = current.restoreOptions
-
-                    current
-                        .copy(
-                            restoreOptions = if (action.isChecked) options + action.option else options - action.option,
-                        )
-                }
+                changeRestoreOption(action)
             }
 
             SettingsBackupAction.RestoreConfirmed -> {
@@ -84,7 +85,29 @@ class SettingsBackupViewModel(
             }
 
             SettingsBackupAction.BusyMessageShown -> {
-                dialogs.update { it.copy(isBusyMessageVisible = false) }
+                dialogs.update { it.copy(isBusyMessageVisible = false, isExportBusyMessageVisible = false) }
+            }
+
+            is SettingsBackupAction.Export -> {
+                onExportAction(action)
+            }
+        }
+    }
+
+    private fun onExportAction(action: SettingsBackupAction.Export) {
+        when (action) {
+            SettingsBackupAction.ExportRequested -> {
+                if (exporter.status.value == SettingsExportStatus.Exporting) {
+                    dialogs.update { it.copy(isExportBusyMessageVisible = true) }
+                }
+            }
+
+            is SettingsBackupAction.ExportDocumentChosen -> {
+                action.uri?.let(exporter::export)
+            }
+
+            SettingsBackupAction.ExportResultShown -> {
+                exporter.clearResult()
             }
         }
     }
@@ -101,6 +124,14 @@ class SettingsBackupViewModel(
                 action.isChecked -> current.copy(createOptions = options + action.option)
                 else -> current.copy(createOptions = options - action.option)
             }
+        }
+    }
+
+    private fun changeRestoreOption(action: SettingsBackupAction.RestoreOptionChanged) {
+        dialogs.update { current ->
+            val options = current.restoreOptions
+
+            current.copy(restoreOptions = if (action.isChecked) options + action.option else options - action.option)
         }
     }
 

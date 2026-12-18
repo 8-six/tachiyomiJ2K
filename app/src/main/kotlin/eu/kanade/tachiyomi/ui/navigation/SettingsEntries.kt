@@ -44,6 +44,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             backup = backup,
             onBackupAction = backupViewModel::onAction,
             backupFileName = backupViewModel::fileName,
+            databaseFileName = backupViewModel::databaseFileName,
             tracking = { modifier ->
                 TrackersScreen(
                     viewModel = viewModel { (graph as TrackingGraph).trackersViewModel },

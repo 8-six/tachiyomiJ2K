@@ -40,7 +40,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object DatabaseBindings {
-    private const val DATABASE_NAME = "tachi.db"
+    internal const val DATABASE_NAME = "tachi.db"
     private const val LEGACY_DATABASE_NAME = "tachiyomi.db"
     private const val LOCAL_SOURCE_LANGUAGE = "other"
 

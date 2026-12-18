@@ -27,7 +27,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
  * [about] from :feature:more; [onEditCategories] opens the app's Edit categories, [onExtensionRepos] its extension
  * stores, [onFindDuplicates] the library duplicates page and [onDownloadLocation] its
  * download storage page, which picks the folder. The backup page shows [backup], the manual backup
- * that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with [backupFileName].
+ * and database export that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with
+ * [backupFileName] and [databaseFileName].
  */
 @Suppress("LongParameterList", "LongMethod") // Section, state, navigation, search hit, app pages; one branch each.
 @Composable
@@ -46,6 +47,7 @@ fun SettingsScreen(
     backup: SettingsBackupUiState = SettingsBackupUiState(),
     onBackupAction: (SettingsBackupAction) -> Unit = {},
     backupFileName: () -> String = { "" },
+    databaseFileName: () -> String = { "" },
     tracking: @Composable (Modifier) -> Unit = {},
     about: @Composable (Modifier) -> Unit = {},
     advanced: SettingsAdvancedUiState = SettingsAdvancedUiState(),
@@ -147,6 +149,7 @@ fun SettingsScreen(
                 modifier = modifier,
                 highlightKey = highlightKey,
                 fileName = backupFileName,
+                databaseFileName = databaseFileName,
             )
         }
 

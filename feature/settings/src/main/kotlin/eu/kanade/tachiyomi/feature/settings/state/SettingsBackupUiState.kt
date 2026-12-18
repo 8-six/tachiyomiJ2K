@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.feature.settings.state
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 
-/** The manual backup and restore of the Backup and restore page: its dialogs and the running job. */
+/** The manual backup, restore and database export of the Backup and restore page: dialogs and running jobs. */
 @Immutable
 data class SettingsBackupUiState(
     /** The create dialog's ticked options; null while it is closed. */
@@ -18,4 +18,7 @@ data class SettingsBackupUiState(
     val status: SettingsBackupStatus = SettingsBackupStatus.Idle,
     /** A start refused because a backup or restore already runs, as J2K's toast. */
     val isBusyMessageVisible: Boolean = false,
+    val export: SettingsExportStatus = SettingsExportStatus.Idle,
+    /** An export asked for while one runs, which shows the running export's message again. */
+    val isExportBusyMessageVisible: Boolean = false,
 )

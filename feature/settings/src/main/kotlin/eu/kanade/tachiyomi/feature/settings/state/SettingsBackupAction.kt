@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
-/** What the user does with manual backups; the automatic backup rows are [SettingsEvent.Backup]. */
+/** What the user does with manual backups and the database export; automatic backups are [SettingsEvent]s. */
 sealed interface SettingsBackupAction {
     data object CreateRequested : SettingsBackupAction
 
@@ -36,4 +36,17 @@ sealed interface SettingsBackupAction {
     data object ResultDismissed : SettingsBackupAction
 
     data object BusyMessageShown : SettingsBackupAction
+
+    /** The Export database row and its file creator; [SettingsDatabaseExporter] runs the export. */
+    sealed interface Export : SettingsBackupAction
+
+    /** The Export database row; the page then opens the system file creator unless an export runs. */
+    data object ExportRequested : Export
+
+    /** The file creator's answer for the export; null when the user backed out. */
+    data class ExportDocumentChosen(
+        val uri: String?,
+    ) : Export
+
+    data object ExportResultShown : Export
 }

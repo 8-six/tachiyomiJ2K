@@ -21,6 +21,13 @@ object SettingsBackupItems {
             summaryRes = R.string.restore_from_backup_file,
         )
 
+    val exportDatabase =
+        item(
+            key = "pref_export_database",
+            titleRes = R.string.export_database,
+            summaryRes = R.string.export_database_summary,
+        )
+
     val interval =
         item(
             key = PreferenceKeys.BACKUP_INTERVAL,
@@ -43,10 +50,10 @@ object SettingsBackupItems {
             categoryRes = R.string.automatic_backups,
         )
 
-    val all: List<SettingsItem> = listOf(create, restore, interval, location, slots)
+    val all: List<SettingsItem> = listOf(create, restore, exportDatabase, interval, location, slots)
 
     /** Rows that run an action instead of holding a value. */
-    val actionKeys: Set<String> = setOf(create.key, restore.key, location.key)
+    val actionKeys: Set<String> = setOf(create.key, restore.key, exportDatabase.key, location.key)
 
     private fun item(
         key: String,

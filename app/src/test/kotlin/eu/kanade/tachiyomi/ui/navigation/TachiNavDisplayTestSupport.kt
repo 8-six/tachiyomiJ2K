@@ -340,7 +340,7 @@ private fun fakeGraph(
             }
 
             "getSettingsBackupViewModel" -> {
-                SettingsBackupViewModel(IdleBackupRunner())
+                SettingsBackupViewModel(IdleBackupRunner(), IdleDatabaseExporter())
             }
 
             "getSettingsAdvancedViewModel" -> {

@@ -29,6 +29,9 @@ import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
 import eu.kanade.tachiyomi.feature.library.screens.LibraryScreen
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.manga.EntryGraph
+import eu.kanade.tachiyomi.feature.manga.screens.SuggestionsScreen
+import eu.kanade.tachiyomi.feature.manga.state.SuggestionsRequest
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
 import eu.kanade.tachiyomi.feature.migration.screens.BatchMigrationScreen
 import eu.kanade.tachiyomi.feature.migration.screens.MigrationScreen
@@ -343,6 +346,25 @@ private fun EntryProviderScope<NavKey>.detailEntries(
 ) {
     entry<EntryRoute> { route ->
         EntryDestination(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
+    }
+
+    entry<SuggestionsRoute> { route ->
+        SuggestionsScreen(
+            viewModel =
+                viewModel {
+                    (graph as EntryGraph).entrySuggestionsViewModelFactory.createScreen(
+                        SuggestionsRequest(
+                            key = WorkKey(sourceId = route.sourceId, path = route.path),
+                            title = route.title,
+                            sourceName = route.sourceName,
+                        ),
+                    )
+                },
+            onBack = { backStack.removeLastOrNull() },
+            onEntryOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
     entry<MangaReaderRoute> { route ->

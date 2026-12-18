@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogSection
 import eu.kanade.tachiyomi.feature.browse.state.SourceCatalogs
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionSearch
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionTarget
 
 /** J2K's suggestions search: the first page of the work's own source, with its default filters. */
 @Inject
@@ -27,7 +28,11 @@ class SourceEntrySuggestionSearch(
             .page(section = CatalogSection.Search(query), page = 1, filters = emptyList())
             .items
             .map { item ->
-                EntrySuggestion(key = item.key, title = item.title, kind = item.kind, thumbnailUrl = item.thumbnailUrl)
+                EntrySuggestion(
+                    title = item.title,
+                    target = EntrySuggestionTarget.Work(key = item.key, kind = item.kind),
+                    thumbnailUrl = item.thumbnailUrl,
+                )
             }
     }
 

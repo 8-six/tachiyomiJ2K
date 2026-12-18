@@ -40,14 +40,20 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloads
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubResult
+import eu.kanade.tachiyomi.feature.manga.state.EntryLibraryIndexSource
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
 import eu.kanade.tachiyomi.feature.manga.state.EntryRefresher
 import eu.kanade.tachiyomi.feature.manga.state.EntryServices
+import eu.kanade.tachiyomi.feature.manga.state.EntrySourceSuggestionsCache
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionSearch
+import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsLoader
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModelFactory
+import eu.kanade.tachiyomi.feature.manga.state.EntryTrackerSuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
+import eu.kanade.tachiyomi.feature.manga.state.SuggestedWork
+import eu.kanade.tachiyomi.feature.manga.state.SuggestionTracker
 import eu.kanade.tachiyomi.feature.more.MoreGraph
 import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
@@ -175,11 +181,7 @@ internal fun graphWithLibrary(
 
     val trackingSheetViewModelFactory = noTrackingSheet(library, database, dispatcher)
     val suggestionsViewModelFactory =
-        EntrySuggestionsViewModelFactory(
-            search = noEntrySuggestionSearch(),
-            editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
-            preferences = preferences,
-        )
+        noSuggestions(preferences = preferences, library = library, database = database, dispatcher = dispatcher)
 
     return fakeGraph(
         settingsViewModel = settingsViewModel,
@@ -199,6 +201,50 @@ private fun noEntrySuggestionSearch(): EntrySuggestionSearch =
         ): List<EntrySuggestion>? = null
 
         override fun isNetworkAllowed(isUnmeteredOnly: Boolean): Boolean = false
+    }
+
+// The seeded works have no installed source and are tracked nowhere, so nothing is suggested.
+private fun noSuggestions(
+    preferences: Preferences,
+    library: LibraryRepository,
+    database: TachiDatabase,
+    dispatcher: CoroutineDispatcher,
+): EntrySuggestionsViewModelFactory =
+    EntrySuggestionsViewModelFactory(
+        loader =
+            EntrySuggestionsLoader(
+                search = noEntrySuggestionSearch(),
+                trackers = noTrackerSuggestions(),
+                cache = EntrySourceSuggestionsCache(),
+                preferences = preferences,
+            ),
+        editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
+        libraryIndex = EntryLibraryIndexSource(library = library, tracking = TrackingRepository(database, dispatcher)),
+    )
+
+// The seeded works are tracked nowhere, so no tracker suggests or relates anything.
+private fun noTrackerSuggestions(): EntryTrackerSuggestions =
+    object : EntryTrackerSuggestions {
+        override suspend fun trackers(
+            work: SuggestedWork,
+            isNetworkAllowed: Boolean,
+        ): List<SuggestionTracker> = emptyList()
+
+        override suspend fun recommendations(
+            work: SuggestedWork,
+            trackerId: Int,
+            isNetworkAllowed: Boolean,
+        ): List<EntrySuggestion>? = null
+
+        override suspend fun allRecommendations(
+            work: SuggestedWork,
+            isNetworkAllowed: Boolean,
+        ): List<EntrySuggestion>? = null
+
+        override suspend fun relations(
+            work: SuggestedWork,
+            isNetworkAllowed: Boolean,
+        ): List<EntrySuggestion>? = null
     }
 
 // The seeded works have no installed source: the details screen shows them as stored, with nothing to download.

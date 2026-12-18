@@ -83,6 +83,18 @@ internal fun EntryDestination(
         tracking = tracking,
         onSuggestionOpen = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
         merge = merge,
+        onSuggestionsOpen = {
+            val state = entryViewModel.state.value
+
+            backStack.add(
+                SuggestionsRoute(
+                    sourceId = route.sourceId,
+                    path = route.path,
+                    title = state.title,
+                    sourceName = state.header.sourceName,
+                ),
+            )
+        },
         onOpenWebView = { url ->
             backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
         },

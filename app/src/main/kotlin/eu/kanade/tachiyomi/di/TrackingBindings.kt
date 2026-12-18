@@ -14,6 +14,8 @@ import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.track.EnhancedSourceSettings
 import eu.kanade.tachiyomi.core.track.TrackCredentials
+import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsCache
+import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsRepository
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
@@ -34,6 +36,8 @@ import eu.kanade.tachiyomi.source.ConfigurableSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import okhttp3.Dns
+
+private const val SUGGESTIONS_CACHE = "manga_suggestions"
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -78,6 +82,22 @@ object TrackingBindings {
 
         return TrackerCatalog(services = services, sources = RegistryTrackerSources(registry))
     }
+
+    // One cache of the trackers' suggestions for the app; its answers last three days on disk.
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideTrackSuggestions(
+        application: Application,
+        catalog: TrackerCatalog,
+        tracking: TrackingRepository,
+        @IoDispatcher dispatcher: CoroutineDispatcher,
+    ): TrackSuggestionsRepository =
+        TrackSuggestionsRepository(
+            services = catalog.services,
+            tracking = tracking,
+            cache = TrackSuggestionsCache(application.cacheDir.toPath().resolve(SUGGESTIONS_CACHE)),
+            ioDispatcher = dispatcher,
+        )
 
     @Provides
     @SingleIn(AppScope::class)

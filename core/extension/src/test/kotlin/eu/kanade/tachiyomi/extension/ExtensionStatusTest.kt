@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.extension
 
+import eu.kanade.tachiyomi.source.Source
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -10,6 +11,7 @@ class ExtensionStatusTest {
         pkg: String,
         code: Long = 5,
         lib: Double = 1.5,
+        sources: List<Source> = emptyList(),
     ) = LoadedExtension(
         name = "Demo",
         pkgName = pkg,
@@ -18,7 +20,7 @@ class ExtensionStatusTest {
         libVersion = lib,
         lang = "en",
         isNsfw = false,
-        sources = emptyList(),
+        sources = sources,
         factoryClass = null,
         isShared = true,
     )
@@ -99,5 +101,17 @@ class ExtensionStatusTest {
             listOf(available("p", code = 1, sources = listOf(stale)), available("p", code = 2, sources = listOf(fresh)))
 
         assertEquals(fresh, offered.sourceStubs().getValue(1L))
+    }
+
+    @Test
+    fun `obsolete source ids are the sources of installed extensions no repository offers`() {
+        val orphaned = TestExtensionSources.Catalogue()
+        val offered = TestExtensionSources.Spanish()
+        val extensions =
+            listOf(installed("gone", sources = listOf(orphaned)), installed("kept", sources = listOf(offered)))
+        val statuses = statusesOf(installed = extensions, available = listOf(available("kept")))
+
+        assertEquals(setOf(orphaned.id), obsoleteSourceIds(extensions, statuses))
+        assertTrue(obsoleteSourceIds(extensions, statuses = emptyMap()).isEmpty())
     }
 }

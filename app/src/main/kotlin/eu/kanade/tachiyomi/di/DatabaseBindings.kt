@@ -29,8 +29,10 @@ import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
+import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
+import eu.kanade.tachiyomi.extension.obsoleteSourceIds
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
@@ -129,12 +131,16 @@ object DatabaseBindings {
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
         onlineSource: MigrationOnlineSource,
         downloadRelocator: MigrationDownloadRelocator,
+        extensionManager: ExtensionManager,
     ): MigrationRepository =
         MigrationRepository(
             database = database,
             ioDispatcher = ioDispatcher,
             onlineSource = onlineSource,
             downloadRelocator = downloadRelocator,
+            obsoleteSourceIds = {
+                obsoleteSourceIds(extensionManager.installed.value, extensionManager.statuses.value)
+            },
         )
 
     @Provides

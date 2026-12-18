@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class MigrationLibraryWorksTest {
@@ -48,6 +50,49 @@ class MigrationLibraryWorksTest {
                 assertEquals("MangaDex", works[0].sourceName)
                 assertEquals("en", works[0].sourceLanguage)
                 assertEquals(null, works[1].sourceName)
+            }
+        }
+
+    @Test
+    fun `an installed source the obsolete ids name is marked and a missing one is not`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+
+                LibraryRepository(database, dispatcher).restore(
+                    LibraryState(
+                        works =
+                            listOf(
+                                record(WorkKey(1L, "/a"), "Alpha"),
+                                record(WorkKey(2L, "/b"), "Beta"),
+                                record(WorkKey(3L, "/c"), "Gamma"),
+                            ),
+                    ),
+                )
+                val online =
+                    ScriptedOnlineSource(
+                        options =
+                            listOf(
+                                MigrationSourceOption(id = 1L, name = "MangaDex", language = "en"),
+                                MigrationSourceOption(id = 2L, name = "Comick", language = "en"),
+                            ),
+                    )
+                val repository =
+                    MigrationRepository(
+                        database = database,
+                        ioDispatcher = dispatcher,
+                        onlineSource = online,
+                        obsoleteSourceIds = { setOf(2L, 3L) },
+                    )
+
+                val works = repository.libraryWorks().sortedBy(MigrationLibraryWork::title)
+
+                assertFalse(works[0].isSourceObsolete)
+                assertTrue(works[1].isSourceObsolete)
+                // J2K labels a source that is not installed as such, never as orphaned.
+                assertFalse(works[2].isSourceObsolete)
             }
         }
 

@@ -3006,6 +3006,20 @@ WorkManager, notifications and the notified set are wired.
   ignored. Do not bring it back.
 - **Risk**: Sources behind Cloudflare rely on the WebView solver.
 
+### D-239 Images in the novel paged mode
+
+- **J2K**: gives every image a page of its own.
+- **Tachi**: An image stays on the current page when it fits below the text and moves to the next
+  page otherwise; an image taller than a page is scaled down to one page.
+- **Risk**: Fewer near-empty pages; a page can mix text and an image.
+
+### D-240 Tables in the novel paged mode
+
+- **J2K**: lays tables out as text and cuts them at any line.
+- **Tachi**: Draws tables as grids. A table that fits moves whole to the next page when it does not
+  fit the space left; a taller table is cut between rows.
+- **Risk**: More blank space at the end of a page before a table.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

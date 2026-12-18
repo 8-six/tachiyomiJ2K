@@ -20,6 +20,22 @@ env:
   CACHE_READ_ONLY: ${{ github.ref != 'refs/heads/next' }}
 
 jobs:
+  docs:
+    name: Docs contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validator tests
+        run: python3 -B -m unittest discover -s .agents/skills/validate-docs/scripts
+
+      - name: check_docs.py
+        run: python3 -B .agents/skills/validate-docs/scripts/check_docs.py
+
   format:
     name: Format and secrets
     runs-on: ubuntu-24.04

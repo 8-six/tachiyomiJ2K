@@ -141,9 +141,10 @@ class LibraryRepository(
     suspend fun restore(
         state: LibraryState,
         options: LibraryRestoreOptions = LibraryRestoreOptions(),
+        progress: RestoreProgressListener? = null,
     ): RestoreSummary =
         withContext(ioDispatcher) {
-            restoreWriter.restore(state, options)
+            restoreWriter.restore(state = state, options = options, progress = progress)
         }
 
     internal suspend fun restoreWithSearchMetadata(

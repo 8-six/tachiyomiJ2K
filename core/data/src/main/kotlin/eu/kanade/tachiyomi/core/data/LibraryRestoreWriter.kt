@@ -58,6 +58,7 @@ internal class LibraryRestoreWriter(
     fun restore(
         state: LibraryState,
         options: LibraryRestoreOptions = LibraryRestoreOptions(),
+        progress: RestoreProgressListener? = null,
     ): RestoreSummary =
         queries.transactionWithResult {
             val ignored = mutableListOf<RestoreIssue>()
@@ -81,6 +82,7 @@ internal class LibraryRestoreWriter(
                         categories = categories,
                         isRestoreCategories = options.isRestoreCategories,
                         ignored = ignored,
+                        progress = progress,
                     )
                 } else {
                     WorkRestoreTotals()
@@ -103,6 +105,7 @@ internal class LibraryRestoreWriter(
         categories: Map<CategoryKey, RestoredCategory>,
         isRestoreCategories: Boolean,
         ignored: MutableList<RestoreIssue>,
+        progress: RestoreProgressListener?,
     ): WorkRestoreTotals {
         var restoredWorks = 0
         var restoredChapters = 0
@@ -112,7 +115,7 @@ internal class LibraryRestoreWriter(
         var restoredMergedMembers = 0
         val restoredKeys = mutableSetOf<WorkKey>()
 
-        for (record in works) {
+        for ((index, record) in works.withIndex()) {
             val counts =
                 restoreWork(
                     record = record,
@@ -129,6 +132,8 @@ internal class LibraryRestoreWriter(
                 restoredTracks += counts.tracks
                 restoredHighlights += counts.highlights
             }
+
+            progress?.onWork(done = index + 1, total = works.size, title = record.work.title)
         }
 
         for (record in works) {

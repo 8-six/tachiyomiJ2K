@@ -14,6 +14,10 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.compose.material.icons.core)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    testImplementation(projects.core.testing)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

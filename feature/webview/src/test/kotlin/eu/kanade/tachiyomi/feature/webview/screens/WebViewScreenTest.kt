@@ -2,12 +2,17 @@ package eu.kanade.tachiyomi.feature.webview.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.webview.components.WEBVIEW_MENU_TAG
+import eu.kanade.tachiyomi.feature.webview.components.WebViewTopBarActions
 import eu.kanade.tachiyomi.feature.webview.state.WebViewError
+import eu.kanade.tachiyomi.feature.webview.state.WebViewEvent
 import eu.kanade.tachiyomi.feature.webview.state.WebViewUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -24,57 +29,138 @@ class WebViewScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val loaded =
+        WebViewUiState(
+            title = "Example Domain",
+            url = "https://example.com/manga/one-piece",
+            isLoading = false,
+            hasBackHistory = true,
+        )
+
     @Test
-    fun closeButtonCallsBack() {
+    fun closeButtonCallsClose() {
+        var closes = 0
+
+        show(loaded, actions = actions(onClose = { closes += 1 }))
+        composeRule.onNodeWithContentDescription("Close").performClick()
+
+        assertEquals(1, closes)
+    }
+
+    @Test
+    fun barShowsTitleUrlAndHistoryButtons() {
         var backs = 0
 
-        show(WebViewUiState(title = "Example Domain", isLoading = false), onBack = { backs += 1 })
-        composeRule.onNodeWithText("Close").performClick()
+        show(loaded, actions = actions(onGoBack = { backs += 1 }))
+        composeRule.onNodeWithText("Example Domain").assertIsDisplayed()
+        composeRule.onNodeWithText("https://example.com/manga/one-piece").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.onNodeWithContentDescription("Forward").assertIsDisplayed()
 
         assertEquals(1, backs)
     }
 
     @Test
     fun loadingShowsProgress() {
-        show(WebViewUiState(isLoading = true))
+        show(WebViewUiState(isLoading = true, progress = 40))
 
         composeRule.onNodeWithText("Web page").assertIsDisplayed()
+        composeRule.onNodeWithTag(WEBVIEW_PROGRESS_TAG).assertIsDisplayed()
     }
 
     @Test
-    fun failureShowsMessage() {
-        show(WebViewUiState(isLoading = false, error = WebViewError.LOAD_FAILED))
+    fun failureOffersRetry() {
+        val events = mutableListOf<WebViewEvent>()
 
+        show(WebViewUiState(isLoading = false, error = WebViewError.LOAD_FAILED), onEvent = events::add)
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(listOf<WebViewEvent>(WebViewEvent.Retried), events)
+    }
+
+    @Test
+    fun overflowRunsItsActions() {
+        val events = mutableListOf<WebViewEvent>()
+        var copies = 0
+        var opens = 0
+
+        show(
+            loaded,
+            onEvent = events::add,
+            actions = actions(onCopyLink = { copies += 1 }, onOpenInBrowser = { opens += 1 }),
+        )
+        listOf("Refresh", "Open in browser", "Copy link", "Clear data").forEach { label ->
+            composeRule.onNodeWithTag(WEBVIEW_MENU_TAG).performClick()
+            composeRule.onNodeWithText(label).performClick()
+        }
+
+        assertEquals(listOf(WebViewEvent.Refreshed, WebViewEvent.ClearDataRequested), events)
+        assertEquals(1, copies)
+        assertEquals(1, opens)
+    }
+
+    @Test
+    fun clearDataAsksBeforeClearing() {
+        val events = mutableListOf<WebViewEvent>()
+
+        show(loaded.copy(isClearDataConfirmOpen = true), onEvent = events::add)
         composeRule
-            .onNodeWithText("Could not open this page. Check the connection and try again.", substring = true)
+            .onNodeWithText("Removes the cookies and stored data of example.com", substring = true)
             .assertIsDisplayed()
+        composeRule.onNodeWithText("Clear").performClick()
+
+        assertEquals(listOf<WebViewEvent>(WebViewEvent.ClearDataConfirmed), events)
     }
 
     @Test
     fun loadedPageScreenshot() {
-        show(WebViewUiState(title = "Example Domain", isLoading = false))
+        show(loaded.copy(isLoading = true, progress = 60))
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "+night")
     fun failedPageDarkScreenshot() {
-        show(WebViewUiState(isLoading = false, error = WebViewError.LOAD_FAILED))
+        show(loaded.copy(error = WebViewError.LOAD_FAILED), isDark = true)
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Test
+    @Config(fontScale = 1.3f)
+    fun loadedPageLargeFontScreenshot() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun clearDataPortugueseScreenshot() {
+        show(loaded.copy(isClearDataConfirmOpen = true))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun actions(
+        onClose: () -> Unit = {},
+        onGoBack: () -> Unit = {},
+        onOpenInBrowser: () -> Unit = {},
+        onCopyLink: () -> Unit = {},
+    ) = WebViewTopBarActions(
+        onClose = onClose,
+        onGoBack = onGoBack,
+        onGoForward = {},
+        onOpenInBrowser = onOpenInBrowser,
+        onCopyLink = onCopyLink,
+    )
+
     private fun show(
         state: WebViewUiState,
-        onBack: () -> Unit = {},
+        onEvent: (WebViewEvent) -> Unit = {},
+        actions: WebViewTopBarActions = actions(),
+        isDark: Boolean = false,
     ) {
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                WebViewContent(
-                    state = state,
-                    url = "https://example.com/",
-                    onEvent = {},
-                    onBack = onBack,
-                )
+            TachiTheme(darkTheme = isDark, dynamicColor = false) {
+                WebViewContent(state = state, onEvent = onEvent, actions = actions)
             }
         }
     }

@@ -5,7 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.webview.screens.WebViewScreen
-import eu.kanade.tachiyomi.feature.webview.state.WebViewViewModelFactory
+import eu.kanade.tachiyomi.feature.webview.state.AndroidWebSiteData
+import eu.kanade.tachiyomi.feature.webview.state.WebViewRequest
+import eu.kanade.tachiyomi.feature.webview.state.WebViewViewModel
 
 /** Opens the manual WebView screen for a URL from the intent. Debug builds only. */
 class DebugWebViewActivity : ComponentActivity() {
@@ -13,7 +15,7 @@ class DebugWebViewActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val url = intent.getStringExtra(EXTRA_URL) ?: DEFAULT_URL
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
-        val viewModel = WebViewViewModelFactory().create(url = url, title = title)
+        val viewModel = WebViewViewModel(WebViewRequest(url = url, title = title), AndroidWebSiteData())
 
         setContent {
             TachiTheme {

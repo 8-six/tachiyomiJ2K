@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.data.update
 
+import eu.kanade.tachiyomi.core.data.merge.MergedLibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateEngine
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateProgress
@@ -40,7 +41,14 @@ class LibraryUpdater(
     private val ioDispatcher: CoroutineDispatcher,
 ) : LibraryUpdateEngine {
     private val workUpdater =
-        LibraryWorkUpdater(source = source, chapterSync = chapterSync, tracking = tracking, clock = clock)
+        LibraryWorkUpdater(
+            source = source,
+            chapterSync = chapterSync,
+            tracking = tracking,
+            clock = clock,
+            // A merged source in front of the installed ones also writes merged works in one go.
+            merged = (source as? MergedLibraryUpdateSource)?.merged,
+        )
 
     // The contract returns a cancelled run's report instead of throwing; see the class KDoc.
     @Suppress("SuspendFunSwallowedCancellation")

@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.core.data.update
 
+import eu.kanade.tachiyomi.core.data.merge.MERGED_SOURCE_ID
+import eu.kanade.tachiyomi.core.data.merge.MergedRefresh
+import eu.kanade.tachiyomi.core.data.merge.MergedSource
 import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateNewChapters
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
@@ -16,24 +19,14 @@ internal class LibraryWorkUpdater(
     private val chapterSync: LibraryChapterSync,
     private val tracking: LibraryTrackSync,
     private val clock: () -> Long,
+    private val merged: MergedSource? = null,
 ) {
     suspend fun updateChapters(
         work: LibraryUpdateWork,
         collector: LibraryUpdateCollector,
         isRefreshingCovers: Boolean,
     ) {
-        val chapters = source.chapters(work.key)
-
-        // J2K leaves a work alone when its source lists no chapters, rather than deleting them all.
-        if (chapters.isEmpty()) return
-
-        currentCoroutineContext().ensureActive()
-
-        // A started write is short and lands whole, so it finishes and gets recorded even if the run stops now.
-        val result =
-            withContext(NonCancellable) {
-                chapterSync.syncChapters(key = work.key, chapters = chapters, fetchedAt = clock())
-            } ?: return
+        val (chapters, result) = fetchAndSync(work) ?: return
         val addedPaths = result.added.toSet()
         val added = chapters.filter { chapter -> chapter.path in addedPaths }
         val newChapters =
@@ -56,6 +49,27 @@ internal class LibraryWorkUpdater(
         // J2K refreshes the details of the works that got new chapters when covers are refreshed too.
         if (isRefreshingCovers && newChapters != null) updateDetails(work)
     }
+
+    // A merged work refreshes its members and writes them with the merge in one transaction; any other work is
+    // fetched, then written. Null when nothing was written.
+    private suspend fun fetchAndSync(work: LibraryUpdateWork): MergedRefresh? =
+        if (merged != null && work.key.sourceId == MERGED_SOURCE_ID) {
+            merged.refresh(mergeKey = work.key, fetchedAt = clock())
+        } else {
+            val chapters = source.chapters(work.key)
+
+            // J2K leaves a work alone when its source lists no chapters, rather than deleting them all.
+            if (chapters.isEmpty()) {
+                null
+            } else {
+                currentCoroutineContext().ensureActive()
+
+                // A started write is short and lands whole, so it finishes and gets recorded even if the run stops.
+                withContext(NonCancellable) {
+                    chapterSync.syncChapters(key = work.key, chapters = chapters, fetchedAt = clock())
+                }?.let { result -> MergedRefresh(chapters = chapters, result = result) }
+            }
+        }
 
     /** The cover always follows the source here, as J2K's details refresh copies the source's thumbnail. */
     suspend fun updateDetails(work: LibraryUpdateWork) {

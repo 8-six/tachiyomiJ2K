@@ -719,6 +719,18 @@ DELETE FROM merged_member WHERE merge_id = ? AND work_id = ?;
 deleteMergedMembersForMerge:
 DELETE FROM merged_member WHERE merge_id = ?;
 
+mergeCountOfMember:
+SELECT COUNT(*) FROM merged_member WHERE work_id = ?;
+
+updateMergedMemberInfo:
+UPDATE merged_member SET is_info = ? WHERE merge_id = ? AND work_id = ?;
+
+deleteChaptersOfWork:
+DELETE FROM chapter WHERE work_id = ?;
+
+deleteWorkById:
+DELETE FROM work WHERE id = ?;
+
 highlightsByWork:
 SELECT highlight.*
 FROM highlight

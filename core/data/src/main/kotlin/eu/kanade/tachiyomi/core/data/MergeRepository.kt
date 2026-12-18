@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.core.data
 
+import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.database.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -142,9 +144,81 @@ class MergeRepository(
                 if (merge == null || memberWork == null || existing == null) {
                     false
                 } else {
+                    val isInfoLeaving =
+                        queries.mergedMembers(merge.id).executeAsList().any { row ->
+                            row.id == existing && row.is_info
+                        }
+
                     queries.deleteMergedMember(merge_id = merge.id, work_id = memberWork.id)
+
+                    if (isInfoLeaving) passInfoOn(merge.id)
+                    deleteMergedChaptersOf(mergeId = merge.id, memberKey = memberKey)
+                    deleteIfOrphan(memberWork)
                     true
                 }
             }
         }
+
+    /**
+     * Deletes a merged work with its chapters and history, and the member works that only lived for it. Members
+     * still in the library or in another merge stay. Returns false when [mergeKey] is not stored.
+     */
+    suspend fun deleteMerge(mergeKey: WorkKey): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
+
+                if (merge == null) {
+                    false
+                } else {
+                    val members =
+                        queries.mergedMembers(merge.id).executeAsList().mapNotNull { row ->
+                            queries
+                                .workByKey(source_id = row.member_source_id, path = row.member_path)
+                                .executeAsOneOrNull()
+                        }
+
+                    queries.deleteMergedMembersForMerge(merge.id)
+                    deleteWork(merge)
+                    members.forEach(::deleteIfOrphan)
+                    true
+                }
+            }
+        }
+
+    // J2K hands the info role to the member checked first when the info member leaves.
+    private fun passInfoOn(mergeId: Long) {
+        val first = queries.mergedMembers(mergeId).executeAsList().firstOrNull() ?: return
+        val work = queries.workByKey(source_id = first.member_source_id, path = first.member_path).executeAsOne()
+
+        queries.updateMergedMemberInfo(is_info = true, merge_id = mergeId, work_id = work.id)
+    }
+
+    // J2K drops these on the next refresh; dropping them now leaves no chapter pointing at a removed member.
+    private fun deleteMergedChaptersOf(
+        mergeId: Long,
+        memberKey: WorkKey,
+    ) {
+        queries
+            .chapters(mergeId)
+            .executeAsList()
+            .filter { chapter -> MergedChapterPath.decode(chapter.path)?.memberKey == memberKey }
+            .forEach { chapter ->
+                queries.deleteHistory(work_id = mergeId, chapter_path = chapter.path)
+                queries.deleteChapter(work_id = mergeId, path = chapter.path)
+            }
+    }
+
+    private fun deleteIfOrphan(work: Work) {
+        val isMember = queries.mergeCountOfMember(work.id).executeAsOne() > 0
+
+        if (!work.favorite && !isMember) deleteWork(work)
+    }
+
+    // Foreign keys cascade the rest; history and chapters go explicitly in case they are off.
+    private fun deleteWork(work: Work) {
+        queries.deleteWorkHistory(work.id)
+        queries.deleteChaptersOfWork(work.id)
+        queries.deleteWorkById(work.id)
+    }
 }

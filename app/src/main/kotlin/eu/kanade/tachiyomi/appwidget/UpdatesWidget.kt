@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
@@ -26,7 +27,6 @@ import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import eu.kanade.tachiyomi.R
 
 private val CoverWidth = UpdatesWidgetLoader.COVER_WIDTH_DP.dp
@@ -60,7 +60,7 @@ internal fun UpdatesWidget(data: UpdatesWidgetData) {
                 text = context.getString(message),
                 style =
                     TextStyle(
-                        color = ColorProvider(R.color.appwidget_on_secondary_container),
+                        color = GlanceTheme.colors.onSecondaryContainer,
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center,
                     ),

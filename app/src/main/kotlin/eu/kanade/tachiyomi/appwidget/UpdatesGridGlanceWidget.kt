@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.appwidget
 
 import android.content.Context
 import androidx.glance.GlanceId
+import androidx.glance.GlanceTheme
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.SizeMode
@@ -25,6 +26,6 @@ class UpdatesGridGlanceWidget : GlanceAppWidget() {
                 ?: UpdatesWidgetGrid.MAX_CELLS
         val data = (context.applicationContext as App).graph.updatesWidgetLoader.load(maxCells)
 
-        provideContent { UpdatesWidget(data) }
+        provideContent { GlanceTheme { UpdatesWidget(data) } }
     }
 }

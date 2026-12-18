@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -59,27 +60,7 @@ internal fun LibrarySwipeHeader(
         modifier = modifier,
         enableDismissFromStartToEnd = isEnabled && onUpdate != null,
         enableDismissFromEndToStart = isEnabled,
-        backgroundContent = {
-            val isRefresh = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = SwipeIconEdge)
-                        .graphicsLayer { alpha = state.progress.coerceIn(minimumValue = 0f, maximumValue = 1f) },
-                contentAlignment = if (isRefresh) Alignment.CenterStart else Alignment.CenterEnd,
-            ) {
-                Icon(
-                    imageVector = if (isRefresh) Icons.Default.Refresh else Icons.Default.Edit,
-                    contentDescription =
-                        stringResource(
-                            if (isRefresh) R.string.library_swipe_refresh else R.string.library_add_edit_categories,
-                        ),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-        },
+        backgroundContent = { SwipeBackground(state = state) },
         content = { content() },
     )
 }
@@ -94,3 +75,28 @@ private fun swipeAction(
         SwipeToDismissBoxValue.EndToStart -> onEdit
         SwipeToDismissBoxValue.Settled -> null
     }
+
+// At rest the progress reads full, so the icon would show through the header; it is drawn only mid swipe.
+@Composable
+private fun SwipeBackground(state: SwipeToDismissBoxState) {
+    val isRefresh = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+    val isResting = state.dismissDirection == SwipeToDismissBoxValue.Settled
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = SwipeIconEdge)
+                .graphicsLayer {
+                    alpha = if (isResting) 0f else state.progress.coerceIn(minimumValue = 0f, maximumValue = 1f)
+                },
+        contentAlignment = if (isRefresh) Alignment.CenterStart else Alignment.CenterEnd,
+    ) {
+        Icon(
+            imageVector = if (isRefresh) Icons.Default.Refresh else Icons.Default.Edit,
+            contentDescription =
+                stringResource(if (isRefresh) R.string.library_swipe_refresh else R.string.library_add_edit_categories),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+}

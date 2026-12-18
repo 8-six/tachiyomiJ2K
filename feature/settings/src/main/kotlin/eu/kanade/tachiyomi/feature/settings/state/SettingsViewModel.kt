@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     preferences: Preferences,
     private val shizuku: ShizukuInstallCheck,
+    private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
     private val mutableState = MutableStateFlow(bindings.load())
@@ -30,10 +31,14 @@ class SettingsViewModel(
 
         if (applied is SettingsEvent.RestoreDefault) {
             restore(applied.key)
-
-            return
+        } else if (applied == SettingsEvent.CategoriesRequested) {
+            loadCategories()
+        } else {
+            change(applied)
         }
+    }
 
+    private fun change(applied: SettingsEvent) {
         mutableState.update { it.reduce(applied) }
         bindings.persist(applied, mutableState.value)
         mutableState.update { it.copy(modifiedKeys = bindings.modifiedKeys()) }
@@ -52,9 +57,20 @@ class SettingsViewModel(
         reload()
     }
 
+    private fun loadCategories() {
+        viewModelScope.launch {
+            val loaded = categories.load()
+
+            mutableState.update { current -> current.copy(library = current.library.copy(categories = loaded)) }
+        }
+    }
+
     private fun reload() {
         mutableState.update { current ->
-            bindings.load().copy(
+            val loaded = bindings.load()
+
+            loaded.copy(
+                library = loaded.library.copy(categories = current.library.categories),
                 isSearchOpen = current.isSearchOpen,
                 searchQuery = current.searchQuery,
                 isShizukuDialogVisible = current.isShizukuDialogVisible,

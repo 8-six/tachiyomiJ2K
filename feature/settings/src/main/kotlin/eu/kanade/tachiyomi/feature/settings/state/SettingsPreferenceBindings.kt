@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.merge
 internal class SettingsPreferenceBindings(
     private val preferences: Preferences,
 ) {
+    private val library = SettingsLibraryBindings(preferences)
+
     private val byKey: Map<String, Preference<*>> =
         with(preferences) {
             listOf(
@@ -50,14 +52,16 @@ internal class SettingsPreferenceBindings(
                 renderDescriptionImages(),
                 showChapterMissingWarnings(),
                 extensionInstaller(),
-            ).associateBy { preference -> preference.key() }
+            ).plus(library.bound)
+                .associateBy { preference -> preference.key() }
         }
 
     val keys: Set<String>
         get() = byKey.keys
 
     /** Fires when any bound preference changes, also from another settings page or another screen. */
-    fun changes(): Flow<Unit> = byKey.values.map { preference -> preference.changes().map {} }.merge()
+    fun changes(): Flow<Unit> =
+        (byKey.values + library.linked.values).map { preference -> preference.changes().map {} }.merge()
 
     fun load(): SettingsUiState =
         with(preferences) {
@@ -93,6 +97,7 @@ internal class SettingsPreferenceBindings(
                 isDescriptionImagesRendered = renderDescriptionImages().get(),
                 isChapterMissingWarningShown = showChapterMissingWarnings().get(),
                 extensionInstaller = extensionInstaller().get(),
+                library = library.load(),
                 isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 isBelowAndroid13 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
                 // The light theme defaults to Monet exactly where dynamic color works.
@@ -105,11 +110,12 @@ internal class SettingsPreferenceBindings(
     /** A value equal to its default is not a change, even when it is stored. */
     fun modifiedKeys(): Set<String> =
         byKey
-            .filterValues { preference -> preference.get() != preference.defaultValue() }
+            .filter { (key, preference) -> preference.isModified() || library.linked[key]?.isModified() == true }
             .keys
 
     fun restore(key: String) {
         byKey[key]?.delete()
+        library.linked[key]?.delete()
     }
 
     /** Writes what [event] changed, reading the values from [state], the state after the event. */
@@ -119,11 +125,23 @@ internal class SettingsPreferenceBindings(
     ) {
         when (event) {
             is SettingsEvent.General -> persistGeneral(event)
+
             is SettingsEvent.Navigation -> persistNavigation(event)
+
             is SettingsEvent.Appearance -> persistAppearance(event, state)
+
             is SettingsEvent.DetailsPage -> persistDetailsPage(event)
+
             is SettingsEvent.Browse -> persistBrowse(event)
-            is SettingsEvent.Search, is SettingsEvent.RestoreDefault, SettingsEvent.ManageNotifications -> Unit
+
+            is SettingsEvent.Library -> library.persist(event)
+
+            is SettingsEvent.Search,
+            is SettingsEvent.RestoreDefault,
+            SettingsEvent.ManageNotifications,
+            SettingsEvent.CategoriesRequested,
+            SettingsEvent.EditCategories,
+            -> Unit
         }
     }
 
@@ -234,3 +252,5 @@ internal class SettingsPreferenceBindings(
         }
     }
 }
+
+private fun Preference<*>.isModified(): Boolean = get() != defaultValue()

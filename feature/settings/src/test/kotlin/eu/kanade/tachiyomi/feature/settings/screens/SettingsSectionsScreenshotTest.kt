@@ -11,6 +11,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
+import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
+import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import org.junit.Rule
 import org.junit.Test
@@ -19,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The main page, its search, General and Appearance in each look the settings have to work in. */
+/** The main page, its search, General, Appearance and Library in each look the settings have to work in. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = TALL)
@@ -94,6 +96,19 @@ class SettingsSectionsScreenshotTest {
     @Config(qualifiers = "pt-rBR-$TALL")
     fun `appearance portuguese`() = capture(Look.LIGHT) { Appearance(it) }
 
+    @Test
+    fun `library light`() = capture(Look.LIGHT) { Library(it) }
+
+    @Test
+    fun `library dark`() = capture(Look.DARK) { Library(it) }
+
+    @Test
+    fun `library font scale 1_3`() = capture(Look.LIGHT, fontScale = 1.3f) { Library(it) }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-$TALL")
+    fun `library portuguese`() = capture(Look.LIGHT) { Library(it) }
+
     private fun capture(
         look: Look,
         fontScale: Float = 1f,
@@ -147,6 +162,29 @@ private fun Main(state: SettingsUiState) {
 @Composable
 private fun General(state: SettingsUiState) {
     SettingsGeneralContent(state = state, onEvent = {}, onBack = {})
+}
+
+@Composable
+private fun Library(state: SettingsUiState) {
+    SettingsLibraryContent(
+        state =
+            state.copy(
+                library =
+                    SettingsLibraryState(
+                        isRemovingArticles = true,
+                        updateCategoriesExcluded = setOf("2"),
+                        categories =
+                            listOf(
+                                SettingsLibraryCategory(id = 1, name = "Reading"),
+                                SettingsLibraryCategory(id = 2, name = "Dropped", isSubcategory = true),
+                                SettingsLibraryCategory(id = 3, name = "Light novels", isNovel = true),
+                            ),
+                    ),
+                modifiedKeys = setOf(SettingsItems.removeArticles.key, SettingsItems.updateCategories.key),
+            ),
+        onEvent = {},
+        onBack = {},
+    )
 }
 
 @Composable

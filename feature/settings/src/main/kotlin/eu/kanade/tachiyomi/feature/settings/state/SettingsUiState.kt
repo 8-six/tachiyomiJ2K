@@ -41,6 +41,7 @@ data class SettingsUiState(
     val isDescriptionImagesRendered: Boolean = true,
     val isChapterMissingWarningShown: Boolean = true,
     val extensionInstaller: Int = EXTENSION_INSTALLER_PACKAGE_INSTALLER,
+    val library: SettingsLibraryState = SettingsLibraryState(),
     val isShizukuDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
     val isBelowAndroid13: Boolean = false,
@@ -60,12 +61,24 @@ data class SettingsUiState(
 fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
     when (event) {
         is SettingsEvent.General -> reduceGeneral(event)
+
         is SettingsEvent.Navigation -> reduceNavigation(event)
+
         is SettingsEvent.Appearance -> reduceAppearance(event)
+
         is SettingsEvent.DetailsPage -> reduceDetailsPage(event)
+
         is SettingsEvent.Browse -> reduceBrowse(event)
+
+        is SettingsEvent.Library -> copy(library = library.reduce(event))
+
         is SettingsEvent.Search -> reduceSearch(event)
-        is SettingsEvent.RestoreDefault, SettingsEvent.ManageNotifications -> this
+
+        is SettingsEvent.RestoreDefault,
+        SettingsEvent.ManageNotifications,
+        SettingsEvent.CategoriesRequested,
+        SettingsEvent.EditCategories,
+        -> this
     }
 
 private fun SettingsUiState.reduceGeneral(event: SettingsEvent.General): SettingsUiState =

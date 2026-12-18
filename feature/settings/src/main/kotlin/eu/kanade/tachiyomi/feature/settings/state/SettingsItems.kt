@@ -132,6 +132,97 @@ object SettingsItems {
 
     val sideNavExpanded = navigation(PreferenceKeys.SIDE_NAV_EXPANDED, R.string.expand_side_navigation)
 
+    val removeArticles =
+        library(
+            key = PreferenceKeys.REMOVE_ARTICLES,
+            titleRes = R.string.sort_by_ignoring_articles,
+            summaryRes = R.string.when_sorting_ignore_articles,
+            categoryRes = R.string.settings_general,
+        )
+
+    val chapterNames = library("chapter_name_format", R.string.chapter_names, categoryRes = R.string.settings_general)
+
+    val autoReread =
+        library(
+            key = "auto_reread",
+            titleRes = R.string.auto_reread,
+            summaryRes = R.string.auto_reread_summary,
+            categoryRes = R.string.settings_general,
+        )
+
+    val smartScanlatorMerge =
+        library(
+            key = "smart_scanlator_merge",
+            titleRes = R.string.smart_scanlator_merge,
+            summaryRes = R.string.smart_scanlator_merge_summary,
+            categoryRes = R.string.settings_general,
+        )
+
+    val searchSuggestions =
+        library(
+            key = PreferenceKeys.SHOW_LIBRARY_SEARCH_SUGGESTIONS,
+            titleRes = R.string.search_suggestions,
+            summaryRes = R.string.search_tips_show_periodically,
+            categoryRes = R.string.settings_general,
+        )
+
+    val markDuplicateRead =
+        library(
+            key = "mark_duplicate_read_chapter_read",
+            titleRes = R.string.pref_mark_duplicate_read_chapter_read,
+            categoryRes = R.string.settings_general,
+        )
+
+    // An action, not a preference: it opens Edit categories.
+    val editCategories = library("edit_categories", R.string.edit_categories, categoryRes = R.string.categories)
+
+    val includeSubcategories =
+        library(
+            key = PreferenceKeys.INCLUDE_SUBCATEGORY_MANGA,
+            titleRes = R.string.include_subcategory_manga,
+            summaryRes = R.string.include_subcategory_manga_summary,
+            categoryRes = R.string.categories,
+        )
+
+    val defaultCategory =
+        library(PreferenceKeys.DEFAULT_CATEGORY, R.string.default_category, categoryRes = R.string.categories)
+
+    val updateInterval =
+        library(
+            key = PreferenceKeys.LIBRARY_UPDATE_INTERVAL,
+            titleRes = R.string.library_update_frequency,
+            categoryRes = R.string.global_updates,
+        )
+
+    val updateDeviceRestrictions =
+        library(
+            key = "library_update_restriction",
+            titleRes = R.string.library_update_restriction,
+            categoryRes = R.string.global_updates,
+        )
+
+    val updateEntryRestrictions =
+        library(
+            key = "library_update_manga_restriction",
+            titleRes = R.string.pref_library_update_manga_restriction,
+            categoryRes = R.string.global_updates,
+        )
+
+    val updateCategories =
+        library(
+            key = "library_update_categories",
+            titleRes = R.string.library_update_categories,
+            categoryRes = R.string.global_updates,
+        )
+
+    val refreshCovers =
+        library(
+            key = PreferenceKeys.REFRESH_COVERS_TOO,
+            titleRes = R.string.auto_refresh_covers,
+            summaryRes = R.string.auto_refresh_covers_summary,
+            categoryRes = R.string.global_updates,
+        )
+
     val extensionInstaller =
         SettingsItem(
             key = "extension_installer",
@@ -179,12 +270,26 @@ object SettingsItems {
             sideNavIconAlignment,
             sideNavMode,
             sideNavExpanded,
+            removeArticles,
+            chapterNames,
+            autoReread,
+            smartScanlatorMerge,
+            searchSuggestions,
+            markDuplicateRead,
+            editCategories,
+            includeSubcategories,
+            defaultCategory,
+            updateInterval,
+            updateDeviceRestrictions,
+            updateEntryRestrictions,
+            updateCategories,
+            refreshCovers,
             extensionInstaller,
             importLegacy,
         )
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
-    val actionKeys: Set<String> = setOf(manageNotifications.key, importLegacy.key)
+    val actionKeys: Set<String> = setOf(manageNotifications.key, editCategories.key, importLegacy.key)
 
     private fun general(
         key: String,
@@ -243,5 +348,18 @@ object SettingsItems {
         titleRes = titleRes,
         summaryRes = summaryRes,
         categoryRes = R.string.navigation,
+    )
+
+    private fun library(
+        key: String,
+        @StringRes titleRes: Int,
+        @StringRes summaryRes: Int? = null,
+        @StringRes categoryRes: Int? = null,
+    ) = SettingsItem(
+        key = key,
+        section = SettingsSection.LIBRARY,
+        titleRes = titleRes,
+        summaryRes = summaryRes,
+        categoryRes = categoryRes,
     )
 }

@@ -20,6 +20,11 @@ sealed interface SettingsEvent {
 
     sealed interface Browse : SettingsEvent
 
+    sealed interface Library : SettingsEvent
+
+    /** The global update rows of the Library page. */
+    sealed interface LibraryUpdate : Library
+
     sealed interface Search : SettingsEvent
 
     data class StartingTabChanged(
@@ -147,6 +152,73 @@ sealed interface SettingsEvent {
     data object ShizukuMissing : Browse
 
     data object ShizukuDialogDismissed : Browse
+
+    data class RemoveArticlesChanged(
+        val isEnabled: Boolean,
+    ) : Library
+
+    /** J2K's `chapter_name_format`: 0 as the source names them, 1 number and title, 2 consistent. */
+    data class ChapterNameFormatChanged(
+        val value: Int,
+    ) : Library
+
+    /** J2K's `auto_reread`: 0 disabled, 1 always ask, 2 reset automatically. */
+    data class AutoRereadChanged(
+        val value: Int,
+    ) : Library
+
+    data class SmartScanlatorMergeChanged(
+        val isEnabled: Boolean,
+    ) : Library
+
+    data class SearchSuggestionsChanged(
+        val isEnabled: Boolean,
+    ) : Library
+
+    /** Holds `MARK_DUPLICATE_CHAPTER_READ_*` values. */
+    data class MarkDuplicateReadChanged(
+        val values: Set<String>,
+    ) : Library
+
+    data class SubcategoryIncludedChanged(
+        val isEnabled: Boolean,
+    ) : Library
+
+    /** A category id, 0 for the default category, or [DEFAULT_CATEGORY_LAST_USED] or [DEFAULT_CATEGORY_ALWAYS_ASK]. */
+    data class DefaultCategoryChanged(
+        val value: Int,
+    ) : Library
+
+    /** Hours between automatic library updates; 0 turns them off. */
+    data class UpdateIntervalChanged(
+        val hours: Int,
+    ) : LibraryUpdate
+
+    /** Holds `DEVICE_*` values. */
+    data class UpdateDeviceRestrictionsChanged(
+        val values: Set<String>,
+    ) : LibraryUpdate
+
+    /** Holds `MANGA_*` values. */
+    data class UpdateEntryRestrictionsChanged(
+        val values: Set<String>,
+    ) : LibraryUpdate
+
+    /** Category ids as strings; a category in neither set follows the included ones, as in J2K. */
+    data class UpdateCategoriesChanged(
+        val included: Set<String>,
+        val excluded: Set<String>,
+    ) : LibraryUpdate
+
+    data class RefreshCoversChanged(
+        val isEnabled: Boolean,
+    ) : LibraryUpdate
+
+    /** Reads the categories again, as the Library page opens or comes back from Edit categories. */
+    data object CategoriesRequested : SettingsEvent
+
+    /** Opens Edit categories; the screen handles it, the state does not change. */
+    data object EditCategories : SettingsEvent
 
     data object SearchOpened : Search
 

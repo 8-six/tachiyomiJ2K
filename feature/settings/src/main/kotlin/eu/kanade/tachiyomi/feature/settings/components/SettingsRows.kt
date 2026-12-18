@@ -209,26 +209,26 @@ internal fun SettingsSwitchRow(
 }
 
 /** A row that runs an action, such as opening a system page. It holds no value, so it has no default. */
+@Suppress("LongParameterList") // Edit categories words its title and summary from the category count.
 @Composable
 internal fun SettingsActionRow(
     item: SettingsItem,
     onClick: () -> Unit,
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
+    summary: String? = item.summaryRes?.let { res -> stringResource(res) },
+    title: String = stringResource(item.titleRes),
 ) {
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         ListItem(
-            supportingContent =
-                item.summaryRes?.let { summary ->
-                    { Text(text = stringResource(summary)) }
-                },
+            supportingContent = summary?.let { text -> { Text(text = text) } },
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = TachiTokens.TouchTarget)
                     .clickable(role = Role.Button, onClick = onClick),
         ) {
-            Text(text = stringResource(item.titleRes))
+            Text(text = title)
         }
     }
 }

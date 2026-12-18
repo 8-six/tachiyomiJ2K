@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -140,12 +141,15 @@ fun SettingsScreen(
         }
 
         SettingsSection.SECURITY -> {
+            val context = LocalContext.current
+
             SettingsSecurityContent(
                 state = state,
                 onEvent = onEvent,
                 onBack = onBack,
                 modifier = modifier,
                 highlightKey = highlightKey,
+                isAppLockSupported = remember(context) { context.hasScreenLock() },
             )
         }
 
@@ -189,6 +193,12 @@ private fun rememberSettingsEvents(
         }
     }
 }
+
+/**
+ * J2K offers the app lock only where a biometric or the device credential can unlock it; both need a screen lock,
+ * so a device without one cannot lock the app.
+ */
+internal fun Context.hasScreenLock(): Boolean = getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
 /** J2K's "Manage notifications" row: the system page of this app's notification channels. */
 internal fun Context.openNotificationSettings() {

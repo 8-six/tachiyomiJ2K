@@ -264,6 +264,16 @@ object SettingsItems {
                 )
             }
 
+    // J2K's Security page order: the lock rows, notifications, then the secure screen.
+    private val securityItems: List<SettingsItem>
+        get() =
+            listOf(
+                SettingsSecurityItems.useBiometrics,
+                SettingsSecurityItems.lockAfter,
+                hideNotificationContent,
+                SettingsSecurityItems.secureScreen,
+            )
+
     val all: List<SettingsItem> =
         listOf(
             startingTab,
@@ -309,7 +319,7 @@ object SettingsItems {
             updateCategories,
             refreshCovers,
         ) + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all + browseItems +
-            hideNotificationContent + SettingsBackupItems.all + importLegacy
+            securityItems + SettingsBackupItems.all + importLegacy
 
     /** Rows that run an action instead of holding a value, so they have no default to restore. */
     val actionKeys: Set<String> =

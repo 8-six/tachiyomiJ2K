@@ -25,6 +25,7 @@ internal class SettingsPreferenceBindings(
     private val downloads = SettingsDownloadBindings(preferences)
     private val browse = SettingsBrowseBindings(preferences)
     private val backup = SettingsBackupBindings(preferences)
+    private val security = SettingsSecurityBindings(preferences)
 
     // Keys that another preference is restored and marked with.
     private val linked: Map<String, Preference<*>> = library.linked + novel.linked + downloads.linked
@@ -61,8 +62,10 @@ internal class SettingsPreferenceBindings(
                 renderDescriptionImages(),
                 showChapterMissingWarnings(),
                 extensionInstaller(),
-            ).plus(library.bound + reader.bound + novel.bound + downloads.bound + browse.bound + backup.bound)
-                .associateBy { preference -> preference.key() }
+            ).plus(
+                library.bound + reader.bound + novel.bound + downloads.bound + browse.bound + backup.bound +
+                    security.bound,
+            ).associateBy { preference -> preference.key() }
         }
 
     val keys: Set<String>
@@ -115,6 +118,7 @@ internal class SettingsPreferenceBindings(
                 downloads = downloads.load(),
                 backup = backup.load(),
                 browse = browse.load(),
+                security = security.load(),
                 isBelowAndroid12 = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 isBelowAndroid13 = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU,
                 // The light theme defaults to Monet exactly where dynamic color works.
@@ -160,6 +164,8 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.Downloads -> downloads.persist(event)
 
             is SettingsEvent.Backup -> backup.persist(event)
+
+            is SettingsEvent.Security -> security.persist(event)
 
             is SettingsEvent.Search,
             is SettingsEvent.RestoreDefault,

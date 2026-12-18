@@ -48,6 +48,7 @@ data class SettingsUiState(
     val downloads: SettingsDownloadState = SettingsDownloadState(),
     val backup: SettingsBackupState = SettingsBackupState(),
     val browse: SettingsBrowseState = SettingsBrowseState(),
+    val security: SettingsSecurityState = SettingsSecurityState(),
     val isShizukuDialogVisible: Boolean = false,
     val isBelowAndroid12: Boolean = false,
     val isBelowAndroid13: Boolean = false,
@@ -87,6 +88,8 @@ fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
         is SettingsEvent.Backup -> copy(backup = backup.reduce(event))
 
         is SettingsEvent.Search -> reduceSearch(event)
+
+        is SettingsEvent.Security -> copy(security = security.reduce(event))
 
         is SettingsEvent.RestoreDefault,
         SettingsEvent.ManageNotifications,

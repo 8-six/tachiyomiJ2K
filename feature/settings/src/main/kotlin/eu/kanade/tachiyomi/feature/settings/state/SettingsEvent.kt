@@ -42,6 +42,22 @@ sealed interface SettingsEvent {
 
     sealed interface Search : SettingsEvent
 
+    /** The app lock and secure screen rows of the Security page, which [SettingsSecurityState] holds. */
+    sealed interface Security : SettingsEvent
+
+    data class AppLockChanged(
+        val isEnabled: Boolean,
+    ) : Security
+
+    /** [minutes] is one of [LOCK_AFTER_MINUTES]. */
+    data class LockAfterChanged(
+        val minutes: Int,
+    ) : Security
+
+    data class SecureScreenChanged(
+        val mode: PreferenceValues.SecureScreenMode,
+    ) : Security
+
     data class StartingTabChanged(
         val value: Int,
     ) : General

@@ -346,9 +346,18 @@
     <string name="requires_app_restart">Requires app restart to take effect</string>
     <string name="does_not_prevent_unofficial_nsfw">This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app.</string>
     <string name="settings_security">Security and privacy</string>
-    <string name="settings_security_summary">Notification content</string>
+    <string name="settings_security_summary">App lock, notification content, secure screen</string>
     <string name="settings_about">About</string>
     <string name="settings_about_summary">Version, updates, licenses</string>
+    <string name="lock_with_biometrics">Require unlock</string>
+    <string name="lock_when_idle">Lock when idle</string>
+    <plurals name="after_minutes">
+        <item quantity="one">After %1$d minute</item>
+        <item quantity="other">After %1$d minutes</item>
+    </plurals>
+    <string name="secure_screen">Secure screen</string>
+    <string name="secure_screen_summary">Hides app contents when switching apps and blocks screenshots</string>
+    <string name="secure_screen_incognito">Incognito mode</string>
     <string name="hide_notification_content">Hide notification content</string>
     <string name="hide_notification_content_summary">Hide the entry and chapter names in update and download notifications</string>
     <!-- Backup and restore -->

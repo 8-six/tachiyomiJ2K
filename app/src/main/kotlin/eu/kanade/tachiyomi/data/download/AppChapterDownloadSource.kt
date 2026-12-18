@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.download.ChapterDownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.RemoteFile
+import eu.kanade.tachiyomi.data.reader.NovelLocalImages
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -191,7 +192,7 @@ class AppChapterDownloadSource(
                     }
 
                     image.attr("src", url)
-                    image.attr(LOCAL_IMAGE_ATTRIBUTE, name)
+                    image.attr(NovelLocalImages.LOCAL_IMAGE_ATTRIBUTE, name)
                     resources += RemoteFile(url = "$NOVEL_RESOURCE_PREFIX$name", fileName = name)
                 }
             }
@@ -457,7 +458,6 @@ class AppChapterDownloadSource(
     private companion object {
         const val PREFETCH_DIR = "download-prefetch"
         const val CONTENT_HTML = "content.html"
-        const val LOCAL_IMAGE_ATTRIBUTE = "data-novel-local"
         const val NOVEL_DOCUMENT_URL = "tachi-novel:document"
         const val NOVEL_RESOURCE_PREFIX = "tachi-novel:resource:"
         const val DEFAULT_DIGITS = 3

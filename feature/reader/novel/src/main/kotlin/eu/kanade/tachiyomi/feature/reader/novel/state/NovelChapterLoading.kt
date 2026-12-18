@@ -20,8 +20,9 @@ private const val TAG = "NovelReader"
 
 /**
  * The chapter as the reader shows it: the HTML of [content] parsed into a document when there is HTML, else the flat
- * text. The document's offset map is rebuilt against that flat text, because saved progress and highlights keep
- * offsets into the flat text the reader showed before it parsed chapters.
+ * text. Images of [NovelChapterContent.localImages] load from their local copy. The document's offset map is rebuilt
+ * against that flat text, because saved progress and highlights keep offsets into the flat text the reader showed
+ * before it parsed chapters.
  */
 @Suppress("TooGenericExceptionCaught") // Malformed markup may throw anything; the flat text still reads.
 internal fun Chapter.toNovelText(
@@ -36,7 +37,8 @@ internal fun Chapter.toNovelText(
                     html = html,
                     baseUrl = content.baseUrl,
                     key = ChapterKey(sourceId = key.sourceId, novelPath = key.path, chapterPath = path),
-                    registerResource = { resource, uri -> sources[resource] = uri },
+                    localResources = content.localImages.keys,
+                    registerResource = { resource, uri -> sources[resource] = content.localImages[uri] ?: uri },
                 )
             } catch (error: Exception) {
                 logWarning(message = "Showing the plain text of $path, its HTML did not parse", error = error)

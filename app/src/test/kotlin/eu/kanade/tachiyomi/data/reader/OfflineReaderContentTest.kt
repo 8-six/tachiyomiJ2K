@@ -187,6 +187,32 @@ class OfflineReaderContentTest {
         }
 
     @Test
+    fun `downloaded novel images load from the download folder without the network`() =
+        runTest {
+            val source = FakeSource(id = 8L, name = "Novel Source")
+            val key = WorkKey(sourceId = source.id, path = "/novel/images")
+            val remote = "https://example.org/art.png"
+            val html = """<p>Words</p><img src="$remote" data-novel-local="image_001.png"><img src="gone.png">"""
+
+            seed(key = key, workTitle = "Offline Novel Images", chapterPath = "/c1", kind = MediaKind.NOVEL)
+            writeDownloaded(
+                path = "Novel Source/Offline Novel Images/Chapter 1/content.html",
+                bytes = html.toByteArray(),
+            )
+            writeDownloaded(
+                path = "Novel Source/Offline Novel Images/Chapter 1/image_001.png",
+                bytes = pngBytes(width = 2, height = 2),
+            )
+
+            val chapter = ready(loader(registry = registry(source)).novelChapter(key = key, chapterPath = "/c1"))
+            val copy = File(chapter.localImages.getValue(remote).removePrefix("file://"))
+
+            assertEquals(html, chapter.html)
+            assertEquals(setOf(remote), chapter.localImages.keys)
+            assertEquals(pngBytes(width = 2, height = 2).toList(), copy.readBytes().toList())
+        }
+
+    @Test
     fun `downloaded novel epub document produces reader text`() =
         runTest {
             val source = FakeSource(id = 9L, name = "Epub Source")
@@ -416,6 +442,7 @@ class OfflineReaderContentTest {
         val layout = DownloadLayout()
 
         return AppReaderContentLoader(
+            application = application,
             localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = registry,
             library = library,

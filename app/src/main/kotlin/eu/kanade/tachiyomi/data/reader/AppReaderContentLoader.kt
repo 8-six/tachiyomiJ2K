@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.reader
 
+import android.app.Application
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -19,11 +20,14 @@ import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Reads downloaded chapters first, then local files or the sources registered by installed extensions and plugins. */
 @Inject
 @ContributesBinding(AppScope::class)
+@Suppress("LongParameterList") // Each injected dependency backs one content origin or the image copies.
 class AppReaderContentLoader(
+    application: Application,
     localRoots: LocalRoots,
     sources: SourceRegistry,
     library: LibraryRepository,
@@ -32,7 +36,8 @@ class AppReaderContentLoader(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ReaderContentLoader {
     private val cache = ReaderCache()
-    private val local = LocalReaderContent(roots = localRoots, ioDispatcher = ioDispatcher)
+    private val images = NovelLocalImages(root = File(application.cacheDir, NOVEL_IMAGES_DIR))
+    private val local = LocalReaderContent(roots = localRoots, ioDispatcher = ioDispatcher, images = images)
     private val remote = RemoteReaderContent(sources = sources, cache = cache)
     private val offline =
         OfflineReaderContent(
@@ -40,6 +45,7 @@ class AppReaderContentLoader(
             library = library,
             ioDispatcher = ioDispatcher,
             sourceNames = { sourceId -> downloadSourceName(registry = sources, sourceId = sourceId) },
+            images = images,
         )
 
     override suspend fun mangaPageNames(
@@ -99,7 +105,12 @@ class AppReaderContentLoader(
         chapterPath: String,
         name: String,
     ) {
-        if (key.sourceId != LocalSource.ID && !offline.hasChapter(key = key, chapterPath = chapterPath)) {
+        // A warm-up never reaches the network for a downloaded chapter or while the device is offline.
+        if (
+            key.sourceId != LocalSource.ID &&
+            networkStatus.isAvailable() &&
+            !offline.hasChapter(key = key, chapterPath = chapterPath)
+        ) {
             withContext(ioDispatcher) {
                 remote.prefetchPage(key = key, chapterPath = chapterPath, name = name)
             }
@@ -289,5 +300,9 @@ class AppReaderContentLoader(
         }
 
         return result
+    }
+
+    private companion object {
+        const val NOVEL_IMAGES_DIR = "reader-novel-images"
     }
 }

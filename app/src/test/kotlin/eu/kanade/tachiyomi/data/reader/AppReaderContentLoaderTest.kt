@@ -647,6 +647,57 @@ class AppReaderContentLoaderTest {
         }
 
     @Test
+    fun `local epub sections load on demand with their images from inside the book`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val root = checkNotNull(application.getExternalFilesDir(null)).resolve("local")
+            val directory = root.resolve("epub-images")
+            val book = directory.resolve("book.epub")
+            val key = WorkKey(sourceId = LocalSource.ID, path = "epub-images")
+            val chapterPath = "epub-images/book.epub#OEBPS/s0.xhtml"
+
+            check(directory.mkdirs())
+
+            try {
+                book.writeBytes(
+                    epubBytes(
+                        sectionBody = """<p>Pictured</p><img src="img/a.png"><img src="../outside.png">""",
+                        extra = mapOf("OEBPS/img/a.png" to byteArrayOf(7, 8), "outside.png" to byteArrayOf(9)),
+                    ),
+                )
+
+                val chapter = ready(loader().novelChapter(key = key, chapterPath = chapterPath))
+                val copy = File(chapter.localImages.getValue("img/a.png").removePrefix("file://"))
+
+                assertEquals("Pictured", chapter.text)
+                assertEquals(setOf("img/a.png", "../outside.png"), chapter.localImages.keys)
+                assertEquals(listOf<Byte>(7, 8), copy.readBytes().toList())
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `page warm-up never reaches the network while offline`() =
+        runTest {
+            textRoute(path = "/chapter/c1", text = "/page/1|/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = pngBytes(width = 2, height = 3))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source), isNetworkAvailable = false)
+
+            loader
+                .prefetchMangaPage(
+                    key = WorkKey(sourceId = source.id, path = "/work"),
+                    chapterPath = "/chapter/c1",
+                    name = "0",
+                )
+
+            assertEquals(0, count("/chapter/c1"))
+            assertEquals(0, count("/img/1.png"))
+        }
+
+    @Test
     fun `network prefetched names do not override a downloaded artifact that exists`() =
         runTest {
             val application = RuntimeEnvironment.getApplication() as Application
@@ -806,6 +857,7 @@ class AppReaderContentLoaderTest {
         val application = RuntimeEnvironment.getApplication() as Application
 
         return AppReaderContentLoader(
+            application = application,
             localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = sources,
             library = library,
@@ -939,7 +991,10 @@ class AppReaderContentLoaderTest {
         return output.toByteArray()
     }
 
-    private fun epubBytes(sectionBody: String): ByteArray {
+    private fun epubBytes(
+        sectionBody: String,
+        extra: Map<String, ByteArray> = emptyMap(),
+    ): ByteArray {
         val output = ByteArrayOutputStream()
 
         ZipOutputStream(output).use { zip ->
@@ -973,6 +1028,12 @@ class AppReaderContentLoaderTest {
                 name = "OEBPS/s0.xhtml",
                 content = """<html><body>$sectionBody</body></html>""",
             )
+
+            for ((name, bytes) in extra) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(bytes)
+                zip.closeEntry()
+            }
         }
 
         return output.toByteArray()

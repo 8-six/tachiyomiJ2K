@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.NovelDocument
+import eu.kanade.tachiyomi.core.download.NovelOfflineChapter
 import eu.kanade.tachiyomi.core.download.NovelTextFormat
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.core.download.OfflineRead
@@ -34,6 +35,7 @@ internal class OfflineReaderContent(
     private val library: LibraryRepository,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val sourceNames: (Long) -> String?,
+    private val images: NovelLocalImages,
 ) {
     suspend fun hasChapter(
         key: WorkKey,
@@ -82,7 +84,7 @@ internal class OfflineReaderContent(
         return withContext(ioDispatcher) {
             when (val read = reader.readNovel(target)) {
                 is OfflineRead.Failed -> offlineFailure(read.failure)
-                is OfflineRead.Ready -> novelTextOf(read.value.document)
+                is OfflineRead.Ready -> novelTextOf(chapter = read.value, chapterId = "${key.sourceId}:$chapterPath")
             }
         }
     }
@@ -119,8 +121,12 @@ internal class OfflineReaderContent(
             is OfflineReadFailure.PageMissing -> failed(ChapterContentFailure.PAGE_MISSING)
         }
 
-    // A downloaded EPUB joins several sections, so only a single downloaded HTML page keeps its markup.
-    private fun novelTextOf(document: NovelDocument): ChapterContentResult<NovelChapterContent> {
+    // A downloaded EPUB joins several sections, so only a single downloaded HTML page keeps its markup and images.
+    private fun novelTextOf(
+        chapter: NovelOfflineChapter,
+        chapterId: String,
+    ): ChapterContentResult<NovelChapterContent> {
+        val document = chapter.document
         val text =
             when (document) {
                 is NovelDocument.Text -> textOf(document)
@@ -128,10 +134,34 @@ internal class OfflineReaderContent(
             }
 
         val html = (document as? NovelDocument.Text)?.takeIf { it.format == NovelTextFormat.HTML }?.text
+        val resources = chapter.resources.associateBy { resource -> resource.name }
+
+        // Downloaded images sit next to content.html, so their file names are their paths in the download.
+        val readResource = { path: String -> resources[path]?.let(reader::readResourceBytes) }
+        val localImages =
+            html?.let { markup ->
+                images.resolve(
+                    html = markup,
+                    chapterId = "$DOWNLOADED_PREFIX$chapterId",
+                    documentPath = OfflineChapterReader.NOVEL_CONTENT_HTML,
+                    read = readResource,
+                )
+            }
 
         return when (text) {
-            is ChapterContentResult.Failed -> text
-            is ChapterContentResult.Ready -> ChapterContentResult.Ready(NovelChapterContent(text.content, html))
+            is ChapterContentResult.Failed -> {
+                text
+            }
+
+            is ChapterContentResult.Ready -> {
+                ChapterContentResult.Ready(
+                    NovelChapterContent(
+                        text = text.content,
+                        html = html,
+                        localImages = localImages.orEmpty(),
+                    ),
+                )
+            }
         }
     }
 
@@ -204,5 +234,6 @@ internal class OfflineReaderContent(
 
     companion object {
         const val EPUB_TEXT_BUDGET_BYTES: Int = 16 * 1024 * 1024
+        private const val DOWNLOADED_PREFIX = "downloaded:"
     }
 }

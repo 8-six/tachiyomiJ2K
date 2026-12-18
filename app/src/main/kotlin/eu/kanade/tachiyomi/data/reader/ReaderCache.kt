@@ -120,4 +120,6 @@ internal class ReaderCache {
     }
 }
 
-private fun NovelChapterContent.size(): Long = text.length.toLong() + (html?.length ?: 0)
+private fun NovelChapterContent.size(): Long =
+    text.length.toLong() + (html?.length ?: 0) +
+        localImages.entries.sumOf { (source, uri) -> source.length + uri.length }

@@ -42,6 +42,24 @@ class NovelChapterLoadingTest {
     }
 
     @Test
+    fun `images of a downloaded or epub chapter load from their local copy`() {
+        val content =
+            NovelChapterContent(
+                text = "Text",
+                html = """<p>Text</p><img src="../Images/a.png"><img src="https://example.org/b.png">""",
+                localImages = mapOf("../Images/a.png" to "file:///cache/a.png"),
+            )
+        val shown = chapter().toNovelText(content = content, key = key)
+        val sources =
+            shown.document!!
+                .blocks
+                .filterIsInstance<NovelImageBlock>()
+                .map { image -> shown.imageSources[image.resource] }
+
+        assertEquals(listOf("file:///cache/a.png", "https://example.org/b.png"), sources)
+    }
+
+    @Test
     fun `a chapter without html, or whose html has no text, keeps the plain text`() {
         val plain = chapter().toNovelText(content = NovelChapterContent(text = flat), key = key)
         val empty =

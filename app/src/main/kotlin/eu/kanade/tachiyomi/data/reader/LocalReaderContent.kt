@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 internal class LocalReaderContent(
     roots: LocalRoots,
     ioDispatcher: CoroutineDispatcher,
+    private val images: NovelLocalImages,
 ) {
     private val localSource = LocalSource(roots = roots, ioDispatcher = ioDispatcher)
 
@@ -46,7 +47,7 @@ internal class LocalReaderContent(
             }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
 
-    // The section's relative images and links stay unresolved: the reader cannot load from inside the EPUB yet.
+    // Only the asked section is read; its images are copied out of the EPUB so the reader loads them as files.
     fun novelChapter(chapterPath: String): ChapterContentResult<NovelChapterContent> {
         val ref = localSource.resolve(readerChapter(chapterPath))
         val epub = ref?.format as? LocalFormat.Epub
@@ -62,15 +63,16 @@ internal class LocalReaderContent(
             }
 
             else -> {
-                val bytes =
+                val read =
                     epub.file
                         .asDiskFile()
-                        ?.let { file -> EpubBook.open(file)?.use { book -> book.readBytes(section) } }
+                        ?.let { file -> EpubBook.open(file)?.use { book -> readSection(book, chapterPath, section) } }
 
+                val bytes = read?.first
                 val paragraphs = bytes?.let(::htmlParagraphs).orEmpty()
 
                 when {
-                    bytes == null -> {
+                    read == null || bytes == null -> {
                         failed(ChapterContentFailure.UNREADABLE)
                     }
 
@@ -83,11 +85,35 @@ internal class LocalReaderContent(
                             NovelChapterContent(
                                 text = paragraphs.joinToString(separator = "\n\n"),
                                 html = bytes.decodeToString(),
+                                localImages = read.second,
                             ),
                         )
                     }
                 }
             }
         }
+    }
+
+    private fun readSection(
+        book: EpubBook,
+        chapterPath: String,
+        section: String,
+    ): Pair<ByteArray?, Map<String, String>> {
+        val bytes = book.readBytes(section)
+        val localImages =
+            bytes?.let { html ->
+                images.resolve(
+                    html = html.decodeToString(),
+                    chapterId = "$LOCAL_PREFIX$chapterPath",
+                    documentPath = section,
+                    read = { path -> book.readBytes(path = path, limit = NovelLocalImages.MAX_IMAGE_BYTES) },
+                )
+            }
+
+        return bytes to localImages.orEmpty()
+    }
+
+    private companion object {
+        const val LOCAL_PREFIX = "local:"
     }
 }

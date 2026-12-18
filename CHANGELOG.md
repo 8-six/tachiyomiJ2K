@@ -60,6 +60,16 @@ All notable changes to Tachi are recorded here. The format follows
 - Settings > Reader has Manga and Novel tabs. The Novel tab sets the novel reader's defaults
   (reading mode, page animation, keep screen on, theme, font, size, spacing, alignment, margins,
   volume keys and more) on the keys the reader sheet already writes, and search names the tab.
+- Merge a work with the same series from another source with "Merge with…" in the details menu,
+  which opens a search to pick it. A merged work has a "Merged sources" sheet to reorder sources,
+  pick the one that gives the details, turn chapter updates on or off per source, remove a source or
+  unmerge.
+- The novel reader can scroll on its own from a play button, at the speed set in Settings; the paged
+  mode turns pages instead, and a touch, a key or leaving the reader stops it.
+- Settings > Downloads (location, Wi-Fi only, CBZ, split tall images, remove after read, download
+  new chapters by category, download ahead, delete removed chapters), and Settings > Browse gains
+  hide entries in library, the duplicate badge, extension update checks, sources to search, recent
+  searches and the NSFW switch. Some of these are saved before the app acts on them (block S5b).
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
@@ -726,6 +736,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The novel reader now follows the bionic reading, hyphenation and volume-key settings; before, they
+  were saved but ignored.
 - Images in downloaded novel chapters and inside local EPUB books now show offline, from the
   download folder or the book instead of the website.
 - The manga reader no longer tries to fetch upcoming pages from the network while offline.
@@ -774,7 +786,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Technical
 
-- Merged sources use three new queries in `Library.sq`; no DB schema or backup format change.
+- Merged sources use four new queries in `Library.sq` (including `updateWorkDateAdded`); no DB
+  schema or backup format change.
 
 - The novel reader draws chapter formatting with Coil 3 for images. The reader content loader now
   returns chapter HTML with its base URL, and the reader cache counts it in its memory budget. Saved

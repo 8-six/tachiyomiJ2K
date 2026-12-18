@@ -2737,6 +2737,29 @@ WorkManager, notifications and the notified set are wired.
   keys) take effect only once R6 reads them.
 - **Risk**: those rows change nothing until R6.
 
+### D-199 Novel reader auto-scroll speed
+
+- **J2K**: has no novel reader to compare.
+- **Tachi**: 6 dp per second for each speed step in the scroll modes; the paged mode turns a page
+  every 120 seconds divided by the speed.
+- **Risk**: the speed may feel wrong; it is one constant to tune.
+
+### D-200 Merging and unmerging
+
+- **J2K**: a long press on a search result opens its details first, unmerge keeps the other members
+  stored, and read progress is imported across members.
+- **Tachi**: a tap merges at once, unmerge deletes members that are not in the library, the edited
+  title is not carried over, and read progress is not imported yet (block N2b).
+- **Risk**: an accidental tap merges; read state of removed members is lost.
+
+### D-201 Downloads and Browse settings
+
+- **J2K**: download location opens a folder dialog; auto-update extensions shows only when the app
+  can install by itself.
+- **Tachi**: the location row opens the download storage page; auto-update shows whenever update
+  checks are on; storage usage, concurrent downloads and some browse rows are not listed yet.
+- **Risk**: some saved rows have no effect until S5b.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

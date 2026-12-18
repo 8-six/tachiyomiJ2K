@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -157,8 +158,11 @@ fun LibraryContent(
     var drawerHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
 
+    val drawerHeightDp = with(density) { drawerHeight.toDp() }
+    val drawerHider = rememberDrawerHideOnScroll(stage = drawer, onHide = { drawer = LibraryDrawerStage.HIDDEN })
+
     val refreshing =
-        modifier.libraryPullToRefresh(
+        modifier.nestedScroll(drawerHider).libraryPullToRefresh(
             state = pullState,
             isEnabled = !state.isSelecting,
             isRefreshing = state.runningUpdate != null,
@@ -187,12 +191,20 @@ fun LibraryContent(
                 onEvent = onEvent,
                 onImportClick = onImportClick,
                 overflowItems = overflowItems,
-                onFilterClick = { drawer = drawer.toggledExpanded() },
+                onFilterClick = {
+                    // As in J2K, the filter button on an expanded drawer opens the display options.
+                    if (drawer == LibraryDrawerStage.EXPANDED) {
+                        drawer = LibraryDrawerStage.HIDDEN
+                        shownSheet = LibrarySheet.DISPLAY
+                    } else {
+                        drawer = LibraryDrawerStage.EXPANDED
+                    }
+                },
                 isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
             )
         },
         snackbarHost = {
-            SnackbarHost(moves.host, modifier = Modifier.padding(bottom = with(density) { drawerHeight.toDp() }))
+            SnackbarHost(moves.host, modifier = Modifier.padding(bottom = drawerHeightDp))
         },
         floatingActionButtonPosition =
             when (state.display.hopperGravity) {
@@ -203,7 +215,7 @@ fun LibraryContent(
         floatingActionButton = {
             LibraryHopperFab(
                 hopper = hopper,
-                isVisible = drawer == LibraryDrawerStage.HIDDEN,
+                isVisible = true,
                 scroller = scroller,
                 scrollBehavior = hopperScroll,
                 onSelectSingle = hopperState.onSelectSingle,
@@ -215,6 +227,7 @@ fun LibraryContent(
                         onSearch = { searchRequest++ },
                         onEntryClick = onEntryClick,
                     ),
+                modifier = Modifier.offset(y = -drawerHeightDp),
             )
         },
     ) { padding ->
@@ -224,7 +237,7 @@ fun LibraryContent(
             scroller = scroller,
             searchField = searchField,
             pullState = pullState,
-            bottomPadding = if (hopper != null) HopperClearance else GridEdge,
+            bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + drawerHeightDp,
             callbacks =
                 LibraryBodyCallbacks(
                     onEvent = onEvent,

@@ -88,9 +88,6 @@ internal enum class LibraryDrawerStage {
 
     fun swipedDown(): LibraryDrawerStage = if (this == EXPANDED) PEEK else HIDDEN
 
-    /** What the filter button does: open the drawer fully, or close it when it is already open. */
-    fun toggledExpanded(): LibraryDrawerStage = if (this == EXPANDED) HIDDEN else EXPANDED
-
     /** What a tap on the filter row does: open the drawer fully, or fall back to the peek. */
     fun toggledFilterRow(): LibraryDrawerStage = if (this == EXPANDED) PEEK else EXPANDED
 }

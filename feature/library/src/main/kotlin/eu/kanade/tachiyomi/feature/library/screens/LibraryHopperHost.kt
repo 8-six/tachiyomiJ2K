@@ -217,6 +217,7 @@ internal fun LibraryHopperFab(
     scrollBehavior: FloatingToolbarScrollBehavior,
     onSelectSingle: ((Int) -> Unit)?,
     onLongPress: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var lastHopper by remember { mutableStateOf(hopper) }
 
@@ -226,7 +227,7 @@ internal fun LibraryHopperFab(
 
     AnimatedVisibility(
         visible = hopper != null && isVisible,
-        modifier = Modifier.imePadding(),
+        modifier = modifier.imePadding(),
         enter = scaleIn(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {

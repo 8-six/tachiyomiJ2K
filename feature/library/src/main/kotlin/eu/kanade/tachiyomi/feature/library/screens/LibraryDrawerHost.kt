@@ -16,13 +16,17 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import kotlinx.coroutines.flow.Flow
 
-// Tapping the current page's icon in the navigation bar steps the drawer, as in J2K; back closes it.
+// Tapping the current page's icon in the navigation bar steps the drawer, as in J2K; back steps it down.
 @Composable
 internal fun rememberLibraryDrawerStage(reselectEvents: Flow<Unit>): MutableState<LibraryDrawerStage> {
     val stage = rememberSaveable { mutableStateOf(LibraryDrawerStage.HIDDEN) }
 
     LaunchedEffect(reselectEvents) { reselectEvents.collect { stage.value = stage.value.next() } }
-    BackHandler(enabled = stage.value != LibraryDrawerStage.HIDDEN) { stage.value = LibraryDrawerStage.HIDDEN }
+    // Back steps the expanded drawer down to its chips first, as J2K does, then closes it.
+    BackHandler(enabled = stage.value != LibraryDrawerStage.HIDDEN) {
+        stage.value =
+            if (stage.value == LibraryDrawerStage.EXPANDED) LibraryDrawerStage.PEEK else LibraryDrawerStage.HIDDEN
+    }
 
     return stage
 }

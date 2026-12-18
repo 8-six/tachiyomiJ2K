@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library hides the category refresh button by default, with a switch in the display options. The
+  second tap on the Library icon opens the display options, which now hold the grouping. The filter
+  drawer moves with J2K's sheet timings.
 - The library's section refresh button turns while its update runs, the sort arrow turns between
   directions and the selection circle scales. The cover badge draws J2K's flag pictures with the
   slanted divider, the section header has no fill, and the search card, selection bar, filter drawer
@@ -927,6 +930,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Covers from sources that reject Coil's user agent load through the app's own client. The large title
+  no longer lingers under the status bar while the finger holds a scroll, and the search no longer
+  takes the focus when the library comes back.
 - Overlapping novel highlights show through each other, and a tap edits the innermost one.
 - Novel illustrations no longer draw over the text around them.
 - The novel reader saves J2K's percent left (`pages_left`).

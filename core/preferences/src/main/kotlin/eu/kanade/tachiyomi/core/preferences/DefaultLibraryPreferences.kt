@@ -174,6 +174,8 @@ internal class DefaultLibraryPreferences(
             false,
         )
 
+    override fun hideCategoryUpdateButton(): Preference<Boolean> = store.getBoolean("hide_category_update_button", true)
+
     override fun hideStartReadingButton(): Preference<Boolean> = store.getBoolean("hide_reading_button", false)
 
     override fun alwaysShowChapterTransition(): Preference<Boolean> =

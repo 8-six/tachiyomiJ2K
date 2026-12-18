@@ -25,6 +25,7 @@ internal fun LibrarySheetHost(
                 onDisplayChange = { display -> onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
                 onBadgesChange = { badges -> onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
                 onDismiss = { onSheetChange(LibrarySheet.NONE) },
+                onGroupBy = { onSheetChange(LibrarySheet.GROUPING) },
                 onEditCategories = {
                     onSheetChange(LibrarySheet.NONE)
                     onEvent(LibraryEvent.EditCategoriesClicked)

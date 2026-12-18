@@ -3055,6 +3055,21 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner asked for one organized sheet, and tabs hid the options.
 - **Risk**: a longer scroll than one tab.
 
+### D-245 Category refresh button is hidden by default
+
+- **J2K**: every category header shows a refresh button.
+- **Tachi**: the button is off by default, with a switch in the display options
+  (`hide_category_update_button`, a Tachi-only key).
+- **Why**: the owner asked for it.
+- **Risk**: none, the pull to refresh and the section menu still update.
+
+### D-246 The second tap on the Library icon opens the display options
+
+- **J2K**: the tap steps the filter sheet through peek, expanded and closed.
+- **Tachi**: peek, then the display options sheet. "Group library by" lives in that sheet.
+- **Why**: the owner asked for it.
+- **Risk**: the filter drawer's expanded state is reached only by its handle or the filter button.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

@@ -2,10 +2,6 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.DraggableState
@@ -112,17 +108,14 @@ internal fun LibraryFilterDrawer(
     onStageChange: (LibraryDrawerStage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val motion = MaterialTheme.motionScheme
     // M3 keeps a sheet at no more than half the screen at rest; the content scrolls inside it.
     val maxHeight = rememberDrawerMaxHeight()
 
     AnimatedVisibility(
         visible = stage != LibraryDrawerStage.HIDDEN,
         modifier = modifier,
-        enter =
-            slideInVertically(motion.defaultSpatialSpec()) { height -> height } + fadeIn(motion.defaultEffectsSpec()),
-        exit =
-            slideOutVertically(motion.defaultSpatialSpec()) { height -> height } + fadeOut(motion.defaultEffectsSpec()),
+        enter = libraryDrawerEnter(),
+        exit = libraryDrawerExit(),
     ) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             Surface(
@@ -229,12 +222,6 @@ private fun DrawerActions(
         horizontalArrangement = Arrangement.spacedBy(ChipGap),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        DrawerAction(
-            icon = painterResource(R.drawable.ic_label_outline_24dp),
-            label = stringResource(R.string.library_group_by),
-            onClick = actions.onGroupByClick,
-        )
-
         state.areAllExpanded?.let { areAllExpanded ->
             DrawerAction(
                 icon =

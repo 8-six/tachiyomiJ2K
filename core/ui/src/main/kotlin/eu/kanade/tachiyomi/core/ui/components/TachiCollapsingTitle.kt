@@ -118,7 +118,7 @@ fun TachiCollapsingTitle(
 
             // The row stays at the top until the fold is done, then leaves with the rest.
             small?.placeWithLayer(x = 0, y = (height - rowPx).coerceAtMost(0)) {
-                alpha = smallAlpha(-state.heightOffset, fold)
+                alpha = smallAlpha(-state.heightOffset, fold) * visibleFraction(height, rowPx)
             }
         }
     }
@@ -150,3 +150,9 @@ private fun fadeValue(
     scrolled: Float,
     fold: Int,
 ): Float = FADE_OFFSET - FADE_SPEED * scrolled / fold
+
+// The share of the toolbar row still on screen, so the row fades as it leaves.
+private fun visibleFraction(
+    height: Int,
+    rowPx: Int,
+): Float = (height.toFloat() / rowPx).coerceIn(minimumValue = 0f, maximumValue = 1f)

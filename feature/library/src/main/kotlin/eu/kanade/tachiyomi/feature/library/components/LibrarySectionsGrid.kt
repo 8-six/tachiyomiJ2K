@@ -274,7 +274,10 @@ private class LibraryGridItems(
             // As in J2K, a lone section has no refresh: the pull already updates it.
             onUpdateClick =
                 { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
-                    .takeIf { !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 },
+                    .takeIf {
+                        !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 &&
+                            !model.display.isCategoryUpdateButtonHidden
+                    },
             isUpdating = section.isUpdatedBy(model.runningUpdate),
             modifier = Modifier.fillMaxWidth(),
         )

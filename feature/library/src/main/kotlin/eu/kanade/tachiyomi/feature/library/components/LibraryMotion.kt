@@ -1,12 +1,17 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 
 private const val FADE_OUT_MILLIS = 90
@@ -28,3 +33,19 @@ internal fun libraryFadeThrough(): ContentTransform {
 
     return enter togetherWith fadeOut(tween(FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
 }
+
+private const val DRAWER_ENTER_MILLIS = 400
+private const val DRAWER_EXIT_MILLIS = 200
+private const val DRAWER_FADE_MILLIS = 150
+
+// J2K's Motion tokens: a sheet enters on emphasized decelerate in 400 ms and leaves on emphasized accelerate in 200 ms.
+private val EmphasizedDecelerate = CubicBezierEasing(a = 0.05f, b = 0.7f, c = 0.1f, d = 1f)
+private val EmphasizedAccelerate = CubicBezierEasing(a = 0.3f, b = 0f, c = 0.8f, d = 0.15f)
+
+internal fun libraryDrawerEnter(): EnterTransition =
+    slideInVertically(tween(DRAWER_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height } +
+        fadeIn(tween(DRAWER_FADE_MILLIS))
+
+internal fun libraryDrawerExit(): ExitTransition =
+    slideOutVertically(tween(DRAWER_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height } +
+        fadeOut(tween(DRAWER_FADE_MILLIS))

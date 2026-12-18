@@ -144,8 +144,8 @@ fun LibraryContent(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
-    var drawer by rememberLibraryDrawerStage(reselectEvents)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
+    var drawer by rememberLibraryDrawerStage(reselectEvents) { shownSheet = LibrarySheet.DISPLAY }
 
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
@@ -156,7 +156,7 @@ fun LibraryContent(
     val model = rememberLibraryGridModel(state)
     val sections = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
     val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
-    var searchRequest by rememberSaveable { mutableIntStateOf(0) }
+    var searchRequest by remember { mutableIntStateOf(0) }
     val sortSheet = rememberLibrarySortSheetTarget()
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
     val pullState = rememberPullToRefreshState()

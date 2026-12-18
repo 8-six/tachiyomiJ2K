@@ -43,6 +43,7 @@ internal class LibraryPreferencesAdapter(
                 isOutlineOnCovers = library.outlineOnCovers().get(),
                 isCompactGridAuthors = library.compactGridAuthors().get(),
                 isCategoryItemCountShown = library.categoryNumberOfItems().get(),
+                isCategoryUpdateButtonHidden = library.hideCategoryUpdateButton().get(),
                 isSourceBadgeShown = library.sourceBadge().get(),
                 isShowingEmptyCategoriesWhileFiltering = library.showEmptyCategoriesWhileFiltering().get(),
                 isShowingSearchSuggestions = library.showLibrarySearchSuggestions().get(),
@@ -103,6 +104,7 @@ internal class LibraryPreferencesAdapter(
             preferences.languageBadge(),
             preferences.unreadBadgeType(),
             preferences.categoryNumberOfItems(),
+            preferences.hideCategoryUpdateButton(),
             preferences.showEmptyCategoriesWhileFiltering(),
             preferences.showLibrarySearchSuggestions(),
             preferences.librarySearchSuggestion(),
@@ -196,6 +198,7 @@ internal class LibraryPreferencesAdapter(
         library.outlineOnCovers().set(settings.isOutlineOnCovers)
         library.compactGridAuthors().set(settings.isCompactGridAuthors)
         library.categoryNumberOfItems().set(settings.isCategoryItemCountShown)
+        library.hideCategoryUpdateButton().set(settings.isCategoryUpdateButtonHidden)
         library.sourceBadge().set(settings.isSourceBadgeShown)
         library.showEmptyCategoriesWhileFiltering().set(settings.isShowingEmptyCategoriesWhileFiltering)
         library.showLibrarySearchSuggestions().set(settings.isShowingSearchSuggestions)

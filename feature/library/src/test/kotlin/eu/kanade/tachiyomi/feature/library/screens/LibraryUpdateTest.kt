@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
+import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryNotice
@@ -42,6 +43,7 @@ class LibraryUpdateTest {
     private val loaded =
         LibraryUiState(
             isLoading = false,
+            display = LibraryDisplaySettings(isCategoryUpdateButtonHidden = false),
             sections =
                 listOf(
                     LibrarySection(
@@ -97,6 +99,13 @@ class LibraryUpdateTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun `the refresh buttons are hidden by default`() {
+        show(loaded.copy(display = LibraryDisplaySettings()))
+
+        composeRule.onNodeWithContentDescription("Update Reading").assertDoesNotExist()
     }
 
     @Test

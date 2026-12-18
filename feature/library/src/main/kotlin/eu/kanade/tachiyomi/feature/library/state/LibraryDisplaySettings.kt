@@ -11,6 +11,7 @@ data class LibraryDisplaySettings(
     val isOutlineOnCovers: Boolean = true,
     val isCompactGridAuthors: Boolean = false,
     val isCategoryItemCountShown: Boolean = false,
+    val isCategoryUpdateButtonHidden: Boolean = true,
     val isSourceBadgeShown: Boolean = false,
     val isShowingEmptyCategoriesWhileFiltering: Boolean = false,
     val isShowingSearchSuggestions: Boolean = false,

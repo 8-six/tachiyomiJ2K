@@ -6,7 +6,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -45,10 +44,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -180,46 +180,46 @@ private fun LargeTitle(
     scrollBehavior: TopAppBarScrollBehavior,
     actions: (@Composable RowScope.() -> Unit)?,
 ) {
-    Box {
-        TachiCollapsingTitle(
-            title = title,
-            scrollBehavior = scrollBehavior,
-            topPadding = LargeTitleTopPadding,
-            toolbarRowHeight = ToolbarRowHeight,
-            modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
-        )
+    val rowPx = with(LocalDensity.current) { ToolbarRowHeight.roundToPx() }
 
-        if (actions != null) {
-            ToolbarActions(scrollBehavior = scrollBehavior, actions = actions)
+    // The actions must not size this layout: a 56 dp row kept the search card low while the title folded.
+    Layout(
+        content = {
+            TachiCollapsingTitle(
+                title = title,
+                scrollBehavior = scrollBehavior,
+                topPadding = LargeTitleTopPadding,
+                toolbarRowHeight = ToolbarRowHeight,
+                modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
+            )
+
+            if (actions != null) {
+                Row(
+                    modifier = Modifier.height(ToolbarRowHeight).padding(end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = actions,
+                )
+            }
+        },
+        modifier = Modifier.clipToBounds(),
+    ) { measurables, constraints ->
+        val titlePlaceable = measurables[0].measure(constraints)
+        val actionsPlaceable =
+            measurables.getOrNull(1)?.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = rowPx))
+
+        layout(width = titlePlaceable.width, height = titlePlaceable.height) {
+            titlePlaceable.place(0, 0)
+            actionsPlaceable?.placeWithLayer(
+                x = titlePlaceable.width - actionsPlaceable.width,
+                y = (titlePlaceable.height - rowPx).coerceAtMost(0),
+            ) {
+                alpha = (titlePlaceable.height.toFloat() / rowPx).coerceIn(minimumValue = 0f, maximumValue = 1f)
+            }
         }
     }
 }
 
 private val NoActions: @Composable RowScope.() -> Unit = {}
-
-// The toolbar row's actions leave with the row, as it folds away last.
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BoxScope.ToolbarActions(
-    scrollBehavior: TopAppBarScrollBehavior,
-    actions: @Composable RowScope.() -> Unit,
-) {
-    val rowPx = with(LocalDensity.current) { ToolbarRowHeight.toPx() }
-    val state = scrollBehavior.state
-
-    Row(
-        modifier =
-            Modifier
-                .align(Alignment.TopEnd)
-                .height(ToolbarRowHeight)
-                .padding(end = 4.dp)
-                .graphicsLayer {
-                    translationY = (state.heightOffset - state.heightOffsetLimit - rowPx).coerceAtMost(0f)
-                },
-        verticalAlignment = Alignment.CenterVertically,
-        content = actions,
-    )
-}
 
 /**
  * What the search card needs: the text, an optional subtitle, the submit action, J2K's search hint

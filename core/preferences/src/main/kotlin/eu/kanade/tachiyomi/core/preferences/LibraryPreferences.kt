@@ -105,6 +105,9 @@ interface LibraryPreferences {
 
     fun hideStartReadingButton(): Preference<Boolean>
 
+    /** Tachi only: hides the refresh button on each category header. On by default. */
+    fun hideCategoryUpdateButton(): Preference<Boolean>
+
     fun alwaysShowChapterTransition(): Preference<Boolean>
 
     fun deleteRemovedChapters(): Preference<Int>

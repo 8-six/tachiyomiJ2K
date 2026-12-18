@@ -82,6 +82,7 @@ internal fun LibraryCategoriesTab(
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
     onEditCategories: () -> Unit = {},
+    onGroupBy: () -> Unit = {},
 ) {
     val hidings = HopperHiding.entries
     val longPresses = HopperLongPress.entries
@@ -97,6 +98,13 @@ internal fun LibraryCategoriesTab(
                         isChecked = display.isCollapsedDynamicAtBottom,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedDynamicAtBottom = isOn)) },
                         subtitle = stringResource(R.string.library_categories_dynamic_to_bottom_summary),
+                    ),
+                    SheetItem.Switch(
+                        label = stringResource(R.string.library_categories_hide_update_button),
+                        isChecked = display.isCategoryUpdateButtonHidden,
+                        onCheckedChange = { isOn ->
+                            onDisplayChange(display.copy(isCategoryUpdateButtonHidden = isOn))
+                        },
                     ),
                     SheetItem.Switch(
                         label = stringResource(R.string.library_categories_empty_while_filtering),
@@ -128,6 +136,15 @@ internal fun LibraryCategoriesTab(
             Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(text = stringResource(R.string.library_add_edit_categories))
+        }
+
+        TextButton(
+            onClick = onGroupBy,
+            modifier = Modifier.padding(horizontal = DisplaySheetEdge - 12.dp),
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_label_outline_24dp), contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = stringResource(R.string.library_group_by))
         }
     }
 }

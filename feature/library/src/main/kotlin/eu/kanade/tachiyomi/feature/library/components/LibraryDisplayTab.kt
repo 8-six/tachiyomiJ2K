@@ -10,7 +10,11 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -20,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
+import eu.kanade.tachiyomi.feature.library.state.layoutFor
 import kotlin.math.roundToInt
 
 // J2K's grid size slider has eight steps, 0 to 7, and step 3 is the default size of 1.
@@ -37,19 +43,18 @@ internal fun gridSizeToStep(gridSize: Float): Float =
 internal fun gridStepToSize(step: Float): Float = step / GRID_STEP_SCALE - GRID_STEP_OFFSET
 
 /** The J2K `Display` tab: layout, grid size and the cover options. */
+@Suppress("UnstableCollections") // The sections come from the screen state and change with it.
 @Composable
 internal fun LibraryDisplayTab(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
     modifier: Modifier = Modifier,
+    sections: List<LibrarySection> = emptyList(),
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         LibrarySheetSection(title = stringResource(R.string.library_display_tab))
 
-        LibraryLayoutPicker(
-            selected = display.layout,
-            onSelect = { layout -> onDisplayChange(display.copy(layout = layout)) },
-        )
+        LayoutChoice(display = display, sections = sections, onDisplayChange = onDisplayChange)
 
         GridSizeRow(
             gridSize = display.gridSize,
@@ -58,6 +63,49 @@ internal fun LibraryDisplayTab(
 
         LibrarySettingsGroup(items = displaySwitches(display = display, onDisplayChange = onDisplayChange))
     }
+}
+
+// The shared layout, or with "per category" on the layout of the category picked above the previews.
+@Suppress("UnstableCollections") // The sections come from the screen state and change with it.
+@Composable
+private fun LayoutChoice(
+    display: LibraryDisplaySettings,
+    sections: List<LibrarySection>,
+    onDisplayChange: (LibraryDisplaySettings) -> Unit,
+) {
+    val isPerCategoryOffered = sections.size > 1
+    val isPerCategory = display.isLayoutPerCategory && isPerCategoryOffered
+    var targetIndex by rememberSaveable { mutableIntStateOf(0) }
+    val target = sections.getOrNull(targetIndex.coerceAtMost(sections.lastIndex))
+
+    if (isPerCategoryOffered) {
+        LibrarySettingsGroup(
+            items =
+                listOfNotNull(
+                    SheetItem.Switch(
+                        label = stringResource(R.string.library_display_layout_per_category),
+                        isChecked = display.isLayoutPerCategory,
+                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isLayoutPerCategory = isOn)) },
+                        subtitle = stringResource(R.string.library_display_layout_per_category_summary),
+                    ),
+                    layoutTargetMenu(sections = sections, selected = targetIndex) { index -> targetIndex = index }
+                        .takeIf { isPerCategory },
+                ),
+        )
+    }
+
+    val targetId = target?.sectionId()
+
+    LibraryLayoutPicker(
+        selected = if (isPerCategory && targetId != null) display.layoutFor(targetId) else display.layout,
+        onSelect = { layout ->
+            if (isPerCategory && targetId != null) {
+                onDisplayChange(display.copy(categoryLayouts = display.categoryLayouts + (targetId to layout)))
+            } else {
+                onDisplayChange(display.copy(layout = layout))
+            }
+        },
+    )
 }
 
 @Composable
@@ -156,3 +204,17 @@ internal fun LibraryLayout.labelRes(): Int =
         LibraryLayout.COMFORTABLE_GRID -> R.string.library_display_comfortable_grid
         LibraryLayout.COVER_ONLY_GRID -> R.string.library_display_cover_only_grid
     }
+
+@Suppress("UnstableCollections") // The sections come from the screen state and change with it.
+@Composable
+private fun layoutTargetMenu(
+    sections: List<LibrarySection>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+): SheetItem.Menu =
+    SheetItem.Menu(
+        label = stringResource(R.string.library_display_layout_for),
+        options = sections.map { section -> librarySectionTitle(section.key, section.title) },
+        selected = selected.coerceAtMost(sections.lastIndex),
+        onSelect = onSelect,
+    )

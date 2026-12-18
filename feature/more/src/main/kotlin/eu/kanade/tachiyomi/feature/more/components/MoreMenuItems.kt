@@ -3,8 +3,11 @@ package eu.kanade.tachiyomi.feature.more.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.screens.MoreActions
 import eu.kanade.tachiyomi.feature.more.state.MoreUiState
@@ -35,12 +39,22 @@ fun MoreMenuItems(
 ) {
     Column(modifier = modifier) {
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.more_incognito)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.more_incognito))
+                    Text(
+                        text = stringResource(R.string.more_incognito_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
             leadingIcon = { MenuIcon(R.drawable.ic_more_incognito_24dp) },
             trailingIcon = { Switch(checked = state.isIncognito, onCheckedChange = null) },
             onClick = { actions.onIncognitoChange(!state.isIncognito) },
             modifier = Modifier.testTag(MORE_MENU_INCOGNITO_TAG),
         )
+        MenuDivider()
         MenuEntry(
             icon = R.drawable.ic_more_settings_24dp,
             title = R.string.more_settings,
@@ -59,6 +73,7 @@ fun MoreMenuItems(
                 actions.onStatisticsClick()
             },
         )
+        MenuDivider()
         MenuEntry(
             icon = R.drawable.ic_more_info_outline_24dp,
             title = R.string.more_about,
@@ -100,4 +115,13 @@ private fun MenuIcon(
     @DrawableRes icon: Int,
 ) {
     Icon(painter = painterResource(icon), contentDescription = null)
+}
+
+// A hairline between the groups of the menu: incognito, then settings and statistics, then about and help.
+@Composable
+private fun MenuDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 4.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
 }

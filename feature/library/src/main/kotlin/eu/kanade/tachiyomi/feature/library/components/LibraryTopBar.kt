@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -35,16 +36,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -108,9 +114,14 @@ internal fun LibraryTopBar(
     )
     // J2K keeps the actions on the toolbar row above the big title; they join the card once it floats alone.
     val isActionsInCard = !isLargeToolbar || isFloatingAlone
+    var isSearchActive by remember { mutableStateOf(false) }
+
+    SearchFold(isActive = isSearchActive, isLargeToolbar = isLargeToolbar, scrollBehavior = scrollBehavior)
+
     val searchRow = @Composable {
         SearchRow(
             search = search,
+            onActiveChange = { isActive -> isSearchActive = isActive },
             selectionBar = selectionBar,
             elevation = cardElevation,
             actions = if (isActionsInCard) actions else NoActions,
@@ -145,6 +156,7 @@ internal fun LibraryTopBar(
 @Composable
 private fun SearchRow(
     search: LibrarySearchBarState,
+    onActiveChange: (Boolean) -> Unit,
     selectionBar: (@Composable (Modifier) -> Unit)?,
     elevation: Dp,
     actions: @Composable RowScope.() -> Unit,
@@ -164,6 +176,7 @@ private fun SearchRow(
             } else {
                 LibrarySearchCard(
                     searchState = search,
+                    onActiveChange = onActiveChange,
                     elevation = elevation,
                     modifier = Modifier.weight(1f),
                     actions = actions,
@@ -249,9 +262,18 @@ private fun FocusOnRequest(
     }
 }
 
+private fun closeSearch(
+    field: TextFieldState,
+    focusManager: FocusManager,
+) {
+    field.clearText()
+    focusManager.clearFocus()
+}
+
 @Composable
 private fun LibrarySearchCard(
     searchState: LibrarySearchBarState,
+    onActiveChange: (Boolean) -> Unit,
     elevation: Dp,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
@@ -260,11 +282,10 @@ private fun LibrarySearchCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isActive = isFocused || searchState.field.text.isNotEmpty()
+
+    SideEffect { onActiveChange(isActive) }
     val focusRequester = remember { FocusRequester() }
-    val close = {
-        searchState.field.clearText()
-        focusManager.clearFocus()
-    }
+    val close = { closeSearch(searchState.field, focusManager) }
 
     FocusOnRequest(request = searchState.focusRequest, focusRequester = focusRequester)
 
@@ -359,8 +380,13 @@ private fun SearchField(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    // While typing the hint is plain and the category line steps aside, so the cursor has the field alone.
     val hint =
-        search.suggestion?.let { suggestion -> stringResource(R.string.library_search_suggestion_hint, suggestion) }
+        search.suggestion
+            ?.takeIf { !isFocused }
+            ?.let { suggestion -> stringResource(R.string.library_search_suggestion_hint, suggestion) }
             ?: stringResource(R.string.library_search_hint)
 
     BasicTextField(
@@ -384,7 +410,7 @@ private fun SearchField(
                             overflow = TextOverflow.Ellipsis,
                         )
 
-                        search.subtitle?.let { subtitle ->
+                        search.subtitle?.takeIf { !isFocused }?.let { subtitle ->
                             Text(
                                 text = subtitle,
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = SubtitleSize),
@@ -401,3 +427,39 @@ private fun SearchField(
         },
     )
 }
+
+// J2K folds the big title and the toolbar row while the search is active, and brings them back at the top.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchFold(
+    isActive: Boolean,
+    isLargeToolbar: Boolean,
+    scrollBehavior: TopAppBarScrollBehavior,
+) {
+    val foldSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+
+    LaunchedEffect(key1 = isActive, key2 = isLargeToolbar) {
+        val state = scrollBehavior.state
+        val target = searchFoldTarget(isActive = isActive, isLargeToolbar = isLargeToolbar, state = state)
+
+        if (target != null) {
+            animate(initialValue = state.heightOffset, targetValue = target, animationSpec = foldSpec) { value, _ ->
+                state.heightOffset = value
+            }
+        }
+    }
+}
+
+// Where the bar folds to: closed while searching, open again at the top, and left alone when scrolled.
+@OptIn(ExperimentalMaterial3Api::class)
+private fun searchFoldTarget(
+    isActive: Boolean,
+    isLargeToolbar: Boolean,
+    state: TopAppBarState,
+): Float? =
+    when {
+        !isLargeToolbar -> null
+        isActive -> state.heightOffsetLimit
+        state.contentOffset >= 0f -> 0f
+        else -> null
+    }

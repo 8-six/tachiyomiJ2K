@@ -100,6 +100,12 @@ internal fun LibraryCategoriesTab(
                         subtitle = stringResource(R.string.library_categories_dynamic_to_bottom_summary),
                     ),
                     SheetItem.Switch(
+                        label = stringResource(R.string.library_categories_show_all),
+                        isChecked = display.isAllCategoriesShown,
+                        onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
+                        subtitle = stringResource(R.string.library_categories_show_all_summary),
+                    ),
+                    SheetItem.Switch(
                         label = stringResource(R.string.library_categories_hide_update_button),
                         isChecked = display.isCategoryUpdateButtonHidden,
                         onCheckedChange = { isOn ->
@@ -129,6 +135,17 @@ internal fun LibraryCategoriesTab(
             onSelect = { index -> onDisplayChange(display.copy(hopperHiding = hidings[index])) },
         )
 
+        CategoryLinks(onEditCategories = onEditCategories, onGroupBy = onGroupBy)
+    }
+}
+
+// The two ways out of the categories group: to the category editor and to the grouping sheet.
+@Composable
+private fun CategoryLinks(
+    onEditCategories: () -> Unit,
+    onGroupBy: () -> Unit,
+) {
+    Column {
         TextButton(
             onClick = onEditCategories,
             modifier = Modifier.padding(horizontal = DisplaySheetEdge - 12.dp),

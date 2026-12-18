@@ -44,6 +44,10 @@ internal class LibraryPreferencesAdapter(
                 isCompactGridAuthors = library.compactGridAuthors().get(),
                 isCategoryItemCountShown = library.categoryNumberOfItems().get(),
                 isCategoryUpdateButtonHidden = library.hideCategoryUpdateButton().get(),
+                isLayoutPerCategory = library.layoutPerCategory().get(),
+                isAllCategoriesShown = preferences.showAllCategories().get(),
+                hopperGravity = preferences.hopperGravity().get(),
+                categoryLayouts = decodeCategoryLayouts(library.categoryLayouts().get()),
                 isSourceBadgeShown = library.sourceBadge().get(),
                 isShowingEmptyCategoriesWhileFiltering = library.showEmptyCategoriesWhileFiltering().get(),
                 isShowingSearchSuggestions = library.showLibrarySearchSuggestions().get(),
@@ -105,6 +109,9 @@ internal class LibraryPreferencesAdapter(
             preferences.unreadBadgeType(),
             preferences.categoryNumberOfItems(),
             preferences.hideCategoryUpdateButton(),
+            preferences.layoutPerCategory(),
+            preferences.showAllCategories(),
+            preferences.categoryLayouts(),
             preferences.showEmptyCategoriesWhileFiltering(),
             preferences.showLibrarySearchSuggestions(),
             preferences.librarySearchSuggestion(),
@@ -127,6 +134,7 @@ internal class LibraryPreferencesAdapter(
             preferences.hideHopper(),
             preferences.autohideHopper(),
             preferences.hopperLongPressAction(),
+            preferences.hopperGravity(),
         ).map { preference -> preference.changes().map { } }
 
     fun lastUsedCategoryOrder(kind: MediaKind): Int = lastCategoryPreference(kind).get()
@@ -199,6 +207,9 @@ internal class LibraryPreferencesAdapter(
         library.compactGridAuthors().set(settings.isCompactGridAuthors)
         library.categoryNumberOfItems().set(settings.isCategoryItemCountShown)
         library.hideCategoryUpdateButton().set(settings.isCategoryUpdateButtonHidden)
+        library.layoutPerCategory().set(settings.isLayoutPerCategory)
+        preferences.showAllCategories().set(settings.isAllCategoriesShown)
+        library.categoryLayouts().set(encodeCategoryLayouts(settings.categoryLayouts))
         library.sourceBadge().set(settings.isSourceBadgeShown)
         library.showEmptyCategoriesWhileFiltering().set(settings.isShowingEmptyCategoriesWhileFiltering)
         library.showLibrarySearchSuggestions().set(settings.isShowingSearchSuggestions)
@@ -206,6 +217,7 @@ internal class LibraryPreferencesAdapter(
         preferences.hideHopper().set(settings.hopperHiding == HopperHiding.ALWAYS)
         preferences.autohideHopper().set(settings.hopperHiding == HopperHiding.WHILE_SCROLLING)
         preferences.hopperLongPressAction().set(settings.hopperLongPress.ordinal)
+        preferences.hopperGravity().set(settings.hopperGravity)
     }
 
     // J2K stores it as two flags: hidden for good wins, then hidden while scrolling, else never hidden.

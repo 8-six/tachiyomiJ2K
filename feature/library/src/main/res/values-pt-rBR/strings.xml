@@ -127,6 +127,11 @@
     <string name="library_badge_item_count">Mostrar o número de itens</string>
     <string name="library_categories_dynamic_to_bottom">Dinâmicas recolhidas no final</string>
     <string name="library_categories_dynamic_to_bottom_summary">Ao agrupar a biblioteca por fontes, estados etc.</string>
+    <string name="library_display_layout_per_category">Aparência por categoria</string>
+    <string name="library_display_layout_per_category_summary">Cada categoria guarda a sua própria aparência.</string>
+    <string name="library_display_layout_for">Aparência de</string>
+    <string name="library_categories_show_all">Mostrar todas as categorias</string>
+    <string name="library_categories_show_all_summary">Desligado mostra uma categoria por vez. Escolha pelo seletor de categorias.</string>
     <string name="library_categories_hide_update_button">Ocultar o botão de atualizar categoria</string>
     <string name="library_categories_empty_while_filtering">Mostrar categorias vazias enquanto filtra</string>
     <string name="library_sort_by">Ordenar por</string>

@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.UNCATEGORIZED_CATEGORY_ID
 import eu.kanade.tachiyomi.feature.library.state.collapseEvent
 import eu.kanade.tachiyomi.feature.library.state.isUpdatedBy
+import eu.kanade.tachiyomi.feature.library.state.layoutFor
 
 const val LIBRARY_GRID_TAG = "library_grid"
 
@@ -167,20 +168,7 @@ private class LibraryGridItems(
                             placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
                         )
 
-                    LibraryListItem(
-                        entry = entry,
-                        onClick = { click(entry.key) },
-                        onLongClick = { longClick(entry.key) },
-                        isOutlined = display.isOutlineOnCovers,
-                        isSelected = entry.key in model.selectedKeys,
-                        modifier =
-                            placed.libraryDraggedItem(
-                                state = reorder,
-                                itemKey = itemKey,
-                                shape = RectangleShape,
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ),
-                    )
+                    ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
                 }
             }
         }
@@ -199,23 +187,27 @@ private class LibraryGridItems(
             }
 
             if (!section.isCollapsed) {
+                val layout = display.layoutFor(sectionId)
+
                 scope.items(
                     items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
                     key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
-                    contentType = { display.layout },
+                    span = { GridItemSpan(if (layout == LibraryLayout.LIST) maxLineSpan else 1) },
+                    contentType = { layout },
                 ) { entry ->
                     val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
+                    val placed =
+                        Modifier.animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            fadeOutSpec = motion.defaultEffectsSpec(),
+                            placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                        )
 
-                    GridEntry(
-                        entry = entry,
-                        itemKey = itemKey,
-                        modifier =
-                            Modifier.animateItem(
-                                fadeInSpec = motion.defaultEffectsSpec(),
-                                fadeOutSpec = motion.defaultEffectsSpec(),
-                                placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
-                            ),
-                    )
+                    if (layout == LibraryLayout.LIST) {
+                        ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
+                    } else {
+                        GridEntry(entry = entry, itemKey = itemKey, layout = layout, modifier = placed)
+                    }
                 }
             }
         }
@@ -294,16 +286,39 @@ private class LibraryGridItems(
         }
 
     @Composable
+    private fun ListEntry(
+        entry: LibraryEntryItem,
+        itemKey: String,
+        modifier: Modifier = Modifier,
+    ) {
+        LibraryListItem(
+            entry = entry,
+            onClick = { click(entry.key) },
+            onLongClick = { longClick(entry.key) },
+            isOutlined = display.isOutlineOnCovers,
+            isSelected = entry.key in model.selectedKeys,
+            modifier =
+                modifier.libraryDraggedItem(
+                    state = reorder,
+                    itemKey = itemKey,
+                    shape = RectangleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+        )
+    }
+
+    @Composable
     private fun GridEntry(
         entry: LibraryEntryItem,
         itemKey: String,
         modifier: Modifier = Modifier,
+        layout: LibraryLayout = display.layout,
     ) {
         val ratio = entry.id?.let(model.coverRatios::get)
 
         LibraryGridItem(
             entry = entry,
-            layout = display.layout,
+            layout = layout,
             onClick = { click(entry.key) },
             onLongClick = { longClick(entry.key) },
             modifier =
@@ -333,7 +348,7 @@ private class LibraryGridItems(
     }
 }
 
-private fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
+internal fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
 
 private fun headerKey(sectionId: String): String = "h:$sectionId"
 

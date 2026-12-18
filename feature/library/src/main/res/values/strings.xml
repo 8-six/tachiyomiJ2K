@@ -122,6 +122,11 @@
     <string name="library_badge_item_count">Show number of items</string>
     <string name="library_categories_dynamic_to_bottom">Collapsed dynamic categories last</string>
     <string name="library_categories_dynamic_to_bottom_summary">When grouping library by sources, status, etc.</string>
+    <string name="library_display_layout_per_category">Layout per category</string>
+    <string name="library_display_layout_per_category_summary">Each category keeps its own layout.</string>
+    <string name="library_display_layout_for">Layout for</string>
+    <string name="library_categories_show_all">Show all categories</string>
+    <string name="library_categories_show_all_summary">Off shows one category at a time. Pick it with the category selector.</string>
     <string name="library_categories_hide_update_button">Hide the category refresh button</string>
     <string name="library_categories_empty_while_filtering">Show empty categories while filtering</string>
     <string name="library_sort_by">Sort by</string>

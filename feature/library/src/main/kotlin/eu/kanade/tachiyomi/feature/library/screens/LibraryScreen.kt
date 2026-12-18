@@ -13,19 +13,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarScrollBehavior
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -48,21 +46,16 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
-import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryHopper
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
-import eu.kanade.tachiyomi.feature.library.components.LibraryHopperSections
 import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
 import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
 import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
-import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
-import eu.kanade.tachiyomi.feature.library.components.headerIndexes
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
 import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
-import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
@@ -76,7 +69,6 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.launch
 
 // The system picker does not know the .tachibk type, so every file is offered.
 private val BACKUP_MIME_TYPES = arrayOf("*/*")
@@ -153,8 +145,9 @@ fun LibraryContent(
     val hopperScroll = libraryHopperScrollBehavior()
     val scroller = rememberLibraryScroller()
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
-    val model = rememberLibraryGridModel(state)
-    val sections = rememberHopperSections(model = model, scroller = scroller, hasEntries = state.hasEntries)
+    val hopperState = rememberLibraryHopperState(state = state, scroller = scroller)
+    val model = hopperState.model
+    val sections = hopperState.sections
     val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
     var searchRequest by remember { mutableIntStateOf(0) }
     val sortSheet = rememberLibrarySortSheetTarget()
@@ -189,22 +182,28 @@ fun LibraryContent(
             )
         },
         snackbarHost = { SnackbarHost(moves.host) },
+        floatingActionButtonPosition =
+            when (state.display.hopperGravity) {
+                0 -> FabPosition.Start
+                1 -> FabPosition.Center
+                else -> FabPosition.End
+            },
         floatingActionButton = {
-            hopper?.takeIf { drawer == LibraryDrawerStage.HIDDEN }?.let { sections ->
-                LibraryHopperSlot(
-                    sections = sections,
-                    scroller = scroller,
-                    scrollBehavior = hopperScroll,
-                    onLongPress =
-                        libraryHopperLongPress(
-                            state = state,
-                            onEvent = onEvent,
-                            onSheetChange = { sheet -> shownSheet = sheet },
-                            onSearch = { searchRequest++ },
-                            onEntryClick = onEntryClick,
-                        ),
-                )
-            }
+            LibraryHopperFab(
+                hopper = hopper,
+                isVisible = drawer == LibraryDrawerStage.HIDDEN,
+                scroller = scroller,
+                scrollBehavior = hopperScroll,
+                onSelectSingle = hopperState.onSelectSingle,
+                onLongPress =
+                    libraryHopperLongPress(
+                        state = state,
+                        onEvent = onEvent,
+                        onSheetChange = { sheet -> shownSheet = sheet },
+                        onSearch = { searchRequest++ },
+                        onEntryClick = onEntryClick,
+                    ),
+            )
         },
     ) { padding ->
         LibraryScreenBody(
@@ -299,69 +298,6 @@ private fun rememberLibrarySearchField(
     return field
 }
 
-@Composable
-private fun rememberHopperSections(
-    model: LibraryGridModel,
-    scroller: LibraryScroller,
-    hasEntries: Boolean,
-): LibraryHopperSections? {
-    val headerIndexes = remember(model) { model.headerIndexes() }
-    val sectionTitles = model.sections.map { section -> librarySectionTitle(section.key, section.title) }
-    val currentSection by remember(headerIndexes, scroller) {
-        derivedStateOf { currentSectionPosition(headerIndexes, scroller.firstVisibleItemIndex) }
-    }
-
-    return LibraryHopperSections(
-        titles = sectionTitles,
-        headerIndexes = headerIndexes,
-        current = currentSection,
-    ).takeIf { hasEntries && headerIndexes.size > 1 }
-}
-
-@Composable
-private fun rememberLibraryGridModel(state: LibraryUiState): LibraryGridModel =
-    remember(
-        state.sections,
-        state.display,
-        state.coverRatios,
-        state.grouping,
-        state.isFilterActive,
-        state.selectedKeys,
-        state.runningUpdate,
-    ) {
-        LibraryGridModel(
-            sections = state.sections,
-            display = state.display,
-            coverRatios = state.coverRatios,
-            isHeaderShown = state.isSectionHeaderShown(),
-            isReorderable = state.grouping == LibraryGrouping.CATEGORY && !state.isFilterActive,
-            selectedKeys = state.selectedKeys,
-            runningUpdate = state.runningUpdate,
-        )
-    }
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun LibraryHopperSlot(
-    sections: LibraryHopperSections,
-    scroller: LibraryScroller,
-    scrollBehavior: FloatingToolbarScrollBehavior,
-    onLongPress: () -> Unit,
-) {
-    val coroutineScope = rememberCoroutineScope()
-
-    LibraryCategoryHopper(
-        sections = sections,
-        onJump = { position ->
-            sections.headerIndexes.getOrNull(position)?.let { index ->
-                coroutineScope.launch { scroller.scrollTo(index) }
-            }
-        },
-        scrollBehavior = scrollBehavior,
-        onLongPress = onLongPress,
-    )
-}
-
 private fun MediaKind.libraryTitle(): Int =
     when (this) {
         MediaKind.MANGA -> R.string.library_title
@@ -440,7 +376,7 @@ internal fun LibraryBody(
     }
 }
 
-private fun LibraryUiState.isSectionHeaderShown(): Boolean {
+internal fun LibraryUiState.isSectionHeaderShown(): Boolean {
     // J2K hides the header when the library is one ungrouped list with nothing to fold.
     val isSingleUngroupedList =
         grouping == LibraryGrouping.UNGROUPED && sections.singleOrNull()?.key == LibraryGroupKey.All

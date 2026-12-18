@@ -105,6 +105,12 @@ interface LibraryPreferences {
 
     fun hideStartReadingButton(): Preference<Boolean>
 
+    /** Tachi only: each category keeps its own layout. Off by default. */
+    fun layoutPerCategory(): Preference<Boolean>
+
+    /** Tachi only: the layout of each category, one `key<TAB>layout` line per category. */
+    fun categoryLayouts(): Preference<String>
+
     /** Tachi only: hides the refresh button on each category header. On by default. */
     fun hideCategoryUpdateButton(): Preference<Boolean>
 

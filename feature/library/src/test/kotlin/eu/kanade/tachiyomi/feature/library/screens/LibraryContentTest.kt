@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -251,7 +252,7 @@ class LibraryContentTest {
         composeRule.onAllNodesWithText("Default").onLast().performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription("Next category").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Previous category").assertIsEnabled()
     }
 
     @Test

@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 
 const val LIBRARY_DISPLAY_SHEET_TAG = "library_display_sheet"
@@ -33,10 +34,11 @@ private val SheetTopMargin = 72.dp
 internal data class LibraryDisplaySheetState(
     val display: LibraryDisplaySettings,
     val badges: LibraryBadgeSettings,
+    val sections: List<LibrarySection> = emptyList(),
 )
 
 internal fun LibraryUiState.displaySheetState(): LibraryDisplaySheetState =
-    LibraryDisplaySheetState(display = display, badges = badgeSettings)
+    LibraryDisplaySheetState(display = display, badges = badgeSettings, sections = sections)
 
 /** The J2K `Display options`, as one sheet with a group each for the display, the badges and the categories. */
 @Suppress("LongParameterList") // The three settings groups and their callbacks are separate inputs.
@@ -94,7 +96,11 @@ internal fun LibraryDisplaySheetContent(
                 .padding(bottom = SheetBottom)
                 .testTag(LIBRARY_DISPLAY_SHEET_TAG),
     ) {
-        LibraryDisplayTab(display = state.display, onDisplayChange = onDisplayChange)
+        LibraryDisplayTab(
+            display = state.display,
+            onDisplayChange = onDisplayChange,
+            sections = state.sections,
+        )
         LibraryBadgesTab(state = state, onDisplayChange = onDisplayChange, onBadgesChange = onBadgesChange)
         LibraryCategoriesTab(
             display = state.display,

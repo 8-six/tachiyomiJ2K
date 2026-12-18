@@ -15,17 +15,18 @@ import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,13 +41,11 @@ import eu.kanade.tachiyomi.feature.library.R
 @Composable
 internal fun LibraryCategoryHopper(
     sections: LibraryHopperSections,
-    onJump: (Int) -> Unit,
+    actions: LibraryHopperActions,
     modifier: Modifier = Modifier,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
-    onLongPress: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
-    val current = sections.current
 
     HorizontalFloatingToolbar(
         expanded = true,
@@ -60,17 +59,57 @@ internal fun LibraryCategoryHopper(
             ),
         scrollBehavior = scrollBehavior,
     ) {
-        IconButton(onClick = { onJump(current - 1) }, enabled = current > 0) {
-            Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.library_previous_category))
-        }
+        HopperButton(
+            icon = Icons.Default.KeyboardArrowUp,
+            description = stringResource(R.string.library_previous_category),
+            isEnabled = sections.isPreviousEnabled,
+            onClick = actions.onPrevious,
+            onLongClick = actions.onPreviousLongPress,
+        )
 
-        CategoryMenu(sections = sections, onJump = onJump, onLongPress = onLongPress)
+        CategoryMenu(sections = sections, onJump = actions.onJump, onLongPress = actions.onCenterLongPress)
 
-        IconButton(onClick = { onJump(current + 1) }, enabled = current < sections.titles.lastIndex) {
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.library_next_category))
-        }
+        HopperButton(
+            icon = Icons.Default.KeyboardArrowDown,
+            description = stringResource(R.string.library_next_category),
+            isEnabled = sections.isNextEnabled,
+            onClick = actions.onNext,
+            onLongClick = actions.onNextLongPress,
+        )
     }
 }
+
+// A tap steps one category; a long press goes to the very start or end, as in J2K.
+@Composable
+private fun HopperButton(
+    icon: ImageVector,
+    description: String,
+    isEnabled: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Box(
+        modifier =
+            Modifier
+                .size(TachiTokens.TouchTarget)
+                .clip(CircleShape)
+                .combinedClickable(
+                    enabled = isEnabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = LocalContentColor.current.copy(alpha = if (isEnabled) 1f else DISABLED_ALPHA),
+        )
+    }
+}
+
+private const val DISABLED_ALPHA = 0.38f
 
 @Composable
 private fun CategoryMenu(
@@ -78,7 +117,7 @@ private fun CategoryMenu(
     onJump: (Int) -> Unit,
     onLongPress: () -> Unit,
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by remember { mutableStateOf(false) }
 
     Box {
         // A tap lists the categories; a long press runs the action chosen in the display options.

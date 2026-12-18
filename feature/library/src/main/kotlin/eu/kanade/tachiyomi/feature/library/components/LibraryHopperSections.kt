@@ -11,4 +11,6 @@ internal data class LibraryHopperSections(
     val titles: List<String>,
     val headerIndexes: List<Int>,
     val current: Int,
+    val isPreviousEnabled: Boolean = current > 0,
+    val isNextEnabled: Boolean = current < titles.lastIndex,
 )

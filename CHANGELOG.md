@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library can keep one layout per category, shows one category at a time when "Show all categories"
+  is off, and places the category selector by `hopper_gravity`. The selector's arrows follow what the list
+  can still scroll, with a long press to the start or the end. The search folds the big title while it is
+  active, and the overflow menu has groups, a summary for incognito and an icon on the backup import.
 - The library hides the category refresh button by default, with a switch in the display options. The
   second tap on the Library icon opens the display options, which now hold the grouping. The filter
   drawer moves with J2K's sheet timings.

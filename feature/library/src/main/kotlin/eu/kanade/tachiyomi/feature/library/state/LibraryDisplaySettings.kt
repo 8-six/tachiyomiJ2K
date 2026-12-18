@@ -12,6 +12,11 @@ data class LibraryDisplaySettings(
     val isCompactGridAuthors: Boolean = false,
     val isCategoryItemCountShown: Boolean = false,
     val isCategoryUpdateButtonHidden: Boolean = true,
+    // Tachi only: with this on each category keeps its own layout, found by its section id.
+    val isLayoutPerCategory: Boolean = false,
+    // J2K's "Show all categories": off shows one category at a time, picked with the category selector.
+    val isAllCategoriesShown: Boolean = true,
+    val categoryLayouts: Map<String, LibraryLayout> = emptyMap(),
     val isSourceBadgeShown: Boolean = false,
     val isShowingEmptyCategoriesWhileFiltering: Boolean = false,
     val isShowingSearchSuggestions: Boolean = false,
@@ -21,4 +26,10 @@ data class LibraryDisplaySettings(
     // J2K's "Hide category selector" and what a long press on it does.
     val hopperHiding: HopperHiding = HopperHiding.WHILE_SCROLLING,
     val hopperLongPress: HopperLongPress = HopperLongPress.SEARCH,
+    // J2K's `hopper_gravity`: 0 start, 1 center, 2 end.
+    val hopperGravity: Int = 1,
 )
+
+/** The layout [sectionId] is drawn with: its own when each category keeps one, else the shared layout. */
+fun LibraryDisplaySettings.layoutFor(sectionId: String): LibraryLayout =
+    if (isLayoutPerCategory) categoryLayouts[sectionId] ?: layout else layout

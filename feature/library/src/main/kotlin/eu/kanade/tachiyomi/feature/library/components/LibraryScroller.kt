@@ -86,6 +86,30 @@ internal class LibraryScroller(
                 LibraryScrollKind.STAGGERED -> staggered.layoutInfo.viewportSize.height
             }
 
+    val isBackwardScrollable: Boolean
+        get() =
+            when (kind) {
+                LibraryScrollKind.LIST -> list.canScrollBackward
+                LibraryScrollKind.GRID -> grid.canScrollBackward
+                LibraryScrollKind.STAGGERED -> staggered.canScrollBackward
+            }
+
+    val isForwardScrollable: Boolean
+        get() =
+            when (kind) {
+                LibraryScrollKind.LIST -> list.canScrollForward
+                LibraryScrollKind.GRID -> grid.canScrollForward
+                LibraryScrollKind.STAGGERED -> staggered.canScrollForward
+            }
+
+    val lastIndex: Int
+        get() =
+            when (kind) {
+                LibraryScrollKind.LIST -> list.layoutInfo.totalItemsCount
+                LibraryScrollKind.GRID -> grid.layoutInfo.totalItemsCount
+                LibraryScrollKind.STAGGERED -> staggered.layoutInfo.totalItemsCount
+            } - 1
+
     suspend fun scrollBy(pixels: Float) {
         when (kind) {
             LibraryScrollKind.LIST -> list.scrollBy(pixels)
@@ -117,8 +141,13 @@ internal fun rememberLibraryScroller(): LibraryScroller {
 
 internal fun LibraryGridModel.scrollKind(): LibraryScrollKind =
     when {
+        // Each category keeps its own layout, so one grid holds them all: a list category spans the row.
+        display.isLayoutPerCategory -> LibraryScrollKind.GRID
+
         display.layout == LibraryLayout.LIST -> LibraryScrollKind.LIST
+
         display.isStaggeredGrid && !display.isUniformGrid -> LibraryScrollKind.STAGGERED
+
         else -> LibraryScrollKind.GRID
     }
 

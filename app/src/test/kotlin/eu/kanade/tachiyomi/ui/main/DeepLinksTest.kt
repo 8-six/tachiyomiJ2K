@@ -1,0 +1,89 @@
+package eu.kanade.tachiyomi.ui.main
+
+import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
+import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
+import eu.kanade.tachiyomi.ui.navigation.EntryRoute
+import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
+import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
+import eu.kanade.tachiyomi.ui.navigation.SourceRoute
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class DeepLinksTest {
+    @Test
+    fun `j2k tab shortcuts open their tab with nothing above it`() {
+        assertEquals(MainRequest(MainDestination.LIBRARY), requestFor(DeepLinkIntent(SHORTCUT_LIBRARY)))
+        assertEquals(MainRequest(MainDestination.RECENTS_GROUPED), requestFor(DeepLinkIntent(SHORTCUT_RECENTS)))
+        assertEquals(MainRequest(MainDestination.UPDATES), requestFor(DeepLinkIntent(SHORTCUT_RECENTLY_UPDATED)))
+        assertEquals(MainRequest(MainDestination.UPDATES), requestFor(DeepLinkIntent(ACTION_OPEN_UPDATES)))
+        assertEquals(MainRequest(MainDestination.HISTORY), requestFor(DeepLinkIntent(SHORTCUT_RECENTLY_READ)))
+        assertEquals(MainRequest(MainDestination.BROWSE), requestFor(DeepLinkIntent(SHORTCUT_BROWSE)))
+    }
+
+    @Test
+    fun `downloads and extensions open above their tab`() {
+        assertEquals(
+            MainRequest(MainDestination.RECENTS_GROUPED, listOf(DownloadsRoute)),
+            requestFor(DeepLinkIntent(SHORTCUT_DOWNLOADS)),
+        )
+        assertEquals(
+            MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute)),
+            requestFor(DeepLinkIntent(SHORTCUT_EXTENSIONS)),
+        )
+    }
+
+    @Test
+    fun `a work shortcut opens its details over the library and needs both source and path`() {
+        val intent = DeepLinkIntent(SHORTCUT_MANGA_BACK, sourceId = 7L, entryPath = "/manga/1")
+
+        assertEquals(
+            MainRequest(MainDestination.LIBRARY, listOf(EntryRoute(sourceId = 7L, path = "/manga/1"))),
+            requestFor(intent),
+        )
+        assertNull(requestFor(DeepLinkIntent(SHORTCUT_MANGA, sourceId = 7L)))
+        assertNull(requestFor(DeepLinkIntent(SHORTCUT_MANGA, sourceId = 7L, entryPath = " ")))
+        assertNull(requestFor(DeepLinkIntent(SHORTCUT_MANGA, entryPath = "/manga/1")))
+    }
+
+    @Test
+    fun `a source shortcut takes its name from the intent or the registry and can search`() {
+        assertEquals(
+            MainRequest(MainDestination.BROWSE, listOf(SourceRoute(sourceId = 3L, name = "Kept"))),
+            requestFor(DeepLinkIntent(SHORTCUT_SOURCE, sourceId = 3L, sourceName = "Kept")) { "Registry" },
+        )
+        assertEquals(
+            MainRequest(
+                MainDestination.BROWSE,
+                listOf(
+                    SourceRoute(
+                        sourceId = 3L,
+                        name = "Registry",
+                        search = SearchHistoryEntry(id = 0, query = "one", sourceId = 3L, name = "Registry"),
+                    ),
+                ),
+            ),
+            requestFor(DeepLinkIntent(SHORTCUT_SOURCE, query = "one", sourceId = 3L)) { "Registry" },
+        )
+        assertNull(requestFor(DeepLinkIntent(SHORTCUT_SOURCE, sourceId = 3L)))
+        assertNull(requestFor(DeepLinkIntent(SHORTCUT_SOURCE)))
+    }
+
+    @Test
+    fun `search actions open global search with the trimmed query`() {
+        val expected = MainRequest(MainDestination.BROWSE, listOf(GlobalSearchRoute("one piece")))
+
+        assertEquals(expected, requestFor(DeepLinkIntent(INTENT_SEARCH, query = " one piece ")))
+        assertEquals(expected, requestFor(DeepLinkIntent("android.intent.action.SEARCH", query = "one piece")))
+        assertEquals(expected, requestFor(DeepLinkIntent("android.intent.action.SEND", query = "one piece")))
+        assertEquals(expected, requestFor(DeepLinkIntent(GOOGLE_SEARCH_ACTION, query = "one piece")))
+        assertNull(requestFor(DeepLinkIntent(INTENT_SEARCH, query = "  ")))
+        assertNull(requestFor(DeepLinkIntent("android.intent.action.SEARCH")))
+    }
+
+    @Test
+    fun `an intent that names no screen opens nothing`() {
+        assertNull(requestFor(DeepLinkIntent("android.intent.action.MAIN")))
+        assertNull(requestFor(DeepLinkIntent(null)))
+    }
+}

@@ -36,6 +36,9 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
 
         // Collected for the whole life of the activity so the flag is set before the recents thumbnail is taken.
+        // J2K refreshes the launcher shortcuts each time the app opens.
+        lifecycleScope.launch { graph.appShortcuts.update() }
+
         lifecycleScope.launch {
             appLock.secureScreenState.collect { isSecure -> window.setSecure(isSecure) }
         }
@@ -77,6 +80,9 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun handleIntent(intent: Intent) {
-        destinationForAction(intent.action)?.let(destinationRequests::request)
+        val registry = (application as App).graph.sourceRegistry
+
+        requestFor(intent.toDeepLinkIntent()) { sourceId -> registry.get(sourceId)?.name }
+            ?.let(destinationRequests::request)
     }
 }

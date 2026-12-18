@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.ui.main.MainBackDecision
 import eu.kanade.tachiyomi.ui.main.MainContent
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
+import eu.kanade.tachiyomi.ui.main.MainRequest
 import eu.kanade.tachiyomi.ui.main.MainUiState
 import eu.kanade.tachiyomi.ui.main.backDecision
 import eu.kanade.tachiyomi.ui.main.destinationOf
@@ -64,7 +65,7 @@ fun TachiNavDisplay(
     modifier: Modifier = Modifier,
     onImportLegacy: () -> Unit = {},
     libraryReloadEvents: Flow<Unit> = emptyFlow(),
-    destinationRequests: Flow<MainDestination> = emptyFlow(),
+    destinationRequests: Flow<MainRequest> = emptyFlow(),
 ) {
     val context = LocalContext.current
     val startRoute =
@@ -99,7 +100,7 @@ fun TachiNavDisplay(
         )
     }
 
-    DestinationRequestsEffect(requests = destinationRequests, onDestinationSelect = handleDestinationSelect)
+    DestinationRequestsEffect(requests = destinationRequests) { request -> backStack.open(request, currentDestination) }
 
     BackHandler(enabled = backStack.size == 1, onBack = handleBack)
 

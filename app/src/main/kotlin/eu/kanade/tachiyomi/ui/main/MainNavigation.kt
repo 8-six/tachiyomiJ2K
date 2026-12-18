@@ -19,8 +19,7 @@ private const val STARTING_TAB_BROWSE = -3
 /** The intent action that opens the Updates tab, as the library update notifications do. */
 const val ACTION_OPEN_UPDATES = "eu.kanade.tachiyomi.action.OPEN_UPDATES"
 
-fun destinationForAction(action: String?): MainDestination? =
-    if (action == ACTION_OPEN_UPDATES) MainDestination.UPDATES else null
+fun destinationForAction(action: String?): MainDestination? = requestFor(DeepLinkIntent(action))?.destination
 
 fun destinationOf(route: NavKey?): MainDestination? =
     when (route) {

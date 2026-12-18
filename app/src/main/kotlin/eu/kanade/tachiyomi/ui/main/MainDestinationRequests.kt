@@ -9,27 +9,27 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-/** Tabs an intent asks for, such as a notification that opens Updates. Each request is shown once. */
+/** Screens an intent asks for, such as a notification that opens Updates. Each request is shown once. */
 @Stable
 class MainDestinationRequests {
-    private val channel = Channel<MainDestination>(Channel.CONFLATED)
+    private val channel = Channel<MainRequest>(Channel.CONFLATED)
 
-    val requests: Flow<MainDestination> = channel.receiveAsFlow()
+    val requests: Flow<MainRequest> = channel.receiveAsFlow()
 
-    fun request(destination: MainDestination) {
-        channel.trySend(destination)
+    fun request(request: MainRequest) {
+        channel.trySend(request)
     }
 }
 
-// A notification can ask for a tab while the screen is up; the latest selector sees the current back stack.
+// A notification can ask for a screen while the app is up; the latest handler sees the current back stack.
 @Composable
 internal fun DestinationRequestsEffect(
-    requests: Flow<MainDestination>,
-    onDestinationSelect: (MainDestination) -> Unit,
+    requests: Flow<MainRequest>,
+    onRequest: (MainRequest) -> Unit,
 ) {
-    val latestOnDestinationSelect by rememberUpdatedState(onDestinationSelect)
+    val latestOnRequest by rememberUpdatedState(onRequest)
 
     LaunchedEffect(requests) {
-        requests.collect { destination -> latestOnDestinationSelect(destination) }
+        requests.collect { request -> latestOnRequest(request) }
     }
 }

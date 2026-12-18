@@ -36,6 +36,14 @@ All notable changes to Tachi are recorded here. The format follows
   pages toggle on Android 14 and newer.
 - Tracker details: Settings > Tracking opens J2K's tracker details screen (syncing, cover, tags and
   titles), stored under J2K's keys.
+- Manga reader auto-scroll: long strips scroll on their own and paged modes turn pages on a timer.
+  It starts from the top bar and stops on a touch, a key, leaving the reader, the end of the last
+  chapter or an optional time limit, using J2K's settings.
+- Optional flash on page change in the manga reader, which reduces ghosting on e-ink screens, with
+  its duration, how often it flashes and its colour.
+- Settings > Library: J2K's options for categories (default category, subcategories, a link to Edit
+  categories) and global updates (frequency, device restrictions, titles to skip, categories to
+  include or exclude, cover refresh), all searchable and resettable.
 - Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
   from the details screen or the library, linked trackers get the new chapter count when it is
   higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
@@ -746,6 +754,9 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- The novel reader can draw chapter formatting, illustrations, footnotes, ruby, tables and links
+  (with Coil 3 for images). It stays off until the app hands it parsed chapters.
 
 - Each work in a batch migration is applied in its own transaction, so one failure does not stop the
   others. Split and cropped manga pages draw a region of the decoded bitmap instead of keeping a

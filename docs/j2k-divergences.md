@@ -2667,6 +2667,30 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: the same shared screen; relevance is a list of 10% steps.
 - **Risk**: none; the stored value keeps J2K's range.
 
+### D-190 Manga reader auto-scroll controls
+
+- **J2K**: any touch stops auto-scroll, its settings open in a dialog from the menu, and the end of
+  a long strip moves through the viewer.
+- **Tachi**: only a touch on the page stops it, the settings are a section of the reader sheet, the
+  end of a long strip opens the next chapter after the flip interval, and a message shows only when
+  it stops by itself.
+- **Risk**: low; the end-of-strip step is not checked on a device yet.
+
+### D-191 Novel reader rich blocks
+
+- **J2K**: draws images at their size, gives large images a page, and lays out vertical text.
+- **Tachi**: images use a fixed 1:1.4 shape, vertical writing falls back to horizontal, ruby sits in
+  the line gap, tables are tab-separated text, and anchors to chapters not loaded are ignored.
+- **Risk**: vertical Japanese and Chinese books read horizontally until R5b.
+
+### D-192 Library settings rows
+
+- **J2K**: Library settings have Display options and Find duplicates rows, webhooks, and ask for
+  notification permission when updates turn on.
+- **Tachi**: those rows are left out (no route yet), manga and novel categories share one list with
+  a "(Novels)" suffix, and no permission prompt is shown.
+- **Risk**: update notifications may be missed if the permission was never granted.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

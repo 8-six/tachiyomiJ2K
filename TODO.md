@@ -28,65 +28,67 @@ tarefas antigas continuam no apêndice, como referência.
 - **Contagem para o owner:** unidades prontas sobre o total (tabela abaixo). As 18 tarefas antigas
   verificadas e as partes antigas já prontas contam como unidades feitas.
 
-## Feito (36 unidades)
+## Feito (39 unidades)
 
-| Unidade | O que cobre                                                                               | Estado          |
-| ------- | ----------------------------------------------------------------------------------------- | --------------- |
-| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual      | verificado      |
-| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização      | verificado (CI) |
-| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                      | verificado      |
-| C6      | Downloads: fila persistente, worker, políticas, notificações                              | verificado      |
-| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                                 | verificado      |
-| C7      | Tela da fila de downloads e armazenamento                                                 | pronto          |
-| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                                 | pronto          |
-| D2      | Navegar dentro da fonte e filtros                                                         | pronto          |
-| D3      | Busca global                                                                              | pronto          |
-| D4      | Extensões, plugins LNReader, detalhes e repositórios                                      | pronto          |
-| D5      | Modo Shizuku de instalação e seletor                                                      | pronto          |
-| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                      | pronto          |
-| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                                | pronto          |
-| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                       | pronto          |
-| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                   | pronto          |
-| S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                      | pronto          |
-| T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                      | pronto          |
-| N1      | Migração por obra e em lote, com flags, confirmação e relatório                           | pronto          |
-| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado | pronto          |
-| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos   | pronto          |
-| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                              | pronto          |
-| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR              | pronto          |
-| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)               | pronto          |
+| Unidade | O que cobre                                                                                          | Estado                   |
+| ------- | ---------------------------------------------------------------------------------------------------- | ------------------------ |
+| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual                 | verificado               |
+| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização                 | verificado (CI)          |
+| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                                 | verificado               |
+| C6      | Downloads: fila persistente, worker, políticas, notificações                                         | verificado               |
+| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                                            | verificado               |
+| C7      | Tela da fila de downloads e armazenamento                                                            | pronto                   |
+| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                                            | pronto                   |
+| D2      | Navegar dentro da fonte e filtros                                                                    | pronto                   |
+| D3      | Busca global                                                                                         | pronto                   |
+| D4      | Extensões, plugins LNReader, detalhes e repositórios                                                 | pronto                   |
+| D5      | Modo Shizuku de instalação e seletor                                                                 | pronto                   |
+| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                                 | pronto                   |
+| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                                           | pronto                   |
+| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                                  | pronto                   |
+| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                              | pronto                   |
+| S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                                 | pronto                   |
+| T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                                 | pronto                   |
+| N1      | Migração por obra e em lote, com flags, confirmação e relatório                                      | pronto                   |
+| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado            | pronto                   |
+| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos              | pronto                   |
+| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                                         | pronto                   |
+| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR                         | pronto                   |
+| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)                          | pronto                   |
+| R3      | Leitor mangá: auto-scroll, auto-flip e flash na troca de página                                      | integrado, aguardando CI |
+| R5      | Leitor novel: estilos, imagens, links, notas, ruby e tabelas (desenho pronto, ligação no app em R5b) | integrado, aguardando CI |
+| S2      | Configurações > Biblioteca: categorias e atualização global                                          | integrado, aguardando CI |
 
-## Blocos (27 a fazer)
+## Blocos (26 a fazer)
 
-| Bloco | Trilha        | SPEC              | O que fecha                                                                                                                                              | Ex-tarefa                   | Estado                  |
-| ----- | ------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------- |
-| R1b   | Leitor mangá  | §4.5.1            | Webtoon com página dupla, inversão e corte; margens e espaço no painel; smart fit; slider ciente de páginas duplas                                       | C3                          | pendente                |
-| R4b   | Leitor novel  | §4.5.2            | Seleção e destaques no modo paginado; títulos no sumário (depois de R5); destaques sobrepostos                                                           | C4                          | pendente                |
-| R2b   | Leitor mangá  | §4.5.1            | Nitidez, LUT `.cube`, presets de cor e contraste                                                                                                         | C3                          | pendente                |
-| R3    | Leitor mangá  | §4.5.1, §6.2      | Auto-scroll, auto-flip, salvar e compartilhar página, flash de transição                                                                                 | C3                          | pendente                |
-| R5    | Leitor novel  | §4.5.2            | Blocos (imagens, tabelas, ruby, vertical), ilustrações, links                                                                                            | C4                          | pendente                |
-| R6    | Leitor novel  | §4.5.2            | Auto-scroll, fontes importadas, biônico, hifenização, parágrafos, temas salvos, teclas, orientação, tela cheia, cache de layout, `pages_left`, incógnito | C4                          | pendente                |
-| M1b   | Detalhes      | §4.4              | Recomendadas por tracker, relações, tela de sugestões, chave no painel de ordem, marca "na biblioteca"                                                   | C2                          | pendente                |
-| T2b   | Trackers      | §4.10, §4.9       | Ordem de trackers e de títulos, seção MangaBaka, sync de metadados usando os ajustes, UI de recomendações (com M1b)                                      | E2                          | pendente                |
-| R7    | Conteúdo      | §6.2, §6.3, §5.3  | Conteúdo do leitor: offline primeiro, EPUB local, script de plugin, erros tipados, prefetch                                                              | C5                          | pendente                |
-| R8    | Conteúdo      | §6.3, §4.4        | Exportar EPUB dos Detalhes, EPUB como livro ou quadrinho, leitura offline integrada                                                                      | C8                          | pendente (depois de R7) |
-| N2    | Fontes        | §6.4              | `MergedSource` no backend: capítulos, atualizações, backup, sem órfãos                                                                                   | D6b                         | pendente                |
-| N3    | Fontes        | §6.4, §4.4        | Merge na UI: buscar para mesclar, fontes, reordenar, unmerge, gancho nos Detalhes                                                                        | D6c                         | pendente (depois de N2) |
-| N4    | Fontes        | §4.12, §5.3, §6.6 | WebView, sessão de plugin, login e Cloudflare                                                                                                            | D7                          | pendente                |
-| S2    | Configurações | §4.9              | Configurações > Biblioteca                                                                                                                               | E5a                         | pendente                |
-| S3    | Configurações | §4.9              | Configurações > Leitor > Mangá                                                                                                                           | E5b                         | pendente                |
-| S4    | Configurações | §4.9              | Configurações > Leitor > Novel                                                                                                                           | E5c                         | pendente                |
-| S5    | Configurações | §4.9              | Configurações > Downloads e Navegar                                                                                                                      | E5d                         | pendente                |
-| S6    | Configurações | §4.9, §6.5        | Backup: criar, restaurar, exportar banco, automático                                                                                                     | E6                          | pendente                |
-| S7    | Configurações | §6.6, §4.9        | Segurança, bloqueio e incógnito                                                                                                                          | E7                          | pendente                |
-| S8    | Configurações | §4.15             | Avançado: dados, limpar cache e `ClearDatabase`                                                                                                          | E8a                         | pendente                |
-| S9    | Configurações | §4.15             | Avançado: rede, segundo plano e bateria                                                                                                                  | E8b                         | pendente                |
-| S10   | Configurações | §4.15             | Debug, logs e workers                                                                                                                                    | E8c                         | pendente                |
-| X1    | Extras        | §4.11, §6.7       | Mais, Sobre e Estatísticas                                                                                                                               | F1                          | pendente                |
-| X2    | Extras        | §4.14             | Widgets, atalhos e deep links                                                                                                                            | F2                          | pendente                |
-| X3    | Extras        | §4.13, §5.5       | Updater in-app                                                                                                                                           | F3                          | pendente                |
-| Q1    | Fechamento    | §10               | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                              | F4                          | pendente (por último)   |
-| Q2    | Fechamento    | §10.3, §13.3      | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                                | F5 e os aparelhos pendentes | pendente (por último)   |
+| Bloco | Trilha        | SPEC              | O que fecha                                                                                                                                                                              | Ex-tarefa                   | Estado                  |
+| ----- | ------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------- |
+| R1b   | Leitor mangá  | §4.5.1            | Webtoon com página dupla, inversão e corte; margens e espaço no painel; smart fit; slider ciente de páginas duplas                                                                       | C3                          | pendente                |
+| R4b   | Leitor novel  | §4.5.2            | Seleção e destaques no modo paginado; títulos no sumário (depois de R5); destaques sobrepostos                                                                                           | C4                          | pendente                |
+| R2b   | Leitor mangá  | §4.5.1            | Nitidez, LUT `.cube`, presets de cor e contraste                                                                                                                                         | C3                          | pendente                |
+| R3b   | Leitor mangá  | §4.5.1, §6.2      | Salvar e compartilhar página e usar como capa pelo toque longo (precisa de FileProvider no app)                                                                                          | C3                          | pendente                |
+| R5b   | Leitor novel  | §4.5.2            | Ligar o documento no app (HTML do capítulo, parser, imagens), remapear progresso e destaques; layout vertical real, links para capítulos fora da janela, zoom de imagem, tabela em grade | C4                          | pendente                |
+| R6    | Leitor novel  | §4.5.2            | Auto-scroll, fontes importadas, biônico, hifenização, parágrafos, temas salvos, teclas, orientação, tela cheia, cache de layout, `pages_left`, incógnito                                 | C4                          | pendente                |
+| M1b   | Detalhes      | §4.4              | Recomendadas por tracker, relações, tela de sugestões, chave no painel de ordem, marca "na biblioteca"                                                                                   | C2                          | pendente                |
+| T2b   | Trackers      | §4.10, §4.9       | Ordem de trackers e de títulos, seção MangaBaka, sync de metadados usando os ajustes, UI de recomendações (com M1b)                                                                      | E2                          | pendente                |
+| R7    | Conteúdo      | §6.2, §6.3, §5.3  | Conteúdo do leitor: offline primeiro, EPUB local, script de plugin, erros tipados, prefetch                                                                                              | C5                          | pendente                |
+| R8    | Conteúdo      | §6.3, §4.4        | Exportar EPUB dos Detalhes, EPUB como livro ou quadrinho, leitura offline integrada                                                                                                      | C8                          | pendente (depois de R7) |
+| N2    | Fontes        | §6.4              | `MergedSource` no backend: capítulos, atualizações, backup, sem órfãos                                                                                                                   | D6b                         | pendente                |
+| N3    | Fontes        | §6.4, §4.4        | Merge na UI: buscar para mesclar, fontes, reordenar, unmerge, gancho nos Detalhes                                                                                                        | D6c                         | pendente (depois de N2) |
+| N4    | Fontes        | §4.12, §5.3, §6.6 | WebView, sessão de plugin, login e Cloudflare                                                                                                                                            | D7                          | pendente                |
+| S3    | Configurações | §4.9              | Configurações > Leitor > Mangá                                                                                                                                                           | E5b                         | pendente                |
+| S4    | Configurações | §4.9              | Configurações > Leitor > Novel                                                                                                                                                           | E5c                         | pendente                |
+| S5    | Configurações | §4.9              | Configurações > Downloads e Navegar                                                                                                                                                      | E5d                         | pendente                |
+| S6    | Configurações | §4.9, §6.5        | Backup: criar, restaurar, exportar banco, automático                                                                                                                                     | E6                          | pendente                |
+| S7    | Configurações | §6.6, §4.9        | Segurança, bloqueio e incógnito                                                                                                                                                          | E7                          | pendente                |
+| S8    | Configurações | §4.15             | Avançado: dados, limpar cache e `ClearDatabase`                                                                                                                                          | E8a                         | pendente                |
+| S9    | Configurações | §4.15             | Avançado: rede, segundo plano e bateria                                                                                                                                                  | E8b                         | pendente                |
+| S10   | Configurações | §4.15             | Debug, logs e workers                                                                                                                                                                    | E8c                         | pendente                |
+| X1    | Extras        | §4.11, §6.7       | Mais, Sobre e Estatísticas                                                                                                                                                               | F1                          | pendente                |
+| X2    | Extras        | §4.14             | Widgets, atalhos e deep links                                                                                                                                                            | F2                          | pendente                |
+| X3    | Extras        | §4.13, §5.5       | Updater in-app                                                                                                                                                                           | F3                          | pendente                |
+| Q1    | Fechamento    | §10               | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                                                              | F4                          | pendente (por último)   |
+| Q2    | Fechamento    | §10.3, §13.3      | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                                                                | F5 e os aparelhos pendentes | pendente (por último)   |
 
 Próximo lote: R3, R5 e S2; depois R1b, N2 e R7; e assim por diante, uma trilha livre por ajudante.
 

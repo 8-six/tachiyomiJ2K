@@ -62,8 +62,9 @@ private val SearchCardHeight = 48.dp
 private val SearchCardShape = RoundedCornerShape(24.dp)
 private val SubtitleSize = 12.sp
 
-// J2K's big title starts under its toolbar row (56dp) plus the title's own 52dp top margin.
-private val LargeTitleTopPadding = 108.dp
+// J2K's big title starts under its toolbar row plus the title's own 52dp top margin.
+private val ToolbarRowHeight = 56.dp
+private val LargeTitleTopPadding = ToolbarRowHeight + 52.dp
 
 // J2K lifts the search card with a 4dp shadow once it floats alone over the list.
 private val FloatingCardElevation = 4.dp
@@ -73,7 +74,8 @@ internal const val LIBRARY_LARGE_TITLE_TAG = "library_large_title"
 
 /**
  * The J2K library top bar. With [isLargeToolbar] a big title sits under J2K's tall toolbar space and
- * scrolls away while the floating search card stays, lifted by a shadow once it floats alone. Without
+ * scrolls away while the floating search card stays, lifted by a shadow once it floats alone. As the
+ * big title folds, J2K's small centered title fades in on the toolbar row above the card. Without
  * it, as J2K's search-only mode, the card is the whole bar and leaves on scroll down, back on scroll up.
  * The card shows the section on screen under its hint, and [actions] sit at its end.
  */
@@ -124,6 +126,7 @@ internal fun LibraryTopBar(
                     title = title,
                     scrollBehavior = scrollBehavior,
                     topPadding = LargeTitleTopPadding,
+                    toolbarRowHeight = ToolbarRowHeight,
                     modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
                 )
 

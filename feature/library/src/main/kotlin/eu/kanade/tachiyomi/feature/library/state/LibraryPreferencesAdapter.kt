@@ -47,6 +47,7 @@ internal class LibraryPreferencesAdapter(
                 isShowingEmptyCategoriesWhileFiltering = library.showEmptyCategoriesWhileFiltering().get(),
                 isShowingSearchSuggestions = library.showLibrarySearchSuggestions().get(),
                 isCollapsedDynamicAtBottom = library.collapsedDynamicAtBottom().get(),
+                isLargeToolbar = preferences.useLargeToolbar().get(),
             )
 
         return LibraryPreferenceSnapshot(
@@ -115,6 +116,7 @@ internal class LibraryPreferencesAdapter(
             preferences.librarySortingAscending(),
             preferences.removeArticles(),
             preferences.smartScanlatorMerge(),
+            preferences.useLargeToolbar(),
         ).map { preference -> preference.changes().map { } }
 
     fun lastUsedCategoryOrder(kind: MediaKind): Int = lastCategoryPreference(kind).get()

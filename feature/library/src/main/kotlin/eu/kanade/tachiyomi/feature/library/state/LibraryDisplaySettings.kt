@@ -15,4 +15,6 @@ data class LibraryDisplaySettings(
     val isShowingEmptyCategoriesWhileFiltering: Boolean = false,
     val isShowingSearchSuggestions: Boolean = false,
     val isCollapsedDynamicAtBottom: Boolean = false,
+    // J2K's "Large toolbar" setting (Appearance): the big title above the search card, or the card alone.
+    val isLargeToolbar: Boolean = true,
 )

@@ -19,7 +19,6 @@ import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -63,8 +62,10 @@ import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
 import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.currentSectionPosition
 import eu.kanade.tachiyomi.feature.library.components.headerIndexes
+import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
 import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
+import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -138,7 +139,9 @@ fun LibraryContent(
     onBrowseClick: () -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
 ) {
-    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
+    val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
+
     val hopperScroll =
         FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = FloatingToolbarExitDirection.Bottom)
     val scroller = rememberLibraryScroller()
@@ -161,6 +164,7 @@ fun LibraryContent(
                 searchField = searchField,
                 subtitle = hopper?.run { titles.getOrNull(current) },
                 scrollBehavior = topBarScroll,
+                isLargeToolbar = isLargeToolbar,
                 onEvent = onEvent,
                 onImportClick = onImportClick,
                 overflowItems = overflowItems,
@@ -209,6 +213,7 @@ private fun LibraryScreenTopBar(
     searchField: TextFieldState,
     subtitle: String?,
     scrollBehavior: TopAppBarScrollBehavior,
+    isLargeToolbar: Boolean,
     onEvent: (LibraryEvent) -> Unit,
     onImportClick: () -> Unit,
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
@@ -227,6 +232,7 @@ private fun LibraryScreenTopBar(
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
             ),
         scrollBehavior = scrollBehavior,
+        isLargeToolbar = isLargeToolbar,
         selectionBar = state.librarySelectionBar(onEvent),
         actions = {
             LibraryFilterButton(isActive = state.filter.isActive, onClick = { shownSheet = LibrarySheet.FILTER })

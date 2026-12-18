@@ -153,7 +153,7 @@ class LibraryReorderTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h900dp-xhdpi")
+    @Config(qualifiers = "w360dp-h1000dp-xhdpi")
     fun `dragging an entry into another category moves it there and undo puts it back`() {
         val events = mutableListOf<LibraryEvent>()
         val planned = LibraryCategory(id = 5L, name = "Planned")

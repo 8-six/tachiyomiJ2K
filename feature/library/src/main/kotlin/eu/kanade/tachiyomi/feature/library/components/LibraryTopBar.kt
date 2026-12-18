@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -34,6 +35,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,10 +45,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -58,12 +62,22 @@ private val SearchCardHeight = 48.dp
 private val SearchCardShape = RoundedCornerShape(24.dp)
 private val SubtitleSize = 12.sp
 
+// J2K's big title starts under its toolbar row (56dp) plus the title's own 52dp top margin.
+private val LargeTitleTopPadding = 108.dp
+
+// J2K lifts the search card with a 4dp shadow once it floats alone over the list.
+private val FloatingCardElevation = 4.dp
+
+internal const val LIBRARY_TOP_BAR_TAG = "library_top_bar"
+internal const val LIBRARY_LARGE_TITLE_TAG = "library_large_title"
+
 /**
- * The J2K library top bar: a big title that scrolls away with the grid and the floating search
- * card that stays. The card shows the section on screen under its hint, and [actions] sit at its
- * end.
+ * The J2K library top bar. With [isLargeToolbar] a big title sits under J2K's tall toolbar space and
+ * scrolls away while the floating search card stays, lifted by a shadow once it floats alone. Without
+ * it, as J2K's search-only mode, the card is the whole bar and leaves on scroll down, back on scroll up.
+ * The card shows the section on screen under its hint, and [actions] sit at its end.
  */
-@Suppress("LongParameterList") // Title, search, scroll, the selection bar and the actions are separate slots.
+@Suppress("LongParameterList") // Title, search, scroll, toolbar size, the selection bar and actions are separate slots.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryTopBar(
@@ -71,21 +85,58 @@ internal fun LibraryTopBar(
     search: LibrarySearchBarState,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    isLargeToolbar: Boolean = true,
     selectionBar: (@Composable (Modifier) -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-        TachiCollapsingTitle(title = title, scrollBehavior = scrollBehavior)
+    val isFloatingAlone by remember(scrollBehavior, isLargeToolbar) {
+        derivedStateOf { isLargeToolbar && scrollBehavior.state.collapsedFraction >= 1f }
+    }
 
+    val cardElevation by animateDpAsState(
+        targetValue = if (isFloatingAlone) FloatingCardElevation else 0.dp,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "libraryCardElevation",
+    )
+    val searchRow = @Composable { rowModifier: Modifier ->
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = rowModifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // J2K's selection mode takes the search card's place while entries are picked.
             if (selectionBar != null) {
                 selectionBar(Modifier.weight(1f))
             } else {
-                LibrarySearchCard(searchState = search, modifier = Modifier.weight(1f), actions = actions)
+                LibrarySearchCard(
+                    searchState = search,
+                    elevation = cardElevation,
+                    modifier = Modifier.weight(1f),
+                    actions = actions,
+                )
+            }
+        }
+    }
+
+    Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
+        when {
+            isLargeToolbar -> {
+                TachiCollapsingTitle(
+                    title = title,
+                    scrollBehavior = scrollBehavior,
+                    topPadding = LargeTitleTopPadding,
+                    modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
+                )
+
+                searchRow(Modifier)
+            }
+
+            // Picking entries keeps the selection bar on screen whatever the scroll did.
+            selectionBar != null -> {
+                searchRow(Modifier)
+            }
+
+            else -> {
+                LibraryScrollAwayBar(scrollBehavior = scrollBehavior) { searchRow(Modifier) }
             }
         }
     }
@@ -108,6 +159,7 @@ internal data class LibrarySearchBarState(
 @Composable
 private fun LibrarySearchCard(
     searchState: LibrarySearchBarState,
+    elevation: Dp,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -133,6 +185,7 @@ private fun LibrarySearchCard(
         modifier = modifier.heightIn(min = SearchCardHeight),
         shape = SearchCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
+        shadowElevation = elevation,
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {

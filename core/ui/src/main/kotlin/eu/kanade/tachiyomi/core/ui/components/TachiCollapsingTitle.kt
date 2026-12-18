@@ -11,12 +11,14 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
  * The big J2K tab title that scrolls away with the content under it, as the library, recents and
- * browse tabs show it above their floating search card.
+ * browse tabs show it above their floating search card. [topPadding] is the space above it, J2K's
+ * toolbar row on the library.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -24,6 +26,7 @@ fun TachiCollapsingTitle(
     title: String,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    topPadding: Dp = 24.dp,
 ) {
     val state = scrollBehavior.state
 
@@ -34,7 +37,7 @@ fun TachiCollapsingTitle(
                 style = MaterialTheme.typography.headlineLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 24.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = topPadding, bottom = 12.dp),
             )
         },
         modifier = modifier.clipToBounds(),

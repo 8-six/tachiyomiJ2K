@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,8 +64,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
 
-private val SearchCardHeight = 48.dp
-private val SearchCardShape = RoundedCornerShape(24.dp)
+private val SearchCardHeight = 56.dp
+private val SearchCardShape = RoundedCornerShape(28.dp)
 private val SubtitleSize = 12.sp
 
 // J2K's big title starts under its toolbar row plus the title's own 52dp top margin.
@@ -148,20 +149,26 @@ private fun SearchRow(
     elevation: Dp,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // J2K's selection mode takes the search card's place while entries are picked.
-        if (selectionBar != null) {
-            selectionBar(Modifier.weight(1f))
-        } else {
-            LibrarySearchCard(
-                searchState = search,
-                elevation = elevation,
-                modifier = Modifier.weight(1f),
-                actions = actions,
-            )
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Row(
+            modifier =
+                Modifier
+                    .widthIn(max = LibrarySurfaceMaxWidth)
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // J2K's selection mode takes the search card's place while entries are picked.
+            if (selectionBar != null) {
+                selectionBar(Modifier.weight(1f))
+            } else {
+                LibrarySearchCard(
+                    searchState = search,
+                    elevation = elevation,
+                    modifier = Modifier.weight(1f),
+                    actions = actions,
+                )
+            }
         }
     }
 }
@@ -272,7 +279,7 @@ private fun LibrarySearchCard(
     Surface(
         modifier = modifier.heightIn(min = SearchCardHeight),
         shape = SearchCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = elevation,
     ) {
         Column {

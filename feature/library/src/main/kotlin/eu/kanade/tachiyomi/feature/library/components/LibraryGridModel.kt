@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 
@@ -16,6 +17,8 @@ internal data class LibraryGridModel(
     val isReorderable: Boolean = false,
     /** The picked works of J2K's selection mode. */
     val selectedKeys: Set<WorkKey> = emptySet(),
+    /** The library update that runs now, for the headers' refresh buttons. */
+    val runningUpdate: LibraryUpdateRequest? = null,
 ) {
     val isSelecting: Boolean
         get() = selectedKeys.isNotEmpty()

@@ -8,9 +8,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -37,15 +40,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.FilterState
@@ -85,6 +92,9 @@ internal enum class LibraryDrawerStage {
 
     /** What the filter button does: open the drawer fully, or close it when it is already open. */
     fun toggledExpanded(): LibraryDrawerStage = if (this == EXPANDED) HIDDEN else EXPANDED
+
+    /** What a tap on the filter row does: open the drawer fully, or fall back to the peek. */
+    fun toggledFilterRow(): LibraryDrawerStage = if (this == EXPANDED) PEEK else EXPANDED
 }
 
 /**
@@ -103,6 +113,8 @@ internal fun LibraryFilterDrawer(
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
+    // M3 keeps a sheet at no more than half the screen at rest; the content scrolls inside it.
+    val maxHeight = rememberDrawerMaxHeight()
 
     AnimatedVisibility(
         visible = stage != LibraryDrawerStage.HIDDEN,
@@ -112,48 +124,38 @@ internal fun LibraryFilterDrawer(
         exit =
             slideOutVertically(motion.defaultSpatialSpec()) { height -> height } + fadeOut(motion.defaultEffectsSpec()),
     ) {
-        Surface(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .testTag(LIBRARY_FILTER_DRAWER_TAG)
-                    .draggable(
-                        orientation = Orientation.Vertical,
-                        state = rememberDraggableState {},
-                        onDragStopped = { velocity ->
-                            when {
-                                velocity < -DRAG_VELOCITY_THRESHOLD -> onStageChange(stage.swipedUp())
-                                velocity > DRAG_VELOCITY_THRESHOLD -> onStageChange(stage.swipedDown())
-                            }
-                        },
-                    ),
-            shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 3.dp,
-            shadowElevation = 6.dp,
-        ) {
-            Column(modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec())) {
-                DrawerHandle(onClick = { onStageChange(stage.next()) })
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            Surface(
+                modifier =
+                    Modifier
+                        .widthIn(max = LibrarySurfaceMaxWidth)
+                        .fillMaxWidth()
+                        .testTag(LIBRARY_FILTER_DRAWER_TAG)
+                        .drawerSwipe(stage = stage, onStageChange = onStageChange),
+                shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 3.dp,
+                shadowElevation = 6.dp,
+            ) {
+                Column(
+                    modifier =
+                        Modifier
+                            .heightIn(max = maxHeight)
+                            .verticalScroll(rememberScrollState())
+                            .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
+                ) {
+                    DrawerHandle(onClick = { onStageChange(stage.next()) })
 
-                FilterRow(
-                    state = state,
-                    isExpanded = stage == LibraryDrawerStage.EXPANDED,
-                    onFilterChange = onFilterChange,
-                    onToggle = {
-                        onStageChange(
-                            if (stage ==
-                                LibraryDrawerStage.EXPANDED
-                            ) {
-                                LibraryDrawerStage.PEEK
-                            } else {
-                                LibraryDrawerStage.EXPANDED
-                            },
-                        )
-                    },
-                )
+                    FilterRow(
+                        state = state,
+                        isExpanded = stage == LibraryDrawerStage.EXPANDED,
+                        onFilterChange = onFilterChange,
+                        onToggle = { onStageChange(stage.toggledFilterRow()) },
+                    )
 
-                if (stage == LibraryDrawerStage.EXPANDED) {
-                    DrawerActions(state = state, onFilterChange = onFilterChange, actions = actions)
+                    if (stage == LibraryDrawerStage.EXPANDED) {
+                        DrawerActions(state = state, onFilterChange = onFilterChange, actions = actions)
+                    }
                 }
             }
         }
@@ -296,3 +298,29 @@ private fun LibraryFilterDrawerPreview() {
         )
     }
 }
+
+// M3 keeps a sheet at no more than half the screen at rest; the content scrolls inside it.
+@ReadOnlyComposable
+@Composable
+private fun rememberDrawerMaxHeight(): Dp =
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp()
+    } / 2
+
+private fun Modifier.drawerSwipe(
+    stage: LibraryDrawerStage,
+    onStageChange: (LibraryDrawerStage) -> Unit,
+): Modifier =
+    draggable(
+        orientation = Orientation.Vertical,
+        state = DrawerDragState,
+        onDragStopped = { velocity ->
+            when {
+                velocity < -DRAG_VELOCITY_THRESHOLD -> onStageChange(stage.swipedUp())
+                velocity > DRAG_VELOCITY_THRESHOLD -> onStageChange(stage.swipedDown())
+            }
+        },
+    )
+
+private val DrawerDragState = DraggableState {}

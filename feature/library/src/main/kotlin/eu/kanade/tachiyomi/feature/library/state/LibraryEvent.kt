@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 
 sealed interface LibraryEvent {
     sealed interface ImportEvent : LibraryEvent
@@ -46,6 +47,11 @@ sealed interface LibraryEvent {
 
     /** The pull: updates the shown category, or the whole library while every category shows. */
     data object UpdateRequested : UpdateEvent
+
+    /** The update that runs now changed, or ended when [request] is null; the headers show it. */
+    data class UpdateRunChanged(
+        val request: LibraryUpdateRequest?,
+    ) : UpdateEvent
 
     /** A section header's refresh button; [name] is the title the header shows, for the snackbar. */
     data class SectionUpdateRequested(

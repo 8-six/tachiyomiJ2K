@@ -54,10 +54,10 @@ class LibraryDisplaySheetTest {
         showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
 
         composeRule.onNodeWithText("Show authors in compact grid").assertDoesNotExist()
-        composeRule.onNodeWithText("Compact grid").performClick()
+        composeRule.onNodeWithText("Compact").performClick()
 
         assertEquals(LibraryLayout.COMPACT_GRID, latest.display.layout)
-        composeRule.onNodeWithText("Compact grid").assertIsSelected()
+        composeRule.onNodeWithText("Compact").assertIsSelected()
         composeRule.onNodeWithText("Show authors in compact grid").performScrollTo().performClick()
         assertEquals(true, latest.display.isCompactGridAuthors)
     }
@@ -96,7 +96,7 @@ class LibraryDisplaySheetTest {
     fun `badges tab edits badges and display badges`() {
         showSheet(LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings()))
 
-        composeRule.onNodeWithText("Show unread badges").performScrollTo().performClick()
+        composeRule.onNodeWithText("Dot").performScrollTo().performClick()
         composeRule.onNodeWithText("Source icon").performScrollTo().performClick()
         composeRule.onNodeWithText("Download badges").performScrollTo().performClick()
 

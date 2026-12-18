@@ -1,49 +1,66 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.annotation.DrawableRes
+import eu.kanade.tachiyomi.feature.library.R
 import java.util.Locale
 
-private const val REGIONAL_INDICATOR_A = 0x1F1E6
-private const val REGION_LENGTH = 2
-
-// The country whose flag stands for a language that has no region in its tag.
-private val LanguageCountries =
+// The flag pictures J2K ships, by language tag with the dash as an underscore.
+private val Flags: Map<String, Int> =
     mapOf(
-        "en" to "GB",
-        "pt" to "BR",
-        "es" to "ES",
-        "ja" to "JP",
-        "ko" to "KR",
-        "zh" to "CN",
-        "fr" to "FR",
-        "de" to "DE",
-        "it" to "IT",
-        "ru" to "RU",
-        "id" to "ID",
-        "th" to "TH",
-        "vi" to "VN",
-        "tr" to "TR",
-        "ar" to "SA",
-        "pl" to "PL",
-        "uk" to "UA",
-        "nl" to "NL",
-        "hi" to "IN",
+        "ar" to R.drawable.ic_flag_ar,
+        "bg" to R.drawable.ic_flag_bg,
+        "bn" to R.drawable.ic_flag_bn,
+        "br" to R.drawable.ic_flag_br,
+        "ca" to R.drawable.ic_flag_ca,
+        "cn" to R.drawable.ic_flag_cn,
+        "cs" to R.drawable.ic_flag_cs,
+        "da" to R.drawable.ic_flag_da,
+        "de" to R.drawable.ic_flag_de,
+        "el" to R.drawable.ic_flag_el,
+        "en" to R.drawable.ic_flag_en,
+        "es" to R.drawable.ic_flag_es,
+        "fa" to R.drawable.ic_flag_fa,
+        "fi" to R.drawable.ic_flag_fi,
+        "fil" to R.drawable.ic_flag_fil,
+        "fr" to R.drawable.ic_flag_fr,
+        "he" to R.drawable.ic_flag_he,
+        "hi" to R.drawable.ic_flag_hi,
+        "hk" to R.drawable.ic_flag_hk,
+        "hu" to R.drawable.ic_flag_hu,
+        "id" to R.drawable.ic_flag_id,
+        "in" to R.drawable.ic_flag_in,
+        "it" to R.drawable.ic_flag_it,
+        "ja" to R.drawable.ic_flag_ja,
+        "ko" to R.drawable.ic_flag_ko,
+        "korea" to R.drawable.ic_flag_korea,
+        "kr" to R.drawable.ic_flag_kr,
+        "lt" to R.drawable.ic_flag_lt,
+        "mm" to R.drawable.ic_flag_mm,
+        "mn" to R.drawable.ic_flag_mn,
+        "ms" to R.drawable.ic_flag_ms,
+        "my" to R.drawable.ic_flag_my,
+        "ne" to R.drawable.ic_flag_ne,
+        "nl" to R.drawable.ic_flag_nl,
+        "nn" to R.drawable.ic_flag_nn,
+        "pl" to R.drawable.ic_flag_pl,
+        "pt" to R.drawable.ic_flag_pt,
+        "ro" to R.drawable.ic_flag_ro,
+        "ru" to R.drawable.ic_flag_ru,
+        "sv" to R.drawable.ic_flag_sv,
+        "th" to R.drawable.ic_flag_th,
+        "tr" to R.drawable.ic_flag_tr,
+        "uk" to R.drawable.ic_flag_uk,
+        "vi" to R.drawable.ic_flag_vi,
+        "zh" to R.drawable.ic_flag_zh,
     )
 
 /**
- * The flag emoji for a language tag such as `en` or `pt-BR`, or null when no flag stands for it,
- * as for `all` or `multi`. A flag is two regional indicator letters, so no picture is shipped.
+ * The flag picture for a source language tag such as `en` or `pt-BR`, found as J2K finds it: the
+ * whole tag first, then its language. Null when there is no picture, as for `all`, so no flag shows.
  */
-internal fun languageFlag(tag: String): String? {
-    val parts = tag.split('-', '_')
-    val language = parts.first().lowercase(Locale.ROOT)
-    val region =
-        parts
-            .getOrNull(1)
-            ?.takeIf { part -> part.length == REGION_LENGTH && part.all(Char::isLetter) }
-            ?.uppercase(Locale.ROOT)
-    val country = region ?: LanguageCountries[language] ?: return null
+@DrawableRes
+internal fun languageFlagRes(tag: String): Int? {
+    val key = tag.replace(oldChar = '-', newChar = '_').lowercase(Locale.ROOT)
 
-    return country
-        .map { letter -> String(Character.toChars(REGIONAL_INDICATOR_A + (letter - 'A'))) }
-        .joinToString(separator = "")
+    return Flags[key] ?: Flags[key.substringBefore('_')]
 }

@@ -327,6 +327,7 @@ private fun rememberLibraryGridModel(state: LibraryUiState): LibraryGridModel =
         state.grouping,
         state.isFilterActive,
         state.selectedKeys,
+        state.runningUpdate,
     ) {
         LibraryGridModel(
             sections = state.sections,
@@ -335,6 +336,7 @@ private fun rememberLibraryGridModel(state: LibraryUiState): LibraryGridModel =
             isHeaderShown = state.isSectionHeaderShown(),
             isReorderable = state.grouping == LibraryGrouping.CATEGORY && !state.isFilterActive,
             selectedKeys = state.selectedKeys,
+            runningUpdate = state.runningUpdate,
         )
     }
 

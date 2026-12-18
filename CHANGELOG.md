@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library's section refresh button turns while its update runs, the sort arrow turns between
+  directions and the selection circle scales. The cover badge draws J2K's flag pictures with the
+  slanted divider, the section header has no fill, and the search card, selection bar, filter drawer
+  and sheets share a 640 dp width.
 - The display options are one sheet with Display, Badges and Categories in turn. The layout is
   picked from small previews of the list and the grids, and the section headers are rounded cards.
 - The cover badge shows the flag of the language, and the cover's top-left corner no longer cuts

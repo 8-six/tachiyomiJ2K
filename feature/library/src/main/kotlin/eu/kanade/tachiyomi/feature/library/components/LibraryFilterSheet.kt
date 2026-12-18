@@ -68,7 +68,7 @@ internal fun LibraryFilterSheet(
         sheetState =
             rememberBottomSheetState(
                 initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
             ),
     ) {
         LibraryFilterSheetContent(state = state, onFilterChange = onFilterChange, actions = actions)

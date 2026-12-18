@@ -61,10 +61,11 @@ private const val COMFORTABLE_TITLE_LINES = 2
 
 private val ItemPadding = 4.dp
 private val OverlayPadding = 4.dp
+private val CompactTitlePadding = 8.dp
 private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
 private val BadgeInsetStart = 3.dp
-private val BadgeInsetTop = 2.dp
+private val BadgeInsetTop = 3.dp
 private val SubtitleSpacing = 2.dp
 
 /**
@@ -281,7 +282,12 @@ private fun CompactTitle(
             modifier
                 .fillMaxWidth()
                 .background(TachiCoverOverlay.Scrim)
-                .padding(start = OverlayPadding, end = OverlayPadding, bottom = OverlayPadding, top = ScrimTopPadding),
+                .padding(
+                    start = CompactTitlePadding,
+                    end = CompactTitlePadding,
+                    bottom = CompactTitlePadding,
+                    top = ScrimTopPadding,
+                ),
     )
 }
 

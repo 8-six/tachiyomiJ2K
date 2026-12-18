@@ -43,6 +43,7 @@ class LibraryViewModel(
     private val links: LibraryLinks,
     tracking: TrackProgressSync,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+    private val updateRun: LibraryUpdateRun = LibraryUpdateRun.None,
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
     private val bulk = LibraryBulkActions(editing = editing, downloads = downloads, tracking = tracking)
@@ -64,6 +65,9 @@ class LibraryViewModel(
         }
 
         startCollectors()
+        viewModelScope.launch {
+            updateRun.request.collect { request -> reduceState(LibraryEvent.UpdateRunChanged(request)) }
+        }
     }
 
     fun onEvent(event: LibraryEvent) {
@@ -132,6 +136,7 @@ class LibraryViewModel(
         val state = _state.value
         val pick =
             when (event) {
+                is LibraryEvent.UpdateRunChanged -> null
                 LibraryEvent.UpdateRequested -> state.pulledUpdate()
                 is LibraryEvent.SectionUpdateRequested -> state.sectionUpdate(key = event.section, name = event.name)
             } ?: return

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,13 +40,13 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
-import java.util.Locale
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private val SegmentPadding = 5.dp
 private val SlantedStartPadding = 2.dp
 private val DotWidth = 10.dp
-private val SegmentMinHeight = 14.dp
+private val SegmentMinHeight = 17.dp
+private val FlagWidth = 26.dp
 private val IconSize = 12.dp
 private val BadgeCorner = 4.dp
 private val BadgeStroke = 0.75.dp
@@ -65,7 +67,7 @@ internal fun LibraryCoverBadge(
     if (!badge.isVisible) return
 
     val colors = MaterialTheme.colorScheme
-    val language = badge.languageTag
+    val flag = badge.flagRes()
     val hasDownload = badge.download != LibraryDownloadBadge.Hidden
     val shape = RoundedCornerShape(BadgeCorner)
 
@@ -74,20 +76,22 @@ internal fun LibraryCoverBadge(
             modifier
                 .height(IntrinsicSize.Min)
                 .clip(shape)
-                .border(BadgeStroke, colors.outlineVariant, shape)
+                .border(BadgeStroke, colors.outline, shape)
                 .clearAndSetSemantics {},
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (language != null) {
-            BadgeSegment(
-                text = languageFlag(language) ?: language.uppercase(Locale.ROOT),
-                color = colors.background,
-                contentColor = colors.onBackground,
+        // As in J2K, the flag fills the first part edge to edge, and the next part's slant cuts over it.
+        if (flag != null) {
+            Image(
+                painter = painterResource(flag),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(width = FlagWidth, height = SegmentMinHeight),
             )
         }
 
-        DownloadSegment(download = badge.download, isSlanted = language != null)
-        UnreadSegment(unread = badge.unread, isSlanted = language != null || hasDownload)
+        DownloadSegment(download = badge.download, isSlanted = flag != null)
+        UnreadSegment(unread = badge.unread, isSlanted = flag != null || hasDownload)
     }
 }
 
@@ -156,9 +160,11 @@ private fun UnreadSegment(
     }
 }
 
+private fun LibraryBadge.flagRes(): Int? = languageTag?.let(::languageFlagRes)
+
 internal val LibraryBadge.isVisible: Boolean
     get() =
-        languageTag != null ||
+        flagRes() != null ||
             download != LibraryDownloadBadge.Hidden ||
             unread != LibraryUnreadBadge.Hidden
 

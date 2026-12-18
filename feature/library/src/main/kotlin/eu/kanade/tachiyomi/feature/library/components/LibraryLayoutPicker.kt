@@ -10,11 +10,11 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -44,14 +43,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
-private val PreviewWidth = 88.dp
-private val PreviewHeight = 112.dp
+private const val PREVIEW_ASPECT = 0.8f
 private val PreviewCorner = 16.dp
 private val PreviewInset = 10.dp
 private val PreviewGap = 6.dp
 private val CheckSize = 22.dp
-private val OptionGap = 12.dp
-private const val LAYOUT_LABEL_LINES = 2
+private val OptionGap = 8.dp
+private const val LAYOUT_LABEL_LINES = 1
 private const val COVER_ALPHA = 0.35f
 private const val BAR_ALPHA = 0.6f
 private const val GRID_ROWS = 2
@@ -72,13 +70,17 @@ internal fun LibraryLayoutPicker(
         modifier =
             modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .selectableGroup()
                 .padding(horizontal = DisplaySheetEdge, vertical = PreviewGap),
         horizontalArrangement = Arrangement.spacedBy(OptionGap),
     ) {
         LibraryLayout.entries.forEach { layout ->
-            LayoutOption(layout = layout, isSelected = layout == selected, onClick = { onSelect(layout) })
+            LayoutOption(
+                layout = layout,
+                isSelected = layout == selected,
+                onClick = { onSelect(layout) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -88,6 +90,7 @@ private fun LayoutOption(
     layout: LibraryLayout,
     isSelected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
@@ -105,8 +108,7 @@ private fun LayoutOption(
 
     Column(
         modifier =
-            Modifier
-                .width(PreviewWidth)
+            modifier
                 .clip(shape)
                 .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -115,7 +117,8 @@ private fun LayoutOption(
         Box(
             modifier =
                 Modifier
-                    .size(width = PreviewWidth, height = PreviewHeight)
+                    .fillMaxWidth()
+                    .aspectRatio(PREVIEW_ASPECT)
                     .clip(shape)
                     .background(colors.surfaceContainerHighest)
                     .border(BorderStroke(borderWidth, borderColor), shape),

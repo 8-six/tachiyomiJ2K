@@ -38,6 +38,7 @@ internal fun LibraryBadgesTab(
         LibrarySheetSection(title = stringResource(R.string.library_badges_tab))
 
         LibrarySheetChoice(
+            title = stringResource(R.string.library_badge_unread_title),
             options = UnreadModes.map { mode -> stringResource(mode.labelRes()) },
             selected = UnreadModes.indexOf(badges.unreadMode),
             onSelect = { index -> onBadgesChange(badges.copy(unreadMode = UnreadModes[index])) },

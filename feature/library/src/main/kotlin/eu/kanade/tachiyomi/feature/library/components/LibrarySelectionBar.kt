@@ -45,8 +45,8 @@ import eu.kanade.tachiyomi.feature.library.state.isBulkEditable
 import eu.kanade.tachiyomi.feature.library.state.isShareable
 import eu.kanade.tachiyomi.feature.library.state.migrationKeys
 
-private val BarHeight = 48.dp
-private val BarShape = RoundedCornerShape(24.dp)
+private val BarHeight = 56.dp
+private val BarShape = RoundedCornerShape(28.dp)
 private val CountPadding = 4.dp
 
 /**

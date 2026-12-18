@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.UNCATEGORIZED_CATEGORY_ID
 import eu.kanade.tachiyomi.feature.library.state.collapseEvent
+import eu.kanade.tachiyomi.feature.library.state.isUpdatedBy
 
 const val LIBRARY_GRID_TAG = "library_grid"
 
@@ -274,6 +275,7 @@ private class LibraryGridItems(
             onUpdateClick =
                 { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
                     .takeIf { !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 },
+            isUpdating = section.isUpdatedBy(model.runningUpdate),
             modifier = Modifier.fillMaxWidth(),
         )
     }

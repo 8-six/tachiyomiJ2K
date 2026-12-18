@@ -74,7 +74,7 @@ internal fun LibraryGroupingSheet(
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     val scope = rememberCoroutineScope()
 

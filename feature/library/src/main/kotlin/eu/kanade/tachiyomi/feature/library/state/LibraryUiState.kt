@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 
 @Immutable
 data class LibraryUiState(
@@ -40,6 +41,8 @@ data class LibraryUiState(
     val selectedKeys: Set<WorkKey> = emptySet(),
     val selectionAnchor: WorkKey? = null,
     val notice: LibraryNotice? = null,
+    /** The library update that runs now; a header spins its refresh button while it covers the section. */
+    val runningUpdate: LibraryUpdateRequest? = null,
     val bulkEdit: LibraryBulkEditForm? = null,
     val shareText: String? = null,
 ) {
@@ -79,6 +82,7 @@ fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
 
 private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
     when (event) {
+        is LibraryEvent.UpdateRunChanged -> copy(runningUpdate = event.request)
         is LibraryEvent.BulkEvent, is LibraryEvent.NavigationEvent, is LibraryEvent.UpdateEvent -> this
         is LibraryEvent.ActionEvent -> reduceAction(event)
         is LibraryEvent.ImportEvent -> reduceImport(event)

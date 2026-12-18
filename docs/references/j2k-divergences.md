@@ -71,7 +71,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-98  | feature:library      | Search suggestion persists but search history is session-only                                | limitation  |
 | D-99  | feature:library      | Publication and tracking collapse keys use stable enum names                                 | correctness |
 | D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All               | feature     |
-| D-101 | feature:library      | Library badge shows a flag emoji instead of a flag picture                              | limitation  |
+| D-101 | feature:library      | Library badge has no flag for five languages                              | limitation  |
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
@@ -1845,18 +1845,19 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: applying a filter or search can switch the selected category to All; `SearchCleared`
   does not restore it, while `FilterReset` restores the persisted `last_used_category` category.
 
-### D-101 Library badge shows a flag emoji instead of a flag picture
+### D-101 Library badge has no flag for five languages
 
 - **J2K**: `unread_download_badge.xml` and `LibraryBadge.kt` draw one card with a flag picture for
   the source language, the downloaded count on `colorTertiary` and the unread count on
   `colorPrimary`.
-- **Tachi**: `LibraryCoverBadge` keeps the same pill and colors, and shows the language as a flag
-  emoji built from the language or region tag (`languageFlag`). A language with no flag, such as
-  `all`, shows its upper-case code. A local entry shows a download icon on the tertiary color.
-- **Why**: Tachi ships no flag pictures, and an emoji needs no picture per language. The system
-  emoji font draws it.
-- **Evidence**: `LibraryItemsTest` screenshots (light, dark, font scale 2.0). No device run.
-- **Risk**: a device without a color emoji font shows an empty box in place of the flag.
+- **Tachi**: `LibraryCoverBadge` draws the same flag pictures, copied from J2K's `ic_flag_*.xml`
+  (`languageFlagRes` finds them by tag, then by language, as J2K does). `es` and `fa` are redrawn as
+  plain stripes, and `all`, `sh` and `es_419` have no picture, so the flag part is left out there.
+- **Why**: those five J2K files weigh 656 KB of 756 KB, with coats of arms.
+- **Evidence**: `LibraryItemsTest` screenshots (light, dark, font scale 2.0). No device run with a
+  source language.
+- **Risk**: the license of the flag artwork in J2K's files is not checked. A user of an `all`,
+  `sh` or `es_419` source sees a badge without a flag.
 
 ### D-102 Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter
 
@@ -3037,6 +3038,22 @@ WorkManager, notifications and the notified set are wired.
   ([ADR 0012](../adr/0012-use-aboutlibraries-for-licenses.md)), because the Google activity is
   deprecated and its task disables the configuration cache.
 - **Risk**: None.
+
+### D-243 Compact grid text sits 8 dp from the cover edge
+
+- **J2K**: `manga_grid_item.xml` gives the title and author over the cover a 4 dp margin.
+- **Tachi**: `LibraryGridItem` uses 8 dp on the start, end and bottom of the compact overlay.
+- **Why**: the owner asked for more room, and 8 dp keeps the first glyph clear of the 12 dp corner.
+- **Risk**: one line less of title fits in a narrow cover.
+
+### D-244 Display options are one sheet, not tabs
+
+- **J2K**: `TabbedLibraryDisplaySheet` shows Display, Badges and Categories as three tabs.
+- **Tachi**: one sheet with the three groups in turn, capped at the window height less 72 dp. The
+  layout is picked from previews, the long press action opens in place, and the choices keep one
+  line.
+- **Why**: the owner asked for one organized sheet, and tabs hid the options.
+- **Risk**: a longer scroll than one tab.
 
 ## Checked and kept equal
 

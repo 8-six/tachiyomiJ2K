@@ -77,7 +77,7 @@ internal fun LibrarySortSheet(
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {

@@ -46,6 +46,8 @@
     <string name="extensions_remove">Remove</string>
     <string name="extensions_app_info">App info</string>
     <string name="extensions_sources">Sources</string>
+    <string name="extensions_incognito">Incognito mode</string>
+    <string name="extensions_incognito_summary">Pause reading history for extension</string>
     <string name="extensions_source_settings">Settings of %1$s</string>
     <string name="extensions_obsolete_warning">No repository offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
     <string name="extensions_untrusted_warning">This extension is signed with a certificate you have not trusted, so it is not loaded. A malicious extension could read the logins saved in the app or run any code. Trust it only if you accept that risk.</string>

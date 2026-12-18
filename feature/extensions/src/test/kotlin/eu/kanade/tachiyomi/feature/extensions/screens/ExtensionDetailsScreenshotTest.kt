@@ -30,7 +30,7 @@ class ExtensionDetailsScreenshotTest {
     @Test
     @Config(qualifiers = "+night")
     fun detailsDark() {
-        show(DETAILS_STATE, darkTheme = true)
+        show(DETAILS_STATE.copy(isIncognito = true), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 

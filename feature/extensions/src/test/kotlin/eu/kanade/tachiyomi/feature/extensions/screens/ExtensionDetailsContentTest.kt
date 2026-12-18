@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.extensions.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_APP_INFO_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_INCOGNITO_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_UNINSTALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_WARNING_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
@@ -67,6 +69,16 @@ class ExtensionDetailsContentTest {
             events,
         )
         assertEquals(listOf(1L), settings)
+    }
+
+    @Test
+    fun `the incognito switch shows its state and sends the opposite`() {
+        show(DETAILS_STATE.copy(isIncognito = true))
+
+        composeRule.onNodeWithText("Pause reading history for extension").assertIsDisplayed()
+        composeRule.onNodeWithTag(EXTENSION_INCOGNITO_TAG).assertIsOn().performClick()
+
+        assertEquals(listOf(ExtensionDetailsEvent.IncognitoToggled(isEnabled = false)), events)
     }
 
     @Test

@@ -2,26 +2,31 @@ package eu.kanade.tachiyomi.feature.extensions.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.logging.Level
 import java.util.logging.Logger
 
 /**
- * J2K's extension details: the header, the warnings, uninstall, update and trust, and a switch per source. The
- * screen closes when the extension is gone, as J2K's presenter does after an uninstall.
+ * J2K's extension details: the header, the warnings, uninstall, update and trust, the extension's incognito switch
+ * and a switch per source. The screen closes when the extension is gone, as J2K's presenter does after an uninstall.
  */
 @Suppress("TooGenericExceptionCaught") // A failed catalog call becomes a snackbar instead of a crash.
 class ExtensionDetailsViewModel(
     private val id: String,
     private val details: ExtensionDetailsCatalog,
     private val catalog: ExtensionsCatalog,
+    preferences: Preferences,
 ) : ViewModel() {
+    // J2K's `incognito_extensions`: the package names whose sources keep no reading history. A plugin uses its id.
+    private val incognito = preferences.incognitoExtensions()
     private val _state = MutableStateFlow(ExtensionDetailsUiState())
     private val logger = Logger.getLogger(ExtensionDetailsViewModel::class.java.name)
 
@@ -57,6 +62,12 @@ class ExtensionDetailsViewModel(
                 trust()
             }
 
+            is ExtensionDetailsEvent.IncognitoToggled -> {
+                val others = incognito.get() - id
+
+                incognito.set(if (event.isEnabled) others + id else others)
+            }
+
             is ExtensionDetailsEvent.SourceToggled -> {
                 viewModelScope.launch { details.setSourceEnabled(event.sourceId, event.isEnabled) }
             }
@@ -75,6 +86,12 @@ class ExtensionDetailsViewModel(
             }
 
         viewModelScope.launch { current.collect(::show) }
+        viewModelScope.launch {
+            incognito
+                .changes()
+                .onStart { emit(incognito.get()) }
+                .collect { packages -> _state.update { state -> state.copy(isIncognito = id in packages) } }
+        }
     }
 
     private fun show(current: ExtensionDetails?) {

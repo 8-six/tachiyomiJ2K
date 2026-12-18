@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionDetailsHeader
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionIncognitoRow
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSourceRow
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
@@ -156,6 +157,15 @@ private fun DetailsList(
                 onTrust = { onEvent(ExtensionDetailsEvent.TrustClicked) },
                 onUninstall = { onEvent(ExtensionDetailsEvent.UninstallClicked) },
                 onAppInfo = { onEvent(ExtensionDetailsEvent.AppInfoClicked) },
+            )
+        }
+
+        // J2K puts the switch between the header and the sources, which it pauses as a whole.
+        item(key = "incognito", contentType = "incognito") {
+            HorizontalDivider()
+            ExtensionIncognitoRow(
+                isIncognito = state.isIncognito,
+                onToggle = { isEnabled -> onEvent(ExtensionDetailsEvent.IncognitoToggled(isEnabled)) },
             )
         }
 

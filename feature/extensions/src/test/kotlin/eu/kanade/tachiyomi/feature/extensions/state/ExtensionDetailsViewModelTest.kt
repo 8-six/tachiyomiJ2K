@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
+import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -21,6 +24,8 @@ class ExtensionDetailsViewModelTest {
     private val mangaDex = extension("MangaDex", ExtensionState.HAS_UPDATE, lang = "all")
     private val details = FakeExtensionDetailsCatalog(details(mangaDex))
     private val catalog = FakeExtensionsCatalog(listOf(mangaDex))
+    private val store = FakePreferenceStore()
+    private val preferences = Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false))
 
     @Test
     fun `the details of the extension load`() =
@@ -125,9 +130,44 @@ class ExtensionDetailsViewModelTest {
             assertEquals(ExtensionsMessage.TrustFailed("MangaDex"), viewModel.state.value.message)
         }
 
+    @Test
+    fun `the incognito switch adds and removes only this package in j2k's key`() =
+        withViewModel { viewModel ->
+            preferences.incognitoExtensions().set(setOf("other.pkg"))
+            advanceUntilIdle()
+            assertFalse(viewModel.state.value.isIncognito)
+
+            viewModel.onEvent(ExtensionDetailsEvent.IncognitoToggled(isEnabled = true))
+            advanceUntilIdle()
+
+            assertEquals(setOf("other.pkg", mangaDex.id), store.raw()[PreferenceKeys.INCOGNITO_EXTENSIONS])
+            assertTrue(viewModel.state.value.isIncognito)
+
+            viewModel.onEvent(ExtensionDetailsEvent.IncognitoToggled(isEnabled = false))
+            advanceUntilIdle()
+
+            assertEquals(setOf("other.pkg"), preferences.incognitoExtensions().get())
+            assertFalse(viewModel.state.value.isIncognito)
+        }
+
+    @Test
+    fun `the switch follows a change made elsewhere`() =
+        withViewModel { viewModel ->
+            preferences.incognitoExtensions().set(setOf(mangaDex.id))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.isIncognito)
+        }
+
     private fun withViewModel(block: suspend TestScope.(ExtensionDetailsViewModel) -> Unit) =
         runTest(main.testDispatcher) {
-            val viewModel = ExtensionDetailsViewModel(id = mangaDex.id, details = details, catalog = catalog)
+            val viewModel =
+                ExtensionDetailsViewModel(
+                    id = mangaDex.id,
+                    details = details,
+                    catalog = catalog,
+                    preferences = preferences,
+                )
 
             advanceUntilIdle()
             block(viewModel)

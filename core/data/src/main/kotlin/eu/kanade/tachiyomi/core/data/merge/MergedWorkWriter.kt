@@ -33,6 +33,63 @@ internal class MergedWorkWriter(
             }
         }
 
+    /** Puts the info member (or the first) back in the library in [merge]'s place; null when [merge] has no members. */
+    fun restoreInfoMember(merge: Work): WorkKey? {
+        val rows = queries.mergedMembers(merge.id).executeAsList()
+        val info = rows.firstOrNull { row -> row.is_info } ?: rows.firstOrNull()
+        val primary =
+            info?.let { row ->
+                queries.workByKey(source_id = row.member_source_id, path = row.member_path).executeAsOne()
+            }
+
+        if (primary != null) {
+            if (merge.favorite) {
+                queries.updateWorkFavorite(favorite = true, id = primary.id)
+
+                if (primary.date_added ==
+                    0L
+                ) {
+                    queries.updateWorkDateAdded(date_added = merge.date_added, id = primary.id)
+                }
+            }
+
+            queries.categoriesByWork(merge.id).executeAsList().forEach { category ->
+                queries.insertWorkCategory(work_id = primary.id, category_id = category.id)
+            }
+
+            copyTracking(fromId = merge.id, toId = primary.id)
+        }
+
+        return primary?.let { work -> WorkKey(sourceId = work.source_id, path = work.path) }
+    }
+
+    /** Deletes [merge] with its chapters and history, and the members that only lived for it. */
+    fun deleteMerge(merge: Work) {
+        val members =
+            queries.mergedMembers(merge.id).executeAsList().mapNotNull { row ->
+                queries
+                    .workByKey(source_id = row.member_source_id, path = row.member_path)
+                    .executeAsOneOrNull()
+            }
+
+        queries.deleteMergedMembersForMerge(merge.id)
+        deleteWork(merge)
+        members.forEach(::deleteIfOrphan)
+    }
+
+    fun deleteIfOrphan(work: Work) {
+        val isMember = queries.mergeCountOfMember(work.id).executeAsOne() > 0
+
+        if (!work.favorite && !isMember) deleteWork(work)
+    }
+
+    // Foreign keys cascade the rest; history and chapters go explicitly in case they are off.
+    private fun deleteWork(work: Work) {
+        queries.deleteWorkHistory(work.id)
+        queries.deleteChaptersOfWork(work.id)
+        queries.deleteWorkById(work.id)
+    }
+
     private fun canMerge(
         base: Work,
         other: Work,
@@ -92,9 +149,28 @@ internal class MergedWorkWriter(
             queries.insertWorkCategory(work_id = merge.id, category_id = category.id)
         }
 
-        queries.trackingByWork(base.id).executeAsList().forEach { track ->
+        copyTracking(fromId = base.id, toId = merge.id)
+        insertMember(mergeId = merge.id, member = base, priority = 0L, isInfo = true)
+        insertMember(mergeId = merge.id, member = other, priority = 1L, isInfo = false)
+
+        return key
+    }
+
+    // Only trackers [toId] lacks, so a restored member keeps its own tracking.
+    private fun copyTracking(
+        fromId: Long,
+        toId: Long,
+    ) {
+        val tracked =
+            queries
+                .trackingByWork(toId)
+                .executeAsList()
+                .map { track -> track.sync_id }
+                .toSet()
+
+        queries.trackingByWork(fromId).executeAsList().filter { track -> track.sync_id !in tracked }.forEach { track ->
             queries.insertTracking(
-                work_id = merge.id,
+                work_id = toId,
                 sync_id = track.sync_id,
                 library_id = track.library_id,
                 media_id = track.media_id,
@@ -109,11 +185,6 @@ internal class MergedWorkWriter(
                 is_private = track.is_private,
             )
         }
-
-        insertMember(mergeId = merge.id, member = base, priority = 0L, isInfo = true)
-        insertMember(mergeId = merge.id, member = other, priority = 1L, isInfo = false)
-
-        return key
     }
 
     private fun insertMember(

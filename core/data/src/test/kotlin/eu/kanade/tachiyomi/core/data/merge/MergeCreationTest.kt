@@ -110,6 +110,40 @@ class MergeCreationTest {
             }
         }
 
+    @Test
+    fun `unmerging puts the info member back in the library`() =
+        runTest {
+            MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->
+                val queries = fixture.queries
+                val category = queries.insertCategoryRow(name = "Reading", kind = MediaKind.MANGA)
+
+                fixture.work(base, isFavorite = true)
+                fixture.work(other, isFavorite = true)
+
+                val repository = MergeRepository(fixture.database, StandardTestDispatcher(testScheduler))
+                val mergedKey = checkNotNull(repository.merge(baseKey = base, otherKey = other))
+
+                queries.attachCategory(workId = workId(fixture, mergedKey), categoryId = category)
+                repository.saveMember(
+                    mergeKey = mergedKey,
+                    member = repository.getMembers(mergedKey)[0].copy(isInfo = false),
+                )
+                repository.saveMember(
+                    mergeKey = mergedKey,
+                    member = repository.getMembers(mergedKey)[1].copy(isInfo = true),
+                )
+
+                assertEquals(other, repository.unmerge(mergedKey))
+                assertFalse(fixture.exists(mergedKey))
+                assertTrue(isFavorite(fixture, other))
+                assertEquals(
+                    listOf("Reading"),
+                    queries.categoriesByWork(workId(fixture, other)).executeAsList().map { it.name },
+                )
+                assertNull(repository.unmerge(mergedKey))
+            }
+        }
+
     private fun isFavorite(
         fixture: MergeFixture,
         key: WorkKey,

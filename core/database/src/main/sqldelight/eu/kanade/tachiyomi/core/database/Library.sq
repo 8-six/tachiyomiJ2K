@@ -448,6 +448,9 @@ SELECT COUNT(*) FROM work_category WHERE work_id = ? AND category_id = ?;
 updateWorkFavorite:
 UPDATE work SET favorite = ? WHERE id = ?;
 
+updateWorkDateAdded:
+UPDATE work SET date_added = ? WHERE id = ?;
+
 insertWorkRecord:
 INSERT INTO work(
     source_id, path, title, kind, favorite,

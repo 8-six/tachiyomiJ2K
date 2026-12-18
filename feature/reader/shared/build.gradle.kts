@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.tachi.android.library)
     alias(libs.plugins.tachi.android.compose)
+    alias(libs.plugins.metro)
 }
 
 android {

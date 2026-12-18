@@ -20,4 +20,12 @@
     <string name="reader_error_content_cloudflare">O site pede uma verificação do Cloudflare. Abra no WebView para passar por ela.</string>
     <string name="reader_error_content_login_required">O site pede que você entre na conta. Abra no WebView para entrar.</string>
     <string name="reader_open_in_webview">Abrir no WebView</string>
+    <string name="reader_color_lut_invalid">Não é uma LUT .cube válida: %1$s</string>
+    <string name="reader_color_lut_problem_not_3d">não é uma LUT 3D. Escolha um arquivo .cube com LUT_3D_SIZE</string>
+    <string name="reader_color_lut_problem_size">o LUT_3D_SIZE deve ser de 2 a 64</string>
+    <string name="reader_color_lut_problem_header">uma linha DOMAIN ou de intervalo de entrada é inválida</string>
+    <string name="reader_color_lut_problem_entry">uma linha da tabela não tem três números</string>
+    <string name="reader_color_lut_problem_count">a tabela não tem LUT_3D_SIZE³ linhas</string>
+    <string name="reader_color_lut_problem_too_large">o arquivo tem mais de 16 MB</string>
+    <string name="reader_color_lut_problem_unreadable">não foi possível ler o arquivo. Escolha-o de novo</string>
 </resources>

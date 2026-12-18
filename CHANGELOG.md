@@ -7,6 +7,26 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Browse has a Migration entry, as in J2K. It lists the sources that hold library works with their
+  counts, sorted alphabetically, by most entries or with missing sources first. A source opens its
+  works to migrate one, and All migrates every work of that source.
+
+- Settings > Library > Find duplicates lists works added more than once, grouped by title, and lets
+  you open or migrate each group.
+
+- Settings > Browse can open the extension stores and revoke trusted unknown extensions after a
+  confirmation.
+
+- Settings > General has J2K's auto-update rows (update the app, nightly builds, beta releases with
+  J2K's warning). They only store the choice until the in-app updater arrives.
+
+- App lock, as in J2K. Require unlock asks for a fingerprint, face or the device PIN, pattern or
+  password, and Lock when idle sets how long the app may stay in the background. Unlocking returns
+  to the same screen.
+
+- Secure screen (Always, Incognito mode or Never) hides the app in recents and blocks screenshots,
+  and follows the setting and incognito at once.
+
 - Settings > Backup and restore, as in J2K. You can create a backup and choose what goes in it,
   including sensitive settings behind a warning, restore one and see what came back and what was
   skipped, and schedule automatic backups with a frequency, a folder and how many to keep.
@@ -747,6 +767,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- The reader says when a site wants a Cloudflare check or a log-in, instead of a generic source
+  error.
+
+- A single migration started from the migration list returns to that list instead of the library.
+
 - The Library header follows J2K's large toolbar: the big title sits lower and folds away on scroll,
   and the search card stays, with a shadow when it floats alone.
 
@@ -766,6 +791,10 @@ All notable changes to Tachi are recorded here. The format follows
   into the General settings screen.
 
 ### Fixed
+
+- Local EPUB books added to the library as manga before the earlier fix move to the novels when the
+  app starts. They open in the novel reader and keep their chapters, read marks, history, tracking
+  and categories; works whose content type you locked, and merged works, are left alone.
 
 - Local EPUB novels, short ones included, open in the novel reader instead of showing "This chapter
   has no readable content". The local source listed them as manga, so they opened in the comic
@@ -824,6 +853,15 @@ All notable changes to Tachi are recorded here. The format follows
   Page 2` and no fatal exception.
 
 ### Technical
+
+- No database migration: two new queries change a stored work's kind in place, moving its categories
+  to novel categories with the same name.
+
+- A failed Cloudflare check is now a typed `CloudflareChallengeException`, still an `IOException`,
+  and `cf-mitigated: challenge` also counts as a check.
+
+- Added androidx.biometric 1.4.0 and lifecycle-process; MainActivity is a FragmentActivity for the
+  unlock prompt.
 
 - Automatic backups run as a WorkManager job that writes into `<backup location>/automatic/` and
   keeps `backup_slots` files; manual backups and other files are never touched.

@@ -2834,6 +2834,41 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: renamed from Browser to WebView, as in J2K.
 - **Risk**: none.
 
+### D-213 Local EPUB works converted at start
+
+- **J2K**: a local EPUB's reader follows the file each time it opens.
+- **Tachi**: works saved as manga that are text books become novels at every app start, with their
+  categories moved to novel categories of the same name; locked and merged works are left alone.
+- **Risk**: the library shows the old kind for a moment after the first start.
+
+### D-214 Migration as a Browse menu entry
+
+- **J2K**: Migration is the second tab of the Extensions sheet, with source icons and obsolete
+  extensions marked.
+- **Tachi**: a Browse menu entry after Extensions, no icons or covers, "Obsolete" means uninstalled.
+- **Risk**: small reach and look difference.
+
+### D-215 Revoke trust asks first; duplicates split by kind
+
+- **J2K**: revokes at once with a restart toast; duplicates mix kinds.
+- **Tachi**: asks first and says loaded extensions keep working until restart; manga and novels
+  never group together.
+- **Risk**: none.
+
+### D-216 Lock when idle counts from leaving the app
+
+- **J2K**: counts from the last unlock, so it relocks at once after a long session; secure screen in
+  incognito also follows per-extension incognito.
+- **Tachi**: counts from when the app left the screen; secure screen follows global incognito only;
+  a lock screen with an Unlock button replaces the blank activity.
+- **Risk**: an extension in incognito alone does not hide the screen.
+
+### D-217 Cloudflare header and 401 as log-in
+
+- **J2K**: detects Cloudflare by the `Server` header only.
+- **Tachi**: also by `cf-mitigated: challenge`; a 401 shows as a log-in error with Open in WebView.
+- **Risk**: a 401 that is not a log-in shows the WebView action needlessly.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

@@ -28,55 +28,60 @@ tarefas antigas continuam no apêndice, como referência.
 - **Contagem para o owner:** unidades prontas sobre o total (tabela abaixo). As 18 tarefas antigas
   verificadas e as partes antigas já prontas contam como unidades feitas.
 
-## Feito (56 unidades)
+## Feito (61 unidades)
 
-| Unidade | O que cobre                                                                                                         | Estado                   |
-| ------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual                                | verificado               |
-| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização                                | verificado (CI)          |
-| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                                                | verificado               |
-| C6      | Downloads: fila persistente, worker, políticas, notificações                                                        | verificado               |
-| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                                                           | verificado               |
-| C7      | Tela da fila de downloads e armazenamento                                                                           | pronto                   |
-| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                                                           | pronto                   |
-| D2      | Navegar dentro da fonte e filtros                                                                                   | pronto                   |
-| D3      | Busca global                                                                                                        | pronto                   |
-| D4      | Extensões, plugins LNReader, detalhes e repositórios                                                                | pronto                   |
-| D5      | Modo Shizuku de instalação e seletor                                                                                | pronto                   |
-| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                                                | pronto                   |
-| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                                                          | pronto                   |
-| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                                                 | pronto                   |
-| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                                             | pronto                   |
-| S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                                                | pronto                   |
-| T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                                                | pronto                   |
-| N1      | Migração por obra e em lote, com flags, confirmação e relatório                                                     | pronto                   |
-| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado                           | pronto                   |
-| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos                             | pronto                   |
-| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                                                        | pronto                   |
-| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR                                        | pronto                   |
-| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)                                         | pronto                   |
-| R3      | Leitor mangá: auto-scroll, auto-flip e flash na troca de página                                                     | pronto                   |
-| R5      | Leitor novel: estilos, imagens, links, notas, ruby e tabelas                                                        | pronto                   |
-| S2      | Configurações > Biblioteca: categorias e atualização global                                                         | pronto                   |
-| R5b     | Leitor novel: capítulo em HTML formatado, progresso e destaques antigos mantidos                                    | pronto                   |
-| R1b     | Leitor mangá: webtoon com divisão e corte, margens e espaço, slider por página dupla                                | pronto                   |
-| S3      | Configurações > Leitor (mangá): os padrões do leitor do J2K                                                         | pronto                   |
-| N2      | Fonte mesclada no backend: capítulos por prioridade sem duplicar, atualização só dos membros, limpeza               | pronto                   |
-| R7      | Leitor: imagens de capítulos baixados e de EPUB local offline, sem prefetch na rede offline                         | pronto                   |
-| S4      | Configurações > Leitor: abas Mangá e Novel, padrões do leitor de novel                                              | pronto                   |
-| R6      | Leitor novel: auto-scroll, biônico, hifenização e teclas de volume das Config.                                      | pronto                   |
-| N3      | Mesclar pela busca nos Detalhes, folha de fontes mescladas, desfazer mescla                                         | pronto                   |
-| S5      | Configurações > Downloads, e Navegar ampliado                                                                       | pronto                   |
-| X1      | Telas Mais, Sobre e Estatísticas com gráficos (ligação no app em U1)                                                | pronto                   |
-| R7b     | Erros tipados com Tentar de novo nos dois leitores; script de leitura dos plugins                                   | pronto                   |
-| N2b     | Ler e baixar capítulos mesclados pelo membro, progresso ao mesclar e desfazer                                       | pronto                   |
-| R9      | EPUB local abre no leitor de novel: a fonte local marca livros como novel, EPUB curto só de texto conta como livro  | integrado, aguardando CI |
-| S6      | Backup: criar com as opções do J2K, restaurar com relatório de ignorados, backup automático com retenção            | integrado, aguardando CI |
-| U1      | Config. na ordem e grupos do J2K com Segurança e Sobre; menu ⋮ da Biblioteca do J2K; Estatísticas e Sobre no app    | integrado, aguardando CI |
-| U2      | Cabeçalho da Biblioteca com título grande do J2K e barra só de busca quando o título grande está desligado          | integrado, aguardando CI |
-| N4      | Tela de WebView do J2K com voltar, avançar, progresso, erro, abrir no navegador, copiar link e limpar dados do site | integrado, aguardando CI |
+| Unidade | O que cobre                                                                                                                  | Estado                   |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| A1–A9   | Fundação: schema, preferências, tema, backup, importador legado, shell, ordem manual                                         | verificado               |
+| B1–B6   | Biblioteca, seleção em massa, Recentes/Histórico/Atualizações, worker de atualização                                         | verificado (CI)          |
+| C1      | `:core:novel`: documento, parser, EPUB, destaques, busca, exportação                                                         | verificado               |
+| C6      | Downloads: fila persistente, worker, políticas, notificações                                                                 | verificado               |
+| E1      | `:core:track`: nove trackers, serviços aprimorados, OAuth                                                                    | verificado               |
+| C7      | Tela da fila de downloads e armazenamento                                                                                    | pronto                   |
+| D1      | Navegar: lista de fontes, configuração, pastas locais SAF                                                                    | pronto                   |
+| D2      | Navegar dentro da fonte e filtros                                                                                            | pronto                   |
+| D3      | Busca global                                                                                                                 | pronto                   |
+| D4      | Extensões, plugins LNReader, detalhes e repositórios                                                                         | pronto                   |
+| D5      | Modo Shizuku de instalação e seletor                                                                                         | pronto                   |
+| C2-abc  | Detalhes: capítulos, cabeçalho J2K, seleção em massa                                                                         | pronto                   |
+| C3-a    | Leitor de mangá: modos, barras, toques, teclas, transições                                                                   | pronto                   |
+| C4-a    | Leitor de novel: três modos, janela de capítulos, painel de ajustes                                                          | pronto                   |
+| E2-a    | Tracking: sheet nos Detalhes e Configurações > Tracking                                                                      | pronto                   |
+| S1      | Configurações: principal, busca, restaurar padrão, Geral e Aparência                                                         | pronto                   |
+| T1      | Sincronização automática de trackers ao ler, marcar lido e atualizar                                                         | pronto                   |
+| N1      | Migração por obra e em lote, com flags, confirmação e relatório                                                              | pronto                   |
+| R1      | Leitor mangá: página dupla, divisão, inversão, corte de bordas, escala e zoom no paginado                                    | pronto                   |
+| R4      | Leitor novel: seleção, destaques e notas, lista e Markdown, busca, sumário de capítulos                                      | pronto                   |
+| M1      | Sugestões nos Detalhes pela própria fonte da obra, com Retry                                                                 | pronto                   |
+| R2      | Leitor mangá: brilho, filtro de cor e modos de mistura, cinza, inversão, HDR                                                 | pronto                   |
+| T2      | Trackers: chaves e tela de detalhes do tracker (sync, capa, tags e títulos)                                                  | pronto                   |
+| R3      | Leitor mangá: auto-scroll, auto-flip e flash na troca de página                                                              | pronto                   |
+| R5      | Leitor novel: estilos, imagens, links, notas, ruby e tabelas                                                                 | pronto                   |
+| S2      | Configurações > Biblioteca: categorias e atualização global                                                                  | pronto                   |
+| R5b     | Leitor novel: capítulo em HTML formatado, progresso e destaques antigos mantidos                                             | pronto                   |
+| R1b     | Leitor mangá: webtoon com divisão e corte, margens e espaço, slider por página dupla                                         | pronto                   |
+| S3      | Configurações > Leitor (mangá): os padrões do leitor do J2K                                                                  | pronto                   |
+| N2      | Fonte mesclada no backend: capítulos por prioridade sem duplicar, atualização só dos membros, limpeza                        | pronto                   |
+| R7      | Leitor: imagens de capítulos baixados e de EPUB local offline, sem prefetch na rede offline                                  | pronto                   |
+| S4      | Configurações > Leitor: abas Mangá e Novel, padrões do leitor de novel                                                       | pronto                   |
+| R6      | Leitor novel: auto-scroll, biônico, hifenização e teclas de volume das Config.                                               | pronto                   |
+| N3      | Mesclar pela busca nos Detalhes, folha de fontes mescladas, desfazer mescla                                                  | pronto                   |
+| S5      | Configurações > Downloads, e Navegar ampliado                                                                                | pronto                   |
+| X1      | Telas Mais, Sobre e Estatísticas com gráficos (ligação no app em U1)                                                         | pronto                   |
+| R7b     | Erros tipados com Tentar de novo nos dois leitores; script de leitura dos plugins                                            | pronto                   |
+| N2b     | Ler e baixar capítulos mesclados pelo membro, progresso ao mesclar e desfazer                                                | pronto                   |
+| R9      | EPUB local abre no leitor de novel: a fonte local marca livros como novel, EPUB curto só de texto conta como livro           | pronto                   |
+| S6      | Backup: criar com as opções do J2K, restaurar com relatório de ignorados, backup automático com retenção                     | pronto                   |
+| U1      | Config. na ordem e grupos do J2K com Segurança e Sobre; menu ⋮ da Biblioteca do J2K; Estatísticas e Sobre no app             | pronto                   |
+| U2      | Cabeçalho da Biblioteca com título grande do J2K e barra só de busca quando o título grande está desligado                   | pronto                   |
+| N4      | Tela de WebView do J2K com voltar, avançar, progresso, erro, abrir no navegador, copiar link e limpar dados do site          | pronto                   |
+| R9b     | EPUBs locais já salvos como mangá passam a novel ao abrir o app, mantendo capítulos, lidos, histórico, tracking e categorias | integrado, aguardando CI |
+| U2b     | Migração em Navegar: fontes com obras na biblioteca e contagem, ordem do J2K, migrar uma obra ou todas                       | integrado, aguardando CI |
+| U3      | Buscar duplicados, lojas de extensões, revogar confiança e atualizações do app nas Config.                                   | integrado, aguardando CI |
+| S7      | Bloqueio com biometria e tempo de inatividade, tela segura do J2K, volta para a mesma tela ao desbloquear                    | integrado, aguardando CI |
+| N4b     | Leitor mostra erro de Cloudflare e de login com Abrir no WebView; detector tipado no :core:network                           | integrado, aguardando CI |
 
-## Blocos (27 a fazer)
+## Blocos (25 a fazer)
 
 | Bloco | Trilha        | SPEC              | O que fecha                                                                                                                                                                                                                                              | Ex-tarefa                   | Estado                  |
 | ----- | ------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------- |
@@ -92,23 +97,21 @@ tarefas antigas continuam no apêndice, como referência.
 | R8    | Conteúdo      | §6.3, §4.4        | Exportar EPUB dos Detalhes, EPUB como livro ou quadrinho, leitura offline integrada                                                                                                                                                                      | C8                          | pendente (depois de R7) |
 | S3b   | Configurações | §4.9              | Linhas que faltam em Leitor: botões inferiores, seekbar vertical, HDR, LUT, salvar páginas separadas                                                                                                                                                     | E5b                         | pendente                |
 | S5b   | Configurações | §4.9              | Fazer o app usar as chaves já salvas (selo de duplicado, atualização automática de extensões, remover após ler por posição e categorias, baixar adiante) e as linhas que faltam (uso de armazenamento, downloads simultâneos, limpar histórico de busca) | E5d                         | pendente                |
-| S7    | Configurações | §6.6, §4.9        | Segurança, bloqueio e incógnito                                                                                                                                                                                                                          | E7                          | pendente                |
 | S8    | Configurações | §4.15             | Avançado: dados, limpar cache e `ClearDatabase`                                                                                                                                                                                                          | E8a                         | pendente                |
 | S9    | Configurações | §4.15             | Avançado: rede, segundo plano e bateria                                                                                                                                                                                                                  | E8b                         | pendente                |
 | S10   | Configurações | §4.15             | Debug, logs e workers                                                                                                                                                                                                                                    | E8c                         | pendente                |
 | X1b   | Extras        | §4.11             | Estatísticas detalhadas (por obra, período, gênero e categoria), contagem de baixados, licenças                                                                                                                                                          | F1                          | pendente                |
 | X2    | Extras        | §4.14             | Widgets, atalhos e deep links                                                                                                                                                                                                                            | F2                          | pendente                |
 | X3    | Extras        | §4.13, §5.5       | Updater in-app                                                                                                                                                                                                                                           | F3                          | pendente                |
-| U3    | Paridade UI   | §4.9              | Linhas que faltam: buscar duplicados (Biblioteca), lojas de extensões e revogar confiança (Navegar), instalador só mostra Padrão, atualizações do app em Geral                                                                                           | teste no A54                | pendente                |
-| R9b   | Leitor novel  | §4.5.2, §6.3      | Obras de EPUB local já na biblioteca guardadas como mangá passam a novel (reparo); conferir capítulos de novel baixados (content.html)                                                                                                                   | R9                          | pendente                |
 | S6b   | Configurações | §4.9, §6.5        | Exportar banco, progresso contado na restauração, checar fontes e trackers faltando antes de restaurar, local padrão gravável no Android 11+                                                                                                             | S6                          | pendente                |
-| U1b   | Paridade UI   | §4.1              | Menu ⋮ completo do J2K também em Recentes e Navegar; tela Mais alcançável; data da build no Sobre                                                                                                                                                        | U1                          | pendente                |
-| U2b   | Paridade UI   | §4.2, §4.12       | Migração em Navegar: fontes com obras na biblioteca e contagem, abrindo a migração em lote; título pequeno ao recolher como no J2K                                                                                                                       | U2                          | pendente                |
-| N4b   | Fontes        | §4.12, §5.3, §6.6 | Oferecer WebView em erro de Cloudflare e de login e repetir uma vez ao voltar; ligar a sessão de plugin no app; abrir WebView pela fonte e pelo erro do leitor; limpar dados de todas as WebViews                                                        | N4                          | pendente                |
+| U1b   | Paridade UI   | §4.1              | Menu ⋮ completo do J2K também em Recentes e Navegar; tela Mais alcançável; data da build no Sobre; capturas da tela de duplicados; contagem de lojas                                                                                                     | U1                          | pendente                |
+| N4c   | Fontes        | §4.12, §5.3, §6.6 | Botão Abrir no WebView ligado no leitor, na fonte, na busca global e nos Detalhes; repetir uma vez ao voltar; sessão de plugin no app; limpar dados de todas as WebViews                                                                                 | N4b                         | pendente                |
+| U2c   | Paridade UI   | §4.2, §4.12       | Cabeçalho recolhido com título pequeno do J2K (D-210); ícones e capas na migração; extensões obsoletas                                                                                                                                                   | U2b                         | pendente                |
+| S7b   | Configurações | §6.6              | Pedir desbloqueio antes de mudar "Exigir desbloqueio"; incógnito por extensão nos detalhes da extensão                                                                                                                                                   | S7                          | pendente                |
 | Q1    | Fechamento    | §10               | Acessibilidade, estabilidade Compose, desempenho e baseline                                                                                                                                                                                              | F4                          | pendente (por último)   |
 | Q2    | Fechamento    | §10.3, §13.3      | Roteiro no Moto G53 de todos os blocos e fechamento da PR                                                                                                                                                                                                | F5 e os aparelhos pendentes | pendente (por último)   |
 
-Próximo lote (5 ajudantes): R9b, U2b, U3, S7 e N4b; depois R8, S5b, X2, R7c e U1b.
+Próximo lote (5 ajudantes): N4c, R8, S5b, X2 e U1b; depois R7c, U2c, S7b, X3 e S8.
 
 ## Detalhe dos blocos
 

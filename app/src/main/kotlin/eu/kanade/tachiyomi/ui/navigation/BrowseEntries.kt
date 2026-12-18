@@ -39,6 +39,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
             },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
             onExtensionsClick = { backStack.add(ExtensionsRoute) },
+            onMigrationClick = { backStack.add(MigrationSourcesRoute) },
         )
     }
 

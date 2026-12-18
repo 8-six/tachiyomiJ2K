@@ -1,10 +1,13 @@
 package eu.kanade.tachiyomi.ui.navigation
 
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class MigrationRoutesTest {
@@ -34,5 +37,12 @@ class MigrationRoutesTest {
         val saved = Json.encodeToString(BatchMigrationRoute.serializer(), route)
 
         assertEquals(route, Json.decodeFromString(BatchMigrationRoute.serializer(), saved))
+    }
+
+    @Test
+    fun `a finished migration stops at the migration sources or the library`() {
+        assertTrue(isMigrationOrigin(MigrationSourcesRoute))
+        assertTrue(isMigrationOrigin(LibraryRoute(kind = MediaKind.MANGA)))
+        assertFalse(isMigrationOrigin(BrowseRoute))
     }
 }

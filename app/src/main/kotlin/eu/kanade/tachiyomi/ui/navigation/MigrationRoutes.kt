@@ -10,3 +10,6 @@ internal fun migrationRouteFor(keys: List<WorkKey>): NavKey? =
         1 -> keys.single().let { key -> MigrationRoute(sourceId = key.sourceId, path = key.path) }
         else -> BatchMigrationRoute.forWorks(keys)
     }
+
+/** A finished migration returns to the list it was started from: the migration sources, or else the library. */
+internal fun isMigrationOrigin(route: NavKey): Boolean = route is LibraryRoute || route == MigrationSourcesRoute

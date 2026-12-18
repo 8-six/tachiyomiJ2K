@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.migration.MigrationGraph
 import eu.kanade.tachiyomi.feature.migration.screens.BatchMigrationScreen
 import eu.kanade.tachiyomi.feature.migration.screens.MigrationScreen
+import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
 import eu.kanade.tachiyomi.feature.reader.manga.MangaReaderGraph
 import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
@@ -379,10 +380,19 @@ private fun EntryProviderScope<NavKey>.migrationEntry(
                     )
                 },
             onDone = {
-                while (backStack.size > 1 && backStack.last() !is LibraryRoute) {
+                while (backStack.size > 1 && !isMigrationOrigin(backStack.last())) {
                     backStack.removeLastOrNull()
                 }
             },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<MigrationSourcesRoute> {
+        MigrationSourcesScreen(
+            viewModel = viewModel { (graph as MigrationGraph).migrationViewModelFactory.createSources() },
+            onBack = { backStack.removeLastOrNull() },
+            onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
             modifier = Modifier.fillMaxSize(),
         )
     }

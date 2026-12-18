@@ -6,7 +6,7 @@ import io.github.ktlint.core.rule.engine.core.api.RuleId
 import io.github.ktlint.core.rule.engine.core.api.RuleV2
 import io.github.ktlint.core.rule.engine.core.api.RuleV2.About
 
-/** AGENTS.md, "Readability", rule 1. */
+/** docs/rules/readability.md, blank line rule 1. */
 class BlankLineBeforeStatementRule :
     RuleV2(
         ruleId = RuleId("$RULE_SET_ID:blank-line-before-statement"),

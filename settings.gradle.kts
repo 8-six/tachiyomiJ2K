@@ -43,7 +43,7 @@ rootProject.name = "tachi"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-// Add a module here only when its folder has code. See AGENTS.md, "Modules".
+// Add a module here only when its folder has code. See docs/rules/architecture.md, "Modules".
 include(
     ":app",
     ":benchmark",

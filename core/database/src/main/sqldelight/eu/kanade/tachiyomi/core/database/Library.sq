@@ -899,3 +899,24 @@ ORDER BY works DESC, tracking.sync_id;
 
 historyReadSince:
 SELECT last_read, read_duration FROM history WHERE last_read >= :since ORDER BY last_read;
+
+favoriteChapterCounts:
+SELECT chapter.work_id, COUNT(*) AS chapters, COUNT(CASE WHEN chapter.read = 1 THEN 1 END) AS read_chapters
+FROM chapter
+JOIN work ON work.id = chapter.work_id
+WHERE work.favorite = 1
+GROUP BY chapter.work_id;
+
+historyReadBetween:
+SELECT
+    work.id,
+    work.source_id,
+    COALESCE(work_custom_info.title, work.title) AS title,
+    COALESCE(SUM(history.read_duration), 0) AS read_duration,
+    COUNT(*) AS chapters
+FROM history
+JOIN work ON work.id = history.work_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE history.last_read >= :start AND history.last_read < :end
+GROUP BY work.id
+ORDER BY read_duration DESC, work.id;

@@ -92,8 +92,8 @@ private fun NovelReaderUiState.reduceHighlights(event: NovelHighlightEvent): Nov
 
         is NovelReaderToolEvent.HighlightOpened -> {
             val highlight = tools.highlights.firstOrNull { record -> record.id == event.id }
-
-            val start = highlight?.start ?: 0
+            val document = chapters.firstOrNull { chapter -> chapter.path == highlight?.chapterPath }?.document
+            val start = highlight?.run { shownIn(document).start } ?: 0
 
             withTools { copy(sheet = NovelToolSheet.NONE) }
                 .jumpedInWindow(chapterPath = highlight?.chapterPath, offset = start.toLong())

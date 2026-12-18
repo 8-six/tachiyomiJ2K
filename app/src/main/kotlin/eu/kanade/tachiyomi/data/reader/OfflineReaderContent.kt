@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.core.download.OfflineReadFailure
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.local.EpubBook
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -72,10 +73,10 @@ internal class OfflineReaderContent(
         }
     }
 
-    suspend fun novelText(
+    suspend fun novelChapter(
         key: WorkKey,
         chapterPath: String,
-    ): ChapterContentResult<String>? {
+    ): ChapterContentResult<NovelChapterContent>? {
         val target = resolveTarget(key = key, chapterPath = chapterPath) ?: return null
 
         return withContext(ioDispatcher) {
@@ -118,11 +119,21 @@ internal class OfflineReaderContent(
             is OfflineReadFailure.PageMissing -> failed(ChapterContentFailure.PAGE_MISSING)
         }
 
-    private fun novelTextOf(document: NovelDocument): ChapterContentResult<String> =
-        when (document) {
-            is NovelDocument.Text -> textOf(document)
-            is NovelDocument.Epub -> epubText(document.bytes)
+    // A downloaded EPUB joins several sections, so only a single downloaded HTML page keeps its markup.
+    private fun novelTextOf(document: NovelDocument): ChapterContentResult<NovelChapterContent> {
+        val text =
+            when (document) {
+                is NovelDocument.Text -> textOf(document)
+                is NovelDocument.Epub -> epubText(document.bytes)
+            }
+
+        val html = (document as? NovelDocument.Text)?.takeIf { it.format == NovelTextFormat.HTML }?.text
+
+        return when (text) {
+            is ChapterContentResult.Failed -> text
+            is ChapterContentResult.Ready -> ChapterContentResult.Ready(NovelChapterContent(text.content, html))
         }
+    }
 
     private fun textOf(document: NovelDocument.Text): ChapterContentResult<String> =
         when (document.format) {

@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.local.LocalRoots
@@ -108,7 +109,16 @@ class AppReaderContentLoader(
     override suspend fun novelText(
         key: WorkKey,
         chapterPath: String,
-    ): ChapterContentResult<String> {
+    ): ChapterContentResult<String> =
+        when (val chapter = novelChapter(key = key, chapterPath = chapterPath)) {
+            is ChapterContentResult.Failed -> chapter
+            is ChapterContentResult.Ready -> ChapterContentResult.Ready(chapter.content.text)
+        }
+
+    override suspend fun novelChapter(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> {
         val downloadedKey =
             ReaderCache.ChapterKey(
                 sourceId = key.sourceId,
@@ -116,20 +126,20 @@ class AppReaderContentLoader(
                 origin = ContentOrigin.DOWNLOADED,
             )
         val isDownloaded = offline.hasChapter(key = key, chapterPath = chapterPath)
-        val cachedDownloaded = if (isDownloaded) cache.novelText(downloadedKey) else null
+        val cachedDownloaded = if (isDownloaded) cache.novelChapter(downloadedKey) else null
 
         if (cachedDownloaded != null) return ChapterContentResult.Ready(cachedDownloaded)
 
-        val downloaded = if (isDownloaded) offline.novelText(key = key, chapterPath = chapterPath) else null
+        val downloaded = if (isDownloaded) offline.novelChapter(key = key, chapterPath = chapterPath) else null
         val result =
             if (downloaded != null) {
                 if (downloaded is ChapterContentResult.Ready) {
-                    cache.putNovelText(key = downloadedKey, text = downloaded.content)
+                    cache.putNovelChapter(key = downloadedKey, content = downloaded.content)
                 }
 
                 downloaded
             } else {
-                networkNovelText(key = key, chapterPath = chapterPath)
+                networkNovelChapter(key = key, chapterPath = chapterPath)
             }
 
         return result
@@ -202,7 +212,7 @@ class AppReaderContentLoader(
         origin: ContentOrigin,
     ): Boolean =
         when (origin) {
-            // Downloaded prefetches verify the artifact on disk; network text is cached by networkNovelText.
+            // Downloaded prefetches verify the artifact on disk; network text is cached by networkNovelChapter.
             ContentOrigin.DOWNLOADED -> {
                 val cacheKey =
                     ReaderCache.ChapterKey(
@@ -210,10 +220,10 @@ class AppReaderContentLoader(
                         chapterPath = chapterPath,
                         origin = ContentOrigin.DOWNLOADED,
                     )
-                val result = offline.novelText(key = key, chapterPath = chapterPath)
+                val result = offline.novelChapter(key = key, chapterPath = chapterPath)
 
                 if (result is ChapterContentResult.Ready) {
-                    cache.putNovelText(key = cacheKey, text = result.content)
+                    cache.putNovelChapter(key = cacheKey, content = result.content)
                     true
                 } else {
                     false
@@ -221,7 +231,7 @@ class AppReaderContentLoader(
             }
 
             ContentOrigin.NETWORK -> {
-                networkNovelText(key = key, chapterPath = chapterPath) is ChapterContentResult.Ready
+                networkNovelChapter(key = key, chapterPath = chapterPath) is ChapterContentResult.Ready
             }
         }
 
@@ -253,29 +263,29 @@ class AppReaderContentLoader(
         return result
     }
 
-    private suspend fun networkNovelText(
+    private suspend fun networkNovelChapter(
         key: WorkKey,
         chapterPath: String,
-    ): ChapterContentResult<String> {
+    ): ChapterContentResult<NovelChapterContent> {
         val cacheKey =
             ReaderCache.ChapterKey(
                 sourceId = key.sourceId,
                 chapterPath = chapterPath,
                 origin = ContentOrigin.NETWORK,
             )
-        val cached = cache.novelText(cacheKey)
+        val cached = cache.novelChapter(cacheKey)
 
         if (cached != null) return ChapterContentResult.Ready(cached)
 
         val result =
             if (key.sourceId == LocalSource.ID) {
-                withContext(ioDispatcher) { local.novelText(chapterPath = chapterPath) }
+                withContext(ioDispatcher) { local.novelChapter(chapterPath = chapterPath) }
             } else {
-                withContext(ioDispatcher) { remote.novelText(key = key, chapterPath = chapterPath) }
+                withContext(ioDispatcher) { remote.novelChapter(key = key, chapterPath = chapterPath) }
             }
 
         if (result is ChapterContentResult.Ready) {
-            cache.putNovelText(key = cacheKey, text = result.content)
+            cache.putNovelChapter(key = cacheKey, content = result.content)
         }
 
         return result

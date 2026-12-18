@@ -9,8 +9,9 @@ import eu.kanade.tachiyomi.core.data.HighlightRecord
 import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
 import eu.kanade.tachiyomi.core.novel.highlight.NovelHighlightColor
 import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
-import eu.kanade.tachiyomi.feature.reader.novel.state.highlightsOf
+import eu.kanade.tachiyomi.feature.reader.novel.state.shownHighlightsOf
 
 private const val HIGHLIGHT_ALPHA = 0.45f
 private const val SELECTION_ALPHA = 0.35f
@@ -44,9 +45,13 @@ internal fun decoratedText(
         append(text)
 
         // A document parsed from other text than the one shown would put its styles on the wrong letters.
-        if (document != null && document.text == text) addDocumentStyles(document = document, linkColor = accent)
+        val shownDocument = document?.takeIf { parsed -> parsed.text == text }
 
-        tools.highlightsOf(chapterPath).forEach { highlight -> addBackground(highlight, text.length) }
+        if (shownDocument != null) addDocumentStyles(document = shownDocument, linkColor = accent)
+
+        tools.shownHighlightsOf(chapterPath, shownDocument).forEach { highlight ->
+            addBackground(highlight, text.length)
+        }
 
         val search = tools.search
 
@@ -74,12 +79,13 @@ internal fun decoratedText(
         }
     }
 
-/** The highlight under [offset] of [chapterPath], the latest one when several overlap. */
+/** The highlight under [offset] of [chapter]'s shown text, the latest one when several overlap. */
 internal fun NovelTextToolsState.highlightAt(
-    chapterPath: String,
+    chapter: NovelChapterText,
     offset: Int,
 ): HighlightRecord? =
-    highlightsOf(chapterPath).lastOrNull { highlight -> offset in highlight.start until highlight.end }
+    shownHighlightsOf(chapter.path, chapter.document?.takeIf { parsed -> parsed.text == chapter.text })
+        .lastOrNull { highlight -> offset in highlight.start until highlight.end }
 
 private fun AnnotatedString.Builder.addBackground(
     highlight: HighlightRecord,

@@ -44,6 +44,7 @@ class NovelReaderViewModel(
     private val progress =
         NovelProgressTracker(
             key = key,
+            toStored = { path, offset -> _state.value.chapters.storedOffset(chapterPath = path, offset = offset) },
             recorder =
                 ReadingProgressRecorder(
                     library = services.library,
@@ -67,9 +68,19 @@ class NovelReaderViewModel(
             },
         )
 
+    // Parsing runs on the IO dispatcher, off the main thread, like the loading before it.
+    private val loadChapter: suspend (Chapter) -> ChapterContentResult<NovelChapterText> = { chapter ->
+        content.novelChapterText(
+            key = key,
+            chapter = chapter,
+            dispatcher = services.ioDispatcher,
+            highlights = _state.value.tools.highlights,
+        )
+    }
+
     private val window =
         NovelChapterWindowLoader(
-            loadText = { path -> content.novelText(key = key, chapterPath = path) },
+            loadChapter = loadChapter,
             scope = viewModelScope,
             state = { _state.value },
             session = { session },
@@ -254,7 +265,7 @@ class NovelReaderViewModel(
         onEvent(NovelReaderEvent.Loading)
         chapterLoad =
             viewModelScope.launch {
-                val result = content.novelText(key = key, chapterPath = chapter.path)
+                val result = loadChapter(chapter)
 
                 if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
                     onChapterText(chapter = chapter, current = current, result = result)
@@ -265,15 +276,21 @@ class NovelReaderViewModel(
     private fun onChapterText(
         chapter: Chapter,
         current: ReadingSession,
-        result: ChapterContentResult<String>,
+        result: ChapterContentResult<NovelChapterText>,
     ) {
-        val text = (result as? ChapterContentResult.Ready)?.content
+        val shown =
+            (result as? ChapterContentResult.Ready)?.run {
+                content.takeIf { loaded -> loaded.text.isNotBlank() }
+            }
+
         val requested = openingOffset
-        val offset =
-            text?.takeIf { content -> content.isNotBlank() }?.let { content ->
-                // A chapter opened from the contents or a highlight starts there, not at its saved position.
-                requested?.coerceIn(minimumValue = 0L, maximumValue = content.length.toLong())
-                    ?: resumedOffset(chapter = chapter, kind = kind, length = content.length)
+        // Saved progress, and an offset asked for by a highlight, point into the flat text, which may be longer.
+        val stored =
+            shown?.let { loaded ->
+                val length = loaded.storedOffset(loaded.text.length.toLong())
+
+                requested?.coerceIn(minimumValue = 0L, maximumValue = length)
+                    ?: resumedOffset(chapter = chapter, kind = kind, length = length.toInt())
             }
 
         openingOffset = null
@@ -283,25 +300,29 @@ class NovelReaderViewModel(
                 onEvent(NovelReaderEvent.LoadFailed(result.reason.toReaderError()))
             }
 
-            text.isNullOrBlank() -> {
+            shown == null -> {
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.CONTENT_EMPTY))
             }
 
-            offset == null -> {
+            stored == null -> {
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.SESSION_FAILED))
             }
 
             else -> {
-                progress.open(chapter = chapter, offset = offset)
+                val offset =
+                    shown.shownOffset(stored).coerceIn(minimumValue = 0L, maximumValue = shown.text.length.toLong())
+
                 onEvent(
                     NovelReaderEvent.ChapterLoaded(
                         title = workTitle,
-                        chapter = chapter.toNovelText(text),
+                        chapter = shown,
                         initialOffset = offset,
                         hasPreviousChapter = current.previousChapter != null,
                         hasNextChapter = current.nextChapter != null,
                     ),
                 )
+                // After the chapter is in the state, so the tracker stores its offset as a flat-text offset.
+                progress.open(chapter = chapter, offset = offset)
             }
         }
     }

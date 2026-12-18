@@ -59,14 +59,15 @@ internal class NovelTextTools(
     ) {
         val current = state()
         val selection = current.tools.selection ?: return
-        val text = current.chapters.firstOrNull { it.path == selection.chapterPath }?.text ?: return
+        val chapter = current.chapters.firstOrNull { it.path == selection.chapterPath } ?: return
+        // Stored like progress, as flat-text offsets; the quoted passage finds it again in the shown text.
         val record =
             HighlightRecord(
                 workKey = key,
                 chapterPath = selection.chapterPath,
-                start = selection.start,
-                end = selection.end,
-                text = text.substring(startIndex = selection.start, endIndex = selection.end),
+                start = chapter.storedOffset(selection.start.toLong()).toInt(),
+                end = chapter.storedOffset(selection.end.toLong()).toInt(),
+                text = chapter.text.substring(startIndex = selection.start, endIndex = selection.end),
                 color = color.ordinal,
                 note = cleanNote(note),
                 dateCreated = System.currentTimeMillis(),

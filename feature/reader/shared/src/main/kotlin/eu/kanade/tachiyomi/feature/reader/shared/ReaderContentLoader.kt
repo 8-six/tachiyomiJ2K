@@ -29,6 +29,19 @@ interface ReaderContentLoader {
         chapterPath: String,
     ): ChapterContentResult<String>
 
+    /**
+     * The chapter's flat text with the HTML it came from, so the reader can draw its rich blocks. A loader without the
+     * HTML returns [novelText] alone, and the reader then shows the plain text.
+     */
+    suspend fun novelChapter(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> =
+        when (val text = novelText(key = key, chapterPath = chapterPath)) {
+            is ChapterContentResult.Failed -> text
+            is ChapterContentResult.Ready -> ChapterContentResult.Ready(NovelChapterContent(text = text.content))
+        }
+
     /** Whether a downloaded artifact exists for [chapterPath], without reading it. */
     suspend fun isChapterDownloaded(
         key: WorkKey,

@@ -118,7 +118,7 @@ internal fun tapEvent(
     chapter: NovelChapterText,
     offset: Int?,
 ): NovelReaderEvent {
-    val highlightId = offset?.let { at -> state.tools.highlightAt(chapterPath = chapter.path, offset = at)?.id }
+    val highlightId = offset?.let { at -> state.tools.highlightAt(chapter = chapter, offset = at)?.id }
     val document = chapter.document?.takeIf { parsed -> parsed.text == chapter.text }
     val link = offset?.let { at -> document?.linkAt(at) }
     val image = offset?.let { at -> document?.imageAt(at) }

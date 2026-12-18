@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
@@ -111,6 +112,25 @@ class AppReaderContentLoaderTest {
             assertEquals(expected, loader.mangaPageNames(key = key, chapterPath = "/chapter"))
             assertEquals(expected, loader.mangaPage(key = key, chapterPath = "/chapter", name = "0"))
             assertEquals(expected, loader.novelText(key = key, chapterPath = "/chapter"))
+        }
+
+    @Test
+    fun `a novel chapter keeps the html its text came from`() =
+        runTest {
+            val html = "<h1>One</h1><p>Two <b>three</b></p>"
+            val novel = TestNovelSource { html }
+            val loader = loader(registry(novel))
+            val key = WorkKey(sourceId = novel.id, path = "work")
+
+            assertEquals(
+                ChapterContentResult.Ready(NovelChapterContent(text = "One\n\nTwo three", html = html)),
+                loader.novelChapter(key = key, chapterPath = "/chapter"),
+            )
+            assertEquals(
+                ChapterContentResult.Ready("One\n\nTwo three"),
+                loader.novelText(key = key, chapterPath = "/chapter"),
+            )
+            assertEquals(1, novel.textCalls)
         }
 
     @Test

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.data.reader
 
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.model.Page
 
 /**
@@ -10,7 +11,7 @@ import eu.kanade.tachiyomi.source.model.Page
 internal class ReaderCache {
     private val pageLists = LinkedHashMap<ChapterKey, List<Page>>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
     private val nameLists = LinkedHashMap<ChapterKey, List<String>>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
-    private val novelTexts = LinkedHashMap<ChapterKey, String>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
+    private val novelTexts = LinkedHashMap<ChapterKey, NovelChapterContent>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
     private val pageBytes = LinkedHashMap<PageKey, ByteArray>(CACHE_INITIAL_CAPACITY, LOAD_FACTOR, true)
     private var novelBytesTotal = 0L
     private var pageBytesTotal = 0L
@@ -40,21 +41,29 @@ internal class ReaderCache {
     }
 
     @Synchronized
-    fun novelText(key: ChapterKey): String? = novelTexts[key]
+    fun novelText(key: ChapterKey): String? = novelTexts[key]?.text
 
     @Synchronized
+    fun novelChapter(key: ChapterKey): NovelChapterContent? = novelTexts[key]
+
     fun putNovelText(
         key: ChapterKey,
         text: String,
-    ) {
-        val previous = novelTexts.put(key, text)
+    ) = putNovelChapter(key = key, content = NovelChapterContent(text = text))
 
-        novelBytesTotal += (text.length - (previous?.length ?: 0)).toLong() * BYTES_PER_CHAR
+    @Synchronized
+    fun putNovelChapter(
+        key: ChapterKey,
+        content: NovelChapterContent,
+    ) {
+        val previous = novelTexts.put(key, content)
+
+        novelBytesTotal += (content.size() - (previous?.size() ?: 0)) * BYTES_PER_CHAR
 
         while (novelTexts.size > MAX_CHAPTERS || novelBytesTotal > MAX_NOVEL_BYTES_TOTAL) {
             val oldest = novelTexts.entries.first()
 
-            novelBytesTotal -= oldest.value.length.toLong() * BYTES_PER_CHAR
+            novelBytesTotal -= oldest.value.size() * BYTES_PER_CHAR
             novelTexts.remove(oldest.key)
         }
     }
@@ -110,3 +119,5 @@ internal class ReaderCache {
         const val BYTES_PER_CHAR = 2L
     }
 }
+
+private fun NovelChapterContent.size(): Long = text.length.toLong() + (html?.length ?: 0)

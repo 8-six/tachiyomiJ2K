@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.local.EpubBook
 import eu.kanade.tachiyomi.source.local.LocalFormat
 import eu.kanade.tachiyomi.source.local.LocalRoots
@@ -45,9 +46,8 @@ internal class LocalReaderContent(
             }
         } ?: failed(ChapterContentFailure.FILE_NOT_FOUND)
 
-    fun novelText(chapterPath: String): ChapterContentResult<String> = resolveText(chapterPath)
-
-    private fun resolveText(chapterPath: String): ChapterContentResult<String> {
+    // The section's relative images and links stay unresolved: the reader cannot load from inside the EPUB yet.
+    fun novelChapter(chapterPath: String): ChapterContentResult<NovelChapterContent> {
         val ref = localSource.resolve(readerChapter(chapterPath))
         val epub = ref?.format as? LocalFormat.Epub
         val section = ref?.section
@@ -70,9 +70,22 @@ internal class LocalReaderContent(
                 val paragraphs = bytes?.let(::htmlParagraphs).orEmpty()
 
                 when {
-                    bytes == null -> failed(ChapterContentFailure.UNREADABLE)
-                    paragraphs.isEmpty() -> failed(ChapterContentFailure.EMPTY)
-                    else -> ChapterContentResult.Ready(paragraphs.joinToString(separator = "\n\n"))
+                    bytes == null -> {
+                        failed(ChapterContentFailure.UNREADABLE)
+                    }
+
+                    paragraphs.isEmpty() -> {
+                        failed(ChapterContentFailure.EMPTY)
+                    }
+
+                    else -> {
+                        ChapterContentResult.Ready(
+                            NovelChapterContent(
+                                text = paragraphs.joinToString(separator = "\n\n"),
+                                html = bytes.decodeToString(),
+                            ),
+                        )
+                    }
                 }
             }
         }

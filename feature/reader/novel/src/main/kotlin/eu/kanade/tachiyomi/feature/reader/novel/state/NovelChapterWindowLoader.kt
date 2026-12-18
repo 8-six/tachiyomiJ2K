@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  * window, so every request is ignored there.
  */
 internal class NovelChapterWindowLoader(
-    private val loadText: suspend (String) -> ChapterContentResult<String>,
+    private val loadChapter: suspend (Chapter) -> ChapterContentResult<NovelChapterText>,
     private val scope: CoroutineScope,
     private val state: () -> NovelReaderUiState,
     private val session: () -> ReadingSession?,
@@ -40,16 +40,16 @@ internal class NovelChapterWindowLoader(
         job =
             scope.launch {
                 val event =
-                    when (val result = loadText(next.path)) {
+                    when (val result = loadChapter(next)) {
                         is ChapterContentResult.Failed -> {
                             NovelReaderEvent.AppendFailed(result.reason.toReaderError())
                         }
 
                         is ChapterContentResult.Ready -> {
-                            if (result.content.isBlank()) {
+                            if (result.content.text.isBlank()) {
                                 NovelReaderEvent.AppendFailed(ReaderError.CONTENT_EMPTY)
                             } else {
-                                NovelReaderEvent.ChapterAppended(next.toNovelText(result.content))
+                                NovelReaderEvent.ChapterAppended(result.content)
                             }
                         }
                     }
@@ -66,10 +66,10 @@ internal class NovelChapterWindowLoader(
 
         job =
             scope.launch {
-                val text = (loadText(previous.path) as? ChapterContentResult.Ready)?.content
+                val loaded = (loadChapter(previous) as? ChapterContentResult.Ready)?.content
 
                 // The chapter above only adds context; the previous chapter button reports a failure to load it.
-                if (!text.isNullOrBlank()) onEvent(NovelReaderEvent.ChapterPrepended(previous.toNovelText(text)))
+                if (loaded != null && loaded.text.isNotBlank()) onEvent(NovelReaderEvent.ChapterPrepended(loaded))
             }
     }
 

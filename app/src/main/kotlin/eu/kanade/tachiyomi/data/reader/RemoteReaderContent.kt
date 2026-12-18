@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Response
@@ -54,10 +55,10 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun novelText(
+    suspend fun novelChapter(
         key: WorkKey,
         chapterPath: String,
-    ): ChapterContentResult<String> {
+    ): ChapterContentResult<NovelChapterContent> {
         val source = sources.get(key.sourceId)
 
         return if (source !is NovelTextSource) {
@@ -307,7 +308,7 @@ internal class RemoteReaderContent(
     private suspend fun loadText(
         source: NovelTextSource,
         chapterPath: String,
-    ): ChapterContentResult<String> =
+    ): ChapterContentResult<NovelChapterContent> =
         callSource {
             source.getChapterText(readerChapter(chapterPath))
         }.fold(
@@ -318,9 +319,13 @@ internal class RemoteReaderContent(
                 if (paragraphs.isEmpty()) {
                     failed(ChapterContentFailure.EMPTY)
                 } else {
-                    val text = paragraphs.joinToString(separator = "\n\n")
-
-                    ChapterContentResult.Ready(text)
+                    ChapterContentResult.Ready(
+                        NovelChapterContent(
+                            text = paragraphs.joinToString(separator = "\n\n"),
+                            html = html,
+                            baseUrl = chapterBaseUrl(source = source, chapterPath = chapterPath),
+                        ),
+                    )
                 }
             },
         )

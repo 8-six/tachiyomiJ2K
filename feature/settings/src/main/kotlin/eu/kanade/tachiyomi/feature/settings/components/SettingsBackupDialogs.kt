@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -28,6 +29,7 @@ import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupOption
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsRestoreCheck
 import eu.kanade.tachiyomi.feature.settings.state.SettingsRestoreOption
 import android.R as AndroidR
 
@@ -90,6 +92,7 @@ internal fun SettingsRestoreDialog(
         text = {
             OptionList {
                 Text(text = stringResource(R.string.restore_content_full), style = MaterialTheme.typography.bodyMedium)
+                MissingLists(check = backup.restoreCheck)
                 SettingsRestoreOption.entries.forEach { option ->
                     CheckOption(
                         label = stringResource(option.titleRes),
@@ -113,6 +116,29 @@ internal fun SettingsRestoreDialog(
             TextButton(onClick = { onAction(SettingsBackupAction.DialogDismissed) }) {
                 Text(text = stringResource(AndroidR.string.cancel))
             }
+        },
+    )
+}
+
+/** J2K's "Invalid backup file": a file that is not a backup, or one with no library entries. */
+@Composable
+internal fun SettingsInvalidBackupDialog(
+    rejected: SettingsRestoreCheck,
+    onDismiss: () -> Unit,
+) {
+    val message =
+        when (rejected) {
+            SettingsRestoreCheck.Empty -> stringResource(R.string.backup_has_no_manga)
+            is SettingsRestoreCheck.Invalid -> rejected.message
+            is SettingsRestoreCheck.Ready -> ""
+        }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.invalid_backup_file)) },
+        text = message.takeIf { it.isNotBlank() }?.let { text -> { Text(text = text) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.cancel)) }
         },
     )
 }
@@ -172,6 +198,26 @@ internal fun SettingsBackupFailedDialog(
             TextButton(onClick = onDismiss) { Text(text = stringResource(AndroidR.string.ok)) }
         },
     )
+}
+
+// J2K's "Missing sources:" and "Trackers not logged into:" lists; an empty list shows nothing.
+@Composable
+private fun MissingLists(check: BackupRestoreCheck) {
+    listOf(
+        R.string.restore_missing_sources to check.missingSources,
+        R.string.restore_missing_trackers to check.missingTrackers,
+    ).forEach { (title, names) ->
+        if (names.isNotEmpty()) {
+            Text(text = stringResource(title), style = MaterialTheme.typography.titleSmall)
+            names.forEach { name ->
+                Text(
+                    text = stringResource(R.string.restore_missing_item, name),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable

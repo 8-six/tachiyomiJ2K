@@ -4,11 +4,13 @@ import android.content.Context
 import android.os.Looper
 import eu.kanade.tachiyomi.core.backup.BackupConst
 import eu.kanade.tachiyomi.core.backup.BackupIgnoredItem
+import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,6 +87,52 @@ class SettingsBackupViewModelTest {
     }
 
     @Test
+    fun `the picked file's missing sources and trackers reach the restore dialog`() {
+        val check = BackupRestoreCheck(missingSources = listOf("MangaDex"), missingTrackers = listOf("AniList"))
+
+        runner.checkResult = SettingsRestoreCheck.Ready(check)
+        val viewModel = SettingsBackupViewModel(runner)
+
+        viewModel.onAction(SettingsBackupAction.RestoreFileChosen("content://file.tachibk"))
+        idle()
+
+        assertEquals("content://file.tachibk", viewModel.state.value.restoreUri)
+        assertEquals(check, viewModel.state.value.restoreCheck)
+        viewModel.onAction(SettingsBackupAction.DialogDismissed)
+        idle()
+        assertNull(viewModel.state.value.restoreUri)
+        assertTrue(runner.restored.isEmpty())
+    }
+
+    @Test
+    fun `a file j2k refuses opens no restore dialog and restores nothing`() {
+        runner.checkResult = SettingsRestoreCheck.Empty
+        val viewModel = SettingsBackupViewModel(runner)
+
+        viewModel.onAction(SettingsBackupAction.RestoreFileChosen("content://empty.tachibk"))
+        idle()
+
+        assertNull(viewModel.state.value.restoreUri)
+        assertEquals(SettingsRestoreCheck.Empty, viewModel.state.value.rejectedRestore)
+        viewModel.onAction(SettingsBackupAction.DialogDismissed)
+        idle()
+        assertNull(viewModel.state.value.rejectedRestore)
+        assertTrue(runner.restored.isEmpty())
+    }
+
+    @Test
+    fun `backing out of the file picker checks nothing`() {
+        runner.checkResult = SettingsRestoreCheck.Invalid("bad")
+        val viewModel = SettingsBackupViewModel(runner)
+
+        viewModel.onAction(SettingsBackupAction.RestoreFileChosen(null))
+        idle()
+
+        assertNull(viewModel.state.value.rejectedRestore)
+        assertNull(viewModel.state.value.restoreUri)
+    }
+
+    @Test
     fun `a start while a job runs shows the busy message and opens no dialog`() {
         runner.status.value = SettingsBackupStatus.Restoring
         val viewModel = SettingsBackupViewModel(runner)
@@ -140,6 +188,24 @@ class SettingsBackupViewModelTest {
 
         viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsBackupItems.slots.key))
         assertEquals(2, preferences.numberOfBackups().get())
+    }
+
+    @Test
+    fun `j2k's default file path warns of the fallback until a folder is picked`() {
+        val context = RuntimeEnvironment.getApplication()
+        val shared = context.getSharedPreferences("settings-backup-${System.nanoTime()}", Context.MODE_PRIVATE)
+        val preferences = Preferences(AndroidPreferenceStore(shared), PreferenceDefaults())
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        assertTrue(viewModel.state.value.backup.isFileLocation)
+
+        viewModel.onEvent(
+            SettingsEvent
+                .BackupLocationChanged("content://com.android.externalstorage.documents/tree/primary%3ABackups"),
+        )
+
+        assertFalse(viewModel.state.value.backup.isFileLocation)
+        assertEquals("primary:Backups", viewModel.state.value.backup.location)
     }
 
     // The page's state merges the runner's on the main looper, which Robolectric runs only when asked.

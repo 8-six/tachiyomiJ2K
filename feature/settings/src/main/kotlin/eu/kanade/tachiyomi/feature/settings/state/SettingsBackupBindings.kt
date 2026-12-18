@@ -18,11 +18,15 @@ internal class SettingsBackupBindings(
 
     val watched: List<Preference<*>> = listOf(preferences.backupsDirectory())
 
-    fun load(): SettingsBackupState =
-        SettingsBackupState(
+    fun load(): SettingsBackupState {
+        val stored = preferences.backupsDirectory().get()
+
+        return SettingsBackupState(
             choices = choices.mapValues { (_, preference) -> preference.get() },
-            location = readableLocation(preferences.backupsDirectory().get()),
+            location = readableLocation(stored),
+            isFileLocation = !isTreeLocation(stored),
         )
+    }
 
     fun persist(event: SettingsEvent.Backup) {
         when (event) {

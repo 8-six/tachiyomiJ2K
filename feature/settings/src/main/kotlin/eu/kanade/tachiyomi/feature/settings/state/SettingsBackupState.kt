@@ -9,6 +9,11 @@ data class SettingsBackupState(
         SettingsBackupChoice.entries.associateWith { choice -> choice.default },
     /** The stored folder as the user reads it, such as `primary:TachiyomiJ2K/backup`. */
     val location: String = "",
+    /**
+     * The location is J2K's default file path, not a picked folder: Android 11+ scoped storage may refuse it, and the
+     * app then writes automatic backups to its own folder.
+     */
+    val isFileLocation: Boolean = false,
 )
 
 fun SettingsBackupState.value(choice: SettingsBackupChoice): Int = choices[choice] ?: choice.default
@@ -19,6 +24,11 @@ val SettingsBackupState.isAutomatic: Boolean
 
 internal fun SettingsBackupState.reduce(event: SettingsEvent.Backup): SettingsBackupState =
     when (event) {
-        is SettingsEvent.BackupChoiceChanged -> copy(choices = choices + (event.choice to event.value))
-        is SettingsEvent.BackupLocationChanged -> copy(location = readableLocation(event.uri))
+        is SettingsEvent.BackupChoiceChanged -> {
+            copy(choices = choices + (event.choice to event.value))
+        }
+
+        is SettingsEvent.BackupLocationChanged -> {
+            copy(location = readableLocation(event.uri), isFileLocation = !isTreeLocation(event.uri))
+        }
     }

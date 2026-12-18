@@ -75,6 +75,13 @@ internal class SettingsDownloadBindings(
     }
 }
 
+/** A folder picked with the system's folder picker, which the app keeps write access to. */
+internal fun isTreeLocation(stored: String): Boolean {
+    val uri = stored.toUri()
+
+    return uri.scheme == "content" && DocumentsContract.isTreeUri(uri)
+}
+
 /**
  * J2K shows the folder's path rather than its URI: a storage tree reads as its document id
  * (`primary:TachiyomiJ2K/downloads`), a file URI as its path.

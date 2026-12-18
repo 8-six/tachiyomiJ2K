@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
+import eu.kanade.tachiyomi.feature.settings.components.SettingsInvalidBackupDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreReportDialog
@@ -165,7 +166,12 @@ private fun AutomaticSection(
             item = SettingsBackupItems.location,
             onClick = onPickFolder,
             marks = marks,
-            summary = "${backup.location}/$AUTOMATIC_FOLDER",
+            summary =
+                if (backup.isFileLocation) {
+                    "${backup.location}/$AUTOMATIC_FOLDER\n${stringResource(R.string.backup_location_fallback)}"
+                } else {
+                    "${backup.location}/$AUTOMATIC_FOLDER"
+                },
         )
         ChoiceRow(
             row = SettingsBackupChoice.SLOTS,
@@ -223,6 +229,13 @@ private fun BackupDialogs(
 
         backup.restoreUri != null -> {
             SettingsRestoreDialog(backup = backup, onAction = onAction)
+        }
+
+        backup.rejectedRestore != null -> {
+            SettingsInvalidBackupDialog(
+                rejected = backup.rejectedRestore,
+                onDismiss = { onAction(SettingsBackupAction.DialogDismissed) },
+            )
         }
 
         status is SettingsBackupStatus.Restored -> {

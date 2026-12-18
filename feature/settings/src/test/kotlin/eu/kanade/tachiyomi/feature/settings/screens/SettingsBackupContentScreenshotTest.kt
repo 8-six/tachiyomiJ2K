@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import eu.kanade.tachiyomi.core.backup.BackupRestoreCheck
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
@@ -22,7 +23,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The Backup and restore page with automatic backups on, and the create dialog with sensitive settings ticked. */
+/**
+ * The Backup and restore page with automatic backups on, the create dialog with sensitive settings ticked, and the
+ * restore dialog listing missing sources and trackers.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = BACKUP_PAGE)
@@ -53,11 +57,22 @@ class SettingsBackupContentScreenshotTest {
     @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
     fun `create dialog portuguese font scale 1_3`() = capture(isDark = false, fontScale = 1.3f, isDialogOpen = true)
 
+    @Test
+    fun `restore dialog with missing sources light`() = capture(isDark = false, isRestoreOpen = true)
+
+    @Test
+    fun `restore dialog with missing sources dark`() = capture(isDark = true, isRestoreOpen = true)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
+    fun `restore dialog portuguese font scale 1_3`() = capture(isDark = false, fontScale = 1.3f, isRestoreOpen = true)
+
     @OptIn(ExperimentalRoborazziApi::class)
     private fun capture(
         isDark: Boolean,
         fontScale: Float = 1f,
         isDialogOpen: Boolean = false,
+        isRestoreOpen: Boolean = false,
     ) {
         val state =
             SettingsUiState(
@@ -72,6 +87,12 @@ class SettingsBackupContentScreenshotTest {
             SettingsBackupUiState(
                 createOptions =
                     (SettingsBackupOption.defaults + SettingsBackupOption.PRIVATE_SETTINGS).takeIf { isDialogOpen },
+                restoreUri = "content://backup.tachibk".takeIf { isRestoreOpen },
+                restoreCheck =
+                    BackupRestoreCheck(
+                        missingSources = listOf("MangaDex", "MangaSee"),
+                        missingTrackers = listOf("AniList"),
+                    ),
             )
 
         composeRule.setContent {
@@ -87,7 +108,7 @@ class SettingsBackupContentScreenshotTest {
         composeRule.waitForIdle()
 
         // A dialog is a window of its own, which only a capture of the whole screen shows.
-        if (isDialogOpen) {
+        if (isDialogOpen || isRestoreOpen) {
             captureScreenRoboImage()
         } else {
             composeRule.onRoot().captureRoboImage()

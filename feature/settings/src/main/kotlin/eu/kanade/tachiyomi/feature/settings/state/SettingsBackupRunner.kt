@@ -15,6 +15,9 @@ interface SettingsBackupRunner {
         flags: Int,
     )
 
+    /** Reads the backup at [uri] without restoring it, for the restore dialog's missing sources and trackers. */
+    suspend fun check(uri: String): SettingsRestoreCheck
+
     /** Restores the backup at [uri] with [flags] (`BackupConst.RESTORE_*`). */
     fun restore(
         uri: String,

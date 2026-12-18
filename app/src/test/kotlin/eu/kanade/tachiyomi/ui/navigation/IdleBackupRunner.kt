@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupRunner
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupStatus
+import eu.kanade.tachiyomi.feature.settings.state.SettingsRestoreCheck
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -15,6 +16,8 @@ class IdleBackupRunner : SettingsBackupRunner {
         uri: String,
         flags: Int,
     ) = Unit
+
+    override suspend fun check(uri: String): SettingsRestoreCheck = SettingsRestoreCheck.Invalid(message = "")
 
     override fun restore(
         uri: String,

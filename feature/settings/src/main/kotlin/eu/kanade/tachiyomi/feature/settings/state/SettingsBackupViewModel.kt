@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /** J2K's Create backup and Restore backup: the option dialogs here, the job in [SettingsBackupRunner]. */
 @Inject
@@ -55,9 +56,7 @@ class SettingsBackupViewModel(
             }
 
             is SettingsBackupAction.RestoreFileChosen -> {
-                dialogs.update { current ->
-                    current.copy(restoreUri = action.uri, restoreOptions = SettingsRestoreOption.entries.toSet())
-                }
+                action.uri?.let(::check)
             }
 
             is SettingsBackupAction.RestoreOptionChanged -> {
@@ -77,7 +76,7 @@ class SettingsBackupViewModel(
 
             SettingsBackupAction.DialogDismissed -> {
                 pendingFlags = null
-                dialogs.update { it.copy(createOptions = null, restoreUri = null) }
+                dialogs.update { it.copy(createOptions = null, restoreUri = null, rejectedRestore = null) }
             }
 
             SettingsBackupAction.ResultDismissed -> {
@@ -101,6 +100,29 @@ class SettingsBackupViewModel(
                 options == null -> current
                 action.isChecked -> current.copy(createOptions = options + action.option)
                 else -> current.copy(createOptions = options - action.option)
+            }
+        }
+    }
+
+    // J2K reads the file before its restore dialog, to list what is missing or to refuse it.
+    private fun check(uri: String) {
+        viewModelScope.launch {
+            when (val result = runner.check(uri)) {
+                is SettingsRestoreCheck.Ready -> {
+                    dialogs.update { current ->
+                        current.copy(
+                            restoreUri = uri,
+                            restoreOptions = SettingsRestoreOption.entries.toSet(),
+                            restoreCheck = result.check,
+                        )
+                    }
+                }
+
+                SettingsRestoreCheck.Empty,
+                is SettingsRestoreCheck.Invalid,
+                -> {
+                    dialogs.update { it.copy(rejectedRestore = result) }
+                }
             }
         }
     }

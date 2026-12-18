@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupRunner
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupStatus
+import eu.kanade.tachiyomi.feature.settings.state.SettingsRestoreCheck
 import eu.kanade.tachiyomi.feature.settings.state.isRunning
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -35,6 +37,7 @@ class AppBackupRunner(
     private val application: Application,
     private val backup: LibraryBackup,
     private val notifier: BackupNotifier,
+    private val checker: BackupRestoreChecker,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SettingsBackupRunner {
@@ -65,6 +68,24 @@ class AppBackupRunner(
         }
     }
 
+    // LibraryBackup.inspect closes the stream it gets.
+    @Suppress("MissingUseCall")
+    override suspend fun check(uri: String): SettingsRestoreCheck =
+        withContext(ioDispatcher) {
+            openFile { application.contentResolver.openInputStream(uri.toUri()) }
+                .mapCatching { input -> backup.inspect(input).getOrThrow() }
+                .fold(
+                    onSuccess = { contents ->
+                        if (contents.workCount == 0) {
+                            SettingsRestoreCheck.Empty
+                        } else {
+                            SettingsRestoreCheck.Ready(checker.check(contents))
+                        }
+                    },
+                    onFailure = { error -> SettingsRestoreCheck.Invalid(error.message.orEmpty()) },
+                )
+        }
+
     // LibraryBackup.restoreWithReport closes the stream it gets.
     @Suppress("MissingUseCall")
     override fun restore(
@@ -72,9 +93,19 @@ class AppBackupRunner(
         flags: Int,
     ) {
         run(isRestore = true) {
+            val throttle = RestoreProgressThrottle()
             val restored =
                 openFile { application.contentResolver.openInputStream(uri.toUri()) }
-                    .mapCatching { input -> backup.restoreWithReport(input, flags).getOrThrow() }
+                    .mapCatching { input ->
+                        val result =
+                            backup.restoreWithReport(input = input, flags = flags) { done, total, title ->
+                                if (throttle.shouldShow(done = done, total = total)) {
+                                    notifier.showRestoreProgress(done = done, total = total, title = title)
+                                }
+                            }
+
+                        result.getOrThrow()
+                    }
 
             restored.fold(
                 onSuccess = { report ->

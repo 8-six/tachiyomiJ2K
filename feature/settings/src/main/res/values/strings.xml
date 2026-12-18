@@ -371,6 +371,7 @@
     <string name="backup_frequency">Backup frequency</string>
     <string name="every_6_hours">Every 6 hours</string>
     <string name="backup_location">Backup location</string>
+    <string name="backup_location_fallback">If Android does not let Tachi write here, automatic backups go to the app\'s own folder instead. Pick a folder to choose where they go.</string>
     <string name="max_auto_backups">Max automatic backups</string>
     <string name="backup_info">Automatic backups are highly recommended. You should keep copies in other places as well. Backups may contain sensitive data including any stored passwords; be careful if sharing.</string>
     <string name="what_should_backup">What do you want to backup?</string>
@@ -393,6 +394,11 @@
     <string name="create">Create</string>
     <string name="restore">Restore</string>
     <string name="restore_content_full">Data from the backup file will be restored.\n\nYou will need to install any missing extensions and log in to tracking services afterwards to use them.</string>
+    <string name="restore_missing_sources">Missing sources:</string>
+    <string name="restore_missing_trackers">Trackers not logged into:</string>
+    <string name="restore_missing_item">- %1$s</string>
+    <string name="invalid_backup_file">Invalid backup file</string>
+    <string name="backup_has_no_manga">Backup does not contain any entries.</string>
     <string name="restore_completed">Restore completed</string>
     <plurals name="restore_completed_message">
         <item quantity="one">%1$d entry restored, %2$d items skipped</item>

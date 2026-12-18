@@ -333,7 +333,7 @@ class SettingsViewModelTest {
                 dateSampleMillis = loaded.dateSampleMillis,
                 // The default download and backup folders sit in the device's storage, so only the device knows them.
                 downloads = defaults.downloads.copy(location = loaded.downloads.location),
-                backup = defaults.backup.copy(location = loaded.backup.location),
+                backup = defaults.backup.copy(location = loaded.backup.location, isFileLocation = true),
             ),
             loaded,
         )

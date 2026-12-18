@@ -37,6 +37,25 @@ class BackupNotifier(
         )
     }
 
+    /** J2K's restore progress: the work's title over a bar counted per work, X of N. */
+    fun showRestoreProgress(
+        done: Int,
+        total: Int,
+        title: String,
+    ) {
+        notify(
+            id = PROGRESS_ID,
+            builder =
+                builder(PROGRESS_CHANNEL_ID)
+                    .setContentTitle(application.getString(R.string.restoring_backup))
+                    .setContentText(title)
+                    .setSubText("$done/$total")
+                    .setOngoing(true)
+                    .setProgress(total, done, false)
+                    .setCategory(NotificationCompat.CATEGORY_PROGRESS),
+        )
+    }
+
     fun showResult(
         title: String,
         text: String?,

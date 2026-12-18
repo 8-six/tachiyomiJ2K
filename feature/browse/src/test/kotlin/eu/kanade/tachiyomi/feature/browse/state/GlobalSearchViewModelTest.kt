@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -111,6 +112,46 @@ class GlobalSearchViewModelTest {
             advanceUntilIdle()
 
             assertEquals(3, viewModel.paths(MANGADEX).size)
+        }
+
+    @Test
+    fun `a failed web source keeps its site and the issue the webview can fix`() =
+        withViewModel(before = { fixture -> fixture.failWithCloudflare(MANGADEX) }) { _, viewModel ->
+            val row = viewModel.row(MANGADEX)
+
+            assertEquals(SITE, row.webUrl)
+            assertEquals(
+                GlobalSearchRowStatus.Failed(message = "HTTP 503", webIssue = CatalogWebIssue.CLOUDFLARE),
+                row.status,
+            )
+            assertNull(viewModel.row(BATO).webUrl)
+        }
+
+    @Test
+    fun `coming back from the webview searches the failed source again once`() =
+        withViewModel(before = { fixture -> fixture.failWithCloudflare(MANGADEX) }) { fixture, viewModel ->
+            viewModel.onEvent(GlobalSearchEvent.WebViewOpened(MANGADEX.id))
+            viewModel.onEvent(GlobalSearchEvent.Resumed)
+            advanceUntilIdle()
+
+            assertEquals(3, viewModel.paths(MANGADEX).size)
+            assertEquals(2, fixture.catalog(MANGADEX).calls.size)
+            assertEquals(1, fixture.catalog(BATO).calls.size)
+
+            viewModel.onEvent(GlobalSearchEvent.Resumed)
+            advanceUntilIdle()
+
+            assertEquals(2, fixture.catalog(MANGADEX).calls.size)
+        }
+
+    @Test
+    fun `showing the screen again without the webview retries nothing`() =
+        withViewModel(before = { fixture -> fixture.failWithCloudflare(MANGADEX) }) { fixture, viewModel ->
+            viewModel.onEvent(GlobalSearchEvent.Resumed)
+            advanceUntilIdle()
+
+            assertEquals(1, fixture.catalog(MANGADEX).calls.size)
+            assertTrue(viewModel.row(MANGADEX).status is GlobalSearchRowStatus.Failed)
         }
 
     @Test
@@ -312,7 +353,16 @@ class GlobalSearchViewModelTest {
     private fun GlobalSearchViewModel.paths(source: BrowseSource): List<String> =
         entries(source).map { entry -> entry.item.key.path }
 
+    private fun GlobalSearchTestFixture.failWithCloudflare(source: BrowseSource) {
+        catalog(source).apply {
+            failures = 1
+            failureIssue = CatalogWebIssue.CLOUDFLARE
+            webUrl = SITE
+        }
+    }
+
     private companion object {
+        const val SITE = "https://mangadex.example"
         val SOURCES = listOf(MANGADEX, BATO, LECTOR)
     }
 }

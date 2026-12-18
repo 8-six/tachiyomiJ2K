@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -60,18 +61,27 @@ private const val FOOTER_KEY = "footer"
 
 /**
  * J2K's GlobalSearchController. [onSourceClick] opens a source's own search with this search's query and filters, as
- * a remembered search that the source fits to its filters.
+ * a remembered search that the source fits to its filters. [onWebViewClick] opens a failed source's site; that source
+ * is searched again once when the screen shows after it.
  */
+@Suppress("LongParameterList") // One callback per destination the screen leaves for.
 @Composable
 fun GlobalSearchScreen(
     viewModel: GlobalSearchViewModel,
     onBack: () -> Unit,
     onEntryClick: (WorkKey) -> Unit,
     onSourceClick: (source: BrowseSource, search: SearchHistoryEntry) -> Unit,
+    onWebViewClick: (source: BrowseSource, url: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val latestOnEntryClick by rememberUpdatedState(onEntryClick)
+    val latestOnWebViewClick by rememberUpdatedState(onWebViewClick)
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(GlobalSearchEvent.Resumed)
+        onPauseOrDispose {}
+    }
 
     // The work is stored before it opens, so its details find it; the screen opens it once.
     LaunchedEffect(viewModel) {
@@ -85,7 +95,18 @@ fun GlobalSearchScreen(
 
     GlobalSearchContent(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            viewModel.onEvent(event)
+
+            val opened =
+                (event as? GlobalSearchEvent.WebViewOpened)?.let { webView ->
+                    state.webViewRow(webView.sourceId)
+                }
+
+            val url = opened?.webUrl
+
+            if (opened != null && url != null) latestOnWebViewClick(opened.source, url)
+        },
         onBack = onBack,
         onSourceClick = onSourceClick,
         modifier = modifier,
@@ -186,6 +207,7 @@ private fun GlobalSearchBody(
                     onSourceClick(row.source, request.asSourceSearch())
                 },
                 onRetry = { sourceId -> onEvent(GlobalSearchEvent.RetryRequested(sourceId)) },
+                onOpenWebView = { row -> onEvent(GlobalSearchEvent.WebViewOpened(row.source.id)) },
                 onClick = { item -> onEvent(GlobalSearchEvent.EntryClicked(item)) },
                 onLongClick = { item -> onEvent(GlobalSearchEvent.EntryLongClicked(item)) },
             )
@@ -256,6 +278,9 @@ private fun GlobalSearchOverlays(
         )
     }
 }
+
+private fun GlobalSearchUiState.webViewRow(sourceId: Long): GlobalSearchRow? =
+    rows.find { row -> row.source.id == sourceId && row.webUrl != null }
 
 // The source matches the filters strictly when it is the one they were saved on, loosely otherwise.
 private fun GlobalSearchRequest.asSourceSearch(): SearchHistoryEntry =

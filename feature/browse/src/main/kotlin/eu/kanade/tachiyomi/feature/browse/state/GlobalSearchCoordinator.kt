@@ -67,7 +67,7 @@ class GlobalSearchCoordinator(
                 @Suppress("TooGenericExceptionCaught") error: Exception, // A source can throw anything.
             ) {
                 logger.log(Level.WARNING, "Global search of source $sourceId failed", error)
-                GlobalSearchOutcome.Failed(error.message.orEmpty())
+                GlobalSearchOutcome.Failed(message = error.message.orEmpty(), webIssue = target.catalog.webIssue(error))
             }
 
         return GlobalSearchResult(sourceId = sourceId, outcome = outcome, filterResult = filterResult)

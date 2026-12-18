@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogPage
 import eu.kanade.tachiyomi.domain.catalog.CatalogSection
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import kotlinx.coroutines.CompletableDeferred
 
 /** A source for global search: it answers [results] covers, or waits for [gate] while one is set. */
@@ -19,6 +20,11 @@ internal class GatedSourceCatalog(
     override val isLocal: Boolean = false
     override val isConfigurable: Boolean = false
 
+    override var webUrl: String? = null
+
+    /** What the app's adapter would classify the failures as. */
+    var failureIssue: CatalogWebIssue? = null
+
     var gate: CompletableDeferred<Unit>? = null
     var results: Int = 3
 
@@ -27,6 +33,8 @@ internal class GatedSourceCatalog(
 
     /** Every search asked, with its query and filters. */
     val calls = mutableListOf<Pair<String, List<SourceFilter>>>()
+
+    override fun webIssue(error: Throwable): CatalogWebIssue? = failureIssue
 
     override suspend fun defaultFilters(): List<SourceFilter> = filters
 

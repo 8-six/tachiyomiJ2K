@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.MembershipSnapshot
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.browse.GlobalSearchSources
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
 import eu.kanade.tachiyomi.feature.browse.BrowseClock
@@ -50,6 +51,8 @@ class GlobalSearchViewModel(
     // Holds the search and its retries, so a new search cancels both.
     private var session: CoroutineScope = newSession()
     private var removed: MembershipSnapshot? = null
+    private val webViewRetry = WebViewReturnRetry()
+    private var webViewSourceId: Long? = null
 
     val state: StateFlow<GlobalSearchUiState> = _state.asStateFlow()
 
@@ -63,8 +66,27 @@ class GlobalSearchViewModel(
         when (event) {
             is GlobalSearchEvent.Search -> onSearchEvent(event)
             is GlobalSearchEvent.Entries -> onEntriesEvent(event)
+            is GlobalSearchEvent.WebView -> onWebViewEvent(event)
         }
     }
+
+    private fun onWebViewEvent(event: GlobalSearchEvent.WebView) {
+        when (event) {
+            is GlobalSearchEvent.WebViewOpened -> {
+                webViewSourceId = event.sourceId
+                webViewRetry.onOpened()
+            }
+
+            GlobalSearchEvent.Resumed -> {
+                val sourceId = webViewSourceId
+
+                if (webViewRetry.onReturned() && sourceId != null && isFailed(sourceId)) retry(sourceId)
+            }
+        }
+    }
+
+    private fun isFailed(sourceId: Long): Boolean =
+        _state.value.rows.any { row -> row.source.id == sourceId && row.status is GlobalSearchRowStatus.Failed }
 
     private fun onSearchEvent(event: GlobalSearchEvent.Search) {
         val preferences = services.preferences
@@ -214,7 +236,13 @@ class GlobalSearchViewModel(
                     if (request.isEmpty) {
                         emptyList()
                     } else {
-                        targets.map { target -> GlobalSearchRow(source = target.source, isPinned = target.isPinned) }
+                        targets.map { target ->
+                            GlobalSearchRow(
+                                source = target.source,
+                                isPinned = target.isPinned,
+                                webUrl = target.catalog.webUrl,
+                            )
+                        }
                     },
             )
         }

@@ -37,7 +37,7 @@ internal fun List<GlobalSearchRow>.withResult(
             }
 
             is GlobalSearchOutcome.Failed -> {
-                GlobalSearchRowStatus.Failed(outcome.message)
+                GlobalSearchRowStatus.Failed(message = outcome.message, webIssue = outcome.webIssue)
             }
 
             GlobalSearchOutcome.Skipped -> {

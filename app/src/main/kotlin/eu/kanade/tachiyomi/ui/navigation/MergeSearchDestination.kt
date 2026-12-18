@@ -63,6 +63,9 @@ internal fun MergeSearchDestination(
         onSourceClick = { source, search ->
             backStack.add(SourceRoute(sourceId = source.id, name = source.name, search = search))
         },
+        onWebViewClick = { source, url ->
+            backStack.add(WebViewRoute(url = url, sourceId = source.id, title = source.name))
+        },
         modifier = modifier.fillMaxSize(),
     )
 }

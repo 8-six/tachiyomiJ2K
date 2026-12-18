@@ -45,6 +45,33 @@ class GlobalSearchScreenshotTest {
     }
 
     @Test
+    fun globalSearchWebErrorLight() {
+        show(GlobalSearchContentTest.WEB_ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun globalSearchWebErrorDark() {
+        show(GlobalSearchContentTest.WEB_ERROR, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun globalSearchWebErrorFontScale13() {
+        show(GlobalSearchContentTest.WEB_ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun globalSearchWebErrorPortuguese() {
+        show(GlobalSearchContentTest.WEB_ERROR)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
     fun globalSearchEmpty() {
         show(GlobalSearchContentTest.EMPTY)
         composeRule.onRoot().captureRoboImage()

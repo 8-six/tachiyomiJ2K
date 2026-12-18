@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.browse.state
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 
 /** Where one source's row of a global search stands. */
 @Immutable
@@ -21,5 +22,6 @@ sealed interface GlobalSearchRowStatus {
 
     data class Failed(
         val message: String,
+        val webIssue: CatalogWebIssue? = null,
     ) : GlobalSearchRowStatus
 }

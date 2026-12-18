@@ -48,7 +48,8 @@ internal fun SourceLoadError(
     )
 }
 
-private val CatalogWebIssue.message: Int
+/** Why the site needs the WebView, shared by a source's failed page and a failed global search row. */
+internal val CatalogWebIssue.message: Int
     get() =
         when (this) {
             CatalogWebIssue.CLOUDFLARE -> R.string.source_error_cloudflare

@@ -11,6 +11,9 @@ sealed interface GlobalSearchEvent {
     /** A result and the library. */
     sealed interface Entries : GlobalSearchEvent
 
+    /** A failed source's site in the WebView, and the return from it. */
+    sealed interface WebView : GlobalSearchEvent
+
     data class SearchTextChanged(
         val text: String,
     ) : Search
@@ -67,4 +70,12 @@ sealed interface GlobalSearchEvent {
     data object CategoryPickDismissed : Entries
 
     data object NoticeShown : Entries
+
+    /** A failed row opened its source's site in the WebView. */
+    data class WebViewOpened(
+        val sourceId: Long,
+    ) : WebView
+
+    /** The screen shows again; after the WebView it searches that source again once, as J2K's reader retries. */
+    data object Resumed : WebView
 }

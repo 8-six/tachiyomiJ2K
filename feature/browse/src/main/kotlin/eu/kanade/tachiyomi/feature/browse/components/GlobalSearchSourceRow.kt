@@ -43,6 +43,9 @@ fun globalSearchRowTag(sourceId: Long): String = "global_search_row_$sourceId"
 
 fun globalSearchRetryTag(sourceId: Long): String = "global_search_retry_$sourceId"
 
+/** The tag of the button that opens a failed source's site in the WebView. */
+fun globalSearchWebViewTag(sourceId: Long): String = "global_search_webview_$sourceId"
+
 /** The tag of the button that opens a source's own search. */
 fun globalSearchOpenTag(sourceId: Long): String = "global_search_open_$sourceId"
 
@@ -96,7 +99,7 @@ internal fun GlobalSearchSourceRow(
             }
 
             is GlobalSearchRowStatus.Failed -> {
-                RowFailure(sourceId = row.source.id, message = status.message, onRetry = actions.onRetry)
+                RowFailure(row = row, failed = status, actions = actions)
             }
         }
     }
@@ -182,34 +185,70 @@ private fun RowMessage(text: String) {
     )
 }
 
+// J2K offers a web source's site next to retry; a Cloudflare check or a login says why the site needs it.
 @Composable
 private fun RowFailure(
-    sourceId: Long,
-    message: String,
-    onRetry: (Long) -> Unit,
+    row: GlobalSearchRow,
+    failed: GlobalSearchRowStatus.Failed,
+    actions: GlobalSearchRowActions,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = RowPadding, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text =
-                if (message.isBlank()) {
-                    stringResource(R.string.global_search_failed)
-                } else {
-                    stringResource(R.string.global_search_failed_message, message)
-                },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+    val sourceId = row.source.id
+    val issue = failed.webIssue
+    val message =
+        when {
+            issue != null -> stringResource(issue.message)
+            failed.message.isBlank() -> stringResource(R.string.global_search_failed)
+            else -> stringResource(R.string.global_search_failed_message, failed.message)
+        }
+
+    val retry: @Composable () -> Unit = {
         TextButton(
-            onClick = { onRetry(sourceId) },
+            onClick = { actions.onRetry(sourceId) },
             modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(globalSearchRetryTag(sourceId)),
         ) {
             Text(text = stringResource(R.string.source_retry))
         }
     }
+
+    if (row.webUrl == null) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = RowPadding, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FailureText(text = message, modifier = Modifier.weight(1f))
+            retry()
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxWidth().padding(start = RowPadding, end = 8.dp)) {
+            FailureText(text = message)
+            Row(modifier = Modifier.align(Alignment.End)) {
+                TextButton(
+                    onClick = { actions.onOpenWebView(row) },
+                    modifier =
+                        Modifier
+                            .heightIn(min = TachiTokens.TouchTarget)
+                            .testTag(globalSearchWebViewTag(sourceId)),
+                ) {
+                    Text(text = stringResource(R.string.source_open_in_webview))
+                }
+
+                retry()
+            }
+        }
+    }
+}
+
+@Composable
+private fun FailureText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }

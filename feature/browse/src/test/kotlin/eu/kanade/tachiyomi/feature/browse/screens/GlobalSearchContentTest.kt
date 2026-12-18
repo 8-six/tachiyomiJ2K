@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -10,17 +11,20 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
+import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_HAS_RESULTS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.GLOBAL_SEARCH_PINNED_TAG
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchOpenTag
 import eu.kanade.tachiyomi.feature.browse.components.globalSearchRetryTag
+import eu.kanade.tachiyomi.feature.browse.components.globalSearchWebViewTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceHistoryTag
 import eu.kanade.tachiyomi.feature.browse.state.GlobalSearchEvent
@@ -90,6 +94,41 @@ class GlobalSearchContentTest {
         composeRule.onNodeWithTag(globalSearchRetryTag(COMICK.id)).performClick()
 
         assertEquals(listOf(GlobalSearchEvent.RetryRequested(COMICK.id)), events)
+    }
+
+    @Test
+    fun `a failed source without a site offers no webview`() {
+        show(ERROR)
+
+        composeRule.onNodeWithTag(globalSearchWebViewTag(COMICK.id)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a failed web source offers its site in the webview and says why`() {
+        val events = mutableListOf<GlobalSearchEvent>()
+
+        show(WEB_ERROR, onEvent = { events += it })
+        composeRule
+            .onNodeWithText("The site asks for a Cloudflare check. Open it in WebView to pass it.")
+            .assertIsDisplayed()
+        composeRule
+            .onNodeWithTag(globalSearchWebViewTag(COMICK.id))
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+        composeRule.onNodeWithTag(globalSearchRetryTag(COMICK.id)).performClick()
+
+        assertEquals(
+            listOf(GlobalSearchEvent.WebViewOpened(COMICK.id), GlobalSearchEvent.RetryRequested(COMICK.id)),
+            events,
+        )
+    }
+
+    @Test
+    fun `an untyped failure of a web source still offers the webview`() {
+        show(WEB_ERROR.copy(rows = ERROR.rows.map { row -> row.copy(webUrl = SITE) }))
+
+        composeRule.onNodeWithText("Search failed: HTTP 503").assertIsDisplayed()
+        composeRule.onNodeWithTag(globalSearchWebViewTag(COMICK.id)).assertIsDisplayed()
     }
 
     @Test
@@ -199,6 +238,23 @@ class GlobalSearchContentTest {
                             source = COMICK,
                             isPinned = false,
                             status = GlobalSearchRowStatus.Failed("HTTP 503"),
+                        ),
+                        RESULTS.rows[2],
+                    ),
+            )
+
+        const val SITE = "https://comick.example"
+
+        val WEB_ERROR =
+            RESULTS.copy(
+                rows =
+                    listOf(
+                        RESULTS.rows[0],
+                        GlobalSearchRow(
+                            source = COMICK,
+                            isPinned = false,
+                            status = GlobalSearchRowStatus.Failed(message = "", webIssue = CatalogWebIssue.CLOUDFLARE),
+                            webUrl = SITE,
                         ),
                         RESULTS.rows[2],
                     ),

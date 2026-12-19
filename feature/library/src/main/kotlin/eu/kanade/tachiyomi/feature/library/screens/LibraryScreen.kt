@@ -183,7 +183,8 @@ fun LibraryContent(
     val refreshing =
         modifier.nestedScroll(drawerHider).libraryPullToRefresh(
             state = pullState,
-            isEnabled = !state.isSelecting,
+            // A pull while searching is a scroll back to the top, not an update of the whole library.
+            isEnabled = !state.isSelecting && state.searchQuery.isBlank(),
             isRefreshing = state.runningUpdate != null,
             onEvent = onEvent,
         )

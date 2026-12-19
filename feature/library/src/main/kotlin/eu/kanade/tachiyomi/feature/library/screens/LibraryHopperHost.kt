@@ -178,7 +178,10 @@ internal fun rememberLibraryHopperState(
     scroller: LibraryScroller,
 ): LibraryHopperState {
     val isSingleCategory =
-        !state.display.isAllCategoriesShown && state.sections.size > 1 && state.isSectionHeaderShown()
+        !state.display.isAllCategoriesShown &&
+            !(state.searchQuery.isNotBlank() && state.display.isSearchAcrossCategories) &&
+            state.sections.size > 1 &&
+            state.isSectionHeaderShown()
     var singleIndex by rememberSaveable { mutableIntStateOf(0) }
     val single = singleIndex.coerceIn(minimumValue = 0, maximumValue = state.sections.lastIndex.coerceAtLeast(0))
     val model =

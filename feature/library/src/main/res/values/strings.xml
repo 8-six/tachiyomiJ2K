@@ -126,6 +126,8 @@
     <string name="library_display_layout_per_category_summary">Each category keeps its own layout.</string>
     <string name="library_display_layout_for">Layout for</string>
     <string name="library_categories_show_all">Show all categories</string>
+    <string name="library_categories_search_all">Search all categories</string>
+    <string name="library_categories_search_all_summary">With one category shown, a search looks in every category.</string>
     <string name="library_categories_show_all_summary">Off shows one category at a time. Pick it with the category selector.</string>
     <string name="library_categories_show_current">Always show current category</string>
     <string name="library_categories_show_current_summary">Names the category in view under the search hint.</string>

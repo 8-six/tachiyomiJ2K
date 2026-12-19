@@ -46,6 +46,7 @@ internal class LibraryPreferencesAdapter(
                 isCategoryUpdateButtonHidden = library.hideCategoryUpdateButton().get(),
                 isLayoutPerCategory = library.layoutPerCategory().get(),
                 isAllCategoriesShown = preferences.showAllCategories().get(),
+                isSearchAcrossCategories = preferences.showAllCategoriesWhenSearchingSingleCategory().get(),
                 isCurrentCategoryShown = preferences.showCategoryInTitle().get(),
                 isStartReadingHidden = library.hideStartReadingButton().get(),
                 hopperGravity = preferences.hopperGravity().get(),
@@ -213,6 +214,7 @@ internal class LibraryPreferencesAdapter(
         library.hideCategoryUpdateButton().set(settings.isCategoryUpdateButtonHidden)
         library.layoutPerCategory().set(settings.isLayoutPerCategory)
         preferences.showAllCategories().set(settings.isAllCategoriesShown)
+        preferences.showAllCategoriesWhenSearchingSingleCategory().set(settings.isSearchAcrossCategories)
         preferences.showCategoryInTitle().set(settings.isCurrentCategoryShown)
         library.hideStartReadingButton().set(settings.isStartReadingHidden)
         library.categoryLayouts().set(encodeCategoryLayouts(settings.categoryLayouts))

@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Search all categories: with one category shown, a search can look in every category, as in J2K. Pulling down to update is off
+  while a search is typed.
 - A closed drawer drops its display options, the drawer resize follows reduced motion, and the handle has a button
   role and a label.
 - An unset filter chip is outlined and empty, so only a picked one reads as selected; the display options no longer

@@ -131,6 +131,8 @@
     <string name="library_display_layout_per_category_summary">Cada categoria guarda a sua própria aparência.</string>
     <string name="library_display_layout_for">Aparência de</string>
     <string name="library_categories_show_all">Mostrar todas as categorias</string>
+    <string name="library_categories_search_all">Buscar em todas as categorias</string>
+    <string name="library_categories_search_all_summary">Com uma categoria à mostra, a busca olha todas elas.</string>
     <string name="library_categories_show_all_summary">Desligado mostra uma categoria por vez. Escolha pelo seletor de categorias.</string>
     <string name="library_categories_show_current">Sempre mostrar a categoria atual</string>
     <string name="library_categories_show_current_summary">Mostra a categoria em vista sob a dica da busca.</string>

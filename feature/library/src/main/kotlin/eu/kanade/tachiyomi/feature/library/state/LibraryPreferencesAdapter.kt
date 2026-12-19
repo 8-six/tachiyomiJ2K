@@ -114,6 +114,7 @@ internal class LibraryPreferencesAdapter(
             preferences.hideCategoryUpdateButton(),
             preferences.layoutPerCategory(),
             preferences.showAllCategories(),
+            preferences.showAllCategoriesWhenSearchingSingleCategory(),
             preferences.showCategoryInTitle(),
             preferences.hideStartReadingButton(),
             preferences.categoryLayouts(),

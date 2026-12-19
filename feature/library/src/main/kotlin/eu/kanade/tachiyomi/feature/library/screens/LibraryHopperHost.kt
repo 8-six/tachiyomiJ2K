@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryHopper
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
@@ -183,7 +184,12 @@ internal fun rememberLibraryHopperState(
             state.sections.size > 1 &&
             state.isSectionHeaderShown()
     var singleIndex by rememberSaveable { mutableIntStateOf(0) }
-    val single = singleIndex.coerceIn(minimumValue = 0, maximumValue = state.sections.lastIndex.coerceAtLeast(0))
+    // The category stays picked by its key, so a search that drops empty categories does not move the pick.
+    var singleKey by remember { mutableStateOf<LibraryGroupKey?>(null) }
+    val keyed = state.sections.indexOfFirst { section -> section.key == singleKey }
+    val single =
+        keyed.takeIf { index -> index >= 0 }
+            ?: singleIndex.coerceIn(minimumValue = 0, maximumValue = state.sections.lastIndex.coerceAtLeast(0))
     val model =
         rememberLibraryGridModel(
             state = state,
@@ -199,7 +205,11 @@ internal fun rememberLibraryHopperState(
     return LibraryHopperState(
         model = model,
         sections = sections,
-        onSelectSingle = { position: Int -> singleIndex = position }.takeIf { isSingleCategory },
+        onSelectSingle =
+            { position: Int ->
+                singleIndex = position
+                singleKey = state.sections.getOrNull(position)?.key
+            }.takeIf { isSingleCategory },
     )
 }
 

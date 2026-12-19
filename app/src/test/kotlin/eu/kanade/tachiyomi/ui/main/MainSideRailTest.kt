@@ -152,7 +152,7 @@ class MainSideRailTest {
         composeRule.onNodeWithTag(SIDE_RAIL_TOGGLE_TAG).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(80.dp)
+        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(96.dp)
         composeRule.onNodeWithContentDescription(string(R.string.expand_side_navigation)).assertExists()
         composeRule.onNodeWithText(string(R.string.history)).assertDoesNotExist()
 

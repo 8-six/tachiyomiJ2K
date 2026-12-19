@@ -55,7 +55,7 @@ const val SIDE_NAV_TAG = "side_nav"
 const val SIDE_RAIL_RECENTS_HEADER_TAG = "side_nav_recents_header"
 const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
 
-private val SideRailCollapsedWidth = 80.dp
+private val SideRailCollapsedWidth = 96.dp
 private val SideRailExpandedWidth = 280.dp
 private val RailIndicatorWidth = 64.dp
 private val RailIndicatorHeight = 32.dp
@@ -202,18 +202,27 @@ private fun RailItems(
 @Composable
 private fun RailRecentsHeader(isExpanded: Boolean) {
     val spacing = LocalTachiSpacing.current
+    val edge = if (isExpanded) spacing.medium else spacing.extraSmall
 
     Text(
         text = stringResource(R.string.recents),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = if (isExpanded) TextAlign.Start else TextAlign.Center,
-        maxLines = 2,
+        // In the narrow rail the word shrinks to fit one line instead of breaking letter by letter.
+        maxLines = if (isExpanded) 2 else 1,
         overflow = TextOverflow.Clip,
+        autoSize =
+            if (isExpanded) {
+                null
+            } else {
+                TextAutoSize
+                    .StepBased(minFontSize = RailCollapsedLabelMinFontSize, maxFontSize = RailCollapsedLabelMaxFontSize)
+            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.medium, vertical = spacing.extraSmall)
+                .padding(horizontal = edge, vertical = spacing.extraSmall)
                 .testTag(SIDE_RAIL_RECENTS_HEADER_TAG)
                 .semantics { heading() },
     )
@@ -318,8 +327,8 @@ private fun RailCollapsedItem(
                 color = colors.selectedTextColor,
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                softWrap = true,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Clip,
                 autoSize =
                     TextAutoSize

@@ -95,16 +95,19 @@ class EntryViewModel(
                 onRefreshEvent(event)
             }
 
+            EntryWorkEvent.RereadStarted -> {
+                viewModelScope.launch {
+                    chapterActions.markAllUnread(_state.value)
+                    load()
+                }
+            }
+
             EntryWorkEvent.Shared, EntryWorkEvent.OpenedInBrowser -> {
                 workLink(isShare = event == EntryWorkEvent.Shared)
             }
 
-            EntryWorkEvent.LinkHandled -> {
-                onEvent(EntryEvent.LinkHandled)
-            }
-
-            EntryWorkEvent.MessageShown -> {
-                onEvent(EntryEvent.MessageShown)
+            EntryWorkEvent.LinkHandled, EntryWorkEvent.MessageShown -> {
+                onEvent(event.handled())
             }
 
             EntryWorkEvent.CategoriesEditOpened -> {
@@ -193,6 +196,7 @@ class EntryViewModel(
                         defaults = preferences.chapterDefaults(),
                         isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
                         dateFormat = preferences.dateFormatPreference().get(),
+                        autoReread = preferences.autoReread().get(),
                         nameFormat = preferences.chapterNameFormat().get(),
                         isMissingShown = preferences.showChapterMissingWarnings().get(),
                         header =
@@ -449,3 +453,7 @@ private fun WorkEditFields.overriddenBy(custom: WorkCustomInfo?): WorkEditFields
             genres = custom.genres ?: genres,
         )
     }
+
+// What the reducer hears once the screen has used the link or the message.
+private fun EntryWorkEvent.handled(): EntryEvent =
+    if (this == EntryWorkEvent.LinkHandled) EntryEvent.LinkHandled else EntryEvent.MessageShown

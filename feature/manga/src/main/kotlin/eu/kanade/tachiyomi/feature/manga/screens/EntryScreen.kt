@@ -14,13 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -39,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -288,7 +283,7 @@ private fun EntryFloatingAction(
     if (state.selection.isActive) {
         EntrySelectionToolbar(state = state, onAction = actions.onBulkAction)
     } else {
-        state.readingTarget?.let { target -> ReadButton(target, actions.onChapterClick) }
+        state.readingTarget?.let { target -> ReadButton(target, actions) }
     }
 }
 
@@ -421,28 +416,6 @@ private fun ChapterList(
         // Room under the last chapter for the read button, which floats over the list's end.
         item(key = "fab_space", contentType = "space") { Spacer(Modifier.height(ListBottomSpace)) }
     }
-}
-
-// J2K's button says "Start reading" before any progress, then names the chapter it continues.
-@Composable
-private fun ReadButton(
-    target: EntryReadingTarget,
-    onClick: (chapterPath: String) -> Unit,
-) {
-    val label =
-        when {
-            target.isFirst -> stringResource(R.string.entry_start_reading)
-            target.number == null -> stringResource(R.string.entry_continue_reading)
-            target.isResume -> stringResource(R.string.entry_continue_chapter, target.number)
-            else -> stringResource(R.string.entry_read_chapter, target.number)
-        }
-
-    ExtendedFloatingActionButton(
-        onClick = { onClick(target.chapterPath) },
-        icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-        text = { Text(label) },
-        modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
-    )
 }
 
 @Preview

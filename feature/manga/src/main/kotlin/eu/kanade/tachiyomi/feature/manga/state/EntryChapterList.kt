@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListing
+import eu.kanade.tachiyomi.domain.chapter.ChapterSortOrder
 import eu.kanade.tachiyomi.domain.library.LibrarySmartMerge
 import eu.kanade.tachiyomi.domain.library.ScanlatorCoverage
 import java.text.DateFormat
@@ -28,7 +29,6 @@ internal fun buildChapterList(
 ): EntryChapterList {
     val shown = ChapterFlags.settings(flags = source.chapterFlags, defaults = source.defaults)
     val visible = visibleChapters(source = source, downloads = downloads)
-    val next = ChapterListing.nextUnread(visible = visible, sort = shown.sort)
     // J2K's details screen shows numbers with up to three decimals; one formatter serves the whole list.
     val numbers = DecimalFormat("#.###", DecimalFormatSymbols(Locale.ROOT))
     val dates = uploadDateFormat(source.dateFormat)
@@ -41,15 +41,7 @@ internal fun buildChapterList(
 
     return EntryChapterList(
         rows = if (source.isMissingShown) rows.withMissing(visible) else rows,
-        readingTarget =
-            next?.let { chapter ->
-                EntryReadingTarget(
-                    chapterPath = chapter.path,
-                    number = formatNumber(chapter.chapterNumber, numbers),
-                    isResume = chapter.position.index > 0,
-                    isFirst = source.entry.chapters.none { stored -> stored.isRead || stored.position.index > 0 },
-                )
-            },
+        readingTarget = readingTarget(source = source, visible = visible, sort = shown.sort, numbers = numbers),
         settings =
             EntryListSettings(
                 shown = shown,
@@ -59,6 +51,44 @@ internal fun buildChapterList(
         scanlators = scanlators(source),
     )
 }
+
+// J2K's button continues at the first unread chapter; once all are read, `auto_reread` lets it start over.
+private fun readingTarget(
+    source: EntrySource,
+    visible: List<Chapter>,
+    sort: ChapterSortOrder,
+    numbers: DecimalFormat,
+): EntryReadingTarget? {
+    val next = ChapterListing.nextUnread(visible = visible, sort = sort)
+    val chapter = next ?: first(source, visible, sort)
+
+    return chapter?.let {
+        EntryReadingTarget(
+            chapterPath = chapter.path,
+            number = formatNumber(chapter.chapterNumber, numbers),
+            isResume = next != null && chapter.position.index > 0,
+            isFirst = source.entry.chapters.none { stored -> stored.isRead || stored.position.index > 0 },
+            reread =
+                when {
+                    next != null -> EntryReread.NONE
+                    source.autoReread == 1 -> EntryReread.ASK
+                    else -> EntryReread.RESET
+                },
+        )
+    }
+}
+
+// The first chapter in reading order, as if none were read.
+private fun first(
+    source: EntrySource,
+    visible: List<Chapter>,
+    sort: ChapterSortOrder,
+): Chapter? =
+    if (source.autoReread == 0) {
+        null
+    } else {
+        ChapterListing.nextUnread(visible = visible.map { chapter -> chapter.copy(isRead = false) }, sort = sort)
+    }
 
 /** The chapters in the order the list shows them, for actions that work on that order. */
 internal fun visibleChapters(

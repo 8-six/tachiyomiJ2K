@@ -194,4 +194,9 @@
         <item quantity="many">%d capítulos não estavam baixados e foram pulados</item>
         <item quantity="other">%d capítulos não estavam baixados e foram pulados</item>
     </plurals>
+    <string name="entry_read_again">Ler de novo</string>
+    <string name="entry_reread_title">Recomeçar?</string>
+    <string name="entry_reread_message">Todos os capítulos estão lidos. Marcar todos como não lidos e começar do primeiro?</string>
+    <string name="entry_reread_reset">Marcar não lidos</string>
+    <string name="entry_reread_keep">Manter marcas</string>
 </resources>

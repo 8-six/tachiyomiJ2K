@@ -199,6 +199,13 @@ internal class EntryChapterActions(
 
         return linkEvent(url = url, isShare = isShare)
     }
+
+    /** J2K's auto reread: every chapter of the work becomes unread. */
+    suspend fun markAllUnread(state: EntryUiState) {
+        val paths = state.source?.run { entry.chapters.map { chapter -> chapter.path } }.orEmpty()
+
+        if (paths.isNotEmpty()) services.chapters.setChaptersRead(key = key, paths = paths, isRead = false)
+    }
 }
 
 internal fun linkEvent(

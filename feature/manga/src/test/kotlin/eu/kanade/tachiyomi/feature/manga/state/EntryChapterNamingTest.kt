@@ -22,6 +22,35 @@ class EntryChapterNamingTest {
         assertEquals(setOf(ChapterNaming.NUMBER_ONLY), naming(format = 2, "A", ""))
     }
 
+    @Test
+    fun `a fully read work offers a reread only while auto reread is on`() {
+        assertEquals(EntryReread.NONE, reread(autoReread = 0)?.reread ?: EntryReread.NONE)
+        assertEquals(EntryReread.ASK, reread(autoReread = 1)?.reread)
+        assertEquals(EntryReread.RESET, reread(autoReread = 2)?.reread)
+        assertEquals("/2", reread(autoReread = 2)?.chapterPath)
+    }
+
+    private fun reread(autoReread: Int): EntryReadingTarget? {
+        val work =
+            Work(key = WorkKey(sourceId = 1L, path = "/w"), title = "W", kind = MediaKind.MANGA, isFavorite = true)
+        val chapters =
+            listOf(1, 2).map { index ->
+                Chapter(
+                    path = "/$index",
+                    title = "T$index",
+                    sourceOrder = index.toLong(),
+                    position = ReadingPosition.Page(0),
+                    isRead = true,
+                    isBookmarked = false,
+                    chapterNumber = index.toDouble(),
+                )
+            }
+
+        val source = EntrySource(entry = WorkChapters(work = work, chapters = chapters), autoReread = autoReread)
+
+        return buildChapterList(source = source, downloads = emptyMap()).readingTarget
+    }
+
     private fun naming(
         format: Int,
         vararg titles: String,

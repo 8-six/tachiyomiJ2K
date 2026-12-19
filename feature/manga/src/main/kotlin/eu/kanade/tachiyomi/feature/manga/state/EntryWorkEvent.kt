@@ -18,6 +18,9 @@ sealed interface EntryWorkEvent {
     /** J2K's pull to refresh: details and chapters from the source. */
     data object Refreshed : EntryWorkEvent
 
+    /** The read button of a fully read work starts it over: every chapter becomes unread. */
+    data object RereadStarted : EntryWorkEvent
+
     data object Shared : EntryWorkEvent
 
     data object OpenedInBrowser : EntryWorkEvent

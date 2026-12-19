@@ -10,4 +10,6 @@ data class EntryReadingTarget(
     val number: String?,
     val isResume: Boolean,
     val isFirst: Boolean = false,
+    /** Every chapter is read, so the button starts the work over; how it does is J2K's `auto_reread`. */
+    val reread: EntryReread = EntryReread.NONE,
 )

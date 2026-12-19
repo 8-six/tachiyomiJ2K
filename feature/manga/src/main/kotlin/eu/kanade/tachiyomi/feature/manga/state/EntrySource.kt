@@ -17,6 +17,8 @@ data class EntrySource(
     val isSmartMergeGlobal: Boolean = true,
     /** J2K's `app_date_format` pattern; empty follows the system's short date. */
     val dateFormat: String = "",
+    /** J2K's `auto_reread`: 0 disabled, 1 ask, 2 reset automatically. */
+    val autoReread: Int = 0,
     /** J2K's `chapter_name_format`: 0 the source's names, 1 number and title, 2 the same unless a title is missing. */
     val nameFormat: Int = 0,
     /** J2K's `show_chapter_missing_warnings`: mark the gaps in the chapter numbers. */

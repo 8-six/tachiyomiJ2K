@@ -196,4 +196,9 @@
         <item quantity="one">%d chapter was not downloaded and was skipped</item>
         <item quantity="other">%d chapters were not downloaded and were skipped</item>
     </plurals>
+    <string name="entry_read_again">Read again</string>
+    <string name="entry_reread_title">Start over?</string>
+    <string name="entry_reread_message">Every chapter is read. Mark them all unread and start from the first?</string>
+    <string name="entry_reread_reset">Mark unread</string>
+    <string name="entry_reread_keep">Keep marks</string>
 </resources>

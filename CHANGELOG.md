@@ -974,6 +974,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The read button of a fully read work starts it over as the auto reread setting says: it asks, or marks the chapters unread and opens the first.
 - The chapter list names its rows by the chapter names setting: the source's names, number and title, or the number alone when a title is missing.
 - The manga reader skips the chapters the entry's filters hide when the skip filtered chapters setting is on, as J2K does.
 - The side rail hides its label when the navigation labels setting is never.

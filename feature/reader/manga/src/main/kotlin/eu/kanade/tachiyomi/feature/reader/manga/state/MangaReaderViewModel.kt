@@ -69,6 +69,7 @@ class MangaReaderViewModel(
             key = key,
             content = content,
             scope = viewModelScope,
+            preloadSize = { services.preferences.preloadSize().get() },
             onImages = { images -> onEvent(MangaReaderEvent.PageImagesChanged(images)) },
             onFailure = { failure -> onEvent(MangaReaderEvent.LoadFailed(failure.toReaderError())) },
         )

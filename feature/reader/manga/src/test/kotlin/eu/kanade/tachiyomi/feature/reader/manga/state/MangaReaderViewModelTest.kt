@@ -402,7 +402,7 @@ class MangaReaderViewModelTest {
         }
 
     @Test
-    fun `a shown page decodes its neighbor, warms the page after it and a gesture warms another page`() =
+    fun `a shown page decodes its neighbor and warms the pages after it`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
                 val database = TachiDatabase(driver)
@@ -476,7 +476,8 @@ class MangaReaderViewModelTest {
                 advanceUntilIdle()
 
                 assertEquals(listOf("0", "1"), pageRequests)
-                assertEquals(listOf("2"), prefetchRequests)
+                // J2K's preload size defaults to 6, so the warm-up covers both pages after the decoded ones.
+                assertEquals(listOf("2", "3"), prefetchRequests)
 
                 viewModel.onEvent(MangaReaderEvent.PagePrefetchRequested(3))
                 advanceUntilIdle()

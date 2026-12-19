@@ -19,6 +19,7 @@ internal class PageImageLoader(
     private val key: WorkKey,
     private val content: ReaderContentLoader,
     private val scope: CoroutineScope,
+    private val preloadSize: () -> Int,
     private val onImages: (Map<Int, ImageBitmap>) -> Unit,
     private val onFailure: (ChapterContentFailure) -> Unit,
 ) {
@@ -31,6 +32,7 @@ internal class PageImageLoader(
     private var decodeTarget: Int? = null
     private var prefetch: Job? = null
     private var prefetchTarget: Int? = null
+    private var warmed: Set<Int> = emptySet()
 
     fun open(
         chapterPath: String?,
@@ -42,6 +44,7 @@ internal class PageImageLoader(
         decodeTarget = null
         prefetch = null
         prefetchTarget = null
+        warmed = emptySet()
         this.chapterPath = chapterPath
         this.names = names
         wanted = emptyList()
@@ -85,7 +88,7 @@ internal class PageImageLoader(
         val next = wanted.firstOrNull { page -> page !in images && page !in skipped }
 
         if (next == null) {
-            wanted.maxOrNull()?.let { last -> warm(last + 1) }
+            wanted.maxOrNull()?.let { last -> warmAhead(from = last + 1) }
         } else {
             decodePage(path = path, page = next)
         }
@@ -129,6 +132,28 @@ internal class PageImageLoader(
 
                 decode = null
                 pump()
+            }
+    }
+
+    // J2K's `preload_size`: the bytes of this many pages after the decoded ones, fetched one after another.
+    private fun warmAhead(from: Int) {
+        val path = chapterPath ?: return
+        val pages =
+            (from until from + preloadSize().coerceAtLeast(1)).filter { page ->
+                page in names.indices && page !in images && page !in warmed
+            }
+
+        if (pages.isEmpty()) return
+
+        prefetch?.cancel()
+        prefetchTarget = pages.first()
+        prefetch =
+            scope.launch {
+                pages.forEach { page ->
+                    prefetchTarget = page
+                    warmed = warmed + page
+                    content.prefetchMangaPage(key = key, chapterPath = path, name = names[page])
+                }
             }
     }
 

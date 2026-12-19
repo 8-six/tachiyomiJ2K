@@ -973,6 +973,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The reader warms as many pages ahead as the preload size setting says, six by default as in J2K.
 - The bottom bar follows the navigation labels setting: always, selected only or never.
 - Chapter dates follow the date format setting, as in J2K; the default is the system's short date.
 - The filter drawer handle has a 48 dp touch target.

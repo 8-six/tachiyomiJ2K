@@ -274,16 +274,27 @@ class MangaReaderViewModel(
         viewModelScope.launch {
             val settings = withContext(services.ioDispatcher) { MangaReaderSettings.read(services.preferences) }
             val entry = services.library.getWork(key)
-            val flags = services.library.getWorkMetadata(key)?.viewerFlags ?: 0
+            val metadata = services.library.getWorkMetadata(key)
+            val flags = metadata?.viewerFlags ?: 0
 
             onEvent(MangaReaderEvent.SettingsLoaded(settings = settings, viewerFlags = flags))
+
+            val all = entry?.chapters.orEmpty()
+            val chapters =
+                if (settings.isFilteredSkipped) {
+                    all.shownOnly(metadata, services.preferences, startChapterPath) { chapter ->
+                        content.isChapterDownloaded(key = key, chapterPath = chapter.path)
+                    }
+                } else {
+                    all
+                }
 
             val opened =
                 entry?.let { found ->
                     workTitle = found.work.title
                     openReadingSession(
                         kind = kind,
-                        chapters = found.chapters,
+                        chapters = chapters,
                         currentChapterPath = startChapterPath,
                         isReadSkipped = settings.isReadSkipped,
                         isDuplicateSkipped = settings.isDuplicateSkipped,

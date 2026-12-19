@@ -53,6 +53,8 @@ data class MangaReaderSettings(
     val pageScale: PageScale = PageScale.FIT_SCREEN,
     val isReadSkipped: Boolean = false,
     val isDuplicateSkipped: Boolean = false,
+    /** `skip_filtered`: moving between chapters skips the ones the entry's list filters hide. */
+    val isFilteredSkipped: Boolean = true,
     /** `pref_double_tap_anim_speed`: how long the double tap zoom takes, in milliseconds. */
     val doubleTapMillis: Int = 500,
     val pageLayout: PageLayout = PageLayout.AUTOMATIC,
@@ -118,6 +120,7 @@ data class MangaReaderSettings(
                 pageScale = PageScale.fromPreference(preferences.imageScaleType().get()),
                 isReadSkipped = preferences.skipRead().get(),
                 isDuplicateSkipped = preferences.skipDupe().get(),
+                isFilteredSkipped = preferences.skipFiltered().get(),
                 doubleTapMillis = preferences.doubleTapAnimSpeed().get(),
                 pageLayout = PageLayout.fromPreference(preferences.pageLayout().get()),
                 isDoublePageInverted = preferences.invertDoublePages().get(),

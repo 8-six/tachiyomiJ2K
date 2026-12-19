@@ -49,7 +49,12 @@ class DeepLinkRequestsTest {
             ),
             PreferenceDefaults(),
         )
-    private val requests = DeepLinkRequests(library = library, preferences = preferences, sources = SourceRegistry())
+    private val requests =
+        DeepLinkRequests(
+            preferences = preferences,
+            sources = SourceRegistry(),
+            nextChapters = NextChapterRoutes(library = library, preferences = preferences),
+        )
     private val key = WorkKey(sourceId = 7L, path = "/work")
     private val details = EntryRoute(sourceId = 7L, path = "/work")
     private val shortcut = ShortcutTarget.Work(key = key, title = "Work", usedAt = 1L).deepLink()

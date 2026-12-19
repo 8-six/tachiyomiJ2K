@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.DeepLinkRequests
 import eu.kanade.tachiyomi.ui.main.MainViewModel
+import eu.kanade.tachiyomi.ui.main.NextChapterRoutes
 import eu.kanade.tachiyomi.ui.security.AppLock
 import eu.kanade.tachiyomi.ui.security.SettingsUnlockPrompt
 import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
@@ -97,6 +98,7 @@ interface AppGraph {
     val appShortcuts: AppShortcuts
 
     val deepLinkRequests: DeepLinkRequests
+    val nextChapterRoutes: NextChapterRoutes
 
     val updatesWidgetLoader: UpdatesWidgetLoader
 

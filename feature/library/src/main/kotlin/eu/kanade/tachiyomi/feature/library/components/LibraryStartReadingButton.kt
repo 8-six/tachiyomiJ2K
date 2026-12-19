@@ -32,7 +32,7 @@ import eu.kanade.tachiyomi.feature.library.R
 internal val StartReadingClearance = TachiTokens.TouchTarget
 private val StartReadingSize = 36.dp
 
-// J2K's play button on the cover. For now it opens the entry, like a tap on the cover does.
+// J2K's play button on the cover: it opens the reader at the work's next unread chapter.
 @Composable
 internal fun BoxScope.StartReadingButton(
     isVisible: Boolean,

@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +64,7 @@ import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 
 @Suppress("LongParameterList") // Graph, state and navigation/import callbacks are stable Compose parameters.
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -250,6 +252,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
 ) {
     entry<LibraryRoute> { route ->
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
+        val scope = rememberCoroutineScope()
 
         SideEffect(route.kind) {
             libraryViewModel.onEvent(LibraryEvent.KindSelected(route.kind))
@@ -273,6 +276,11 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                     MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
                 },
                 reselectEvents = libraryReselectEvents,
+                onStartReading = { key ->
+                    val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
+
+                    scope.launch { backStack.add(graph.nextChapterRoutes.routeFor(entry) ?: entry) }
+                },
                 onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
             )
         }

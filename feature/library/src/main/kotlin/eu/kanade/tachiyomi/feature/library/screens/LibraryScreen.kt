@@ -97,6 +97,7 @@ fun LibraryScreen(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: (String) -> Unit = {},
+    onStartReading: (WorkKey) -> Unit = onEntryClick,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -115,6 +116,8 @@ fun LibraryScreen(
         onEvent = { event ->
             if (event == LibraryEvent.EditCategoriesClicked) {
                 onEditCategories(state.selectedKind)
+            } else if (event is LibraryEvent.StartReadingClicked) {
+                onStartReading(event.key)
             } else if (event is LibraryEvent.MigrateClicked) {
                 viewModel.onEvent(LibraryEvent.SelectionCleared)
                 onMigrate(event.keys)

@@ -358,7 +358,7 @@ private class LibraryGridItems(
             isAuthorShown = display.isCompactGridAuthors,
             isSelected = entry.key in model.selectedKeys,
             isStartReadingShown = !display.isStartReadingHidden && !model.isSelecting,
-            onStartReading = { click(entry.key) },
+            onStartReading = { onEvent(LibraryEvent.StartReadingClicked(entry.key)) },
         )
     }
 

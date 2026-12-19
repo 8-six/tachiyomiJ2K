@@ -45,6 +45,11 @@ sealed interface LibraryEvent {
         val keys: List<WorkKey>,
     ) : NavigationEvent
 
+    /** J2K's play button on a cover: the screen opens the reader at the work's next unread chapter. */
+    data class StartReadingClicked(
+        val key: WorkKey,
+    ) : NavigationEvent
+
     /** The pull: updates the shown category, or the whole library while every category shows. */
     data object UpdateRequested : UpdateEvent
 

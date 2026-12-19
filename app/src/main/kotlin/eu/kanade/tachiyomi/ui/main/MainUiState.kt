@@ -12,6 +12,8 @@ data class MainUiState(
     val isNovelAvailable: Boolean? = null,
     val isBottomNavAutoHideEnabled: Boolean = true,
     val isBottomNavVisible: Boolean = true,
+    /** J2K's `ui_nav_labels`: 0 always, 1 selected only, 2 never. */
+    val navLabels: Int = 0,
     val sideNavMode: PreferenceValues.SideNavMode = PreferenceValues.SideNavMode.DEFAULT,
     val sideNavIconAlignment: Int = 1,
     val isSideNavExpanded: Boolean = true,
@@ -78,6 +80,10 @@ private fun MainUiState.reducePreferences(event: MainEvent.Preferences): MainUiS
 
         is MainEvent.BackToStartChanged -> {
             copy(isBackToStart = event.isEnabled)
+        }
+
+        is MainEvent.NavLabelsChanged -> {
+            copy(navLabels = event.value)
         }
 
         is MainEvent.NovelsTabChanged -> {

@@ -108,6 +108,7 @@ private fun MainBottomScaffold(
                 MainBottomBar(
                     destination = bottomBarDestination,
                     isNovelTabVisible = state.isNovelTabVisible,
+                    navLabels = state.navLabels,
                     onDestinationSelect = onDestinationSelect,
                 )
             }

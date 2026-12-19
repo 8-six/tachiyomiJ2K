@@ -33,6 +33,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,7 @@ fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${desti
 internal fun MainBottomBar(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
+    navLabels: Int,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -80,6 +83,7 @@ internal fun MainBottomBar(
                 BottomBarItem(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
+                    navLabels = navLabels,
                     onDestinationSelect = onDestinationSelect,
                 )
             }
@@ -111,10 +115,12 @@ private fun BottomDestination.isSelected(destination: MainDestination): Boolean 
 private fun RowScope.BottomBarItem(
     item: BottomDestination,
     isSelected: Boolean,
+    navLabels: Int,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationBarItemDefaults.colors()
+    val tabName = stringResource(item.labelRes)
     val itemModifier =
         Modifier
             .weight(1f)
@@ -128,6 +134,7 @@ private fun RowScope.BottomBarItem(
         modifier =
             itemModifier
                 .testTag(bottomNavItemTag(item.destination))
+                .semantics { contentDescription = tabName }
                 .padding(horizontal = spacing.extraSmall, vertical = spacing.extraSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -137,20 +144,49 @@ private fun RowScope.BottomBarItem(
             isSelected = isSelected,
             colors = colors,
         )
-        Text(
-            text = stringResource(item.labelRes),
-            color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            softWrap = true,
-            overflow = TextOverflow.Clip,
-            autoSize =
-                TextAutoSize
-                    .StepBased(minFontSize = BottomBarLabelMinFontSize, maxFontSize = BottomBarLabelMaxFontSize),
-            modifier = Modifier.fillMaxWidth().padding(top = spacing.extraSmall),
-        )
+
+        if (showsNavLabel(navLabels = navLabels, isSelected = isSelected)) {
+            BottomBarLabel(
+                item = item,
+                isSelected = isSelected,
+                colors = colors,
+            )
+        }
     }
+}
+
+// J2K's `ui_nav_labels`: always, only on the selected item, or never. The tab keeps its name for TalkBack.
+internal fun showsNavLabel(
+    navLabels: Int,
+    isSelected: Boolean,
+): Boolean =
+    when (navLabels) {
+        0 -> true
+        1 -> isSelected
+        else -> false
+    }
+
+@Composable
+private fun BottomBarLabel(
+    item: BottomDestination,
+    isSelected: Boolean,
+    colors: NavigationBarItemColors,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Text(
+        text = stringResource(item.labelRes),
+        color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
+        style = MaterialTheme.typography.labelMedium,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        softWrap = true,
+        overflow = TextOverflow.Clip,
+        autoSize =
+            TextAutoSize
+                .StepBased(minFontSize = BottomBarLabelMinFontSize, maxFontSize = BottomBarLabelMaxFontSize),
+        modifier = Modifier.fillMaxWidth().padding(top = spacing.extraSmall),
+    )
 }
 
 @Composable

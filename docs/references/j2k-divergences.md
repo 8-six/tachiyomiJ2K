@@ -1861,7 +1861,7 @@ WorkManager, notifications and the notified set are wired.
 
 ### D-102 Library filters sit in a drawer row with an always-shown tracked filter
 
-> Superseded in part: the filter row is a persistent drawer under the grid, and D-250 puts the display options inside it.
+> Superseded in part: the filter row is a persistent drawer under the grid, and D-250 opens the display options as a sheet again.
 
 - **J2K**: `FilterBottomSheet` is a persistent sheet under the library. Its peek height shows one
   row of `FilterTagGroup` pills that scrolls sideways, and dragging it up shows `Group library by`,
@@ -3081,11 +3081,11 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the sort and group sheets spent too much height on each row.
 - **Risk**: a backup without the key restores Comfortable, not the roomiest step.
 
-### D-250 The display options open inside the filter drawer
+### D-250 The display options open as a bottom sheet (superseded)
 
 - **J2K**: the display options are a separate sheet that replaces the drawer.
-- **Tachi**: they are the drawer's last stage, so the drawer grows to the full height instead of closing and reopening.
-- **Why**: closing the drawer and opening a sheet read as a stall (owner report).
+- **Tachi**: the same, a Material 3 bottom sheet like Sort by and Group by. For a while they were the drawer's last stage; the owner asked for the sheet back on 2026-12-19.
+- **Why**: consistency with the other sheets.
 - **Risk**: none.
 
 ## Checked and kept equal

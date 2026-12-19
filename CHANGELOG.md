@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- A closed drawer drops its display options, the drawer resize follows reduced motion, and the handle has a button
+  role and a label.
 - An unset filter chip is outlined and empty, so only a picked one reads as selected; the display options no longer
   re-measure the grid while they grow.
 - The open display options no longer close the drawer when they scroll, and a hidden drawer takes no keyboard focus.

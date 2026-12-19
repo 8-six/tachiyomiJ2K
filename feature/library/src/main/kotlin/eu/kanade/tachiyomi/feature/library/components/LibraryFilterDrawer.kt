@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.DraggableState
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +47,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -59,6 +62,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -71,6 +75,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
+import kotlinx.coroutines.flow.first
 
 const val LIBRARY_FILTER_DRAWER_TAG = "library_filter_drawer"
 
@@ -146,15 +151,24 @@ internal fun LibraryFilterDrawer(
     val isReduced = LocalReduceMotion.current
     val isHidden = stage == LibraryDrawerStage.HIDDEN
     // The drawer stays composed and only slides, so its first open does not wait for a composition.
-    val hidden by animateFloatAsState(
-        targetValue = if (isHidden) 1f else 0f,
-        animationSpec = tachiSheetSlideSpec(isEntering = !isHidden, isReduced = isReduced),
-        label = "drawer slide",
-    )
+    val hiddenState =
+        animateFloatAsState(
+            targetValue = if (isHidden) 1f else 0f,
+            animationSpec = tachiSheetSlideSpec(isEntering = !isHidden, isReduced = isReduced),
+            label = "drawer slide",
+        )
     // The content keeps the last stage shown while the drawer leaves.
     var shown by remember { mutableStateOf(LibraryDrawerStage.PEEK) }
 
     if (!isHidden) shown = stage
+
+    // Once the drawer is away, the options are disposed so they take no part in the list's updates.
+    LaunchedEffect(isHidden) {
+        if (isHidden) {
+            snapshotFlow { hiddenState.value }.first { fraction -> fraction >= 1f }
+            shown = LibraryDrawerStage.PEEK
+        }
+    }
 
     DisposableEffect(onHeightChange) { onDispose { onHeightChange(0) } }
 
@@ -164,7 +178,7 @@ internal fun LibraryFilterDrawer(
     ) {
         DrawerSurface(
             stage = shown,
-            hiddenFraction = { hidden },
+            hiddenFraction = { hiddenState.value },
             isOpen = !isHidden,
             onStageChange = onStageChange,
             onHeightChange = onHeightChange,
@@ -243,7 +257,7 @@ private fun DrawerContent(
             } else {
                 rememberDrawerMaxHeight()
             },
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        animationSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "drawer height",
     )
 
@@ -252,7 +266,9 @@ private fun DrawerContent(
             Modifier
                 .heightIn(max = maxHeight)
                 .verticalScroll(rememberScrollState())
-                .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
+                .animateContentSize(
+                    if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
+                ),
     ) {
         DrawerHandle(onClick = { onStageChange(stage.next()) })
 
@@ -286,7 +302,15 @@ private fun DrawerContent(
 @Composable
 private fun DrawerHandle(onClick: () -> Unit) {
     Box(
-        modifier = Modifier.fillMaxWidth().height(HandleTouchHeight).clickable(onClick = onClick),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(HandleTouchHeight)
+                .clickable(
+                    onClickLabel = stringResource(R.string.library_filter),
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
         contentAlignment = Alignment.Center,
     ) {
         Box(

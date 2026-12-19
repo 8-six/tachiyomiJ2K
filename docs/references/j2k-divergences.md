@@ -1603,7 +1603,7 @@ WorkManager, notifications and the notified set are wired.
   the manga Library route; if a child route is open over the Novel root the child stays until Back
   returns to the Novel root, then the root is replaced; unknown availability keeps a restored Novel
   root intact. `MainContent` renders a custom M3-styled bottom bar with two-line auto-sized labels
-  and an expandable/collapsible side rail (80dp collapsed, 280dp expanded, 48dp minimum touch
+  and an expandable/collapsible side rail (96dp collapsed, 280dp expanded and only from 1200dp of width, 48dp minimum touch
   targets for collapsed and expanded items) whose toggle and Appearance switch persist
   `side_nav_expanded`, and applies one `BottomNavScrollConnection` through `Modifier.nestedScroll`
   around screen content, so any scrollable screen hides and restores the bottom bar without each
@@ -1859,7 +1859,9 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: the license of the flag artwork in J2K's files is not checked. A user of an `all`,
   `sh` or `es_419` source sees a badge without a flag.
 
-### D-102 Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter
+### D-102 Library filters sit in a drawer row with an always-shown tracked filter
+
+> Superseded in part: the filter row is a persistent drawer under the grid, and D-250 puts the display options inside it.
 
 - **J2K**: `FilterBottomSheet` is a persistent sheet under the library. Its peek height shows one
   row of `FilterTagGroup` pills that scrolls sideways, and dragging it up shows `Group library by`,
@@ -1891,7 +1893,7 @@ WorkManager, notifications and the notified set are wired.
 - **Risk**: closing the grouping sheet does not bring the filter sheet back, and a user with no
   tracker can group by tracking status and see every entry under `Not tracked`.
 
-### D-104 Display options sheet lacks the settings shortcut and the hopper, title and start-reading options
+### D-104 Display options lack the settings shortcut and the hopper, title and start-reading options
 
 - **J2K**: `TabbedLibraryDisplaySheet` has `Display`, `Badges` and `Categories` tabs and a gear that
   opens the library settings. `Badges` also has `Hide start reading button`; `Categories` also has

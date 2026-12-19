@@ -32,12 +32,15 @@ internal fun buildChapterList(
     // J2K's details screen shows numbers with up to three decimals; one formatter serves the whole list.
     val numbers = DecimalFormat("#.###", DecimalFormatSymbols(Locale.ROOT))
     val dates = uploadDateFormat(source.dateFormat)
+    val naming = naming(source.nameFormat, visible, numbers)
+
+    val rows =
+        visible.map { chapter ->
+            chapter.toRow(download = downloads[chapter.path], numbers = numbers, dates = dates, naming = naming)
+        }
 
     return EntryChapterList(
-        rows =
-            visible
-                .map { chapter -> chapter.toRow(download = downloads[chapter.path], numbers = numbers, dates = dates) }
-                .let { rows -> if (source.isMissingShown) rows.withMissing(visible) else rows },
+        rows = if (source.isMissingShown) rows.withMissing(visible) else rows,
         readingTarget =
             next?.let { chapter ->
                 EntryReadingTarget(
@@ -91,6 +94,7 @@ private fun Chapter.toRow(
     download: EntryChapterDownload?,
     numbers: DecimalFormat,
     dates: DateFormat,
+    naming: ChapterNaming,
 ): EntryChapterRow =
     EntryChapterRow(
         path = path,
@@ -102,8 +106,26 @@ private fun Chapter.toRow(
         scanlator = scanlator,
         number = formatNumber(chapterNumber, numbers),
         download = download,
+        naming = naming,
         uploadDate = dateUpload.takeIf { millis -> millis > 0 }?.let { millis -> dates.format(Date(millis)) },
     )
+
+// Format 2 falls back to the bare number for the whole list when any chapter has no title or no number.
+private fun naming(
+    format: Int,
+    chapters: List<Chapter>,
+    numbers: DecimalFormat,
+): ChapterNaming {
+    val isComplete =
+        chapters.all { chapter -> chapter.title.isNotBlank() && formatNumber(chapter.chapterNumber, numbers) != null }
+
+    return when {
+        format == 1 -> ChapterNaming.NUMBER_AND_TITLE
+        format != 2 -> ChapterNaming.SOURCE
+        isComplete -> ChapterNaming.NUMBER_AND_TITLE
+        else -> ChapterNaming.NUMBER_ONLY
+    }
+}
 
 // Sources mark a missing number with -1.
 private fun formatNumber(

@@ -974,6 +974,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The chapter list names its rows by the chapter names setting: the source's names, number and title, or the number alone when a title is missing.
 - The manga reader skips the chapters the entry's filters hide when the skip filtered chapters setting is on, as J2K does.
 - The side rail hides its label when the navigation labels setting is never.
 - The reader follows the landscape cutout setting while the phone is on its side.

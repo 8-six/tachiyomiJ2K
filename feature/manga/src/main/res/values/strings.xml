@@ -51,6 +51,7 @@
     <string name="entry_continue_reading">Continue reading</string>
     <!-- %1$s: the chapter number, shown in place of a hidden chapter title. -->
     <string name="entry_chapter_number">Chapter %1$s</string>
+    <string name="entry_chapter_number_title">Chapter %1$s: %2$s</string>
     <string name="entry_chapter_menu">Chapter options</string>
     <string name="entry_mark_read">Mark as read</string>
     <string name="entry_mark_unread">Mark as unread</string>

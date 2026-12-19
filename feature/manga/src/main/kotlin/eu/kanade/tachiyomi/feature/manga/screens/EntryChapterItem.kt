@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.ChapterNaming
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
@@ -69,11 +70,7 @@ internal fun ChapterItem(
 ) {
     val haptics = LocalHapticFeedback.current
     val color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead) READ_ALPHA else 1f)
-    val title =
-        chapter.number
-            ?.takeIf { isTitleHidden }
-            ?.let { number -> stringResource(R.string.entry_chapter_number, number) }
-            ?: chapter.title
+    val title = chapterTitle(chapter, isTitleHidden)
     val details = listOfNotNull(progress(chapter, kind), chapter.uploadDate, chapter.scanlator)
 
     ListItem(
@@ -242,3 +239,27 @@ internal fun EntryDownloadAction.label(): Int =
         EntryDownloadAction.DELETE -> R.string.entry_download_delete
         EntryDownloadAction.RETRY -> R.string.entry_download_retry
     }
+
+@Composable
+@ReadOnlyComposable
+private fun chapterTitle(
+    chapter: EntryChapterRow,
+    isTitleHidden: Boolean,
+): String {
+    val number = chapter.number ?: return chapter.title
+    val label = stringResource(R.string.entry_chapter_number, number)
+
+    return when {
+        isTitleHidden || chapter.naming == ChapterNaming.NUMBER_ONLY -> {
+            label
+        }
+
+        chapter.naming == ChapterNaming.NUMBER_AND_TITLE && !chapter.title.contains(number) -> {
+            stringResource(R.string.entry_chapter_number_title, number, chapter.title)
+        }
+
+        else -> {
+            chapter.title
+        }
+    }
+}

@@ -46,6 +46,7 @@
     <string name="entry_read_chapter">Ler capítulo %1$s</string>
     <string name="entry_continue_reading">Continuar lendo</string>
     <string name="entry_chapter_number">Capítulo %1$s</string>
+    <string name="entry_chapter_number_title">Capítulo %1$s: %2$s</string>
     <string name="entry_chapter_menu">Opções do capítulo</string>
     <string name="entry_mark_read">Marcar como lido</string>
     <string name="entry_mark_unread">Marcar como não lido</string>

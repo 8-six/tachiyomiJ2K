@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -102,7 +103,12 @@ internal fun LibraryGroupingSheetContent(
     val shown = if (!hasCategories && grouping == LibraryGrouping.UNGROUPED) LibraryGrouping.CATEGORY else grouping
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(bottom = SheetEdge).testTag(LIBRARY_GROUPING_SHEET_TAG),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = SheetEdge)
+                .testTag(LIBRARY_GROUPING_SHEET_TAG),
     ) {
         Text(
             text = stringResource(R.string.library_group_by),

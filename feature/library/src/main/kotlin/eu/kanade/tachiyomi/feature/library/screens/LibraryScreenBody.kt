@@ -63,7 +63,7 @@ internal fun LibraryScreenBody(
                 modifier = Modifier.align(Alignment.TopCenter),
             )
 
-            DrawerScrim(isVisible = drawer == LibraryDrawerStage.EXPANDED) {
+            DrawerScrim(isVisible = drawer == LibraryDrawerStage.EXPANDED || drawer == LibraryDrawerStage.OPTIONS) {
                 callbacks.onStageChange(LibraryDrawerStage.PEEK)
             }
 

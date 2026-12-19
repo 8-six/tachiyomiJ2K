@@ -25,6 +25,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -120,7 +121,7 @@ private fun SwitchItem(
         onCheckedChange = item.onCheckedChange,
         enabled = item.isEnabled,
         shapes = shapes,
-        colors = ListItemDefaults.segmentedColors(),
+        colors = rowColors(),
         supportingContent = item.subtitle?.let { text -> { Text(text, modifier = Modifier.animateContentSize()) } },
         trailingContent = { Switch(checked = item.isChecked, onCheckedChange = null, enabled = item.isEnabled) },
         content = { Text(item.label) },
@@ -150,7 +151,7 @@ private fun MenuItem(
             modifier = Modifier.semantics { stateDescription = if (isExpanded) expandedLabel else collapsedLabel },
             contentPadding = rowPadding(),
             shapes = shapes,
-            colors = ListItemDefaults.segmentedColors(),
+            colors = rowColors(),
             supportingContent = { Text(item.options.getOrElse(item.selected) { "" }, maxLines = 1) },
             trailingContent = {
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.rotate(arrow))
@@ -303,3 +304,12 @@ private val ItemEdge = 16.dp
 @ReadOnlyComposable
 private fun rowPadding(): PaddingValues =
     PaddingValues(horizontal = ItemEdge, vertical = LocalTachiSpacing.current.itemVertical)
+
+// A switch row keeps the same container whether it is on or off, as in J2K: the state reads from the switch.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun rowColors(): ListItemColors {
+    val colors = ListItemDefaults.segmentedColors()
+
+    return colors.copy(selectedContainerColor = colors.containerColor)
+}

@@ -8,9 +8,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import eu.kanade.tachiyomi.feature.library.components.LibraryDisplaySheetContent
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterDrawer
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterSheetActions
+import eu.kanade.tachiyomi.feature.library.components.displaySheetState
 import eu.kanade.tachiyomi.feature.library.components.filterSheetState
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
@@ -25,7 +27,7 @@ internal fun rememberLibraryDrawerStage(reselectEvents: Flow<Unit>): MutableStat
     // Back steps the expanded drawer down to its chips first, as J2K does, then closes it.
     BackHandler(enabled = stage.value != LibraryDrawerStage.HIDDEN) {
         stage.value =
-            if (stage.value == LibraryDrawerStage.EXPANDED) LibraryDrawerStage.PEEK else LibraryDrawerStage.HIDDEN
+            stage.value.swipedDown()
     }
 
     return stage
@@ -42,10 +44,10 @@ internal fun LibraryFilterDrawerHost(
     modifier: Modifier = Modifier,
     onHeightChange: (Int) -> Unit = {},
 ) {
-    // One sheet at a time: a sheet takes the drawer's place, as in J2K.
-    val openSheet = { sheet: LibrarySheet ->
+    // The grouping sheet takes the drawer's place, as in J2K; the display options open inside the drawer.
+    val openGrouping = {
         onStageChange(LibraryDrawerStage.HIDDEN)
-        onSheetChange(sheet)
+        onSheetChange(LibrarySheet.GROUPING)
     }
 
     LibraryFilterDrawer(
@@ -55,11 +57,24 @@ internal fun LibraryFilterDrawerHost(
         actions =
             LibraryFilterSheetActions(
                 onExpandAll = { expand -> onEvent(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = !expand)) },
-                onGroupByClick = { openSheet(LibrarySheet.GROUPING) },
-                onDisplayOptionsClick = { openSheet(LibrarySheet.DISPLAY) },
+                onGroupByClick = openGrouping,
+                onDisplayOptionsClick = { onStageChange(LibraryDrawerStage.OPTIONS) },
             ),
         onStageChange = onStageChange,
         modifier = modifier,
         onHeightChange = onHeightChange,
+        options = {
+            LibraryDisplaySheetContent(
+                state = state.displaySheetState(),
+                onDisplayChange = { display -> onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
+                onBadgesChange = { badges -> onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
+                // The drawer scrolls its whole content, so the options do not scroll on their own.
+                isScrollable = false,
+                onEditCategories = {
+                    onStageChange(LibraryDrawerStage.HIDDEN)
+                    onEvent(LibraryEvent.EditCategoriesClicked)
+                },
+            )
+        },
     )
 }

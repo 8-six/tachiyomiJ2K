@@ -117,7 +117,11 @@ internal fun LibraryTopBar(
     val isActionsInCard = !isLargeToolbar || isFloatingAlone
     var isSearchActive by remember { mutableStateOf(false) }
 
-    SearchFold(isActive = isSearchActive, isLargeToolbar = isLargeToolbar, scrollBehavior = scrollBehavior)
+    SearchFold(
+        isActive = isSearchActive || selectionBar != null,
+        isLargeToolbar = isLargeToolbar,
+        scrollBehavior = scrollBehavior,
+    )
 
     val searchRow = @Composable {
         SearchRow(

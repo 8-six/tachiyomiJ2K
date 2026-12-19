@@ -7,6 +7,10 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The sort and group sheets keep their last rows above the navigation bar, the filter button steps the drawer from
+  the chips to the options, and the large title folds while entries are selected.
+- The display options open inside the filter drawer as its next stage, the drawer stays composed so its first open
+  does not stall, and every switch row keeps one background whether it is on or off.
 - The library grid, list rows and section headers follow the density setting. The drawer, the layout swap and the
   selection count stop moving when reduced motion is on, and screen readers get the start reading, refresh and edit
   category actions by name.

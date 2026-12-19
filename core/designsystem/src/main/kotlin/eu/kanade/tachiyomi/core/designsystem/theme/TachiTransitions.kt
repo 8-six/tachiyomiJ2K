@@ -6,6 +6,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -73,4 +74,15 @@ fun tachiSheetExit(isReduced: Boolean): ExitTransition =
     } else {
         slideOutVertically(tween(SHEET_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height } +
             fadeOut(tween(SHEET_FADE_MILLIS))
+    }
+
+/** The slide of a sheet that stays composed: the same curves and times as [tachiSheetEnter] and [tachiSheetExit]. */
+fun tachiSheetSlideSpec(
+    isEntering: Boolean,
+    isReduced: Boolean,
+): TweenSpec<Float> =
+    when {
+        isReduced -> tween(durationMillis = 0)
+        isEntering -> tween(SHEET_ENTER_MILLIS, easing = EmphasizedDecelerate)
+        else -> tween(SHEET_EXIT_MILLIS, easing = EmphasizedAccelerate)
     }

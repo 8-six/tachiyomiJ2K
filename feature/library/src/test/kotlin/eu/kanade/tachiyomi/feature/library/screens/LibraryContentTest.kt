@@ -10,7 +10,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -277,6 +279,8 @@ class LibraryContentTest {
 
         show(loaded, onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Filter").performClick()
+        // The button steps the drawer: the chips first, then the actions.
+        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
         composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
         composeRule.onNodeWithText("Unread").performClick()
         composeRule.onNodeWithText("Collapse all categories").performClick()
@@ -312,6 +316,8 @@ class LibraryContentTest {
 
         show(loaded, onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Filter").performClick()
+        // The button steps the drawer: the chips first, then the actions.
+        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
         composeRule.onNodeWithText("Group library by…").performClick()
         composeRule.waitForIdle()
 
@@ -330,10 +336,12 @@ class LibraryContentTest {
 
         show(loaded, onEvent = { events += it })
         composeRule.onNodeWithContentDescription("Filter").performClick()
+        // The button steps the drawer: the chips first, then the actions.
+        composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
         composeRule.onNodeWithText("Display options").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
         composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
         composeRule.onNodeWithText("List").performClick()
 

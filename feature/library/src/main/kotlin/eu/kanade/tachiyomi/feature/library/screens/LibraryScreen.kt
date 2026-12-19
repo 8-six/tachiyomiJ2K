@@ -213,13 +213,8 @@ fun LibraryContent(
                 onImportClick = onImportClick,
                 overflowItems = overflowItems,
                 onFilterClick = {
-                    // As in J2K, the filter button on an expanded drawer opens the display options.
-                    if (drawer == LibraryDrawerStage.EXPANDED) {
-                        drawer = LibraryDrawerStage.HIDDEN
-                        shownSheet = LibrarySheet.DISPLAY
-                    } else {
-                        drawer = LibraryDrawerStage.EXPANDED
-                    }
+                    // As in J2K, the filter button steps the drawer: the chips, the actions, then the display options.
+                    drawer = drawer.filterButton()
                 },
                 isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
             )
@@ -245,6 +240,7 @@ fun LibraryContent(
                         state = state,
                         onEvent = onEvent,
                         onSheetChange = { sheet -> shownSheet = sheet },
+                        onOptions = { drawer = LibraryDrawerStage.OPTIONS },
                         onSearch = { searchRequest++ },
                         onEntryClick = onEntryClick,
                     ),

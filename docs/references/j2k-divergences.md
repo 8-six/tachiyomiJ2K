@@ -3079,6 +3079,13 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the sort and group sheets spent too much height on each row.
 - **Risk**: a backup without the key restores Comfortable, not the roomiest step.
 
+### D-250 The display options open inside the filter drawer
+
+- **J2K**: the display options are a separate sheet that replaces the drawer.
+- **Tachi**: they are the drawer's last stage, so the drawer grows to the full height instead of closing and reopening.
+- **Why**: closing the drawer and opening a sheet read as a stall (owner report).
+- **Risk**: none.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

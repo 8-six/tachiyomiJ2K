@@ -40,6 +40,22 @@ class LibraryFilterDrawerTest {
     }
 
     @Test
+    fun `the filter button steps the drawer through the chips, the actions and the options`() {
+        assertEquals(LibraryDrawerStage.PEEK, LibraryDrawerStage.HIDDEN.filterButton())
+        assertEquals(LibraryDrawerStage.EXPANDED, LibraryDrawerStage.PEEK.filterButton())
+        assertEquals(LibraryDrawerStage.OPTIONS, LibraryDrawerStage.EXPANDED.filterButton())
+        assertEquals(LibraryDrawerStage.HIDDEN, LibraryDrawerStage.OPTIONS.filterButton())
+    }
+
+    @Test
+    fun `the display options are a stage of the same drawer`() {
+        assertEquals(LibraryDrawerStage.HIDDEN, LibraryDrawerStage.OPTIONS.next())
+        assertEquals(LibraryDrawerStage.OPTIONS, LibraryDrawerStage.OPTIONS.swipedUp())
+        assertEquals(LibraryDrawerStage.EXPANDED, LibraryDrawerStage.OPTIONS.swipedDown())
+        assertEquals(LibraryDrawerStage.PEEK, LibraryDrawerStage.OPTIONS.toggledFilterRow())
+    }
+
+    @Test
     fun `a swipe moves between peek and expanded and hides from peek`() {
         assertEquals(LibraryDrawerStage.EXPANDED, LibraryDrawerStage.PEEK.swipedUp())
         assertEquals(LibraryDrawerStage.PEEK, LibraryDrawerStage.EXPANDED.swipedDown())

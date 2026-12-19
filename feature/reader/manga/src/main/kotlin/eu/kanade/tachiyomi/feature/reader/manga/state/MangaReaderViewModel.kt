@@ -286,6 +286,7 @@ class MangaReaderViewModel(
                         chapters = found.chapters,
                         currentChapterPath = startChapterPath,
                         isReadSkipped = settings.isReadSkipped,
+                        isDuplicateSkipped = settings.isDuplicateSkipped,
                     )
                 }
 

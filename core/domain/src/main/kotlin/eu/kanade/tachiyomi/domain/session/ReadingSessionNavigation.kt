@@ -8,6 +8,7 @@ fun openReadingSession(
     chapters: List<Chapter>,
     currentChapterPath: String,
     isReadSkipped: Boolean = false,
+    isDuplicateSkipped: Boolean = false,
 ): ReadingSessionResult {
     val ordered = orderedChapters(chapters = chapters)
     val duplicate =
@@ -45,6 +46,7 @@ fun openReadingSession(
                     orderedChapters = ordered,
                     currentChapterPath = currentChapterPath,
                     isReadSkipped = isReadSkipped,
+                    isDuplicateSkipped = isDuplicateSkipped,
                 ),
             )
         }

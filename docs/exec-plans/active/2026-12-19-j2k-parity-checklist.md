@@ -123,15 +123,15 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       number is above 1.
 - [ ] **Missing range text and scroll bubble** (falta): `first-last` range label and bubble range.
 - [ ] **Hide/unhide chapter** (falta): Hide and unhide chapter actions.
-- [ ] **Direct mark all read/unread toolbar actions** (parcial): No direct toolbar mark-all
+- [x] **Direct mark all read/unread toolbar actions** (parcial): No direct toolbar mark-all
       read/unread actions; must select all then use bulk toolbar.
 - [ ] **Row metadata and last-read time** (parcial): Upload date, scanlator and progress show;
       relative last-read time does not.
 - [ ] **Swipe right bookmark / left read-unread (mirrored in RTL)** (falta): Chapter swipe gestures
       and RTL mapping.
-- [ ] **Download submenu: next unread, next 5, custom range, all unread, all** (falta): Toolbar
+- [x] **Download submenu: next unread, next 5, custom range, all unread, all** (falta): Toolbar
       download submenu and range selection.
-- [ ] **Remove downloads submenu: all, all but bookmarked, read, custom range** (falta): Toolbar
+- [x] **Remove downloads submenu: all, all but bookmarked, read, custom range** (falta): Toolbar
       remove-downloads submenu and range selection.
 - [ ] **Add another source from merged sources sheet** (falta): Add-source action on an already
       merged work.

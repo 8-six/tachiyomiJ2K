@@ -379,6 +379,7 @@ private fun ChapterList(
                 state = state,
                 actions = actions,
                 onCoverClick = onCoverClick,
+                isBodyShown = stage >= REVEAL_ROWS,
             )
         }
 

@@ -26,6 +26,7 @@ internal fun EntryHeaderItem(
     actions: EntryActions,
     onCoverClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isBodyShown: Boolean = true,
 ) {
     val header = state.header
     val onWorkEvent = actions.onWorkEvent
@@ -46,18 +47,22 @@ internal fun EntryHeaderItem(
             onWorkEvent = onWorkEvent,
             tracking = actions.tracking,
         )
-        EntryDescriptionBlock(
-            header = header,
-            isExpanded = state.isDescriptionExpanded,
-            onToggle = { onWorkEvent(EntryWorkEvent.DescriptionToggled) },
-            onGenreSearch = actions.onGenreSearch,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        Text(
-            text = chapterCountText(state),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-        )
+
+        // The opening frame draws only the cover, title and actions; the text below follows a frame later.
+        if (isBodyShown) {
+            EntryDescriptionBlock(
+                header = header,
+                isExpanded = state.isDescriptionExpanded,
+                onToggle = { onWorkEvent(EntryWorkEvent.DescriptionToggled) },
+                onGenreSearch = actions.onGenreSearch,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                text = chapterCountText(state),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            )
+        }
     }
 }
 

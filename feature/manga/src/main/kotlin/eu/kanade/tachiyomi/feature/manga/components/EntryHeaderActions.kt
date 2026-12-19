@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -55,6 +56,9 @@ private val ActionShape = RoundedCornerShape(20.dp)
 private val ActionLabelMinSize = 9.sp
 private val ActionLabelMaxSize = 14.sp
 private val ActionLabelStep = 1.sp
+
+// "WebView" fits a button at the full size; "Compartilhar" and "Monitoramento" do not.
+private const val AUTO_SIZE_MIN_CHARS = 8
 
 /**
  * J2K's header buttons: favorite, tracking, web view and share. The local source has no web page, so its works show
@@ -201,20 +205,28 @@ private fun HeaderAction(
             verticalArrangement = Arrangement.Center,
         ) {
             Icon(painter = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            val isOneWord = label.none { character -> character.isWhitespace() }
+            val isScaledUp = LocalDensity.current.fontScale > 1f
+            val isLongWord = isOneWord && label.length > AUTO_SIZE_MIN_CHARS
+
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 textAlign = TextAlign.Center,
-                maxLines = if (label.any { character -> character.isWhitespace() }) 2 else 1,
+                maxLines = if (isOneWord) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
-                // Shrink a single-word label instead of breaking it; multi-word labels wrap between words.
-                // Whole-sp steps keep the search to about 3 text layouts per label on the entry's first frame.
+                // Shrink a long single-word label instead of breaking it; multi-word labels wrap between words.
+                // Each size the search tries is a text layout in the entry's first frame, so labels that fit skip it.
                 autoSize =
-                    TextAutoSize.StepBased(
-                        minFontSize = ActionLabelMinSize,
-                        maxFontSize = ActionLabelMaxSize,
-                        stepSize = ActionLabelStep,
-                    ),
+                    if (isScaledUp || isLongWord) {
+                        TextAutoSize.StepBased(
+                            minFontSize = ActionLabelMinSize,
+                            maxFontSize = ActionLabelMaxSize,
+                            stepSize = ActionLabelStep,
+                        )
+                    } else {
+                        null
+                    },
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

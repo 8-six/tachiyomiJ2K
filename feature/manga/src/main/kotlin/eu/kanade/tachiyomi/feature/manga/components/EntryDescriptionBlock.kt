@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,7 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -169,12 +169,16 @@ private fun GenreRow(
 
     if (genres.isEmpty()) return
 
-    Row(
+    // A lazy row composes and measures only the tags on screen; a work with many genres made the
+    // scrolling Row lay out every tag in the entry's first frame.
+    LazyRow(
         // Each tag's 48dp touch target already adds 8dp above it.
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        genres.forEach { genre -> GenreTag(genre = genre, onGenreSearch = onGenreSearch) }
+        items(genres, key = { genre -> genre }, contentType = { "genre" }) { genre ->
+            GenreTag(genre = genre, onGenreSearch = onGenreSearch)
+        }
     }
 }
 

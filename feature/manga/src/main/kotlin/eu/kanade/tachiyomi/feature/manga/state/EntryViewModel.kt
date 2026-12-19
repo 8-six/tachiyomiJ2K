@@ -95,10 +95,11 @@ class EntryViewModel(
                 onRefreshEvent(event)
             }
 
-            EntryWorkEvent.RereadStarted -> {
+            is EntryWorkEvent.RereadStarted -> {
                 viewModelScope.launch {
                     chapterActions.markAllUnread(_state.value)
                     load()
+                    event.then()
                 }
             }
 

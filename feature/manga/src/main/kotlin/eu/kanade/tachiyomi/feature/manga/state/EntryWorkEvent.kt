@@ -19,7 +19,10 @@ sealed interface EntryWorkEvent {
     data object Refreshed : EntryWorkEvent
 
     /** The read button of a fully read work starts it over: every chapter becomes unread. */
-    data object RereadStarted : EntryWorkEvent
+    data class RereadStarted(
+        /** Runs once every chapter is unread, so the reader opens on the reset state. */
+        val then: () -> Unit,
+    ) : EntryWorkEvent
 
     data object Shared : EntryWorkEvent
 

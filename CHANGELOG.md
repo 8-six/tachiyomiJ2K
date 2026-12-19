@@ -974,6 +974,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- A tap at the side of a zoomed manga page pans across it before it turns the page, as J2K's navigate to pan setting does.
 - Reading a manga chapter to its end marks the unread copies of the same chapter number as read when the duplicate setting asks for it.
 - The read button of a fully read work starts it over as the auto reread setting says: it asks, or marks the chapters unread and opens the first.
 - The chapter list names its rows by the chapter names setting: the source's names, number and title, or the number alone when a title is missing.

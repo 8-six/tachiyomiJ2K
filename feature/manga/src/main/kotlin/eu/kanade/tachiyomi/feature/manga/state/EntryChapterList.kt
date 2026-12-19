@@ -84,7 +84,8 @@ private fun first(
     visible: List<Chapter>,
     sort: ChapterSortOrder,
 ): Chapter? =
-    if (source.autoReread == 0) {
+    // A filter can leave only read chapters in view while others stay unread; that work is not finished.
+    if (source.autoReread == 0 || !source.entry.chapters.all { chapter -> chapter.isRead }) {
         null
     } else {
         ChapterListing.nextUnread(visible = visible.map { chapter -> chapter.copy(isRead = false) }, sort = sort)

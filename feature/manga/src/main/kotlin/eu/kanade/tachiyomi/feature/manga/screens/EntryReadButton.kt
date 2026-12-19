@@ -29,10 +29,7 @@ internal fun ReadButton(
 ) {
     var isAsking by remember { mutableStateOf(false) }
     val open = { actions.onChapterClick(target.chapterPath) }
-    val reset = {
-        actions.onWorkEvent(EntryWorkEvent.RereadStarted)
-        open()
-    }
+    val reset = { actions.onWorkEvent(EntryWorkEvent.RereadStarted(then = open)) }
 
     val label =
         when {

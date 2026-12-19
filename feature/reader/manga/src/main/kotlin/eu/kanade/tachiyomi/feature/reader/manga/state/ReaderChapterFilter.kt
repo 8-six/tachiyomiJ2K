@@ -22,9 +22,7 @@ internal suspend fun chaptersShownInList(
     isSmartMergeGlobal: Boolean,
     isDownloaded: suspend (Chapter) -> Boolean,
 ): List<Chapter> {
-    if (metadata == null) return chapters
-
-    val settings = ChapterFlags.settings(flags = metadata.chapterFlags, defaults = defaults)
+    val settings = ChapterFlags.settings(flags = metadata?.chapterFlags ?: 0, defaults = defaults)
     // Only a download filter needs to know which chapters are saved.
     val saved =
         if (settings.downloaded == ChapterTriState.ANY) {
@@ -40,11 +38,13 @@ internal suspend fun chaptersShownInList(
             chapters = chapters,
             settings = settings,
             scanlators =
-                ScanlatorSettings.fromStored(
-                    hidden = metadata.filteredScanlators,
-                    priority = metadata.scanlatorPriority,
-                    mergeMode = metadata.smartMergeMode,
-                ),
+                metadata?.let { stored ->
+                    ScanlatorSettings.fromStored(
+                        hidden = stored.filteredScanlators,
+                        priority = stored.scanlatorPriority,
+                        mergeMode = stored.smartMergeMode,
+                    )
+                } ?: ScanlatorSettings(),
             isSmartMergeGlobal = isSmartMergeGlobal,
             isDownloaded = { chapter -> chapter.path in saved },
         )

@@ -45,7 +45,7 @@ class ReaderChapterFilterTest {
         }
 
     @Test
-    fun `no filter keeps every chapter and a missing entry keeps them too`() =
+    fun `no filter keeps every chapter, with or without a metadata row`() =
         runTest {
             val all = listOf(unread, read, current)
 
@@ -64,11 +64,26 @@ class ReaderChapterFilterTest {
                 chaptersShownInList(
                     chapters = all,
                     metadata = null,
-                    defaults = ChapterListSettings(unread = ChapterTriState.INCLUDE),
+                    defaults = ChapterListSettings(),
                     isSmartMergeGlobal = false,
                     isDownloaded = { false },
                 ).paths(),
             )
+        }
+
+    @Test
+    fun `a global filter still applies when the work has no metadata row`() =
+        runTest {
+            val shown =
+                chaptersShownInList(
+                    chapters = listOf(unread, read, current),
+                    metadata = null,
+                    defaults = ChapterListSettings(unread = ChapterTriState.INCLUDE),
+                    isSmartMergeGlobal = false,
+                    isDownloaded = { false },
+                )
+
+            assertEquals(setOf("/1"), shown.paths())
         }
 
     private fun List<Chapter>.paths(): Set<String> = mapTo(mutableSetOf()) { chapter -> chapter.path }

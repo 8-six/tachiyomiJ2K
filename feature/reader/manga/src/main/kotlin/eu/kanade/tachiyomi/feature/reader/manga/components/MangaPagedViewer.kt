@@ -151,6 +151,7 @@ private fun ViewerPageContent(
         Modifier.fillMaxSize().pageZoom(
             zoom = zoom,
             doubleTapMillis = state.settings.doubleTapMillis,
+            isPanNavigated = state.settings.isPanNavigated,
             onTap = { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) },
             onLongPress = { currentOnEvent(MangaReaderEvent.PageLongPressed(LongPressedPages.from(currentItem))) },
         )

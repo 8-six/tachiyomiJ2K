@@ -30,6 +30,26 @@ class EntryChapterNamingTest {
         assertEquals("/2", reread(autoReread = 2)?.chapterPath)
     }
 
+    @Test
+    fun `a filter that hides the unread chapters does not offer a reread`() {
+        val read =
+            Chapter(
+                path = "/1",
+                title = "T",
+                sourceOrder = 1L,
+                position = ReadingPosition.Page(0),
+                isRead = true,
+                isBookmarked = false,
+                chapterNumber = 1.0,
+            )
+        val unread = read.copy(path = "/2", sourceOrder = 2L, isRead = false, chapterNumber = 2.0)
+        val work =
+            Work(key = WorkKey(sourceId = 1L, path = "/w"), title = "W", kind = MediaKind.MANGA, isFavorite = true)
+        val source = EntrySource(entry = WorkChapters(work = work, chapters = listOf(read, unread)), autoReread = 2)
+
+        assertEquals("/2", buildChapterList(source = source, downloads = emptyMap()).readingTarget?.chapterPath)
+    }
+
     private fun reread(autoReread: Int): EntryReadingTarget? {
         val work =
             Work(key = WorkKey(sourceId = 1L, path = "/w"), title = "W", kind = MediaKind.MANGA, isFavorite = true)

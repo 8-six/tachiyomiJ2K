@@ -254,7 +254,7 @@ private fun chapterTitle(
             label
         }
 
-        chapter.naming == ChapterNaming.NUMBER_AND_TITLE && !chapter.title.contains(number) -> {
+        chapter.naming == ChapterNaming.NUMBER_AND_TITLE && !chapter.title.namesNumber(number) -> {
             stringResource(R.string.entry_chapter_number_title, number, chapter.title)
         }
 
@@ -262,4 +262,20 @@ private fun chapterTitle(
             chapter.title
         }
     }
+}
+
+// True when [number] stands in the title as a whole number, so "Route 10" does not name chapter 1.
+private fun String.namesNumber(number: String): Boolean {
+    var from = indexOf(number)
+
+    while (from >= 0) {
+        val before = getOrNull(from - 1)
+        val after = getOrNull(from + number.length)
+
+        if (before?.isDigit() != true && after?.isDigit() != true) return true
+
+        from = indexOf(number, from + 1)
+    }
+
+    return false
 }

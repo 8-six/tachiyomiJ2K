@@ -27,6 +27,7 @@ import kotlin.math.abs
 internal fun Modifier.pageZoom(
     zoom: PageZoomState,
     doubleTapMillis: Int,
+    isPanNavigated: Boolean,
     onTap: (x: Float, y: Float) -> Unit,
     onLongPress: () -> Unit,
 ): Modifier {
@@ -47,7 +48,14 @@ internal fun Modifier.pageZoom(
                     )
                 }
             },
-            onTap = { offset -> onTap(offset.x / size.width, offset.y / size.height) },
+            onTap = { offset ->
+                val side = offset.x / size.width
+                val isPanned =
+                    isPanNavigated &&
+                        zoom.panAcross(side = side, width = size.width.toFloat(), height = size.height.toFloat())
+
+                if (!isPanned) onTap(side, offset.y / size.height)
+            },
         )
     }.pointerInput(zoom) {
         awaitEachGesture {
@@ -66,6 +74,27 @@ internal fun Modifier.pageZoom(
         translationY = zoom.offsetY
     }
 }
+
+// J2K's `navigate_pan`: a tap in the outer thirds of a zoomed page moves the view that way, and turns the page only
+// once the edge is reached. Returns whether it panned.
+internal fun PageZoomState.panAcross(
+    side: Float,
+    width: Float,
+    height: Float,
+): Boolean {
+    val direction =
+        when {
+            !isZoomed -> 0f
+            side < PAN_EDGE -> 1f
+            side > 1f - PAN_EDGE -> -1f
+            else -> 0f
+        }
+
+    return direction != 0f && panBy(dx = direction * width * PAN_STEP, dy = 0f, width = width, height = height) != 0f
+}
+
+private const val PAN_EDGE = 1f / 3f
+private const val PAN_STEP = 0.7f
 
 private fun PageZoomState.track(
     event: PointerEvent,

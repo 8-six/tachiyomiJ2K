@@ -53,6 +53,8 @@ data class MangaReaderSettings(
     val pageScale: PageScale = PageScale.FIT_SCREEN,
     val isReadSkipped: Boolean = false,
     val isDuplicateSkipped: Boolean = false,
+    /** `navigate_pan`: a tap at the side of a zoomed page pans across it before it turns the page. */
+    val isPanNavigated: Boolean = true,
     /** `skip_filtered`: moving between chapters skips the ones the entry's list filters hide. */
     val isFilteredSkipped: Boolean = true,
     /** `pref_double_tap_anim_speed`: how long the double tap zoom takes, in milliseconds. */
@@ -118,9 +120,6 @@ data class MangaReaderSettings(
                 landscapeCutoutBehavior = CutoutBehavior.fromPreference(preferences.landscapeCutoutBehavior().get()),
                 background = ReaderBackground.fromPreference(preferences.readerTheme().get()),
                 pageScale = PageScale.fromPreference(preferences.imageScaleType().get()),
-                isReadSkipped = preferences.skipRead().get(),
-                isDuplicateSkipped = preferences.skipDupe().get(),
-                isFilteredSkipped = preferences.skipFiltered().get(),
                 doubleTapMillis = preferences.doubleTapAnimSpeed().get(),
                 pageLayout = PageLayout.fromPreference(preferences.pageLayout().get()),
                 isDoublePageInverted = preferences.invertDoublePages().get(),
@@ -153,6 +152,15 @@ data class MangaReaderSettings(
                 flashPageInterval = preferences.flashPageInterval().get(),
                 flashColor = preferences.flashColor().get(),
                 isLongTapEnabled = preferences.readWithLongTap().get(),
+            ).withChapterMoves(preferences)
+
+        // How moving between chapters and tapping the sides of a zoomed page behave.
+        private fun MangaReaderSettings.withChapterMoves(preferences: Preferences): MangaReaderSettings =
+            copy(
+                isReadSkipped = preferences.skipRead().get(),
+                isDuplicateSkipped = preferences.skipDupe().get(),
+                isFilteredSkipped = preferences.skipFiltered().get(),
+                isPanNavigated = preferences.navigateToPan().get(),
             )
 
         // J2K stores the modes as ReadingModeType flags in strings.

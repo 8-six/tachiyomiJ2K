@@ -972,6 +972,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The filter drawer handle has a 48 dp touch target.
 - The category header no longer shows the swipe's edit icon at rest.
 - Covers from sources that reject Coil's user agent load through the app's own client. The large title
   no longer lingers under the status bar while the finger holds a scroll, and the search no longer

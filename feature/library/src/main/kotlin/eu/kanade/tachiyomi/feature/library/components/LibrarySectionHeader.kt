@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
@@ -60,8 +61,6 @@ private const val HALF_TURN = 180f
 private const val UNSELECTED_SCALE = 0.85f
 private const val SPIN_MILLIS = 1000
 
-private val TopPadding = 8.dp
-private val BottomPadding = 4.dp
 private val StartPadding = 4.dp
 private val HeaderMinHeight = 48.dp
 private val ArrowBox = 40.dp
@@ -108,7 +107,7 @@ internal fun LibrarySectionHeader(
     Row(
         modifier =
             modifier
-                .padding(top = TopPadding, bottom = BottomPadding)
+                .padding(top = LocalTachiSpacing.current.small, bottom = LocalTachiSpacing.current.extraSmall)
                 .clip(MaterialTheme.shapes.medium)
                 .then(toggle)
                 .heightIn(min = HeaderMinHeight)

@@ -16,4 +16,6 @@
     </plurals>
     <string name="ui_badge_language">Language: %1$s</string>
     <string name="ui_badge_novel">Novel</string>
+    <string name="settings_menu_expanded">Expanded</string>
+    <string name="settings_menu_collapsed">Collapsed</string>
 </resources>

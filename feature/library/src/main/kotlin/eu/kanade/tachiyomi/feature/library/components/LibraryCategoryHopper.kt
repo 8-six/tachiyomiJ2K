@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -148,6 +150,7 @@ private fun CategoryMenu(
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             sections.titles.forEachIndexed { index, title ->
                 DropdownMenuItem(
+                    modifier = Modifier.semantics { selected = index == sections.current },
                     text = { Text(sections.counts.getOrNull(index)?.let { count -> "$title ($count)" } ?: title) },
                     trailingIcon = {
                         if (index == sections.current) Icon(Icons.Default.Check, contentDescription = null)

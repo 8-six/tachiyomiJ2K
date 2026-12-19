@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -22,14 +23,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 
 private val CoverSize = 40.dp
 private val MinHeight = 56.dp
 private val HorizontalPadding = 8.dp
-private val VerticalPadding = 6.dp
 private val TextSpacing = 12.dp
+
+// A list row spends three quarters of the density's small step above and below its content.
+private const val LIST_VERTICAL_SHARE = 0.75f
 private val TitleSize = 16.sp
 private const val TITLE_LINES = 2
 
@@ -49,13 +53,16 @@ internal fun LibraryListItem(
     val frame =
         if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
 
+    val rowPadding =
+        PaddingValues(horizontal = HorizontalPadding, vertical = LocalTachiSpacing.current.small * LIST_VERTICAL_SHARE)
+
     Row(
         modifier =
             modifier
                 .heightIn(min = MinHeight)
                 .then(frame)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(horizontal = HorizontalPadding, vertical = VerticalPadding)
+                .padding(rowPadding)
                 .clearAndSetSemantics {
                     contentDescription = description
                     role = Role.Button

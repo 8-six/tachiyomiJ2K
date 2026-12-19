@@ -65,6 +65,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
@@ -170,10 +172,12 @@ private fun SearchRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // J2K's selection mode takes the search card's place while entries are picked.
+            val isReduced = LocalReduceMotion.current
+
             AnimatedContent(
                 targetState = selectionBar != null,
                 modifier = Modifier.weight(1f),
-                transitionSpec = { libraryFadeThrough() },
+                transitionSpec = { tachiFadeThrough(isReduced) },
                 label = "search or selection",
             ) { isSelecting ->
                 if (isSelecting && selectionBar != null) {
@@ -228,7 +232,7 @@ private fun LargeTitle(
 
         layout(width = titlePlaceable.width, height = titlePlaceable.height) {
             titlePlaceable.place(0, 0)
-            actionsPlaceable?.placeWithLayer(
+            actionsPlaceable?.placeRelativeWithLayer(
                 x = titlePlaceable.width - actionsPlaceable.width,
                 y = (titlePlaceable.height - rowPx).coerceAtMost(0),
             ) {

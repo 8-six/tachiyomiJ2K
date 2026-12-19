@@ -13,6 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.UnreadBadgeMode
 import eu.kanade.tachiyomi.feature.library.R
@@ -35,34 +39,34 @@ internal fun LibraryBadgesTab(
     val display = state.display
 
     Column(modifier = modifier.fillMaxWidth()) {
-        LibrarySheetSection(title = stringResource(R.string.library_badges_tab))
+        TachiSettingsSection(title = stringResource(R.string.library_badges_tab))
 
-        LibrarySheetChoice(
+        TachiChoiceButtons(
             title = stringResource(R.string.library_badge_unread_title),
             options = UnreadModes.map { mode -> stringResource(mode.labelRes()) },
             selected = UnreadModes.indexOf(badges.unreadMode),
             onSelect = { index -> onBadgesChange(badges.copy(unreadMode = UnreadModes[index])) },
         )
 
-        LibrarySettingsGroup(
+        TachiSettingsGroup(
             items =
                 listOf(
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_badge_language),
                         isChecked = badges.isLanguageBadgeShown,
                         onCheckedChange = { isOn -> onBadgesChange(badges.copy(isLanguageBadgeShown = isOn)) },
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_badge_source),
                         isChecked = display.isSourceBadgeShown,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isSourceBadgeShown = isOn)) },
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_badge_download),
                         isChecked = badges.isDownloadBadgeShown,
                         onCheckedChange = { isOn -> onBadgesChange(badges.copy(isDownloadBadgeShown = isOn)) },
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_badge_item_count),
                         isChecked = display.isCategoryItemCountShown,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isCategoryItemCountShown = isOn)) },
@@ -87,44 +91,44 @@ internal fun LibraryCategoriesTab(
     val longPresses = HopperLongPress.entries
 
     Column(modifier = modifier.fillMaxWidth()) {
-        LibrarySheetSection(title = stringResource(R.string.library_categories))
+        TachiSettingsSection(title = stringResource(R.string.library_categories))
 
-        LibrarySettingsGroup(
+        TachiSettingsGroup(
             items =
                 listOf(
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_categories_dynamic_to_bottom),
                         isChecked = display.isCollapsedDynamicAtBottom,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isCollapsedDynamicAtBottom = isOn)) },
                         subtitle = stringResource(R.string.library_categories_dynamic_to_bottom_summary),
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_categories_show_all),
                         isChecked = display.isAllCategoriesShown,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isAllCategoriesShown = isOn)) },
                         subtitle = stringResource(R.string.library_categories_show_all_summary),
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_categories_show_current),
                         isChecked = display.isCurrentCategoryShown,
                         onCheckedChange = { isOn -> onDisplayChange(display.copy(isCurrentCategoryShown = isOn)) },
                         subtitle = stringResource(R.string.library_categories_show_current_summary),
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_categories_hide_update_button),
                         isChecked = display.isCategoryUpdateButtonHidden,
                         onCheckedChange = { isOn ->
                             onDisplayChange(display.copy(isCategoryUpdateButtonHidden = isOn))
                         },
                     ),
-                    SheetItem.Switch(
+                    TachiSettingsItem.Switch(
                         label = stringResource(R.string.library_categories_empty_while_filtering),
                         isChecked = display.isShowingEmptyCategoriesWhileFiltering,
                         onCheckedChange = { isOn ->
                             onDisplayChange(display.copy(isShowingEmptyCategoriesWhileFiltering = isOn))
                         },
                     ),
-                    SheetItem.Menu(
+                    TachiSettingsItem.Menu(
                         label = stringResource(R.string.library_categories_long_press),
                         options = longPresses.map { action -> stringResource(action.labelRes()) },
                         selected = longPresses.indexOf(display.hopperLongPress),
@@ -133,7 +137,7 @@ internal fun LibraryCategoriesTab(
                 ),
         )
 
-        LibrarySheetChoice(
+        TachiChoiceButtons(
             title = stringResource(R.string.library_categories_hide_selector),
             options = hidings.map { hiding -> stringResource(hiding.labelRes()) },
             selected = hidings.indexOf(display.hopperHiding),

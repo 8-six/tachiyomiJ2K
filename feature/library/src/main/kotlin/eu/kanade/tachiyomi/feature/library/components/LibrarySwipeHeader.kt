@@ -22,6 +22,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -55,9 +58,21 @@ internal fun LibrarySwipeHeader(
         }
     }
 
+    val refreshLabel = stringResource(R.string.library_swipe_refresh)
+    val editLabel = stringResource(R.string.library_add_edit_categories)
+
     SwipeToDismissBox(
         state = state,
-        modifier = modifier,
+        // The swipe has a spoken twin: the same two actions, named, for screen readers.
+        modifier =
+            modifier.semantics {
+                customActions =
+                    swipeSemanticActions(
+                        isEnabled = isEnabled,
+                        update = onUpdate?.let { run -> SwipeLabeledAction(refreshLabel, run) },
+                        edit = SwipeLabeledAction(editLabel, onEditCategories),
+                    )
+            },
         enableDismissFromStartToEnd = isEnabled && onUpdate != null,
         enableDismissFromEndToStart = isEnabled,
         backgroundContent = { SwipeBackground(state = state) },
@@ -94,9 +109,29 @@ private fun SwipeBackground(state: SwipeToDismissBoxState) {
     ) {
         Icon(
             imageVector = if (isRefresh) Icons.Default.Refresh else Icons.Default.Edit,
-            contentDescription =
-                stringResource(if (isRefresh) R.string.library_swipe_refresh else R.string.library_add_edit_categories),
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
     }
 }
+
+private data class SwipeLabeledAction(
+    val label: String,
+    val run: () -> Unit,
+)
+
+private fun swipeSemanticActions(
+    isEnabled: Boolean,
+    update: SwipeLabeledAction?,
+    edit: SwipeLabeledAction,
+): List<CustomAccessibilityAction> =
+    if (isEnabled) {
+        listOfNotNull(update, edit).map { action ->
+            CustomAccessibilityAction(action.label) {
+                action.run()
+                true
+            }
+        }
+    } else {
+        emptyList()
+    }

@@ -1,0 +1,76 @@
+package eu.kanade.tachiyomi.core.designsystem.theme
+
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntOffset
+
+private const val FADE_OUT_MILLIS = 90
+private const val FADE_IN_MILLIS = 210
+private const val FADE_THROUGH_START_SCALE = 0.92f
+private const val COUNT_ROLL_MILLIS = 150
+private const val SHEET_ENTER_MILLIS = 400
+private const val SHEET_EXIT_MILLIS = 200
+private const val SHEET_FADE_MILLIS = 150
+
+// The Material 3 emphasized curves: a sheet decelerates in and accelerates out.
+private val EmphasizedDecelerate = CubicBezierEasing(a = 0.05f, b = 0.7f, c = 0.1f, d = 1f)
+private val EmphasizedAccelerate = CubicBezierEasing(a = 0.3f, b = 0f, c = 0.8f, d = 0.15f)
+
+/**
+ * The Material "fade through" for content that has no strong tie to the content it replaces: the old
+ * content fades out first, then the new content fades in while it grows from 92% of its size. With
+ * [isReduced] set, which reads [LocalReduceMotion], the content swaps with no motion.
+ */
+fun tachiFadeThrough(isReduced: Boolean): ContentTransform {
+    if (isReduced) return EnterTransition.None togetherWith ExitTransition.None
+
+    val settle = tween<Float>(FADE_IN_MILLIS, delayMillis = FADE_OUT_MILLIS, easing = LinearOutSlowInEasing)
+    val enter = fadeIn(settle) + scaleIn(animationSpec = settle, initialScale = FADE_THROUGH_START_SCALE)
+
+    return enter togetherWith fadeOut(tween(FADE_OUT_MILLIS, easing = FastOutLinearInEasing))
+}
+
+/** A counter that rolls: the new number slides in from below when [isUp], from above when it goes down. */
+fun tachiCountRoll(
+    isUp: Boolean,
+    isReduced: Boolean,
+): ContentTransform {
+    if (isReduced) return EnterTransition.None togetherWith ExitTransition.None
+
+    val direction = if (isUp) 1 else -1
+    val move = tween<IntOffset>(durationMillis = COUNT_ROLL_MILLIS)
+    val fade = tween<Float>(durationMillis = COUNT_ROLL_MILLIS)
+    val enter = slideInVertically(move) { height -> direction * height } + fadeIn(fade)
+    val exit = slideOutVertically(move) { height -> -direction * height } + fadeOut(fade)
+
+    return enter togetherWith exit
+}
+
+/** A bottom sheet enters on emphasized decelerate in 400 ms, as J2K's Motion tokens do. */
+fun tachiSheetEnter(isReduced: Boolean): EnterTransition =
+    if (isReduced) {
+        EnterTransition.None
+    } else {
+        slideInVertically(tween(SHEET_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height } +
+            fadeIn(tween(SHEET_FADE_MILLIS))
+    }
+
+/** A bottom sheet leaves on emphasized accelerate in 200 ms. */
+fun tachiSheetExit(isReduced: Boolean): ExitTransition =
+    if (isReduced) {
+        ExitTransition.None
+    } else {
+        slideOutVertically(tween(SHEET_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height } +
+            fadeOut(tween(SHEET_FADE_MILLIS))
+    }

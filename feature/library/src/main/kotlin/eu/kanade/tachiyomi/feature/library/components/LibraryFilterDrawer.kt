@@ -52,7 +52,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetEnter
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetExit
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
@@ -111,11 +114,13 @@ internal fun LibraryFilterDrawer(
     // M3 keeps a sheet at no more than half the screen at rest; the content scrolls inside it.
     val maxHeight = rememberDrawerMaxHeight()
 
+    val isReduced = LocalReduceMotion.current
+
     AnimatedVisibility(
         visible = stage != LibraryDrawerStage.HIDDEN,
         modifier = modifier,
-        enter = libraryDrawerEnter(),
-        exit = libraryDrawerExit(),
+        enter = tachiSheetEnter(isReduced),
+        exit = tachiSheetExit(isReduced),
     ) {
         // The snackbar rides above the drawer, so it never covers the drawer's actions.
         DisposableEffect(onHeightChange) { onDispose { onHeightChange(0) } }

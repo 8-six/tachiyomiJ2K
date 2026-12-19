@@ -25,6 +25,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingsSection
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
@@ -56,7 +60,7 @@ internal fun LibraryDisplayTab(
     sections: List<LibrarySection> = emptyList(),
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        LibrarySheetSection(title = stringResource(R.string.library_display_tab))
+        TachiSettingsSection(title = stringResource(R.string.library_display_tab))
 
         LayoutChoice(display = display, sections = sections, onDisplayChange = onDisplayChange)
 
@@ -65,7 +69,7 @@ internal fun LibraryDisplayTab(
             onGridSizeChange = { size -> onDisplayChange(display.copy(gridSize = size)) },
         )
 
-        LibrarySettingsGroup(items = displaySwitches(display = display, onDisplayChange = onDisplayChange))
+        TachiSettingsGroup(items = displaySwitches(display = display, onDisplayChange = onDisplayChange))
     }
 }
 
@@ -93,7 +97,7 @@ private fun LayoutChoice(
 
     if (isPerCategory && targetId != null) {
         // Compact: the category to edit in a menu, then its four layouts as one button group.
-        LibrarySettingsGroup(
+        TachiSettingsGroup(
             items =
                 listOf(
                     layoutTargetMenu(sections = sections, selected = targetIndex) { index -> targetIndex = index },
@@ -102,7 +106,7 @@ private fun LayoutChoice(
 
         val layouts = LibraryLayout.entries
 
-        LibrarySheetChoice(
+        TachiChoiceButtons(
             options = layouts.map { layout -> stringResource(layout.labelRes()) },
             selected = layouts.indexOf(display.layoutFor(targetId)),
             onSelect = { index ->
@@ -151,37 +155,37 @@ private fun PerCategorySwitch(
 private fun displaySwitches(
     display: LibraryDisplaySettings,
     onDisplayChange: (LibraryDisplaySettings) -> Unit,
-): List<SheetItem> {
+): List<TachiSettingsItem> {
     val staggeredNote = stringResource(R.string.library_display_staggered_needs_non_uniform)
 
     val compactAuthors =
-        SheetItem.Switch(
+        TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_compact_authors),
             isChecked = display.isCompactGridAuthors,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isCompactGridAuthors = isOn)) },
         )
 
     return listOfNotNull(
-        SheetItem.Switch(
+        TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_uniform_covers),
             isChecked = display.isUniformGrid,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isUniformGrid = isOn)) },
         ),
         // J2K keeps the staggered grid visible but off while covers are uniform, and says why.
-        SheetItem.Switch(
+        TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_staggered_grid),
             isChecked = display.isStaggeredGrid,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isStaggeredGrid = isOn)) },
             subtitle = staggeredNote.takeIf { display.isUniformGrid },
             isEnabled = !display.isUniformGrid,
         ),
-        SheetItem.Switch(
+        TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_cover_outline),
             isChecked = display.isOutlineOnCovers,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isOutlineOnCovers = isOn)) },
         ),
         compactAuthors.takeIf { display.layout == LibraryLayout.COMPACT_GRID },
-        SheetItem.Switch(
+        TachiSettingsItem.Switch(
             label = stringResource(R.string.library_display_hide_start_reading),
             isChecked = display.isStartReadingHidden,
             onCheckedChange = { isOn -> onDisplayChange(display.copy(isStartReadingHidden = isOn)) },
@@ -255,8 +259,8 @@ private fun layoutTargetMenu(
     sections: List<LibrarySection>,
     selected: Int,
     onSelect: (Int) -> Unit,
-): SheetItem.Menu =
-    SheetItem.Menu(
+): TachiSettingsItem.Menu =
+    TachiSettingsItem.Menu(
         label = stringResource(R.string.library_display_layout_for),
         options = sections.map { section -> librarySectionTitle(section.key, section.title) },
         selected = selected.coerceAtMost(sections.lastIndex),

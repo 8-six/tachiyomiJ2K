@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -43,23 +43,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.R
 
-internal val DisplaySheetEdge = 16.dp
+val TachiSettingsEdge = 16.dp
 private val SheetBlockGap = 8.dp
 private val ChoiceGap = 8.dp
 private const val ARROW_EXPANDED_DEGREES = 180f
 private const val STACK_FONT_SCALE = 1.3f
 
-/** One row of a settings group in a display sheet tab. */
+/** One row of a settings group: a switch or a menu of options. */
 @Immutable
-internal sealed interface SheetItem {
+sealed interface TachiSettingsItem {
     /** A switch; [subtitle] explains the option, or why it is off when [isEnabled] is false. */
     data class Switch(
         val label: String,
@@ -67,7 +71,7 @@ internal sealed interface SheetItem {
         val onCheckedChange: (Boolean) -> Unit,
         val subtitle: String? = null,
         val isEnabled: Boolean = true,
-    ) : SheetItem
+    ) : TachiSettingsItem
 
     /** A pick of one option from a menu, with the picked option shown under the label. */
     data class Menu(
@@ -75,7 +79,7 @@ internal sealed interface SheetItem {
         val options: List<String>,
         val selected: Int,
         val onSelect: (Int) -> Unit,
-    ) : SheetItem
+    ) : TachiSettingsItem
 }
 
 /**
@@ -85,20 +89,20 @@ internal sealed interface SheetItem {
 @Suppress("UnstableCollections") // The tabs build the items once per change.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun LibrarySettingsGroup(
-    items: List<SheetItem>,
+fun TachiSettingsGroup(
+    items: List<TachiSettingsItem>,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge),
+        modifier = modifier.fillMaxWidth().padding(horizontal = TachiSettingsEdge),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
         items.forEachIndexed { index, item ->
             val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
 
             when (item) {
-                is SheetItem.Switch -> SwitchItem(item = item, shapes = shapes)
-                is SheetItem.Menu -> MenuItem(item = item, shapes = shapes)
+                is TachiSettingsItem.Switch -> SwitchItem(item = item, shapes = shapes)
+                is TachiSettingsItem.Menu -> MenuItem(item = item, shapes = shapes)
             }
         }
     }
@@ -107,7 +111,7 @@ internal fun LibrarySettingsGroup(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SwitchItem(
-    item: SheetItem.Switch,
+    item: TachiSettingsItem.Switch,
     shapes: ListItemShapes,
 ) {
     ListItem(
@@ -127,10 +131,12 @@ private fun SwitchItem(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MenuItem(
-    item: SheetItem.Menu,
+    item: TachiSettingsItem.Menu,
     shapes: ListItemShapes,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
+    val expandedLabel = stringResource(R.string.settings_menu_expanded)
+    val collapsedLabel = stringResource(R.string.settings_menu_collapsed)
     val motion = MaterialTheme.motionScheme
     val arrow by animateFloatAsState(
         targetValue = if (isExpanded) ARROW_EXPANDED_DEGREES else 0f,
@@ -141,6 +147,7 @@ private fun MenuItem(
     Column {
         ListItem(
             onClick = { isExpanded = !isExpanded },
+            modifier = Modifier.semantics { stateDescription = if (isExpanded) expandedLabel else collapsedLabel },
             contentPadding = rowPadding(),
             shapes = shapes,
             colors = ListItemDefaults.segmentedColors(),
@@ -156,7 +163,7 @@ private fun MenuItem(
             enter = expandVertically(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
             exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
         ) {
-            val choiceHeight = (LocalTachiSpacing.current.rowHeight - 8.dp).coerceAtLeast(MinChoiceHeight)
+            val choiceHeight = (LocalTachiSpacing.current.rowHeight - 8.dp).coerceAtLeast(TachiTokens.TouchTarget)
 
             Column(modifier = Modifier.selectableGroup()) {
                 item.options.forEachIndexed { index, option ->
@@ -171,7 +178,7 @@ private fun MenuItem(
                                 .fillMaxWidth()
                                 .heightIn(min = choiceHeight)
                                 .selectable(selected = index == item.selected, role = Role.RadioButton, onClick = pick)
-                                .padding(horizontal = DisplaySheetEdge),
+                                .padding(horizontal = TachiSettingsEdge),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
                     ) {
@@ -192,7 +199,7 @@ private fun MenuItem(
 @Suppress("UnstableCollections") // The tabs build the labels once per change.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun LibrarySheetChoice(
+fun TachiChoiceButtons(
     options: List<String>,
     selected: Int,
     onSelect: (Int) -> Unit,
@@ -202,7 +209,7 @@ internal fun LibrarySheetChoice(
     val isStacked = LocalDensity.current.fontScale >= STACK_FONT_SCALE
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = DisplaySheetEdge, vertical = SheetBlockGap),
+        modifier = modifier.fillMaxWidth().padding(horizontal = TachiSettingsEdge, vertical = SheetBlockGap),
         verticalArrangement = Arrangement.spacedBy(ChoiceGap),
     ) {
         title?.let { text ->
@@ -273,7 +280,7 @@ private fun ChoiceButton(
 
 /** The title of one group of options in the display sheet. */
 @Composable
-internal fun LibrarySheetSection(
+fun TachiSettingsSection(
     title: String,
     modifier: Modifier = Modifier,
 ) {
@@ -284,12 +291,11 @@ internal fun LibrarySheetSection(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = DisplaySheetEdge, end = DisplaySheetEdge, top = 20.dp, bottom = 4.dp)
+                .padding(start = TachiSettingsEdge, end = TachiSettingsEdge, top = 20.dp, bottom = 4.dp)
                 .semantics { heading() },
     )
 }
 
-private val MinChoiceHeight = 40.dp
 private val ItemEdge = 16.dp
 
 // The row padding follows the app density, so the sheets pack tighter in Comfortable and Compact.

@@ -1,15 +1,9 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -19,11 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.SpanStyle
@@ -54,9 +44,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
@@ -118,6 +108,7 @@ internal fun LibraryGridItem(
     )
     val frame = Modifier.background(frameColor, MaterialTheme.shapes.large)
     val isPlayShown = isStartReadingShown && entry.unreadCount > 0 && !isSelected
+    val startLabel = stringResource(R.string.library_start_reading)
 
     // No clip on the column: it would round off the badge, which reaches past the cover's corner.
     Column(
@@ -125,11 +116,16 @@ internal fun LibraryGridItem(
             modifier
                 .then(frame)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(ItemPadding)
+                .padding(LocalTachiSpacing.current.gridGap / 2)
                 .clearAndSetSemantics {
                     contentDescription = description
                     role = Role.Button
                     selected = isSelected
+
+                    // The cover clears its children's semantics, so the play button is offered as an action.
+                    if (isPlayShown) {
+                        customActions = listOf(startReadingAction(startLabel, onStartReading))
+                    }
                 },
     ) {
         LibraryCover(
@@ -203,42 +199,6 @@ private fun BoxScope.GridCoverOverlay(
     }
 
     StartReadingButton(isVisible = isPlayShown, onClick = onStartReading)
-}
-
-private val StartReadingClearance = 44.dp
-private val StartReadingSize = 36.dp
-
-// J2K's play button on the cover. For now it opens the entry, like a tap on the cover does.
-@Composable
-private fun BoxScope.StartReadingButton(
-    isVisible: Boolean,
-    onClick: () -> Unit,
-) {
-    AnimatedVisibility(
-        visible = isVisible,
-        modifier = Modifier.align(Alignment.BottomEnd),
-        enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
-        exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(),
-    ) {
-        Box(
-            modifier = Modifier.size(TachiTokens.TouchTarget).clickable(role = Role.Button, onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(StartReadingSize)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = stringResource(R.string.library_start_reading),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-        }
-    }
 }
 
 @Composable

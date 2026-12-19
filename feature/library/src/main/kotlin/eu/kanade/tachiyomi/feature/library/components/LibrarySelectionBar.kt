@@ -4,13 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -41,9 +34,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiCountRoll
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryCovers
@@ -89,6 +83,8 @@ internal fun LibrarySelectionBar(
             )
 
             // The count slides up or down with the change, as a counter rolls.
+            val isReduced = LocalReduceMotion.current
+
             AnimatedContent(
                 targetState = count,
                 modifier =
@@ -96,7 +92,7 @@ internal fun LibrarySelectionBar(
                         .weight(1f)
                         .padding(horizontal = CountPadding)
                         .semantics { liveRegion = LiveRegionMode.Polite },
-                transitionSpec = { countRoll(isUp = targetState > initialState) },
+                transitionSpec = { tachiCountRoll(isUp = targetState > initialState, isReduced = isReduced) },
                 label = "selected count",
             ) { picked ->
                 Text(
@@ -237,16 +233,3 @@ internal fun LibraryUiState.selectedCovers(): LibraryCovers =
             .distinctBy { entry -> entry.key }
             .toList(),
     )
-
-private const val COUNT_ROLL_MILLIS = 150
-
-private fun countRoll(isUp: Boolean): ContentTransform {
-    val direction = if (isUp) 1 else -1
-    val move = tween<IntOffset>(durationMillis = COUNT_ROLL_MILLIS)
-    val fade = tween<Float>(durationMillis = COUNT_ROLL_MILLIS)
-
-    val enter = slideInVertically(move) { height -> direction * height } + fadeIn(fade)
-    val exit = slideOutVertically(move) { height -> -direction * height } + fadeOut(fade)
-
-    return enter togetherWith exit
-}

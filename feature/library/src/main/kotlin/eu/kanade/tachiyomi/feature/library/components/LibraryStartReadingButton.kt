@@ -1,0 +1,79 @@
+package eu.kanade.tachiyomi.feature.library.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.feature.library.R
+
+internal val StartReadingClearance = TachiTokens.TouchTarget
+private val StartReadingSize = 36.dp
+
+// J2K's play button on the cover. For now it opens the entry, like a tap on the cover does.
+@Composable
+internal fun BoxScope.StartReadingButton(
+    isVisible: Boolean,
+    onClick: () -> Unit,
+) {
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier = Modifier.align(Alignment.BottomEnd),
+        enter =
+            scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+        exit =
+            scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+    ) {
+        Box(
+            modifier = Modifier.size(TachiTokens.TouchTarget).clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(StartReadingSize)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(R.string.library_start_reading),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+    }
+}
+
+internal fun startReadingAction(
+    label: String,
+    onStartReading: () -> Unit,
+): CustomAccessibilityAction =
+    CustomAccessibilityAction(label) {
+        onStartReading()
+        true
+    }

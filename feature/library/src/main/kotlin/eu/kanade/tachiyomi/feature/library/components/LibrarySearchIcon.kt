@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
@@ -35,9 +38,11 @@ internal fun SearchLeadingIcon(
     onOpen: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
+    val isReduced = LocalReduceMotion.current
+
     AnimatedContent(
         targetState = isActive,
-        transitionSpec = { searchIconSwap() },
+        transitionSpec = { searchIconSwap(isReduced) },
         label = "search icon",
     ) { isSearching ->
         if (isSearching) {
@@ -81,7 +86,9 @@ private fun SearchIconButton(
 private const val SEARCH_ICON_SCALE = 0.85f
 
 // Fade through with a light scale: the old icon leaves in 90 ms, the new one settles in as it fades in.
-private fun searchIconSwap(): ContentTransform {
+private fun searchIconSwap(isReduced: Boolean): ContentTransform {
+    if (isReduced) return EnterTransition.None togetherWith ExitTransition.None
+
     val settle = tween<Float>(durationMillis = SEARCH_TEXT_MILLIS, delayMillis = 60)
     val enter = fadeIn(settle) + scaleIn(animationSpec = settle, initialScale = SEARCH_ICON_SCALE)
 

@@ -50,6 +50,8 @@ MangaDex showing 0 chapters (`05a75174f`) and the commit missing from About (`90
 | 15 | The library search has no token sheet (`author:`, `tag:`, AND/OR/NOT); the parser exists, the UI does not | `:feature:library`, J2K `LibraryController.kt:2216` | Own block, after item 14 |
 | 16 | "Search in all categories" while the library shows one category is not widened, and the preference is never read | `LibrarySectionBuilder.kt` | Seed `isSearchAllCategories` from the preference and add the toggle to the search card |
 | 17 | The drawer has no predictive back, and the cover to detail transition is a plain navigation | `:feature:library`, `:app` | Own block after the Home visual pass |
+| 18 | Home pieces other screens could reuse still live in `:feature:library`: the search card and field (Browse and Recents repeat it), the selection bar shell, the section header shell and the swipe actions | `:feature:library`, `:feature:browse`, `:feature:recents` | Move each to `:core:ui` when its second screen needs it; the settings rows and the transitions already moved (audit 4) |
+| 19 | Home layout risks found by reading, not measured: the 20 dp drawer handle, four controls beside the active search field, the selection count at font scale 2.0, the layout picker and the badge flag at large fonts | `:feature:library` | Check on a device at font scale 2.0 and 320 dp, then fix what clips |
 
 ## P3: tests, docs and code health
 

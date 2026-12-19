@@ -7,6 +7,9 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The library grid, list rows and section headers follow the density setting. The drawer, the layout swap and the
+  selection count stop moving when reduced motion is on, and screen readers get the start reading, refresh and edit
+  category actions by name.
 - The library search offers a row that searches all sources while a query is typed, and an empty search lists the
   categories to jump to.
 - The library filter drawer keeps the list and the category selector clear of it, steps back to its chips on Back,

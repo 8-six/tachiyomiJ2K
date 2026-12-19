@@ -29,6 +29,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
@@ -84,9 +86,11 @@ internal fun LibrarySectionsGrid(
 
     LibraryReorderAutoScroll(state = reorder, scroller = scroller)
 
+    val isReduced = LocalReduceMotion.current
+
     AnimatedContent(
         targetState = kind,
-        transitionSpec = { libraryFadeThrough() },
+        transitionSpec = { tachiFadeThrough(isReduced) },
         label = "library layout",
     ) { currentKind ->
         when (currentKind) {

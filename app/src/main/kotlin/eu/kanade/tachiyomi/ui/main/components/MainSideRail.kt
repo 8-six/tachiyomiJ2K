@@ -29,10 +29,12 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,8 +64,8 @@ private val RailIndicatorHeight = 32.dp
 private val RailIconSize = 24.dp
 private val RailLabelMinFontSize = 10.sp
 private val RailLabelMaxFontSize = 14.sp
-private val RailCollapsedLabelMinFontSize = 8.sp
-private val RailCollapsedLabelMaxFontSize = 12.sp
+private val RailCollapsedLabelMinSize = 6.dp
+private val RailCollapsedLabelMaxSize = 12.dp
 private val RailDestinationsAfterRecentsHeader =
     listOf(
         MainDestination.RECENTS_GROUPED,
@@ -216,8 +218,7 @@ private fun RailRecentsHeader(isExpanded: Boolean) {
             if (isExpanded) {
                 null
             } else {
-                TextAutoSize
-                    .StepBased(minFontSize = RailCollapsedLabelMinFontSize, maxFontSize = RailCollapsedLabelMaxFontSize)
+                railCollapsedAutoSize()
             },
         modifier =
             Modifier
@@ -330,12 +331,7 @@ private fun RailCollapsedItem(
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Clip,
-                autoSize =
-                    TextAutoSize
-                        .StepBased(
-                            minFontSize = RailCollapsedLabelMinFontSize,
-                            maxFontSize = RailCollapsedLabelMaxFontSize,
-                        ),
+                autoSize = railCollapsedAutoSize(),
                 modifier = Modifier.fillMaxWidth().padding(top = spacing.extraSmall),
             )
         }
@@ -418,3 +414,15 @@ private fun railDrawableRes(
             R.drawable.ic_settings_24dp
         }
     }
+
+// The narrow rail's labels size in dp, not sp, so a large font scale shrinks them to the rail instead of clipping them.
+@ReadOnlyComposable
+@Composable
+private fun railCollapsedAutoSize(): TextAutoSize {
+    val density = LocalDensity.current
+
+    return with(density) {
+        TextAutoSize
+            .StepBased(minFontSize = RailCollapsedLabelMinSize.toSp(), maxFontSize = RailCollapsedLabelMaxSize.toSp())
+    }
+}

@@ -54,6 +54,7 @@ MangaDex showing 0 chapters (`05a75174f`) and the commit missing from About (`90
 | 19 | Home layout risks found by reading, not measured: the 20 dp drawer handle, four controls beside the active search field, the selection count at font scale 2.0, the layout picker and the badge flag at large fonts | `:feature:library` | Check on a device at font scale 2.0 and 320 dp, then fix what clips |
 | 20 | Audit 5 (roast) found gaps outside the Home: Recents has no visible mode selector in portrait and no per-row download action, entry action labels break words in Portuguese, chapter rows show no dates or download icons, the read button covers the last chapter rows, the reader error text sits under the reader chrome, Settings lacks grouped cards and a labeled search field, and Display options has no entry in Library settings | `:feature:recents`, `:feature:manga`, `:feature:reader:manga`, `:feature:settings` | Own blocks after the Home; the roast report is kept by the owner |
 | 21 | Landscape wastes about a third of the width on navigation and shows two huge covers without titles | `:app`, `:feature:library` | Rail below 1200 dp, column count by width, titles in landscape |
+| 22 | The container transform key is the work, so a work shown in two categories at once gives two covers one shared key and the transform may start from either | `:feature:library`, `:app` | Pass the clicked copy through the navigation request, or key only the clicked copy |
 
 ## P3: tests, docs and code health
 

@@ -84,12 +84,13 @@ object DatabaseBindings {
         database: TachiDatabase,
         sourceRegistry: SourceRegistry,
         downloadIndex: DownloadIndexStore,
+        localStrings: LocalSourceStrings,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryRepository =
         LibraryRepository(
             database = database,
             ioDispatcher = ioDispatcher,
-            sourceProvider = { sourceId -> librarySource(sourceRegistry, sourceId) },
+            sourceProvider = { sourceId -> librarySource(sourceRegistry, sourceId, localStrings.sourceName) },
             downloadedChapters = { key ->
                 downloadIndex.getDownloadCount(
                     DownloadWork(
@@ -104,10 +105,11 @@ object DatabaseBindings {
     private fun librarySource(
         registry: SourceRegistry,
         sourceId: Long,
+        localName: String,
     ): LibrarySource =
         if (sourceId == LocalSource.ID) {
             LibrarySource(
-                name = LocalSourceStrings().sourceName,
+                name = localName,
                 languageTag = LOCAL_SOURCE_LANGUAGE,
                 isLocal = true,
             )

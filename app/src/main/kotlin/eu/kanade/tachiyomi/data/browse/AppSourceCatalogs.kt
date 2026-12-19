@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
+import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
 
 /** The installed extension sources and LNReader plugins, plus Local, which [SourceRegistry] does not hold. */
@@ -24,10 +25,16 @@ class AppSourceCatalogs(
     private val plugins: NovelPluginManager,
     localRoots: LocalRoots,
     locks: LocalKindLocks,
+    private val localStrings: LocalSourceStrings,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SourceCatalogs {
     private val localSource by lazy {
-        lockAwareLocalSource(roots = localRoots, ioDispatcher = ioDispatcher, locks = locks)
+        lockAwareLocalSource(
+            roots = localRoots,
+            ioDispatcher = ioDispatcher,
+            locks = locks,
+            strings = localStrings,
+        )
     }
 
     override fun catalog(sourceId: Long): SourceCatalog? {

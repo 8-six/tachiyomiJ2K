@@ -24,6 +24,7 @@ internal class SettingsReaderBindings(
                 SettingsReaderToggle.SKIP_FILTERED to skipFiltered(),
                 SettingsReaderToggle.SKIP_DUPE to skipDupe(),
                 SettingsReaderToggle.PAGER_CROP_BORDERS to cropBorders(),
+                SettingsReaderToggle.LANDSCAPE_ZOOM to landscapeZoom(),
                 SettingsReaderToggle.NAVIGATE_TO_PAN to navigateToPan(),
                 SettingsReaderToggle.AUTOMATIC_SPLITS to automaticSplitsPage(),
                 SettingsReaderToggle.INVERT_DOUBLE_PAGES to invertDoublePages(),

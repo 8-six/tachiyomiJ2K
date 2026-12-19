@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,7 +113,11 @@ private fun ThemeCard(
 
         Text(
             text = stringResource(if (row.isDark) theme.darkNameRes else theme.nameRes),
-            style = MaterialTheme.typography.bodySmall,
+            style =
+                MaterialTheme.typography.bodySmall.copy(
+                    lineBreak = LineBreak.Heading,
+                    hyphens = Hyphens.None,
+                ),
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

@@ -232,6 +232,7 @@ object SettingsReaderItems {
             pagerInvertTaps,
             scaleType,
             pagerCutout,
+            landscapeZoom,
             zoomStart,
             pagerCropBorders,
             navigateToPan,

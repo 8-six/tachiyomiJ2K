@@ -204,9 +204,9 @@ private fun HeaderAction(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = if (label.any { character -> character.isWhitespace() }) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
-                // The label shrinks until each word fits a line, instead of breaking a word across two.
+                // Shrink a single-word label instead of breaking it; multi-word labels wrap between words.
                 autoSize = TextAutoSize.StepBased(minFontSize = ActionLabelMinSize, maxFontSize = ActionLabelMaxSize),
                 modifier = Modifier.padding(top = 4.dp),
             )

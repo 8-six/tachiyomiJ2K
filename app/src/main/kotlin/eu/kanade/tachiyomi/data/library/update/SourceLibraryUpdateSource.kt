@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
+import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
@@ -29,10 +30,16 @@ class SourceLibraryUpdateSource(
     localRoots: LocalRoots,
     locks: LocalKindLocks,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val localStrings: LocalSourceStrings = LocalSourceStrings(),
 ) : LibraryUpdateSource {
     // A locked work keeps its kind on each rescan: a book read as a comic gets its files as chapters, not sections.
     private val localSource by lazy {
-        lockAwareLocalSource(roots = localRoots, ioDispatcher = ioDispatcher, locks = locks)
+        lockAwareLocalSource(
+            roots = localRoots,
+            ioDispatcher = ioDispatcher,
+            locks = locks,
+            strings = localStrings,
+        )
     }
 
     override fun isAvailable(sourceId: Long): Boolean = sourceId == LocalSource.ID || registry.get(sourceId) != null

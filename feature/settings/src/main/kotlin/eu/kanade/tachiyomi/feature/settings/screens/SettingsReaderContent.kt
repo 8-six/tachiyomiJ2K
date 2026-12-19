@@ -28,10 +28,14 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
+import eu.kanade.tachiyomi.feature.settings.state.value
 import eu.kanade.tachiyomi.feature.settings.state.values
 
 // OrientationType's flag: its position shifted past the three reading mode bits.
 private const val ORIENTATION_SHIFT = 3
+
+// J2K's SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE, the only scale type landscape zoom applies to.
+private const val SCALE_TYPE_FIT_SCREEN = 1
 
 private val READING_MODES =
     SettingsReaderOptionSpec(
@@ -389,6 +393,10 @@ private fun PagedSection(
             onEvent = onEvent,
             marks = marks,
         )
+    }
+
+    if (reader.value(SettingsReaderChoice.SCALE_TYPE) == SCALE_TYPE_FIT_SCREEN) {
+        ReaderSwitchRow(toggle = SettingsReaderToggle.LANDSCAPE_ZOOM, reader = reader, onEvent = onEvent, marks = marks)
     }
 
     ReaderChoiceRow(

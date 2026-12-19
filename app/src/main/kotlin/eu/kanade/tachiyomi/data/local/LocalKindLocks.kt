@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
+import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
 
 /** The kind the user locked a Local work to with "Read as"; blocking, asked from Local's own file thread. */
@@ -19,10 +20,12 @@ internal fun lockAwareLocalSource(
     roots: LocalRoots,
     ioDispatcher: CoroutineDispatcher,
     locks: LocalKindLocks,
+    strings: LocalSourceStrings = LocalSourceStrings(),
 ): LocalSource =
     LocalSource(
         roots = roots,
         ioDispatcher = ioDispatcher,
+        strings = strings,
         novelOverride = { manga ->
             locks.lockedKind(WorkKey(sourceId = LocalSource.ID, path = manga.url))?.let { kind ->
                 kind == MediaKind.NOVEL

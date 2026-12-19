@@ -23,6 +23,13 @@ class PageZoomState {
     val isZoomed: Boolean
         get() = scale > 1f
 
+    /** Sets [target] as the page's initial zoom, or returns the page to fit-screen when there is none. */
+    internal fun applyLandscapeZoom(target: LandscapeZoom?) {
+        scale = target?.scale ?: 1f
+        offsetX = target?.offsetX ?: 0f
+        offsetY = 0f
+    }
+
     /** Zooms by [factor] around the viewer's center and keeps the page covering the viewer. */
     fun zoomBy(
         factor: Float,

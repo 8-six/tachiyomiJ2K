@@ -17,7 +17,10 @@ import kotlinx.coroutines.flow.combine
 class ExtensionBrowseSources(
     private val extensions: ExtensionManager,
     private val plugins: NovelPluginManager,
+    localStrings: LocalSourceStrings,
 ) : BrowseSources {
+    private val localName = localStrings.sourceName
+
     override val sources: Flow<List<BrowseSource>> =
         combine(
             flow = extensions.installed,
@@ -28,7 +31,7 @@ class ExtensionBrowseSources(
                 extensions = installed,
                 available = available,
                 plugins = novels,
-                localName = LocalSourceStrings().sourceName,
+                localName = localName,
             )
         }
 

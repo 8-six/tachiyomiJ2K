@@ -974,6 +974,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The landscape zoom setting is back: a wide page in a portrait reader starts zoomed to the screen's height, as in J2K.
+- The local source is named in the app's language everywhere, and the work's action and theme labels no longer break inside a word.
 - On a phone on its side the read button waits until the list scrolls instead of covering the header actions, and the side rail gives the three recents views their own icons.
 - Settings no longer show the reader switches for chapter transitions and landscape zoom, or the duplicate choice for fetching new chapters, until they act.
 - The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside the filter drawer.

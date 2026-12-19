@@ -51,6 +51,8 @@ data class MangaReaderSettings(
     val landscapeCutoutBehavior: CutoutBehavior = CutoutBehavior.PAD,
     val background: ReaderBackground = ReaderBackground.THEME,
     val pageScale: PageScale = PageScale.FIT_SCREEN,
+    /** `landscape_zoom`: a wide page in a portrait paged viewer starts zoomed to the viewer's height. */
+    val isLandscapeZoomed: Boolean = false,
     val isReadSkipped: Boolean = false,
     val isDuplicateSkipped: Boolean = false,
     /** `navigate_pan`: a tap at the side of a zoomed page pans across it before it turns the page. */
@@ -152,7 +154,7 @@ data class MangaReaderSettings(
                 flashPageInterval = preferences.flashPageInterval().get(),
                 flashColor = preferences.flashColor().get(),
                 isLongTapEnabled = preferences.readWithLongTap().get(),
-            ).withChapterMoves(preferences)
+            ).withChapterMoves(preferences).withLandscapeZoom(preferences)
 
         // How moving between chapters and tapping the sides of a zoomed page behave.
         private fun MangaReaderSettings.withChapterMoves(preferences: Preferences): MangaReaderSettings =
@@ -162,6 +164,10 @@ data class MangaReaderSettings(
                 isFilteredSkipped = preferences.skipFiltered().get(),
                 isPanNavigated = preferences.navigateToPan().get(),
             )
+
+        // Kept out of read() so the preference reads stay within the method-length limit.
+        private fun MangaReaderSettings.withLandscapeZoom(preferences: Preferences): MangaReaderSettings =
+            copy(isLandscapeZoomed = preferences.landscapeZoom().get())
 
         // J2K stores the modes as ReadingModeType flags in strings.
         private fun verticalSeekbarModes(stored: Set<String>): Set<ReadingMode> =

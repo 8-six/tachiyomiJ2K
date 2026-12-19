@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -50,6 +52,8 @@ const val ENTRY_TRACKING_BUTTON_TAG = "entry_tracking_button"
 
 private val ActionMinHeight = 64.dp
 private val ActionShape = RoundedCornerShape(20.dp)
+private val ActionLabelMinSize = 9.sp
+private val ActionLabelMaxSize = 14.sp
 
 /**
  * J2K's header buttons: favorite, tracking, web view and share. The local source has no web page, so its works show
@@ -202,6 +206,8 @@ private fun HeaderAction(
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                // The label shrinks until each word fits a line, instead of breaking a word across two.
+                autoSize = TextAutoSize.StepBased(minFontSize = ActionLabelMinSize, maxFontSize = ActionLabelMaxSize),
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

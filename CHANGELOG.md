@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The entry header buttons shrink their label so a Portuguese word no longer breaks across two lines.
 - With one category shown, a search keeps the picked category by name, and the search-all option reacts at once to a
   change made elsewhere.
 - The expanded filter drawer has the J2K series type filter (manga, manhwa, manhua, comic, webtoon).

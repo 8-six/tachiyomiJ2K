@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.library.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -20,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import coil3.annotation.ExperimentalCoilApi
@@ -282,8 +285,8 @@ class LibraryContentTest {
         // The button steps the drawer: the chips first, then the actions.
         composeRule.onAllNodesWithContentDescription("Filter").onFirst().performClick()
         composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
-        composeRule.onNodeWithText("Unread").performClick()
-        composeRule.onNodeWithText("Collapse all categories").performClick()
+        composeRule.onNodeWithText("Collapse all categories").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Unread").performScrollTo().performClick()
 
         assertTrue(LibraryEvent.FilterChanged(LibraryFilter(unread = UnreadFilter.INCLUDE)) in events)
         assertTrue(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true) in events)

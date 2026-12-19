@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The expanded filter drawer has the J2K series type filter (manga, manhwa, manhua, comic, webtoon).
 - The narrow side rail sizes its labels in dp, so a large font scale shrinks them to fit instead of clipping them.
 - Search all categories: with one category shown, a search can look in every category, as in J2K. Pulling down to update is off
   while a search is typed.

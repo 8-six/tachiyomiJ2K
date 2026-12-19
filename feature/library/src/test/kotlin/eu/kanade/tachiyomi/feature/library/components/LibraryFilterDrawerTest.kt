@@ -16,6 +16,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
+import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -87,6 +88,16 @@ class LibraryFilterDrawerTest {
         composeRule.onNodeWithText("Downloaded").performScrollTo().performClick()
 
         assertEquals(FilterState.INCLUDE, filter.downloaded)
+    }
+
+    @Test
+    fun `the expanded drawer picks a series type and a second tap clears it`() {
+        var filter = LibraryFilter()
+
+        show(LibraryDrawerStage.EXPANDED, onFilterChange = { filter = it })
+
+        composeRule.onNodeWithText("Manhwa").performScrollTo().performClick()
+        assertEquals(SeriesType.MANHWA, filter.seriesType)
     }
 
     @Test

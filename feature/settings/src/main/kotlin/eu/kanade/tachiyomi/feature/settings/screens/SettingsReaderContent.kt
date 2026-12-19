@@ -28,10 +28,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsReaderToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
-import eu.kanade.tachiyomi.feature.settings.state.value
 import eu.kanade.tachiyomi.feature.settings.state.values
-
-private const val SCALE_FIT_SCREEN = 1
 
 // OrientationType's flag: its position shifted past the three reading mode bits.
 private const val ORIENTATION_SHIFT = 3
@@ -353,12 +350,6 @@ private fun ReadingSection(
     ReaderSwitchRow(toggle = SettingsReaderToggle.SKIP_READ, reader = reader, onEvent = onEvent, marks = marks)
     ReaderSwitchRow(toggle = SettingsReaderToggle.SKIP_FILTERED, reader = reader, onEvent = onEvent, marks = marks)
     ReaderSwitchRow(toggle = SettingsReaderToggle.SKIP_DUPE, reader = reader, onEvent = onEvent, marks = marks)
-    ReaderSwitchRow(
-        toggle = SettingsReaderToggle.CHAPTER_TRANSITION,
-        reader = reader,
-        onEvent = onEvent,
-        marks = marks,
-    )
 }
 
 @Composable
@@ -398,11 +389,6 @@ private fun PagedSection(
             onEvent = onEvent,
             marks = marks,
         )
-    }
-
-    // J2K zooms into spreads only when pages fit the screen.
-    if (reader.value(SettingsReaderChoice.SCALE_TYPE) == SCALE_FIT_SCREEN) {
-        ReaderSwitchRow(toggle = SettingsReaderToggle.LANDSCAPE_ZOOM, reader = reader, onEvent = onEvent, marks = marks)
     }
 
     ReaderChoiceRow(

@@ -16,8 +16,6 @@ enum class SettingsReaderToggle(
     SKIP_READ(SettingsReaderItems.skipRead, isOnByDefault = false),
     SKIP_FILTERED(SettingsReaderItems.skipFiltered, isOnByDefault = true),
     SKIP_DUPE(SettingsReaderItems.skipDupe, isOnByDefault = false),
-    CHAPTER_TRANSITION(SettingsReaderItems.chapterTransition, isOnByDefault = true),
-    LANDSCAPE_ZOOM(SettingsReaderItems.landscapeZoom, isOnByDefault = false),
     PAGER_CROP_BORDERS(SettingsReaderItems.pagerCropBorders, isOnByDefault = false),
     NAVIGATE_TO_PAN(SettingsReaderItems.navigateToPan, isOnByDefault = true),
     AUTOMATIC_SPLITS(SettingsReaderItems.automaticSplits, isOnByDefault = false),

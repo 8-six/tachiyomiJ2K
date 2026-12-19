@@ -973,6 +973,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- The reader follows the landscape cutout setting while the phone is on its side.
 - The double tap zoom in the reader takes as long as the double tap speed setting says, as in J2K.
 - The manga reader skips another release of the chapter it is on when the skip duplicates setting is on, as J2K does.
 - The reader warms as many pages ahead as the preload size setting says, six by default as in J2K.

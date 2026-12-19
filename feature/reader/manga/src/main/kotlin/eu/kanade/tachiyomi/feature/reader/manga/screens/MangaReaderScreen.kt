@@ -88,6 +88,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
+import eu.kanade.tachiyomi.feature.reader.manga.state.cutoutFor
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
@@ -111,10 +112,13 @@ fun MangaReaderScreen(
         onPauseOrDispose { viewModel.onEvent(MangaReaderEvent.PauseRequested) }
     }
 
+    val windowSize = LocalWindowInfo.current.containerSize
+    val isLandscape = windowSize.width > windowSize.height
+
     ReaderWindowEffects(
         isKeepScreenOn = settings.isKeepScreenOn,
         isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
-        cutoutBehavior = settings.cutoutBehavior,
+        cutoutBehavior = settings.cutoutFor(isLandscape = isLandscape),
         orientation = state.orientation,
     )
     ReaderBrightnessEffect(windowBrightness = settings.windowBrightness())
@@ -350,6 +354,7 @@ private fun MangaReaderBody(
     val error = state.error
     val windowSize = LocalWindowInfo.current.containerSize
     val isLandscape = windowSize.width > windowSize.height
+    val isCutoutPadded = state.settings.cutoutFor(isLandscape = isLandscape) == CutoutBehavior.PAD
 
     // J2K's strip keeps its zoom into the next chapter; another reading mode starts unzoomed.
     val stripZoom = remember(state.readingMode) { StripZoomState() }
@@ -369,7 +374,7 @@ private fun MangaReaderBody(
         error != null -> {
             MangaReaderError(
                 error = error,
-                isCutoutPadded = state.settings.cutoutBehavior == CutoutBehavior.PAD,
+                isCutoutPadded = isCutoutPadded,
                 onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) },
                 onOpenInWebView = onOpenInWebView,
             )
@@ -377,7 +382,7 @@ private fun MangaReaderBody(
 
         else -> {
             val cutoutPadding =
-                if (state.settings.cutoutBehavior == CutoutBehavior.PAD) {
+                if (isCutoutPadded) {
                     Modifier.windowInsetsPadding(WindowInsets.displayCutout)
                 } else {
                     Modifier

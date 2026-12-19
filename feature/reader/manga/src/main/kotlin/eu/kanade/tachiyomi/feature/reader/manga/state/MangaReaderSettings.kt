@@ -47,6 +47,8 @@ data class MangaReaderSettings(
     val webtoonSidePadding: Int = 0,
     val webtoonPageGap: Int = 0,
     val cutoutBehavior: CutoutBehavior = CutoutBehavior.PAD,
+    /** `landscape_cutout_behavior`: what the reader does around the cutout while the phone is on its side. */
+    val landscapeCutoutBehavior: CutoutBehavior = CutoutBehavior.PAD,
     val background: ReaderBackground = ReaderBackground.THEME,
     val pageScale: PageScale = PageScale.FIT_SCREEN,
     val isReadSkipped: Boolean = false,
@@ -111,6 +113,7 @@ data class MangaReaderSettings(
                 webtoonSidePadding = preferences.webtoonSidePadding().get(),
                 webtoonPageGap = preferences.webtoonPageGap().get(),
                 cutoutBehavior = CutoutBehavior.fromPreference(preferences.pagerCutoutBehavior().get()),
+                landscapeCutoutBehavior = CutoutBehavior.fromPreference(preferences.landscapeCutoutBehavior().get()),
                 background = ReaderBackground.fromPreference(preferences.readerTheme().get()),
                 pageScale = PageScale.fromPreference(preferences.imageScaleType().get()),
                 isReadSkipped = preferences.skipRead().get(),
@@ -154,3 +157,7 @@ data class MangaReaderSettings(
             stored.mapNotNull { value -> value.toIntOrNull()?.let(ReadingMode::fromFlag) }.toSet()
     }
 }
+
+/** The cutout behavior for the phone's current orientation. */
+fun MangaReaderSettings.cutoutFor(isLandscape: Boolean): CutoutBehavior =
+    if (isLandscape) landscapeCutoutBehavior else cutoutBehavior

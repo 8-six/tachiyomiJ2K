@@ -20,6 +20,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.missingChapterCount
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,7 +64,9 @@ class MangaReaderViewModel(
             scope = viewModelScope,
             onRead = { chapterPath ->
                 services.downloads.chapterRead(key = key, chapterPath = chapterPath)
-                viewModelScope.launch { services.markDuplicatesRead(key = key, chapterPath = chapterPath) }
+                viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    services.markDuplicatesRead(key = key, chapterPath = chapterPath)
+                }
             },
             onOpen = { chapterPath -> services.downloads.chapterOpened(key = key, chapterPath = chapterPath) },
         )

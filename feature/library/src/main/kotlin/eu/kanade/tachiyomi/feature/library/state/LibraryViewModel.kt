@@ -44,6 +44,7 @@ class LibraryViewModel(
     tracking: TrackProgressSync,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     private val updateRun: LibraryUpdateRun = LibraryUpdateRun.None,
+    private val trackers: LibraryTrackers = LibraryTrackers { emptyList() },
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
     private val bulk = LibraryBulkActions(editing = editing, downloads = downloads, tracking = tracking)
@@ -64,6 +65,7 @@ class LibraryViewModel(
             }
         }
 
+        _state.value = _state.value.copy(trackers = trackers.loggedIn())
         startCollectors()
         viewModelScope.launch {
             updateRun.request.collect { request -> reduceState(LibraryEvent.UpdateRunChanged(request)) }
@@ -296,6 +298,9 @@ class LibraryViewModel(
             }
 
             LibraryEvent.Resumed -> {
+                // A login or logout elsewhere changes the trackers the filter offers.
+                _state.value = _state.value.copy(trackers = trackers.loggedIn())
+
                 val state = reduceState(event)
 
                 if (preferencesJob?.isActive == true && entriesJob?.isActive == true && state.error == null) {

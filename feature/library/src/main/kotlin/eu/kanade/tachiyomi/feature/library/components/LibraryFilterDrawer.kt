@@ -287,6 +287,7 @@ private fun DrawerContent(
                     actions = actions,
                 )
                 DrawerSeriesTypes(filter = state.filter, onFilterChange = onFilterChange)
+                DrawerTrackers(state = state, onFilterChange = onFilterChange)
             }
 
             LibraryDrawerStage.OPTIONS -> {

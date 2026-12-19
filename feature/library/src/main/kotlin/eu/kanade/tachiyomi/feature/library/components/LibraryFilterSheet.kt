@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
+import eu.kanade.tachiyomi.feature.library.state.LibraryTracker
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 
 const val LIBRARY_FILTER_SHEET_TAG = "library_filter_sheet"
@@ -52,6 +53,7 @@ private val ChoiceGap = 8.dp
 internal data class LibraryFilterSheetState(
     val filter: LibraryFilter,
     val areAllExpanded: Boolean?,
+    val trackers: List<LibraryTracker> = emptyList(),
 )
 
 /** The J2K library filter sheet, opened from the filter button beside the search card. */
@@ -192,6 +194,7 @@ internal fun LibraryUiState.filterSheetState(): LibraryFilterSheetState =
     LibraryFilterSheetState(
         filter = filter,
         areAllExpanded = sections.takeIf { it.size > 1 }?.none { section -> section.isCollapsed },
+        trackers = trackers,
     )
 
 @Composable

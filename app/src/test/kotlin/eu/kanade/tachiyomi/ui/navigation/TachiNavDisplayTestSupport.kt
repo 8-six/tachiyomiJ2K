@@ -155,6 +155,7 @@ internal fun graphWithLibrary(
             downloads = UnusedLibraryDownloads,
             updates = UnusedLibraryUpdateStarter,
             links = { null },
+            trackers = { emptyList() },
             tracking = FakeTrackProgressSync(),
             defaultDispatcher = dispatcher,
         )

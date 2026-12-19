@@ -34,6 +34,8 @@ data class LibraryUiState(
     val searchQuery: String = "",
     val searchSuggestion: String? = null,
     val searchHistory: List<String> = emptyList(),
+    /** The trackers with an account, for the tracker filter. */
+    val trackers: List<LibraryTracker> = emptyList(),
     val sections: List<LibrarySection> = emptyList(),
     val filterOptions: LibraryFilterOptions = LibraryFilterOptions(),
     val error: LibraryLoadError? = null,

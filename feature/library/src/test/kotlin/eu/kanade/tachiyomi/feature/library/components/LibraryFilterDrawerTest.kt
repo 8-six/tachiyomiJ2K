@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import eu.kanade.tachiyomi.feature.library.state.LibraryTracker
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -101,6 +102,22 @@ class LibraryFilterDrawerTest {
     }
 
     @Test
+    fun `the expanded drawer filters by a logged in tracker`() {
+        var filter = LibraryFilter()
+
+        show(
+            LibraryDrawerStage.EXPANDED,
+            onFilterChange = { filter = it },
+            trackers = listOf(LibraryTracker(id = 2L, name = "AniList")),
+        )
+
+        composeRule.onNodeWithText("AniList").performScrollTo().performClick()
+
+        assertEquals(2L, filter.trackerId)
+        assertEquals(FilterState.INCLUDE, filter.tracked)
+    }
+
+    @Test
     fun `the expanded drawer offers the group, fold and display actions`() {
         var group = 0
         var display = 0
@@ -161,12 +178,14 @@ class LibraryFilterDrawerTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    @Suppress("LongParameterList") // One input per thing a drawer test varies.
     private fun show(
         stage: LibraryDrawerStage,
         filter: LibraryFilter = LibraryFilter(),
         onFilterChange: (LibraryFilter) -> Unit = {},
         actions: LibraryFilterSheetActions = LibraryFilterSheetActions(),
         isDark: Boolean = false,
+        trackers: List<LibraryTracker> = emptyList(),
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = isDark, dynamicColor = false) {
@@ -174,7 +193,12 @@ class LibraryFilterDrawerTest {
                     Box(modifier = Modifier.fillMaxSize()) {
                         LibraryFilterDrawer(
                             stage = stage,
-                            state = LibraryFilterSheetState(filter = filter, areAllExpanded = true),
+                            state =
+                                LibraryFilterSheetState(
+                                    filter = filter,
+                                    areAllExpanded = true,
+                                    trackers = trackers,
+                                ),
                             onFilterChange = onFilterChange,
                             actions = actions,
                             onStageChange = {},

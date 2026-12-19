@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -112,12 +111,12 @@ private fun ThemeCard(
         ThemeCardPreview(theme = theme, row = row, isSelected = isSelected)
 
         Text(
-            text = stringResource(if (row.isDark) theme.darkNameRes else theme.nameRes),
-            style =
-                MaterialTheme.typography.bodySmall.copy(
-                    lineBreak = LineBreak.Heading,
-                    hyphens = Hyphens.None,
-                ),
+            // A zero-width space after each hyphen gives the device's line breaker a place to wrap
+            // "Aurora-da-noite" between its parts; without it the phone split the name inside a part.
+            text =
+                stringResource(if (row.isDark) theme.darkNameRes else theme.nameRes)
+                    .replace(oldValue = "-", newValue = "-\u200B"),
+            style = MaterialTheme.typography.bodySmall.copy(hyphens = Hyphens.None),
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

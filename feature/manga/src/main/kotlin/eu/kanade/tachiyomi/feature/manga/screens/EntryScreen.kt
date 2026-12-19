@@ -179,6 +179,9 @@ private fun EntryScaffold(
                 .toDp()
         } < COMPACT_HEIGHT_DP.dp
     val isTitleShown by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    // A short list never scrolls the header away, so its end also brings the read button back.
+    val isListEndShown by remember { derivedStateOf { listState.canScrollBackward && !listState.canScrollForward } }
+    val isReadButtonShown = !isCompactHeight || isTitleShown || isListEndShown
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
     EntryLinkEffect(link = state.link, onWorkEvent = actions.onWorkEvent, onOpenWebView = actions.onOpenWebView)
@@ -201,7 +204,7 @@ private fun EntryScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         // On a short window the read button would sit over the header's actions, so it waits until the list scrolls.
         floatingActionButton = {
-            if (!isCompactHeight || isTitleShown || state.selection.isActive) {
+            if (isReadButtonShown || state.selection.isActive) {
                 EntryFloatingAction(state = state, actions = actions)
             }
         },

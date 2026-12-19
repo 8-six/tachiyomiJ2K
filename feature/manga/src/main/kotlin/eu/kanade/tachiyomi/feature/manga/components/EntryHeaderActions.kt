@@ -54,6 +54,7 @@ private val ActionMinHeight = 64.dp
 private val ActionShape = RoundedCornerShape(20.dp)
 private val ActionLabelMinSize = 9.sp
 private val ActionLabelMaxSize = 14.sp
+private val ActionLabelStep = 1.sp
 
 /**
  * J2K's header buttons: favorite, tracking, web view and share. The local source has no web page, so its works show
@@ -207,7 +208,13 @@ private fun HeaderAction(
                 maxLines = if (label.any { character -> character.isWhitespace() }) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
                 // Shrink a single-word label instead of breaking it; multi-word labels wrap between words.
-                autoSize = TextAutoSize.StepBased(minFontSize = ActionLabelMinSize, maxFontSize = ActionLabelMaxSize),
+                // Whole-sp steps keep the search to about 3 text layouts per label on the entry's first frame.
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = ActionLabelMinSize,
+                        maxFontSize = ActionLabelMaxSize,
+                        stepSize = ActionLabelStep,
+                    ),
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

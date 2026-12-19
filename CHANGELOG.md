@@ -929,6 +929,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Screens cross-fade instead of sliding, so opening an entry and going back keeps the frame time near 16 ms.
 - The library cover badge is a small pill on the cover corner, with 4 dp corners, slanted dividers
   and a thin outline, as in J2K.
 - The library filter and overflow buttons sit on the toolbar row above the big title, as in J2K, and

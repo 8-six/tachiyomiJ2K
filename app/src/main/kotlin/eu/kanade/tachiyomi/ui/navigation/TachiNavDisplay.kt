@@ -17,13 +17,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -122,11 +120,10 @@ fun TachiNavDisplay(
                     backStack = backStack,
                     modifier = Modifier.fillMaxSize(),
                     onBack = handleBack,
-                    entryDecorators =
-                        listOf(
-                            rememberSaveableStateHolderNavEntryDecorator(),
-                            rememberViewModelStoreNavEntryDecorator(),
-                        ),
+                    transitionSpec = FadeSpec,
+                    popTransitionSpec = FadeSpec,
+                    predictivePopTransitionSpec = { FadeThrough },
+                    entryDecorators = tachiEntryDecorators(),
                     entryProvider =
                         entryProvider {
                             tachiEntries(
@@ -146,6 +143,8 @@ fun TachiNavDisplay(
     }
 }
 
+// Two full screens sliding over each other costs more than the Moto G53 can draw at 60 fps; the cover's container
+// transform already carries the eye, so the screens only cross-fade.
 @Composable
 private fun NovelFallbackEffect(
     backStack: NavBackStack<NavKey>,

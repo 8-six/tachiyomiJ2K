@@ -76,6 +76,7 @@ private val RailDestinationsAfterRecentsHeader =
 
 fun sideNavItemTag(destination: MainDestination): String = "side_nav_${destination.name.lowercase()}"
 
+@Suppress("LongParameterList") // The destination, the state, its callbacks, the modifier and the width switch.
 @Composable
 internal fun MainSideRail(
     destination: MainDestination,
@@ -83,9 +84,10 @@ internal fun MainSideRail(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
+    canExpand: Boolean = true,
 ) {
     val spacing = LocalTachiSpacing.current
-    val isExpanded = state.isSideNavExpanded
+    val isExpanded = state.isSideNavExpanded && canExpand
     val railWidth = if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
 
     Surface(
@@ -96,7 +98,8 @@ internal fun MainSideRail(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(NavigationRailDefaults.windowInsets),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SideRailToggle(isExpanded = isExpanded, onEvent = onEvent)
+            // A phone in landscape keeps the narrow rail: the wide one would take a third of the width.
+            if (canExpand) SideRailToggle(isExpanded = isExpanded, onEvent = onEvent)
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val minHeight = maxHeight
 

@@ -57,7 +57,7 @@ class MainContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w800dp-h600dp-mdpi")
+    @Config(qualifiers = "pt-rBR-w1280dp-h600dp-mdpi")
     fun `side rail renders full Portuguese labels at font scale 2`() {
         capture(dark = false, nightMode = ThemeNightMode.LIGHT, fontScale = 2f)
     }

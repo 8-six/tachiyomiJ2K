@@ -17,11 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
 import eu.kanade.tachiyomi.ui.main.components.MainSideRail
+
+private val RailExpandMinWidth = 1200.dp
 
 @Suppress("LongParameterList") // State, destination, navigation callbacks and content are stable Compose parameters.
 @Composable
@@ -43,6 +46,8 @@ fun MainContent(
                 mode = state.sideNavMode,
             )
 
+        val isRailExpandable = maxWidth >= RailExpandMinWidth
+
         if (isSideNavigation && destination != null) {
             Row(modifier = Modifier.fillMaxSize()) {
                 MainSideRail(
@@ -50,6 +55,7 @@ fun MainContent(
                     state = state,
                     onEvent = onEvent,
                     onDestinationSelect = onDestinationSelect,
+                    canExpand = isRailExpandable,
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     movableContent()

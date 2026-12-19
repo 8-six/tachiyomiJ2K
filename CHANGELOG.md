@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The side navigation stays narrow below 1200 dp of width, so a phone in landscape keeps its room for the content.
 - Opening an entry from the library grows its cover into the cover of the detail page, as a Material container
   transform. It is skipped when reduced motion is on.
 - The sort and group sheets keep their last rows above the navigation bar, the filter button steps the drawer from

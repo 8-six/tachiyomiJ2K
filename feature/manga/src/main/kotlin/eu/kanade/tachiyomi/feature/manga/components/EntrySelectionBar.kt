@@ -35,6 +35,7 @@ internal fun EntrySelectionBar(
     onEvent: (EntrySelectionEvent) -> Unit,
     modifier: Modifier = Modifier,
     onExportEpub: (() -> Unit)? = null,
+    rangeHint: Int? = null,
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -51,7 +52,12 @@ internal fun EntrySelectionBar(
         },
         title = {
             Text(
-                text = pluralStringResource(R.plurals.entry_selected_count, count, count),
+                text =
+                    if (rangeHint != null) {
+                        stringResource(rangeHint)
+                    } else {
+                        pluralStringResource(R.plurals.entry_selected_count, count, count)
+                    },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

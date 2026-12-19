@@ -34,6 +34,7 @@ class EntryViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(EntryUiState())
     private val chapterActions = EntryChapterActions(key = key, services = services)
+    private val massActions = EntryMassActions(key = key, services = services, chapterActions = chapterActions)
     private val listActions =
         EntryListActions(key = key, settings = editing.chapterSettings, preferences = services.preferences)
     private val favorites =
@@ -56,7 +57,10 @@ class EntryViewModel(
     }
 
     fun onEvent(event: EntryEvent) {
+        val before = _state.value.selection
+
         _state.update { it.reduce(event) }
+        finishRange(event = event, before = before)
 
         // The reader saves progress while this screen stays in the back stack.
         if (event == EntryEvent.Resumed) {
@@ -152,6 +156,24 @@ class EntryViewModel(
             chapterActions.runSelected(action = action, state = picked)
             load()
         }
+    }
+
+    /** J2K's toolbar download, remove downloads and mark all entries; the screen asks first where J2K does. */
+    fun onMassAction(action: EntryMassAction) {
+        viewModelScope.launch {
+            massActions.run(action = action, state = _state.value)
+            load()
+        }
+    }
+
+    // The second tap of a custom range has picked the range: its action runs and the selection ends.
+    private fun finishRange(
+        event: EntryEvent,
+        before: EntrySelection,
+    ) {
+        val action = before.rangeAction
+
+        if (event is EntrySelectionEvent.Toggled && action != null && before.paths.isNotEmpty()) onBulkAction(action)
     }
 
     fun onListEvent(event: EntryListEvent) {

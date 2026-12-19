@@ -7,7 +7,15 @@ internal fun EntryUiState.reduceSelection(event: EntrySelectionEvent): EntryUiSt
         }
 
         is EntrySelectionEvent.Toggled -> {
-            copy(selection = selection.toggled(event.path))
+            copy(
+                selection =
+                    selection.rangeAction?.let { action -> rangedSelection(event.path, action) }
+                        ?: selection.toggled(event.path),
+            )
+        }
+
+        is EntrySelectionEvent.RangeStarted -> {
+            copy(selection = EntrySelection(rangeAction = event.action))
         }
 
         EntrySelectionEvent.AllSelected -> {
@@ -28,7 +36,7 @@ internal fun EntrySelection.within(rows: List<EntryChapterRow>): EntrySelection 
     val shown = rows.mapTo(mutableSetOf()) { row -> row.path }
     val kept = paths.intersect(shown)
 
-    return EntrySelection(paths = kept, anchor = anchor?.takeIf { path -> path in kept })
+    return copy(paths = kept, anchor = anchor?.takeIf { path -> path in kept })
 }
 
 /** The bulk actions that would change at least one picked chapter. */
@@ -61,6 +69,17 @@ private fun EntrySelection.longPressed(
         else -> EntrySelection(paths = paths + order.slice(if (start < end) start..end else end..start), anchor = path)
     }
 }
+
+// The first tap of a custom range marks its start; the second one picks everything between the two.
+private fun EntryUiState.rangedSelection(
+    path: String,
+    action: EntryBulkAction,
+): EntrySelection =
+    if (selection.paths.isEmpty()) {
+        EntrySelection(paths = setOf(path), anchor = path, rangeAction = action)
+    } else {
+        selection.longPressed(path = path, order = chapters.map { row -> row.path }).copy(rangeAction = action)
+    }
 
 private fun EntrySelection.toggled(path: String): EntrySelection =
     if (path in paths) {

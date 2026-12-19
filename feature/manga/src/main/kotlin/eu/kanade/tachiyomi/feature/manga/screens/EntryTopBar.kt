@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.isEpubExportable
@@ -43,6 +44,23 @@ internal fun EntryTopBar(
     onScanlators: () -> Unit,
 ) {
     val isLoaded = !state.isLoading && !state.isMissing
+    val choices = state.massChoices
+    var pending by remember { mutableStateOf<EntryMassAction?>(null) }
+    // J2K asks before removing downloads or marking every chapter; downloads start at once.
+    val request = { action: EntryMassAction ->
+        if (action.isConfirmed) pending = action else actions.onMassAction(action)
+    }
+
+    pending?.let { action ->
+        EntryMassConfirmDialog(
+            action = action,
+            onConfirm = {
+                pending = null
+                actions.onMassAction(action)
+            },
+            onDismiss = { pending = null },
+        )
+    }
 
     TopAppBar(
         title = {
@@ -51,6 +69,10 @@ internal fun EntryTopBar(
             }
         },
         actions = {
+            if (isLoaded && choices.isDownloadable) {
+                EntryDownloadMenuButton(onAction = request, onSelectionEvent = actions.onSelectionEvent)
+            }
+
             if (isLoaded) {
                 FilterButton(isActive = state.listSettings.shown.hasFilter, onClick = onFilter)
                 TachiIconButton(
@@ -64,6 +86,7 @@ internal fun EntryTopBar(
                 state = state.takeIf { isLoaded },
                 actions = actions,
                 onScanlators = onScanlators,
+                onMassAction = request,
             )
         },
     )
@@ -90,6 +113,7 @@ private fun OverflowMenu(
     state: EntryUiState?,
     actions: EntryActions,
     onScanlators: () -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
 ) {
     var isOpen by remember { mutableStateOf(false) }
     val pick = { action: () -> Unit ->
@@ -109,6 +133,13 @@ private fun OverflowMenu(
                 WorkEntries(state = loaded, onEvent = { event -> pick { actions.onWorkEvent(event) } }) {
                     pick(onScanlators)
                 }
+
+                EntryMassOverflowEntries(
+                    choices = loaded.massChoices,
+                    onPick = pick,
+                    onAction = onMassAction,
+                    onSelectionEvent = actions.onSelectionEvent,
+                )
             }
 
             actions.merge?.let { merge ->

@@ -12,6 +12,11 @@ sealed interface EntrySelectionEvent : EntryEvent {
         val path: String,
     ) : EntrySelectionEvent
 
+    /** J2K's "Custom range": the next tap picks the first chapter and the one after it the last, then [action] runs. */
+    data class RangeStarted(
+        val action: EntryBulkAction,
+    ) : EntrySelectionEvent
+
     data object AllSelected : EntrySelectionEvent
 
     data object Inverted : EntrySelectionEvent

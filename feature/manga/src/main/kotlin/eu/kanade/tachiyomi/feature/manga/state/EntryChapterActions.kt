@@ -200,6 +200,21 @@ internal class EntryChapterActions(
         return linkEvent(url = url, isShare = isShare)
     }
 
+    /** J2K's "Mark all as read/unread": the chapters the list shows, through the same path as one chapter's mark. */
+    suspend fun markShown(
+        state: EntryUiState,
+        isRead: Boolean,
+    ) {
+        val source = state.source ?: return
+        val shown = visibleChapters(source = source, downloads = state.downloads)
+
+        markRead(
+            chapters = shown.filter { chapter -> chapter.isRead != isRead },
+            isRead = isRead,
+            downloads = state.downloads,
+        )
+    }
+
     /** J2K's auto reread: every chapter of the work becomes unread. */
     suspend fun markAllUnread(state: EntryUiState) {
         val paths = state.source?.run { entry.chapters.map { chapter -> chapter.path } }.orEmpty()

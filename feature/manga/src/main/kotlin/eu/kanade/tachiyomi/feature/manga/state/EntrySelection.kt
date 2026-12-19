@@ -10,7 +10,9 @@ import androidx.compose.runtime.Immutable
 data class EntrySelection(
     val paths: Set<String> = emptySet(),
     val anchor: String? = null,
+    /** J2K's custom range: set while the user picks the first and then the last chapter for this action. */
+    val rangeAction: EntryBulkAction? = null,
 ) {
     val isActive: Boolean
-        get() = paths.isNotEmpty()
+        get() = paths.isNotEmpty() || rangeAction != null
 }

@@ -132,6 +132,7 @@ fun EntryScreen(
                     onListEvent = viewModel::onListEvent,
                     onSelectionEvent = viewModel::onEvent,
                     onBulkAction = viewModel::onBulkAction,
+                    onMassAction = viewModel::onMassAction,
                     onSuggestionsEvent = suggestionsViewModel::onEvent,
                     onSuggestionsOpen = onSuggestionsOpen,
                     tracking = tracking,
@@ -273,6 +274,10 @@ private fun EntryBar(
     if (state.selection.isActive) {
         EntrySelectionBar(
             count = state.selection.paths.size,
+            rangeHint =
+                state.selection.rangeAction?.let {
+                    if (state.selection.paths.isEmpty()) R.string.entry_range_start else R.string.entry_range_end
+                },
             onEvent = actions.onSelectionEvent,
             onExportEpub = { actions.onWorkEvent(EntryEpubEvent.Opened) }.takeIf { state.isSelectionEpubExportable },
         )
@@ -293,7 +298,9 @@ private fun EntryFloatingAction(
     state: EntryUiState,
     actions: EntryActions,
 ) {
-    if (state.selection.isActive) {
+    if (state.selection.rangeAction != null) {
+        // A custom range runs its action on the second tap; there is nothing to pick from in between.
+    } else if (state.selection.isActive) {
         EntrySelectionToolbar(state = state, onAction = actions.onBulkAction)
     } else {
         state.readingTarget?.let { target -> ReadButton(target, actions) }

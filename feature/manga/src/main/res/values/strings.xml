@@ -201,4 +201,25 @@
     <string name="entry_reread_message">Every chapter is read. Mark them all unread and start from the first?</string>
     <string name="entry_reread_reset">Mark unread</string>
     <string name="entry_reread_keep">Keep marks</string>
+    <string name="entry_download_next">Next unread chapter</string>
+    <plurals name="entry_download_next_count">
+        <item quantity="one">Next %1$d unread chapter</item>
+        <item quantity="other">Next %1$d unread chapters</item>
+    </plurals>
+    <string name="entry_download_custom_range">Custom range</string>
+    <string name="entry_download_unread">All unread chapters</string>
+    <string name="entry_download_all">All chapters</string>
+    <string name="entry_remove_downloads">Remove downloads</string>
+    <string name="entry_remove_all">All chapters</string>
+    <string name="entry_remove_non_bookmarked">All but bookmarked chapters</string>
+    <string name="entry_remove_read">Read chapters</string>
+    <string name="entry_remove_all_question">Remove all downloads?</string>
+    <string name="entry_remove_non_bookmarked_question">Remove the downloads of every chapter that is not bookmarked?</string>
+    <string name="entry_remove_read_question">Remove the downloads of every read chapter?</string>
+    <string name="entry_mark_all_read">Mark all as read</string>
+    <string name="entry_mark_all_unread">Mark all as unread</string>
+    <string name="entry_mark_all_read_question">Mark all chapters as read?</string>
+    <string name="entry_mark_all_unread_question">Mark all chapters as unread?</string>
+    <string name="entry_range_start">Select starting chapter</string>
+    <string name="entry_range_end">Select ending chapter</string>
 </resources>

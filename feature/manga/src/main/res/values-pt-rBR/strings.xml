@@ -199,4 +199,26 @@
     <string name="entry_reread_message">Todos os capítulos estão lidos. Marcar todos como não lidos e começar do primeiro?</string>
     <string name="entry_reread_reset">Marcar não lidos</string>
     <string name="entry_reread_keep">Manter marcas</string>
+    <string name="entry_download_next">Próximo capítulo não lido</string>
+    <plurals name="entry_download_next_count">
+        <item quantity="one">Próximo %1$d capítulo não lido</item>
+        <item quantity="many">Próximos %1$d capítulos não lidos</item>
+        <item quantity="other">Próximos %1$d capítulos não lidos</item>
+    </plurals>
+    <string name="entry_download_custom_range">Intervalo personalizado</string>
+    <string name="entry_download_unread">Todos os capítulos não lidos</string>
+    <string name="entry_download_all">Todos os capítulos</string>
+    <string name="entry_remove_downloads">Excluir downloads</string>
+    <string name="entry_remove_all">Todos os capítulos</string>
+    <string name="entry_remove_non_bookmarked">Todos, exceto os marcados</string>
+    <string name="entry_remove_read">Capítulos lidos</string>
+    <string name="entry_remove_all_question">Remover todos os downloads?</string>
+    <string name="entry_remove_non_bookmarked_question">Remover os downloads de todos os capítulos não marcados?</string>
+    <string name="entry_remove_read_question">Remover os downloads de todos os capítulos lidos?</string>
+    <string name="entry_mark_all_read">Marcar tudo como lido</string>
+    <string name="entry_mark_all_unread">Marcar tudo como não lido</string>
+    <string name="entry_mark_all_read_question">Marcar todos os capítulos como lidos?</string>
+    <string name="entry_mark_all_unread_question">Marcar todos os capítulos como não lidos?</string>
+    <string name="entry_range_start">Selecione o início</string>
+    <string name="entry_range_end">Selecione o final</string>
 </resources>

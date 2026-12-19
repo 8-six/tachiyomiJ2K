@@ -84,6 +84,14 @@ android {
             buildConfigField("String", "BUILD_TIME", "\"$buildTime\"")
         }
 
+        // Benchmark build with Compose slices in perfetto traces; never shipped (ADR 0013).
+        create("tracing") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+
         create("nightly") {
             initWith(getByName("release"))
             applicationIdSuffix = ".nightly"
@@ -119,6 +127,7 @@ baselineProfile {
 }
 
 dependencies {
+    "tracingImplementation"(libs.compose.runtime.tracing)
     implementation(projects.core.designsystem)
     implementation(projects.core.download)
     implementation(projects.core.extension)

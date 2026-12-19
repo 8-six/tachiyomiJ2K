@@ -54,6 +54,9 @@ const val ENTRY_DESCRIPTION_TOGGLE_TAG = "entry_description_toggle"
 fun entryGenreTag(genre: String): String = "entry_genre_$genre"
 
 private const val COLLAPSED_LINES = 3
+
+// Far more than the folded lines hold on any screen width, so a cut text still reads as cut.
+private const val COLLAPSED_CHARS = 600
 private val PictureMaxHeight = 360.dp
 
 /**
@@ -107,8 +110,11 @@ private fun DescriptionText(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
+        // The folded view needs a few lines only; laying out the whole text for them costs ~2 ms a pass.
+        val folded = remember(description) { AnnotatedString(description.collapsed.take(COLLAPSED_CHARS)) }
+
         Text(
-            text = if (isExpanded) linked(description) else AnnotatedString(description.collapsed),
+            text = if (isExpanded) linked(description) else folded,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = if (isExpanded) Int.MAX_VALUE else COLLAPSED_LINES,

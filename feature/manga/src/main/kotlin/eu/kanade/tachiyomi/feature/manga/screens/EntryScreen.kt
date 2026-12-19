@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,7 +55,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
-import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
@@ -349,6 +347,9 @@ private fun ChapterList(
     listState: LazyListState,
     onCoverClick: () -> Unit,
 ) {
+    val stage = rememberRevealStage(listState)
+    val chapters = state.chapters.revealedAt(stage)
+
     // The last rows scroll clear of the floating read button.
     LazyColumn(
         state = listState,
@@ -364,27 +365,31 @@ private fun ChapterList(
         }
 
         // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
-        item(key = "suggestions", contentType = "suggestions") {
-            val title = state.title
+        if (stage >= REVEAL_ALL) {
+            item(key = "suggestions", contentType = "suggestions") {
+                val title = state.title
 
-            // The view model searches once, so the repeats of a recomposition cost nothing.
-            SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
-            EntrySuggestionsRow(
-                suggestions = suggestions,
-                onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
-                onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
-                onShowAll = actions.onSuggestionsOpen,
-            )
+                // The view model searches once, so the repeats of a recomposition cost nothing.
+                SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
+                EntrySuggestionsRow(
+                    suggestions = suggestions,
+                    onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
+                    onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
+                    onShowAll = actions.onSuggestionsOpen,
+                )
+            }
         }
 
-        item(key = "relations", contentType = "relations") {
-            EntryRelationsRow(
-                suggestions = suggestions,
-                onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
-            )
+        if (stage >= REVEAL_ALL) {
+            item(key = "relations", contentType = "relations") {
+                EntryRelationsRow(
+                    suggestions = suggestions,
+                    onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
+                )
+            }
         }
 
-        if (state.chapters.isEmpty()) {
+        if (state.chapters.isEmpty() && stage >= REVEAL_ALL) {
             item(key = "empty", contentType = "empty") {
                 Text(
                     text = stringResource(R.string.entry_no_chapters),
@@ -394,24 +399,7 @@ private fun ChapterList(
             }
         }
 
-        val isSelecting = state.selection.isActive
-
-        items(state.chapters, key = { it.path }, contentType = { "chapter" }) { chapter ->
-            Column {
-                if (chapter.missingBefore > 0) MissingChaptersDivider(count = chapter.missingBefore)
-
-                ChapterItem(
-                    chapter = chapter,
-                    kind = state.kind,
-                    isTitleHidden = state.listSettings.shown.isTitleHidden,
-                    isSelecting = isSelecting,
-                    isSelected = chapter.path in state.selection.paths,
-                    onClick = { actions.onChapterTap(chapter.path, isSelecting) },
-                    onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
-                    onEvent = actions.onChapterEvent,
-                )
-            }
-        }
+        chapterRows(state = state, actions = actions, chapters = chapters)
 
         // Room under the last chapter for the read button, which floats over the list's end.
         item(key = "fab_space", contentType = "space") { Spacer(Modifier.height(ListBottomSpace)) }

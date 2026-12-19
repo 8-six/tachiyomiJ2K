@@ -2,9 +2,8 @@ package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -21,8 +20,7 @@ internal fun tachiEntryDecorators(): List<NavEntryDecorator<NavKey>> =
 
 internal val FadeSpec: AnimatedContentTransitionScope<*>.() -> ContentTransform = { FadeThrough }
 
-// Two full screens sliding over each other costs more than the Moto G53 can draw at 60 fps; the cover's container
-// transform already carries the eye, so the screens only cross-fade.
+// Sliding or fading two full screens makes the render thread draw each into an offscreen layer (28 ms on the Moto G53),
+// so the screens switch at once; the cover's container transform already carries the eye.
 internal val FadeThrough: ContentTransform =
-    fadeIn(animationSpec = tween(durationMillis = 180, delayMillis = 60)) togetherWith
-        fadeOut(animationSpec = tween(durationMillis = 90))
+    EnterTransition.None togetherWith ExitTransition.None

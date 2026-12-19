@@ -1,7 +1,7 @@
 ---
 id: 0013-trace-compose-in-the-benchmark-build
 type: adr
-status: draft
+status: accepted
 scope: repo
 updated: 2026-12-19
 supersedes: none
@@ -10,7 +10,7 @@ superseded_by: none
 
 # 0013 Trace Compose in the benchmark build
 
-Date: 2026-12-19. Proposed to the owner; not accepted yet, so no dependency is added.
+Date: 2026-12-19. Accepted by the owner on 2026-12-19.
 
 ## Context
 

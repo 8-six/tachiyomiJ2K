@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -50,7 +48,6 @@ private val InfoIconSize = 18.dp
 private const val COVER_RATIO = 2f / 3f
 private const val BACKDROP_ALPHA = 0.35f
 private const val TITLE_LINES = 4
-private val BackdropBlur = 12.dp
 
 /**
  * The top of J2K's header: the cover over a blurred copy of itself, with the title, the author line, the status and the
@@ -69,10 +66,7 @@ internal fun EntryHeaderTop(
 
     Box(modifier = modifier.fillMaxWidth()) {
         if (model != null) {
-            // Android blurs a view only from 12 on, where the plain faded cover still reads as a backdrop.
-            val blur = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(BackdropBlur) else Modifier
-
-            EntryCoverArt(model = model, modifier = Modifier.matchParentSize().then(blur).alpha(BACKDROP_ALPHA))
+            EntryCoverArt(model = model, modifier = Modifier.matchParentSize().alpha(BACKDROP_ALPHA), isBackdrop = true)
         }
 
         Box(

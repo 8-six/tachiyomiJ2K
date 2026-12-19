@@ -38,17 +38,19 @@ internal fun EntryCoverArt(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     onAccent: ((Int?) -> Unit)? = null,
+    isBackdrop: Boolean = false,
 ) {
     val context = LocalPlatformContext.current
     val scope = rememberCoroutineScope()
     val report by rememberUpdatedState(onAccent)
     val isReadingAccent = onAccent != null
     val request =
-        remember(key1 = context, key2 = model, key3 = isReadingAccent) {
+        remember(context, model, isReadingAccent, isBackdrop) {
             ImageRequest
                 .Builder(context)
                 .data(model)
                 .allowHardware(!isReadingAccent)
+                .apply { if (isBackdrop) size(BACKDROP_PIXELS, BACKDROP_PIXELS) }
                 .build()
         }
 
@@ -81,3 +83,6 @@ internal fun EntryCoverArt(
 // A composable has no injected dispatcher; the palette scales the whole bitmap, which must stay off the main thread.
 @Suppress("InjectDispatcher")
 private suspend fun accentOf(bitmap: Bitmap): Int? = withContext(Dispatchers.Default) { CoverPalette.accentOf(bitmap) }
+
+// A backdrop is a blur of the cover, so a tiny decode scaled up is enough and costs no blur pass on the render thread.
+private const val BACKDROP_PIXELS = 48

@@ -36,7 +36,8 @@ internal fun rememberDrawerHideOnScroll(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (currentStage == LibraryDrawerStage.HIDDEN) {
+                // The open options scroll inside the drawer, which must not count as the list scrolling.
+                if (currentStage == LibraryDrawerStage.HIDDEN || currentStage == LibraryDrawerStage.OPTIONS) {
                     travelled = 0f
                 } else {
                     travelled += abs(consumed.y)

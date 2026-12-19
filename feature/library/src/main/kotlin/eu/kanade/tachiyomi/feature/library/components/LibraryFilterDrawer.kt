@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -163,7 +164,7 @@ internal fun LibraryFilterDrawer(
     ) {
         DrawerSurface(
             stage = shown,
-            hiddenFraction = hidden,
+            hiddenFraction = { hidden },
             isOpen = !isHidden,
             onStageChange = onStageChange,
             onHeightChange = onHeightChange,
@@ -184,7 +185,7 @@ internal fun LibraryFilterDrawer(
 @Composable
 private fun DrawerSurface(
     stage: LibraryDrawerStage,
-    hiddenFraction: Float,
+    hiddenFraction: () -> Float,
     isOpen: Boolean,
     onStageChange: (LibraryDrawerStage) -> Unit,
     onHeightChange: (Int) -> Unit,
@@ -194,6 +195,14 @@ private fun DrawerSurface(
 
     SideEffect { onHeightChange(if (isOpen) height else 0) }
 
+    // A drawer that is away is out of the focus order and of the screen reader's.
+    val presence =
+        if (isOpen) {
+            Modifier.testTag(LIBRARY_FILTER_DRAWER_TAG)
+        } else {
+            Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
+        }
+
     Surface(
         modifier =
             Modifier
@@ -201,9 +210,8 @@ private fun DrawerSurface(
                 .widthIn(max = LibrarySurfaceMaxWidth)
                 .fillMaxWidth()
                 .onSizeChanged { size -> height = size.height }
-                .graphicsLayer { translationY = (size.height + ShadowRoom.toPx()) * hiddenFraction }
-                // A drawer that is away is out of the focus order and of the screen reader's.
-                .then(if (isOpen) Modifier.testTag(LIBRARY_FILTER_DRAWER_TAG) else Modifier.clearAndSetSemantics {})
+                .graphicsLayer { translationY = (size.height + ShadowRoom.toPx()) * hiddenFraction() }
+                .then(presence)
                 .drawerSwipe(stage = stage, onStageChange = onStageChange),
         shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
         color = MaterialTheme.colorScheme.surfaceContainer,

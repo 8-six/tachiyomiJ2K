@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
@@ -88,6 +89,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
 import eu.kanade.tachiyomi.feature.reader.manga.state.windowBrightness
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
@@ -363,8 +365,9 @@ private fun MangaReaderBody(
         }
 
         error != null -> {
-            ReaderErrorContent(
+            MangaReaderError(
                 error = error,
+                isCutoutPadded = state.settings.cutoutBehavior == CutoutBehavior.PAD,
                 onRetry = { currentOnEvent(MangaReaderEvent.RetryRequested) },
                 onOpenInWebView = onOpenInWebView,
             )
@@ -466,6 +469,31 @@ private fun MangaReaderContentPreview() {
                 ),
             onEvent = {},
             onBack = {},
+        )
+    }
+}
+
+// The message sits inside the area the reader's own controls leave free: past the cutout, the system bars and the rail.
+@Composable
+private fun MangaReaderError(
+    error: ReaderError,
+    isCutoutPadded: Boolean,
+    onRetry: () -> Unit,
+    onOpenInWebView: (() -> Unit)?,
+) {
+    val cutoutPadding = if (isCutoutPadded) Modifier.windowInsetsPadding(WindowInsets.displayCutout) else Modifier
+
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        ReaderErrorContent(
+            error = error,
+            onRetry = onRetry,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .then(cutoutPadding)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = 72.dp, vertical = 64.dp),
+            onOpenInWebView = onOpenInWebView,
         )
     }
 }

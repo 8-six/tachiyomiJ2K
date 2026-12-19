@@ -49,6 +49,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.tachiCoverKey
+import eu.kanade.tachiyomi.core.ui.components.tachiSharedCover
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
 import eu.kanade.tachiyomi.domain.library.LibraryDownloadBadge
@@ -264,7 +266,7 @@ internal fun LibraryCover(
             Modifier
         }
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier.tachiSharedCover(tachiCoverKey(entry.key.sourceId, entry.key.path))) {
         Box(
             modifier =
                 Modifier

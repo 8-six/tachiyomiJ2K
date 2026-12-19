@@ -36,6 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedCoverKey
+import eu.kanade.tachiyomi.core.ui.components.tachiSharedCover
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.label
@@ -106,6 +108,7 @@ private fun CoverCard(
             Modifier
                 .width(CoverWidth)
                 .aspectRatio(COVER_RATIO)
+                .tachiSharedCover(LocalTachiSharedCoverKey.current)
                 .semantics { contentDescription = description }
                 .testTag(ENTRY_COVER_TAG)
                 .clickable(

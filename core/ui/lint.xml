@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <issue id="ComposeCompositionLocalUsage">
+        <option
+            name="allowed-composition-locals"
+            value="LocalTachiAppearance,LocalReduceMotion,LocalTachiSpacing,LocalTonalElevationEnabled,LocalTachiSharedTransitionScope,LocalTachiAnimatedVisibilityScope,LocalTachiSharedCoverKey"
+        />
+    </issue>
+</lint>

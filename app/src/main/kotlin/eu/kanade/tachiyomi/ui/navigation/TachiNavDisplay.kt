@@ -4,8 +4,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +27,9 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedCoverKey
+import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedTransitionScope
+import eu.kanade.tachiyomi.core.ui.components.tachiCoverKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
@@ -60,6 +66,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Suppress("LongParameterList") // Graph, state and navigation/import callbacks are stable Compose parameters.
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun TachiNavDisplay(
     graph: AppGraph,
@@ -109,28 +116,33 @@ fun TachiNavDisplay(
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
     ) {
-        NavDisplay(
-            backStack = backStack,
-            modifier = Modifier.fillMaxSize(),
-            onBack = handleBack,
-            entryDecorators =
-                listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-            entryProvider =
-                entryProvider {
-                    tachiEntries(
-                        graph = graph,
-                        backStack = backStack,
-                        onBack = handleBack,
-                        onImportLegacy = onImportLegacy,
-                        libraryReloadEvents = libraryReloadEvents,
-                        libraryReselectEvents = reselectEvents,
-                        onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
-                    )
-                },
-        )
+        // The cover of a tapped entry grows into the detail's cover, as a container transform.
+        SharedTransitionLayout {
+            CompositionLocalProvider(LocalTachiSharedTransitionScope provides this) {
+                NavDisplay(
+                    backStack = backStack,
+                    modifier = Modifier.fillMaxSize(),
+                    onBack = handleBack,
+                    entryDecorators =
+                        listOf(
+                            rememberSaveableStateHolderNavEntryDecorator(),
+                            rememberViewModelStoreNavEntryDecorator(),
+                        ),
+                    entryProvider =
+                        entryProvider {
+                            tachiEntries(
+                                graph = graph,
+                                backStack = backStack,
+                                onBack = handleBack,
+                                onImportLegacy = onImportLegacy,
+                                libraryReloadEvents = libraryReloadEvents,
+                                libraryReselectEvents = reselectEvents,
+                                onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
+                            )
+                        },
+                )
+            }
+        }
     }
 }
 
@@ -250,19 +262,21 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             }
         }
 
-        LibraryScreen(
-            viewModel = libraryViewModel,
-            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
-            onBrowseClick = onBrowseClick,
-            modifier = Modifier.fillMaxSize(),
-            onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
-            onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
-            overflowItems = { onDismiss ->
-                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
-            },
-            reselectEvents = libraryReselectEvents,
-            onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
-        )
+        NavSharedScope {
+            LibraryScreen(
+                viewModel = libraryViewModel,
+                onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+                onBrowseClick = onBrowseClick,
+                modifier = Modifier.fillMaxSize(),
+                onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
+                onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
+                overflowItems = { onDismiss ->
+                    MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+                },
+                reselectEvents = libraryReselectEvents,
+                onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+            )
+        }
     }
 
     entry<CategoriesRoute> { route ->
@@ -346,7 +360,11 @@ private fun EntryProviderScope<NavKey>.detailEntries(
     backStack: NavBackStack<NavKey>,
 ) {
     entry<EntryRoute> { route ->
-        EntryDestination(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalTachiSharedCoverKey provides tachiCoverKey(route.sourceId, route.path)) {
+            NavSharedScope {
+                EntryDestination(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
+            }
+        }
     }
 
     entry<SuggestionsRoute> { route ->

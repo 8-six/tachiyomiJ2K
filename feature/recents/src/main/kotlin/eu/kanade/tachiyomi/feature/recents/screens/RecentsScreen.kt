@@ -69,6 +69,7 @@ fun RecentsScreen(
     modifier: Modifier = Modifier,
     onDownloadsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    modeTabs: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -90,6 +91,7 @@ fun RecentsScreen(
         onOptionsClick = { isOptionsShown = true },
         onDownloadsClick = onDownloadsClick,
         overflowItems = overflowItems,
+        modeTabs = modeTabs,
     )
 
     if (isOptionsShown) {
@@ -114,10 +116,10 @@ fun RecentsContent(
     onOptionsClick: (() -> Unit)? = null,
     onDownloadsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    modeTabs: (@Composable () -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val searchField =
-        rememberRecentsSearchField(initialQuery = state.query) { query -> onEvent(RecentsEvent.QueryChanged(query)) }
+    val searchField = rememberRecentsSearchField(state.query) { query -> onEvent(RecentsEvent.QueryChanged(query)) }
 
     var resetTarget by remember { mutableStateOf<HistoryItem?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -145,6 +147,8 @@ fun RecentsContent(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            modeTabs?.invoke()
+
             if (state.hasNovels) {
                 RecentsKindChips(
                     selected = state.kindFilter,

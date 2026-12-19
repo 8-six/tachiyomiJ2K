@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="recents_history">History</string>
+    <string name="recents_view_grouped">Grouped</string>
+    <string name="recents_view_all">All</string>
     <string name="recents_search">Search recents…</string>
     <string name="recents_search_clear">Clear search</string>
     <string name="recents_more_options">More options</string>

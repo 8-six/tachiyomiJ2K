@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
+import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
@@ -88,9 +89,7 @@ fun TachiNavDisplay(
     val latestState by rememberUpdatedState(state)
     val latestOnEvent by rememberUpdatedState(onEvent)
 
-    SideEffect(currentDestination) {
-        latestOnEvent(MainEvent.DestinationShown(currentDestination))
-    }
+    SideEffect(currentDestination) { latestOnEvent(MainEvent.DestinationShown(currentDestination)) }
 
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
@@ -138,6 +137,7 @@ fun TachiNavDisplay(
                                 libraryReloadEvents = libraryReloadEvents,
                                 libraryReselectEvents = reselectEvents,
                                 onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
+                                onDestinationSelect = handleDestinationSelect,
                             )
                         },
                 )
@@ -225,6 +225,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
     onBrowseClick: () -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
 ) {
     libraryEntry(
         graph = graph,
@@ -238,6 +239,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         onBack = onBack,
         onImportLegacy = onImportLegacy,
+        onDestinationSelect = onDestinationSelect,
     )
     detailEntries(graph = graph, backStack = backStack)
 }
@@ -294,12 +296,18 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
+    onDestinationSelect: (MainDestination) -> Unit,
 ) {
     entry<RecentsRoute> { route ->
         RecentsScreen(
             viewModel = viewModel { (graph as RecentsGraph).recentsViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             isGrouped = route.mode == RecentsMode.GROUPED,
+            modeTabs =
+                recentsTabs(
+                    selected = if (route.mode == RecentsMode.GROUPED) RecentsViewTab.GROUPED else RecentsViewTab.ALL,
+                    onSelect = onDestinationSelect,
+                ),
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
             onChapterClick = { work, chapterPath ->
                 val entry = EntryRoute(sourceId = work.key.sourceId, path = work.key.path)
@@ -316,6 +324,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 
     entry<HistoryRoute> {
         HistoryScreen(
+            modeTabs = recentsTabs(selected = RecentsViewTab.HISTORY, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).historyViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
@@ -333,6 +342,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 
     entry<UpdatesRoute> {
         UpdatesScreen(
+            modeTabs = recentsTabs(selected = RecentsViewTab.UPDATES, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).updatesViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="recents_history">Histórico</string>
+    <string name="recents_view_grouped">Agrupado</string>
+    <string name="recents_view_all">Tudo</string>
     <string name="recents_search">Pesquisar recentes…</string>
     <string name="recents_search_clear">Limpar pesquisa</string>
     <string name="recents_more_options">Mais opções</string>

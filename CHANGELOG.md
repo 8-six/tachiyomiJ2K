@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Recents shows J2K's Grouped, All, History and Updates row above the feed, so the view is one tap away in portrait.
 - The expanded filter drawer lists the trackers you are logged in to and filters the library by one of them, as J2K does.
 - The entry header buttons shrink their label so a Portuguese word no longer breaks across two lines.
 - With one category shown, a search keeps the picked category by name, and the search-all option reacts at once to a

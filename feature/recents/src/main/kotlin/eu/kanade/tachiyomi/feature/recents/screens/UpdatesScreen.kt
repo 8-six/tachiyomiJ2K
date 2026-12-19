@@ -59,6 +59,7 @@ fun UpdatesScreen(
     onChapterClick: (RecentsWork, String) -> Unit,
     modifier: Modifier = Modifier,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    modeTabs: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -77,6 +78,7 @@ fun UpdatesScreen(
         modifier = modifier,
         onOptionsClick = { isOptionsShown = true },
         overflowItems = overflowItems,
+        modeTabs = modeTabs,
     )
 
     if (isOptionsShown) {
@@ -100,6 +102,7 @@ fun UpdatesContent(
     modifier: Modifier = Modifier,
     onOptionsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    modeTabs: (@Composable () -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val searchField =
@@ -131,6 +134,8 @@ fun UpdatesContent(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            modeTabs?.invoke()
+
             if (state.hasNovels) {
                 RecentsKindChips(
                     selected = state.kindFilter,

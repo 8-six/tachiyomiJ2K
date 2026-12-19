@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- An unset filter chip is outlined and empty, so only a picked one reads as selected; the display options no longer
+  re-measure the grid while they grow.
 - The open display options no longer close the drawer when they scroll, and a hidden drawer takes no keyboard focus.
 - The side navigation stays narrow below 1200 dp of width, so a phone in landscape keeps its room for the content.
 - Opening an entry from the library grows its cover into the cover of the detail page, as a Material container

@@ -193,7 +193,8 @@ private fun DrawerSurface(
 ) {
     var height by remember { mutableIntStateOf(0) }
 
-    SideEffect { onHeightChange(if (isOpen) height else 0) }
+    // The grid keeps the clearance of the chips while the options grow, so it is not measured on every frame.
+    SideEffect { if (stage != LibraryDrawerStage.OPTIONS) onHeightChange(if (isOpen) height else 0) }
 
     // A drawer that is away is out of the focus order and of the screen reader's.
     val presence =

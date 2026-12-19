@@ -6,12 +6,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedToggleButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import eu.kanade.tachiyomi.feature.library.state.NO_FILTER_CHOICE
 
 /**
@@ -36,14 +37,14 @@ internal fun LibraryFilterChoice(
             if (!isPicked || choice == index) {
                 val isChecked = choice == index
 
-                ToggleButton(
+                OutlinedToggleButton(
                     checked = isChecked,
                     onCheckedChange = { checked -> onChoice(if (checked) index else NO_FILTER_CHOICE) },
                     shapes = choiceShapes(index = index, isAlone = isPicked),
-                    // The sheet is surfaceContainerLow, so the resting pill takes the highest container to stand out.
+                    // An unset filter is an outlined, empty pill, so only a picked one reads as filled.
                     colors =
                         ToggleButtonDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            containerColor = Color.Transparent,
                             checkedContainerColor = MaterialTheme.colorScheme.primary,
                             checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                         ),

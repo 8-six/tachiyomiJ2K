@@ -123,6 +123,7 @@ internal fun MainSideRail(
                     RailItems(
                         destination = destination,
                         isNovelTabVisible = state.isNovelTabVisible,
+                        isLabelShown = state.navLabels != NAV_LABELS_NEVER,
                         isExpanded = isExpanded,
                         onDestinationSelect = onDestinationSelect,
                     )
@@ -161,10 +162,14 @@ private fun SideRailToggle(
     }
 }
 
+// J2K's `ui_nav_labels` value for no labels; the narrow rail shows the selected label for the other two.
+private const val NAV_LABELS_NEVER = 2
+
 @Composable
 private fun RailItems(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
+    isLabelShown: Boolean,
     isExpanded: Boolean,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
@@ -176,6 +181,7 @@ private fun RailItems(
             destination = MainDestination.LIBRARY,
             selectedDestination = destination,
             isExpanded = isExpanded,
+            isLabelShown = isLabelShown,
             onDestinationSelect = onDestinationSelect,
         )
 
@@ -184,6 +190,7 @@ private fun RailItems(
                 destination = MainDestination.NOVELS,
                 selectedDestination = destination,
                 isExpanded = isExpanded,
+                isLabelShown = isLabelShown,
                 onDestinationSelect = onDestinationSelect,
             )
         }
@@ -195,6 +202,7 @@ private fun RailItems(
                 destination = item,
                 selectedDestination = destination,
                 isExpanded = isExpanded,
+                isLabelShown = isLabelShown,
                 onDestinationSelect = onDestinationSelect,
             )
         }
@@ -234,8 +242,8 @@ private fun RailDestinationItem(
     destination: MainDestination,
     selectedDestination: MainDestination,
     isExpanded: Boolean,
+    isLabelShown: Boolean,
     onDestinationSelect: (MainDestination) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val isSelected = selectedDestination == destination
     val label = stringResource(destination.railLabelRes)
@@ -247,15 +255,13 @@ private fun RailDestinationItem(
             isSelected = isSelected,
             label = label,
             onClick = onClick,
-            modifier = modifier,
         )
     } else {
         RailCollapsedItem(
             destination = destination,
             isSelected = isSelected,
-            label = label,
+            isLabelShown = isLabelShown,
             onClick = onClick,
-            modifier = modifier,
         )
     }
 }
@@ -299,12 +305,13 @@ private fun RailExpandedItem(
 private fun RailCollapsedItem(
     destination: MainDestination,
     isSelected: Boolean,
-    label: String,
+    isLabelShown: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
+    val label = stringResource(destination.railLabelRes)
 
     Column(
         modifier =
@@ -319,10 +326,10 @@ private fun RailCollapsedItem(
         RailIndicator(
             destination = destination,
             isSelected = isSelected,
-            contentDescription = if (isSelected) null else label,
+            contentDescription = if (isSelected && isLabelShown) null else label,
         )
 
-        if (isSelected) {
+        if (isSelected && isLabelShown) {
             Text(
                 text = label,
                 color = colors.selectedTextColor,

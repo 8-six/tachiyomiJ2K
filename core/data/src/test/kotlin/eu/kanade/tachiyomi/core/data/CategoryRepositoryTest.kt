@@ -68,6 +68,33 @@ class CategoryRepositoryTest {
         }
 
     @Test
+    fun `work category names and ids follow the work and are empty for an unknown work`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val queries = database.libraryQueries
+                val later = queries.insertCategoryRow(name = "Later", kind = MediaKind.MANGA, order = 2)
+                val first = queries.insertCategoryRow(name = "First", kind = MediaKind.MANGA, order = 1)
+                val work = queries.insertWorkRow(WorkSeed(path = "/a"))
+
+                queries.insertCategoryRow(name = "Unused", kind = MediaKind.MANGA, order = 0)
+                queries.attachCategory(workId = work, categoryId = later)
+                queries.attachCategory(workId = work, categoryId = first)
+                val repository = CategoryRepository(database, dispatcher)
+
+                assertEquals(
+                    listOf("First", "Later"),
+                    repository.getWorkCategoryNames(WorkKey(sourceId = 1L, path = "/a")),
+                )
+                assertEquals(emptyList<String>(), repository.getWorkCategoryNames(WorkKey(sourceId = 1L, path = "/x")))
+                assertEquals(setOf(later, first), repository.getWorkCategoryIds(WorkKey(sourceId = 1L, path = "/a")))
+                assertEquals(emptySet<Long>(), repository.getWorkCategoryIds(WorkKey(sourceId = 1L, path = "/x")))
+            }
+        }
+
+    @Test
     fun `rearranging category stores positions clears others and clears manga sort`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

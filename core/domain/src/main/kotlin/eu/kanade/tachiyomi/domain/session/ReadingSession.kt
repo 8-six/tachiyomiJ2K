@@ -8,6 +8,7 @@ data class ReadingSession(
     val orderedChapters: List<Chapter>,
     val currentChapterPath: String,
     val isReadSkipped: Boolean = false,
+    val isDuplicateSkipped: Boolean = false,
 ) {
     val currentChapter: Chapter
         get() =
@@ -16,14 +17,18 @@ data class ReadingSession(
             }
 
     val visibleChapters: List<Chapter>
-        get() =
-            if (isReadSkipped) {
-                orderedChapters.filter { chapter ->
-                    !chapter.isRead || chapter.path == currentChapterPath
-                }
-            } else {
-                orderedChapters
+        get() {
+            val number = currentChapter.chapterNumber?.takeIf { it >= 0.0 }
+
+            return orderedChapters.filter { chapter ->
+                val isCurrent = chapter.path == currentChapterPath
+                val isSkippedAsRead = isReadSkipped && chapter.isRead
+                // J2K's `skip_dupe`: another release of the chapter being read is not a chapter to move to.
+                val isSkippedAsDuplicate = isDuplicateSkipped && number != null && chapter.chapterNumber == number
+
+                isCurrent || !(isSkippedAsRead || isSkippedAsDuplicate)
             }
+        }
 
     val previousChapter: Chapter?
         get() {

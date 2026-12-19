@@ -17,14 +17,17 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.data.local.AppLocalRoots
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -109,6 +112,25 @@ class AppReaderContentLoaderTest {
             assertEquals(expected, loader.mangaPageNames(key = key, chapterPath = "/chapter"))
             assertEquals(expected, loader.mangaPage(key = key, chapterPath = "/chapter", name = "0"))
             assertEquals(expected, loader.novelText(key = key, chapterPath = "/chapter"))
+        }
+
+    @Test
+    fun `a novel chapter keeps the html its text came from`() =
+        runTest {
+            val html = "<h1>One</h1><p>Two <b>three</b></p>"
+            val novel = TestNovelSource { html }
+            val loader = loader(registry(novel))
+            val key = WorkKey(sourceId = novel.id, path = "work")
+
+            assertEquals(
+                ChapterContentResult.Ready(NovelChapterContent(text = "One\n\nTwo three", html = html)),
+                loader.novelChapter(key = key, chapterPath = "/chapter"),
+            )
+            assertEquals(
+                ChapterContentResult.Ready("One\n\nTwo three"),
+                loader.novelText(key = key, chapterPath = "/chapter"),
+            )
+            assertEquals(1, novel.textCalls)
         }
 
     @Test
@@ -275,6 +297,7 @@ class AppReaderContentLoaderTest {
     fun `page list and page fetch failures map to their errors`() =
         runTest {
             route("/chapter/fail") { MockResponse.Builder().code(500).build() }
+            route("/chapter/limited") { MockResponse.Builder().code(429).build() }
             textRoute(
                 path = "/chapter/pages",
                 text =
@@ -295,8 +318,12 @@ class AppReaderContentLoaderTest {
             val key = WorkKey(source.id, "/work")
 
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.mangaPageNames(key = key, chapterPath = "/chapter/fail"),
+            )
+            assertEquals(
+                ChapterContentResult.Failed(ChapterContentFailure.RATE_LIMITED),
+                loader.mangaPageNames(key = key, chapterPath = "/chapter/limited"),
             )
             assertEquals(
                 ChapterContentResult.Ready(listOf("0", "1", "2", "3")),
@@ -315,11 +342,11 @@ class AppReaderContentLoaderTest {
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "0"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "1"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.mangaPage(key = key, chapterPath = "/chapter/pages", name = "2"),
             )
             assertEquals(
@@ -390,7 +417,7 @@ class AppReaderContentLoaderTest {
                 loader.novelText(key = key, chapterPath = "/empty"),
             )
             assertEquals(
-                ChapterContentResult.Failed(ChapterContentFailure.NETWORK),
+                ChapterContentResult.Failed(ChapterContentFailure.SOURCE_ERROR),
                 loader.novelText(key = key, chapterPath = "/fail"),
             )
         }
@@ -625,6 +652,57 @@ class AppReaderContentLoaderTest {
         }
 
     @Test
+    fun `local epub sections load on demand with their images from inside the book`() =
+        runTest {
+            val application = RuntimeEnvironment.getApplication() as Application
+            val root = checkNotNull(application.getExternalFilesDir(null)).resolve("local")
+            val directory = root.resolve("epub-images")
+            val book = directory.resolve("book.epub")
+            val key = WorkKey(sourceId = LocalSource.ID, path = "epub-images")
+            val chapterPath = "epub-images/book.epub#OEBPS/s0.xhtml"
+
+            check(directory.mkdirs())
+
+            try {
+                book.writeBytes(
+                    epubBytes(
+                        sectionBody = """<p>Pictured</p><img src="img/a.png"><img src="../outside.png">""",
+                        extra = mapOf("OEBPS/img/a.png" to byteArrayOf(7, 8), "outside.png" to byteArrayOf(9)),
+                    ),
+                )
+
+                val chapter = ready(loader().novelChapter(key = key, chapterPath = chapterPath))
+                val copy = File(chapter.localImages.getValue("img/a.png").removePrefix("file://"))
+
+                assertEquals("Pictured", chapter.text)
+                assertEquals(setOf("img/a.png", "../outside.png"), chapter.localImages.keys)
+                assertEquals(listOf<Byte>(7, 8), copy.readBytes().toList())
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun `page warm-up never reaches the network while offline`() =
+        runTest {
+            textRoute(path = "/chapter/c1", text = "/page/1|/img/1.png")
+            bytesRoute(path = "/img/1.png", bytes = pngBytes(width = 2, height = 3))
+
+            val source = TestHttpSource(baseUrl, client, parseLines(baseUrl))
+            val loader = loader(registry(source), isNetworkAvailable = false)
+
+            loader
+                .prefetchMangaPage(
+                    key = WorkKey(sourceId = source.id, path = "/work"),
+                    chapterPath = "/chapter/c1",
+                    name = "0",
+                )
+
+            assertEquals(0, count("/chapter/c1"))
+            assertEquals(0, count("/img/1.png"))
+        }
+
+    @Test
     fun `network prefetched names do not override a downloaded artifact that exists`() =
         runTest {
             val application = RuntimeEnvironment.getApplication() as Application
@@ -785,6 +863,7 @@ class AppReaderContentLoaderTest {
 
         return AppReaderContentLoader(
             application = application,
+            localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = sources,
             library = library,
             offlineReader =
@@ -917,7 +996,10 @@ class AppReaderContentLoaderTest {
         return output.toByteArray()
     }
 
-    private fun epubBytes(sectionBody: String): ByteArray {
+    private fun epubBytes(
+        sectionBody: String,
+        extra: Map<String, ByteArray> = emptyMap(),
+    ): ByteArray {
         val output = ByteArrayOutputStream()
 
         ZipOutputStream(output).use { zip ->
@@ -951,6 +1033,12 @@ class AppReaderContentLoaderTest {
                 name = "OEBPS/s0.xhtml",
                 content = """<html><body>$sectionBody</body></html>""",
             )
+
+            for ((name, bytes) in extra) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(bytes)
+                zip.closeEntry()
+            }
         }
 
         return output.toByteArray()

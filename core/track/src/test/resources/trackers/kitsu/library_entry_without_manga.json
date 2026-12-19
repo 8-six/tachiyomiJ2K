@@ -1,0 +1,18 @@
+{
+  "data": {
+    "id": "98765432",
+    "type": "libraryEntries",
+    "attributes": {
+      "status": "current",
+      "progress": 57
+    },
+    "relationships": {
+      "manga": {
+        "links": {
+          "self": "https://kitsu.io/api/edge/library-entries/98765432/relationships/manga",
+          "related": "https://kitsu.io/api/edge/library-entries/98765432/manga"
+        }
+      }
+    }
+  }
+}

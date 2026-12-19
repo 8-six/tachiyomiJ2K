@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "data": {
+    "id": 5307,
+    "title": "The Extra's Academy Survival Guide",
+    "relationships_v2": [
+      { "relation_type": "sequel", "to_series_id": 1 },
+      { "relation_type": "recommendation", "to_series_id": 9 },
+      { "relation_type": "series", "to_series_id": 404 },
+      { "relation_type": "side_story", "to_series_id": 377 },
+      { "relation_type": "prequel" }
+    ]
+  }
+}

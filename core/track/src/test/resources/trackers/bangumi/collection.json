@@ -1,0 +1,27 @@
+{
+  "updated_at": "2026-11-02T21:14:07+08:00",
+  "comment": null,
+  "tags": [],
+  "subject": {
+    "date": "2009-03-17",
+    "images": { "common": "https://lain.bgm.tv/r/400/pic/cover/l/5e/3c/12345_Ab1cD.jpg" },
+    "name": "進撃の巨人",
+    "name_cn": "进击的巨人",
+    "short_summary": "在一个被巨人支配的世界里",
+    "tags": [],
+    "score": 8.1,
+    "type": 1,
+    "id": 12345,
+    "eps": 139,
+    "volumes": 34,
+    "collection_total": 21034,
+    "rank": 312
+  },
+  "subject_id": 12345,
+  "vol_status": 20,
+  "ep_status": 80,
+  "subject_type": 1,
+  "type": 4,
+  "rate": 8,
+  "private": true
+}

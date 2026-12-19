@@ -1,0 +1,67 @@
+package eu.kanade.tachiyomi.feature.more.screens
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.more.state.StatsDetailsUiState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class StatsDetailsScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun statsDetailsLight() = capture(StatsDetailsSamples.byType)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun statsDetailsDark() = capture(StatsDetailsSamples.byType, darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun statsDetailsPortuguese() = capture(StatsDetailsSamples.byType)
+
+    @Test
+    fun statsDetailsLargeFont() = capture(StatsDetailsSamples.byType, fontScale = LARGE_FONT)
+
+    @Test
+    fun statsDetailsWeek() = capture(StatsDetailsSamples.week)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun statsDetailsWeekPortuguese() = capture(StatsDetailsSamples.week)
+
+    private fun capture(
+        state: StatsDetailsUiState,
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+    ) {
+        composeRule.setContent {
+            val density = LocalDensity.current
+
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                    StatsDetailsContent(state = state, onEvent = {}, onBack = {}, onOpenWork = {})
+                }
+            }
+        }
+
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private companion object {
+        const val LARGE_FONT = 1.3f
+    }
+}

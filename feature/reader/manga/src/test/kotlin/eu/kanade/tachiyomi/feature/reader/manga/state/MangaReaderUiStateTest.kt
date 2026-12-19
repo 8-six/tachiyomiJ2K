@@ -2,8 +2,12 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -13,6 +17,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MangaReaderUiStateTest {
     private val pages = listOf("1", "2", "3")
+    private val next =
+        ChapterTransition(side = TransitionSide.NEXT, fromTitle = "Chapter 3", toTitle = null, missingChapters = 0)
     private val loaded =
         MangaReaderUiState(
             isLoading = false,
@@ -22,6 +28,7 @@ class MangaReaderUiStateTest {
             currentPage = 1,
             hasPreviousChapter = true,
             hasNextChapter = true,
+            nextTransition = next,
         )
 
     @Test
@@ -35,10 +42,13 @@ class MangaReaderUiStateTest {
                     page = 1,
                     hasPreviousChapter = true,
                     hasNextChapter = true,
+                    nextTransition = next,
                 ),
             )
 
         assertEquals(loaded, state)
+        assertEquals(2, state.currentItem)
+        assertEquals(4, state.lastItem)
     }
 
     @Test
@@ -49,20 +59,20 @@ class MangaReaderUiStateTest {
         assertEquals(loaded, loaded.reduce(MangaReaderEvent.PauseRequested))
         assertEquals(loaded, loaded.reduce(MangaReaderEvent.NextChapterRequested))
         assertEquals(loaded, loaded.reduce(MangaReaderEvent.PreviousChapterRequested))
+        assertEquals(loaded, loaded.reduce(MangaReaderEvent.Tapped(x = 0.5f, y = 0.5f)))
         assertEquals(0, MangaReaderUiState().reduce(MangaReaderEvent.PageShown(1)).currentPage)
     }
 
     @Test
-    fun `a late page result cannot replace the current page`() {
+    fun `the shown image follows the current page among the kept images`() {
         val image = ImageBitmap(10, 10)
-        val current = loaded.reduce(MangaReaderEvent.PageLoaded(index = 1, bitmap = image))
-        val moved = current.reduce(MangaReaderEvent.PageShown(index = 2))
-        val late = moved.reduce(MangaReaderEvent.PageLoaded(index = 1, bitmap = image))
+        val decoded = loaded.reduce(MangaReaderEvent.PageImagesChanged(mapOf(1 to image)))
+        val moved = decoded.reduce(MangaReaderEvent.PageShown(index = 2))
+        val empty = MangaReaderUiState().reduce(MangaReaderEvent.PageImagesChanged(mapOf(1 to image)))
 
-        assertEquals(image, current.bitmap)
+        assertSame(image, decoded.bitmap)
         assertNull(moved.bitmap)
-        assertNull(late.bitmap)
-        assertEquals(2, late.currentPage)
+        assertTrue(empty.pageImages.isEmpty())
     }
 
     @Test
@@ -75,6 +85,79 @@ class MangaReaderUiStateTest {
         assertEquals(emptyList<String>(), failed.pages)
         assertEquals(true, loading.isLoading)
         assertNull(loading.error)
-        assertEquals(emptyList<ImageBitmap>(), loading.pages)
+        assertEquals(emptyList<String>(), loading.pages)
+        assertNull(loading.nextTransition)
+    }
+
+    @Test
+    fun `the end of the last chapter shows the menu and a page hides the transition`() {
+        val last = loaded.copy(hasNextChapter = false)
+        val atEnd = last.reduce(MangaReaderEvent.TransitionShown(TransitionSide.NEXT))
+        val atStart = loaded.reduce(MangaReaderEvent.TransitionShown(TransitionSide.PREVIOUS))
+        val back = atEnd.reduce(MangaReaderEvent.PageShown(2))
+
+        assertTrue(atEnd.isMenuVisible)
+        assertEquals(TransitionSide.NEXT, atEnd.shownTransition)
+        assertEquals(atEnd.lastItem, atEnd.currentItem)
+        assertFalse(atStart.isMenuVisible)
+        assertEquals(0, atStart.currentItem)
+        assertNull(back.shownTransition)
+        assertEquals(3, back.currentItem)
+    }
+
+    @Test
+    fun `the slider jumps without animation and taps move with the page transition setting`() {
+        val slid = loaded.reduce(MangaReaderEvent.PageSelected(0))
+        val tapped = slid.reduce(MangaReaderEvent.ActionRequested(ReaderAction.NEXT))
+        val still = loaded.copy(settings = MangaReaderSettings(isPageTransitionAnimated = false))
+
+        assertEquals(ReaderMove.ToItem(id = 1L, item = 1, isAnimated = false), slid.move)
+        assertEquals(ReaderMove.ToItem(id = 2L, item = 3, isAnimated = true), tapped.move)
+        assertEquals(
+            ReaderMove.ToItem(id = 1L, item = 3, isAnimated = false),
+            still.reduce(MangaReaderEvent.ActionRequested(ReaderAction.NEXT)).move,
+        )
+    }
+
+    @Test
+    fun `a long strip scrolls by taps and hides the menu past the threshold`() {
+        val strip = loaded.copy(viewerFlags = ReadingMode.WEBTOON.flagValue, isMenuVisible = true)
+        val threshold = strip.settings.hideThreshold.toFloat()
+
+        assertEquals(
+            ReaderMove.Scroll(id = 1L, direction = -1, isAnimated = true),
+            strip.reduce(MangaReaderEvent.ActionRequested(ReaderAction.PREVIOUS)).move,
+        )
+        assertTrue(strip.reduce(MangaReaderEvent.Scrolled(threshold)).isMenuVisible)
+        assertFalse(strip.reduce(MangaReaderEvent.Scrolled(-threshold - 1f)).isMenuVisible)
+    }
+
+    @Test
+    fun `the menu toggles and the settings sheet opens and closes`() {
+        val shown = loaded.reduce(MangaReaderEvent.ActionRequested(ReaderAction.TOGGLE_MENU))
+        val sheet = shown.reduce(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = true))
+
+        assertTrue(shown.isMenuVisible)
+        assertFalse(shown.reduce(MangaReaderEvent.MenuVisibilityChanged(isVisible = false)).isMenuVisible)
+        assertTrue(sheet.isSettingsSheetVisible)
+        assertFalse(
+            sheet.reduce(MangaReaderEvent.SettingsSheetVisibilityChanged(isVisible = false)).isSettingsSheetVisible,
+        )
+    }
+
+    @Test
+    fun `series choices change only their own bits of the viewer flags`() {
+        val settings = MangaReaderSettings(defaultReadingMode = ReadingMode.LEFT_TO_RIGHT.flagValue)
+        val opened = loaded.reduce(MangaReaderEvent.SettingsLoaded(settings = settings, viewerFlags = 0))
+        val webtoon = opened.reduce(MangaReaderEvent.ReadingModeSelected(ReadingMode.WEBTOON))
+        val locked = webtoon.reduce(MangaReaderEvent.OrientationSelected(ReaderOrientation.LOCKED_LANDSCAPE))
+        val reset = locked.reduce(MangaReaderEvent.ReadingModeSelected(null))
+
+        assertEquals(ReadingMode.LEFT_TO_RIGHT, opened.readingMode)
+        assertEquals(ReaderOrientation.FREE, opened.orientation)
+        assertEquals(ReadingMode.WEBTOON, locked.readingMode)
+        assertEquals(ReaderOrientation.LOCKED_LANDSCAPE, locked.orientation)
+        assertEquals(ReadingMode.LEFT_TO_RIGHT, reset.readingMode)
+        assertEquals(ReaderOrientation.LOCKED_LANDSCAPE.flagValue, reset.viewerFlags)
     }
 }

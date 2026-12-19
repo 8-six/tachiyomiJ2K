@@ -77,4 +77,28 @@ class TrackingRepositoryTest {
                 assertNull(repository.getTrack(key, syncId = 2))
             }
         }
+
+    @Test
+    fun `the library's media ids are grouped by tracker, works outside the library left out`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val repository = TrackingRepository(database, dispatcher)
+                val other = WorkKey(sourceId = 1L, path = "/other")
+                val browsed = WorkKey(sourceId = 1L, path = "/browsed")
+                val record = TrackingRecord(syncId = 2, libraryId = 0L, mediaId = 20L)
+
+                database.libraryQueries.insertWorkRow(WorkSeed(path = key.path))
+                database.libraryQueries.insertWorkRow(WorkSeed(path = other.path))
+                database.libraryQueries.insertWorkRow(WorkSeed(path = browsed.path, isFavorite = false))
+                repository.saveTracking(key, record)
+                repository.saveTracking(key, record.copy(syncId = 11, mediaId = 5L))
+                repository.saveTracking(other, record.copy(mediaId = 21L))
+                repository.saveTracking(browsed, record.copy(mediaId = 99L))
+
+                assertEquals(mapOf(2 to setOf(20L, 21L), 11 to setOf(5L)), repository.libraryMediaIds())
+            }
+        }
 }

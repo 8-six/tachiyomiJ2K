@@ -1,0 +1,8 @@
+{
+  "status": "success",
+  "reason": "You are now logged in",
+  "context": {
+    "session_token": "fake-token",
+    "uid": 12345678901
+  }
+}

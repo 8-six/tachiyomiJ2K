@@ -1,0 +1,40 @@
+[
+  {
+    "id": 2,
+    "name": "Berserk",
+    "russian": "Берсерк",
+    "image": {
+      "original": "/system/mangas/original/2.jpg?1705000000",
+      "preview": "/system/mangas/preview/2.jpg?1705000000",
+      "x96": "/system/mangas/x96/2.jpg?1705000000",
+      "x48": "/system/mangas/x48/2.jpg?1705000000"
+    },
+    "url": "/mangas/2-berserk",
+    "kind": "manga",
+    "score": "9.47",
+    "status": "ongoing",
+    "volumes": 0,
+    "chapters": 0,
+    "aired_on": "1989-08-25",
+    "released_on": null
+  },
+  {
+    "id": 26117,
+    "name": "Berserk Official Guidebook",
+    "russian": "Берсерк: Официальный путеводитель",
+    "image": {
+      "original": "/system/mangas/original/26117.jpg?1705000000",
+      "preview": "/system/mangas/preview/26117.jpg?1705000000",
+      "x96": "/system/mangas/x96/26117.jpg?1705000000",
+      "x48": "/system/mangas/x48/26117.jpg?1705000000"
+    },
+    "url": "/mangas/26117-berserk-official-guidebook",
+    "kind": "one_shot",
+    "score": "7.36",
+    "status": "released",
+    "volumes": 1,
+    "chapters": 1,
+    "aired_on": null,
+    "released_on": "2016-12-21"
+  }
+]

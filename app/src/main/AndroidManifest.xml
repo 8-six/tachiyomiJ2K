@@ -17,6 +17,10 @@
     <!-- The extension update notification. Android 13 and later asks the user before it shows. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- A library update runs as a data sync foreground service so it is not stopped after ten minutes. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -39,7 +43,81 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- J2K's search entry points: the system and assistant search, shared text and its own action. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <action android:name="com.google.android.gms.actions.SEARCH_ACTION" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="eu.kanade.tachiyomi.SEARCH" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter android:label="@string/global_search_title">
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
+
+        <!-- The trackers' OAuth redirects, J2K's addresses, so logins registered for J2K keep working. -->
+        <activity
+            android:name=".ui.track.TrackLoginActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="tachiyomij2k" />
+                <data android:host="anilist-auth" />
+                <data android:host="myanimelist-auth" />
+                <data android:host="bangumi-auth" />
+                <data android:host="hikka-auth" />
+                <data android:host="mangabaka-auth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="shikimori-auth"
+                    android:scheme="tachiyomi" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <!-- ComicK's registered redirect, app.houri:/comick-auth, has no host. -->
+                <data
+                    android:pathPrefix="/comick-auth"
+                    android:scheme="app.houri"
+                    tools:ignore="AppLinkUrlError" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shares files the app writes under the cache, such as the crash log of Settings > Advanced. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_provider_paths" />
+        </provider>
 
         <!-- WorkManager starts from App.workManagerConfiguration, which supplies the update worker factory. -->
         <provider
@@ -51,6 +129,36 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 tools:node="remove" />
         </provider>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <receiver
+            android:name=".data.library.update.LibraryUpdateCancelReceiver"
+            android:exported="false" />
+
+        <!-- The installer's result comes as an explicit intent; the system sends MY_PACKAGE_REPLACED to it too. -->
+        <receiver
+            android:name=".data.updater.AppUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".appwidget.UpdatesGridGlanceReceiver"
+            android:exported="true"
+            android:label="@string/updates">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/updates_grid_glance_widget_info" />
+        </receiver>
 
         <profileable android:shell="true" />
     </application>

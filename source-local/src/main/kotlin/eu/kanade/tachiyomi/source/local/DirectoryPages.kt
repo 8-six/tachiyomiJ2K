@@ -2,19 +2,16 @@
 
 package eu.kanade.tachiyomi.source.local
 
-import java.io.File
-import java.io.FileInputStream
-import java.io.IOException
 import java.io.InputStream
 
 internal class DirectoryPages(
-    directory: File,
+    directory: LocalFile,
 ) : ChapterPages {
-    private val children: List<File> by lazy { directory.listInside() }
+    private val children: List<LocalFile> by lazy { directory.children() }
 
     override val names: List<String> by lazy {
         val images =
-            children.filter { child -> !child.isDirectory && ImageFiles.isImage(child.name) { FileInputStream(child) } }
+            children.filter { child -> !child.isDirectory && ImageFiles.isImage(child.name) { child.openStream() } }
 
         images.map { it.name }.sortedWith(NaturalIgnoreCase)
     }
@@ -26,13 +23,6 @@ internal class DirectoryPages(
 
     override fun close() = Unit
 
-    private fun openChild(matches: (File) -> Boolean): InputStream? {
-        val child = children.firstOrNull { it.isFile && matches(it) }
-
-        return try {
-            child?.let { FileInputStream(it) }
-        } catch (_: IOException) {
-            null
-        }
-    }
+    private fun openChild(matches: (LocalFile) -> Boolean): InputStream? =
+        children.firstOrNull { !it.isDirectory && matches(it) }?.openStream()
 }

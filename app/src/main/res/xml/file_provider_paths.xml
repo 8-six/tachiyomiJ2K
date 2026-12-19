@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only the logs folder and the last shared reader page, so no other cached file can be shared by URI. -->
+    <cache-path
+        name="logs"
+        path="logs/" />
+    <cache-path
+        name="shared_image"
+        path="shared_image/" />
+</paths>

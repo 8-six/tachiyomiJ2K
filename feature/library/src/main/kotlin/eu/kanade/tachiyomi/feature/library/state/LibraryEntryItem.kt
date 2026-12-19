@@ -18,6 +18,7 @@ data class LibraryEntryItem(
     val artist: String? = null,
     val coverUrl: String? = null,
     val hasCustomCover: Boolean = false,
+    val customCoverRevision: Long = 0L,
     val category: LibraryCategory? = null,
     val categoryPosition: Int? = null,
     val position: Int = 0,

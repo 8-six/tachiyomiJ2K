@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "id": "98765432",
+      "type": "libraryEntries",
+      "attributes": {
+        "status": "rewatching",
+        "progress": 3,
+        "private": false,
+        "startedAt": null,
+        "finishedAt": null,
+        "ratingTwenty": null
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "70681",
+      "type": "manga",
+      "attributes": { "canonicalTitle": "The Extra's Academy Survival Guide", "chapterCount": null }
+    }
+  ]
+}

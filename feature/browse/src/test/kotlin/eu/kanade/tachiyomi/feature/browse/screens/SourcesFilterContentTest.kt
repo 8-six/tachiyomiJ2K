@@ -1,0 +1,158 @@
+package eu.kanade.tachiyomi.feature.browse.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.domain.browse.BrowseSource
+import eu.kanade.tachiyomi.domain.browse.SourcesFilterGroup
+import eu.kanade.tachiyomi.domain.browse.SourcesFilterRow
+import eu.kanade.tachiyomi.domain.browse.SourcesSort
+import eu.kanade.tachiyomi.feature.browse.components.SOURCES_FILTER_MORE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCES_FILTER_SORT_TAG
+import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterEvent
+import eu.kanade.tachiyomi.feature.browse.state.SourcesFilterUiState
+import eu.kanade.tachiyomi.feature.browse.state.SourcesToggleNotice
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class SourcesFilterContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val mangaDex = BrowseSource(id = 1L, name = "MangaDex", language = "en")
+    private val bato = BrowseSource(id = 2L, name = "Bato", language = "en")
+
+    private val loaded =
+        SourcesFilterUiState(
+            isLoading = false,
+            groups =
+                listOf(
+                    SourcesFilterGroup(
+                        language = "en",
+                        isEnabled = true,
+                        isAllChecked = false,
+                        isAllVisible = true,
+                        rows =
+                            listOf(
+                                SourcesFilterRow(source = bato, isChecked = false),
+                                SourcesFilterRow(source = mangaDex, isChecked = true),
+                            ),
+                    ),
+                    SourcesFilterGroup(
+                        language = "es",
+                        isEnabled = false,
+                        isAllChecked = true,
+                        isAllVisible = true,
+                        rows = emptyList(),
+                    ),
+                ),
+        )
+
+    @Test
+    fun `languages show their switch and enabled languages their sources`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("English").assertIsOn()
+        composeRule.onNodeWithText("Spanish").assertIsOff()
+        composeRule.onNodeWithText("All sources").assertIsOff()
+        composeRule.onNodeWithText("Bato").assertIsOff()
+        composeRule.onNodeWithText("MangaDex").assertIsOn()
+    }
+
+    @Test
+    fun `the switches and checkboxes send their toggles`() {
+        val events = mutableListOf<SourcesFilterEvent>()
+
+        show(loaded, onEvent = { events += it })
+
+        composeRule.onNodeWithText("Spanish").performClick()
+        composeRule.onNodeWithText("All sources").performClick()
+        composeRule.onNodeWithText("MangaDex").performClick()
+
+        assertEquals(
+            listOf(
+                SourcesFilterEvent.LanguageToggled(language = "es", isEnabled = true),
+                SourcesFilterEvent.LanguageSourcesToggled(language = "en", isChecked = true),
+                SourcesFilterEvent.SourceToggled(sourceId = mangaDex.id, isChecked = false),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `the menus sort and disable all`() {
+        val events = mutableListOf<SourcesFilterEvent>()
+
+        show(loaded, onEvent = { events += it })
+
+        composeRule.onNodeWithTag(SOURCES_FILTER_SORT_TAG).performClick()
+        composeRule.onNodeWithText("Enabled").performClick()
+        composeRule.onNodeWithTag(SOURCES_FILTER_MORE_TAG).performClick()
+        composeRule.onNodeWithText("Disable all").performClick()
+
+        assertEquals(
+            listOf(
+                SourcesFilterEvent.SortSelected(SourcesSort.ENABLED),
+                SourcesFilterEvent.AllToggled(isEnabled = false),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `a notice shows its count once`() {
+        val events = mutableListOf<SourcesFilterEvent>()
+
+        show(loaded.copy(notice = SourcesToggleNotice(isEnabled = false, count = 2)), onEvent = { events += it })
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Disabled 2 sources").assertIsDisplayed()
+        assertEquals(listOf(SourcesFilterEvent.NoticeShown), events)
+    }
+
+    @Test
+    fun `the back button leaves the screen`() {
+        var isBack = false
+
+        show(loaded, onBack = { isBack = true })
+
+        composeRule.onNodeWithTag(SOURCES_FILTER_SCREEN_TAG).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertTrue(isBack)
+    }
+
+    @Test
+    fun `no sources shows the empty state`() {
+        show(SourcesFilterUiState(isLoading = false))
+
+        composeRule.onNodeWithText("No sources").assertIsDisplayed()
+    }
+
+    private fun show(
+        state: SourcesFilterUiState,
+        onEvent: (SourcesFilterEvent) -> Unit = {},
+        onBack: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SourcesFilterContent(state = state, onEvent = onEvent, onBack = onBack)
+            }
+        }
+    }
+}

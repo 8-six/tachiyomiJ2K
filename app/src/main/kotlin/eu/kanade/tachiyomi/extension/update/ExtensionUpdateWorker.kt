@@ -43,6 +43,7 @@ class ExtensionUpdateWorker(
 
     companion object {
         const val WORK_NAME = "extension_update_check"
+        const val UNMETERED_WORK_NAME = "extension_update_check_unmetered"
         const val MAX_RETRIES = 3
     }
 }

@@ -1,52 +1,234 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
+import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_SECTION_GROUPS
+import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsSearchEntry
+import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
+import eu.kanade.tachiyomi.feature.settings.state.search
+import eu.kanade.tachiyomi.feature.settings.state.settingsSearchIndex
 
+/**
+ * J2K's main settings page: the sections in groups, and a search over every section and row. A hit opens its
+ * section with the row's key, so the section can scroll to the row and flash it.
+ */
 @Composable
 fun SettingsMainContent(
-    onSectionSelect: (SettingsSection) -> Unit,
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    onSectionSelect: (SettingsSection, String?) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    BackHandler(enabled = state.isSearchOpen) { onEvent(SettingsEvent.SearchClosed) }
+
     Scaffold(
         modifier = modifier,
-        topBar = { SettingsTopBar(titleRes = R.string.settings, onBack = onBack) },
+        topBar = {
+            if (state.isSearchOpen) {
+                SettingsSearchBar(query = state.searchQuery, onEvent = onEvent)
+            } else {
+                SettingsMainTopBar(onSearch = { onEvent(SettingsEvent.SearchOpened) }, onBack = onBack)
+            }
+        },
     ) { padding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-        ) {
-            SettingsSectionRow(
-                titleRes = R.string.settings_general,
-                summaryRes = R.string.settings_general_summary,
-                onClick = { onSectionSelect(SettingsSection.GENERAL) },
+        val contentModifier = Modifier.fillMaxSize().padding(padding)
+
+        if (state.isSearchOpen) {
+            SettingsSearchResults(
+                query = state.searchQuery,
+                onOpen = { entry -> onSectionSelect(entry.section, entry.key) },
+                modifier = contentModifier,
             )
-            SettingsSectionRow(
-                titleRes = R.string.settings_appearance,
-                summaryRes = R.string.settings_appearance_summary,
-                onClick = { onSectionSelect(SettingsSection.APPEARANCE) },
+        } else {
+            SettingsSectionList(
+                isIconsVisible = state.isSettingsIconsVisible,
+                onSectionSelect = { section -> onSectionSelect(section, null) },
+                modifier = contentModifier,
             )
-            SettingsSectionRow(
-                titleRes = R.string.settings_advanced,
-                summaryRes = R.string.settings_advanced_summary,
-                onClick = { onSectionSelect(SettingsSection.ADVANCED) },
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsMainTopBar(
+    onSearch: () -> Unit,
+    onBack: () -> Unit,
+) {
+    TopAppBar(
+        title = { Text(text = stringResource(R.string.settings)) },
+        navigationIcon = { SettingsBackButton(onBack = onBack) },
+        actions = {
+            IconButton(onClick = onSearch, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+                Icon(imageVector = Icons.Default.Search, contentDescription = stringResource(R.string.search))
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SettingsSearchBar(
+    query: String,
+    onEvent: (SettingsEvent) -> Unit,
+) {
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(focusRequester) {
+        // The field can take focus only once it is laid out.
+        withFrameNanos {}
+        focusRequester.requestFocus()
+    }
+
+    TopAppBar(
+        title = {
+            TextField(
+                value = query,
+                onValueChange = { onEvent(SettingsEvent.SearchQueryChanged(it)) },
+                placeholder = { Text(text = stringResource(R.string.search_settings)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                colors =
+                    TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
+        },
+        navigationIcon = { SettingsBackButton(onBack = { onEvent(SettingsEvent.SearchClosed) }) },
+        actions = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onEvent(SettingsEvent.SearchQueryChanged("")) }) {
+                    Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.clear))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun SettingsSearchResults(
+    query: String,
+    onOpen: (SettingsSearchEntry) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val configuration = LocalConfiguration.current
+    val resources = LocalResources.current
+    val index = remember(configuration, resources) { settingsSearchIndex(resources) }
+    val results = remember(index, query) { index.search(query) }
+
+    if (query.isNotBlank() && results.isEmpty()) {
+        Text(
+            text = stringResource(R.string.no_results_found),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier.padding(LocalTachiSpacing.current.large),
+        )
+
+        return
+    }
+
+    LazyColumn(modifier = modifier) {
+        items(items = results, key = { entry -> "${entry.section}/${entry.key.orEmpty()}" }) { entry ->
+            ListItem(
+                supportingContent = {
+                    Column {
+                        if (entry.summary.isNotBlank()) {
+                            Text(text = entry.summary)
+                        }
+
+                        Text(
+                            text = entry.breadcrumb,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = TachiTokens.TouchTarget)
+                        .clickable(role = Role.Button) { onOpen(entry) },
+            ) {
+                Text(text = entry.title)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSectionList(
+    isIconsVisible: Boolean,
+    onSectionSelect: (SettingsSection) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalTachiSpacing.current
+
+    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+        SETTINGS_SECTION_GROUPS.forEachIndexed { index, group ->
+            if (index > 0) {
+                Spacer(modifier = Modifier.height(spacing.medium))
+            }
+
+            group.forEach { entry ->
+                SettingsSectionRow(
+                    titleRes = entry.titleRes,
+                    summaryRes = entry.summaryRes,
+                    iconRes = entry.iconRes.takeIf { isIconsVisible },
+                    onClick = { onSectionSelect(entry.section) },
+                )
+            }
         }
     }
 }
@@ -55,6 +237,6 @@ fun SettingsMainContent(
 @Composable
 private fun SettingsMainContentPreview() {
     TachiTheme(dynamicColor = false) {
-        SettingsMainContent(onSectionSelect = {}, onBack = {})
+        SettingsMainContent(state = SettingsUiState(), onEvent = {}, onSectionSelect = { _, _ -> }, onBack = {})
     }
 }

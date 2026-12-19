@@ -2,23 +2,20 @@ package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -41,6 +38,7 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictKind
 import eu.kanade.tachiyomi.feature.migration.state.MigrationConflictRow
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
+import eu.kanade.tachiyomi.feature.migration.state.MigrationOptionsEvent
 import eu.kanade.tachiyomi.feature.migration.state.MigrationPlanSummary
 import eu.kanade.tachiyomi.feature.migration.state.MigrationUiState
 import eu.kanade.tachiyomi.feature.migration.state.MigrationViewModel
@@ -74,6 +72,8 @@ fun MigrationContent(
     ) { padding ->
         MigrationBody(state = state, onEvent = onEvent, onDone = onDone, contentPadding = padding)
     }
+
+    MigrationConfirmation(state = state, onEvent = onEvent)
 }
 
 @Composable
@@ -130,6 +130,13 @@ private fun MigrationForm(
     ) {
         item(key = "source_heading") { SectionTitle(stringResource(R.string.migration_source_heading)) }
         item(key = "source") { ListItem { Text(state.sourceTitle) } }
+        item(key = "flags") {
+            MigrationFlagChips(
+                flags = state.options.values.flags,
+                onToggle = { flag -> onEvent(MigrationEvent.Options(MigrationOptionsEvent.FlagToggled(flag))) },
+            )
+        }
+
         item(key = "destination_heading") {
             SectionTitle(stringResource(R.string.migration_destination_heading))
         }
@@ -151,27 +158,9 @@ private fun MigrationForm(
             }
         }
 
-        item(key = "online_heading") { SectionTitle(stringResource(R.string.migration_online_heading)) }
-        item(key = "online") { OnlineDestinations(state = state, onEvent = onEvent) }
+        onlineItems(state = state, onEvent = onEvent)
 
-        item(key = "mode_heading") { SectionTitle(stringResource(R.string.migration_mode_heading)) }
-        item(key = "mode_move") {
-            ModeItem(
-                mode = MigrationMode.MOVE,
-                selected = state.mode == MigrationMode.MOVE,
-                enabled = !state.isApplying,
-                onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.MOVE)) },
-            )
-        }
-
-        item(key = "mode_copy") {
-            ModeItem(
-                mode = MigrationMode.COPY,
-                selected = state.mode == MigrationMode.COPY,
-                enabled = !state.isApplying,
-                onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.COPY)) },
-            )
-        }
+        modeItems(state = state, onEvent = onEvent)
 
         if (state.selectedDestination == null) {
             item(key = "destination_hint") {
@@ -186,6 +175,30 @@ private fun MigrationForm(
     }
 }
 
+private fun LazyListScope.modeItems(
+    state: MigrationUiState,
+    onEvent: (MigrationEvent) -> Unit,
+) {
+    item(key = "mode_heading") { SectionTitle(stringResource(R.string.migration_mode_heading)) }
+    item(key = "mode_move") {
+        ModeItem(
+            mode = MigrationMode.MOVE,
+            selected = state.mode == MigrationMode.MOVE,
+            enabled = !state.isApplying,
+            onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.MOVE)) },
+        )
+    }
+
+    item(key = "mode_copy") {
+        ModeItem(
+            mode = MigrationMode.COPY,
+            selected = state.mode == MigrationMode.COPY,
+            enabled = !state.isApplying,
+            onClick = { onEvent(MigrationEvent.ModeSelected(MigrationMode.COPY)) },
+        )
+    }
+}
+
 @Composable
 internal fun SectionTitle(
     text: String,
@@ -195,67 +208,7 @@ internal fun SectionTitle(
 }
 
 @Composable
-private fun OnlineDestinations(
-    state: MigrationUiState,
-    onEvent: (MigrationEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        when {
-            state.isSearchingOnline -> {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                Text(
-                    text = stringResource(R.string.migration_online_searching),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-
-            state.hasOnlineSearchFailed -> {
-                Text(
-                    text = stringResource(R.string.migration_online_failed),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-
-                TextButton(onClick = { onEvent(MigrationEvent.OnlineSearchRequested) }) {
-                    Text(stringResource(R.string.migration_online_retry))
-                }
-            }
-
-            state.onlineCandidates.isEmpty() -> {
-                Text(
-                    text = stringResource(R.string.migration_online_no_candidates),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-
-            else -> {
-                for (row in state.onlineCandidates) {
-                    CandidateItem(
-                        row = row,
-                        selected = state.selectedDestination == row.key,
-                        onClick = { onEvent(MigrationEvent.DestinationSelected(row.key)) },
-                    )
-                }
-            }
-        }
-
-        if (state.onlineFailedSources > 0) {
-            Text(
-                text =
-                    pluralCount(
-                        id = R.plurals.migration_online_failed_sources,
-                        count = state.onlineFailedSources,
-                    ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun CandidateItem(
+internal fun CandidateItem(
     row: MigrationCandidateRow,
     selected: Boolean,
     onClick: () -> Unit,

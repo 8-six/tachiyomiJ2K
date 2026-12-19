@@ -1,0 +1,325 @@
+{
+  "status": 200,
+  "pagination": {
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "page": 1,
+    "limit": 50
+  },
+  "data": [
+    {
+      "id": 377,
+      "state": "active",
+      "merged_with": null,
+      "canonical_url": "https://mangabaka.org/manga/377/ONE-PIECE",
+      "title": "ONE PIECE",
+      "native_title": "ONE PIECE",
+      "romanized_title": "ONE PIECE",
+      "cover": {
+        "raw": {
+          "url": "https://images.mangabaka.dev/2/6/9/e/3/1/2/0/7564/4ec7/a186/49b86d0adff9",
+          "size": 1207027,
+          "height": 2700,
+          "width": 1800,
+          "format": "jpeg"
+        },
+        "x150": {
+          "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x150@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5",
+          "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x150@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5"
+        },
+        "x250": {
+          "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x250@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5",
+          "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x250@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5"
+        },
+        "x350": {
+          "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x350@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5",
+          "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x350@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8yLzYvOS9lLzMvMS8yLzAvNzU2NC80ZWM3L2ExODYvNDliODZkMGFkZmY5"
+        }
+      },
+      "authors": [
+        "Eiichirou Oda"
+      ],
+      "artists": [
+        "Eiichirou Oda"
+      ],
+      "description": "As a child, Monkey D. Luffy was inspired to become a pirate by listening to the tales of the buccaneer “Red-Haired” Shanks. But his life changed when Luffy accidentally ate the Gum-Gum Devil Fruit and gained the power to stretch like rubber…at the cost of never being able to swim again! Years later, still vowing to become the king of the pirates, Luffy sets out on his adventure…one guy alone in a rowboat, in search of the legendary “One Piece,” said to be the greatest treasure in the world…\n\n*Source: VIZ Media, Vol. 1* ",
+      "year": 1997,
+      "published": {
+        "start_date": "1997-07-22",
+        "end_date": null,
+        "start_date_is_estimated": false,
+        "end_date_is_estimated": null
+      },
+      "status": "releasing",
+      "is_licensed": true,
+      "content_rating": "safe",
+      "type": "manga",
+      "original_language": "ja",
+      "rating": 89.4612857142857,
+      "final_volume": "115",
+      "total_chapters": "1196",
+      "titles": [
+        {
+          "language": "ko",
+          "traits": [
+            "official"
+          ],
+          "title": "원피스",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ms",
+          "traits": [],
+          "title": "Budak Getah",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "vi",
+          "traits": [],
+          "title": "Đảo Hải Tặc",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ca",
+          "traits": [
+            "official"
+          ],
+          "title": "One Piece",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ja-Latn",
+          "traits": [
+            "native"
+          ],
+          "title": "ONE PIECE",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "pt-br",
+          "traits": [
+            "official"
+          ],
+          "title": "ONE PIECE",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "es-la",
+          "traits": [
+            "official"
+          ],
+          "title": "ONE PIECE",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "en",
+          "traits": [
+            "official"
+          ],
+          "title": "ONE PIECE",
+          "note": null,
+          "is_primary": true
+        }
+      ],
+      "genres": [
+        "action",
+        "adventure",
+        "comedy",
+        "fantasy",
+        "drama",
+        "shounen"
+      ],
+      "last_updated_at": "2026-10-22T19:40:07.956Z"
+    },
+    {
+      "id": 1,
+      "state": "active",
+      "merged_with": null,
+      "canonical_url": "https://mangabaka.org/manhwa/1/DICE",
+      "title": "DICE",
+      "native_title": "다이스",
+      "romanized_title": "DICE",
+      "cover": {
+        "raw": {
+          "url": "https://images.mangabaka.dev/0/f/5/2/4/2/1/4/0904/4a7d/8373/608fb67c1b53",
+          "size": 536283,
+          "height": 838,
+          "width": 580,
+          "format": "jpeg"
+        },
+        "x150": {
+          "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x150@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz",
+          "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x150@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz"
+        },
+        "x350": {
+          "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x350@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz",
+          "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x350@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz"
+        }
+      },
+      "authors": [
+        "Hyun-Seok Yun"
+      ],
+      "artists": [
+        "Hyun-Seok Yun"
+      ],
+      "description": "Whether it's appearance, grades, or social life, Dongtae's at the bottom of the barrel. When popular transfer student Taebin gives him an opportunity to change all of that, Dongtae heads down a path to make things right. This is the world of DICE, where a single roll can change your fate. \n\n(Source: WEBTOON)",
+      "year": 2013,
+      "published": {
+        "start_date": "2013-05-18",
+        "end_date": "2021-07-17",
+        "start_date_is_estimated": false,
+        "end_date_is_estimated": false
+      },
+      "status": "completed",
+      "is_licensed": true,
+      "content_rating": "safe",
+      "type": "manhwa",
+      "original_language": "ko",
+      "rating": 70.4466666666667,
+      "final_volume": null,
+      "total_chapters": "388",
+      "titles": [
+        {
+          "language": "ko",
+          "traits": [
+            "native"
+          ],
+          "title": "다이스",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "es",
+          "traits": [],
+          "title": "DADO : El cubo que cambia todo",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "id",
+          "traits": [],
+          "title": "DADU: Sebuah Kubus yang Merubah Segalanya",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ko",
+          "traits": [
+            "native"
+          ],
+          "title": "다이스 (DICE)",
+          "note": null,
+          "is_primary": false
+        },
+        {
+          "language": "en",
+          "traits": [
+            "official"
+          ],
+          "title": "DICE",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ko-Latn",
+          "traits": [
+            "native"
+          ],
+          "title": "DICE",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "pt-br",
+          "traits": [],
+          "title": "DICE: O Cubo Que Muda Tudo",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "en",
+          "traits": [],
+          "title": "Dice: The Cube that Changes Everything",
+          "note": null,
+          "is_primary": false
+        },
+        {
+          "language": "ko-Latn",
+          "traits": [],
+          "title": "Dice (YUN Hyunseok)",
+          "note": null,
+          "is_primary": false
+        },
+        {
+          "language": "th",
+          "traits": [],
+          "title": "DICE ลูกเต๋าเปลี่ยน ชีวิต",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "zh-Hant",
+          "traits": [],
+          "title": "DICE-骰子",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "pl",
+          "traits": [],
+          "title": "Kostka: Sześcian który zmienia wszystko",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "vi",
+          "traits": [],
+          "title": "Xúc xắc",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ru",
+          "traits": [],
+          "title": "Кости",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ar",
+          "traits": [],
+          "title": "النرد: المكعب الذي يغير كل شيء",
+          "note": null,
+          "is_primary": true
+        },
+        {
+          "language": "ar",
+          "traits": [],
+          "title": "نرد: المكعب الذي يغير كل شيء",
+          "note": null,
+          "is_primary": false
+        }
+      ],
+      "genres": [
+        "action",
+        "drama",
+        "psychological",
+        "romance",
+        "supernatural",
+        "fantasy",
+        "school_life",
+        "shounen",
+        "slice_of_life"
+      ],
+      "last_updated_at": "2026-10-19T08:44:41.550Z"
+    }
+  ]
+}

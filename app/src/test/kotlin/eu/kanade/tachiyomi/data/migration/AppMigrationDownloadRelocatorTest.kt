@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.domain.migration.MigrationPlan
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -209,6 +210,7 @@ class AppMigrationDownloadRelocatorTest {
                     database = database,
                     sourceRegistry = registry,
                     downloadIndex = indexStore,
+                    localStrings = LocalSourceStrings(),
                     ioDispatcher = dispatcher,
                 )
             val relocator =

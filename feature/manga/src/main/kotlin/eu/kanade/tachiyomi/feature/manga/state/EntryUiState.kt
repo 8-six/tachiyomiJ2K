@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.domain.session.orderedChapters
 
 @Immutable
 data class EntryUiState(
@@ -10,28 +9,39 @@ data class EntryUiState(
     val isMissing: Boolean = false,
     val title: String = "",
     val kind: MediaKind = MediaKind.MANGA,
+    val isFavorite: Boolean = false,
+    val header: EntryHeader = EntryHeader(),
+    /** J2K opens the description folded; a tap unfolds it with every genre. */
+    val isDescriptionExpanded: Boolean = false,
+    /** The cover's main color, read once the cover loads; the screen takes its colors when the header asks. */
+    val coverAccent: Int? = null,
     val chapters: List<EntryChapterRow> = emptyList(),
+    val readingTarget: EntryReadingTarget? = null,
+    val listSettings: EntryListSettings = EntryListSettings(),
+    val scanlators: EntryScanlators = EntryScanlators(),
+    val isRefreshing: Boolean = false,
+    val categoryPick: EntryCategoryPick? = null,
+    val link: EntryLink? = null,
+    val message: EntryMessage? = null,
+    val edit: WorkEditState? = null,
+    /** What [chapters] were built from, kept so a download change rebuilds them. */
+    val source: EntrySource? = null,
+    val downloads: Map<String, EntryChapterDownload> = emptyMap(),
+    val selection: EntrySelection = EntrySelection(),
+    /** Set while the file creator is to open for an EPUB export. */
+    val epubRequest: EntryEpubRequest? = null,
+    val isExportingEpub: Boolean = false,
 )
 
-// The list shows the newest chapter first, the reverse of the reading order, as the J2K default sort does.
+@Suppress("CyclomaticComplexMethod") // One flat branch per event; each family has its own reducer.
 fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
     when (event) {
         is EntryEvent.Loaded -> {
-            copy(
-                isLoading = false,
-                isMissing = false,
-                title = event.entry.work.title,
-                kind = event.entry.work.kind,
-                chapters =
-                    orderedChapters(event.entry.chapters).asReversed().map { chapter ->
-                        EntryChapterRow(
-                            path = chapter.path,
-                            title = chapter.title,
-                            isRead = chapter.isRead,
-                            position = chapter.position.index,
-                        )
-                    },
-            )
+            copy(isLoading = false, isMissing = false, source = event.source).rebuilt()
+        }
+
+        is EntryEvent.DownloadsChanged -> {
+            copy(downloads = event.downloads).rebuilt()
         }
 
         EntryEvent.Missing -> {
@@ -41,4 +51,106 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
         EntryEvent.Resumed -> {
             this
         }
+
+        EntryEvent.RefreshStarted -> {
+            copy(isRefreshing = true)
+        }
+
+        is EntryEvent.RefreshFinished -> {
+            refreshFinished(event)
+        }
+
+        is EntryEvent.CategoryPickOpened -> {
+            copy(categoryPick = event.pick)
+        }
+
+        is EntryEvent.LinkReady -> {
+            copy(link = event.link)
+        }
+
+        is EntryEvent.MessageRaised -> {
+            copy(message = event.message)
+        }
+
+        EntryEvent.CategoryPickClosed -> {
+            copy(categoryPick = null)
+        }
+
+        EntryEvent.LinkHandled -> {
+            copy(link = null)
+        }
+
+        EntryEvent.MessageShown -> {
+            copy(message = null)
+        }
+
+        is EntryHeaderEvent -> {
+            reduceHeader(event)
+        }
+
+        is EntrySelectionEvent -> {
+            reduceSelection(event)
+        }
     }
+
+private fun EntryUiState.refreshFinished(event: EntryEvent.RefreshFinished): EntryUiState =
+    copy(isRefreshing = false, message = event.message ?: message)
+
+private fun EntryUiState.reduceHeader(event: EntryHeaderEvent): EntryUiState =
+    when (event) {
+        EntryHeaderEvent.DescriptionToggled -> copy(isDescriptionExpanded = !isDescriptionExpanded)
+        is EntryHeaderEvent.CoverAccentRead -> copy(coverAccent = event.accent)
+    }
+
+/**
+ * The kind J2K's "Read as" menu entry offers: the other kind, for a Local EPUB work only. Local EPUBs can be read as
+ * a book or as a comic; a merge keeps one kind, and the data layer refuses it.
+ */
+val EntryUiState.readAsTarget: MediaKind?
+    get() =
+        when {
+            !header.isLocalEpub -> null
+            kind == MediaKind.NOVEL -> MediaKind.MANGA
+            else -> MediaKind.NOVEL
+        }
+
+/** "Export as EPUB" shows for a novel with a downloaded chapter, while no export runs. */
+val EntryUiState.isEpubExportable: Boolean
+    get() =
+        kind == MediaKind.NOVEL &&
+            !isExportingEpub &&
+            chapters.any { row -> row.download?.status == EntryDownloadStatus.DOWNLOADED }
+
+/** The selection bar's "Export as EPUB": for a novel with a downloaded pick, while no export runs. */
+val EntryUiState.isSelectionEpubExportable: Boolean
+    get() =
+        kind == MediaKind.NOVEL &&
+            !isExportingEpub &&
+            chapters.any { row ->
+                row.path in selection.paths && row.download?.status == EntryDownloadStatus.DOWNLOADED
+            }
+
+/** The chapters the list skips over, for the count under the header. */
+val EntryUiState.missingChapters: Int
+    get() = chapters.sumOf { row -> row.missingBefore }
+
+/** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
+val EntryUiState.themeAccent: Int?
+    get() = coverAccent.takeIf { header.isCoverThemed }
+
+private fun EntryUiState.rebuilt(): EntryUiState {
+    val source = source ?: return this
+    val list = buildChapterList(source = source, downloads = downloads)
+
+    return copy(
+        title = source.title ?: source.entry.work.title,
+        kind = source.entry.work.kind,
+        isFavorite = source.entry.work.isFavorite,
+        header = source.header,
+        chapters = list.rows,
+        readingTarget = list.readingTarget,
+        listSettings = list.settings,
+        scanlators = list.scanlators,
+        selection = selection.within(list.rows),
+    )
+}

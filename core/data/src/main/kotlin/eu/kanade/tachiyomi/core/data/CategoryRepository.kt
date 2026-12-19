@@ -39,6 +39,27 @@ class CategoryRepository(
                 }
         }
 
+    /** The names of the categories [key] sits in, in category order; empty when the work is not stored. */
+    suspend fun getWorkCategoryNames(key: WorkKey): List<String> =
+        withContext(ioDispatcher) {
+            val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+            work
+                ?.let { row -> queries.categoriesByWork(row.id).executeAsList().map { category -> category.name } }
+                .orEmpty()
+        }
+
+    /** The ids of the categories [key] sits in; empty when the work is in none or is not stored. */
+    suspend fun getWorkCategoryIds(key: WorkKey): Set<Long> =
+        withContext(ioDispatcher) {
+            val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+            work
+                ?.let { row -> queries.categoriesByWork(row.id).executeAsList() }
+                .orEmpty()
+                .mapTo(mutableSetOf()) { category -> category.id }
+        }
+
     suspend fun getCategory(key: CategoryKey): CategoryRecord? =
         withContext(ioDispatcher) {
             queries

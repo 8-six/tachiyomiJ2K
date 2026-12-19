@@ -1,0 +1,149 @@
+package eu.kanade.tachiyomi.feature.extensions.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REPOS_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsMessage
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
+import eu.kanade.tachiyomi.feature.extensions.state.InstalledOrder
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class ExtensionsContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<ExtensionsEvent>()
+    private val opened = mutableListOf<String>()
+    private var reposOpened = 0
+    private var settingsOpened = 0
+
+    @Test
+    fun `groups, warnings and actions are shown`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithText("2 updates pending").assertIsDisplayed()
+        composeRule.onNodeWithText("Installed").assertIsDisplayed()
+        composeRule.onNodeWithText("Obsolete").assertIsDisplayed()
+        composeRule.onNodeWithText("Trust").assertIsDisplayed()
+        composeRule.onNodeWithText("Downloading").assertIsDisplayed()
+    }
+
+    @Test
+    fun `update all, trust, install and refresh send their events`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_UPDATE_ALL_TAG).performClick()
+        composeRule.onNodeWithText("Trust").performClick()
+        composeRule.onNodeWithContentDescription("Update").performClick()
+        composeRule.onNodeWithTag(EXTENSIONS_REFRESH_TAG).performClick()
+
+        assertEquals(ExtensionsEvent.UpdateAll, events[0])
+        assertTrue(events[1] is ExtensionsEvent.Trust)
+        assertTrue(events[2] is ExtensionsEvent.Install)
+        assertEquals(ExtensionsEvent.Refreshed, events[3])
+    }
+
+    @Test
+    fun `the sort menu picks an order`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_SORT_TAG).performClick()
+        composeRule.onNodeWithText("Recently installed").performClick()
+
+        assertEquals(listOf(ExtensionsEvent.OrderPicked(InstalledOrder.RECENTLY_INSTALLED)), events)
+    }
+
+    @Test
+    fun `a failed install offers retry`() {
+        val failed = EXTENSIONS_STATE.copy(steps = mapOf(WEBTOONS.id to InstallStep.ERROR))
+
+        show(failed)
+
+        composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).performScrollToNode(hasText("Retry"))
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(listOf(ExtensionsEvent.Install(WEBTOONS)), events)
+    }
+
+    @Test
+    fun `a message shows once and is marked shown`() {
+        show(EXTENSIONS_STATE.copy(message = ExtensionsMessage.RepositoriesFailed(count = 2)))
+
+        composeRule.onNodeWithText("2 repositories could not be read").assertIsDisplayed()
+        assertTrue(ExtensionsEvent.MessageShown in events)
+    }
+
+    @Test
+    fun `an installed row opens its details and an available one does not`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithText("Bato.to").performClick()
+        composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).performScrollToNode(hasText("Webtoons"))
+        composeRule.onNodeWithText("Webtoons").performClick()
+
+        assertEquals(listOf(BATO.id), opened)
+    }
+
+    @Test
+    fun `an empty list says so`() {
+        show(ExtensionsUiState(isLoading = false))
+
+        composeRule.onNodeWithText("No extensions found").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the stores action opens the repositories`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_REPOS_TAG).performClick()
+
+        assertEquals(1, reposOpened)
+    }
+
+    @Test
+    fun `the settings action opens the extension settings`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_SETTINGS_TAG).performClick()
+
+        assertEquals(1, settingsOpened)
+    }
+
+    private fun show(state: ExtensionsUiState) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                ExtensionsContent(
+                    state = state,
+                    onEvent = { events += it },
+                    onBack = {},
+                    onExtensionClick = { id -> opened += id },
+                    onReposClick = { reposOpened++ },
+                    onSettingsClick = { settingsOpened++ },
+                )
+            }
+        }
+    }
+}

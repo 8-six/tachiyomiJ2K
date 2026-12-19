@@ -13,20 +13,6 @@ internal class DefaultNetworkPreferences(
             defaultValue = defaults.defaultUserAgent,
         )
 
-    override fun flareSolverrEnabled(): Preference<Boolean> = store.getBoolean("flaresolverr_enabled", false)
-
-    override fun flareSolverrUrl(): Preference<String> =
-        store.getString(
-            key = "flaresolverr_url",
-            defaultValue = "http://localhost:8191",
-        )
-
-    override fun flareSolverrTimeout(): Preference<Int> =
-        store.getInt(
-            "flaresolverr_timeout",
-            PreferenceNumbers.FLARESOLVERR_TIMEOUT_SECONDS,
-        )
-
     override fun sourceCategories(): Preference<String> =
         store.getString(
             key = "source_categories",

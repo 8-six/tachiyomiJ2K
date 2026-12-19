@@ -45,3 +45,12 @@ fun statusesOf(
 /** Source id to the stub that a repository lists, for sources whose extension is not installed. */
 fun List<AvailableExtension>.sourceStubs(): Map<Long, AvailableSource> =
     newestPerPackage().flatMap { it.sources }.associateBy { it.id }
+
+/** The ids of the sources of installed extensions that no repository offers any more, J2K's orphaned sources. */
+fun obsoleteSourceIds(
+    installed: List<LoadedExtension>,
+    statuses: Map<String, ExtensionStatus>,
+): Set<Long> =
+    installed
+        .filter { extension -> statuses[extension.pkgName]?.isObsolete == true }
+        .flatMapTo(mutableSetOf()) { extension -> extension.sources.map { source -> source.id } }

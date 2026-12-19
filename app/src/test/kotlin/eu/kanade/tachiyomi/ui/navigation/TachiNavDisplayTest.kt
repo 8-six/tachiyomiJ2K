@@ -7,14 +7,39 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import eu.kanade.tachiyomi.R
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.globalSearchOpenTag
+import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.GLOBAL_SEARCH_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.LOCAL_FOLDERS_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.browse.screens.SOURCE_SETTINGS_SCREEN_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_MORE_TAG
+import eu.kanade.tachiyomi.feature.more.components.MORE_MENU_SETTINGS_TAG
+import eu.kanade.tachiyomi.ui.browse.TEST_BROWSE_SOURCE
+import eu.kanade.tachiyomi.ui.browse.TEST_CONFIGURABLE_SOURCE
+import eu.kanade.tachiyomi.ui.browse.TEST_SOURCE_SETTING
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.MainEvent
 import eu.kanade.tachiyomi.ui.main.MainUiState
@@ -23,7 +48,6 @@ import eu.kanade.tachiyomi.ui.main.components.SIDE_NAV_TAG
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import eu.kanade.tachiyomi.ui.main.components.sideNavItemTag
 import eu.kanade.tachiyomi.ui.main.reduce
-import eu.kanade.tachiyomi.ui.main.screens.BROWSE_SETTINGS_TAG
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +55,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.feature.browse.R as BrowseR
 import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
 @RunWith(RobolectricTestRunner::class)
@@ -56,7 +81,7 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsNotSelected()
 
@@ -65,8 +90,8 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertDoesNotExist()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertDoesNotExist()
     }
 
     @Test
@@ -94,7 +119,10 @@ class TachiNavDisplayTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
@@ -111,13 +139,13 @@ class TachiNavDisplayTest {
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsNotSelected()
-            composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+            composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsNotSelected()
-            composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+            composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         }
     }
 
@@ -149,7 +177,10 @@ class TachiNavDisplayTest {
                 }
             }
 
-            composeRule.waitUntilAtLeastOneExists(hasText("Blue Period"), timeoutMillis = 5_000)
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription("Blue Period", substring = true),
+                timeoutMillis = 5_000,
+            )
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertIsSelected()
@@ -159,7 +190,10 @@ class TachiNavDisplayTest {
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.LIBRARY)).assertIsSelected()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.NOVELS)).assertDoesNotExist()
-            composeRule.onNodeWithText("Blue Period").assertExists()
+            composeRule.waitUntilAtLeastOneExists(
+                hasContentDescription(BLUE_PERIOD, substring = true),
+                timeoutMillis = 5_000,
+            )
         }
     }
 
@@ -186,11 +220,11 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
 
         composeRule.runOnIdle {
             composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -199,7 +233,7 @@ class TachiNavDisplayTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
     }
 
     @Test
@@ -225,7 +259,7 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
 
         composeRule.runOnIdle {
             composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -293,8 +327,8 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
+        composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
 
         composeRule.runOnIdle {
@@ -303,7 +337,7 @@ class TachiNavDisplayTest {
 
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
     }
 
@@ -331,7 +365,7 @@ class TachiNavDisplayTest {
         }
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
 
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
@@ -339,7 +373,7 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
-        composeRule.onNodeWithText(string(R.string.recents_placeholder)).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
     }
 
@@ -365,11 +399,11 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
 
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
 
@@ -379,7 +413,7 @@ class TachiNavDisplayTest {
 
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(string(R.string.browse_placeholder)).assertExists()
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertExists()
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
     }
@@ -406,7 +440,7 @@ class TachiNavDisplayTest {
             }
         }
 
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).performClick()
         composeRule.waitForIdle()
 
@@ -438,7 +472,7 @@ class TachiNavDisplayTest {
         }
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.openSettingsFromBrowse()
         composeRule.onNodeWithText(string(SettingsR.string.settings_general)).performClick()
         composeRule.waitForIdle()
 
@@ -446,5 +480,174 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.SETTINGS)).assertIsSelected()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
+    }
+
+    @Test
+    fun `the library overflow opens settings as J2K's menu does`() {
+        withDatabase { database ->
+            val settingsViewModel = testSettingsViewModel()
+            val graph = graphWithLibrary(database, settingsViewModel = { settingsViewModel })
+
+            composeRule.setContent {
+                var state by remember { mutableStateOf(MainUiState(startingTab = 0)) }
+
+                TachiTheme(dynamicColor = false) {
+                    TachiNavDisplay(
+                        graph = graph,
+                        state = state,
+                        onEvent = { event -> state = state.reduce(event) },
+                    )
+                }
+            }
+
+            composeRule.onNodeWithTag(LIBRARY_MORE_TAG).performClick()
+            composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).performClick()
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+            composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `opening a source and the sources filter from browse pushes their routes`() {
+        val graph = graphWithSources(listOf(TEST_BROWSE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.waitUntilAtLeastOneExists(hasText(TEST_BROWSE_SOURCE.name, substring = true), timeoutMillis = 5_000)
+        composeRule.onNodeWithText(TEST_BROWSE_SOURCE.name, substring = true).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SOURCE_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+
+        composeRule.onNodeWithContentDescription(string(BrowseR.string.browse_back)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithTag(BROWSE_FILTER_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SOURCES_FILTER_SCREEN_TAG).assertExists()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
+    }
+
+    @Test
+    fun `browse's search opens global search, and a source's title opens that source with the query`() {
+        val graph = graphWithSources(listOf(TEST_BROWSE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.waitUntilAtLeastOneExists(hasText(TEST_BROWSE_SOURCE.name, substring = true), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performTextInput("work")
+        composeRule.onNodeWithTag(BROWSE_SEARCH_TAG).performImeAction()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(GLOBAL_SEARCH_SCREEN_TAG).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+
+        composeRule.onNodeWithTag(globalSearchOpenTag(TEST_BROWSE_SOURCE.id)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SOURCE_SCREEN_TAG).assertExists()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(sourceEntryTag("/work")), timeoutMillis = 5_000)
+        composeRule.onNode(hasTestTag(SOURCE_SEARCH_TAG) and hasText("work")).assertExists()
+
+        composeRule.onNodeWithContentDescription(string(BrowseR.string.browse_back)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(GLOBAL_SEARCH_SCREEN_TAG).assertExists()
+    }
+
+    @Test
+    fun `settings from a browse row's long press menu push the source's settings`() {
+        val graph = graphWithSources(listOf(TEST_CONFIGURABLE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(TEST_CONFIGURABLE_SOURCE.name).performTouchInput { longClick() }
+        composeRule.onNodeWithTag(SOURCE_MENU_SETTINGS_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SOURCE_SETTINGS_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithText(TEST_SOURCE_SETTING.title).assertExists()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
+    }
+
+    @Test
+    fun `local folders from the browse overflow menu pushes its route`() {
+        val graph = graphWithSources(listOf(TEST_BROWSE_SOURCE))
+
+        composeRule.setContent {
+            var state by remember { mutableStateOf(MainUiState(startingTab = -3)) }
+
+            TachiTheme(dynamicColor = false) {
+                TachiNavDisplay(
+                    graph = graph,
+                    state = state,
+                    onEvent = { event -> state = state.reduce(event) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(BROWSE_LOCAL_FOLDERS_TAG).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(LOCAL_FOLDERS_SCREEN_TAG).assertExists()
+        composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
+
+        composeRule.runOnIdle {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
     }
 }

@@ -1,0 +1,185 @@
+{
+  "status": 200,
+  "data": {
+    "id": 1,
+    "state": "active",
+    "merged_with": null,
+    "canonical_url": "https://mangabaka.org/manhwa/1/DICE",
+    "title": "DICE",
+    "native_title": "다이스",
+    "romanized_title": "DICE",
+    "cover": {
+      "raw": {
+        "url": "https://images.mangabaka.dev/0/f/5/2/4/2/1/4/0904/4a7d/8373/608fb67c1b53",
+        "size": 536283,
+        "height": 838,
+        "width": 580,
+        "format": "jpeg"
+      },
+      "x150": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x150@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz",
+        "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x150@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz"
+      },
+      "x350": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x350@1/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz",
+        "x2": "https://cdn.mangabaka.dev/imgproxy/plain/x350@2/aHR0cHM6Ly9pbWFnZXMubWFuZ2FiYWthLmRldi8wL2YvNS8yLzQvMi8xLzQvMDkwNC80YTdkLzgzNzMvNjA4ZmI2N2MxYjUz"
+      }
+    },
+    "authors": [
+      "Hyun-Seok Yun"
+    ],
+    "artists": [
+      "Hyun-Seok Yun"
+    ],
+    "description": "Whether it's appearance, grades, or social life, Dongtae's at the bottom of the barrel. When popular transfer student Taebin gives him an opportunity to change all of that, Dongtae heads down a path to make things right. This is the world of DICE, where a single roll can change your fate. \n\n(Source: WEBTOON)",
+    "year": 2013,
+    "published": {
+      "start_date": "2013-05-18",
+      "end_date": "2021-07-17",
+      "start_date_is_estimated": false,
+      "end_date_is_estimated": false
+    },
+    "status": "completed",
+    "is_licensed": true,
+    "content_rating": "safe",
+    "type": "manhwa",
+    "original_language": "ko",
+    "rating": 70.4466666666667,
+    "final_volume": null,
+    "total_chapters": "388",
+    "titles": [
+      {
+        "language": "ko",
+        "traits": [
+          "native"
+        ],
+        "title": "다이스",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "es",
+        "traits": [],
+        "title": "DADO : El cubo que cambia todo",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "id",
+        "traits": [],
+        "title": "DADU: Sebuah Kubus yang Merubah Segalanya",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ko",
+        "traits": [
+          "native"
+        ],
+        "title": "다이스 (DICE)",
+        "note": null,
+        "is_primary": false
+      },
+      {
+        "language": "en",
+        "traits": [
+          "official"
+        ],
+        "title": "DICE",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ko-Latn",
+        "traits": [
+          "native"
+        ],
+        "title": "DICE",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "pt-br",
+        "traits": [],
+        "title": "DICE: O Cubo Que Muda Tudo",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "en",
+        "traits": [],
+        "title": "Dice: The Cube that Changes Everything",
+        "note": null,
+        "is_primary": false
+      },
+      {
+        "language": "ko-Latn",
+        "traits": [],
+        "title": "Dice (YUN Hyunseok)",
+        "note": null,
+        "is_primary": false
+      },
+      {
+        "language": "th",
+        "traits": [],
+        "title": "DICE ลูกเต๋าเปลี่ยน ชีวิต",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "zh-Hant",
+        "traits": [],
+        "title": "DICE-骰子",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "pl",
+        "traits": [],
+        "title": "Kostka: Sześcian który zmienia wszystko",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "vi",
+        "traits": [],
+        "title": "Xúc xắc",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ru",
+        "traits": [],
+        "title": "Кости",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ar",
+        "traits": [],
+        "title": "النرد: المكعب الذي يغير كل شيء",
+        "note": null,
+        "is_primary": true
+      },
+      {
+        "language": "ar",
+        "traits": [],
+        "title": "نرد: المكعب الذي يغير كل شيء",
+        "note": null,
+        "is_primary": false
+      }
+    ],
+    "genres": [
+      "action",
+      "drama",
+      "psychological",
+      "romance",
+      "supernatural",
+      "fantasy",
+      "school_life",
+      "shounen",
+      "slice_of_life"
+    ],
+    "last_updated_at": "2026-10-19T08:44:41.550Z"
+  }
+}

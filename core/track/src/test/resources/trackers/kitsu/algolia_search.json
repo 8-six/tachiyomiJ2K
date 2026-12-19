@@ -1,0 +1,59 @@
+{
+  "hits": [
+    {
+      "id": 55193,
+      "kind": "manga",
+      "canonicalTitle": "Solo Leveling",
+      "chapterCount": 201,
+      "subtype": "manhwa",
+      "synopsis": "Ten years ago, \"the Gate\" appeared and connected the real world with the realm of magic and monsters.",
+      "posterImage": {
+        "tiny": "https://media.kitsu.app/manga/55193/poster_image/tiny-1.jpeg",
+        "original": "https://media.kitsu.app/manga/55193/poster_image/original-1.jpg"
+      },
+      "startDate": 1520812800,
+      "endDate": 1640131200,
+      "objectID": "manga-55193",
+      "_highlightResult": {
+        "canonicalTitle": {
+          "value": "<em>Solo</em> <em>Leveling</em>",
+          "matchLevel": "full",
+          "fullyHighlighted": true,
+          "matchedWords": ["solo", "leveling"]
+        }
+      }
+    },
+    {
+      "id": 61241,
+      "kind": "manga",
+      "canonicalTitle": "Solo Leveling: Ragnarok",
+      "chapterCount": null,
+      "subtype": "manhwa",
+      "synopsis": null,
+      "posterImage": null,
+      "startDate": 1722556800,
+      "endDate": null,
+      "objectID": "manga-61241"
+    },
+    {
+      "id": 41023,
+      "kind": "manga",
+      "canonicalTitle": "Solo Leveling (Novel)",
+      "chapterCount": 270,
+      "subtype": "novel",
+      "synopsis": "The web novel the webtoon adapts.",
+      "posterImage": { "original": "https://media.kitsu.app/manga/41023/poster_image/original-2.jpg" },
+      "startDate": 1406851200,
+      "endDate": 1577750400,
+      "objectID": "manga-41023"
+    }
+  ],
+  "nbHits": 3,
+  "page": 0,
+  "nbPages": 1,
+  "hitsPerPage": 20,
+  "exhaustiveNbHits": true,
+  "query": "Solo Leveling",
+  "params": "query=Solo+Leveling",
+  "processingTimeMS": 1
+}

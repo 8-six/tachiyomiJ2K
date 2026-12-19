@@ -1,0 +1,29 @@
+{
+  "data": {
+    "Page": {
+      "mediaList": [
+        {
+          "id": 987654,
+          "status": "REPEATING",
+          "scoreRaw": 85,
+          "progress": 1093,
+          "private": true,
+          "startedAt": { "year": 2024, "month": 3, "day": 5 },
+          "completedAt": { "year": null, "month": null, "day": null },
+          "media": {
+            "id": 30013,
+            "title": { "userPreferred": "One Piece" },
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-tZVlfBCHbrNL.jpg"
+            },
+            "format": "MANGA",
+            "status": "RELEASING",
+            "chapters": 1100,
+            "description": "Gol D. Roger, a man referred to as the \"Pirate King,\" is set to be executed.",
+            "startDate": { "year": 1997, "month": 7, "day": 22 }
+          }
+        }
+      ]
+    }
+  }
+}

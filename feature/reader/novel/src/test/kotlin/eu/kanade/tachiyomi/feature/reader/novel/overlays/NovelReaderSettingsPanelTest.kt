@@ -1,0 +1,144 @@
+package eu.kanade.tachiyomi.feature.reader.novel.overlays
+
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelFont
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderTheme
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextAlign
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h2000dp-xhdpi")
+class NovelReaderSettingsPanelTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<NovelReaderEvent>()
+
+    private val changed: List<NovelReaderSettings>
+        get() = events.filterIsInstance<NovelReaderEvent.SettingsChanged>().map { it.settings }
+
+    @Test
+    fun aThemeSwatchChangesTheTheme() {
+        show()
+        composeRule.onNodeWithContentDescription("Sepia").performClick()
+
+        assertEquals(NovelReaderTheme.SEPIA, changed.single().theme)
+    }
+
+    @Test
+    fun theCustomThemeShowsItsColors() {
+        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM))
+        composeRule.onNodeWithText("Automatic").assertExists()
+        composeRule.onAllNodesWithContentDescription("Color 2")[0].performScrollTo().performClick()
+
+        assertEquals(NovelReaderTheme.CUSTOM, changed.single().theme)
+        assertTrue(changed.single().customBackground != NovelReaderSettings.DEFAULT_CUSTOM_BACKGROUND)
+    }
+
+    @Test
+    fun aReadingModeChipSelectsTheSeriesMode() {
+        show()
+        composeRule.onNodeWithText("Animate page turns").assertDoesNotExist()
+        composeRule.onNodeWithText("Paged").performClick()
+
+        assertEquals(listOf(NovelReaderEvent.ReadingModeSelected(NovelReadingMode.PAGED)), events)
+    }
+
+    @Test
+    fun thePageAnimationSwitchShowsInThePagedMode() {
+        show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
+        composeRule.onNodeWithText("Animate page turns").performClick()
+
+        assertEquals(false, changed.single().isPageAnimated)
+    }
+
+    @Test
+    fun fontAndAlignmentChange() {
+        show()
+        composeRule.onNodeWithText("Serif").performScrollTo().performClick()
+        composeRule.onNodeWithText("Justify").performScrollTo().performClick()
+
+        assertEquals(NovelFont.SERIF, changed[0].font)
+        assertEquals(NovelTextAlign.JUSTIFY, changed[1].alignment)
+    }
+
+    @Test
+    fun theTextSizeSliderStoresWholeSizes() {
+        show()
+        composeRule.onNodeWithText("18 sp").assertExists()
+        composeRule.onNodeWithContentDescription("Text size").performScrollTo().performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) { setProgress -> check(setProgress(24.4f)) }
+
+        assertEquals(24, changed.last().textSize)
+    }
+
+    @Test
+    fun novelReaderSettingsLight() {
+        show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun novelReaderSettingsDark() {
+        show(NovelReaderSettings(theme = NovelReaderTheme.CUSTOM), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h2000dp-xhdpi", fontScale = 1.3f)
+    fun novelReaderSettingsFontScale() {
+        show()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h2000dp-xhdpi")
+    fun novelReaderSettingsPortuguese() {
+        show(NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        settings: NovelReaderSettings = NovelReaderSettings(),
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                Surface {
+                    NovelReaderSettingsPanel(
+                        settings = settings,
+                        onEvent = { events += it },
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    )
+                }
+            }
+        }
+    }
+}

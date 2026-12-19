@@ -1,5 +1,5 @@
 ---
-name: Tachi Architecture
+name: tachi-architecture
 description: >-
   Sets the architecture rules for Tachi: layers, repositories, use cases, ViewModels, UI state,
   unidirectional data flow, Navigation 3, Metro dependency injection and lifecycle effects. Use
@@ -19,7 +19,8 @@ the strength of a rule:
 - **MAY**: the rule is optional.
 
 Source: [Android architecture recommendations](https://developer.android.com/topic/architecture/recommendations),
-adapted to Metro and Navigation 3, as of December 2026. `AGENTS.md` has the module map and naming table.
+adapted to Metro and Navigation 3, as of December 2026. `AGENTS.md` has the module map (detail in
+`docs/references/module-map.md`); `docs/rules/kotlin-style.md` has the naming table.
 
 ## Layers
 

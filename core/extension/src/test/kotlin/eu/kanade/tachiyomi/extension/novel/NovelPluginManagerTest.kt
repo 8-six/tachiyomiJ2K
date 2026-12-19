@@ -205,6 +205,70 @@ class NovelPluginManagerTest {
         }
 
     @Test
+    fun `a missing reader script of an installed plugin is fetched once`() =
+        runTest {
+            withContext(Dispatchers.Default) {
+                val server = startServer()
+                val script = "$('.ad').remove();"
+                val harness = Harness()
+
+                server.enqueue(MockResponse.Builder().body(script).build())
+
+                try {
+                    val entry = entry("demo").copy(customJS = server.url("/reader.js").toString())
+
+                    harness.store
+                        .save(entry = entry, meta = meta("demo"), code = pluginCode(id = "demo", version = "1.0.0"))
+                    harness.store
+                        .save(
+                            entry = entry("plain"),
+                            meta = meta("plain"),
+                            code = pluginCode(id = "plain", version = "1.0.0"),
+                        )
+                    harness.manager.reloadInstalled()
+
+                    assertNull(harness.store.readerScript("demo"))
+                    assertEquals(1, harness.manager.backfillReaderScripts())
+                    assertEquals(script, harness.store.readerScript("demo"))
+                    assertNull(harness.store.readerScript("plain"))
+                    assertEquals(0, harness.manager.backfillReaderScripts())
+                    assertEquals(1, server.requestCount)
+                } finally {
+                    withContext(NonCancellable) { harness.manager.close() }
+                }
+            }
+        }
+
+    @Test
+    fun `a failed reader script download is tolerated and tried again later`() =
+        runTest {
+            withContext(Dispatchers.Default) {
+                val server = startServer()
+                val harness = Harness()
+
+                server.enqueue(MockResponse.Builder().code(500).build())
+                server.enqueue(MockResponse.Builder().body("void 0;").build())
+
+                try {
+                    val entry = entry("demo").copy(customJS = server.url("/reader.js").toString())
+
+                    harness.store
+                        .save(entry = entry, meta = meta("demo"), code = pluginCode(id = "demo", version = "1.0.0"))
+                    harness.manager.reloadInstalled()
+
+                    assertEquals(0, harness.manager.backfillReaderScripts())
+                    assertNull(harness.store.readerScript("demo"))
+                    assertTrue(harness.registry.get(entry.sourceId) is NovelPluginSource)
+                    assertEquals(1, harness.manager.backfillReaderScripts())
+                    assertEquals("void 0;", harness.store.readerScript("demo"))
+                    assertEquals(2, server.requestCount)
+                } finally {
+                    withContext(NonCancellable) { harness.manager.close() }
+                }
+            }
+        }
+
+    @Test
     fun `a real recorded LNReader plugin is installed and serves a source`() =
         runTest {
             assumeTrue(NovelFixture.isAvailable("riwyat"), "Missing riwyat fixture")
@@ -290,6 +354,8 @@ class NovelPluginManagerTest {
         version = version,
         url = "https://repo.example/$id.js",
     )
+
+    private fun meta(id: String) = NovelPluginMeta(id = id, name = id, site = "https://$id.example/")
 
     private fun pluginCode(
         id: String,

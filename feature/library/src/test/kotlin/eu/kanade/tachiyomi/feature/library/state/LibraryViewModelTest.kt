@@ -2,10 +2,10 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
-import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
@@ -40,24 +40,18 @@ class LibraryViewModelTest {
                         preferences = fakePreferences(),
                         library = library,
                         categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                        editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
+                        downloads = FakeLibraryDownloads(),
+                        updates = FakeLibraryUpdateStarter(),
+                        links = { null },
+                        tracking = FakeTrackProgressSync(),
                         defaultDispatcher = dispatcher,
                     )
 
                 advanceUntilIdle()
 
-                assertEquals(
-                    listOf(
-                        LibraryRow(
-                            key = WorkKey(sourceId = 1L, path = "/a"),
-                            title = "A",
-                            kind = MediaKind.MANGA,
-                            readCount = 0,
-                            totalCount = 1,
-                        ),
-                    ),
-                    viewModel.state.value.rows,
-                )
+                assertEquals(listOf("A"), viewModel.state.value.titles())
                 assertFalse(viewModel.state.value.isLoading)
 
                 val secondWorkId = insertWork(database = database, sourceId = 2L, path = "/b", title = "B")
@@ -67,25 +61,7 @@ class LibraryViewModelTest {
                 viewModel.onEvent(LibraryEvent.Resumed)
                 advanceUntilIdle()
 
-                assertEquals(
-                    listOf(
-                        LibraryRow(
-                            key = WorkKey(sourceId = 1L, path = "/a"),
-                            title = "A",
-                            kind = MediaKind.MANGA,
-                            readCount = 0,
-                            totalCount = 1,
-                        ),
-                        LibraryRow(
-                            key = WorkKey(sourceId = 2L, path = "/b"),
-                            title = "B",
-                            kind = MediaKind.MANGA,
-                            readCount = 0,
-                            totalCount = 1,
-                        ),
-                    ),
-                    viewModel.state.value.rows,
-                )
+                assertEquals(listOf("A", "B"), viewModel.state.value.titles())
             }
         }
 
@@ -105,7 +81,12 @@ class LibraryViewModelTest {
                         preferences = fakePreferences(),
                         library = library,
                         categories = CategoryRepository(database = database, ioDispatcher = dispatcher),
+                        editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                         importer = unusedImporter,
+                        downloads = FakeLibraryDownloads(),
+                        updates = FakeLibraryUpdateStarter(),
+                        links = { null },
+                        tracking = FakeTrackProgressSync(),
                         defaultDispatcher = dispatcher,
                     )
 
@@ -115,7 +96,7 @@ class LibraryViewModelTest {
                 viewModel.onEvent(LibraryEvent.Resumed)
                 advanceUntilIdle()
 
-                assertEquals(emptyList<LibraryRow>(), viewModel.state.value.rows)
+                assertEquals(emptyList<String>(), viewModel.state.value.titles())
                 assertFalse(viewModel.state.value.isLoading)
             }
         }

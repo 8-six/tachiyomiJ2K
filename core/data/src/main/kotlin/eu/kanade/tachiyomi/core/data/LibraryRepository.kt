@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.data
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import eu.kanade.tachiyomi.core.database.Chapter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -141,9 +142,10 @@ class LibraryRepository(
     suspend fun restore(
         state: LibraryState,
         options: LibraryRestoreOptions = LibraryRestoreOptions(),
+        progress: RestoreProgressListener? = null,
     ): RestoreSummary =
         withContext(ioDispatcher) {
-            restoreWriter.restore(state, options)
+            restoreWriter.restore(state = state, options = options, progress = progress)
         }
 
     internal suspend fun restoreWithSearchMetadata(
@@ -511,9 +513,35 @@ class LibraryRepository(
         }
 
     /**
+     * J2K's "mark duplicate read chapter as read": the other unread chapters of the work that carry the same chapter
+     * number as [chapterPath], which another scanlator posted, become read.
+     */
+    suspend fun markDuplicatesRead(
+        key: WorkKey,
+        chapterPath: String,
+    ): List<String> =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+                val chapters = work?.let { queries.chapters(it.id).executeAsList() }.orEmpty()
+                val number = chapters.find { chapter -> chapter.path == chapterPath }?.chapter_number
+
+                if (work == null || number == null || number < 0.0) {
+                    emptyList()
+                } else {
+                    val duplicates = chapters.filter { chapter -> isDuplicate(chapter, chapterPath, number) }
+
+                    duplicates.forEach { chapter -> queries.markChapterRead(work.id, chapter) }
+                    duplicates.map { chapter -> chapter.path }
+                }
+            }
+        }
+
+    /**
      * Stores reading progress for one chapter. [previous] is what the session last knew was stored; if the chapter
      * was reset to unread after that snapshot, the stale write is ignored and the reset progress is returned.
      */
+
     suspend fun saveReaderProgress(
         key: WorkKey,
         progress: ProgressSnapshot,
@@ -546,11 +574,15 @@ class LibraryRepository(
     private fun LibraryEntry.withDisplayMetadata(rows: List<MetadataRow>): LibraryEntry {
         val positions = rows.mapNotNull { row -> row.categoryPosition() }.toMap()
         val hasCustomCover = rows.any { row -> row.has_cover != 0L }
+        val coverRevision = rows.maxOfOrNull { row -> row.cover_size } ?: 0L
         val categoryId = details.category?.id
 
         return copy(
             categoryPosition = categoryId?.let(positions::get),
-            details = details.copy(cover = details.cover.copy(hasCustomCover = hasCustomCover)),
+            details =
+                details.copy(
+                    cover = details.cover.copy(hasCustomCover = hasCustomCover, customCoverRevision = coverRevision),
+                ),
         )
     }
 }
@@ -599,6 +631,13 @@ private fun saveChapterProgress(
         path = chapter.path,
     )
 
+    val pagesLeft = progress.pagesLeft
+
+    // Only a save that moves the stored offset to this one also stores how much of the chapter is left.
+    if (pagesLeft != null && progress.position.index >= chapter.position) {
+        queries.savePagesLeft(pages_left = pagesLeft.toLong(), work_id = chapter.work_id, path = chapter.path)
+    }
+
     return merged
 }
 
@@ -625,3 +664,14 @@ private fun mapWork(
         kind = MediaKind.valueOf(kind),
         isFavorite = favorite,
     )
+
+private fun isDuplicate(
+    chapter: Chapter,
+    readPath: String,
+    number: Double,
+): Boolean = !chapter.read && chapter.path != readPath && chapter.chapter_number == number
+
+private fun LibraryQueries.markChapterRead(
+    workId: Long,
+    chapter: Chapter,
+) = saveProgress(position = chapter.position, read = true, work_id = workId, path = chapter.path)

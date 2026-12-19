@@ -2,9 +2,17 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import androidx.compose.ui.graphics.ImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
+import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
+import eu.kanade.tachiyomi.feature.reader.shared.lut.ReaderLut
 
 sealed interface MangaReaderEvent {
     data object Loading : MangaReaderEvent
+
+    data class SettingsLoaded(
+        val settings: MangaReaderSettings,
+        val viewerFlags: Int,
+    ) : MangaReaderEvent
 
     data class ChapterLoaded(
         val title: String,
@@ -13,11 +21,13 @@ sealed interface MangaReaderEvent {
         val page: Int,
         val hasPreviousChapter: Boolean,
         val hasNextChapter: Boolean,
+        val previousTransition: ChapterTransition? = null,
+        val nextTransition: ChapterTransition? = null,
     ) : MangaReaderEvent
 
-    data class PageLoaded(
-        val index: Int,
-        val bitmap: ImageBitmap,
+    /** The decoded pages kept for the shown page and its neighbors; every other page was released. */
+    data class PageImagesChanged(
+        val images: Map<Int, ImageBitmap>,
     ) : MangaReaderEvent
 
     data class LoadFailed(
@@ -26,15 +36,142 @@ sealed interface MangaReaderEvent {
 
     data class PageShown(
         val index: Int,
+    ) : MangaReaderViewerEvent
+
+    data class TransitionShown(
+        val side: TransitionSide,
+    ) : MangaReaderViewerEvent
+
+    /** The pages a long strip shows on screen, first and last included. */
+    data class VisiblePagesChanged(
+        val first: Int,
+        val last: Int,
     ) : MangaReaderEvent
 
     data class PagePrefetchRequested(
         val index: Int,
     ) : MangaReaderEvent
 
+    /** A tap at [x] and [y], fractions of the reader's width and height. */
+    data class Tapped(
+        val x: Float,
+        val y: Float,
+    ) : MangaReaderEvent
+
+    data class ActionRequested(
+        val action: ReaderAction,
+    ) : MangaReaderViewerEvent
+
+    /** The page slider moved to [page]. */
+    data class PageSelected(
+        val page: Int,
+    ) : MangaReaderViewerEvent
+
+    /** A long strip scrolled by [delta] pixels while the menu was shown. */
+    data class Scrolled(
+        val delta: Float,
+    ) : MangaReaderViewerEvent
+
+    data class MenuVisibilityChanged(
+        val isVisible: Boolean,
+    ) : MangaReaderViewerEvent
+
+    data class SettingsSheetVisibilityChanged(
+        val isVisible: Boolean,
+    ) : MangaReaderViewerEvent
+
+    /** Null returns the work to the default reading mode. */
+    data class ReadingModeSelected(
+        val mode: ReadingMode?,
+    ) : MangaReaderViewerEvent
+
+    /** Null returns the work to the default orientation. */
+    data class OrientationSelected(
+        val orientation: ReaderOrientation?,
+    ) : MangaReaderViewerEvent
+
     data object PauseRequested : MangaReaderEvent
+
+    /** A paged image setting changed in the reader sheet. */
+    data class ImageSettingChanged(
+        val change: ImageSettingChange,
+    ) : MangaReaderEvent
+
+    /** A brightness or colour setting changed in the reader sheet's filter section. */
+    data class ColorSettingChanged(
+        val change: ColorSettingChange,
+    ) : MangaReaderEvent
+
+    /** A document picked in the system file picker, to import as the colour LUT. */
+    data class LutFileChosen(
+        val uri: String,
+    ) : MangaReaderLutEvent
+
+    /** The saved colour LUT was read, or a chosen one was imported. */
+    data class LutLoaded(
+        val lut: ReaderLut,
+    ) : MangaReaderLutEvent
+
+    /** The chosen file is not a usable LUT; the previous LUT stays. */
+    data class LutImportFailed(
+        val problem: CubeLutProblem,
+    ) : MangaReaderLutEvent
+
+    /** Automatic page layout shows double pages only while the reader is wider than tall. */
+    data class LandscapeChanged(
+        val isLandscape: Boolean,
+    ) : MangaReaderEvent
+
+    /** An automation or page change flash setting changed in the reader sheet. */
+    data class AutomationSettingChanged(
+        val change: AutomationSettingChange,
+    ) : MangaReaderAutomationEvent
+
+    /** The toolbar's auto-scroll button: starts hands-free reading, or stops it while it runs. */
+    data object AutomationToggled : MangaReaderAutomationEvent
+
+    /** A touch, a key, a pause, the end of the reader or the configured duration stops hands-free reading. */
+    data object AutomationStopped : MangaReaderAutomationEvent
 
     data object PreviousChapterRequested : MangaReaderEvent
 
     data object NextChapterRequested : MangaReaderEvent
+
+    /** The Retry button of the full-screen error: loads the chapter again, or reopens the entry when that failed. */
+    data object RetryRequested : MangaReaderRetryEvent
+
+    /** The error's Open in WebView button: the failed load runs again once when the reader is shown again. */
+    data object WebViewOpened : MangaReaderRetryEvent
+
+    /** The reader is shown again, as when the user comes back from the WebView. */
+    data object Resumed : MangaReaderRetryEvent
+
+    /** A long press on a page, while the menu shows or `reader_long_tap` is on, opens the page actions. */
+    data class PageLongPressed(
+        val pages: LongPressedPages,
+    ) : MangaReaderPageEvent
+
+    data class PageActionChosen(
+        val action: PageAction,
+    ) : MangaReaderPageEvent
+
+    data object PageActionsDismissed : MangaReaderPageEvent
+
+    /** The user answered yes to using the page as the cover. */
+    data object CoverConfirmed : MangaReaderPageEvent
+
+    data object CoverPromptDismissed : MangaReaderPageEvent
+
+    data class PageActionFinished(
+        val message: PageActionMessage,
+    ) : MangaReaderPageEvent
+
+    data object PageActionMessageShown : MangaReaderPageEvent
+
+    data class PageShareReady(
+        val share: PageShare,
+    ) : MangaReaderPageEvent
+
+    /** The share sheet opened, or no app could take the page. */
+    data object PageShareHandled : MangaReaderPageEvent
 }

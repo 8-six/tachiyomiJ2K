@@ -2,4 +2,136 @@
 <resources>
     <!-- %1$d: current page number. %2$d: total pages. -->
     <string name="manga_reader_page">Page %1$d of %2$d</string>
+    <!-- %1$d: current page number. %2$d: total pages. -->
+    <string name="manga_reader_page_number">%1$s / %2$d</string>
+    <string name="manga_reader_back">Back</string>
+    <string name="manga_reader_page_slider">Page</string>
+    <string name="manga_reader_previous_chapter">Previous chapter</string>
+    <string name="manga_reader_next_chapter">Next chapter</string>
+    <string name="manga_reader_settings">Reader settings</string>
+    <string name="manga_reader_for_this_series">For this series</string>
+    <string name="manga_reader_reading_mode">Reading mode</string>
+    <string name="manga_reader_default">Default</string>
+    <string name="manga_reader_mode_left_to_right">Paged (left to right)</string>
+    <string name="manga_reader_mode_right_to_left">Paged (right to left)</string>
+    <string name="manga_reader_mode_vertical">Paged (vertical)</string>
+    <string name="manga_reader_mode_webtoon">Long strip</string>
+    <string name="manga_reader_mode_continuous_vertical">Long strip with gaps</string>
+    <string name="manga_reader_transition_previous">Previous:</string>
+    <string name="manga_reader_transition_current">Current:</string>
+    <string name="manga_reader_transition_finished">Finished:</string>
+    <string name="manga_reader_transition_next">Next:</string>
+    <string name="manga_reader_no_previous_chapter">There\'s no previous chapter</string>
+    <string name="manga_reader_no_next_chapter">There\'s no next chapter</string>
+    <!-- %d: chapters between the two chapters that the source lacks or a filter hides. -->
+    <plurals name="manga_reader_missing_chapters">
+        <item quantity="one">Skipping %d chapter, either the source is missing it or it has been filtered out</item>
+        <item quantity="other">Skipping %d chapters, either the source is missing them or they have been filtered out</item>
+    </plurals>
+    <string name="manga_reader_paged">Paged</string>
+    <string name="manga_reader_page_layout">Page layout</string>
+    <string name="manga_reader_layout_single">Single page</string>
+    <string name="manga_reader_layout_double">Double pages</string>
+    <string name="manga_reader_layout_automatic">Automatic (landscape)</string>
+    <string name="manga_reader_invert_double_pages">Invert double pages</string>
+    <string name="manga_reader_split_wide_pages">Split wide pages</string>
+    <string name="manga_reader_crop_borders">Crop borders</string>
+    <string name="manga_reader_enable_zoom_out">Enable zoom out</string>
+    <string name="manga_reader_disable_pinch_zoom">Disable pinch to zoom</string>
+    <string name="manga_reader_side_padding">Side padding</string>
+    <string name="manga_reader_page_gap">Page gap</string>
+    <string name="manga_reader_none">None</string>
+    <!-- %d: percent of the screen width. -->
+    <string name="manga_reader_percent">%d%%</string>
+    <!-- %d: density independent pixels. -->
+    <string name="manga_reader_dp">%d dp</string>
+    <string name="manga_reader_scale_type">Scale type</string>
+    <string name="manga_reader_scale_fit_screen">Fit screen</string>
+    <string name="manga_reader_scale_stretch">Stretch</string>
+    <string name="manga_reader_scale_fit_width">Fit width</string>
+    <string name="manga_reader_scale_fit_height">Fit height</string>
+    <string name="manga_reader_scale_original">Original size</string>
+    <string name="manga_reader_scale_smart_fit">Smart fit</string>
+    <string name="manga_reader_zoom_start">Zoom start position</string>
+    <string name="manga_reader_zoom_automatic">Automatic</string>
+    <string name="manga_reader_zoom_left">Left</string>
+    <string name="manga_reader_zoom_right">Right</string>
+    <string name="manga_reader_zoom_center">Center</string>
+    <string name="manga_reader_filter">Filter</string>
+    <string name="manga_reader_custom_brightness">Use custom brightness</string>
+    <string name="manga_reader_brightness">Brightness</string>
+    <string name="manga_reader_custom_color_filter">Use custom color filter</string>
+    <string name="manga_reader_red_initial">R</string>
+    <string name="manga_reader_green_initial">G</string>
+    <string name="manga_reader_blue_initial">B</string>
+    <string name="manga_reader_alpha_initial">A</string>
+    <string name="manga_reader_red">Red</string>
+    <string name="manga_reader_green">Green</string>
+    <string name="manga_reader_blue">Blue</string>
+    <string name="manga_reader_alpha">Opacity</string>
+    <string name="manga_reader_color_filter_blend_mode">Color filter blend mode</string>
+    <string name="manga_reader_blend_multiply">Multiply</string>
+    <string name="manga_reader_blend_screen">Screen</string>
+    <string name="manga_reader_blend_overlay">Overlay</string>
+    <string name="manga_reader_blend_lighten">Lighten</string>
+    <string name="manga_reader_blend_darken">Darken</string>
+    <string name="manga_reader_grayscale">Grayscale</string>
+    <string name="manga_reader_inverted_colors">Inverted colors</string>
+    <string name="manga_reader_color_preset">Color preset</string>
+    <string name="manga_reader_color_preset_none">None</string>
+    <string name="manga_reader_color_preset_sepia">Sepia</string>
+    <string name="manga_reader_color_preset_warm">Warm</string>
+    <string name="manga_reader_color_preset_cool">Cool</string>
+    <string name="manga_reader_color_preset_dark_pages">Dark pages, same colors</string>
+    <string name="manga_reader_contrast">Contrast</string>
+    <string name="manga_reader_sharpen">Sharpen (GPU)</string>
+    <!-- %1$s: the file name of the chosen .cube LUT. -->
+    <string name="manga_reader_color_lut_named">Color LUT: %1$s</string>
+    <string name="manga_reader_color_lut_file">Color LUT file (.cube)</string>
+    <string name="manga_reader_color_lut_none">No file chosen</string>
+    <string name="manga_reader_hdr_pages">HDR pages</string>
+    <string name="manga_reader_automation">Auto-scroll</string>
+    <string name="manga_reader_automation_start">Start auto-scroll</string>
+    <string name="manga_reader_automation_stop">Stop auto-scroll</string>
+    <string name="manga_reader_automation_finished">Auto-scroll stopped</string>
+    <string name="manga_reader_automation_scroll_speed">Scroll speed (webtoon)</string>
+    <string name="manga_reader_automation_flip_interval">Seconds per page (paged)</string>
+    <string name="manga_reader_automation_duration">Stop after (minutes, 0 = never)</string>
+    <string name="manga_reader_flash_on_page_change">Flash on page change</string>
+    <string name="manga_reader_flash_duration">Flash duration (ms)</string>
+    <string name="manga_reader_flash_interval">Flash every (pages)</string>
+    <string name="manga_reader_flash_with">Flash with</string>
+    <string name="manga_reader_flash_black">Black</string>
+    <string name="manga_reader_flash_white">White</string>
+    <string name="manga_reader_flash_white_then_black">White and Black</string>
+    <string name="manga_reader_page_actions">Page actions</string>
+    <string name="manga_reader_share">Share</string>
+    <string name="manga_reader_save">Save</string>
+    <string name="manga_reader_set_as_cover">Set as cover</string>
+    <string name="manga_reader_share_first_page">Share first page</string>
+    <string name="manga_reader_share_second_page">Share second page</string>
+    <string name="manga_reader_save_first_page">Save first page</string>
+    <string name="manga_reader_save_second_page">Save second page</string>
+    <string name="manga_reader_set_first_page_as_cover">Set first page as cover</string>
+    <string name="manga_reader_set_second_page_as_cover">Set second page as cover</string>
+    <string name="manga_reader_share_combined_pages">Share combined pages</string>
+    <string name="manga_reader_save_combined_pages">Save combined pages</string>
+    <string name="manga_reader_use_image_as_cover">Use this image as cover art?</string>
+    <string name="manga_reader_ok">OK</string>
+    <string name="manga_reader_cancel">Cancel</string>
+    <string name="manga_reader_picture_saved">Picture saved</string>
+    <string name="manga_reader_picture_save_failed">Could not save the page. Check the free storage and try again.</string>
+    <string name="manga_reader_share_failed">Could not prepare the page to share. Try again once it loads.</string>
+    <string name="manga_reader_cover_updated">Cover updated</string>
+    <string name="manga_reader_cover_not_in_library">Series must be in your library to edit</string>
+    <string name="manga_reader_cover_too_large">This page is over 4 MB, too large for a cover</string>
+    <string name="manga_reader_cover_failed">Failed to update cover. Try again once the page loads.</string>
+    <!-- Text sent with a shared page. %1$s: series title. %2$s: chapter. %3$s: page or pages. -->
+    <string name="manga_reader_share_text">%1$s: %2$s, %3$s</string>
+    <!-- %1$s: chapter number. -->
+    <string name="manga_reader_share_chapter">Chapter %1$s</string>
+    <!-- %1$d: page number. -->
+    <string name="manga_reader_share_page">Page %1$d</string>
+    <!-- %1$s: two page numbers joined by a dash, such as 4-5. -->
+    <string name="manga_reader_share_pages">Pages %1$s</string>
 </resources>

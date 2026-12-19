@@ -11,5 +11,17 @@ interface MigrationOnlineSource {
         excludedSourceId: Long,
     ): MigrationOnlineSearchResult
 
+    /** A search limited to the picked sources; a lookup without source choice searches them all. */
+    suspend fun search(request: MigrationOnlineSearchRequest): MigrationOnlineSearchResult =
+        search(
+            title = request.query,
+            author = request.author,
+            kind = request.kind,
+            excludedSourceId = request.excludedSourceId,
+        )
+
+    /** The installed sources of [kind], for the target source picker. */
+    fun sources(kind: MediaKind): List<MigrationSourceOption> = emptyList()
+
     suspend fun fetch(candidate: MigrationOnlineCandidate): MigrationOnlineDestination?
 }

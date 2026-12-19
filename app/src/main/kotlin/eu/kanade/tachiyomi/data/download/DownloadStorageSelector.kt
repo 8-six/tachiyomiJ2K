@@ -24,11 +24,7 @@ class DownloadStorageSelector(
             application = application,
             preferences = preferences,
             hasPersistedGrant = { canonical ->
-                application.contentResolver.persistedUriPermissions.any { permission ->
-                    permission.isReadPermission &&
-                        permission.isWritePermission &&
-                        canonicalTreeUri(permission.uri) == canonical
-                }
+                hasPersistedTreeGrant(application = application, canonical = canonical)
             },
         )
 }
@@ -52,6 +48,16 @@ internal fun selectDownloadStorage(
         FileDownloadStorage(File(application.filesDir, INTERNAL_DOWNLOADS_DIR))
     }
 }
+
+internal fun hasPersistedTreeGrant(
+    application: Application,
+    canonical: Uri,
+): Boolean =
+    application.contentResolver.persistedUriPermissions.any { permission ->
+        permission.isReadPermission &&
+            permission.isWritePermission &&
+            canonicalTreeUri(permission.uri) == canonical
+    }
 
 internal fun canonicalTreeUri(uri: Uri): Uri? {
     val authority =

@@ -1,0 +1,75 @@
+package eu.kanade.tachiyomi.feature.extensions.screens
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class ReposScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun reposLight() {
+        show(REPOS_STATE)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun reposDark() {
+        show(REPOS_STATE, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun reposPortuguese() {
+        show(REPOS_STATE)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun reposLargeFont() {
+        show(REPOS_STATE)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun reposPluginsEmpty() {
+        show(PLUGINS_EMPTY_STATE)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun reposEditDialogError() {
+        show(REPOS_EDITOR_STATE)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    private fun show(
+        state: ReposUiState,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                ReposContent(state = state, onEvent = {}, onBack = {})
+            }
+        }
+    }
+}

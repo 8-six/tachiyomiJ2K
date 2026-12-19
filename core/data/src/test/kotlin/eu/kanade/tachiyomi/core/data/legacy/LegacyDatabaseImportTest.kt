@@ -595,6 +595,7 @@ class LegacyDatabaseImportTest {
                 chapterNumber = 1.5,
                 isBlacklisted = true,
                 bookmarkColor = 4,
+                dateUpload = 4000L,
             ),
             chapter,
         )

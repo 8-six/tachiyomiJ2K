@@ -156,11 +156,12 @@ internal class LibrarySnapshotReader(
             chapterNumber = row.chapter_number,
             isBlacklisted = row.blacklisted,
             bookmarkColor = row.bookmark_color.toInt(),
+            dateUpload = row.date_upload,
         )
     }
 }
 
-private fun mapCustomInfo(
+internal fun mapCustomInfo(
     queries: LibraryQueries,
     workId: Long,
     includeCovers: Boolean,

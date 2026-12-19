@@ -2,5 +2,19 @@
 <resources>
     <string name="webview_title">Web page</string>
     <string name="webview_close">Close</string>
+    <string name="webview_back">Back</string>
+    <string name="webview_forward">Forward</string>
+    <string name="webview_more">More options</string>
+    <string name="webview_refresh">Refresh</string>
+    <string name="webview_open_in_browser">Open in browser</string>
+    <string name="webview_copy_link">Copy link</string>
+    <string name="webview_clear_data">Clear data</string>
+    <string name="webview_clear_data_title">Clear site data?</string>
+    <string name="webview_clear_data_message">Removes the cookies and stored data of %1$s. You will be signed out of this site.</string>
+    <string name="webview_clear_data_confirm">Clear</string>
+    <string name="webview_cancel">Cancel</string>
+    <string name="webview_data_cleared">Site data cleared</string>
+    <string name="webview_link_copied">Link copied to clipboard</string>
+    <string name="webview_retry">Retry</string>
     <string name="webview_load_failed">Could not open this page. Check the connection and try again.</string>
 </resources>

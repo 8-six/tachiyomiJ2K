@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import android.content.Context
+import android.os.Looper
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
@@ -12,6 +13,7 @@ import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsViewModelTest {
@@ -34,8 +37,26 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the extension stores row follows the store count`() {
+        val count = MutableStateFlow(2)
+        val viewModel =
+            SettingsViewModel(
+                preferences = preferences,
+                shizuku = ShizukuInstallCheck { true },
+                stores = SettingsExtensionStores { count },
+            )
+
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, viewModel.state.value.extensionStoreCount)
+
+        count.value = 0
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0, viewModel.state.value.extensionStoreCount)
+    }
+
+    @Test
     fun `loads defaults on a fresh install`() {
-        val state = SettingsViewModel(preferences).state.value
+        val state = SettingsViewModel(preferences, ShizukuInstallCheck { true }).state.value
 
         assertEquals(0, state.startingTab)
         assertTrue(state.isBackToStart)
@@ -52,7 +73,7 @@ class SettingsViewModelTest {
         assertEquals(ThemeContrast.STANDARD, state.contrast)
         assertEquals(ThemeCorners.ROUNDED, state.corners)
         assertEquals(ThemeFont.SYSTEM, state.font)
-        assertEquals(ThemeDensity.SPACIOUS, state.density)
+        assertEquals(ThemeDensity.COMFORTABLE, state.density)
         assertFalse(state.isReduceMotion)
     }
 
@@ -76,7 +97,7 @@ class SettingsViewModelTest {
         preferences.uiDensity().set(2)
         preferences.reduceMotion().set(true)
 
-        val state = SettingsViewModel(preferences).state.value
+        val state = SettingsViewModel(preferences, ShizukuInstallCheck { true }).state.value
 
         assertEquals(-2, state.startingTab)
         assertFalse(state.isBackToStart)
@@ -101,7 +122,7 @@ class SettingsViewModelTest {
     fun `ineligible stored dark themes normalize to an eligible theme`() {
         preferences.darkTheme().set(Themes.YOTSUBA.name)
 
-        val state = SettingsViewModel(preferences).state.value
+        val state = SettingsViewModel(preferences, ShizukuInstallCheck { true }).state.value
 
         assertFalse(state.darkTheme == Themes.YOTSUBA)
         assertTrue(state.darkTheme in Themes.darkThemeChoices)
@@ -116,7 +137,7 @@ class SettingsViewModelTest {
         preferences.lightTheme().set("NOT_A_THEME")
         preferences.darkTheme().set(Themes.YOTSUBA.name)
 
-        val state = SettingsViewModel(preferences).state.value
+        val state = SettingsViewModel(preferences, ShizukuInstallCheck { true }).state.value
 
         assertEquals(AppLanguage.SYSTEM, state.appLanguage)
         assertEquals(ThemeNightMode.FOLLOW_SYSTEM, state.nightMode)
@@ -127,7 +148,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `general events update state and persist preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         viewModel.onEvent(SettingsEvent.StartingTabChanged(-3))
         assertEquals(-3, viewModel.state.value.startingTab)
@@ -148,7 +169,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `appearance events update state and persist preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.LIME))
         assertEquals(Themes.LIME, viewModel.state.value.lightTheme)
@@ -195,7 +216,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `navigation events update state and persist preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
         viewModel.onEvent(SettingsEvent.NovelsTabChanged(PreferenceValues.NOVELS_TAB_NEVER))
         assertEquals(PreferenceValues.NOVELS_TAB_NEVER, viewModel.state.value.novelsTab)
@@ -216,5 +237,219 @@ class SettingsViewModelTest {
         viewModel.onEvent(SettingsEvent.SideNavExpandedChanged(false))
         assertFalse(viewModel.state.value.isSideNavExpanded)
         assertFalse(preferences.sideNavExpanded().get())
+    }
+
+    @Test
+    fun `loads and persists the extension installer`() {
+        preferences.extensionInstaller().set(EXTENSION_INSTALLER_PRIVATE)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        assertEquals(EXTENSION_INSTALLER_PRIVATE, viewModel.state.value.extensionInstaller)
+
+        viewModel.onEvent(SettingsEvent.ExtensionInstallerChanged(EXTENSION_INSTALLER_SHIZUKU))
+        assertEquals(EXTENSION_INSTALLER_SHIZUKU, viewModel.state.value.extensionInstaller)
+        assertEquals(EXTENSION_INSTALLER_SHIZUKU, preferences.extensionInstaller().get())
+        assertFalse(viewModel.state.value.isShizukuDialogVisible)
+
+        viewModel.onEvent(SettingsEvent.ExtensionInstallerChanged(EXTENSION_INSTALLER_PACKAGE_INSTALLER))
+        assertEquals(EXTENSION_INSTALLER_PACKAGE_INSTALLER, preferences.extensionInstaller().get())
+    }
+
+    @Test
+    fun `keeps the installer and explains when shizuku is missing`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { false })
+
+        viewModel.onEvent(SettingsEvent.ExtensionInstallerChanged(EXTENSION_INSTALLER_SHIZUKU))
+        assertTrue(viewModel.state.value.isShizukuDialogVisible)
+        assertEquals(EXTENSION_INSTALLER_PACKAGE_INSTALLER, viewModel.state.value.extensionInstaller)
+        assertEquals(EXTENSION_INSTALLER_PACKAGE_INSTALLER, preferences.extensionInstaller().get())
+
+        viewModel.onEvent(SettingsEvent.ShizukuDialogDismissed)
+        assertFalse(viewModel.state.value.isShizukuDialogVisible)
+
+        // Private needs no app on the device.
+        viewModel.onEvent(SettingsEvent.ExtensionInstallerChanged(EXTENSION_INSTALLER_PRIVATE))
+        assertEquals(EXTENSION_INSTALLER_PRIVATE, preferences.extensionInstaller().get())
+    }
+
+    @Test
+    fun `shows the silent install note only below android 12 for shizuku and private`() {
+        val old = SettingsUiState(isBelowAndroid12 = true)
+
+        assertFalse(old.isSilentInstallNoteVisible)
+        assertTrue(old.copy(extensionInstaller = EXTENSION_INSTALLER_SHIZUKU).isSilentInstallNoteVisible)
+        assertTrue(old.copy(extensionInstaller = EXTENSION_INSTALLER_PRIVATE).isSilentInstallNoteVisible)
+        assertFalse(SettingsUiState(extensionInstaller = EXTENSION_INSTALLER_PRIVATE).isSilentInstallNoteVisible)
+    }
+
+    @Test
+    fun `general details and navigation additions persist`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.DateFormatChanged("yyyy-MM-dd"))
+        viewModel.onEvent(SettingsEvent.SeriesShortcutsChanged(false))
+        viewModel.onEvent(SettingsEvent.SourcesShortcutsChanged(false))
+        viewModel.onEvent(SettingsEvent.ChapterShortcutsChanged(false))
+        viewModel.onEvent(SettingsEvent.NavLabelsChanged(2))
+        viewModel.onEvent(SettingsEvent.LargeToolbarChanged(false))
+        viewModel.onEvent(SettingsEvent.SettingsIconsChanged(false))
+        viewModel.onEvent(SettingsEvent.MangaDetailsThemeChanged(false))
+        viewModel.onEvent(SettingsEvent.DescriptionImagesChanged(false))
+        viewModel.onEvent(SettingsEvent.ChapterMissingWarningsChanged(false))
+
+        assertEquals("yyyy-MM-dd", preferences.dateFormatPreference().get())
+        assertFalse(preferences.showSeriesInShortcuts().get())
+        assertFalse(preferences.showSourcesInShortcuts().get())
+        assertFalse(preferences.openChapterInShortcuts().get())
+        assertEquals(2, preferences.navLabels().get())
+        assertFalse(preferences.useLargeToolbar().get())
+        assertFalse(preferences.settingsIcons().get())
+        assertFalse(preferences.themeMangaDetails().get())
+        assertFalse(preferences.renderDescriptionImages().get())
+        assertFalse(preferences.showChapterMissingWarnings().get())
+
+        val state = viewModel.state.value
+
+        assertEquals("yyyy-MM-dd", state.dateFormat)
+        assertFalse(state.isSeriesInShortcuts)
+        assertEquals(2, state.navLabels)
+        assertFalse(state.isSettingsIconsVisible)
+        assertFalse(state.isChapterMissingWarningShown)
+    }
+
+    @Test
+    fun `the defaults of the state are the preference defaults`() {
+        val loaded = SettingsViewModel(preferences, ShizukuInstallCheck { true }).state.value
+        val defaults = SettingsUiState()
+
+        assertEquals(
+            defaults.copy(
+                lightTheme = loaded.lightTheme,
+                darkTheme = loaded.darkTheme,
+                isBelowAndroid12 = loaded.isBelowAndroid12,
+                isBelowAndroid13 = loaded.isBelowAndroid13,
+                isDynamicColorAvailable = loaded.isDynamicColorAvailable,
+                dateSampleMillis = loaded.dateSampleMillis,
+                // The default download and backup folders sit in the device's storage, so only the device knows them.
+                downloads = defaults.downloads.copy(location = loaded.downloads.location),
+                backup = defaults.backup.copy(location = loaded.backup.location, isFileLocation = true),
+                // The HDR and LUT rows depend on the device's Android version.
+                reader =
+                    defaults.reader.copy(
+                        isHdrAvailable = loaded.reader.isHdrAvailable,
+                        isLutAvailable = loaded.reader.isLutAvailable,
+                    ),
+            ),
+            loaded,
+        )
+        assertTrue(loaded.modifiedKeys.isEmpty())
+    }
+
+    @Test
+    fun `changed settings are marked until they hold their default again`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.BackToStartChanged(false))
+        viewModel.onEvent(SettingsEvent.ContrastChanged(ThemeContrast.HIGH))
+
+        assertEquals(
+            setOf(SettingsItems.backToStart.key, SettingsItems.contrast.key),
+            viewModel.state.value.modifiedKeys,
+        )
+
+        // Stored but equal to the default is not a change.
+        viewModel.onEvent(SettingsEvent.BackToStartChanged(true))
+
+        assertTrue(preferences.backReturnsToStart().isSet())
+        assertEquals(setOf(SettingsItems.contrast.key), viewModel.state.value.modifiedKeys)
+    }
+
+    @Test
+    fun `restoring a default deletes the stored value and reloads it`() {
+        preferences.colorContrast().set(2)
+        preferences.uiDensity().set(2)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.SearchOpened)
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.contrast.key))
+
+        assertFalse(preferences.colorContrast().isSet())
+        assertEquals(ThemeContrast.STANDARD, viewModel.state.value.contrast)
+        assertEquals(ThemeDensity.COMPACT, viewModel.state.value.density)
+        assertEquals(setOf(SettingsItems.density.key), viewModel.state.value.modifiedKeys)
+        // What the page shows besides the preferences stays.
+        assertTrue(viewModel.state.value.isSearchOpen)
+    }
+
+    @Test
+    fun `restoring the theme mode follows the system again`() {
+        preferences.nightMode().set(2)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.followSystemTheme.key))
+
+        assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
+        assertFalse(preferences.nightMode().isSet())
+    }
+
+    @Test
+    fun `picking a theme switches to its mode unless the app follows the system`() {
+        preferences.nightMode().set(2)
+
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.LIME))
+        assertEquals(ThemeNightMode.LIGHT, viewModel.state.value.nightMode)
+        assertEquals(1, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.DarkThemeChanged(Themes.TOKYO_NIGHT))
+        assertEquals(2, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = true, isSystemDark = false))
+        assertEquals(-1, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.LightThemeChanged(Themes.DEFAULT))
+        assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
+        assertEquals(-1, preferences.nightMode().get())
+    }
+
+    @Test
+    fun `turning off follow system keeps the mode the app shows`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = false, isSystemDark = true))
+        assertEquals(2, preferences.nightMode().get())
+
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = true, isSystemDark = true))
+        viewModel.onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = false, isSystemDark = false))
+        assertEquals(1, preferences.nightMode().get())
+    }
+
+    @Test
+    fun `a change made on another settings page reaches this one`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        preferences.settingsIcons().set(false)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertFalse(viewModel.state.value.isSettingsIconsVisible)
+        assertEquals(setOf(SettingsItems.settingsIcons.key), viewModel.state.value.modifiedKeys)
+    }
+
+    @Test
+    fun `search events open filter and close the search`() {
+        val viewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
+
+        viewModel.onEvent(SettingsEvent.SearchOpened)
+        viewModel.onEvent(SettingsEvent.SearchQueryChanged("theme"))
+        assertTrue(viewModel.state.value.isSearchOpen)
+        assertEquals("theme", viewModel.state.value.searchQuery)
+
+        viewModel.onEvent(SettingsEvent.SearchClosed)
+        assertFalse(viewModel.state.value.isSearchOpen)
+        assertEquals("", viewModel.state.value.searchQuery)
     }
 }

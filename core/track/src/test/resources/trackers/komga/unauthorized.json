@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-12-01T10:00:00.000+00:00",
+  "status": 401,
+  "error": "Unauthorized",
+  "path": "/api/v1/series/0C6N0DXTZQ1KD"
+}

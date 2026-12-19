@@ -6,14 +6,19 @@ import androidx.activity.ComponentDialog
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImportCheck
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -21,18 +26,30 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.track.FakeTrackProgressSync
 import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.browse.BrowseGraph
+import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_SCREEN_TAG
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.state.LibraryBackupImporter
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
+import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupViewModel
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
+import eu.kanade.tachiyomi.ui.browse.testBrowseViewModel
 import eu.kanade.tachiyomi.ui.importlegacy.FakeLegacyImport
 import eu.kanade.tachiyomi.ui.importlegacy.FakePreferenceStore
 import eu.kanade.tachiyomi.ui.importlegacy.LEGACY_IMPORT_PROMPT_DISMISSED_KEY
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
-import eu.kanade.tachiyomi.ui.main.screens.BROWSE_SETTINGS_TAG
+import eu.kanade.tachiyomi.ui.navigation.IdleBackupRunner
+import eu.kanade.tachiyomi.ui.navigation.IdleDatabaseExporter
+import eu.kanade.tachiyomi.ui.navigation.idleSettingsAdvancedViewModel
+import eu.kanade.tachiyomi.ui.navigation.openSettingsFromBrowse
+import eu.kanade.tachiyomi.ui.updater.idleAppUpdateViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,7 +128,10 @@ class MainScreenTest {
 
         showMainScreen()
 
-        composeRule.waitUntilAtLeastOneExists(hasText("Existing Work"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(
+            hasContentDescription("Existing Work", substring = true),
+            timeoutMillis = 5_000,
+        )
         composeRule.onNodeWithText(string(R.string.legacy_import_title)).assertDoesNotExist()
         assertEquals(0, legacyImport.checkCalls)
     }
@@ -219,7 +239,7 @@ class MainScreenTest {
 
         showMainScreen()
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(R.string.browse_placeholder)),
+            hasTestTag(BROWSE_SCREEN_TAG),
             timeoutMillis = 5_000,
         )
         navigateToAdvancedSettings()
@@ -257,7 +277,7 @@ class MainScreenTest {
 
         showMainScreen()
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(R.string.browse_placeholder)),
+            hasTestTag(BROWSE_SCREEN_TAG),
             timeoutMillis = 5_000,
         )
         navigateToAdvancedSettings()
@@ -296,8 +316,11 @@ class MainScreenTest {
         )
         composeRule.onNodeWithText(string(R.string.legacy_import_action_close)).performClick()
 
-        composeRule.waitUntilAtLeastOneExists(hasText("Imported Work"), timeoutMillis = 5_000)
-        composeRule.onNodeWithText("Imported Work").assertIsDisplayed()
+        composeRule.waitUntilAtLeastOneExists(
+            hasContentDescription("Imported Work", substring = true),
+            timeoutMillis = 5_000,
+        )
+        composeRule.onNodeWithContentDescription("Imported Work", substring = true).assertIsDisplayed()
         assertEquals(1, legacyImport.importCalls)
     }
 
@@ -308,12 +331,12 @@ class MainScreenTest {
     }
 
     private fun navigateToAdvancedSettings() {
-        composeRule.onNodeWithTag(BROWSE_SETTINGS_TAG).performClick()
+        composeRule.openSettingsFromBrowse()
         composeRule.waitUntilAtLeastOneExists(
             hasText(string(SettingsR.string.settings_general)),
             timeoutMillis = 5_000,
         )
-        composeRule.onNodeWithText(string(SettingsR.string.settings_advanced)).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_advanced)).performScrollTo().performClick()
         composeRule.waitUntilAtLeastOneExists(
             hasText(string(SettingsR.string.settings_import_legacy)),
             timeoutMillis = 5_000,
@@ -370,12 +393,14 @@ class MainScreenTest {
         )
     }
 
+    @Suppress("LongMethod") // One answer per graph accessor that the main tabs reach.
     private fun createGraph(): AppGraph {
         val interfaces =
             arrayOf(
                 AppGraph::class.java,
                 SettingsGraph::class.java,
                 LibraryGraph::class.java,
+                BrowseGraph::class.java,
             )
 
         return Proxy.newProxyInstance(
@@ -416,25 +441,52 @@ class MainScreenTest {
                 }
 
                 "getSettingsViewModel" -> {
-                    SettingsViewModel(preferences)
+                    SettingsViewModel(preferences, ShizukuInstallCheck { true })
+                }
+
+                "getSettingsBackupViewModel" -> {
+                    SettingsBackupViewModel(IdleBackupRunner(), IdleDatabaseExporter())
                 }
 
                 "getLibraryViewModel" -> {
-                    LibraryViewModel(
-                        preferences = preferences,
-                        library = repository,
-                        categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
-                        importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
-                        defaultDispatcher = ioDispatcher,
-                    )
+                    libraryViewModel()
+                }
+
+                "getBrowseViewModel" -> {
+                    testBrowseViewModel(preferences = preferences)
+                }
+
+                "getMoreViewModel" -> {
+                    MoreViewModel(preferences)
+                }
+
+                "getAppUpdateViewModel" -> {
+                    idleAppUpdateViewModel()
                 }
 
                 else -> {
-                    error("Unexpected ${method.declaringClass.simpleName}.${method.name} access")
+                    advancedViewModel(method.name) ?: error("Unexpected ${method.name} access")
                 }
             }
         } as AppGraph
     }
+
+    private fun advancedViewModel(name: String): SettingsAdvancedViewModel? =
+        if (name == "getSettingsAdvancedViewModel") idleSettingsAdvancedViewModel(preferences) else null
+
+    private fun libraryViewModel(): LibraryViewModel =
+        LibraryViewModel(
+            preferences = preferences,
+            library = repository,
+            categories = CategoryRepository(database = database, ioDispatcher = ioDispatcher),
+            editing = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher),
+            importer = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
+            downloads = UnusedLibraryDownloads,
+            updates = UnusedLibraryUpdateStarter,
+            links = { null },
+            tracking = FakeTrackProgressSync(),
+            defaultDispatcher = ioDispatcher,
+        )
 
     private fun string(
         @StringRes id: Int,

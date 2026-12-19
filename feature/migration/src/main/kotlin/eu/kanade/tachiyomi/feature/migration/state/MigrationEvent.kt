@@ -7,6 +7,9 @@ import eu.kanade.tachiyomi.domain.migration.MigrationMode
 sealed interface MigrationEvent {
     sealed interface Online : MigrationEvent
 
+    /** The confirmation and the write of a ready plan. */
+    sealed interface Apply : MigrationEvent
+
     data class Loaded(
         val sourceTitle: String,
         val sourceKind: MediaKind,
@@ -24,6 +27,25 @@ sealed interface MigrationEvent {
 
     data object OnlineSearchRequested : Online
 
+    /** "Search manually": the typed text replaces the title in the online search. */
+    data object QuerySubmitted : Online
+
+    data class QueryChanged(
+        val query: String,
+    ) : MigrationEvent
+
+    data class OptionsLoaded(
+        val options: MigrationOptions,
+    ) : MigrationEvent
+
+    data class Options(
+        val event: MigrationOptionsEvent,
+    ) : MigrationEvent
+
+    data object ConfirmRequested : Apply
+
+    data object ConfirmDismissed : Apply
+
     data class DestinationSelected(
         val destination: WorkKey,
     ) : MigrationEvent
@@ -40,13 +62,13 @@ sealed interface MigrationEvent {
         val error: MigrationError,
     ) : MigrationEvent
 
-    data object ApplyRequested : MigrationEvent
+    data object ApplyRequested : Apply
 
     data class Applied(
         val summary: MigrationApplySummary,
-    ) : MigrationEvent
+    ) : Apply
 
     data class ApplyFailed(
         val error: MigrationError,
-    ) : MigrationEvent
+    ) : Apply
 }

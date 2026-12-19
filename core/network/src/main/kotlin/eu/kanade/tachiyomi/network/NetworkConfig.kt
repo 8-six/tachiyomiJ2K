@@ -10,15 +10,6 @@ interface NetworkConfig {
     val defaultUserAgent: String
         get() = NetworkHelper.DEFAULT_USER_AGENT
 
-    val isFlareSolverrEnabled: Boolean
-        get() = false
-
-    val flareSolverrUrl: String
-        get() = DEFAULT_FLARESOLVERR_URL
-
-    val flareSolverrTimeoutSeconds: Int
-        get() = DEFAULT_FLARESOLVERR_TIMEOUT_SECONDS
-
     val connectTimeoutSeconds: Int
         get() = DEFAULT_CONNECT_TIMEOUT_SECONDS
 
@@ -34,8 +25,6 @@ interface NetworkConfig {
     fun cacheDirectory(context: Context): File = File(context.cacheDir, DEFAULT_CACHE_DIRECTORY)
 
     companion object {
-        const val DEFAULT_FLARESOLVERR_URL = "http://localhost:8191"
-        const val DEFAULT_FLARESOLVERR_TIMEOUT_SECONDS = 60
         const val DEFAULT_CONNECT_TIMEOUT_SECONDS = 30
         const val DEFAULT_READ_TIMEOUT_SECONDS = 30
         const val DEFAULT_CALL_TIMEOUT_SECONDS = 120

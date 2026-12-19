@@ -1,0 +1,67 @@
+package eu.kanade.tachiyomi.feature.reader.novel.overlays
+
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
+
+/** The footnote, the external link to confirm, or the illustration shown full screen. */
+@Composable
+internal fun NovelPopupLayer(
+    popup: NovelPopup,
+    onDismiss: () -> Unit,
+) {
+    when (popup) {
+        is NovelPopup.Footnote -> {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { Text(stringResource(R.string.novel_reader_note)) },
+                text = { Text(text = popup.text, modifier = Modifier.verticalScroll(rememberScrollState())) },
+                confirmButton = {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_close)) }
+                },
+            )
+        }
+
+        is NovelPopup.ExternalLink -> {
+            ExternalLinkDialog(url = popup.url, onDismiss = onDismiss)
+        }
+
+        is NovelPopup.Image -> {
+            NovelImageViewer(source = popup.source, description = popup.description, onDismiss = onDismiss)
+        }
+    }
+}
+
+@Composable
+private fun ExternalLinkDialog(
+    url: String,
+    onDismiss: () -> Unit,
+) {
+    val uriHandler = LocalUriHandler.current
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.novel_reader_open_link)) },
+        text = { Text(url) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onDismiss()
+                    // The platform's view intent picks the browser, as the other screens' links do.
+                    uriHandler.openUri(url)
+                },
+            ) {
+                Text(stringResource(R.string.novel_reader_open))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.novel_reader_cancel)) } },
+    )
+}

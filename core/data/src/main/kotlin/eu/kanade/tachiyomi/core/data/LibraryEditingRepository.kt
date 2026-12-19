@@ -15,6 +15,19 @@ class LibraryEditingRepository(
     private val queries: LibraryQueries = database.libraryQueries
     private val categoryEditor = CategoryEditor(queries)
     private val membershipEditor = MembershipEditor(queries)
+    private val browsedWorkWriter = BrowsedWorkWriter(queries)
+
+    /** The library selection's bulk edits, each returning what it changed so it can be undone. */
+    val bulk = LibraryBulkEditing(queries = queries, ioDispatcher = ioDispatcher)
+
+    /** The user's edits of a work's metadata and cover over what the source gives. */
+    val custom = WorkCustomEditing(queries = queries, ioDispatcher = ioDispatcher)
+
+    /** Repairs of a work's stored kind, such as a local book saved as a manga. */
+    val kinds = WorkKindEditing(queries = queries, ioDispatcher = ioDispatcher)
+
+    /** The details screen's per-work chapter sort, filters and scanlator choices. */
+    val chapterSettings = WorkChapterSettings(queries = queries, ioDispatcher = ioDispatcher)
 
     suspend fun createCategory(
         name: String,
@@ -32,9 +45,15 @@ class LibraryEditingRepository(
             categoryEditor.renameCategory(key = key, newName = newName)
         }
 
-    suspend fun removeCategory(key: CategoryKey): Boolean =
+    /** Deletes the category and returns it whole for [restoreCategory], or null when it is missing. */
+    suspend fun removeCategory(key: CategoryKey): RemovedCategory? =
         withContext(ioDispatcher) {
             categoryEditor.removeCategory(key)
+        }
+
+    suspend fun restoreCategory(removed: RemovedCategory): Boolean =
+        withContext(ioDispatcher) {
+            categoryEditor.restoreCategory(removed)
         }
 
     suspend fun reorderCategories(
@@ -60,6 +79,12 @@ class LibraryEditingRepository(
     ): Boolean =
         withContext(ioDispatcher) {
             membershipEditor.addToLibrary(work = work, categories = categories)
+        }
+
+    /** Stores works shown while browsing a source, outside the library; library works keep their own data. */
+    suspend fun storeBrowsedWorks(works: List<BrowsedWork>): Unit =
+        withContext(ioDispatcher) {
+            browsedWorkWriter.store(works)
         }
 
     suspend fun removeFromLibrary(key: WorkKey): Boolean =

@@ -16,12 +16,14 @@ import eu.kanade.tachiyomi.core.download.CbzArchive
 import eu.kanade.tachiyomi.core.download.DownloadLayout
 import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
+import eu.kanade.tachiyomi.data.local.AppLocalRoots
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderNetworkStatus
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -142,6 +144,34 @@ class OfflineReaderContentTest {
         }
 
     @Test
+    fun `page bytes for saving come unchanged from the download or the local folder`() =
+        runTest {
+            val source = CountingHttpSource()
+            val key = WorkKey(sourceId = source.id, path = "/work/bytes")
+            val localKey = WorkKey(sourceId = LOCAL_SOURCE_ID, path = "bytes-local")
+            val downloaded = pngBytes(width = 3, height = 2)
+            val local = pngBytes(width = 5, height = 4)
+
+            seed(key = key, workTitle = "Bytes Work", chapterPath = "/chapter/bytes", kind = MediaKind.MANGA)
+            writeDownloaded(
+                path = "Counting Source/Bytes Work/Chapter 1.cbz",
+                bytes = CbzArchive.encode(mapOf("001.png" to downloaded)),
+            )
+            File(localStorage, "bytes-local/chapter/001.png").apply {
+                check(parentFile?.mkdirs() == true)
+                writeBytes(local)
+            }
+
+            val loader = loader(registry = registry(source))
+            val fromDownload = loader.mangaPageBytes(key = key, chapterPath = "/chapter/bytes", name = "001.png")
+            val fromLocal = loader.mangaPageBytes(key = localKey, chapterPath = "bytes-local/chapter", name = "001.png")
+
+            assertTrue(downloaded.contentEquals(ready(fromDownload)))
+            assertTrue(local.contentEquals(ready(fromLocal)))
+            assertEquals(0, source.pageListCalls)
+        }
+
+    @Test
     fun `prefetch of a non downloaded remote chapter queries the source`() =
         runTest {
             val source = CountingHttpSource()
@@ -185,6 +215,32 @@ class OfflineReaderContentTest {
         }
 
     @Test
+    fun `downloaded novel images load from the download folder without the network`() =
+        runTest {
+            val source = FakeSource(id = 8L, name = "Novel Source")
+            val key = WorkKey(sourceId = source.id, path = "/novel/images")
+            val remote = "https://example.org/art.png"
+            val html = """<p>Words</p><img src="$remote" data-novel-local="image_001.png"><img src="gone.png">"""
+
+            seed(key = key, workTitle = "Offline Novel Images", chapterPath = "/c1", kind = MediaKind.NOVEL)
+            writeDownloaded(
+                path = "Novel Source/Offline Novel Images/Chapter 1/content.html",
+                bytes = html.toByteArray(),
+            )
+            writeDownloaded(
+                path = "Novel Source/Offline Novel Images/Chapter 1/image_001.png",
+                bytes = pngBytes(width = 2, height = 2),
+            )
+
+            val chapter = ready(loader(registry = registry(source)).novelChapter(key = key, chapterPath = "/c1"))
+            val copy = File(chapter.localImages.getValue(remote).removePrefix("file://"))
+
+            assertEquals(html, chapter.html)
+            assertEquals(setOf(remote), chapter.localImages.keys)
+            assertEquals(pngBytes(width = 2, height = 2).toList(), copy.readBytes().toList())
+        }
+
+    @Test
     fun `downloaded novel epub document produces reader text`() =
         runTest {
             val source = FakeSource(id = 9L, name = "Epub Source")
@@ -202,6 +258,47 @@ class OfflineReaderContentTest {
                 ChapterContentResult.Ready("First paragraph of the book\n\nSecond paragraph"),
                 loader.novelText(key = key, chapterPath = "/c1"),
             )
+        }
+
+    @Test
+    fun `downloaded novel epub keeps its formatting and shows its images offline`() =
+        runTest {
+            val source = FakeNovelSource(id = 16L, name = "Rich Epub Source")
+            val key = WorkKey(sourceId = source.id, path = "/novel/rich-epub")
+            val image = pngBytes(width = 3, height = 2)
+
+            seed(key = key, workTitle = "Rich Epub", chapterPath = "/c1", kind = MediaKind.NOVEL)
+            writeDownloaded(
+                path = "Rich Epub Source/Rich Epub/Chapter 1/content.epub",
+                bytes =
+                    folderEpubBytes(
+                        sections =
+                            mapOf(
+                                "Text/one.xhtml" to
+                                    "<html><body><h2>Part one</h2><p>An <em>emphatic</em> start</p>" +
+                                    """<img src="../Images/cover.png"/></body></html>""",
+                                "two.xhtml" to
+                                    """<html><body><p>Second <b>part</b></p><img src="Images/cover.png"/>""" +
+                                    """<img src="https://example.invalid/remote.png"/></body></html>""",
+                            ),
+                        image = image,
+                    ),
+            )
+
+            val chapter = ready(loader(registry = registry(source)).novelChapter(key = key, chapterPath = "/c1"))
+            val html = checkNotNull(chapter.html)
+
+            assertEquals(listOf("Part one", "An emphatic start", "Second part"), chapter.text.split("\n\n"))
+            assertTrue(html.contains("<em>emphatic</em>"))
+            assertTrue(html.contains("<b>part</b>"))
+            assertEquals(2, Regex("<section>").findAll(html).count())
+            assertTrue(html.contains("https://example.invalid/remote.png"))
+            assertEquals(setOf("/OEBPS/Text/../Images/cover.png", "/OEBPS/Images/cover.png"), chapter.localImages.keys)
+            chapter.localImages.values.forEach { uri ->
+                assertEquals(image.toList(), File(uri.removePrefix("file://")).readBytes().toList())
+            }
+
+            assertEquals(0, source.textCalls)
         }
 
     @Test
@@ -415,6 +512,7 @@ class OfflineReaderContentTest {
 
         return AppReaderContentLoader(
             application = application,
+            localRoots = LocalRoots { AppLocalRoots.diskDirectories(application) },
             sources = registry,
             library = library,
             offlineReader =
@@ -507,6 +605,55 @@ class OfflineReaderContentTest {
             sectionBodies.forEachIndexed { index, body ->
                 put(name = "OEBPS/s$index.xhtml", content = body)
             }
+        }
+
+        return output.toByteArray()
+    }
+
+    // Sections in their own folders under OEBPS, sharing one image in OEBPS/Images.
+    private fun folderEpubBytes(
+        sections: Map<String, String>,
+        image: ByteArray,
+    ): ByteArray {
+        val output = ByteArrayOutputStream()
+        val paths = sections.keys.toList()
+        val manifest =
+            paths.indices.joinToString(separator = "") { index ->
+                """<item id="s$index" href="${paths[index]}" media-type="application/xhtml+xml"/>"""
+            }
+
+        val spine = paths.indices.joinToString(separator = "") { index -> """<itemref idref="s$index"/>""" }
+
+        ZipOutputStream(output).use { zip ->
+            fun put(
+                name: String,
+                content: ByteArray,
+            ) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(content)
+                zip.closeEntry()
+            }
+
+            put(
+                name = "META-INF/container.xml",
+                content =
+                    (
+                        """<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">""" +
+                            """<rootfiles><rootfile full-path="OEBPS/content.opf" """ +
+                            """media-type="application/oebps-package+xml"/></rootfiles></container>"""
+                    ).toByteArray(),
+            )
+            put(
+                name = "OEBPS/content.opf",
+                content =
+                    (
+                        """<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata/>""" +
+                            """<manifest>$manifest<item id="img" href="Images/cover.png" media-type="image/png"/>""" +
+                            """</manifest><spine>$spine</spine></package>"""
+                    ).toByteArray(),
+            )
+            sections.forEach { (path, body) -> put(name = "OEBPS/$path", content = body.toByteArray()) }
+            put(name = "OEBPS/Images/cover.png", content = image)
         }
 
         return output.toByteArray()

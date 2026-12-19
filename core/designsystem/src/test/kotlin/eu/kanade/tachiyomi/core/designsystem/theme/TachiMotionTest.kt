@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.core.designsystem.theme
 
 import android.provider.Settings
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +84,28 @@ class TachiMotionTest {
         }
 
         composeRule.onNodeWithText("reduced").assertExists()
+    }
+
+    @Test
+    fun `theme uses expressive motion unless motion is reduced`() {
+        Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, DEFAULT_SCALE)
+        var isReduceMotionEnabled by mutableStateOf(false)
+        var scheme: MotionScheme? = null
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false, reduceMotion = isReduceMotionEnabled) {
+                scheme = MaterialTheme.motionScheme
+            }
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(MotionScheme.expressive()::class, checkNotNull(scheme)::class)
+            isReduceMotionEnabled = true
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(MotionScheme.standard()::class, checkNotNull(scheme)::class)
+        }
     }
 
     private companion object {

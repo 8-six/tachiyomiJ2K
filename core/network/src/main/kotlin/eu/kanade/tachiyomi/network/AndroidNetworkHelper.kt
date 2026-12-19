@@ -4,7 +4,6 @@ package eu.kanade.tachiyomi.network
 
 import android.content.Context
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
-import eu.kanade.tachiyomi.network.interceptor.FlareSolverrInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
 import okhttp3.Cache
@@ -32,15 +31,6 @@ class AndroidNetworkHelper(
 
     private val cloudflareInterceptor by lazy { CloudflareInterceptor(androidCookieJar, challengeSolver) }
 
-    private val flareSolverrInterceptor by lazy {
-        FlareSolverrInterceptor(
-            cookieManager = androidCookieJar,
-            enabled = { config.isFlareSolverrEnabled && config.flareSolverrUrl.isNotBlank() },
-            serverUrl = { config.flareSolverrUrl },
-            timeoutSeconds = { config.flareSolverrTimeoutSeconds },
-        )
-    }
-
     private val baseClientBuilder: OkHttpClient.Builder
         get() {
             val builder =
@@ -62,7 +52,6 @@ class AndroidNetworkHelper(
         baseClientBuilder
             .cache(Cache(config.cacheDirectory(context), config.cacheSizeBytes))
             .addInterceptor(cloudflareInterceptor)
-            .addInterceptor(flareSolverrInterceptor)
             .build()
     }
 

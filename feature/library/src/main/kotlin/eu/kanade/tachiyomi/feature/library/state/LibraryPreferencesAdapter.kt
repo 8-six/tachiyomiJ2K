@@ -43,10 +43,24 @@ internal class LibraryPreferencesAdapter(
                 isOutlineOnCovers = library.outlineOnCovers().get(),
                 isCompactGridAuthors = library.compactGridAuthors().get(),
                 isCategoryItemCountShown = library.categoryNumberOfItems().get(),
+                isCategoryUpdateButtonHidden = library.hideCategoryUpdateButton().get(),
+                isLayoutPerCategory = library.layoutPerCategory().get(),
+                isAllCategoriesShown = preferences.showAllCategories().get(),
+                isSearchAcrossCategories = preferences.showAllCategoriesWhenSearchingSingleCategory().get(),
+                isCurrentCategoryShown = preferences.showCategoryInTitle().get(),
+                isStartReadingHidden = library.hideStartReadingButton().get(),
+                hopperGravity = preferences.hopperGravity().get(),
+                categoryLayouts = decodeCategoryLayouts(library.categoryLayouts().get()),
                 isSourceBadgeShown = library.sourceBadge().get(),
                 isShowingEmptyCategoriesWhileFiltering = library.showEmptyCategoriesWhileFiltering().get(),
                 isShowingSearchSuggestions = library.showLibrarySearchSuggestions().get(),
                 isCollapsedDynamicAtBottom = library.collapsedDynamicAtBottom().get(),
+                isLargeToolbar = preferences.useLargeToolbar().get(),
+                hopperHiding = readHopperHiding(),
+                hopperLongPress =
+                    HopperLongPress.entries.getOrElse(preferences.hopperLongPressAction().get()) {
+                        HopperLongPress.SEARCH
+                    },
             )
 
         return LibraryPreferenceSnapshot(
@@ -97,6 +111,13 @@ internal class LibraryPreferencesAdapter(
             preferences.languageBadge(),
             preferences.unreadBadgeType(),
             preferences.categoryNumberOfItems(),
+            preferences.hideCategoryUpdateButton(),
+            preferences.layoutPerCategory(),
+            preferences.showAllCategories(),
+            preferences.showAllCategoriesWhenSearchingSingleCategory(),
+            preferences.showCategoryInTitle(),
+            preferences.hideStartReadingButton(),
+            preferences.categoryLayouts(),
             preferences.showEmptyCategoriesWhileFiltering(),
             preferences.showLibrarySearchSuggestions(),
             preferences.librarySearchSuggestion(),
@@ -115,6 +136,11 @@ internal class LibraryPreferencesAdapter(
             preferences.librarySortingAscending(),
             preferences.removeArticles(),
             preferences.smartScanlatorMerge(),
+            preferences.useLargeToolbar(),
+            preferences.hideHopper(),
+            preferences.autohideHopper(),
+            preferences.hopperLongPressAction(),
+            preferences.hopperGravity(),
         ).map { preference -> preference.changes().map { } }
 
     fun lastUsedCategoryOrder(kind: MediaKind): Int = lastCategoryPreference(kind).get()
@@ -159,6 +185,19 @@ internal class LibraryPreferencesAdapter(
         library.librarySearchSuggestion().set(suggestion.orEmpty())
     }
 
+    /** Whether J2K would pick a new search hint now: hints are on and the last is two hours old. */
+    fun isSearchSuggestionDue(nowMillis: Long): Boolean =
+        library.showLibrarySearchSuggestions().get() &&
+            nowMillis >= library.lastLibrarySuggestion().get() + SEARCH_SUGGESTION_INTERVAL_MILLIS
+
+    fun saveSearchSuggestion(
+        suggestion: String,
+        nowMillis: Long,
+    ) {
+        library.librarySearchSuggestion().set(suggestion)
+        library.lastLibrarySuggestion().set(nowMillis)
+    }
+
     fun setBadgeSettings(settings: LibraryBadgeSettings) {
         library.unreadBadgeType().set(settings.unreadMode.ordinal)
         library.downloadBadge().set(settings.isDownloadBadgeShown)
@@ -173,11 +212,30 @@ internal class LibraryPreferencesAdapter(
         library.outlineOnCovers().set(settings.isOutlineOnCovers)
         library.compactGridAuthors().set(settings.isCompactGridAuthors)
         library.categoryNumberOfItems().set(settings.isCategoryItemCountShown)
+        library.hideCategoryUpdateButton().set(settings.isCategoryUpdateButtonHidden)
+        library.layoutPerCategory().set(settings.isLayoutPerCategory)
+        preferences.showAllCategories().set(settings.isAllCategoriesShown)
+        preferences.showAllCategoriesWhenSearchingSingleCategory().set(settings.isSearchAcrossCategories)
+        preferences.showCategoryInTitle().set(settings.isCurrentCategoryShown)
+        library.hideStartReadingButton().set(settings.isStartReadingHidden)
+        library.categoryLayouts().set(encodeCategoryLayouts(settings.categoryLayouts))
         library.sourceBadge().set(settings.isSourceBadgeShown)
         library.showEmptyCategoriesWhileFiltering().set(settings.isShowingEmptyCategoriesWhileFiltering)
         library.showLibrarySearchSuggestions().set(settings.isShowingSearchSuggestions)
         library.collapsedDynamicAtBottom().set(settings.isCollapsedDynamicAtBottom)
+        preferences.hideHopper().set(settings.hopperHiding == HopperHiding.ALWAYS)
+        preferences.autohideHopper().set(settings.hopperHiding == HopperHiding.WHILE_SCROLLING)
+        preferences.hopperLongPressAction().set(settings.hopperLongPress.ordinal)
+        preferences.hopperGravity().set(settings.hopperGravity)
     }
+
+    // J2K stores it as two flags: hidden for good wins, then hidden while scrolling, else never hidden.
+    private fun readHopperHiding(): HopperHiding =
+        when {
+            preferences.hideHopper().get() -> HopperHiding.ALWAYS
+            preferences.autohideHopper().get() -> HopperHiding.WHILE_SCROLLING
+            else -> HopperHiding.NEVER
+        }
 
     fun setCollapsedCategories(ids: Set<Long>) {
         library.collapsedCategories().set(ids.mapTo(mutableSetOf()) { id -> id.toString() })

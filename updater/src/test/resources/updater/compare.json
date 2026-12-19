@@ -1,0 +1,8 @@
+{
+  "status": "ahead",
+  "ahead_by": 3,
+  "commits": [
+    { "sha": "1111111aaaa", "commit": { "message": "feat(reader): add a thing\n\nlong body" } },
+    { "sha": "2222222bbbb", "commit": { "message": "fix(library): fix a thing" } }
+  ]
+}

@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -108,6 +110,7 @@ class MigrationContentTest {
         val events = mutableListOf<MigrationEvent>()
 
         show(loaded, onEvent = { events += it })
+        scrollTo("Copy")
         composeRule.onNodeWithText("Copy").performClick()
 
         assertEquals(
@@ -117,14 +120,35 @@ class MigrationContentTest {
     }
 
     @Test
-    fun confirmSendsApplyRequest() {
+    fun confirmAsksBeforeApplying() {
         val events = mutableListOf<MigrationEvent>()
 
         show(planned, onEvent = { events += it })
-        composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText("Move to destination"))
+        scrollTo("Move to destination")
         composeRule.onNodeWithText("Move to destination").performClick()
 
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.ConfirmRequested), events)
+    }
+
+    @Test
+    fun confirmDialogSendsApplyRequest() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(planned.copy(isConfirming = true), onEvent = { events += it })
+        composeRule.onNodeWithText("Move to Destination Title?").assertIsDisplayed()
+        composeRule.onNode(hasText("Move") and hasAnyAncestor(isDialog())).performClick()
+
         assertEquals(listOf<MigrationEvent>(MigrationEvent.ApplyRequested), events)
+    }
+
+    @Test
+    fun confirmDialogCancelSendsDismiss() {
+        val events = mutableListOf<MigrationEvent>()
+
+        show(planned.copy(isConfirming = true), onEvent = { events += it })
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(listOf<MigrationEvent>(MigrationEvent.ConfirmDismissed), events)
     }
 
     @Test
@@ -158,7 +182,9 @@ class MigrationContentTest {
     fun planShowsCountsAndConflictDetails() {
         show(planned)
 
+        scrollTo("2 chapters to merge")
         composeRule.onNodeWithText("2 chapters to merge").assertIsDisplayed()
+        scrollTo("1 history entry to merge")
         composeRule.onNodeWithText("1 history entry to merge").assertIsDisplayed()
         composeRule
             .onNodeWithTag(MIGRATION_LIST_TAG)
@@ -170,6 +196,7 @@ class MigrationContentTest {
     fun rejectedPlanShowsErrorAndDisablesConfirm() {
         show(loaded.copy(selectedDestination = destination, error = MigrationError.FORMAT_MISMATCH))
 
+        scrollTo("Source and destination have different formats.")
         composeRule.onNodeWithText("Source and destination have different formats.").assertIsDisplayed()
     }
 
@@ -177,6 +204,9 @@ class MigrationContentTest {
     fun destinationFetchFailureShowsErrorAndDisablesConfirm() {
         show(loaded.copy(selectedDestination = destination, error = MigrationError.DESTINATION_FETCH_FAILED))
 
+        composeRule
+            .onNodeWithTag(MIGRATION_LIST_TAG)
+            .performScrollToNode(hasText("Could not load the destination", substring = true))
         composeRule
             .onNodeWithText("Could not load the destination from the online source.", substring = true)
             .assertIsDisplayed()
@@ -260,6 +290,10 @@ class MigrationContentTest {
     fun migrationResult() {
         show(MigrationUiState(isLoading = false, result = result))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun scrollTo(text: String) {
+        composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText(text))
     }
 
     private fun show(

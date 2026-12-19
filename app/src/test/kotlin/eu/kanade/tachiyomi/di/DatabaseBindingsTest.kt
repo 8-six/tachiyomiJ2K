@@ -80,6 +80,7 @@ class DatabaseBindingsTest {
                         database = database,
                         sourceRegistry = registry,
                         downloadIndex = store,
+                        localStrings = LocalSourceStrings(),
                         ioDispatcher = dispatcher,
                     )
                 val entries = library.getLibraryEntries().associateBy { entry -> entry.key.sourceId }
@@ -267,6 +268,7 @@ class DatabaseBindingsTest {
                     database = database,
                     sourceRegistry = registry,
                     downloadIndex = store,
+                    localStrings = LocalSourceStrings(),
                     ioDispatcher = dispatcher,
                 )
 

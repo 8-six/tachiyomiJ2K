@@ -81,7 +81,7 @@ class MainViewModelTest {
             assertEquals(ThemeContrast.STANDARD, state.theme.contrast)
             assertEquals(ThemeCorners.ROUNDED, state.theme.corners)
             assertEquals(ThemeFont.SYSTEM, state.theme.font)
-            assertEquals(ThemeDensity.SPACIOUS, state.theme.density)
+            assertEquals(ThemeDensity.COMFORTABLE, state.theme.density)
             assertFalse(state.theme.isReduceMotion)
             assertTrue(state.theme.lightTheme in Themes.entries)
             assertTrue(state.theme.darkTheme in Themes.darkThemeChoices)

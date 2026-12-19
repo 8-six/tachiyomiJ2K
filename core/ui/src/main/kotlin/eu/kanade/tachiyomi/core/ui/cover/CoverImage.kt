@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -47,15 +48,17 @@ fun CoverImage(
     shape: Shape = MaterialTheme.shapes.medium,
 ) {
     val context = LocalPlatformContext.current
+    // Previews and screenshots draw the final cover at once; Coil's crossfade runs on the wall clock.
+    val fadeMillis = if (LocalInspectionMode.current) 0 else crossfadeMillis
     val request =
-        remember(key1 = context, key2 = model, key3 = crossfadeMillis) {
+        remember(key1 = context, key2 = model, key3 = fadeMillis) {
             if (model is ImageRequest) {
                 model
             } else {
                 ImageRequest
                     .Builder(context)
                     .data(model)
-                    .crossfade(crossfadeMillis)
+                    .crossfade(fadeMillis)
                     .build()
             }
         }

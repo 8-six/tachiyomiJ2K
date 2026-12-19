@@ -6,9 +6,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.core.download.DownloadPath
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadTask
 import eu.kanade.tachiyomi.core.download.DownloadWork
+import eu.kanade.tachiyomi.core.download.DownloadWorkKey
 import eu.kanade.tachiyomi.core.download.hasPending
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.ApplicationScope
@@ -88,9 +90,21 @@ class DownloadCoordinator(
             if (changed) pruneSchedule()
         }
 
+    suspend fun deleteChapter(target: DownloadTarget) {
+        manager.deleteChapter(target)
+        pruneSchedule()
+    }
+
     suspend fun removeWork(work: DownloadWork): Int = manager.removeWork(work).also { pruneSchedule() }
 
     suspend fun clearCompleted(): Int = manager.clearCompleted()
+
+    suspend fun cancelAll(): Int = manager.cancelAll().also { pruneSchedule() }
+
+    suspend fun deleteFolders(
+        folders: List<DownloadPath>,
+        resolveWork: suspend (DownloadWorkKey) -> DownloadWork?,
+    ): Int = manager.deleteFolders(folders = folders, resolveWork = resolveWork).also { pruneSchedule() }
 
     suspend fun onNetworkChanged() {
         policyMutex.withLock {

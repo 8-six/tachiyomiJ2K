@@ -3,9 +3,36 @@ plugins {
     alias(libs.plugins.tachi.android.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.metro)
+    alias(libs.plugins.aboutlibraries)
+}
+
+aboutLibraries {
+    // The generated definitions must be reproducible offline: no remote license or funding lookups.
+    offlineMode = true
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+    }
 }
 
 val keystorePath: Provider<String> = providers.environmentVariable("ANDROID_KEYSTORE_PATH")
+
+// J2K's About "Build time", as yyyy-MM-dd'T'HH:mm'Z' in UTC. CI sets it for release and nightly builds; a clock read
+// here would change BuildConfig on every run and defeat the build and configuration caches.
+val buildTime: String = providers.environmentVariable("TACHI_BUILD_TIME").orElse("").get()
+
+val trackerSecrets =
+    listOf(
+        "KITSU_CLIENT_ID" to "TACHI_KITSU_CLIENT_ID",
+        "KITSU_CLIENT_SECRET" to "TACHI_KITSU_CLIENT_SECRET",
+        "SHIKIMORI_CLIENT_ID" to "TACHI_SHIKIMORI_CLIENT_ID",
+        "SHIKIMORI_CLIENT_SECRET" to "TACHI_SHIKIMORI_CLIENT_SECRET",
+        "BANGUMI_CLIENT_ID" to "TACHI_BANGUMI_CLIENT_ID",
+        "BANGUMI_CLIENT_SECRET" to "TACHI_BANGUMI_CLIENT_SECRET",
+        "HIKKA_CLIENT_ID" to "TACHI_HIKKA_CLIENT_ID",
+        "HIKKA_CLIENT_SECRET" to "TACHI_HIKKA_CLIENT_SECRET",
+        "COMMIT_SHA" to "TACHI_COMMIT_SHA",
+    )
 
 android {
     namespace = "eu.kanade.tachiyomi"
@@ -19,6 +46,15 @@ android {
                 .get()
                 .toInt()
         versionName = providers.environmentVariable("TACHI_VERSION_NAME").orElse("0.1.0").get()
+
+        // Tracker OAuth clients come from the build's environment, never from the source; empty turns the login off.
+        trackerSecrets.forEach { (field, variable) ->
+            buildConfigField("String", field, "\"${providers.environmentVariable(variable).orElse("").get()}\"")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
@@ -36,6 +72,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Fixed, so debug builds stay cacheable; About hides the row when it is empty.
+            buildConfigField("String", "BUILD_TIME", "\"\"")
         }
 
         release {
@@ -43,6 +81,15 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+            buildConfigField("String", "BUILD_TIME", "\"$buildTime\"")
+        }
+
+        // Benchmark build with Compose slices in perfetto traces; never shipped (ADR 0013).
+        create("tracing") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.getByName("debug")
         }
 
         create("nightly") {
@@ -80,25 +127,39 @@ baselineProfile {
 }
 
 dependencies {
+    "tracingImplementation"(libs.compose.runtime.tracing)
     implementation(projects.core.designsystem)
     implementation(projects.core.download)
-    implementation(projects.core.preferences)
     implementation(projects.core.extension)
     implementation(projects.core.network)
+    implementation(projects.core.novel)
+    implementation(projects.core.ui)
     implementation(projects.core.preferences)
+    implementation(projects.feature.browse)
+    implementation(projects.feature.downloads)
+    implementation(projects.feature.extensions)
     implementation(projects.feature.library)
     implementation(projects.feature.manga)
     implementation(projects.feature.migration)
+    implementation(projects.feature.more)
+    implementation(libs.aboutlibraries.compose.m3)
     implementation(projects.feature.reader.manga)
     implementation(projects.feature.reader.novel)
+    implementation(projects.feature.recents)
     implementation(projects.feature.settings)
+    implementation(projects.feature.tracking)
     implementation(projects.feature.webview)
     implementation(projects.sourceLocal)
+    implementation(projects.updater)
 
     implementation(libs.sqldelight.android.driver)
+    implementation(libs.coil.compose)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.biometric)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.compose.material.icons.core)
@@ -110,11 +171,10 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
 
-    debugImplementation(projects.sourceNovelPlugins)
-
     baselineProfile(projects.benchmark)
 
     testImplementation(projects.core.testing)
+    testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)

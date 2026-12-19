@@ -1,0 +1,237 @@
+package eu.kanade.tachiyomi.feature.recents.screens
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.data.recents.RecentsWork
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
+import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
+import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
+import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
+import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
+import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
+import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
+import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
+import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
+import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
+import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
+import eu.kanade.tachiyomi.feature.recents.state.forWork
+import eu.kanade.tachiyomi.feature.recents.state.historyChapter
+import eu.kanade.tachiyomi.feature.recents.state.isExpanded
+
+@Suppress("LongParameterList") // Both ViewModels, the ways out of the screen and the app's overflow.
+@Composable
+fun HistoryScreen(
+    viewModel: HistoryViewModel,
+    optionsViewModel: RecentsOptionsViewModel,
+    onWorkClick: (WorkKey) -> Unit,
+    onChapterClick: (RecentsWork, String) -> Unit,
+    modifier: Modifier = Modifier,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    modeTabs: (@Composable () -> Unit)? = null,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val options by optionsViewModel.options.collectAsStateWithLifecycle()
+    var isOptionsShown by rememberSaveable { mutableStateOf(false) }
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(HistoryEvent.Resumed)
+        onPauseOrDispose {}
+    }
+
+    HistoryContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onWorkClick = onWorkClick,
+        onChapterClick = onChapterClick,
+        modifier = modifier,
+        onOptionsClick = { isOptionsShown = true },
+        overflowItems = overflowItems,
+        modeTabs = modeTabs,
+    )
+
+    if (isOptionsShown) {
+        RecentsOptionsSheet(
+            options = options,
+            initialTab = RecentsOptionsTab.HISTORY,
+            onEvent = optionsViewModel::onEvent,
+            onDismiss = { isOptionsShown = false },
+        )
+    }
+}
+
+@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HistoryContent(
+    state: HistoryUiState,
+    onEvent: (HistoryEvent) -> Unit,
+    onWorkClick: (WorkKey) -> Unit,
+    onChapterClick: (RecentsWork, String) -> Unit,
+    modifier: Modifier = Modifier,
+    onOptionsClick: (() -> Unit)? = null,
+    overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
+    modeTabs: (@Composable () -> Unit)? = null,
+) {
+    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val searchField =
+        rememberRecentsSearchField(initialQuery = state.query) { query -> onEvent(HistoryEvent.QueryChanged(query)) }
+
+    var resetTarget by remember { mutableStateOf<HistoryItem?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val swipe = rememberHistorySwipeRemoval(host = snackbar, onEvent = onEvent)
+
+    Scaffold(
+        modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
+        topBar = {
+            RecentsTopBar(
+                title = stringResource(R.string.recents_history),
+                field = searchField,
+                scrollBehavior = topBarScroll,
+                actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
+                overflowItems = overflowItems,
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            modeTabs?.invoke()
+
+            if (state.hasNovels) {
+                RecentsKindChips(
+                    selected = state.kindFilter,
+                    onSelect = { filter -> onEvent(HistoryEvent.KindFilterChanged(filter)) },
+                    modifier = Modifier.padding(vertical = 4.dp),
+                )
+            }
+
+            HistoryBody(
+                state = state,
+                actions =
+                    HistoryListActions(
+                        onEvent = onEvent,
+                        onWorkClick = onWorkClick,
+                        onChapterClick = onChapterClick,
+                        onRemoveClick = { item -> resetTarget = item },
+                        onSwipe = swipe,
+                    ),
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+
+    resetTarget?.let { item ->
+        HistoryResetDialog(
+            chapterTitle = item.historyChapter.title,
+            onConfirm = { isWholeSeries ->
+                onEvent(
+                    if (isWholeSeries) {
+                        HistoryEvent.WorkHistoryRemoved(item.work.key)
+                    } else {
+                        HistoryEvent.ChapterHistoryRemoved(work = item.work.key, chapterPath = item.historyChapter.path)
+                    },
+                )
+                resetTarget = null
+            },
+            onDismiss = { resetTarget = null },
+        )
+    }
+}
+
+@Composable
+private fun HistoryBody(
+    state: HistoryUiState,
+    actions: HistoryListActions,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> {
+            LoadingState(modifier = modifier.fillMaxSize())
+        }
+
+        state.hasError -> {
+            ErrorState(title = stringResource(R.string.recents_history_error), modifier = modifier.fillMaxSize())
+        }
+
+        state.items.isEmpty() -> {
+            EmptyState(
+                title =
+                    stringResource(
+                        if (state.query.isBlank()) R.string.recents_no_history else R.string.recents_no_results,
+                    ),
+                modifier = modifier.fillMaxSize(),
+            )
+        }
+
+        else -> {
+            HistoryList(state = state, actions = actions, modifier = modifier)
+        }
+    }
+}
+
+@Composable
+private fun HistoryList(
+    state: HistoryUiState,
+    actions: HistoryListActions,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    val style =
+        remember(key1 = state.isTitleFirst, key2 = state.isRemoveButtonShown, key3 = state.builtAt) {
+            HistoryRowStyle(
+                isTitleFirst = state.isTitleFirst,
+                isRemoveButtonShown = state.isRemoveButtonShown,
+                now = state.builtAt,
+            )
+        }
+
+    RecentsLoadMoreEffect(
+        listState = listState,
+        hasMore = state.hasMore,
+        onLoadMore = { actions.onEvent(HistoryEvent.LoadMore) },
+    )
+
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 16.dp),
+    ) {
+        items(items = state.items, key = { item -> item.key }) { item ->
+            SwipeableHistoryRow(
+                item = item,
+                isExpanded = state.isExpanded(item),
+                style = style,
+                actions = actions,
+                modifier = Modifier.animateItem(),
+                downloads = state.downloads.forWork(item.work.key),
+            )
+        }
+    }
+}

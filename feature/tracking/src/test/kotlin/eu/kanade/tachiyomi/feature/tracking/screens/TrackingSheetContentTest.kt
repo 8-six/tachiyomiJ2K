@@ -1,0 +1,178 @@
+package eu.kanade.tachiyomi.feature.tracking.screens
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextReplacement
+import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_ADD_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CHAPTERS_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_SCORE_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_STATUS_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_FIELD_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACK_SEARCH_RESULT_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHAPTERS_FIELD_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHOICE_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_DIALOG_CONFIRM_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_REMOVE_ALSO_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_REPLACE_KEEP_TAG
+import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingDialog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingError
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingMessage
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class TrackingSheetContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<TrackingSheetEvent>()
+    private var logins = 0
+
+    @Test
+    fun `the cells of a linked tracker open their editors and an unlinked one adds`() {
+        show(sheetState)
+        composeRule.onNodeWithTag(TRACKER_STATUS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_CHAPTERS_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_SCORE_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_DATE_TAG + TrackDate.FINISHED.name + "_" + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKER_ADD_TAG + TrackerIds.MYANIMELIST).performClick()
+        composeRule.onNodeWithContentDescription("Add tracking privately").performClick()
+
+        assertEquals(
+            listOf(
+                TrackingSheetEvent.StatusClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.ChaptersClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.ScoreClicked(TrackerIds.ANILIST),
+                TrackingSheetEvent.DateEditClicked(TrackerIds.ANILIST, TrackDate.FINISHED),
+                TrackingSheetEvent.AddClicked(TrackerIds.MYANIMELIST),
+                TrackingSheetEvent.AddClicked(TrackerIds.MYANIMELIST, isPrivate = true),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `the card shows the linked work and a logged out tracker sends to the login`() {
+        show(sheetState)
+        composeRule.onNodeWithText("Blue Period").assertIsDisplayed()
+        composeRule.onNodeWithText("Reading").assertIsDisplayed()
+        composeRule.onNodeWithText("Chapter 12 of 60").assertIsDisplayed()
+        composeRule.onNodeWithText("Not logged in").assertIsDisplayed()
+        composeRule.onNodeWithText("Log in").performClick()
+
+        assertEquals(1, logins)
+    }
+
+    @Test
+    fun `the overflow menu removes the tracking or makes it public`() {
+        show(sheetState)
+        composeRule.onNodeWithTag(TRACKER_MENU_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithText("Track publicly").performClick()
+        composeRule.onNodeWithTag(TRACKER_MENU_TAG + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithText("Remove").performClick()
+
+        assertEquals(
+            listOf(
+                TrackingSheetEvent.PrivateToggled(TrackerIds.ANILIST),
+                TrackingSheetEvent.RemoveClicked(TrackerIds.ANILIST),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `the search panel searches again, picks a result and goes back`() {
+        show(searchState)
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).performTextReplacement("Blue")
+        composeRule.onNodeWithTag(TRACK_SEARCH_FIELD_TAG).performImeAction()
+        composeRule.onNodeWithTag(TRACK_SEARCH_RESULT_TAG + 0).performClick()
+        composeRule.onNodeWithContentDescription("Close search").performClick()
+
+        assertEquals(
+            listOf(
+                TrackingSheetEvent.QueryChanged("Blue"),
+                TrackingSheetEvent.SearchSubmitted,
+                TrackingSheetEvent.ResultPicked(index = 0, isPrivate = false),
+                TrackingSheetEvent.SearchClosed,
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `an empty search says so`() {
+        show(searchState.copy(search = searchState.search?.copy(results = emptyList())))
+
+        composeRule.onNodeWithText("No results found").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failure shows as a message with the tracker's name`() {
+        show(sheetState.copy(message = TrackingMessage.Failed("AniList", TrackingError.NETWORK)))
+
+        composeRule.waitUntil { TrackingSheetEvent.MessageShown in events }
+        composeRule.onNodeWithText("Could not reach AniList").assertExists()
+    }
+
+    @Test
+    fun `the status dialog picks at once`() {
+        show(sheetState.copy(dialog = TrackingDialog.Status(TrackerIds.ANILIST)))
+        composeRule.onNodeWithTag(TRACKING_CHOICE_TAG + 1).performClick()
+        assertEquals(TrackingSheetEvent.StatusPicked(2), events.last())
+    }
+
+    @Test
+    fun `the chapters dialog takes a typed number`() {
+        show(sheetState.copy(dialog = TrackingDialog.Chapters(TrackerIds.ANILIST)))
+        composeRule.onNodeWithTag(TRACKING_CHAPTERS_FIELD_TAG).performTextReplacement("20")
+        composeRule.onNodeWithTag(TRACKING_DIALOG_CONFIRM_TAG).performClick()
+        assertEquals(TrackingSheetEvent.ChaptersPicked(20), events.last())
+    }
+
+    @Test
+    fun `remove asks whether to remove from the tracker too`() {
+        show(sheetState.copy(dialog = TrackingDialog.Remove(TrackerIds.ANILIST)))
+        composeRule.onNodeWithTag(TRACKING_REMOVE_ALSO_TAG).performClick()
+        composeRule.onNodeWithTag(TRACKING_DIALOG_CONFIRM_TAG).performClick()
+        assertEquals(TrackingSheetEvent.RemoveConfirmed(isAlsoFromService = false), events.last())
+    }
+
+    @Test
+    fun `replace can keep both links`() {
+        show(
+            sheetState.copy(
+                dialog = TrackingDialog.Replace(syncId = TrackerIds.ANILIST, resultIndex = 0, isPrivate = false),
+            ),
+        )
+        composeRule.onNodeWithTag(TRACKING_REPLACE_KEEP_TAG).performClick()
+        assertEquals(TrackingSheetEvent.ReplaceChosen(isRemovingOld = false), events.last())
+    }
+
+    private fun show(state: TrackingSheetUiState) {
+        composeRule.setContent {
+            SheetSample(
+                state = state,
+                actions = TrackingSheetActions(onEvent = { event -> events += event }, onLogin = { logins++ }),
+            )
+        }
+    }
+}

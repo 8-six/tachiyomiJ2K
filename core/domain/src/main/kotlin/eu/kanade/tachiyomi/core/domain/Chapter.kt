@@ -11,4 +11,5 @@ data class Chapter(
     val chapterNumber: Double? = null,
     val isBlacklisted: Boolean = false,
     val bookmarkColor: Int = 0,
+    val dateUpload: Long = 0,
 )

@@ -29,8 +29,9 @@ import java.util.Locale
  * library entries survive a change of the plugin's domain. The chapter is text: read it with [getChapterText];
  * [getPageList] returns one page that carries the chapter path.
  *
- * Not mapped to [Source]: plugin filters, plugin settings, `resolveUrl`, and the reader script and CSS of the
- * plugin. Search with an empty query browses without filters.
+ * The plugin's filters are [getFilterList]: a search with an empty query browses with them, as LNReader does, and a
+ * search with a query ignores them, since LNReader's `searchNovels` takes none. [chapterScript] runs the plugin's
+ * reader script on each chapter. Not mapped to [Source]: plugin settings, `resolveUrl`, and the plugin's CSS.
  *
  * [lang] is an ISO language code. The plugin metadata has none: the host reads it from the repository index.
  */
@@ -39,11 +40,22 @@ class NovelPluginSource(
     private val meta: NovelPluginMeta,
     override val lang: String,
     private val pool: NovelRuntimePool,
+    private val chapterScript: NovelChapterScript? = null,
 ) : Source,
     NovelTextSource {
     override val id: Long = sourceIdOf(meta.id)
     override val name: String = meta.name.ifBlank { meta.id }
     override val supportsLatest: Boolean = true
+
+    /** The plugin's own id, which keys its storage. */
+    val pluginId: String
+        get() = meta.id
+
+    /** The plugin's site, the only origin whose web storage a WebView session may save for it. */
+    val site: String
+        get() = meta.site
+
+    override fun getFilterList(): FilterList = NovelPluginFilters.filterList(meta.filters)
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         withPlugin { api -> api.popularNovels(page, showLatestNovels = false).toPage() }
@@ -58,7 +70,7 @@ class NovelPluginSource(
     ): MangasPage =
         withPlugin { api ->
             when {
-                query.isBlank() -> api.popularNovels(page).toPage()
+                query.isBlank() -> api.popularNovels(page, filters = NovelPluginFilters.values(filters)).toPage()
                 meta.has("searchNovels") -> api.searchNovels(query.trim(), page).toPage()
                 else -> MangasPage(emptyList(), false)
             }
@@ -88,7 +100,11 @@ class NovelPluginSource(
 
     override suspend fun getPageList(chapter: SChapter): List<Page> = listOf(Page(0, chapter.url))
 
-    override suspend fun getChapterText(chapter: SChapter): String = withPlugin { api -> api.parseChapter(chapter.url) }
+    override suspend fun getChapterText(chapter: SChapter): String {
+        val html = withPlugin { api -> api.parseChapter(chapter.url) }
+
+        return chapterScript?.apply(pluginId = meta.id, html = html) ?: html
+    }
 
     private suspend fun <T> withPlugin(block: suspend (NovelPluginApi) -> T): T =
         pool.use(meta.id) { context -> block(NovelPluginApi { method, args -> context.call(method, args) }) }

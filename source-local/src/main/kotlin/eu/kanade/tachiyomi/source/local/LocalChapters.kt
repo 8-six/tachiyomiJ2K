@@ -7,7 +7,6 @@ package eu.kanade.tachiyomi.source.local
 
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
-import java.io.File
 
 internal const val SECTION_SEPARATOR = '#'
 
@@ -23,13 +22,13 @@ internal class LocalChapters(
     private val novelOverride: (SManga) -> Boolean?,
 ) {
     /** The chapter files of a title: the first root that holds a name wins. */
-    fun files(manga: SManga): List<File> =
+    fun files(manga: SManga): List<LocalFile> =
         roots.children(manga.url).filter { LocalFormat.detect(it) != null }.distinctBy { it.name }
 
     /** Newest first: highest number first, then name in natural order. */
     fun list(
         manga: SManga,
-        files: List<File> = files(manga),
+        files: List<LocalFile> = files(manga),
     ): List<SChapter> =
         if (isNovel(manga, files)) {
             novelChapters(manga, files.filter { it.extension.equals("epub", ignoreCase = true) }).asReversed()
@@ -41,29 +40,29 @@ internal class LocalChapters(
             files.map { comicChapter(manga, it) }.sortedWith(order)
         }
 
-    private fun isNovel(
+    fun isNovel(
         manga: SManga,
-        files: List<File>,
+        files: List<LocalFile> = files(manga),
     ): Boolean = novelOverride(manga) ?: detectNovel(files)
 
-    private fun detectNovel(files: List<File>): Boolean {
+    private fun detectNovel(files: List<LocalFile>): Boolean {
         val hasOnlyBooks =
             files.isNotEmpty() && files.all { !it.isDirectory && it.extension.equals("epub", ignoreCase = true) }
 
         val first = if (hasOnlyBooks) files.minBy { it.name.lowercase() } else null
 
-        return first != null && EpubBook.open(first)?.use { it.isProtected || it.isBook() } == true
+        return first?.asDiskFile()?.let { EpubBook.open(it) }?.use { it.isProtected || it.isBook() } == true
     }
 
     private fun comicChapter(
         manga: SManga,
-        file: File,
+        file: LocalFile,
     ): SChapter {
         val chapter = SChapter.create()
 
         chapter.url = "${manga.url}/${file.name}"
         chapter.name = if (file.isDirectory) file.name else file.nameWithoutExtension
-        chapter.date_upload = file.lastModified()
+        chapter.date_upload = file.lastModified
 
         when (val format = LocalFormat.detect(file)) {
             is LocalFormat.Epub -> chapter.fillFromEpub(format.file)
@@ -80,31 +79,45 @@ internal class LocalChapters(
         readComicInfo(format)?.let { applyComicInfo(it) }
     }
 
-    private fun SChapter.fillFromEpub(file: File) {
-        val meta = EpubBook.open(file)?.use { it.metadata } ?: return
+    private fun SChapter.fillFromEpub(file: LocalFile) {
+        val meta = file.asDiskFile()?.let { EpubBook.open(it) }?.use { it.metadata } ?: return
 
         meta.title?.let { name = it }
         (meta.publisher ?: meta.authors.firstOrNull())?.let { scanlator = it }
         meta.date?.let { parseEpubDate(it) }?.let { date_upload = it }
     }
 
-    private fun readComicInfo(format: LocalFormat): ComicInfo? =
+    private fun readComicInfo(format: LocalFormat): ComicInfo? {
+        val bytes =
+            when {
+                format.file.diskFile != null || format is LocalFormat.Directory -> readMetadata(format)
+
+                format is LocalFormat.Zip -> format.file.readZipEntry(COMIC_INFO_FILE)
+
+                // A RAR in a picked folder would be copied whole for one entry; its number comes from its name.
+                else -> null
+            }
+
+        return bytes?.let { ComicInfoParser.parse(it) }
+    }
+
+    private fun readMetadata(format: LocalFormat): ByteArray? =
         format.openPages()?.use { pages ->
             pages.openMetadata(COMIC_INFO_FILE)?.use { input ->
-                orNullOnBadFile { input.readAtMost(LocalLimits.METADATA_BYTES) }?.let { ComicInfoParser.parse(it) }
+                orNullOnBadFile { input.readAtMost(LocalLimits.METADATA_BYTES) }
             }
         }
 
     private fun novelChapters(
         manga: SManga,
-        files: List<File>,
+        files: List<LocalFile>,
     ): List<SChapter> {
         var number = 0
         val chapters = mutableListOf<SChapter>()
 
         for (file in files.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })) {
             val url = "${manga.url}/${file.name}"
-            val book = EpubBook.open(file)
+            val book = file.asDiskFile()?.let { EpubBook.open(it) }
             val title = book?.run { metadata.title } ?: file.nameWithoutExtension
             val volume = title.takeIf { files.size > 1 }
             val sections = if (book == null || book.isProtected) emptyList() else book.sections
@@ -144,7 +157,7 @@ internal class LocalChapters(
         name: String,
         volume: String?,
         number: Int,
-        file: File,
+        file: LocalFile,
     ): SChapter {
         val chapter = SChapter.create()
 
@@ -152,7 +165,7 @@ internal class LocalChapters(
         chapter.name = name
         chapter.scanlator = volume
         chapter.chapter_number = number.toFloat()
-        chapter.date_upload = file.lastModified()
+        chapter.date_upload = file.lastModified
 
         return chapter
     }

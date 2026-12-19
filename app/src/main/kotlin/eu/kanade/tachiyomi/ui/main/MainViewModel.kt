@@ -57,6 +57,7 @@ class MainViewModel(
             startingTab = startingTab,
             isBackToStart = preferences.backReturnsToStart().get(),
             novelsTab = novelsTab,
+            navLabels = preferences.navLabels().get(),
             isBottomNavAutoHideEnabled = preferences.hideBottomNavOnScroll().get(),
             sideNavMode = PreferenceValues.SideNavMode.fromValue(preferences.sideNavMode().get()),
             sideNavIconAlignment = preferences.sideNavIconAlignment().get(),
@@ -83,6 +84,7 @@ class MainViewModel(
         observe(preferences.startingTab().changes()) { onEvent(MainEvent.StartingTabChanged(it)) }
         observe(preferences.backReturnsToStart().changes()) { onEvent(MainEvent.BackToStartChanged(it)) }
         observe(preferences.novelsTab().changes()) { onEvent(MainEvent.NovelsTabChanged(it)) }
+        observe(preferences.navLabels().changes()) { onEvent(MainEvent.NavLabelsChanged(it)) }
         observe(preferences.hideBottomNavOnScroll().changes()) {
             onEvent(MainEvent.HideBottomNavOnScrollChanged(it))
         }

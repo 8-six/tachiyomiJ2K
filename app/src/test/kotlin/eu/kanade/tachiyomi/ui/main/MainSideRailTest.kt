@@ -131,6 +131,7 @@ class MainSideRailTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h600dp-mdpi")
     fun `side rail toggle collapses and expands the rail`() {
         composeRule.setContent {
             var state by remember { mutableStateOf(MainUiState(isNovelAvailable = true)) }
@@ -151,7 +152,7 @@ class MainSideRailTest {
         composeRule.onNodeWithTag(SIDE_RAIL_TOGGLE_TAG).performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(80.dp)
+        composeRule.onNodeWithTag(SIDE_NAV_TAG).assertWidthIsEqualTo(96.dp)
         composeRule.onNodeWithContentDescription(string(R.string.expand_side_navigation)).assertExists()
         composeRule.onNodeWithText(string(R.string.history)).assertDoesNotExist()
 
@@ -194,7 +195,7 @@ class MainSideRailTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w800dp-h600dp-mdpi")
+    @Config(qualifiers = "pt-rBR-w1280dp-h600dp-mdpi")
     fun `wide side rail shows full Portuguese labels at font scale 2`() {
         show(
             MainUiState(

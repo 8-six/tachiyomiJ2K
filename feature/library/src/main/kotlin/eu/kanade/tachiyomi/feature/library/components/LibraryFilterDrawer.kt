@@ -1,0 +1,482 @@
+package eu.kanade.tachiyomi.feature.library.components
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.DraggableState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetSlideSpec
+import eu.kanade.tachiyomi.domain.library.FilterState
+import eu.kanade.tachiyomi.domain.library.LibraryFilter
+import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
+import kotlinx.coroutines.flow.first
+
+const val LIBRARY_FILTER_DRAWER_TAG = "library_filter_drawer"
+
+private val DrawerCorner = 28.dp
+private val DrawerEdge = 16.dp
+private val ChipGap = 8.dp
+private val HandleWidth = 36.dp
+private val HandleHeight = 4.dp
+private val HandleTouchHeight = 48.dp
+private val ShadowRoom = 12.dp
+private val FullSheetTopMargin = 72.dp
+private const val DRAG_VELOCITY_THRESHOLD = 400f
+
+/**
+ * Where the J2K filter drawer rests: gone, a single row of filter chips, the chips and the actions, or the
+ * chips with the display options open in the same drawer.
+ */
+internal enum class LibraryDrawerStage {
+    HIDDEN,
+    PEEK,
+    EXPANDED,
+    OPTIONS,
+    ;
+
+    /** What tapping the current page's icon in the navigation bar does: peek, then expand, then close. */
+    fun next(): LibraryDrawerStage =
+        when (this) {
+            HIDDEN -> PEEK
+            PEEK -> EXPANDED
+            EXPANDED, OPTIONS -> HIDDEN
+        }
+
+    fun swipedUp(): LibraryDrawerStage =
+        if (this == HIDDEN) {
+            HIDDEN
+        } else if (this == PEEK) {
+            EXPANDED
+        } else {
+            this
+        }
+
+    fun swipedDown(): LibraryDrawerStage =
+        when (this) {
+            OPTIONS -> EXPANDED
+            EXPANDED -> PEEK
+            PEEK, HIDDEN -> HIDDEN
+        }
+
+    /** What the toolbar's filter button does: peek, expand, open the display options, then close. */
+    fun filterButton(): LibraryDrawerStage = if (this == EXPANDED) OPTIONS else next()
+
+    /** What a tap on the filter row does: open the drawer fully, or fall back to the peek. */
+    fun toggledFilterRow(): LibraryDrawerStage = if (this == PEEK) EXPANDED else PEEK
+}
+
+/**
+ * The J2K library drawer that sits above the navigation bar. It peeks as one row of filter chips and
+ * expands to the group, fold and display actions. A tap on the current page's navigation icon steps
+ * through its stages, and a swipe on it moves up or down.
+ */
+@Suppress("LongParameterList") // Stage, filter state, their callbacks and the modifier are separate inputs.
+@Composable
+internal fun LibraryFilterDrawer(
+    stage: LibraryDrawerStage,
+    state: LibraryFilterSheetState,
+    onFilterChange: (LibraryFilter) -> Unit,
+    actions: LibraryFilterSheetActions,
+    onStageChange: (LibraryDrawerStage) -> Unit,
+    modifier: Modifier = Modifier,
+    onHeightChange: (Int) -> Unit = {},
+    options: @Composable () -> Unit = {},
+) {
+    val isReduced = LocalReduceMotion.current
+    val isHidden = stage == LibraryDrawerStage.HIDDEN
+    // The drawer stays composed and only slides, so its first open does not wait for a composition.
+    val hiddenState =
+        animateFloatAsState(
+            targetValue = if (isHidden) 1f else 0f,
+            animationSpec = tachiSheetSlideSpec(isEntering = !isHidden, isReduced = isReduced),
+            label = "drawer slide",
+        )
+    // The content keeps the last stage shown while the drawer leaves.
+    var shown by remember { mutableStateOf(LibraryDrawerStage.PEEK) }
+
+    if (!isHidden) shown = stage
+
+    // Once the drawer is away, the options are disposed so they take no part in the list's updates.
+    LaunchedEffect(isHidden) {
+        if (isHidden) {
+            snapshotFlow { hiddenState.value }.first { fraction -> fraction >= 1f }
+            shown = LibraryDrawerStage.PEEK
+        }
+    }
+
+    DisposableEffect(onHeightChange) { onDispose { onHeightChange(0) } }
+
+    Box(
+        modifier = modifier.fillMaxWidth().clipToBounds(),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        DrawerSurface(
+            stage = shown,
+            hiddenFraction = { hiddenState.value },
+            isOpen = !isHidden,
+            onStageChange = onStageChange,
+            onHeightChange = onHeightChange,
+        ) {
+            DrawerContent(
+                stage = shown,
+                state = state,
+                onFilterChange = onFilterChange,
+                actions = actions,
+                onStageChange = onStageChange,
+                options = options,
+            )
+        }
+    }
+}
+
+@Suppress("LongParameterList") // The stage, the slide, the callbacks and the content are separate inputs.
+@Composable
+private fun DrawerSurface(
+    stage: LibraryDrawerStage,
+    hiddenFraction: () -> Float,
+    isOpen: Boolean,
+    onStageChange: (LibraryDrawerStage) -> Unit,
+    onHeightChange: (Int) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    var height by remember { mutableIntStateOf(0) }
+
+    // The grid keeps the clearance of the chips while the options grow, so it is not measured on every frame.
+    SideEffect { if (stage != LibraryDrawerStage.OPTIONS) onHeightChange(if (isOpen) height else 0) }
+
+    // A drawer that is away is out of the focus order and of the screen reader's.
+    val presence =
+        if (isOpen) {
+            Modifier.testTag(LIBRARY_FILTER_DRAWER_TAG)
+        } else {
+            Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
+        }
+
+    Surface(
+        modifier =
+            Modifier
+                .padding(top = ShadowRoom)
+                .widthIn(max = LibrarySurfaceMaxWidth)
+                .fillMaxWidth()
+                .onSizeChanged { size -> height = size.height }
+                .graphicsLayer { translationY = (size.height + ShadowRoom.toPx()) * hiddenFraction() }
+                .then(presence)
+                .drawerSwipe(stage = stage, onStageChange = onStageChange),
+        shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp,
+    ) {
+        content()
+    }
+}
+
+@Suppress("LongParameterList") // The stage, the filter state, its callbacks and the options slot.
+@Composable
+private fun DrawerContent(
+    stage: LibraryDrawerStage,
+    state: LibraryFilterSheetState,
+    onFilterChange: (LibraryFilter) -> Unit,
+    actions: LibraryFilterSheetActions,
+    onStageChange: (LibraryDrawerStage) -> Unit,
+    options: @Composable () -> Unit,
+) {
+    // M3 keeps a sheet at no more than half the screen at rest and leaves 72 dp above it when it is full.
+    val maxHeight by animateDpAsState(
+        targetValue =
+            if (stage ==
+                LibraryDrawerStage.OPTIONS
+            ) {
+                rememberDrawerFullHeight()
+            } else {
+                rememberDrawerMaxHeight()
+            },
+        animationSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "drawer height",
+    )
+
+    Column(
+        modifier =
+            Modifier
+                .heightIn(max = maxHeight)
+                .verticalScroll(rememberScrollState())
+                .animateContentSize(
+                    if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
+                ),
+    ) {
+        DrawerHandle(onClick = { onStageChange(stage.next()) })
+
+        FilterRow(
+            state = state,
+            isExpanded = stage != LibraryDrawerStage.PEEK,
+            onFilterChange = onFilterChange,
+            onToggle = { onStageChange(stage.toggledFilterRow()) },
+        )
+
+        when (stage) {
+            LibraryDrawerStage.EXPANDED -> {
+                DrawerActions(
+                    state = state,
+                    onFilterChange = onFilterChange,
+                    actions = actions,
+                )
+                DrawerSeriesTypes(filter = state.filter, onFilterChange = onFilterChange)
+                DrawerTrackers(state = state, onFilterChange = onFilterChange)
+            }
+
+            LibraryDrawerStage.OPTIONS -> {
+                options()
+            }
+
+            LibraryDrawerStage.PEEK, LibraryDrawerStage.HIDDEN -> {
+                // Only the chips show.
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerHandle(onClick: () -> Unit) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(HandleTouchHeight)
+                .clickable(
+                    onClickLabel = stringResource(R.string.library_filter),
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(width = HandleWidth, height = HandleHeight)
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HANDLE_ALPHA), CircleShape),
+        )
+    }
+}
+
+@Composable
+private fun FilterRow(
+    state: LibraryFilterSheetState,
+    isExpanded: Boolean,
+    onFilterChange: (LibraryFilter) -> Unit,
+    onToggle: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = DrawerEdge, vertical = ChipGap),
+        horizontalArrangement = Arrangement.spacedBy(ChipGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(
+            onClick = onToggle,
+            colors =
+                IconButtonDefaults.iconButtonColors(
+                    containerColor =
+                        if (isExpanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                ),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_filter_list_24dp),
+                contentDescription = stringResource(R.string.library_filter),
+            )
+        }
+
+        LibraryFilterGroup.entries.forEach { group ->
+            LibraryFilterChoice(
+                labels = group.labels(),
+                choice = group.choiceIn(state.filter),
+                onChoice = { choice -> onFilterChange(group.pick(state.filter, choice)) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DrawerActions(
+    state: LibraryFilterSheetState,
+    onFilterChange: (LibraryFilter) -> Unit,
+    actions: LibraryFilterSheetActions,
+) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = DrawerEdge).padding(bottom = ChipGap),
+        horizontalArrangement = Arrangement.spacedBy(ChipGap),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        DrawerAction(
+            icon = painterResource(R.drawable.ic_label_outline_24dp),
+            label = stringResource(R.string.library_group_by),
+            onClick = actions.onGroupByClick,
+        )
+
+        state.areAllExpanded?.let { areAllExpanded ->
+            DrawerAction(
+                icon =
+                    rememberVectorPainter(
+                        if (areAllExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    ),
+                label =
+                    stringResource(
+                        if (areAllExpanded) R.string.library_collapse_all else R.string.library_expand_all,
+                    ),
+                onClick = { actions.onExpandAll(!areAllExpanded) },
+            )
+        }
+
+        DrawerAction(
+            icon = painterResource(R.drawable.ic_tune_24dp),
+            label = stringResource(R.string.library_display_options),
+            onClick = actions.onDisplayOptionsClick,
+        )
+
+        if (state.filter.isActive) {
+            TextButton(onClick = { onFilterChange(LibraryFilter()) }) {
+                Text(stringResource(R.string.library_clear_filters))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DrawerAction(
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        colors =
+            ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+    ) {
+        Icon(painter = icon, contentDescription = null, modifier = Modifier.padding(end = ChipGap).size(20.dp))
+        Text(label)
+    }
+}
+
+private const val HANDLE_ALPHA = 0.4f
+
+@Preview
+@Composable
+private fun LibraryFilterDrawerPreview() {
+    TachiTheme(dynamicColor = false) {
+        LibraryFilterDrawer(
+            stage = LibraryDrawerStage.EXPANDED,
+            state =
+                LibraryFilterSheetState(
+                    filter = LibraryFilter(unread = UnreadFilter.INCLUDE, downloaded = FilterState.EXCLUDE),
+                    areAllExpanded = true,
+                ),
+            onFilterChange = {},
+            actions = LibraryFilterSheetActions(),
+            onStageChange = {},
+        )
+    }
+}
+
+// M3 keeps a sheet at no more than half the screen at rest; the content scrolls inside it.
+@ReadOnlyComposable
+@Composable
+private fun rememberDrawerMaxHeight(): Dp =
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp()
+    } / 2
+
+// A full drawer leaves M3's 72 dp margin above it, as a modal sheet does.
+@ReadOnlyComposable
+@Composable
+private fun rememberDrawerFullHeight(): Dp =
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp()
+    } - FullSheetTopMargin
+
+private fun Modifier.drawerSwipe(
+    stage: LibraryDrawerStage,
+    onStageChange: (LibraryDrawerStage) -> Unit,
+): Modifier =
+    draggable(
+        orientation = Orientation.Vertical,
+        state = DrawerDragState,
+        onDragStopped = { velocity ->
+            when {
+                velocity < -DRAG_VELOCITY_THRESHOLD -> onStageChange(stage.swipedUp())
+                velocity > DRAG_VELOCITY_THRESHOLD -> onStageChange(stage.swipedDown())
+            }
+        },
+    )
+
+private val DrawerDragState = DraggableState {}

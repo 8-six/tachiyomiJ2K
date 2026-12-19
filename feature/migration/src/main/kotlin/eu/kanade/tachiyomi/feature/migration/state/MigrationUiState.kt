@@ -23,6 +23,9 @@ data class MigrationUiState(
     val isApplying: Boolean = false,
     val result: MigrationApplySummary? = null,
     val error: MigrationError? = null,
+    val options: MigrationOptions = MigrationOptions(),
+    val query: String = "",
+    val isConfirming: Boolean = false,
 )
 
 fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
@@ -73,8 +76,39 @@ fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
             copy(isPlanning = false, plan = null, error = event.error)
         }
 
+        is MigrationEvent.Apply -> {
+            reduceApply(event)
+        }
+
+        is MigrationEvent.QueryChanged -> {
+            copy(query = event.query)
+        }
+
+        is MigrationEvent.OptionsLoaded -> {
+            copy(options = event.options)
+        }
+
+        is MigrationEvent.Options -> {
+            reduceOptions(event.event)
+        }
+    }
+
+private fun MigrationUiState.reduceApply(event: MigrationEvent.Apply): MigrationUiState =
+    when (event) {
+        MigrationEvent.ConfirmRequested -> {
+            copy(isConfirming = plan != null && !isPlanning && !isApplying)
+        }
+
+        MigrationEvent.ConfirmDismissed -> {
+            copy(isConfirming = false)
+        }
+
         MigrationEvent.ApplyRequested -> {
-            if (plan == null || isPlanning || isApplying) this else copy(isApplying = true, error = null)
+            if (plan == null || isPlanning || isApplying) {
+                copy(isConfirming = false)
+            } else {
+                copy(isApplying = true, isConfirming = false, error = null)
+            }
         }
 
         is MigrationEvent.Applied -> {
@@ -85,6 +119,13 @@ fun MigrationUiState.reduce(event: MigrationEvent): MigrationUiState =
             copy(isApplying = false, error = event.error)
         }
     }
+
+private fun MigrationUiState.reduceOptions(event: MigrationOptionsEvent): MigrationUiState {
+    val next = copy(options = options.reduce(event))
+    val isReplanned = event is MigrationOptionsEvent.FlagToggled && selectedDestination != null
+
+    return if (isReplanned) next.copy(isPlanning = true, plan = null, result = null, error = null) else next
+}
 
 private fun MigrationUiState.reduceOnline(event: MigrationEvent.Online): MigrationUiState =
     when (event) {
@@ -106,7 +147,9 @@ private fun MigrationUiState.reduceOnline(event: MigrationEvent.Online): Migrati
             )
         }
 
-        MigrationEvent.OnlineSearchRequested -> {
+        MigrationEvent.OnlineSearchRequested,
+        MigrationEvent.QuerySubmitted,
+        -> {
             copy(
                 onlineCandidates = emptyList(),
                 isSearchingOnline = true,

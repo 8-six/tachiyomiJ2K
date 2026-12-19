@@ -103,4 +103,102 @@
         <item quantity="one">%1$d downloaded chapter could not be reassociated</item>
         <item quantity="other">%1$d downloaded chapters could not be reassociated</item>
     </plurals>
+    <string name="migration_back">Back</string>
+    <string name="migration_cancel">Cancel</string>
+    <string name="migration_flags_heading">Data to include in migration</string>
+    <string name="migration_flag_chapters">Chapters</string>
+    <string name="migration_flag_history">History</string>
+    <string name="migration_flag_categories">Categories</string>
+    <string name="migration_flag_tracking">Tracking</string>
+    <string name="migration_flag_custom_info">Custom series info</string>
+    <string name="migration_flag_downloads">Downloads</string>
+    <string name="migration_sources_heading">Sources</string>
+    <string name="migration_sources_hint">Searches the picked sources in the order shown. Unpick and pick again to move a source to the end.</string>
+    <string name="migration_search_label">Search manually</string>
+    <string name="migration_search_action">Search</string>
+    <string name="migration_unmatched_heading">Chapters without a match</string>
+    <!-- %1$s: destination title. -->
+    <string name="migration_confirm_dialog_move">Move to %1$s?</string>
+    <!-- %1$s: destination title. -->
+    <string name="migration_confirm_dialog_copy">Copy to %1$s?</string>
+    <string name="migration_confirm_dialog_move_text">The source leaves the library. Its read progress, categories and tracking go to the destination.</string>
+    <string name="migration_confirm_dialog_copy_text">The source stays in the library. Its read progress, categories and tracking are copied to the destination.</string>
+    <string name="migration_batch_title">Migration</string>
+    <!-- %1$d: works searched. %2$d: works in the batch. -->
+    <string name="migration_batch_title_progress">Migration (%1$d/%2$d)</string>
+    <string name="migration_options_heading">Options</string>
+    <string name="migration_use_first_source">Use first source with alternative</string>
+    <string name="migration_use_most_chapters">Use source with the most chapters (slower)</string>
+    <string name="migration_skip_next_time">Skip this step next time</string>
+    <string name="migration_skip_next_time_supporting">The search starts right away with these options.</string>
+    <string name="migration_batch_start">Start</string>
+    <string name="migration_status_waiting">Waiting</string>
+    <string name="migration_status_searching">Searching…</string>
+    <string name="migration_status_not_found">No alternatives found</string>
+    <string name="migration_status_skipped">Won\'t migrate</string>
+    <string name="migration_status_missing">No longer in the library</string>
+    <!-- %1$s: destination title. -->
+    <string name="migration_migrating_to">Migrating to %1$s</string>
+    <string name="migration_dont_migrate">Don\'t migrate</string>
+    <string name="migration_migrate_now">Migrate now</string>
+    <string name="migration_copy_now">Copy now</string>
+    <!-- %1$s: work title. -->
+    <string name="migration_more_actions">More actions for %1$s</string>
+    <string name="migration_migrate_all">Migrate all</string>
+    <string name="migration_copy_all">Copy all</string>
+    <string name="migration_stop_title">Stop migrating?</string>
+    <string name="migration_stop_text">Works already migrated stay migrated.</string>
+    <string name="migration_stop">Stop</string>
+    <!-- %1$d: works written. %2$d: works in the apply. -->
+    <string name="migration_batch_applying">Migrating %1$d of %2$d…</string>
+    <string name="migration_report_title">Migration finished</string>
+    <!-- %1$s: destination title. -->
+    <string name="migration_outcome_migrated">Migrated to %1$s</string>
+    <!-- %1$s: destination title. -->
+    <string name="migration_outcome_copied">Copied to %1$s</string>
+    <string name="migration_outcome_skipped">Skipped</string>
+    <string name="migration_outcome_failed">Could not migrate. The library was not changed for this work.</string>
+    <!-- %1$s: work title. -->
+    <string name="migration_manual_title">Search for %1$s</string>
+    <string name="migration_manual_preparing">Loading chapters…</string>
+    <string name="migration_manual_no_chapters">No chapters found, this series cannot be used for migration</string>
+    <plurals name="migration_unmatched_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <plurals name="migration_batch_confirm_move">
+        <item quantity="one">Migrate %1$d series?</item>
+        <item quantity="other">Migrate %1$d series?</item>
+    </plurals>
+    <plurals name="migration_batch_confirm_copy">
+        <item quantity="one">Copy %1$d series?</item>
+        <item quantity="other">Copy %1$d series?</item>
+    </plurals>
+    <plurals name="migration_batch_confirm_skipping">
+        <item quantity="one">%1$d series without a destination will be skipped.</item>
+        <item quantity="other">%1$d series without a destination will be skipped.</item>
+    </plurals>
+    <plurals name="migration_report_migrated">
+        <item quantity="one">%1$d series migrated</item>
+        <item quantity="other">%1$d series migrated</item>
+    </plurals>
+    <plurals name="migration_report_skipped">
+        <item quantity="one">%1$d series skipped</item>
+        <item quantity="other">%1$d series skipped</item>
+    </plurals>
+    <plurals name="migration_report_failed">
+        <item quantity="one">%1$d series failed</item>
+        <item quantity="other">%1$d series failed</item>
+    </plurals>
+    <string name="migration_sources_title">Migration</string>
+    <string name="migration_source_count">%1$s (%2$d)</string>
+    <string name="migration_source_not_installed">Source not installed</string>
+    <string name="migration_source_orphaned">Orphaned</string>
+    <string name="migration_source_all">All</string>
+    <string name="migration_source_all_description">Migrate all works of %1$s</string>
+    <string name="migration_sources_empty">No library works to migrate.</string>
+    <string name="migration_sources_sort">Sort by</string>
+    <string name="migration_sort_alphabetically">Alphabetically</string>
+    <string name="migration_sort_most_entries">Most entries</string>
+    <string name="migration_sort_obsolete">Obsolete</string>
 </resources>

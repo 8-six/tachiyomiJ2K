@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webview_title">Página da web</string>
+    <string name="webview_close">Fechar</string>
+    <string name="webview_back">Voltar</string>
+    <string name="webview_forward">Avançar</string>
+    <string name="webview_more">Mais opções</string>
+    <string name="webview_refresh">Atualizar</string>
+    <string name="webview_open_in_browser">Abrir no navegador</string>
+    <string name="webview_copy_link">Copiar link</string>
+    <string name="webview_clear_data">Limpar dados</string>
+    <string name="webview_clear_data_title">Limpar dados do site?</string>
+    <string name="webview_clear_data_message">Remove os cookies e os dados salvos de %1$s. Você vai sair da conta neste site.</string>
+    <string name="webview_clear_data_confirm">Limpar</string>
+    <string name="webview_cancel">Cancelar</string>
+    <string name="webview_data_cleared">Dados do site limpos</string>
+    <string name="webview_link_copied">Link copiado para a área de transferência</string>
+    <string name="webview_retry">Tentar novamente</string>
+    <string name="webview_load_failed">Não foi possível abrir esta página. Verifique a conexão e tente novamente.</string>
+</resources>

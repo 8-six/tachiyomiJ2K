@@ -1,0 +1,18 @@
+{
+  "id": 1,
+  "title": "Monster",
+  "main_picture": {
+    "medium": "https://cdn.myanimelist.net/images/manga/3/258224.jpg",
+    "large": "https://cdn.myanimelist.net/images/manga/3/258224l.jpg"
+  },
+  "num_chapters": 162,
+  "my_list_status": {
+    "status": "on_hold",
+    "is_rereading": false,
+    "num_volumes_read": 4,
+    "num_chapters_read": 42,
+    "score": 9,
+    "updated_at": "2024-03-01T10:15:00+00:00",
+    "start_date": "2024-01-15"
+  }
+}

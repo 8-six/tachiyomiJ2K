@@ -47,6 +47,34 @@ class NovelPluginStoreTest {
     }
 
     @Test
+    fun `the reader script is saved with the plugin and dropped when an update has none`() {
+        val store = NovelPluginStore(File(dir, "plugins"))
+
+        store.save(entry = entry, meta = meta, code = "exports.default = {};", readerScript = "$('p').remove();")
+
+        assertEquals("$('p').remove();", store.readerScript("demo"))
+
+        store.save(entry = entry, meta = meta, code = "exports.default = {};")
+
+        assertNull(store.readerScript("demo"))
+    }
+
+    @Test
+    fun `a reader script is added to an installed plugin only`() {
+        val store = NovelPluginStore(File(dir, "plugins"))
+
+        assertFalse(store.saveReaderScript(id = "demo", script = "void 0;"))
+
+        store.save(entry = entry, meta = meta, code = "exports.default = {};")
+
+        assertFalse(store.hasReaderScript("demo"))
+        assertTrue(store.saveReaderScript(id = "demo", script = "void 0;"))
+        assertTrue(store.hasReaderScript("demo"))
+        assertEquals("void 0;", store.readerScript("demo"))
+        assertEquals("exports.default = {};", store.code("demo"))
+    }
+
+    @Test
     fun `an incomplete or corrupt plugin folder is ignored`() {
         val store = NovelPluginStore(File(dir, "plugins"))
         val folder = File(dir, "plugins/demo").apply { mkdirs() }

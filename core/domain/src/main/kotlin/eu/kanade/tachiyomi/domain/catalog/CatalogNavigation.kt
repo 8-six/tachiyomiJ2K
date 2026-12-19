@@ -23,7 +23,7 @@ fun CatalogState.reduce(event: CatalogEvent): CatalogState =
         }
 
         is CatalogEvent.PageFailed -> {
-            pageFailed(page = event.page, message = event.message)
+            pageFailed(event)
         }
 
         is CatalogEvent.LibraryChanged -> {
@@ -86,13 +86,10 @@ private fun CatalogState.pageLoaded(
     )
 }
 
-private fun CatalogState.pageFailed(
-    page: Int,
-    message: String,
-): CatalogState {
+private fun CatalogState.pageFailed(event: CatalogEvent.PageFailed): CatalogState {
     val loading = load as? CatalogLoad.Loading
 
-    if (loading?.page != page) return this
+    if (loading?.page != event.page) return this
 
-    return copy(load = CatalogLoad.Failed(page = page, message = message))
+    return copy(load = CatalogLoad.Failed(page = event.page, message = event.message, webIssue = event.webIssue))
 }

@@ -1,0 +1,77 @@
+package eu.kanade.tachiyomi.data.updater
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.os.Build
+import androidx.core.content.edit
+import androidx.preference.PreferenceManager
+import eu.kanade.tachiyomi.BuildConfig
+
+/** J2K's `AppUpdateBroadcast`: the installer's outcome, and the "updated" notice once the new build runs. */
+class AppUpdateReceiver : BroadcastReceiver() {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
+        when (intent.action) {
+            ACTION_INSTALL_STATUS -> onInstallStatus(context, intent)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> onReplaced(context)
+        }
+    }
+
+    private fun onInstallStatus(
+        context: Context,
+        intent: Intent,
+    ) {
+        val notifier = AppUpdateNotifier(context)
+
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                confirmIntent(intent)?.let(notifier::onInstallReady)
+            }
+
+            PackageInstaller.STATUS_SUCCESS -> {
+                notifier.cancel()
+            }
+
+            // The user said no; J2K leaves that without an error.
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                notifier.cancel()
+            }
+
+            else -> {
+                prefs(context).edit { remove(NOTIFY_ON_INSTALL_KEY) }
+                notifier.onInstallError()
+            }
+        }
+    }
+
+    // The old process is gone by now, so the flag lives in preferences.
+    private fun onReplaced(context: Context) {
+        val prefs = prefs(context)
+
+        if (prefs.getBoolean(NOTIFY_ON_INSTALL_KEY, false)) {
+            prefs.edit { remove(NOTIFY_ON_INSTALL_KEY) }
+            AppUpdateNotifier(context).onInstallFinished(BuildConfig.VERSION_NAME)
+        }
+    }
+
+    private fun confirmIntent(intent: Intent): Intent? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+        } else {
+            @Suppress("DEPRECATION") // The typed overload needs API 33.
+            intent.getParcelableExtra(Intent.EXTRA_INTENT)
+        }
+
+    private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+
+    companion object {
+        const val ACTION_INSTALL_STATUS = "${BuildConfig.APPLICATION_ID}.APP_UPDATE_INSTALL_STATUS"
+
+        /** J2K's key: set while an update the user started installs, so the new build says it was updated. */
+        const val NOTIFY_ON_INSTALL_KEY = "notify_on_install_complete"
+    }
+}

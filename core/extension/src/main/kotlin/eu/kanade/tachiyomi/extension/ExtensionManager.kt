@@ -106,6 +106,18 @@ class ExtensionManager(
         }
     }
 
+    /**
+     * Deletes the private copy of [pkgName] and loads what is left: a shared package of the same name, or nothing.
+     * False when there was no private copy to delete. A shared package is removed by Android, not here.
+     */
+    suspend fun uninstallPrivate(pkgName: String): Boolean =
+        lock.withLock {
+            val isRemoved = withContext(ioDispatcher) { privateStore.uninstall(pkgName) }
+
+            reloadLocked(pkgName)
+            isRemoved
+        }
+
     override suspend fun onPackageAdded(pkgName: String) {
         reload(pkgName)
     }

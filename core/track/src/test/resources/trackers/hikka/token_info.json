@@ -1,0 +1,19 @@
+{
+  "reference": "6f0c2a8e-3b7d-4c55-9e0a-1d2f3c4b5a69",
+  "created": 1734300000,
+  "client": {
+    "reference": "test-client",
+    "name": "TachiyomiJ2K",
+    "description": "Manga reader",
+    "verified": true,
+    "user": {
+      "reference": "9a8b7c6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d",
+      "username": "j2k_dev"
+    },
+    "created": 1700000000,
+    "updated": 1700000000
+  },
+  "scope": ["readlist", "read:user-details"],
+  "expiration": 4102444800,
+  "used": 1734300100
+}

@@ -2,54 +2,102 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
+import eu.kanade.tachiyomi.core.ui.components.ErrorState
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
+import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
+import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
+import eu.kanade.tachiyomi.feature.library.components.LibraryGlobalSearchRow
+import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
+import eu.kanade.tachiyomi.feature.library.components.LibraryOverflowMenu
+import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
+import eu.kanade.tachiyomi.feature.library.components.LibrarySearchBarState
+import eu.kanade.tachiyomi.feature.library.components.LibrarySectionsGrid
+import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
+import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
+import eu.kanade.tachiyomi.feature.library.components.libraryHopperScrollBehavior
+import eu.kanade.tachiyomi.feature.library.components.librarySelectionBar
+import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
+import eu.kanade.tachiyomi.feature.library.components.previewEntry
+import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
+import eu.kanade.tachiyomi.feature.library.state.HopperHiding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
-import eu.kanade.tachiyomi.feature.library.state.LibraryRow
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
-
-const val LIBRARY_LIST_TAG = "library_list"
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
 
 // The system picker does not know the .tachibk type, so every file is offered.
 private val BACKUP_MIME_TYPES = arrayOf("*/*")
 
+private val GridEdge = 4.dp
+
+// Room below the last row so the hopper never covers it: the toolbar plus its margin.
+private val HopperClearance = 96.dp
+
+@Suppress("LongParameterList") // The view model and the screens the library opens.
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
     onEntryClick: (WorkKey) -> Unit,
+    onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onEditCategories: (MediaKind) -> Unit = {},
+    onMigrate: (List<WorkKey>) -> Unit = {},
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
+    reselectEvents: Flow<Unit> = emptyFlow(),
+    onGlobalSearch: (String) -> Unit = {},
+    onStartReading: (WorkKey) -> Unit = onEntryClick,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -65,14 +113,30 @@ fun LibraryScreen(
 
     LibraryContent(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            if (event == LibraryEvent.EditCategoriesClicked) {
+                onEditCategories(state.selectedKind)
+            } else if (event is LibraryEvent.StartReadingClicked) {
+                onStartReading(event.key)
+            } else if (event is LibraryEvent.MigrateClicked) {
+                viewModel.onEvent(LibraryEvent.SelectionCleared)
+                onMigrate(event.keys)
+            } else {
+                viewModel.onEvent(event)
+            }
+        },
         onEntryClick = onEntryClick,
         onImportClick = { picker.launch(BACKUP_MIME_TYPES) },
+        onBrowseClick = onBrowseClick,
         modifier = modifier,
+        overflowItems = overflowItems,
+        reselectEvents = reselectEvents,
+        onGlobalSearch = onGlobalSearch,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList", "LongMethod") // The Scaffold slots and the navigation callbacks are stable inputs.
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryContent(
     state: LibraryUiState,
@@ -80,141 +144,366 @@ fun LibraryContent(
     onEntryClick: (WorkKey) -> Unit,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onBrowseClick: () -> Unit = {},
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
+    reselectEvents: Flow<Unit> = emptyFlow(),
+    onGlobalSearch: ((String) -> Unit)? = null,
 ) {
+    var drawer by rememberLibraryDrawerStage(reselectEvents)
+    var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
+
+    val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
+    val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
+
+    val hopperScroll = libraryHopperScrollBehavior()
+    val scroller = rememberLibraryScroller()
+    val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
+    val hopperState = rememberLibraryHopperState(state = state, scroller = scroller)
+    val model = hopperState.model
+    val sections = hopperState.sections
+    val hopper = sections?.takeIf { state.display.hopperHiding != HopperHiding.ALWAYS }
+    var searchRequest by remember { mutableIntStateOf(0) }
+    val sortSheet = rememberLibrarySortSheetTarget()
+    val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
+    val pullState = rememberPullToRefreshState()
+    var drawerHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+
+    val drawerHeightDp = with(density) { drawerHeight.toDp() }
+    val scope = rememberCoroutineScope()
+    val categoryJump: (Int) -> Unit =
+        sections?.let { found ->
+            libraryHopperJump(
+                sections = found,
+                scroller = scroller,
+                scope = scope,
+                onSelectSingle = hopperState.onSelectSingle,
+            )
+        } ?: {}
+
+    // The display options are a bottom sheet like Sort by and Group by, so the drawer's last stage opens it instead.
+    val openDrawer: (LibraryDrawerStage) -> Unit = { stage ->
+        if (stage == LibraryDrawerStage.OPTIONS) {
+            drawer = LibraryDrawerStage.HIDDEN
+            shownSheet = LibrarySheet.DISPLAY
+        } else {
+            drawer = stage
+        }
+    }
+
+    val drawerHider = rememberDrawerHideOnScroll(stage = drawer, onHide = { drawer = LibraryDrawerStage.HIDDEN })
+
+    val refreshing =
+        modifier.nestedScroll(drawerHider).libraryPullToRefresh(
+            state = pullState,
+            // A pull while searching is a scroll back to the top, not an update of the whole library.
+            isEnabled = !state.isSelecting && state.searchQuery.isBlank(),
+            isRefreshing = state.runningUpdate != null,
+            onEvent = onEvent,
+        )
+
     Scaffold(
-        modifier = modifier,
+        modifier =
+            refreshing
+                .nestedScroll(topBarScroll.nestedScrollConnection)
+                .then(
+                    if (state.display.hopperHiding == HopperHiding.WHILE_SCROLLING) {
+                        Modifier.nestedScroll(hopperScroll)
+                    } else {
+                        Modifier
+                    },
+                ),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.library_title)) },
-                actions = {
-                    TextButton(onClick = onImportClick, enabled = state.importStatus != LibraryImportStatus.Running) {
-                        Text(stringResource(R.string.library_import_backup))
-                    }
+            LibraryScreenTopBar(
+                state = state,
+                searchField = searchField,
+                subtitle = sections?.takeIf { state.display.isCurrentCategoryShown }?.run { titles.getOrNull(current) },
+                searchFocusRequest = searchRequest,
+                categories = sections?.titles.orEmpty(),
+                onCategoryJump = categoryJump,
+                scrollBehavior = topBarScroll,
+                isLargeToolbar = isLargeToolbar,
+                onEvent = onEvent,
+                onImportClick = onImportClick,
+                overflowItems = overflowItems,
+                onFilterClick = {
+                    // As in J2K, the filter button steps the drawer: the chips, the actions, then the display options.
+                    openDrawer(drawer.filterButton())
                 },
+                isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
+            )
+        },
+        snackbarHost = {
+            SnackbarHost(moves.host, modifier = Modifier.padding(bottom = drawerHeightDp))
+        },
+        floatingActionButtonPosition =
+            when (state.display.hopperGravity) {
+                0 -> FabPosition.Start
+                1 -> FabPosition.Center
+                else -> FabPosition.End
+            },
+        floatingActionButton = {
+            LibraryHopperFab(
+                hopper = hopper,
+                isVisible = true,
+                scroller = scroller,
+                scrollBehavior = hopperScroll,
+                onSelectSingle = hopperState.onSelectSingle,
+                onLongPress =
+                    libraryHopperLongPress(
+                        state = state,
+                        onEvent = onEvent,
+                        onSheetChange = { sheet -> shownSheet = sheet },
+                        onOptions = { openDrawer(LibraryDrawerStage.OPTIONS) },
+                        onSearch = { searchRequest++ },
+                        onEntryClick = onEntryClick,
+                    ),
+                modifier = Modifier.offset(y = -drawerHeightDp),
             )
         },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            ImportStatus(status = state.importStatus, onDismiss = { onEvent(LibraryEvent.ImportStatusDismissed) })
+        LibraryScreenBody(
+            state = state,
+            model = model,
+            scroller = scroller,
+            searchField = searchField,
+            pullState = pullState,
+            bottomPadding = (if (hopper != null) HopperClearance else GridEdge) + drawerHeightDp,
+            callbacks =
+                LibraryBodyCallbacks(
+                    onEvent = onEvent,
+                    onMoveEvent = moves.onEvent,
+                    onEntryClick = onEntryClick,
+                    onBrowseClick = onBrowseClick,
+                    onSortClick = sortSheet::open,
+                    onStageChange = openDrawer,
+                    onSheetChange = { sheet -> shownSheet = sheet },
+                    onDrawerHeightChange = { height -> drawerHeight = height },
+                    onGlobalSearch = onGlobalSearch,
+                ),
+            drawer = drawer,
+            modifier = Modifier.padding(padding).fillMaxSize(),
+        )
+    }
 
-            when {
-                state.isLoading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+    LibrarySheetHost(
+        sheet = shownSheet,
+        state = state,
+        onEvent = onEvent,
+        onSheetChange = { sheet -> shownSheet = sheet },
+    )
+    LibrarySortSheetHost(state = state, sheet = sortSheet, onEvent = onEvent)
+    LibrarySelectionHost(state = state, onEvent = onEvent)
+}
 
-                state.rows.isEmpty() -> {
-                    Text(
-                        text = stringResource(R.string.library_empty),
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
+// The top bar reads the state and sends search, filter and import actions; the titles come from the screen state.
+@Suppress("LongParameterList", "UnstableCollections")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LibraryScreenTopBar(
+    state: LibraryUiState,
+    searchField: TextFieldState,
+    subtitle: String?,
+    scrollBehavior: TopAppBarScrollBehavior,
+    isLargeToolbar: Boolean,
+    onEvent: (LibraryEvent) -> Unit,
+    onImportClick: () -> Unit,
+    overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
+    onFilterClick: () -> Unit,
+    categories: List<String>,
+    onCategoryJump: (Int) -> Unit,
+    isFilterActive: Boolean,
+    searchFocusRequest: Int,
+) {
+    LibraryTopBar(
+        title = stringResource(state.selectedKind.libraryTitle()),
+        search =
+            LibrarySearchBarState(
+                field = searchField,
+                subtitle = subtitle,
+                onSubmit = { query -> onEvent(LibraryEvent.SearchSubmitted(query)) },
+                suggestion = state.searchSuggestion.takeIf { state.display.isShowingSearchSuggestions },
+                history = state.searchHistory,
+                onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
+                focusRequest = searchFocusRequest,
+                categories = categories,
+                onCategoryJump = onCategoryJump,
+            ),
+        scrollBehavior = scrollBehavior,
+        isLargeToolbar = isLargeToolbar,
+        selectionBar = state.librarySelectionBar(onEvent),
+        actions = {
+            LibraryFilterButton(isActive = isFilterActive, onClick = onFilterClick)
+            LibraryOverflowMenu(
+                isImportEnabled = state.importStatus != LibraryImportStatus.Running,
+                onImportClick = onImportClick,
+                overflowItems = overflowItems,
+            )
+        },
+    )
+}
 
-                else -> {
-                    LazyColumn(modifier = Modifier.testTag(LIBRARY_LIST_TAG)) {
-                        items(state.rows, key = { row -> "${row.key.sourceId}:${row.key.path}" }) { row ->
-                            LibraryRowItem(row = row, onClick = { onEntryClick(row.key) })
-                        }
-                    }
-                }
+@Composable
+private fun rememberLibrarySearchField(
+    initialQuery: String,
+    onEvent: (LibraryEvent) -> Unit,
+): TextFieldState {
+    // The field owns the text so typing never waits for the state; the state follows it.
+    val field = rememberTextFieldState(initialQuery)
+    val latestOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(field) {
+        snapshotFlow { field.text.toString() }
+            .drop(1)
+            .collect { query -> latestOnEvent(LibraryEvent.SearchQueryChanged(query)) }
+    }
+
+    return field
+}
+
+private fun MediaKind.libraryTitle(): Int =
+    when (this) {
+        MediaKind.MANGA -> R.string.library_title
+        MediaKind.NOVEL -> R.string.library_title_novels
+    }
+
+@Suppress("LongParameterList") // State, the grid model and the callbacks the body needs.
+@Composable
+internal fun LibraryBody(
+    state: LibraryUiState,
+    model: LibraryGridModel,
+    scroller: LibraryScroller,
+    bottomPadding: Dp,
+    onEvent: (LibraryEvent) -> Unit,
+    onEntryClick: (WorkKey) -> Unit,
+    onBrowseClick: () -> Unit,
+    onSortClick: (LibrarySection) -> Unit,
+    searchField: TextFieldState,
+    modifier: Modifier = Modifier,
+    onGlobalSearch: ((String) -> Unit)? = null,
+) {
+    val hasEntries = state.hasEntries
+    val globalQuery = state.searchQuery.trim().takeIf { query -> query.isNotEmpty() && onGlobalSearch != null }
+
+    when {
+        state.isLoading && !hasEntries -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                LoadingState()
             }
         }
-    }
-}
 
-@Composable
-private fun ImportStatus(
-    status: LibraryImportStatus,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    when (status) {
-        LibraryImportStatus.Idle -> {}
-
-        LibraryImportStatus.Running -> {
-            LinearProgressIndicator(modifier = modifier.fillMaxWidth())
+        state.error != null && !hasEntries -> {
+            Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                ErrorState(
+                    title = stringResource(R.string.library_error),
+                    onRetry = { onEvent(LibraryEvent.RetryRequested) },
+                )
+            }
         }
 
-        is LibraryImportStatus.Done -> {
-            StatusMessage(
-                text =
-                    stringResource(
-                        R.string.library_import_done,
-                        pluralStringResource(
-                            id = R.plurals.library_entries,
-                            count = status.works,
-                            formatArgs = arrayOf<Any>(status.works),
-                        ),
-                        pluralStringResource(
-                            id = R.plurals.library_chapters,
-                            count = status.chapters,
-                            formatArgs = arrayOf<Any>(status.chapters),
-                        ),
-                        status.skipped,
-                    ),
-                onDismiss = onDismiss,
+        hasEntries -> {
+            LibraryResults(
+                globalQuery = globalQuery,
+                onGlobalSearch = onGlobalSearch,
                 modifier = modifier,
-            )
+            ) { gridModifier ->
+                LibrarySectionsGrid(
+                    model = model,
+                    onEntryClick = onEntryClick,
+                    onEvent = onEvent,
+                    scroller = scroller,
+                    contentPadding =
+                        PaddingValues(start = GridEdge, top = GridEdge, end = GridEdge, bottom = bottomPadding),
+                    onSortClick = onSortClick,
+                    modifier = gridModifier,
+                )
+            }
         }
 
-        is LibraryImportStatus.Failed -> {
-            StatusMessage(
-                text = stringResource(R.string.library_import_failed, status.reason),
-                onDismiss = onDismiss,
+        else -> {
+            LibraryEmptyBody(
+                state = state,
+                searchField = searchField,
+                onEvent = onEvent,
+                onBrowseClick = onBrowseClick,
+                globalQuery = globalQuery,
+                onGlobalSearch = onGlobalSearch,
                 modifier = modifier,
             )
         }
     }
 }
 
+// The results; while a query is typed J2K's search across all sources sits on top of them. The scroll state is
+// hoisted in the scroller, so the grid keeps its place when the row comes or goes.
+@Suppress("ContentSlotReused")
 @Composable
-private fun StatusMessage(
-    text: String,
-    onDismiss: () -> Unit,
+private fun LibraryResults(
+    globalQuery: String?,
+    onGlobalSearch: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
+    grid: @Composable (Modifier) -> Unit,
 ) {
-    ListItem(
-        modifier = modifier,
-        trailingContent = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.library_dismiss)) }
-        },
-    ) {
-        Text(text)
+    if (globalQuery == null) {
+        grid(modifier.fillMaxSize())
+    } else {
+        Column(modifier = modifier.fillMaxSize()) {
+            LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
+            grid(Modifier.weight(1f).fillMaxWidth())
+        }
     }
 }
 
+// What the library shows with nothing to list: no matches for a search or filter, or an empty library.
+@Suppress("LongParameterList") // The state, the search field and the three actions the empty states offer.
 @Composable
-private fun LibraryRowItem(
-    row: LibraryRow,
-    onClick: () -> Unit,
+private fun LibraryEmptyBody(
+    state: LibraryUiState,
+    searchField: TextFieldState,
+    onEvent: (LibraryEvent) -> Unit,
+    onBrowseClick: () -> Unit,
+    globalQuery: String?,
+    onGlobalSearch: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val kind =
-        when (row.kind) {
-            MediaKind.MANGA -> stringResource(R.string.library_kind_manga)
-            MediaKind.NOVEL -> stringResource(R.string.library_kind_novel)
-        }
+    if (state.isFilterActive) {
+        Column(
+            modifier = modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (globalQuery != null) {
+                LibraryGlobalSearchRow(query = globalQuery, onClick = { onGlobalSearch?.invoke(globalQuery) })
+            }
 
-    ListItem(
-        modifier = modifier.clickable(onClick = onClick),
-        supportingContent = {
-            Text(
-                stringResource(
-                    R.string.library_row_supporting,
-                    kind,
-                    pluralStringResource(
-                        id = R.plurals.library_progress,
-                        count = row.totalCount,
-                        formatArgs = arrayOf<Any>(row.readCount, row.totalCount),
-                    ),
-                ),
+            EmptyState(
+                title = stringResource(R.string.library_no_matches),
+                icon = Icons.Default.Search,
+                actionLabel = stringResource(R.string.library_clear_filters),
+                onAction = {
+                    searchField.clearText()
+                    onEvent(LibraryEvent.SearchCleared)
+                    onEvent(LibraryEvent.FilterReset)
+                },
             )
-        },
-    ) {
-        Text(row.title)
+        }
+    } else {
+        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyState(
+                title = stringResource(R.string.library_empty),
+                actionLabel = stringResource(R.string.library_browse),
+                onAction = onBrowseClick,
+            )
+        }
     }
+}
+
+internal fun LibraryUiState.isSectionHeaderShown(): Boolean {
+    // J2K hides the header when the library is one ungrouped list with nothing to fold.
+    val isSingleUngroupedList =
+        grouping == LibraryGrouping.UNGROUPED && sections.singleOrNull()?.key == LibraryGroupKey.All
+
+    return !isSingleUngroupedList
 }
 
 @Preview
@@ -225,24 +514,17 @@ private fun LibraryContentPreview() {
             state =
                 LibraryUiState(
                     isLoading = false,
-                    rows =
+                    sections =
                         listOf(
-                            LibraryRow(
-                                key = WorkKey(sourceId = 1L, path = "/a"),
-                                title = "Blue Period",
-                                kind = MediaKind.MANGA,
-                                readCount = 3,
-                                totalCount = 60,
-                            ),
-                            LibraryRow(
-                                key = WorkKey(sourceId = 2L, path = "/b"),
-                                title = "Lord of Mysteries",
-                                kind = MediaKind.NOVEL,
-                                readCount = 0,
-                                totalCount = 1,
+                            LibrarySection(
+                                key = LibraryGroupKey.All,
+                                entries =
+                                    listOf(
+                                        previewEntry(title = "Blue Period", unread = 3),
+                                        previewEntry(title = "A Will Eternal"),
+                                    ),
                             ),
                         ),
-                    importStatus = LibraryImportStatus.Done(works = 2, chapters = 61, skipped = 0),
                 ),
             onEvent = {},
             onEntryClick = {},

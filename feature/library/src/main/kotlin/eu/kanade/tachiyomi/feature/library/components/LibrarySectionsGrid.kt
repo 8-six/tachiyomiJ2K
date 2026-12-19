@@ -1,0 +1,398 @@
+package eu.kanade.tachiyomi.feature.library.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
+import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
+import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
+import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
+import eu.kanade.tachiyomi.feature.library.state.LibrarySection
+import eu.kanade.tachiyomi.feature.library.state.UNCATEGORIZED_CATEGORY_ID
+import eu.kanade.tachiyomi.feature.library.state.collapseEvent
+import eu.kanade.tachiyomi.feature.library.state.isUpdatedBy
+import eu.kanade.tachiyomi.feature.library.state.layoutFor
+
+const val LIBRARY_GRID_TAG = "library_grid"
+
+private const val HEADER_CONTENT_TYPE = "header"
+private val GridPadding = 4.dp
+
+/**
+ * The library sections as the J2K list, uniform grid or staggered grid. Each section starts with
+ * its header across the full width, and a folded section shows only its header.
+ */
+@Suppress("LongParameterList") // Model, callbacks, scroll state and padding are separate stable inputs.
+@Composable
+internal fun LibrarySectionsGrid(
+    model: LibraryGridModel,
+    onEntryClick: (WorkKey) -> Unit,
+    onEvent: (LibraryEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    scroller: LibraryScroller = rememberLibraryScroller(),
+    contentPadding: PaddingValues = PaddingValues(GridPadding),
+    onSortClick: ((LibrarySection) -> Unit)? = null,
+) {
+    val display = model.display
+    val reorder = rememberLibraryReorderState(scroller)
+    val gridModifier = modifier.testTag(LIBRARY_GRID_TAG).libraryReorderIf(model.isReorderable, reorder, onEvent)
+    val items =
+        remember(model, onEntryClick, onEvent, onSortClick, reorder) {
+            LibraryGridItems(
+                model = model,
+                onEntryClick = onEntryClick,
+                onEvent = onEvent,
+                onSortClick = onSortClick,
+                reorder = reorder,
+            )
+        }
+
+    val kind = model.scrollKind()
+
+    SideEffect {
+        scroller.kind = kind
+        reorder.targets = items.dragTargets
+        reorder.isSelecting = model.isSelecting
+    }
+
+    LibraryReorderAutoScroll(state = reorder, scroller = scroller)
+
+    val isReduced = LocalReduceMotion.current
+
+    AnimatedContent(
+        targetState = kind,
+        transitionSpec = { tachiFadeThrough(isReduced) },
+        label = "library layout",
+    ) { currentKind ->
+        when (currentKind) {
+            LibraryScrollKind.LIST -> {
+                LazyColumn(modifier = gridModifier, state = scroller.list, contentPadding = contentPadding) {
+                    items.listContent(this)
+                }
+            }
+
+            LibraryScrollKind.STAGGERED -> {
+                val columns = remember(display.gridSize) { LibraryStaggeredCells(display.gridSize) }
+
+                LazyVerticalStaggeredGrid(
+                    columns = columns,
+                    modifier = gridModifier,
+                    state = scroller.staggered,
+                    contentPadding = contentPadding,
+                ) {
+                    items.staggeredContent(this)
+                }
+            }
+
+            LibraryScrollKind.GRID -> {
+                val columns = remember(display.gridSize) { LibraryGridCells(display.gridSize) }
+
+                LazyVerticalGrid(
+                    columns = columns,
+                    modifier = gridModifier,
+                    state = scroller.grid,
+                    contentPadding = contentPadding,
+                ) {
+                    items.gridContent(this)
+                }
+            }
+        }
+    }
+}
+
+private fun Modifier.libraryReorderIf(
+    isReorderable: Boolean,
+    reorder: LibraryReorderState,
+    onEvent: (LibraryEvent) -> Unit,
+): Modifier = if (isReorderable) libraryReorderGestures(state = reorder, onDrop = onEvent) else this
+
+private class LibraryGridItems(
+    private val model: LibraryGridModel,
+    private val onEntryClick: (WorkKey) -> Unit,
+    private val onEvent: (LibraryEvent) -> Unit,
+    private val onSortClick: ((LibrarySection) -> Unit)?,
+    private val reorder: LibraryReorderState,
+) {
+    private val display = model.display
+
+    private val motion
+        @ReadOnlyComposable
+        @Composable
+        get() = MaterialTheme.motionScheme
+
+    val dragTargets: Map<Any, LibraryDragTarget> = if (model.isReorderable) model.dragTargets() else emptyMap()
+
+    fun listContent(scope: LazyListScope) {
+        model.sections.forEach { section ->
+            val sectionId = section.sectionId()
+
+            if (model.isHeaderShown) {
+                scope.item(key = headerKey(sectionId), contentType = HEADER_CONTENT_TYPE) { Header(section) }
+            }
+
+            if (!section.isCollapsed) {
+                scope.items(
+                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
+                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
+                    contentType = { LibraryLayout.LIST },
+                ) { entry ->
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
+
+                    val placed =
+                        Modifier.animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            fadeOutSpec = motion.defaultEffectsSpec(),
+                            placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                        )
+
+                    ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
+                }
+            }
+        }
+    }
+
+    fun gridContent(scope: LazyGridScope) {
+        model.sections.forEach { section ->
+            val sectionId = section.sectionId()
+
+            if (model.isHeaderShown) {
+                scope.item(
+                    key = headerKey(sectionId),
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = HEADER_CONTENT_TYPE,
+                ) { Header(section) }
+            }
+
+            if (!section.isCollapsed) {
+                val layout = display.layoutFor(sectionId)
+
+                scope.items(
+                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
+                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
+                    span = { GridItemSpan(if (layout == LibraryLayout.LIST) maxLineSpan else 1) },
+                    contentType = { layout },
+                ) { entry ->
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
+                    val placed =
+                        Modifier.animateItem(
+                            fadeInSpec = motion.defaultEffectsSpec(),
+                            fadeOutSpec = motion.defaultEffectsSpec(),
+                            placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                        )
+
+                    if (layout == LibraryLayout.LIST) {
+                        ListEntry(entry = entry, itemKey = itemKey, modifier = placed)
+                    } else {
+                        GridEntry(entry = entry, itemKey = itemKey, layout = layout, modifier = placed)
+                    }
+                }
+            }
+        }
+    }
+
+    fun staggeredContent(scope: LazyStaggeredGridScope) {
+        model.sections.forEach { section ->
+            val sectionId = section.sectionId()
+
+            if (model.isHeaderShown) {
+                scope.item(
+                    key = headerKey(sectionId),
+                    contentType = HEADER_CONTENT_TYPE,
+                    span = StaggeredGridItemSpan.FullLine,
+                ) { Header(section) }
+            }
+
+            if (!section.isCollapsed) {
+                scope.items(
+                    items = reorder.entriesOf(sectionId = sectionId, entries = section.entries),
+                    key = { entry -> libraryEntryKey(sectionId = sectionId, key = entry.key) },
+                    contentType = { display.layout },
+                ) { entry ->
+                    val itemKey = libraryEntryKey(sectionId = sectionId, key = entry.key)
+
+                    GridEntry(
+                        entry = entry,
+                        itemKey = itemKey,
+                        modifier =
+                            Modifier.animateItem(
+                                fadeInSpec = motion.defaultEffectsSpec(),
+                                fadeOutSpec = motion.defaultEffectsSpec(),
+                                placementSpec = placement(itemKey) ?: motion.defaultSpatialSpec(),
+                            ),
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Header(section: LibrarySection) {
+        val event = section.collapseEvent()
+        val title = librarySectionTitle(section.key, section.title)
+
+        val onUpdate =
+            { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
+                .takeIf { section.key != LibraryGroupKey.All && model.sections.size > 1 }
+
+        LibrarySwipeHeader(
+            isEnabled = !model.isSelecting,
+            onUpdate = onUpdate,
+            onEditCategories = { onEvent(LibraryEvent.EditCategoriesClicked) },
+        ) {
+            LibrarySectionHeader(
+                section = section,
+                isItemCountShown = display.isCategoryItemCountShown,
+                onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
+                onSortClick = onSortClick?.let { open -> { open(section) } },
+                onSelectClick =
+                    { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
+                        .takeIf { model.isSelecting && !section.isCollapsed && section.entries.isNotEmpty() },
+                isSelected =
+                    section.entries.isNotEmpty() && section.entries.all { entry -> entry.key in model.selectedKeys },
+                // As in J2K, a lone section has no refresh: the pull already updates it.
+                onUpdateClick =
+                    { onEvent(LibraryEvent.SectionUpdateRequested(section = section.key, name = title)) }
+                        .takeIf {
+                            !model.isSelecting && section.key != LibraryGroupKey.All && model.sections.size > 1 &&
+                                !model.display.isCategoryUpdateButtonHidden
+                        },
+                isUpdating = section.isUpdatedBy(model.runningUpdate),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+
+    // Other entries slide to their new places during a drag; the dragged one follows the finger.
+    private fun placement(itemKey: String): FiniteAnimationSpec<IntOffset>? =
+        if (reorder.isDragging &&
+            !reorder.isDragged(itemKey)
+        ) {
+            spring(visibilityThreshold = IntOffset.VisibilityThreshold)
+        } else {
+            null
+        }
+
+    @Composable
+    private fun ListEntry(
+        entry: LibraryEntryItem,
+        itemKey: String,
+        modifier: Modifier = Modifier,
+    ) {
+        val haptics = LocalHapticFeedback.current
+
+        LibraryListItem(
+            entry = entry,
+            onClick = { click(entry.key) },
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                longClick(entry.key)
+            },
+            isOutlined = display.isOutlineOnCovers,
+            isSelected = entry.key in model.selectedKeys,
+            modifier =
+                modifier.libraryDraggedItem(
+                    state = reorder,
+                    itemKey = itemKey,
+                    shape = RectangleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+        )
+    }
+
+    @Composable
+    private fun GridEntry(
+        entry: LibraryEntryItem,
+        itemKey: String,
+        modifier: Modifier = Modifier,
+        layout: LibraryLayout = display.layout,
+    ) {
+        val ratio = entry.id?.let(model.coverRatios::get)
+        val haptics = LocalHapticFeedback.current
+
+        LibraryGridItem(
+            entry = entry,
+            layout = layout,
+            onClick = { click(entry.key) },
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                longClick(entry.key)
+            },
+            modifier =
+                modifier.libraryDraggedItem(
+                    state = reorder,
+                    itemKey = itemKey,
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+            coverAspectRatio = coverAspectRatio(storedRatio = ratio, isUniform = display.isUniformGrid),
+            isOutlined = display.isOutlineOnCovers,
+            isAuthorShown = display.isCompactGridAuthors,
+            isSelected = entry.key in model.selectedKeys,
+            isStartReadingShown = !display.isStartReadingHidden && !model.isSelecting,
+            onStartReading = { onEvent(LibraryEvent.StartReadingClicked(entry.key)) },
+        )
+    }
+
+    // While entries are picked a tap picks or drops one instead of opening it.
+    private fun click(key: WorkKey) {
+        if (model.isSelecting) onEvent(LibraryEvent.EntrySelectionToggled(key)) else onEntryClick(key)
+    }
+
+    // J2K: a long press starts the selection, and while selecting it picks the range up to the entry.
+    private fun longClick(key: WorkKey) {
+        onEvent(
+            if (model.isSelecting) LibraryEvent.EntryRangeSelected(key) else LibraryEvent.EntrySelectionToggled(key),
+        )
+    }
+}
+
+internal fun LibrarySection.sectionId(): String = collapseKey ?: key.toString()
+
+private fun headerKey(sectionId: String): String = "h:$sectionId"
+
+// Only real categories keep a manual order; the default one has no category row to hold it.
+private fun LibraryGridModel.dragTargets(): Map<Any, LibraryDragTarget> =
+    buildMap {
+        for (section in sections) {
+            val categoryId = (section.key as? LibraryGroupKey.Category)?.category?.id
+
+            if (categoryId != null && categoryId != UNCATEGORIZED_CATEGORY_ID && !section.isCollapsed) {
+                val sectionId = section.sectionId()
+                val reorderSection =
+                    LibraryDragTarget.Section(sectionId = sectionId, categoryId = categoryId, entries = section.entries)
+
+                for (entry in section.entries) {
+                    put(reorderSection.itemKey(entry.key), LibraryDragTarget(section = reorderSection, entry = entry))
+                }
+            }
+        }
+    }

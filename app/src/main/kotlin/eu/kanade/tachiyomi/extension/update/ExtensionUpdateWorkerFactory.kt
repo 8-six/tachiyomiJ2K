@@ -13,6 +13,7 @@ import java.io.File
 class ExtensionUpdateWorkerFactory(
     private val source: ExtensionUpdateSource,
     private val settings: ExtensionUpdateSettings,
+    private val autoInstaller: ExtensionAutoInstaller,
 ) : WorkerFactory() {
     override fun createWorker(
         appContext: Context,
@@ -36,6 +37,7 @@ class ExtensionUpdateWorkerFactory(
             source = source,
             store = FileNotifiedUpdatesStore(File(context.noBackupFilesDir, STORE_FILE_NAME)),
             notifier = AndroidExtensionUpdateNotifier(context),
+            autoInstaller = autoInstaller,
         )
 
     private companion object {

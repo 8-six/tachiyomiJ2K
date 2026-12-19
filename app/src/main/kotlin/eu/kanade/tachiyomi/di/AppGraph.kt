@@ -5,11 +5,19 @@ import androidx.compose.runtime.Stable
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
+import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLoader
+import eu.kanade.tachiyomi.appwidget.UpdatesWidgetLockSync
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyImport
 import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.data.backup.BackupScheduler
 import eu.kanade.tachiyomi.data.download.DownloadCoordinator
 import eu.kanade.tachiyomi.data.extension.ExtensionStartup
 import eu.kanade.tachiyomi.data.extension.PreferencesExtensionRepoStore
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateScheduler
+import eu.kanade.tachiyomi.data.local.LocalNovelKindRepair
+import eu.kanade.tachiyomi.data.shortcut.AppShortcuts
+import eu.kanade.tachiyomi.data.updater.AppUpdateScheduler
 import eu.kanade.tachiyomi.extension.ExtensionInstallCoordinator
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionRepoClient
@@ -18,8 +26,16 @@ import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
+import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
+import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.novel.plugins.NovelPluginStorage
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportViewModel
+import eu.kanade.tachiyomi.ui.main.DeepLinkRequests
 import eu.kanade.tachiyomi.ui.main.MainViewModel
+import eu.kanade.tachiyomi.ui.main.NextChapterRoutes
+import eu.kanade.tachiyomi.ui.security.AppLock
+import eu.kanade.tachiyomi.ui.security.SettingsUnlockPrompt
+import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
 
 @Stable
 @Suppress("ComplexInterface") // The root graph exposes each application-scoped entry point.
@@ -43,6 +59,14 @@ interface AppGraph {
 
     val downloadCoordinator: DownloadCoordinator
 
+    val libraryUpdateScheduler: LibraryUpdateScheduler
+
+    val backupScheduler: BackupScheduler
+
+    val appUpdateScheduler: AppUpdateScheduler
+
+    val appUpdateViewModel: AppUpdateViewModel
+
     val extensionRepoClient: ExtensionRepoClient
 
     val extensionRepoStore: PreferencesExtensionRepoStore
@@ -55,7 +79,30 @@ interface AppGraph {
 
     val sourceRegistry: SourceRegistry
 
+    val entryLinks: EntryLinks
+
+    val novelPluginStorage: NovelPluginStorage
+
     val legacyImport: LegacyImport
+
+    val libraryEditing: LibraryEditingRepository
+
+    val networkHelper: NetworkHelper
+
+    val localNovelKindRepair: LocalNovelKindRepair
+
+    val appLock: AppLock
+
+    val settingsUnlockPrompt: SettingsUnlockPrompt
+
+    val appShortcuts: AppShortcuts
+
+    val deepLinkRequests: DeepLinkRequests
+    val nextChapterRoutes: NextChapterRoutes
+
+    val updatesWidgetLoader: UpdatesWidgetLoader
+
+    val updatesWidgetLockSync: UpdatesWidgetLockSync
 
     @DependencyGraph.Factory
     fun interface Factory {

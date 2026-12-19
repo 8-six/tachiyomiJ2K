@@ -4,16 +4,17 @@ package eu.kanade.tachiyomi.feature.library.state
 
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 
 @Immutable
 data class LibraryUiState(
     val isLoading: Boolean = true,
-    val rows: List<LibraryRow> = emptyList(),
     val importStatus: LibraryImportStatus = LibraryImportStatus.Idle,
     val selectedKind: MediaKind = MediaKind.MANGA,
     val mangaCategories: List<LibraryCategoryTab> = emptyList(),
@@ -33,11 +34,23 @@ data class LibraryUiState(
     val searchQuery: String = "",
     val searchSuggestion: String? = null,
     val searchHistory: List<String> = emptyList(),
+    /** The trackers with an account, for the tracker filter. */
+    val trackers: List<LibraryTracker> = emptyList(),
     val sections: List<LibrarySection> = emptyList(),
     val filterOptions: LibraryFilterOptions = LibraryFilterOptions(),
     val error: LibraryLoadError? = null,
     val content: LibraryContentData? = null,
+    val selectedKeys: Set<WorkKey> = emptySet(),
+    val selectionAnchor: WorkKey? = null,
+    val notice: LibraryNotice? = null,
+    /** The library update that runs now; a header spins its refresh button while it covers the section. */
+    val runningUpdate: LibraryUpdateRequest? = null,
+    val bulkEdit: LibraryBulkEditForm? = null,
+    val shareText: String? = null,
 ) {
+    val isSelecting: Boolean
+        get() = selectedKeys.isNotEmpty()
+
     val selectedCategoryId: Long?
         get() =
             when (selectedKind) {
@@ -55,15 +68,25 @@ data class LibraryUiState(
     val isFilterActive: Boolean
         get() = filter.isActive || searchQuery.isNotBlank()
 
+    /** A folded section still counts: its entries are only hidden, not gone. */
+    val hasEntries: Boolean
+        get() = sections.any { section -> section.entries.isNotEmpty() || section.isCollapsed }
+
     val isEmpty: Boolean
-        get() = !isLoading && error == null && rows.isEmpty() && !isFilterActive
+        get() = !isLoading && error == null && !hasEntries && !isFilterActive
 
     val hasNoResults: Boolean
-        get() = !isLoading && error == null && rows.isEmpty() && isFilterActive
+        get() = !isLoading && error == null && !hasEntries && isFilterActive
 }
 
 fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
+    if (event is LibraryEvent.BulkEvent) reduceBulk(event) else reduceOther(event).withLiveSelection()
+
+private fun LibraryUiState.reduceOther(event: LibraryEvent): LibraryUiState =
     when (event) {
+        is LibraryEvent.UpdateRunChanged -> copy(runningUpdate = event.request)
+        is LibraryEvent.BulkEvent, is LibraryEvent.NavigationEvent, is LibraryEvent.UpdateEvent -> this
+        is LibraryEvent.ActionEvent -> reduceAction(event)
         is LibraryEvent.ImportEvent -> reduceImport(event)
         is LibraryEvent.LoadEvent -> reduceLoad(event)
         is LibraryEvent.PreferencesEvent -> reducePreferences(event)
@@ -74,6 +97,39 @@ fun LibraryUiState.reduce(event: LibraryEvent): LibraryUiState =
         is LibraryEvent.CollapseEvent -> reduceCollapse(event)
     }
 
+// A finished action ends the selection, as in J2K, and its snackbar waits until shown.
+private fun LibraryUiState.reduceAction(event: LibraryEvent.ActionEvent): LibraryUiState =
+    when (event) {
+        is LibraryEvent.SelectionMarkedRead,
+        is LibraryEvent.SelectionCategoriesSet,
+        is LibraryEvent.SelectionRemoved,
+        LibraryEvent.SelectionDownloaded,
+        -> this
+
+        is LibraryEvent.EditEvent -> reduceEdit(event)
+
+        is LibraryEvent.NoticePosted -> copy(notice = event.notice, selectedKeys = emptySet(), selectionAnchor = null)
+
+        is LibraryEvent.NoticeUndone -> withoutNotice(event.notice)
+
+        is LibraryEvent.NoticeDismissed -> withoutNotice(event.notice)
+    }
+
+// The bulk edit closes on Save or Cancel; a change after it closed is dropped.
+private fun LibraryUiState.reduceEdit(event: LibraryEvent.EditEvent): LibraryUiState =
+    when (event) {
+        LibraryEvent.SelectionEditClicked, LibraryEvent.SelectionShared -> this
+        is LibraryEvent.BulkEditOpened -> copy(bulkEdit = event.form)
+        is LibraryEvent.BulkEditChanged -> if (bulkEdit == null) this else copy(bulkEdit = event.form)
+        is LibraryEvent.SelectionEdited, LibraryEvent.BulkEditDismissed -> copy(bulkEdit = null)
+        is LibraryEvent.ShareReady -> copy(shareText = event.text)
+        LibraryEvent.ShareHandled -> copy(shareText = null)
+    }
+
+// A later notice may already have taken this one's place; that one stays.
+private fun LibraryUiState.withoutNotice(shown: LibraryNotice): LibraryUiState =
+    if (notice == shown) copy(notice = null) else this
+
 private fun LibraryUiState.reduceImport(event: LibraryEvent.ImportEvent): LibraryUiState =
     when (event) {
         is LibraryEvent.ImportPicked -> copy(importStatus = LibraryImportStatus.Running)
@@ -83,10 +139,6 @@ private fun LibraryUiState.reduceImport(event: LibraryEvent.ImportEvent): Librar
 
 private fun LibraryUiState.reduceLoad(event: LibraryEvent.LoadEvent): LibraryUiState =
     when (event) {
-        is LibraryEvent.EntriesLoaded -> {
-            copy(isLoading = false, rows = event.rows, error = null)
-        }
-
         is LibraryEvent.LoadFailed -> {
             copy(isLoading = false, error = event.error)
         }
@@ -223,6 +275,14 @@ private fun LibraryUiState.reduceQuery(event: LibraryEvent.QueryEvent): LibraryU
 
         is LibraryEvent.SortingChanged -> {
             copy(sorting = event.sorting).withDerived()
+        }
+
+        // The category changes in the database; the entries stream brings the new order.
+        is LibraryEvent.CategorySortChanged,
+        is LibraryEvent.CategoryRearranged,
+        is LibraryEvent.EntryMovedToCategory,
+        -> {
+            this
         }
 
         is LibraryEvent.GroupingChanged -> {

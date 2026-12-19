@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 baseline roles; Android 12 and later take the wallpaper colors (values-v31). -->
+    <color name="appwidget_secondary_container">#FFDAE2F9</color>
+    <color name="appwidget_on_secondary_container">#FF131C2B</color>
+    <color name="appwidget_surface_variant">#FFE0E2EC</color>
+</resources>

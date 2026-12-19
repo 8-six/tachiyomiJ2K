@@ -1,0 +1,12 @@
+package eu.kanade.tachiyomi.ui.main
+
+import androidx.navigation3.runtime.NavKey
+
+/**
+ * What an intent asks the shell to show: the tab [destination] and the [routes] pushed above it, such as a work's
+ * details over the Library. The back stack becomes the tab followed by the routes, so Back returns to the tab.
+ */
+data class MainRequest(
+    val destination: MainDestination,
+    val routes: List<NavKey> = emptyList(),
+)

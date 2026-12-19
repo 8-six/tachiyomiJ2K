@@ -1,22 +1,72 @@
 package eu.kanade.tachiyomi.data.reader
 
 import androidx.compose.ui.graphics.ImageBitmap
+import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.session.ContentOrigin
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Response
 import java.io.ByteArrayOutputStream
 
+@Suppress("TooManyFunctions") // Each reader entry point resolves a merged chapter to its member before loading.
 internal class RemoteReaderContent(
     private val sources: SourceRegistry,
     private val cache: ReaderCache,
 ) {
+    // A merged work's chapter is read through its member's source, as J2K's MergedSource forwards it.
     suspend fun pageNames(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<List<String>> =
+        MergedChapterPath.resolve(key, chapterPath).let { origin ->
+            memberPageNames(key = origin.memberKey, chapterPath = origin.chapterPath)
+        }
+
+    suspend fun page(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ImageBitmap> =
+        when (val bytes = pageBytes(key = key, chapterPath = chapterPath, name = name)) {
+            is ChapterContentResult.Failed -> bytes
+            is ChapterContentResult.Ready -> decodePageBitmap(bytes.content)
+        }
+
+    /** The page as the site sent it, for saving or sharing; the reader's byte cache serves a page already shown. */
+    suspend fun pageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray> =
+        MergedChapterPath.resolve(key, chapterPath).let { origin ->
+            memberPage(key = origin.memberKey, chapterPath = origin.chapterPath, name = name)
+        }
+
+    suspend fun novelChapter(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> =
+        MergedChapterPath.resolve(key, chapterPath).let { origin ->
+            memberNovelChapter(key = origin.memberKey, chapterPath = origin.chapterPath)
+        }
+
+    suspend fun prefetchPage(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ) {
+        val origin = MergedChapterPath.resolve(key, chapterPath)
+
+        memberPrefetchPage(key = origin.memberKey, chapterPath = origin.chapterPath, name = name)
+    }
+
+    private suspend fun memberPageNames(
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<List<String>> {
@@ -36,11 +86,11 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun page(
+    private suspend fun memberPage(
         key: WorkKey,
         chapterPath: String,
         name: String,
-    ): ChapterContentResult<ImageBitmap> {
+    ): ChapterContentResult<ByteArray> {
         val source = sources.get(key.sourceId)
 
         return if (source !is HttpSource) {
@@ -54,10 +104,10 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun novelText(
+    private suspend fun memberNovelChapter(
         key: WorkKey,
         chapterPath: String,
-    ): ChapterContentResult<String> {
+    ): ChapterContentResult<NovelChapterContent> {
         val source = sources.get(key.sourceId)
 
         return if (source !is NovelTextSource) {
@@ -88,7 +138,7 @@ internal class RemoteReaderContent(
             ChapterContentResult.Ready(cached)
         } else {
             callSource { source.getPageList(readerChapter(chapterPath)) }.fold(
-                onFailure = { failed(ChapterContentFailure.NETWORK) },
+                onFailure = { error -> failed(sourceFailure(error)) },
                 onSuccess = { pages ->
                     when {
                         pages.isEmpty() -> {
@@ -116,7 +166,7 @@ internal class RemoteReaderContent(
         source: HttpSource,
         chapterPath: String,
         name: String,
-    ): ChapterContentResult<ImageBitmap> {
+    ): ChapterContentResult<ByteArray> {
         val index = name.toIntOrNull()
 
         return if (index == null) {
@@ -133,24 +183,7 @@ internal class RemoteReaderContent(
                     if (page == null) {
                         failed(ChapterContentFailure.PAGE_MISSING)
                     } else {
-                        when (
-                            val bytes =
-                                loadPageBytes(
-                                    key = key,
-                                    source = source,
-                                    chapterPath = chapterPath,
-                                    name = name,
-                                    page = page,
-                                )
-                        ) {
-                            is ChapterContentResult.Failed -> {
-                                bytes
-                            }
-
-                            is ChapterContentResult.Ready -> {
-                                decodePageBitmap(bytes.content)
-                            }
-                        }
+                        loadPageBytes(key = key, source = source, chapterPath = chapterPath, name = name, page = page)
                     }
                 }
             }
@@ -196,7 +229,7 @@ internal class RemoteReaderContent(
         }
     }
 
-    suspend fun prefetchPage(
+    private suspend fun memberPrefetchPage(
         key: WorkKey,
         chapterPath: String,
         name: String,
@@ -240,7 +273,7 @@ internal class RemoteReaderContent(
                 ChapterContentResult.Ready(page)
             } else {
                 callSource { source.getImageUrl(page) }.fold(
-                    onFailure = { failed(ChapterContentFailure.NETWORK) },
+                    onFailure = { error -> failed(sourceFailure(error)) },
                     onSuccess = { url ->
                         if (url.isBlank()) {
                             failed(ChapterContentFailure.PAGE_MISSING)
@@ -264,7 +297,7 @@ internal class RemoteReaderContent(
         callSource {
             source.getImage(page).use { response -> readPageBytes(response) }
         }.fold(
-            onFailure = { failed(ChapterContentFailure.NETWORK) },
+            onFailure = { error -> failed(sourceFailure(error)) },
             onSuccess = { bytes ->
                 if (bytes == null) {
                     failed(ChapterContentFailure.TOO_LARGE)
@@ -307,20 +340,24 @@ internal class RemoteReaderContent(
     private suspend fun loadText(
         source: NovelTextSource,
         chapterPath: String,
-    ): ChapterContentResult<String> =
+    ): ChapterContentResult<NovelChapterContent> =
         callSource {
             source.getChapterText(readerChapter(chapterPath))
         }.fold(
-            onFailure = { failed(ChapterContentFailure.NETWORK) },
+            onFailure = { error -> failed(sourceFailure(error)) },
             onSuccess = { html ->
                 val paragraphs = htmlParagraphs(html)
 
                 if (paragraphs.isEmpty()) {
                     failed(ChapterContentFailure.EMPTY)
                 } else {
-                    val text = paragraphs.joinToString(separator = "\n\n")
-
-                    ChapterContentResult.Ready(text)
+                    ChapterContentResult.Ready(
+                        NovelChapterContent(
+                            text = paragraphs.joinToString(separator = "\n\n"),
+                            html = html,
+                            baseUrl = chapterBaseUrl(source = source, chapterPath = chapterPath),
+                        ),
+                    )
                 }
             },
         )

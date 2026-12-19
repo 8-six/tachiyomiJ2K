@@ -1,0 +1,11 @@
+{
+  "comic": {
+    "hid": "2mh3cADX",
+    "recommendations": [
+      { "total": 1, "relates": { "title": "Low", "slug": "low", "md_covers": [] } },
+      { "total": 9, "relates": { "title": "High", "slug": "high", "md_covers": [{ "b2key": "abc.jpg" }] } },
+      { "total": 5, "relates": null },
+      { "relates": { "title": "No votes", "md_covers": [{ "b2key": "" }] } }
+    ]
+  }
+}

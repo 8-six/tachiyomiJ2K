@@ -26,6 +26,10 @@ sealed interface MainEvent {
         val isEnabled: Boolean,
     ) : Preferences
 
+    data class NavLabelsChanged(
+        val value: Int,
+    ) : Preferences
+
     data class NovelsTabChanged(
         val value: Int,
     ) : Preferences

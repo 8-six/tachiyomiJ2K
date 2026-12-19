@@ -29,10 +29,12 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,15 +57,15 @@ const val SIDE_NAV_TAG = "side_nav"
 const val SIDE_RAIL_RECENTS_HEADER_TAG = "side_nav_recents_header"
 const val SIDE_RAIL_TOGGLE_TAG = "side_nav_toggle"
 
-private val SideRailCollapsedWidth = 80.dp
+private val SideRailCollapsedWidth = 96.dp
 private val SideRailExpandedWidth = 280.dp
 private val RailIndicatorWidth = 64.dp
 private val RailIndicatorHeight = 32.dp
 private val RailIconSize = 24.dp
 private val RailLabelMinFontSize = 10.sp
 private val RailLabelMaxFontSize = 14.sp
-private val RailCollapsedLabelMinFontSize = 8.sp
-private val RailCollapsedLabelMaxFontSize = 12.sp
+private val RailCollapsedLabelMinSize = 6.dp
+private val RailCollapsedLabelMaxSize = 12.dp
 private val RailDestinationsAfterRecentsHeader =
     listOf(
         MainDestination.RECENTS_GROUPED,
@@ -76,6 +78,7 @@ private val RailDestinationsAfterRecentsHeader =
 
 fun sideNavItemTag(destination: MainDestination): String = "side_nav_${destination.name.lowercase()}"
 
+@Suppress("LongParameterList") // The destination, the state, its callbacks, the modifier and the width switch.
 @Composable
 internal fun MainSideRail(
     destination: MainDestination,
@@ -83,9 +86,10 @@ internal fun MainSideRail(
     onEvent: (MainEvent) -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
+    canExpand: Boolean = true,
 ) {
     val spacing = LocalTachiSpacing.current
-    val isExpanded = state.isSideNavExpanded
+    val isExpanded = state.isSideNavExpanded && canExpand
     val railWidth = if (isExpanded) SideRailExpandedWidth else SideRailCollapsedWidth
 
     Surface(
@@ -96,7 +100,8 @@ internal fun MainSideRail(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(NavigationRailDefaults.windowInsets),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SideRailToggle(isExpanded = isExpanded, onEvent = onEvent)
+            // A phone in landscape keeps the narrow rail: the wide one would take a third of the width.
+            if (canExpand) SideRailToggle(isExpanded = isExpanded, onEvent = onEvent)
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val minHeight = maxHeight
 
@@ -118,6 +123,7 @@ internal fun MainSideRail(
                     RailItems(
                         destination = destination,
                         isNovelTabVisible = state.isNovelTabVisible,
+                        isLabelShown = state.navLabels != NAV_LABELS_NEVER,
                         isExpanded = isExpanded,
                         onDestinationSelect = onDestinationSelect,
                     )
@@ -156,10 +162,14 @@ private fun SideRailToggle(
     }
 }
 
+// J2K's `ui_nav_labels` value for no labels; the narrow rail shows the selected label for the other two.
+private const val NAV_LABELS_NEVER = 2
+
 @Composable
 private fun RailItems(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
+    isLabelShown: Boolean,
     isExpanded: Boolean,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
@@ -171,6 +181,7 @@ private fun RailItems(
             destination = MainDestination.LIBRARY,
             selectedDestination = destination,
             isExpanded = isExpanded,
+            isLabelShown = isLabelShown,
             onDestinationSelect = onDestinationSelect,
         )
 
@@ -179,6 +190,7 @@ private fun RailItems(
                 destination = MainDestination.NOVELS,
                 selectedDestination = destination,
                 isExpanded = isExpanded,
+                isLabelShown = isLabelShown,
                 onDestinationSelect = onDestinationSelect,
             )
         }
@@ -190,6 +202,7 @@ private fun RailItems(
                 destination = item,
                 selectedDestination = destination,
                 isExpanded = isExpanded,
+                isLabelShown = isLabelShown,
                 onDestinationSelect = onDestinationSelect,
             )
         }
@@ -199,18 +212,26 @@ private fun RailItems(
 @Composable
 private fun RailRecentsHeader(isExpanded: Boolean) {
     val spacing = LocalTachiSpacing.current
+    val edge = if (isExpanded) spacing.medium else spacing.extraSmall
 
     Text(
         text = stringResource(R.string.recents),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = if (isExpanded) TextAlign.Start else TextAlign.Center,
-        maxLines = 2,
+        // In the narrow rail the word shrinks to fit one line instead of breaking letter by letter.
+        maxLines = if (isExpanded) 2 else 1,
         overflow = TextOverflow.Clip,
+        autoSize =
+            if (isExpanded) {
+                null
+            } else {
+                railCollapsedAutoSize()
+            },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.medium, vertical = spacing.extraSmall)
+                .padding(horizontal = edge, vertical = spacing.extraSmall)
                 .testTag(SIDE_RAIL_RECENTS_HEADER_TAG)
                 .semantics { heading() },
     )
@@ -221,8 +242,8 @@ private fun RailDestinationItem(
     destination: MainDestination,
     selectedDestination: MainDestination,
     isExpanded: Boolean,
+    isLabelShown: Boolean,
     onDestinationSelect: (MainDestination) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val isSelected = selectedDestination == destination
     val label = stringResource(destination.railLabelRes)
@@ -234,15 +255,13 @@ private fun RailDestinationItem(
             isSelected = isSelected,
             label = label,
             onClick = onClick,
-            modifier = modifier,
         )
     } else {
         RailCollapsedItem(
             destination = destination,
             isSelected = isSelected,
-            label = label,
+            isLabelShown = isLabelShown,
             onClick = onClick,
-            modifier = modifier,
         )
     }
 }
@@ -286,12 +305,13 @@ private fun RailExpandedItem(
 private fun RailCollapsedItem(
     destination: MainDestination,
     isSelected: Boolean,
-    label: String,
+    isLabelShown: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
     val colors = NavigationRailItemDefaults.colors()
+    val label = stringResource(destination.railLabelRes)
 
     Column(
         modifier =
@@ -306,24 +326,19 @@ private fun RailCollapsedItem(
         RailIndicator(
             destination = destination,
             isSelected = isSelected,
-            contentDescription = if (isSelected) null else label,
+            contentDescription = if (isSelected && isLabelShown) null else label,
         )
 
-        if (isSelected) {
+        if (isSelected && isLabelShown) {
             Text(
                 text = label,
                 color = colors.selectedTextColor,
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                softWrap = true,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Clip,
-                autoSize =
-                    TextAutoSize
-                        .StepBased(
-                            minFontSize = RailCollapsedLabelMinFontSize,
-                            maxFontSize = RailCollapsedLabelMaxFontSize,
-                        ),
+                autoSize = railCollapsedAutoSize(),
                 modifier = Modifier.fillMaxWidth().padding(top = spacing.extraSmall),
             )
         }
@@ -387,11 +402,17 @@ private fun railDrawableRes(
             }
         }
 
-        MainDestination.RECENTS_GROUPED,
-        MainDestination.RECENTS_ALL,
-        MainDestination.UPDATES,
-        -> {
+        MainDestination.RECENTS_GROUPED -> {
             if (isSelected) R.drawable.ic_recents_filled_24dp else R.drawable.ic_recents_outline_24dp
+        }
+
+        // The three recents views sit side by side in the rail, so each needs an icon of its own.
+        MainDestination.RECENTS_ALL -> {
+            R.drawable.ic_history_24dp
+        }
+
+        MainDestination.UPDATES -> {
+            R.drawable.ic_updates_24dp
         }
 
         MainDestination.HISTORY -> {
@@ -406,3 +427,15 @@ private fun railDrawableRes(
             R.drawable.ic_settings_24dp
         }
     }
+
+// The narrow rail's labels size in dp, not sp, so a large font scale shrinks them to the rail instead of clipping them.
+@ReadOnlyComposable
+@Composable
+private fun railCollapsedAutoSize(): TextAutoSize {
+    val density = LocalDensity.current
+
+    return with(density) {
+        TextAutoSize
+            .StepBased(minFontSize = RailCollapsedLabelMinSize.toSp(), maxFontSize = RailCollapsedLabelMaxSize.toSp())
+    }
+}

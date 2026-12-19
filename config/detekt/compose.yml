@@ -3,4 +3,4 @@ Compose:
     checkModifiersForVisibility: only_public
   CompositionLocalAllowlist:
     active: true
-    allowedCompositionLocals: LocalTachiAppearance,LocalTachiSpacing,LocalReduceMotion,LocalTonalElevationEnabled
+    allowedCompositionLocals: LocalTachiAppearance,LocalTachiSpacing,LocalReduceMotion,LocalTonalElevationEnabled,LocalTachiSharedTransitionScope,LocalTachiAnimatedVisibilityScope,LocalTachiSharedCoverKey

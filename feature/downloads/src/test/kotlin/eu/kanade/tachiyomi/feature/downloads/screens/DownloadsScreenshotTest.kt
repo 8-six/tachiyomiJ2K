@@ -1,0 +1,153 @@
+package eu.kanade.tachiyomi.feature.downloads.screens
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageUiState
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsSnapshot
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsUiState
+import eu.kanade.tachiyomi.feature.downloads.state.withSnapshot
+import eu.kanade.tachiyomi.feature.downloads.state.withUsage
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class DownloadsScreenshotTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val queue =
+        DownloadsUiState(isSwipeTutorialPending = true).withSnapshot(
+            DownloadsSnapshot(
+                listOf(
+                    chapter(number = "1101", status = DownloadItemStatus.DOWNLOADING, downloaded = 7, total = 18),
+                    chapter("1102", DownloadItemStatus.QUEUED),
+                    chapter(
+                        number = "700",
+                        status = DownloadItemStatus.QUEUED,
+                        workPath = "/naruto",
+                        workTitle = "Naruto",
+                    ),
+                    chapter("1103", DownloadItemStatus.DOWNLOADED),
+                ),
+            ),
+        )
+
+    private val failures =
+        DownloadsUiState().withSnapshot(
+            DownloadsSnapshot(
+                listOf(
+                    chapter("1104", DownloadItemStatus.ERROR, error = "HTTP 503: the source is down"),
+                    chapter("1105", DownloadItemStatus.ERROR),
+                    chapter("1100", DownloadItemStatus.DOWNLOADED),
+                ),
+            ),
+        )
+
+    private val storage =
+        DownloadStorageUiState().withUsage(STORAGE_FOLDERS).copy(
+            folder = DownloadsFolder(path = "primary:Download/Tachiyomi", isRestartNeeded = true),
+            selected = setOf("Bato/Naruto"),
+        )
+
+    @Test
+    fun queueLight() {
+        showQueue(queue)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun queueDark() {
+        showQueue(queue, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun queuePortuguese() {
+        showQueue(queue)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun queuePaused() {
+        showQueue(queue.copy(isPaused = true, isSwipeTutorialPending = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun queueErrors() {
+        showQueue(failures)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun queueEmpty() {
+        showQueue(DownloadsUiState(isLoading = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun queueLoadFailed() {
+        showQueue(DownloadsUiState(isLoading = false, isLoadFailed = true))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun storageLight() {
+        showStorage(storage)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun storageDark() {
+        showStorage(storage, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun storagePortuguese() {
+        showStorage(storage)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun storageEmpty() {
+        showStorage(DownloadStorageUiState(isLoading = false))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun showQueue(
+        state: DownloadsUiState,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                DownloadsContent(state = state, onEvent = {}, onBack = {}, onStorageClick = {})
+            }
+        }
+    }
+
+    private fun showStorage(
+        state: DownloadStorageUiState,
+        darkTheme: Boolean = false,
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                DownloadStorageContent(state = state, onEvent = {}, onBack = {}, onChangeFolder = {})
+            }
+        }
+    }
+}

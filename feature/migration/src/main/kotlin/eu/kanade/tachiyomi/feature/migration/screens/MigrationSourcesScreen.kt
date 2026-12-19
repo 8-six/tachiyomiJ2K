@@ -1,0 +1,231 @@
+package eu.kanade.tachiyomi.feature.migration.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.feature.migration.R
+import eu.kanade.tachiyomi.feature.migration.components.MigrationSourceItem
+import eu.kanade.tachiyomi.feature.migration.components.MigrationWorkItem
+import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSortMenu
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesEvent
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesUiState
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesViewModel
+
+const val MIGRATION_SOURCES_LIST_TAG = "migration_sources_list"
+const val MIGRATION_WORKS_LIST_TAG = "migration_works_list"
+
+/** J2K's migration tab of Browse. [onMigrate] gets one work, or every work of a source from its "All" button. */
+@Composable
+fun MigrationSourcesScreen(
+    viewModel: MigrationSourcesViewModel,
+    onBack: () -> Unit,
+    onMigrate: (List<WorkKey>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    // The screen leaves composition while a migration runs over it, so this reloads the counts on return.
+    LaunchedEffect(viewModel) { viewModel.refresh() }
+
+    MigrationSourcesContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onMigrate = onMigrate,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MigrationSourcesContent(
+    state: MigrationSourcesUiState,
+    onEvent: (MigrationSourcesEvent) -> Unit,
+    onBack: () -> Unit,
+    onMigrate: (List<WorkKey>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selected = state.selectedSource
+    val back = { if (selected != null) onEvent(MigrationSourcesEvent.SourceClosed) else onBack() }
+    val scroll = TopAppBarDefaults.pinnedScrollBehavior()
+
+    BackHandler(enabled = selected != null) { back() }
+
+    Scaffold(
+        modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
+        topBar = {
+            TopAppBar(
+                title = { Text(selected?.displayName ?: stringResource(R.string.migration_sources_title)) },
+                navigationIcon = {
+                    TachiIconButton(
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.migration_back),
+                        onClick = back,
+                    )
+                },
+                actions = {
+                    if (selected == null) {
+                        MigrationSortMenu(order = state.order, onSelect = { order ->
+                            onEvent(MigrationSourcesEvent.OrderSelected(order))
+                        })
+                    }
+                },
+                scrollBehavior = scroll,
+            )
+        },
+    ) { padding ->
+        MigrationSourcesBody(state = state, onEvent = onEvent, onMigrate = onMigrate, contentPadding = padding)
+    }
+}
+
+@Composable
+private fun MigrationSourcesBody(
+    state: MigrationSourcesUiState,
+    onEvent: (MigrationSourcesEvent) -> Unit,
+    onMigrate: (List<WorkKey>) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    val enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec())
+    val exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+
+    AnimatedContent(
+        targetState = state.selectedSource,
+        transitionSpec = { enter togetherWith exit },
+        contentKey = { group -> group?.sourceId },
+        label = "migration_sources",
+    ) { group ->
+        when {
+            state.isLoading -> {
+                Box(modifier = Modifier.padding(contentPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            group != null -> {
+                WorkList(group = group, onMigrate = onMigrate, contentPadding = contentPadding)
+            }
+
+            state.sources.isEmpty() -> {
+                Box(modifier = Modifier.padding(contentPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.migration_sources_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(24.dp),
+                    )
+                }
+            }
+
+            else -> {
+                SourceList(state = state, onEvent = onEvent, onMigrate = onMigrate, contentPadding = contentPadding)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceList(
+    state: MigrationSourcesUiState,
+    onEvent: (MigrationSourcesEvent) -> Unit,
+    onMigrate: (List<WorkKey>) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    LazyColumn(
+        contentPadding = contentPadding,
+        modifier = Modifier.fillMaxSize().testTag(MIGRATION_SOURCES_LIST_TAG),
+    ) {
+        items(items = state.sources, key = MigrationSourceGroup::sourceId) { group ->
+            MigrationSourceItem(
+                group = group,
+                iconUrl = state.icons[group.sourceId],
+                onClick = { onEvent(MigrationSourcesEvent.SourceClicked(group.sourceId)) },
+                onAllClick = { onMigrate(group.works.map(MigrationLibraryWork::key)) },
+                modifier = Modifier.animateItem(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkList(
+    group: MigrationSourceGroup,
+    onMigrate: (List<WorkKey>) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    LazyColumn(
+        contentPadding = contentPadding,
+        modifier = Modifier.fillMaxSize().testTag(MIGRATION_WORKS_LIST_TAG),
+    ) {
+        items(items = group.works, key = { work -> work.key.path }) { work ->
+            MigrationWorkItem(work = work, onClick = { onMigrate(listOf(work.key)) })
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun MigrationSourcesContentPreview() {
+    TachiTheme(dynamicColor = false) {
+        MigrationSourcesContent(
+            state =
+                MigrationSourcesUiState(
+                    isLoading = false,
+                    sources =
+                        listOf(
+                            MigrationSourceGroup(
+                                sourceId = 1L,
+                                name = "MangaDex",
+                                language = "en",
+                                works =
+                                    listOf(
+                                        MigrationLibraryWork(
+                                            key = WorkKey(sourceId = 1L, path = "/a"),
+                                            title = "Frieren",
+                                            kind = MediaKind.MANGA,
+                                            sourceName = "MangaDex",
+                                        ),
+                                    ),
+                            ),
+                        ),
+                ),
+            onEvent = {},
+            onBack = {},
+            onMigrate = {},
+        )
+    }
+}

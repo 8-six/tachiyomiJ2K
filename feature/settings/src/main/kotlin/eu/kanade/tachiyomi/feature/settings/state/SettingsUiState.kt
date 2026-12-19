@@ -10,13 +10,20 @@ import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 
+/** The defaults of the preference fields are J2K's, so `SettingsUiState()` also tells the screens each default. */
 @Immutable
 data class SettingsUiState(
     val startingTab: Int = 0,
     val isBackToStart: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
+    val dateFormat: String = "",
+    val isSeriesInShortcuts: Boolean = true,
+    val isSourcesInShortcuts: Boolean = true,
+    val isChapterOpenedFromShortcuts: Boolean = true,
+    val isNotificationContentHidden: Boolean = false,
     val novelsTab: Int = PreferenceValues.NOVELS_TAB_AUTO,
     val isBottomNavAutoHideEnabled: Boolean = true,
+    val navLabels: Int = 0,
     val sideNavMode: PreferenceValues.SideNavMode = PreferenceValues.SideNavMode.DEFAULT,
     val sideNavIconAlignment: Int = 1,
     val isSideNavExpanded: Boolean = true,
@@ -27,15 +34,85 @@ data class SettingsUiState(
     val contrast: ThemeContrast = ThemeContrast.STANDARD,
     val corners: ThemeCorners = ThemeCorners.ROUNDED,
     val font: ThemeFont = ThemeFont.SYSTEM,
-    val density: ThemeDensity = ThemeDensity.SPACIOUS,
+    val density: ThemeDensity = ThemeDensity.COMFORTABLE,
     val isReduceMotion: Boolean = false,
-)
+    val isLargeToolbar: Boolean = true,
+    val isSettingsIconsVisible: Boolean = true,
+    val isMangaDetailsThemed: Boolean = true,
+    val isDescriptionImagesRendered: Boolean = true,
+    val isChapterMissingWarningShown: Boolean = true,
+    val extensionInstaller: Int = EXTENSION_INSTALLER_PACKAGE_INSTALLER,
+    // J2K's "N stores" under Extension stores; none shows no summary.
+    val extensionStoreCount: Int = 0,
+    val library: SettingsLibraryState = SettingsLibraryState(),
+    val reader: SettingsReaderState = SettingsReaderState(),
+    val novel: SettingsNovelState = SettingsNovelState(),
+    val downloads: SettingsDownloadState = SettingsDownloadState(),
+    val backup: SettingsBackupState = SettingsBackupState(),
+    val browse: SettingsBrowseState = SettingsBrowseState(),
+    val security: SettingsSecurityState = SettingsSecurityState(),
+    val appUpdate: SettingsAppUpdateState = SettingsAppUpdateState(),
+    val isShizukuDialogVisible: Boolean = false,
+    val isRevokeTrustDialogVisible: Boolean = false,
+    val isBelowAndroid12: Boolean = false,
+    val isBelowAndroid13: Boolean = false,
+    val isDynamicColorAvailable: Boolean = false,
+    /** The day the date format choices show as examples, in epoch milliseconds. */
+    val dateSampleMillis: Long = 0L,
+    val isSearchOpen: Boolean = false,
+    val searchQuery: String = "",
+    /** [SettingsItem.key]s whose stored value differs from the default. */
+    val modifiedKeys: Set<String> = emptySet(),
+) {
+    // Below Android 12 only Shizuku and private installs update extensions without a prompt, as J2K explains there.
+    val isSilentInstallNoteVisible: Boolean
+        get() = isBelowAndroid12 && extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
 
+    // J2K's canAutoInstallUpdates: the package installer updates without a prompt only from Android 12.
+    val isAutoUpdateAvailable: Boolean
+        get() = !isBelowAndroid12 || extensionInstaller != EXTENSION_INSTALLER_PACKAGE_INSTALLER
+}
+
+// One flat branch per event family; each family reduces in its own function.
+@Suppress("CyclomaticComplexMethod")
 fun SettingsUiState.reduce(event: SettingsEvent): SettingsUiState =
     when (event) {
         is SettingsEvent.General -> reduceGeneral(event)
+
         is SettingsEvent.Navigation -> reduceNavigation(event)
+
         is SettingsEvent.Appearance -> reduceAppearance(event)
+
+        is SettingsEvent.DetailsPage -> reduceDetailsPage(event)
+
+        is SettingsEvent.Browse -> reduceBrowse(event)
+
+        is SettingsEvent.Library -> copy(library = library.reduce(event))
+
+        is SettingsEvent.Reader -> copy(reader = reader.reduce(event))
+
+        is SettingsEvent.NovelReader -> copy(novel = novel.reduce(event))
+
+        is SettingsEvent.Downloads -> copy(downloads = downloads.reduce(event))
+
+        is SettingsEvent.Backup -> copy(backup = backup.reduce(event))
+
+        is SettingsEvent.AppUpdate -> copy(appUpdate = appUpdate.reduce(event))
+
+        is SettingsEvent.Search -> reduceSearch(event)
+
+        is SettingsEvent.Security -> copy(security = security.reduce(event))
+
+        is SettingsEvent.RestoreDefault,
+        SettingsEvent.ManageNotifications,
+        SettingsEvent.CategoriesRequested,
+        SettingsEvent.EditCategories,
+        SettingsEvent.DownloadLocationRequested,
+        SettingsEvent.StorageUsageRequested,
+        SettingsEvent.DownloadUsageRequested,
+        SettingsEvent.ExtensionReposRequested,
+        SettingsEvent.FindDuplicatesRequested,
+        -> this
     }
 
 private fun SettingsUiState.reduceGeneral(event: SettingsEvent.General): SettingsUiState =
@@ -43,6 +120,11 @@ private fun SettingsUiState.reduceGeneral(event: SettingsEvent.General): Setting
         is SettingsEvent.StartingTabChanged -> copy(startingTab = event.value)
         is SettingsEvent.BackToStartChanged -> copy(isBackToStart = event.isEnabled)
         is SettingsEvent.AppLanguageChanged -> copy(appLanguage = event.language)
+        is SettingsEvent.DateFormatChanged -> copy(dateFormat = event.pattern)
+        is SettingsEvent.SeriesShortcutsChanged -> copy(isSeriesInShortcuts = event.isEnabled)
+        is SettingsEvent.SourcesShortcutsChanged -> copy(isSourcesInShortcuts = event.isEnabled)
+        is SettingsEvent.ChapterShortcutsChanged -> copy(isChapterOpenedFromShortcuts = event.isEnabled)
+        is SettingsEvent.HideNotificationContentChanged -> copy(isNotificationContentHidden = event.isEnabled)
     }
 
 private fun SettingsUiState.reduceNavigation(event: SettingsEvent.Navigation): SettingsUiState =
@@ -66,17 +148,113 @@ private fun SettingsUiState.reduceNavigation(event: SettingsEvent.Navigation): S
         is SettingsEvent.SideNavExpandedChanged -> {
             copy(isSideNavExpanded = event.isExpanded)
         }
+
+        is SettingsEvent.NavLabelsChanged -> {
+            copy(navLabels = event.value)
+        }
     }
 
 private fun SettingsUiState.reduceAppearance(event: SettingsEvent.Appearance): SettingsUiState =
     when (event) {
-        is SettingsEvent.LightThemeChanged -> copy(lightTheme = event.theme)
-        is SettingsEvent.DarkThemeChanged -> copy(darkTheme = event.theme)
-        is SettingsEvent.NightModeChanged -> copy(nightMode = event.mode)
-        is SettingsEvent.AmoledChanged -> copy(isAmoled = event.isEnabled)
-        is SettingsEvent.ContrastChanged -> copy(contrast = event.contrast)
-        is SettingsEvent.CornersChanged -> copy(corners = event.corners)
-        is SettingsEvent.FontChanged -> copy(font = event.font)
-        is SettingsEvent.DensityChanged -> copy(density = event.density)
-        is SettingsEvent.ReduceMotionChanged -> copy(isReduceMotion = event.isEnabled)
+        // J2K's picker: a theme picked while the app does not follow the system also switches to its mode.
+        is SettingsEvent.LightThemeChanged -> {
+            copy(lightTheme = event.theme, nightMode = pickedMode(ThemeNightMode.LIGHT))
+        }
+
+        is SettingsEvent.DarkThemeChanged -> {
+            copy(darkTheme = event.theme, nightMode = pickedMode(ThemeNightMode.DARK))
+        }
+
+        is SettingsEvent.NightModeChanged -> {
+            copy(nightMode = event.mode)
+        }
+
+        is SettingsEvent.FollowSystemThemeChanged -> {
+            copy(nightMode = followSystemMode(event))
+        }
+
+        is SettingsEvent.AmoledChanged -> {
+            copy(isAmoled = event.isEnabled)
+        }
+
+        is SettingsEvent.ContrastChanged -> {
+            copy(contrast = event.contrast)
+        }
+
+        is SettingsEvent.CornersChanged -> {
+            copy(corners = event.corners)
+        }
+
+        is SettingsEvent.FontChanged -> {
+            copy(font = event.font)
+        }
+
+        is SettingsEvent.DensityChanged -> {
+            copy(density = event.density)
+        }
+
+        is SettingsEvent.ReduceMotionChanged -> {
+            copy(isReduceMotion = event.isEnabled)
+        }
+
+        is SettingsEvent.LargeToolbarChanged -> {
+            copy(isLargeToolbar = event.isEnabled)
+        }
+
+        is SettingsEvent.SettingsIconsChanged -> {
+            copy(isSettingsIconsVisible = event.isEnabled)
+        }
+    }
+
+private fun SettingsUiState.pickedMode(mode: ThemeNightMode): ThemeNightMode =
+    if (nightMode == ThemeNightMode.FOLLOW_SYSTEM) ThemeNightMode.FOLLOW_SYSTEM else mode
+
+private fun followSystemMode(event: SettingsEvent.FollowSystemThemeChanged): ThemeNightMode =
+    when {
+        event.isEnabled -> ThemeNightMode.FOLLOW_SYSTEM
+        event.isSystemDark -> ThemeNightMode.DARK
+        else -> ThemeNightMode.LIGHT
+    }
+
+private fun SettingsUiState.reduceDetailsPage(event: SettingsEvent.DetailsPage): SettingsUiState =
+    when (event) {
+        is SettingsEvent.MangaDetailsThemeChanged -> copy(isMangaDetailsThemed = event.isEnabled)
+        is SettingsEvent.DescriptionImagesChanged -> copy(isDescriptionImagesRendered = event.isEnabled)
+        is SettingsEvent.ChapterMissingWarningsChanged -> copy(isChapterMissingWarningShown = event.isEnabled)
+    }
+
+private fun SettingsUiState.reduceBrowse(event: SettingsEvent.Browse): SettingsUiState =
+    when (event) {
+        is SettingsEvent.ExtensionInstallerChanged -> {
+            copy(extensionInstaller = event.value)
+        }
+
+        SettingsEvent.ShizukuMissing -> {
+            copy(isShizukuDialogVisible = true)
+        }
+
+        SettingsEvent.ShizukuDialogDismissed -> {
+            copy(isShizukuDialogVisible = false)
+        }
+
+        SettingsEvent.RevokeTrustRequested -> {
+            copy(isRevokeTrustDialogVisible = true)
+        }
+
+        SettingsEvent.RevokeTrustDismissed, SettingsEvent.RevokeTrustConfirmed -> {
+            copy(
+                isRevokeTrustDialogVisible = false,
+            )
+        }
+
+        is SettingsEvent.BrowseRow -> {
+            copy(browse = browse.reduce(event))
+        }
+    }
+
+private fun SettingsUiState.reduceSearch(event: SettingsEvent.Search): SettingsUiState =
+    when (event) {
+        SettingsEvent.SearchOpened -> copy(isSearchOpen = true)
+        is SettingsEvent.SearchQueryChanged -> copy(searchQuery = event.query)
+        SettingsEvent.SearchClosed -> copy(isSearchOpen = false, searchQuery = "")
     }

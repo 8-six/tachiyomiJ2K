@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.tachi.android.library)
     alias(libs.plugins.tachi.android.compose)
+    alias(libs.plugins.metro)
 }
 
 android {
@@ -9,4 +10,6 @@ android {
 
 dependencies {
     api(projects.core.data)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
 }

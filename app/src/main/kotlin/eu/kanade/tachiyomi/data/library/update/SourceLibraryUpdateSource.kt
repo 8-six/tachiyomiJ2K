@@ -1,0 +1,121 @@
+package eu.kanade.tachiyomi.data.library.update
+
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.data.local.LocalKindLocks
+import eu.kanade.tachiyomi.data.local.lockAwareLocalSource
+import eu.kanade.tachiyomi.di.IoDispatcher
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
+import eu.kanade.tachiyomi.domain.library.update.SourceChapter
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
+import eu.kanade.tachiyomi.extension.SourceRegistry
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.local.LocalRoots
+import eu.kanade.tachiyomi.source.local.LocalSource
+import eu.kanade.tachiyomi.source.local.LocalSourceStrings
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+
+/**
+ * The installed sources as the library update reads them, plus the local source, which is not in [SourceRegistry]:
+ * J2K's update rescans local folders as it asks online sources. `LibraryUpdateBindings` puts the merged source in
+ * front of it.
+ */
+@Inject
+class SourceLibraryUpdateSource(
+    private val registry: SourceRegistry,
+    localRoots: LocalRoots,
+    locks: LocalKindLocks,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val localStrings: LocalSourceStrings = LocalSourceStrings(),
+) : LibraryUpdateSource {
+    // A locked work keeps its kind on each rescan: a book read as a comic gets its files as chapters, not sections.
+    private val localSource by lazy {
+        lockAwareLocalSource(
+            roots = localRoots,
+            ioDispatcher = ioDispatcher,
+            locks = locks,
+            strings = localStrings,
+        )
+    }
+
+    override fun isAvailable(sourceId: Long): Boolean = sourceId == LocalSource.ID || registry.get(sourceId) != null
+
+    override fun sourceName(sourceId: Long): String? =
+        if (sourceId == LocalSource.ID) localSource.name else registry.get(sourceId)?.name
+
+    // Through getMangaUpdate: newer extensions such as MangaDex override only it, and the old getMangaDetails and
+    // getChapterList then fall back to parse methods they never implement. Its default still calls those two.
+    override suspend fun details(key: WorkKey): SourceWorkDetails =
+        withContext(ioDispatcher) { update(key = key, isDetails = true).manga().toUpdateDetails() }
+
+    override suspend fun chapters(key: WorkKey): List<SourceChapter> =
+        withContext(ioDispatcher) {
+            update(key = key, isDetails = false).chapters().map { chapter -> chapter.toSourceChapter() }
+        }
+
+    private suspend fun update(
+        key: WorkKey,
+        isDetails: Boolean,
+    ): SMangaUpdate =
+        source(key).getMangaUpdate(
+            manga = key.toSManga(),
+            chapters = emptyList(),
+            fetchDetails = isDetails,
+            fetchChapters = !isDetails,
+        )
+
+    private fun source(key: WorkKey): Source =
+        if (key.sourceId == LocalSource.ID) {
+            localSource
+        } else {
+            checkNotNull(registry.get(key.sourceId)) { "Source ${key.sourceId} is not installed" }
+        }
+}
+
+private fun WorkKey.toSManga(): SManga = SManga.create().also { manga -> manga.url = path }
+
+@Suppress("DEPRECATION") // Older extensions fill genre and scanlator instead of genres and scanlators.
+internal fun SManga.toUpdateDetails(): SourceWorkDetails {
+    val splitGenres =
+        genre
+            .orEmpty()
+            .split(',')
+            .map { tag -> tag.trim() }
+            .filter { tag -> tag.isNotEmpty() }
+
+    return SourceWorkDetails(
+        title = title.trim(),
+        author = author.trimmedOrNull(),
+        artist = artist.trimmedOrNull(),
+        description = description.trimmedOrNull(),
+        genres = genres.ifEmpty { splitGenres }.distinct(),
+        status = status,
+        thumbnailUrl = thumbnail_url.trimmedOrNull(),
+    )
+}
+
+@Suppress("DEPRECATION") // Older extensions fill scanlator instead of scanlators.
+internal fun SChapter.toSourceChapter(): SourceChapter =
+    SourceChapter(
+        path = url,
+        title = name.trim(),
+        chapterNumber = sourceNumber(),
+        dateUpload = date_upload,
+        scanlator = scanlator.trimmedOrNull() ?: scanlators.joinToString(", ").ifEmpty { null },
+    )
+
+// Older extensions fill chapter_number, with -1 for no number. It goes through its decimal text so 1.1f stays 1.1.
+@Suppress("DEPRECATION")
+private fun SChapter.sourceNumber(): Double? =
+    number.trimmedOrNull()?.toDoubleOrNull()
+        ?: chapter_number.takeIf { legacy -> legacy >= 0f }?.run { toString().toDouble() }
+
+private fun String?.trimmedOrNull(): String? {
+    val trimmed = this?.trim()
+
+    return if (trimmed.isNullOrEmpty()) null else trimmed
+}

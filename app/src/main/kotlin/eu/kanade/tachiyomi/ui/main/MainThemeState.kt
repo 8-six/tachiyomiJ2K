@@ -17,7 +17,7 @@ data class MainThemeState(
     val contrast: ThemeContrast = ThemeContrast.STANDARD,
     val corners: ThemeCorners = ThemeCorners.ROUNDED,
     val font: ThemeFont = ThemeFont.SYSTEM,
-    val density: ThemeDensity = ThemeDensity.SPACIOUS,
+    val density: ThemeDensity = ThemeDensity.COMFORTABLE,
     val isReduceMotion: Boolean = false,
 )
 

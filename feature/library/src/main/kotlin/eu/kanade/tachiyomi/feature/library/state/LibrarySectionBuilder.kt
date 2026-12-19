@@ -64,7 +64,6 @@ internal fun buildLibraryUiState(
         )
 
     return current.copy(
-        rows = rowsFor(sections),
         mangaCategories = mangaTabs,
         novelCategories = novelTabs,
         selectedMangaCategoryId = selectedManga,
@@ -179,6 +178,7 @@ private fun withEmptyCategorySections(
                     title = tab.name,
                     collapseKey = tab.id.toString(),
                     isCollapsed = tab.id in current.collapsedCategoryIds,
+                    sorting = category.sorting(current.sorting),
                 )
             }
 
@@ -217,25 +217,6 @@ private fun compareCategorySections(
         firstCategory.order != secondCategory.order -> firstCategory.order.compareTo(secondCategory.order)
         else -> NaturalOrderComparator.compare(first = firstCategory.name, second = secondCategory.name)
     }
-}
-
-private fun rowsFor(sections: List<LibrarySection>): List<LibraryRow> {
-    val rows =
-        sections
-            .asSequence()
-            .flatMap { section -> section.entries }
-            .distinctBy { item -> item.key }
-            .map { item ->
-                LibraryRow(
-                    key = item.key,
-                    title = item.title,
-                    kind = item.kind,
-                    readCount = item.readCount,
-                    totalCount = item.totalCount,
-                )
-            }
-
-    return rows.toList()
 }
 
 private fun tabs(
@@ -308,6 +289,7 @@ private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
                 artist = entry.details.credits.artist,
                 coverUrl = entry.details.cover.thumbnailUrl,
                 hasCustomCover = entry.details.cover.hasCustomCover,
+                customCoverRevision = entry.details.cover.customCoverRevision,
                 category = entry.details.category,
                 categoryPosition = entry.categoryPosition,
                 position = index,
@@ -330,6 +312,7 @@ private fun LibraryGroup.toSection(current: LibraryUiState): LibrarySection {
         itemCount = items.size,
         unreadCount = unreadCount,
         isCollapsed = isCollapsed,
+        sorting = effectiveSorting,
     )
 }
 

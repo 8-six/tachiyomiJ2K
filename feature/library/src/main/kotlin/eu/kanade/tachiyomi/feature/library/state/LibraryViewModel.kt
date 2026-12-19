@@ -3,13 +3,18 @@ package eu.kanade.tachiyomi.feature.library.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -24,21 +29,32 @@ import kotlinx.coroutines.withContext
 import java.util.logging.Level
 import java.util.logging.Logger
 
+// Focused helpers; flow failures become typed state errors; one injected port per data source.
 @Inject
-@Suppress("TooManyFunctions", "TooGenericExceptionCaught") // Focused helpers; flow failures become typed state errors.
+@Suppress("TooManyFunctions", "TooGenericExceptionCaught", "LongParameterList")
 class LibraryViewModel(
     preferences: Preferences,
     private val library: LibraryRepository,
     private val categories: CategoryRepository,
+    private val editing: LibraryEditingRepository,
     private val importer: LibraryBackupImporter,
+    downloads: LibraryDownloads,
+    private val updates: LibraryUpdateStarter,
+    private val links: LibraryLinks,
+    tracking: TrackProgressSync,
     @param:LibraryDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
+    private val updateRun: LibraryUpdateRun = LibraryUpdateRun.None,
+    private val trackers: LibraryTrackers = LibraryTrackers { emptyList() },
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
+    private val bulk = LibraryBulkActions(editing = editing, downloads = downloads, tracking = tracking)
     private val _state = MutableStateFlow(LibraryUiState())
     private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
     private val logger: Logger = Logger.getLogger(LibraryViewModel::class.java.name)
     private var preferencesJob: Job? = null
     private var entriesJob: Job? = null
+    private var isSearchSuggestionChecked = false
+    private var updateNoticeId = 0L
 
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
@@ -49,7 +65,11 @@ class LibraryViewModel(
             }
         }
 
+        _state.value = _state.value.copy(trackers = trackers.loggedIn())
         startCollectors()
+        viewModelScope.launch {
+            updateRun.request.collect { request -> reduceState(LibraryEvent.UpdateRunChanged(request)) }
+        }
     }
 
     fun onEvent(event: LibraryEvent) {
@@ -106,6 +126,146 @@ class LibraryViewModel(
             is LibraryEvent.QueryEvent -> processQuery(event)
             is LibraryEvent.DisplayEvent -> processDisplay(event)
             is LibraryEvent.CollapseEvent -> processCollapse(event)
+            is LibraryEvent.BulkEvent -> reduceState(event)
+            is LibraryEvent.ActionEvent -> processAction(event)
+            is LibraryEvent.UpdateEvent -> processUpdate(event)
+            is LibraryEvent.NavigationEvent -> Unit
+        }
+    }
+
+    // J2K hides the pull's spinner at once and tells what the update covers in a snackbar.
+    private suspend fun processUpdate(event: LibraryEvent.UpdateEvent) {
+        val state = _state.value
+        val pick =
+            when (event) {
+                is LibraryEvent.UpdateRunChanged -> null
+                LibraryEvent.UpdateRequested -> state.pulledUpdate()
+                is LibraryEvent.SectionUpdateRequested -> state.sectionUpdate(key = event.section, name = event.name)
+            } ?: return
+        val isQueued = updates.start(pick.request)
+
+        reduceState(
+            LibraryEvent.NoticePosted(
+                LibraryNotice.UpdateStarted(id = ++updateNoticeId, name = pick.name, isQueued = isQueued),
+            ),
+        )
+    }
+
+    private suspend fun processAction(event: LibraryEvent.ActionEvent) {
+        when (event) {
+            is LibraryEvent.SelectionMarkedRead -> {
+                runBulk { keys -> bulk.markRead(keys = keys, isRead = event.isRead) }
+            }
+
+            is LibraryEvent.SelectionCategoriesSet -> {
+                if (!event.change.isEmpty) {
+                    runBulk { keys -> bulk.setCategories(keys = keys, change = event.change, movedTo = event.movedTo) }
+                }
+            }
+
+            is LibraryEvent.SelectionRemoved -> {
+                runBulk { keys -> bulk.remove(keys = keys, isFromLibrary = event.isFromLibrary) }
+            }
+
+            LibraryEvent.SelectionDownloaded -> {
+                runBulk { keys -> bulk.downloadUnread(keys) }
+            }
+
+            is LibraryEvent.EditEvent -> {
+                processEdit(event)
+            }
+
+            // An update's notice counts its own ids, so it never reaches the bulk actions.
+            is LibraryEvent.NoticeUndone -> {
+                reduceState(event)
+
+                if (event.notice is LibraryNotice.UpdateStarted) {
+                    updates.stop()
+                } else {
+                    runAction { bulk.undo(event.notice) }
+                }
+            }
+
+            is LibraryEvent.NoticeDismissed -> {
+                reduceState(event)
+
+                if (event.notice !is LibraryNotice.UpdateStarted) runAction { bulk.dismiss(event.notice) }
+            }
+
+            is LibraryEvent.NoticePosted -> {
+                reduceState(event)
+            }
+        }
+    }
+
+    private suspend fun processEdit(event: LibraryEvent.EditEvent) {
+        when (event) {
+            LibraryEvent.SelectionEditClicked -> {
+                openBulkEdit()
+            }
+
+            is LibraryEvent.SelectionEdited -> {
+                reduceState(event)
+                val sourceNames = _state.value.selectedSourceNames()
+
+                if (!event.edit.isEmpty) {
+                    runBulk { keys -> bulk.edit(keys = keys, edit = event.edit, sourceNames = sourceNames) }
+                }
+            }
+
+            LibraryEvent.SelectionShared -> {
+                runAction { share() }
+            }
+
+            is LibraryEvent.BulkEditOpened,
+            is LibraryEvent.BulkEditChanged,
+            LibraryEvent.BulkEditDismissed,
+            is LibraryEvent.ShareReady,
+            LibraryEvent.ShareHandled,
+            -> {
+                reduceState(event)
+            }
+        }
+    }
+
+    // J2K's bulk edit opens only while every picked work is online.
+    private suspend fun openBulkEdit() {
+        val state = _state.value
+
+        if (state.isBulkEditable) {
+            runAction {
+                val edit = editing.bulk.editState(keys = state.selectedKeys, sourceNames = state.selectedSourceNames())
+
+                reduceState(
+                    LibraryEvent.BulkEditOpened(libraryBulkEditForm(count = state.selectedKeys.size, state = edit)),
+                )
+            }
+        }
+    }
+
+    // J2K shares one address a line, skipping works whose source gives none.
+    private suspend fun share() {
+        val urls = _state.value.onlineSelectedKeys().mapNotNull { key -> links.workUrl(key) }
+
+        if (urls.isNotEmpty()) reduceState(LibraryEvent.ShareReady(urls.joinToString(separator = "\n")))
+    }
+
+    private suspend fun runBulk(action: suspend (Set<WorkKey>) -> LibraryNotice) {
+        val keys = _state.value.selectedKeys
+
+        if (keys.isNotEmpty()) {
+            runAction { reduceState(LibraryEvent.NoticePosted(action(keys))) }
+        }
+    }
+
+    // A failed bulk write keeps the selection, so the action can be tried again.
+    private suspend fun runAction(action: suspend () -> Unit) {
+        try {
+            action()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
         }
     }
 
@@ -128,10 +288,6 @@ class LibraryViewModel(
 
     private suspend fun processLoad(event: LibraryEvent.LoadEvent) {
         when (event) {
-            is LibraryEvent.EntriesLoaded -> {
-                reduceState(event)
-            }
-
             is LibraryEvent.LoadFailed -> {
                 reduceState(event)
             }
@@ -142,6 +298,16 @@ class LibraryViewModel(
             }
 
             LibraryEvent.Resumed -> {
+                // A login or logout elsewhere changes the trackers the filter offers.
+                val loggedIn = trackers.loggedIn()
+                val current = _state.value
+                val trackerId = current.filter.trackerId
+                val isGone = trackerId != null && loggedIn.none { it.id == trackerId }
+                val filter = if (isGone) current.filter.copy(trackerId = null) else current.filter
+
+                // A tracker that logged out no longer narrows the filter to its titles.
+                _state.value = current.copy(trackers = loggedIn, filter = filter)
+
                 val state = reduceState(event)
 
                 if (preferencesJob?.isActive == true && entriesJob?.isActive == true && state.error == null) {
@@ -157,6 +323,7 @@ class LibraryViewModel(
 
             is LibraryEvent.StreamEntries -> {
                 loadEntries { event.entries }
+                refreshSearchSuggestion(event.entries)
             }
         }
     }
@@ -223,6 +390,18 @@ class LibraryViewModel(
                 val state = reduceState(event)
 
                 adapter.setSorting(state.sorting)
+            }
+
+            is LibraryEvent.CategorySortChanged -> {
+                saveCategorySort(event)
+            }
+
+            is LibraryEvent.CategoryRearranged -> {
+                rearrangeCategory(event)
+            }
+
+            is LibraryEvent.EntryMovedToCategory -> {
+                moveToCategory(event)
             }
 
             is LibraryEvent.GroupingChanged -> {
@@ -302,6 +481,86 @@ class LibraryViewModel(
                 selectedNovelCategoryId = novelSelected,
             ),
         )
+    }
+
+    // J2K picks the search hint when the library opens, at most every two hours.
+    private suspend fun refreshSearchSuggestion(entries: List<LibraryEntry>) {
+        if (isSearchSuggestionChecked) return
+
+        isSearchSuggestionChecked = true
+
+        try {
+            withContext(defaultDispatcher) {
+                val now = System.currentTimeMillis()
+
+                if (adapter.isSearchSuggestionDue(now)) {
+                    val suggestion = librarySearchSuggestion(entries = entries, random = searchSuggestionRandom(now))
+
+                    adapter.saveSearchSuggestion(suggestion = suggestion, nowMillis = now)
+                }
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.PREFERENCES, throwable = error)
+        }
+    }
+
+    private suspend fun saveCategorySort(event: LibraryEvent.CategorySortChanged) {
+        val state = _state.value
+        val tab = state.currentCategories.firstOrNull { category -> category.id == event.categoryId } ?: return
+        val key = CategoryKey(kind = state.selectedKind, name = tab.name)
+        val sortValue = event.sorting.sort.categoryValue(event.sorting.isAscending)
+
+        try {
+            val record = categories.getCategory(key) ?: return
+
+            categories.saveCategory(key, record.copy(mangaSort = sortValue))
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
+    }
+
+    private suspend fun rearrangeCategory(event: LibraryEvent.CategoryRearranged) {
+        val key = categoryKey(event.categoryId) ?: return
+
+        try {
+            // Only positions may change, which the entries stream does not see, so reload here.
+            if (categories.rearrangeCategory(key = key, orderedWorkKeys = event.keys)) refreshEntries()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
+    }
+
+    // J2K keeps the dragged order only in a category that is already in manual order.
+    private suspend fun moveToCategory(event: LibraryEvent.EntryMovedToCategory) {
+        val from = categoryKey(event.fromCategoryId) ?: return
+        val to = categoryKey(event.toCategoryId) ?: return
+
+        try {
+            if (editing.moveWork(key = event.key, from = from, to = to)) {
+                if (categories.getCategory(to)?.mangaSort == null) {
+                    categories.rearrangeCategory(key = to, orderedWorkKeys = event.keys)
+                }
+
+                refreshEntries()
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            logFailure(type = LibraryLoadError.LIBRARY, throwable = error)
+        }
+    }
+
+    private fun categoryKey(categoryId: Long): CategoryKey? {
+        val state = _state.value
+        val tab = state.currentCategories.firstOrNull { category -> category.id == categoryId } ?: return null
+
+        return CategoryKey(kind = state.selectedKind, name = tab.name)
     }
 
     private suspend fun readPreferences(kind: MediaKind): PreferenceRead? =
@@ -432,4 +691,8 @@ class LibraryViewModel(
         val mangaCategoryOrder: Int,
         val novelCategoryOrder: Int,
     )
+
+    override fun onCleared() {
+        bulk.close()
+    }
 }

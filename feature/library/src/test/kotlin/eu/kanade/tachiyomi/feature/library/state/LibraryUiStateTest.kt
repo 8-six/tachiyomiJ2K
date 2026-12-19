@@ -16,8 +16,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class LibraryUiStateTest {
-    private val row =
-        LibraryRow(
+    private val entry =
+        LibraryEntryItem(
+            id = 1L,
             key = WorkKey(sourceId = 1L, path = "/a"),
             title = "A",
             kind = MediaKind.MANGA,
@@ -25,17 +26,28 @@ class LibraryUiStateTest {
             totalCount = 2,
         )
 
-    @Test
-    fun `loaded entries end the loading state`() {
-        val state = LibraryUiState().reduce(LibraryEvent.EntriesLoaded(listOf(row)))
+    private val loadedState =
+        LibraryUiState(
+            isLoading = false,
+            sections = listOf(LibrarySection(key = LibraryGroupKey.All, entries = listOf(entry))),
+        )
 
-        assertEquals(LibraryUiState(isLoading = false, rows = listOf(row)), state)
+    @Test
+    fun `a folded section with no visible entries still counts as entries`() {
+        val folded =
+            LibraryUiState(
+                isLoading = false,
+                sections = listOf(LibrarySection(key = LibraryGroupKey.Category(null), isCollapsed = true)),
+            )
+
+        assertTrue(folded.hasEntries)
+        assertFalse(folded.isEmpty)
     }
 
     @Test
-    fun `resuming keeps loading and rows unchanged`() {
+    fun `resuming keeps loading and entries unchanged`() {
         val loading = LibraryUiState()
-        val loaded = loading.reduce(LibraryEvent.EntriesLoaded(listOf(row)))
+        val loaded = loadedState
 
         val resumedLoading = loading.reduce(LibraryEvent.Resumed)
         val resumedLoaded = loaded.reduce(LibraryEvent.Resumed)
@@ -252,8 +264,7 @@ class LibraryUiStateTest {
     @Test
     fun `load failure clears loading and retry restores it`() {
         val failed =
-            LibraryUiState()
-                .reduce(LibraryEvent.EntriesLoaded(listOf(row)))
+            loadedState
                 .reduce(LibraryEvent.LoadFailed(LibraryLoadError.LIBRARY))
 
         assertFalse(failed.isLoading)
@@ -378,7 +389,7 @@ class LibraryUiStateTest {
 
     @Test
     fun `empty and no results distinguish an empty library from an active query`() {
-        val loaded = LibraryUiState(isLoading = false, rows = listOf(row))
+        val loaded = loadedState
         val filteredEmpty =
             LibraryUiState(isLoading = false, searchQuery = "missing")
         val empty = LibraryUiState(isLoading = false)

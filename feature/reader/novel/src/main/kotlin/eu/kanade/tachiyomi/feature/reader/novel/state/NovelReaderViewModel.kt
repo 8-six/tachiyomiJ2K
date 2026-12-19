@@ -2,16 +2,16 @@ package eu.kanade.tachiyomi.feature.reader.novel.state
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.ReadingProgressRecorder
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
+import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.session.ReadingSession
 import eu.kanade.tachiyomi.domain.session.ReadingSessionResult
 import eu.kanade.tachiyomi.domain.session.ResumePositionResult
+import eu.kanade.tachiyomi.domain.session.movedTo
 import eu.kanade.tachiyomi.domain.session.movedToNext
 import eu.kanade.tachiyomi.domain.session.movedToPrevious
 import eu.kanade.tachiyomi.domain.session.openReadingSession
@@ -19,9 +19,8 @@ import eu.kanade.tachiyomi.domain.session.resumePosition
 import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
-import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
-import eu.kanade.tachiyomi.feature.reader.shared.ReaderExitProgress
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.toReaderError
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,29 +28,53 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 class NovelReaderViewModel(
     private val key: WorkKey,
     private val startChapterPath: String,
-    private val library: LibraryRepository,
-    private val content: ReaderContentLoader,
-    private val exitProgress: ReaderExitProgress,
+    private val services: NovelReaderServices,
 ) : ViewModel() {
     private val _state = MutableStateFlow(NovelReaderUiState())
+    private var openingOffset: Long? = null
+    private var openingAnchor: String? = null
 
     val state: StateFlow<NovelReaderUiState> = _state.asStateFlow()
 
     private val kind = MediaKind.NOVEL
-    private val recorder = ReadingProgressRecorder(library = library, key = key, kind = kind)
-    private val saveMutex = Mutex()
+    private val content = services.content
+    private val seriesKey = "${key.sourceId}_${key.path}"
+    private val progress =
+        NovelProgressTracker(
+            key = key,
+            toStored = { path, offset -> _state.value.chapters.storedOffset(chapterPath = path, offset = offset) },
+            recorder =
+                ReadingProgressRecorder(
+                    library = services.library,
+                    key = key,
+                    kind = kind,
+                    tracking = services.tracking,
+                ),
+            exitProgress = services.exitProgress,
+            scope = viewModelScope,
+            onRead = { chapterPath -> services.downloads.chapterRead(key = key, chapterPath = chapterPath) },
+            onOpen = { chapterPath -> services.downloads.chapterOpened(key = key, chapterPath = chapterPath) },
+            pagesLeft = { path, offset ->
+                _state.value.chapters
+                    .firstOrNull { chapter -> chapter.path == path }
+                    ?.let { chapter -> NovelProgress.percentLeft(offset = offset, length = chapter.text.length) }
+            },
+        )
     private var session: ReadingSession? = null
+
+    // The work's stored viewer flags; only their orientation bits change here, the rest belongs to other readers.
+    private var viewerFlags = 0
+    private val webViewRetry = WebViewReturnRetry()
+
+    /** The chapter the reader shows or failed to load, for its web address. */
+    val currentChapterPath: String
+        get() = session?.currentChapterPath ?: startChapterPath
     private var workTitle: String = ""
-    private var saved: ProgressSnapshot? = null
-    private var currentCandidate: ProgressSnapshot? = null
-    private var isCurrentAtEnd: Boolean = false
-    private var textLength: Int = 0
     private var chapterRequestId: Long = 0L
     private var chapterLoad: Job? = null
     private val preloader =
@@ -63,57 +86,176 @@ class NovelReaderViewModel(
             },
         )
 
-    init {
-        openSession(chapterPath = startChapterPath)
+    // Parsing runs on the IO dispatcher, off the main thread, like the loading before it.
+    private val loadChapter: suspend (Chapter) -> ChapterContentResult<NovelChapterText> = { chapter ->
+        content.novelChapterText(
+            key = key,
+            chapter = chapter,
+            dispatcher = services.ioDispatcher,
+            highlights = _state.value.tools.highlights,
+        )
     }
 
+    private val window =
+        NovelChapterWindowLoader(
+            loadChapter = loadChapter,
+            scope = viewModelScope,
+            state = { _state.value },
+            session = { session },
+            onEvent = ::onEvent,
+        )
+
+    private val tools =
+        NovelTextTools(
+            key = key,
+            store = services.highlights,
+            scope = viewModelScope,
+            state = { _state.value },
+            onEvent = ::onEvent,
+            openChapter = { path, offset, anchor ->
+                moveChapter(offset = offset, anchor = anchor) { current -> current.movedTo(path) }
+            },
+        )
+
+    private val fontFiles =
+        NovelFontActions(
+            files = services.fonts,
+            ioDispatcher = services.ioDispatcher,
+            scope = viewModelScope,
+            onEvent = ::onEvent,
+        )
+
+    private val textLength: Int
+        get() = _state.value.text.length
+
+    init {
+        viewModelScope.launch {
+            val settings =
+                withContext(services.ioDispatcher) {
+                    NovelReaderSettings.read(preferences = services.preferences, seriesKey = seriesKey)
+                }
+
+            val fonts = withContext(services.ioDispatcher) { services.fonts.fonts() }
+
+            viewerFlags = services.library.getWorkMetadata(key)?.viewerFlags ?: 0
+            onEvent(NovelFontEvent.FontsLoaded(fonts))
+            onEvent(
+                NovelReaderEvent.SettingsLoaded(
+                    settings.copy(seriesOrientation = ReaderOrientation.fromFlag(viewerFlags)),
+                ),
+            )
+            openSession()
+        }
+    }
+
+    @Suppress("CyclomaticComplexMethod") // One short branch per event.
     fun onEvent(event: NovelReaderEvent) {
+        val before = _state.value
+        val hasNext = before.hasNextChapter
+        val hasPrevious = before.hasPreviousChapter
+
         _state.update { it.reduce(event) }
 
         when (event) {
-            is NovelReaderEvent.OffsetShown -> {
-                val state = _state.value
+            is NovelReaderEvent.OffsetShown -> onOffsetShown(event)
 
-                if (!state.isLoading && state.error == null) {
-                    recordOffset(offset = event.offset, end = false)
-                }
+            NovelReaderEvent.EndReached -> onEndReached()
 
-                requestPreload(position = event.offset, isTransitionVisible = false)
-            }
+            NovelReaderEvent.StartReached -> window.prependPrevious()
 
-            NovelReaderEvent.EndReached -> {
-                val state = _state.value
+            NovelReaderEvent.ContentFitsViewport -> onContentFits()
 
-                if (!state.isLoading && state.error == null) {
-                    recordOffset(offset = textLength.toLong(), end = true)
-                }
+            NovelReaderEvent.AppendRetried -> window.appendNext()
 
-                requestPreload(position = textLength.toLong(), isTransitionVisible = true)
-            }
+            NovelReaderEvent.PauseRequested -> progress.saveOnExit()
 
-            NovelReaderEvent.ContentFitsViewport -> {
-                if (textLength > 0) {
-                    requestPreload(position = textLength.toLong(), isTransitionVisible = true)
-                }
-            }
+            NovelReaderEvent.RetryRequested -> if (session == null) openSession() else loadCurrentChapter()
 
-            NovelReaderEvent.PauseRequested -> {
-                forceSave()
-            }
+            is NovelReaderWebViewEvent -> webViewRetry.handle(event, hasError = before.error != null, retry = ::onEvent)
 
-            NovelReaderEvent.NextChapterRequested -> {
-                moveChapter(next = true)
-            }
+            NovelReaderEvent.NextChapterRequested -> moveChapter(isAllowed = hasNext) { it.movedToNext() }
 
-            NovelReaderEvent.PreviousChapterRequested -> {
-                moveChapter(next = false)
-            }
+            NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
+
+            is NovelReaderToolEvent -> tools.handle(event)
+
+            is NovelFontEvent -> if (fontFiles.handle(event)) saveSettings(before = before.settings)
+
+            is NovelReaderEvent.SettingsChanged,
+            is NovelReaderEvent.ReadingModeSelected,
+            -> saveSettings(before = before.settings)
 
             NovelReaderEvent.Loading,
+            is NovelReaderEvent.SettingsLoaded,
             is NovelReaderEvent.ChapterLoaded,
             is NovelReaderEvent.LoadFailed,
-            -> {}
+            NovelReaderEvent.AppendStarted,
+            is NovelReaderEvent.ChapterAppended,
+            is NovelReaderEvent.AppendFailed,
+            is NovelReaderEvent.ChapterPrepended,
+            is NovelReaderEvent.CurrentChapterChanged,
+            is NovelReaderEvent.ProgressSelected,
+            NovelReaderEvent.MenuToggled,
+            is NovelReaderEvent.SettingsSheetVisibilityChanged,
+            NovelReaderEvent.AutoScrollToggled,
+            NovelReaderEvent.AutoScrollStopped,
+            is NovelReaderEvent.PageTurnRequested,
+            -> Unit
         }
+    }
+
+    private fun saveSettings(before: NovelReaderSettings) {
+        val settings = _state.value.settings
+
+        if (settings == before) return
+
+        if (settings.seriesOrientation != before.seriesOrientation) {
+            viewerFlags = ReaderOrientation.withOrientation(viewerFlags, settings.seriesOrientation)
+
+            val flags = viewerFlags
+
+            viewModelScope.launch { services.editing.chapterSettings.setViewerFlags(key = key, flags = flags) }
+        }
+
+        viewModelScope.launch(services.ioDispatcher) {
+            settings.write(preferences = services.preferences, seriesKey = seriesKey)
+        }
+    }
+
+    private fun onOffsetShown(event: NovelReaderEvent.OffsetShown) {
+        val state = _state.value
+        val path = event.chapterPath ?: state.currentChapterPath
+
+        if (!state.isReady) return
+
+        if (path == state.currentChapterPath) {
+            val offset = event.offset.coerceIn(minimumValue = 0L, maximumValue = textLength.toLong())
+
+            progress.record(chapterPath = path, offset = offset, isEnd = false)
+            requestPreload(position = event.offset, isTransitionVisible = false)
+        } else {
+            onScrolledIntoChapter(chapterPath = path, offset = event.offset)
+        }
+    }
+
+    private fun onEndReached() {
+        val state = _state.value
+
+        if (!state.isReady) return
+
+        // In the continuous mode the end of the window can be a short chapter after the one being read.
+        if (state.chapters.lastOrNull()?.path == state.currentChapterPath) {
+            progress.record(chapterPath = state.currentChapterPath, offset = textLength.toLong(), isEnd = true)
+            requestPreload(position = textLength.toLong(), isTransitionVisible = true)
+        }
+
+        window.appendNext()
+    }
+
+    private fun onContentFits() {
+        if (textLength > 0) requestPreload(position = textLength.toLong(), isTransitionVisible = true)
+
+        window.appendNext()
     }
 
     private fun requestPreload(
@@ -121,7 +263,7 @@ class NovelReaderViewModel(
         isTransitionVisible: Boolean,
     ) {
         val state = _state.value
-        val isPreloadAllowed = !state.isLoading && state.error == null && state.hasNextChapter
+        val isPreloadAllowed = state.isReady && state.hasNextChapter
 
         if (!isPreloadAllowed) return
 
@@ -134,18 +276,24 @@ class NovelReaderViewModel(
         )
     }
 
-    private fun openSession(chapterPath: String) {
+    private fun openSession() {
+        onEvent(NovelReaderEvent.Loading)
         viewModelScope.launch {
-            val entry = library.getWork(key)
+            val entry = services.library.getWork(key)
 
             if (entry == null) {
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.ENTRY_MISSING))
             } else {
                 workTitle = entry.work.title
+                tools.load()
 
                 when (
                     val opened =
-                        openReadingSession(kind = kind, chapters = entry.chapters, currentChapterPath = chapterPath)
+                        openReadingSession(
+                            kind = kind,
+                            chapters = entry.chapters,
+                            currentChapterPath = startChapterPath,
+                        )
                 ) {
                     is ReadingSessionResult.Failed -> {
                         onEvent(NovelReaderEvent.LoadFailed(opened.failure.toReaderError()))
@@ -153,6 +301,7 @@ class NovelReaderViewModel(
 
                     is ReadingSessionResult.Ready -> {
                         session = opened.session
+                        onEvent(NovelReaderToolEvent.ContentsLoaded(opened.session.contents()))
                         loadCurrentChapter()
                     }
                 }
@@ -166,12 +315,12 @@ class NovelReaderViewModel(
         val requestId = ++chapterRequestId
 
         chapterLoad?.cancel()
+        window.cancel()
         preloader.reset()
-        textLength = 0
         onEvent(NovelReaderEvent.Loading)
         chapterLoad =
             viewModelScope.launch {
-                val result = content.novelText(key = key, chapterPath = chapter.path)
+                val result = loadChapter(chapter)
 
                 if (requestId == chapterRequestId && session?.currentChapterPath == chapter.path) {
                     onChapterText(chapter = chapter, current = current, result = result)
@@ -182,137 +331,120 @@ class NovelReaderViewModel(
     private fun onChapterText(
         chapter: Chapter,
         current: ReadingSession,
-        result: ChapterContentResult<String>,
+        result: ChapterContentResult<NovelChapterText>,
     ) {
-        when (result) {
-            is ChapterContentResult.Failed -> {
+        val shown =
+            (result as? ChapterContentResult.Ready)?.run {
+                content.takeIf { loaded -> loaded.text.isNotBlank() }
+            }
+
+        // A link opens its chapter at the anchor it names, which only the parsed document knows.
+        val anchored = openingAnchor?.let { anchor -> shown?.anchor(anchor) }
+        val requested = openingOffset ?: anchored?.let { offset -> shown?.storedOffset(offset.toLong()) }
+        // Saved progress, and an offset asked for by a highlight, point into the flat text, which may be longer.
+        val stored =
+            shown?.let { loaded ->
+                val length = loaded.storedOffset(loaded.text.length.toLong())
+
+                requested?.coerceIn(minimumValue = 0L, maximumValue = length)
+                    ?: resumedOffset(chapter = chapter, kind = kind, length = length.toInt())
+            }
+
+        openingOffset = null
+        openingAnchor = null
+
+        when {
+            result is ChapterContentResult.Failed -> {
                 onEvent(NovelReaderEvent.LoadFailed(result.reason.toReaderError()))
             }
 
-            is ChapterContentResult.Ready -> {
+            shown == null -> {
+                onEvent(NovelReaderEvent.LoadFailed(ReaderError.CONTENT_EMPTY))
+            }
+
+            stored == null -> {
+                onEvent(NovelReaderEvent.LoadFailed(ReaderError.SESSION_FAILED))
+            }
+
+            else -> {
                 val offset =
-                    if (result.content.isBlank()) {
-                        null
-                    } else {
-                        resumedOffset(chapter = chapter, length = result.content.length)
-                    }
+                    shown.shownOffset(stored).coerceIn(minimumValue = 0L, maximumValue = shown.text.length.toLong())
 
-                if (offset == null) {
-                    val error =
-                        if (result.content.isBlank()) ReaderError.CONTENT_EMPTY else ReaderError.SESSION_FAILED
-
-                    onEvent(NovelReaderEvent.LoadFailed(error))
-                } else {
-                    textLength = result.content.length
-                    saved =
-                        ProgressSnapshot(
-                            chapterPath = chapter.path,
-                            position = chapter.position,
-                            isRead = chapter.isRead,
-                        )
-                    currentCandidate =
-                        ProgressSnapshot(
-                            chapterPath = chapter.path,
-                            position = ReadingPosition.Text(offset),
-                            isRead = false,
-                        )
-                    isCurrentAtEnd = false
-                    onEvent(
-                        NovelReaderEvent.ChapterLoaded(
-                            title = workTitle,
-                            chapterTitle = chapter.title,
-                            text = result.content,
-                            initialOffset = offset,
-                            hasPreviousChapter = current.previousChapter != null,
-                            hasNextChapter = current.nextChapter != null,
-                        ),
-                    )
-                }
+                onEvent(
+                    NovelReaderEvent.ChapterLoaded(
+                        title = workTitle,
+                        chapter = shown,
+                        initialOffset = offset,
+                        hasPreviousChapter = current.previousChapter != null,
+                        hasNextChapter = current.nextChapter != null,
+                    ),
+                )
+                // After the chapter is in the state, so the tracker stores its offset as a flat-text offset.
+                progress.open(chapter = chapter, offset = offset)
             }
         }
     }
 
-    private fun resumedOffset(
-        chapter: Chapter,
-        length: Int,
-    ): Long? =
-        when (val resumed = resumePosition(chapter = chapter, kind = kind, contentLength = length)) {
-            is ResumePositionResult.Failed -> {
-                null
-            }
-
-            is ResumePositionResult.Ready -> {
-                val position = resumed.position
-
-                if (position is ReadingPosition.Text) position.index else null
-            }
-        }
-
-    private fun recordOffset(
+    private fun onScrolledIntoChapter(
+        chapterPath: String,
         offset: Long,
-        end: Boolean,
     ) {
-        val chapter = session?.currentChapter ?: return
-        val candidate =
-            ProgressSnapshot(
-                chapterPath = chapter.path,
-                position = ReadingPosition.Text(offset.coerceIn(minimumValue = 0L, maximumValue = textLength.toLong())),
-                isRead = false,
-            )
+        val current = session ?: return
+        val visible = current.visibleChapters
+        val from = visible.indexOfFirst { chapter -> chapter.path == current.currentChapterPath }
+        val to = visible.indexOfFirst { chapter -> chapter.path == chapterPath }
+        val moved = (current.movedTo(chapterPath) as? ReadingSessionResult.Ready)?.session
 
-        currentCandidate = candidate
-        isCurrentAtEnd = end
-        viewModelScope.launch {
-            saveMutex.withLock {
-                saved = recorder.record(saved = saved ?: candidate, candidate = candidate, isAtChapterEnd = end)
-            }
-        }
-    }
+        if (moved == null || to < 0) return
 
-    private fun forceSave() {
-        val candidate = currentCandidate ?: return
+        val isForward = to > from
 
-        exitProgress.save(
-            key = key,
-            progress = candidate.copy(isRead = candidate.isRead || isCurrentAtEnd),
-            previous = saved,
+        // J2K marks a chapter read once the continuous reader scrolls past its end.
+        progress.leave(
+            offset = if (isForward) textLength.toLong() else _state.value.offset,
+            isEnd = isForward,
+            next = moved.currentChapter,
+            nextOffset = offset,
+        ) { stored -> session = session?.withSavedProgress(stored) }
+
+        session = moved
+        preloader.reset()
+        onEvent(
+            NovelReaderEvent.CurrentChapterChanged(
+                chapterPath = chapterPath,
+                offset = offset,
+                hasPreviousChapter = moved.previousChapter != null,
+                hasNextChapter = moved.nextChapter != null,
+            ),
         )
+        progress.record(chapterPath = chapterPath, offset = offset, isEnd = false)
     }
 
-    private suspend fun saveNow() {
-        val candidate = currentCandidate ?: return
-
-        saved =
-            recorder.record(
-                saved = saved ?: candidate,
-                candidate = candidate,
-                isAtChapterEnd = isCurrentAtEnd,
-                isForced = true,
-            )
-    }
-
-    private fun moveChapter(next: Boolean) {
-        val state = _state.value
-
-        if (state.isLoading || state.error != null || if (next) !state.hasNextChapter else !state.hasPreviousChapter) {
-            return
-        }
+    private fun moveChapter(
+        isAllowed: Boolean = true,
+        offset: Long? = null,
+        anchor: String? = null,
+        target: (ReadingSession) -> ReadingSessionResult,
+    ) {
+        if (!_state.value.isReady || !isAllowed) return
 
         preloader.reset()
+        window.cancel()
         onEvent(NovelReaderEvent.Loading)
         viewModelScope.launch {
-            saveMutex.withLock { saveNow() }
+            val stored = progress.saveNow()
             val current = session
 
             if (current == null) {
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.SESSION_FAILED))
             } else {
-                val updated = saved?.let { progress -> current.withSavedProgress(progress) } ?: current
-                val moved = if (next) updated.movedToNext() else updated.movedToPrevious()
+                val updated = stored?.let { saved -> current.withSavedProgress(saved) } ?: current
 
-                when (moved) {
+                when (val moved = target(updated)) {
                     is ReadingSessionResult.Ready -> {
                         session = moved.session
+                        openingOffset = offset
+                        openingAnchor = anchor
                         loadCurrentChapter()
                     }
 
@@ -324,3 +456,16 @@ class NovelReaderViewModel(
         }
     }
 }
+
+private fun ReadingSession.contents(): List<NovelTocEntry> =
+    visibleChapters.map { chapter -> NovelTocEntry(chapterPath = chapter.path, title = chapter.title) }
+
+private fun resumedOffset(
+    chapter: Chapter,
+    kind: MediaKind,
+    length: Int,
+): Long? =
+    when (val resumed = resumePosition(chapter = chapter, kind = kind, contentLength = length)) {
+        is ResumePositionResult.Failed -> null
+        is ResumePositionResult.Ready -> (resumed.position as? ReadingPosition.Text)?.index
+    }

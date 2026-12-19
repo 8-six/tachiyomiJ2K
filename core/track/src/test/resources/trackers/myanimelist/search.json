@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "node": {
+        "id": 1,
+        "title": "Monster",
+        "main_picture": {
+          "medium": "https://cdn.myanimelist.net/images/manga/3/258224.jpg",
+          "large": "https://cdn.myanimelist.net/images/manga/3/258224l.jpg"
+        }
+      }
+    },
+    {
+      "node": {
+        "id": 9115,
+        "title": "Ookami to Koushinryou",
+        "main_picture": {
+          "medium": "https://cdn.myanimelist.net/images/manga/2/153860.jpg",
+          "large": "https://cdn.myanimelist.net/images/manga/2/153860l.jpg"
+        }
+      }
+    }
+  ],
+  "paging": {
+    "next": "https://api.myanimelist.net/v2/manga?offset=2&q=monster&limit=2"
+  }
+}

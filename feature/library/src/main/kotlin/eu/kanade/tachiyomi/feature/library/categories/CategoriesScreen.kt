@@ -1,0 +1,171 @@
+package eu.kanade.tachiyomi.feature.library.categories
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.feature.library.R
+
+private const val NEW_CATEGORY = -1L
+
+/** J2K's Edit categories for the library tab of [kind]. */
+@Composable
+fun CategoriesScreen(
+    viewModel: CategoriesViewModel,
+    kind: MediaKind,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    SideEffect(kind) { viewModel.onEvent(CategoriesEvent.Opened(kind)) }
+
+    CategoriesContent(state = state, onEvent = viewModel::onEvent, onBack = onBack, modifier = modifier)
+}
+
+@Composable
+internal fun CategoriesContent(
+    state: CategoriesUiState,
+    onEvent: (CategoriesEvent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val host = remember { SnackbarHostState() }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    state.notice?.let { notice -> CategoriesNoticeEffect(notice = notice, host = host, onEvent = onEvent) }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = { CategoriesTopBar(onBack = onBack) },
+        snackbarHost = { SnackbarHost(hostState = host) },
+    ) { padding ->
+        if (state.isLoading) {
+            LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
+        } else {
+            CategoriesList(
+                categories = state.categories,
+                onAction = { action ->
+                    when (action) {
+                        CategoryAction.Create -> editingId = NEW_CATEGORY
+                        is CategoryAction.Edit -> editingId = action.id
+                        is CategoryAction.Delete -> deletingId = action.id
+                        is CategoryAction.Reorder -> onEvent(CategoriesEvent.Reordered(action.ids))
+                    }
+                },
+                contentPadding = padding,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+
+    editingId?.let { id ->
+        val editing = state.categories.items.firstOrNull { row -> row.id == id }
+
+        CategoryEditDialog(
+            editing = editing,
+            categories = state.categories,
+            flags = state.rules.flagsFor(editing?.id),
+            onConfirm = { name, flags ->
+                editingId = null
+                onEvent(
+                    if (editing == null) {
+                        CategoriesEvent.Created(name = name, flags = flags)
+                    } else {
+                        CategoriesEvent.Edited(id = id, name = name, flags = flags)
+                    },
+                )
+            },
+            onDismiss = { editingId = null },
+        )
+    }
+
+    deletingId?.let { id ->
+        CategoryDeleteDialog(
+            onConfirm = {
+                deletingId = null
+                onEvent(CategoriesEvent.Deleted(id))
+            },
+            onDismiss = { deletingId = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CategoriesTopBar(onBack: () -> Unit) {
+    TopAppBar(
+        title = { Text(text = stringResource(R.string.library_edit_categories)) },
+        navigationIcon = {
+            IconButton(onClick = onBack, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.library_back),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun CategoriesNoticeEffect(
+    notice: CategoriesNotice,
+    host: SnackbarHostState,
+    onEvent: (CategoriesEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(notice.id) {
+        val result =
+            when (notice) {
+                is CategoriesNotice.Deleted -> {
+                    host.showSnackbar(
+                        message = resources.getString(R.string.library_category_deleted),
+                        actionLabel = resources.getString(R.string.library_undo),
+                        duration = SnackbarDuration.Long,
+                    )
+                }
+
+                is CategoriesNotice.NameTaken -> {
+                    host.showSnackbar(message = resources.getString(R.string.library_category_exists))
+                }
+            }
+
+        currentOnEvent(
+            if (result == SnackbarResult.ActionPerformed) {
+                CategoriesEvent.DeleteUndone(notice.id)
+            } else {
+                CategoriesEvent.NoticeDismissed(notice.id)
+            },
+        )
+    }
+}

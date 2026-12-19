@@ -1,0 +1,109 @@
+package eu.kanade.tachiyomi.feature.tracking.screens
+
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_FIELD_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_SAVE_TAG
+import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKING_CHOICE_TAG
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsEvent
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSettings
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsSwitch
+import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsUiState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h800dp-xhdpi")
+class TrackerDetailsContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<TrackerDetailsEvent>()
+
+    @Test
+    fun `switches and pickers send their events`() {
+        show(TrackerDetailsUiState())
+        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsSwitch.AUTO_SYNC.name).performClick()
+        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + "fields").performClick()
+        composeRule
+            .onNode(hasScrollAction())
+            .performScrollToNode(hasTestTag(TRACKER_DETAILS_ROW_TAG + "min_tag_rank"))
+        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + "min_tag_rank").performClick()
+
+        assertEquals(
+            listOf(
+                TrackerDetailsEvent.Toggled(TrackerDetailsSwitch.AUTO_SYNC, isEnabled = true),
+                TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.FIELDS),
+                TrackerDetailsEvent.DialogOpened(TrackerDetailsDialog.MIN_TAG_RANK),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `the fields picker saves what is ticked`() {
+        show(
+            TrackerDetailsUiState(
+                settings = TrackerDetailsSettings(fields = setOf("title", "cover")),
+                dialog = TrackerDetailsDialog.FIELDS,
+            ),
+        )
+        composeRule.onNodeWithTag(TRACKER_DETAILS_FIELD_TAG + "cover").performClick()
+        composeRule.onNodeWithTag(TRACKER_DETAILS_FIELD_TAG + "tags").performClick()
+        composeRule.onNodeWithTag(TRACKER_DETAILS_SAVE_TAG).performClick()
+
+        assertEquals(listOf(TrackerDetailsEvent.FieldsPicked(setOf("title", "tags"))), events)
+    }
+
+    @Test
+    fun `the tag relevance picker lists steps of ten percent`() {
+        show(TrackerDetailsUiState(dialog = TrackerDetailsDialog.MIN_TAG_RANK))
+        composeRule.onNodeWithText("90%").assertExists()
+        composeRule.onNodeWithTag(TRACKING_CHOICE_TAG + 3).performClick()
+
+        assertEquals(listOf(TrackerDetailsEvent.MinTagRankPicked(30)), events)
+    }
+
+    @Test
+    fun `the tracking settings open the tracker details`() {
+        var isOpened = false
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                TrackersContent(
+                    state = trackersState,
+                    onEvent = {},
+                    onBack = {},
+                    onDetailsClick = { isOpened = true },
+                )
+            }
+        }
+
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasTestTag(TRACKERS_DETAILS_TAG))
+        composeRule.onNodeWithTag(TRACKERS_DETAILS_TAG).performClick()
+
+        assertTrue(isOpened)
+    }
+
+    private fun show(state: TrackerDetailsUiState) {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                TrackerDetailsContent(state = state, onEvent = { events += it }, onBack = {})
+            }
+        }
+    }
+}

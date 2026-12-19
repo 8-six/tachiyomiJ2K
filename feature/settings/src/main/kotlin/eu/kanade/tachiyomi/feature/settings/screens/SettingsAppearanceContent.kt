@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
@@ -20,15 +21,25 @@ import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
+import eu.kanade.tachiyomi.feature.settings.components.SettingsLabelRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
+import eu.kanade.tachiyomi.feature.settings.components.SettingsThemePicker
+import eu.kanade.tachiyomi.feature.settings.components.SettingsThemeRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
+import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 private val NOVELS_TAB_VALUES = listOf(0, 1, 2)
 private val ALIGNMENT_VALUES = listOf(0, 1, 2)
+private val NAV_LABEL_VALUES = listOf(0, 1, 2)
+private val DEFAULTS = SettingsUiState()
 
 @Composable
 fun SettingsAppearanceContent(
@@ -36,7 +47,10 @@ fun SettingsAppearanceContent(
     onEvent: (SettingsEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    highlightKey: String? = null,
 ) {
+    val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
+
     Scaffold(
         modifier = modifier,
         topBar = { SettingsTopBar(titleRes = R.string.settings_appearance, onBack = onBack) },
@@ -48,10 +62,10 @@ fun SettingsAppearanceContent(
                     .padding(padding)
                     .verticalScroll(rememberScrollState()),
         ) {
-            ThemeSection(state = state, onEvent = onEvent)
-            StyleSection(state = state, onEvent = onEvent)
-            TypographySection(state = state, onEvent = onEvent)
-            NavigationSection(state = state, onEvent = onEvent)
+            ThemeSection(state = state, onEvent = onEvent, marks = marks)
+            StyleSection(state = state, onEvent = onEvent, marks = marks)
+            DetailsPageSection(state = state, onEvent = onEvent, marks = marks)
+            NavigationSection(state = state, onEvent = onEvent, marks = marks)
         }
     }
 }
@@ -60,134 +74,222 @@ fun SettingsAppearanceContent(
 private fun ThemeSection(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
 ) {
+    val isAppDark = LocalTachiAppearance.current.isDark
+    // Like J2K, Monet is offered only where dynamic color works, and it is then the default theme.
+    val defaultTheme = if (state.isDynamicColorAvailable) Themes.MONET else Themes.DEFAULT
+    val offered = { theme: Themes -> theme != Themes.MONET || state.isDynamicColorAvailable }
+
     SettingsCategory(titleRes = R.string.app_theme)
 
-    val lightThemes = Themes.entries
-
-    SettingsChoiceRow(
-        titleRes = DesignSystemR.string.light_theme,
-        options = lightThemes.map { stringResource(it.nameRes) },
-        selectedIndex = lightThemes.indexOf(state.lightTheme),
-        onSelect = { index -> onEvent(SettingsEvent.LightThemeChanged(lightThemes[index])) },
+    SettingsLabelRow(
+        item = SettingsItems.lightTheme,
+        defaultLabel = stringResource(defaultTheme.nameRes),
+        marks = marks,
+    )
+    SettingsThemePicker(
+        row =
+            SettingsThemeRow(
+                themes = Themes.entries.filter(offered),
+                selected = state.lightTheme.takeIf { state.nightMode != ThemeNightMode.DARK },
+                isDark = false,
+                isAmoled = false,
+                isDimmed = isAppDark,
+            ),
+        onSelect = { theme -> onEvent(SettingsEvent.LightThemeChanged(theme)) },
     )
 
-    val darkThemes = Themes.darkThemeChoices
-
-    SettingsChoiceRow(
-        titleRes = DesignSystemR.string.dark_theme,
-        options = darkThemes.map { stringResource(it.darkNameRes) },
-        selectedIndex = darkThemes.indexOf(state.darkTheme),
-        onSelect = { index -> onEvent(SettingsEvent.DarkThemeChanged(darkThemes[index])) },
+    SettingsLabelRow(
+        item = SettingsItems.darkTheme,
+        defaultLabel = stringResource(defaultTheme.darkNameRes),
+        marks = marks,
     )
-
-    val nightModes = ThemeNightMode.entries
-
-    SettingsChoiceRow(
-        titleRes = R.string.theme_mode,
-        options =
-            nightModes.map { mode ->
-                when (mode) {
-                    ThemeNightMode.FOLLOW_SYSTEM -> stringResource(DesignSystemR.string.follow_system_theme)
-                    ThemeNightMode.LIGHT -> stringResource(DesignSystemR.string.light_theme)
-                    ThemeNightMode.DARK -> stringResource(DesignSystemR.string.dark_theme)
-                }
-            },
-        selectedIndex = nightModes.indexOf(state.nightMode),
-        onSelect = { index -> onEvent(SettingsEvent.NightModeChanged(nightModes[index])) },
+    SettingsThemePicker(
+        row =
+            SettingsThemeRow(
+                themes = Themes.darkThemeChoices.filter(offered),
+                selected = state.darkTheme.takeIf { state.nightMode != ThemeNightMode.LIGHT },
+                isDark = true,
+                isAmoled = state.isAmoled,
+                isDimmed = !isAppDark,
+            ),
+        onSelect = { theme -> onEvent(SettingsEvent.DarkThemeChanged(theme)) },
     )
 
     SettingsSwitchRow(
-        titleRes = R.string.pure_black_dark_mode,
-        checked = state.isAmoled,
-        enabled = state.nightMode != ThemeNightMode.LIGHT,
-        onCheckedChange = { onEvent(SettingsEvent.AmoledChanged(it)) },
+        item = SettingsItems.followSystemTheme,
+        checked = state.nightMode == ThemeNightMode.FOLLOW_SYSTEM,
+        onCheckedChange = { isEnabled ->
+            onEvent(SettingsEvent.FollowSystemThemeChanged(isEnabled = isEnabled, isSystemDark = isAppDark))
+        },
+        marks = marks,
     )
+    SettingsSwitchRow(
+        item = SettingsItems.amoled,
+        checked = state.isAmoled,
+        onCheckedChange = { onEvent(SettingsEvent.AmoledChanged(it)) },
+        marks = marks,
+        enabled = state.nightMode != ThemeNightMode.LIGHT,
+    )
+
+    ContrastRow(state = state, onEvent = onEvent, marks = marks)
 }
 
 @Composable
 private fun StyleSection(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
 ) {
     SettingsCategory(titleRes = R.string.appearance_style)
 
+    StyleChoiceRows(state = state, onEvent = onEvent, marks = marks)
+
+    SettingsSwitchRow(
+        item = SettingsItems.largeToolbar,
+        checked = state.isLargeToolbar,
+        onCheckedChange = { onEvent(SettingsEvent.LargeToolbarChanged(it)) },
+        marks = marks,
+    )
+
+    SettingsSwitchRow(
+        item = SettingsItems.reduceMotion,
+        checked = state.isReduceMotion,
+        onCheckedChange = { onEvent(SettingsEvent.ReduceMotionChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.settingsIcons,
+        checked = state.isSettingsIconsVisible,
+        onCheckedChange = { onEvent(SettingsEvent.SettingsIconsChanged(it)) },
+        marks = marks,
+    )
+    SettingsInfoText(textRes = R.string.settings_modified_hint)
+}
+
+@Composable
+private fun ContrastRow(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
     val contrasts = ThemeContrast.entries
 
     SettingsChoiceRow(
-        titleRes = DesignSystemR.string.color_contrast,
-        options =
-            contrasts.map { contrast ->
-                when (contrast) {
-                    ThemeContrast.STANDARD -> stringResource(DesignSystemR.string.contrast_standard)
-                    ThemeContrast.MEDIUM -> stringResource(DesignSystemR.string.contrast_medium)
-                    ThemeContrast.HIGH -> stringResource(DesignSystemR.string.contrast_high)
-                }
-            },
-        selectedIndex = contrasts.indexOf(state.contrast),
+        item = SettingsItems.contrast,
+        choice =
+            SettingsChoice(
+                options =
+                    contrasts.map { contrast ->
+                        when (contrast) {
+                            ThemeContrast.STANDARD -> stringResource(DesignSystemR.string.contrast_standard)
+                            ThemeContrast.MEDIUM -> stringResource(DesignSystemR.string.contrast_medium)
+                            ThemeContrast.HIGH -> stringResource(DesignSystemR.string.contrast_high)
+                        }
+                    },
+                selectedIndex = contrasts.indexOf(state.contrast),
+                defaultIndex = contrasts.indexOf(DEFAULTS.contrast),
+            ),
         onSelect = { index -> onEvent(SettingsEvent.ContrastChanged(contrasts[index])) },
-    )
-
-    val corners = ThemeCorners.entries
-
-    SettingsChoiceRow(
-        titleRes = DesignSystemR.string.corner_style,
-        options =
-            corners.map { corner ->
-                when (corner) {
-                    ThemeCorners.ROUNDED -> stringResource(DesignSystemR.string.corners_rounded)
-                    ThemeCorners.MORE_ROUNDED -> stringResource(DesignSystemR.string.corners_more_rounded)
-                    ThemeCorners.SQUARE -> stringResource(DesignSystemR.string.corners_square)
-                }
-            },
-        selectedIndex = corners.indexOf(state.corners),
-        onSelect = { index -> onEvent(SettingsEvent.CornersChanged(corners[index])) },
+        marks = marks,
     )
 }
 
 @Composable
-private fun TypographySection(
+private fun StyleChoiceRows(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
 ) {
+    val corners = ThemeCorners.entries
+
+    SettingsChoiceRow(
+        item = SettingsItems.corners,
+        choice =
+            SettingsChoice(
+                options =
+                    corners.map { corner ->
+                        when (corner) {
+                            ThemeCorners.ROUNDED -> stringResource(DesignSystemR.string.corners_rounded)
+                            ThemeCorners.MORE_ROUNDED -> stringResource(DesignSystemR.string.corners_more_rounded)
+                            ThemeCorners.SQUARE -> stringResource(DesignSystemR.string.corners_square)
+                        }
+                    },
+                selectedIndex = corners.indexOf(state.corners),
+                defaultIndex = corners.indexOf(DEFAULTS.corners),
+            ),
+        onSelect = { index -> onEvent(SettingsEvent.CornersChanged(corners[index])) },
+        marks = marks,
+    )
+
     val fonts = ThemeFont.entries
 
     SettingsChoiceRow(
-        titleRes = DesignSystemR.string.app_font,
-        summaryRes = DesignSystemR.string.app_font_summary,
-        options =
-            fonts.map { font ->
-                when (font) {
-                    ThemeFont.SYSTEM -> stringResource(DesignSystemR.string.font_system)
-                    ThemeFont.ROUNDED -> stringResource(DesignSystemR.string.font_rounded)
-                    ThemeFont.SERIF -> stringResource(DesignSystemR.string.font_serif)
-                }
-            },
-        selectedIndex = fonts.indexOf(state.font),
+        item = SettingsItems.font,
+        choice =
+            SettingsChoice(
+                options =
+                    fonts.map { font ->
+                        when (font) {
+                            ThemeFont.SYSTEM -> stringResource(DesignSystemR.string.font_system)
+                            ThemeFont.ROUNDED -> stringResource(DesignSystemR.string.font_rounded)
+                            ThemeFont.SERIF -> stringResource(DesignSystemR.string.font_serif)
+                        }
+                    },
+                selectedIndex = fonts.indexOf(state.font),
+                defaultIndex = fonts.indexOf(DEFAULTS.font),
+            ),
         onSelect = { index -> onEvent(SettingsEvent.FontChanged(fonts[index])) },
+        marks = marks,
     )
 
     val densities = ThemeDensity.entries
 
     SettingsChoiceRow(
-        titleRes = DesignSystemR.string.ui_density,
-        options =
-            densities.map { density ->
-                when (density) {
-                    ThemeDensity.SPACIOUS -> stringResource(DesignSystemR.string.ui_density_spacious)
-                    ThemeDensity.COMFORTABLE -> stringResource(DesignSystemR.string.ui_density_comfortable)
-                    ThemeDensity.COMPACT -> stringResource(DesignSystemR.string.ui_density_compact)
-                }
-            },
-        selectedIndex = densities.indexOf(state.density),
+        item = SettingsItems.density,
+        choice =
+            SettingsChoice(
+                options =
+                    densities.map { density ->
+                        when (density) {
+                            ThemeDensity.SPACIOUS -> stringResource(DesignSystemR.string.ui_density_spacious)
+                            ThemeDensity.COMFORTABLE -> stringResource(DesignSystemR.string.ui_density_comfortable)
+                            ThemeDensity.COMPACT -> stringResource(DesignSystemR.string.ui_density_compact)
+                        }
+                    },
+                selectedIndex = densities.indexOf(state.density),
+                defaultIndex = densities.indexOf(DEFAULTS.density),
+            ),
         onSelect = { index -> onEvent(SettingsEvent.DensityChanged(densities[index])) },
+        marks = marks,
     )
+}
 
+@Composable
+private fun DetailsPageSection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.details_page)
     SettingsSwitchRow(
-        titleRes = DesignSystemR.string.reduce_motion,
-        summaryRes = DesignSystemR.string.reduce_motion_summary,
-        checked = state.isReduceMotion,
-        onCheckedChange = { onEvent(SettingsEvent.ReduceMotionChanged(it)) },
+        item = SettingsItems.mangaDetailsTheme,
+        checked = state.isMangaDetailsThemed,
+        onCheckedChange = { onEvent(SettingsEvent.MangaDetailsThemeChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.descriptionImages,
+        checked = state.isDescriptionImagesRendered,
+        onCheckedChange = { onEvent(SettingsEvent.DescriptionImagesChanged(it)) },
+        marks = marks,
+    )
+    SettingsSwitchRow(
+        item = SettingsItems.chapterMissingWarnings,
+        checked = state.isChapterMissingWarningShown,
+        onCheckedChange = { onEvent(SettingsEvent.ChapterMissingWarningsChanged(it)) },
+        marks = marks,
     )
 }
 
@@ -195,66 +297,107 @@ private fun TypographySection(
 private fun NavigationSection(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
 ) {
     SettingsCategory(titleRes = R.string.navigation)
 
     SettingsSwitchRow(
-        titleRes = R.string.hide_bottom_nav,
-        summaryRes = R.string.hides_on_scroll,
+        item = SettingsItems.hideBottomNav,
         checked = state.isBottomNavAutoHideEnabled,
         onCheckedChange = { onEvent(SettingsEvent.HideBottomNavOnScrollChanged(it)) },
+        marks = marks,
     )
 
     SettingsChoiceRow(
-        titleRes = R.string.novels_tab,
-        summaryRes = R.string.novels_tab_summary,
-        options =
-            NOVELS_TAB_VALUES.map { value ->
-                when (value) {
-                    PreferenceValues.NOVELS_TAB_ALWAYS -> stringResource(R.string.always)
-                    PreferenceValues.NOVELS_TAB_NEVER -> stringResource(R.string.never)
-                    else -> stringResource(R.string.automatic)
-                }
-            },
-        selectedIndex = NOVELS_TAB_VALUES.indexOf(state.novelsTab).takeIf { it >= 0 } ?: 0,
-        onSelect = { index -> onEvent(SettingsEvent.NovelsTabChanged(NOVELS_TAB_VALUES[index])) },
+        item = SettingsItems.navLabels,
+        choice =
+            SettingsChoice(
+                options =
+                    listOf(
+                        stringResource(R.string.always),
+                        stringResource(R.string.nav_labels_selected),
+                        stringResource(R.string.never),
+                    ),
+                selectedIndex = NAV_LABEL_VALUES.indexOf(state.navLabels).coerceAtLeast(0),
+                defaultIndex = NAV_LABEL_VALUES.indexOf(DEFAULTS.navLabels),
+            ),
+        onSelect = { index -> onEvent(SettingsEvent.NavLabelsChanged(NAV_LABEL_VALUES[index])) },
+        marks = marks,
     )
 
+    SettingsChoiceRow(
+        item = SettingsItems.novelsTab,
+        choice =
+            SettingsChoice(
+                options =
+                    NOVELS_TAB_VALUES.map { value ->
+                        when (value) {
+                            PreferenceValues.NOVELS_TAB_ALWAYS -> stringResource(R.string.always)
+                            PreferenceValues.NOVELS_TAB_NEVER -> stringResource(R.string.never)
+                            else -> stringResource(R.string.automatic)
+                        }
+                    },
+                selectedIndex = NOVELS_TAB_VALUES.indexOf(state.novelsTab).coerceAtLeast(0),
+                defaultIndex = NOVELS_TAB_VALUES.indexOf(DEFAULTS.novelsTab),
+            ),
+        onSelect = { index -> onEvent(SettingsEvent.NovelsTabChanged(NOVELS_TAB_VALUES[index])) },
+        marks = marks,
+    )
+
+    SideNavigationRows(state = state, onEvent = onEvent, marks = marks)
+}
+
+@Composable
+private fun SideNavigationRows(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
     val sideNavModes = PreferenceValues.SideNavMode.entries
 
     SettingsChoiceRow(
-        titleRes = R.string.use_side_navigation,
-        summaryRes = R.string.by_default_side_nav_info,
-        options =
-            sideNavModes.map { mode ->
-                when (mode) {
-                    PreferenceValues.SideNavMode.DEFAULT -> stringResource(R.string.default_behavior)
-                    PreferenceValues.SideNavMode.NEVER -> stringResource(R.string.never)
-                    PreferenceValues.SideNavMode.ALWAYS -> stringResource(R.string.always)
-                }
-            },
-        selectedIndex = sideNavModes.indexOf(state.sideNavMode),
+        item = SettingsItems.sideNavMode,
+        choice =
+            SettingsChoice(
+                options =
+                    sideNavModes.map { mode ->
+                        when (mode) {
+                            PreferenceValues.SideNavMode.DEFAULT -> stringResource(R.string.default_behavior)
+                            PreferenceValues.SideNavMode.NEVER -> stringResource(R.string.never)
+                            PreferenceValues.SideNavMode.ALWAYS -> stringResource(R.string.always)
+                        }
+                    },
+                selectedIndex = sideNavModes.indexOf(state.sideNavMode),
+                defaultIndex = sideNavModes.indexOf(DEFAULTS.sideNavMode),
+            ),
         onSelect = { index -> onEvent(SettingsEvent.SideNavModeChanged(sideNavModes[index])) },
+        marks = marks,
     )
 
     SettingsSwitchRow(
-        titleRes = R.string.expand_side_navigation,
+        item = SettingsItems.sideNavExpanded,
         checked = state.isSideNavExpanded,
         onCheckedChange = { onEvent(SettingsEvent.SideNavExpandedChanged(it)) },
+        marks = marks,
     )
 
     SettingsChoiceRow(
-        titleRes = R.string.side_nav_icon_alignment,
-        options =
-            ALIGNMENT_VALUES.map { value ->
-                when (value) {
-                    0 -> stringResource(R.string.top)
-                    1 -> stringResource(R.string.center)
-                    else -> stringResource(R.string.bottom)
-                }
-            },
-        selectedIndex = ALIGNMENT_VALUES.indexOf(state.sideNavIconAlignment).takeIf { it >= 0 } ?: 1,
+        item = SettingsItems.sideNavIconAlignment,
+        choice =
+            SettingsChoice(
+                options =
+                    ALIGNMENT_VALUES.map { value ->
+                        when (value) {
+                            0 -> stringResource(R.string.top)
+                            1 -> stringResource(R.string.center)
+                            else -> stringResource(R.string.bottom)
+                        }
+                    },
+                selectedIndex = ALIGNMENT_VALUES.indexOf(state.sideNavIconAlignment).takeIf { it >= 0 } ?: 1,
+                defaultIndex = ALIGNMENT_VALUES.indexOf(DEFAULTS.sideNavIconAlignment),
+            ),
         onSelect = { index -> onEvent(SettingsEvent.SideNavIconAlignmentChanged(ALIGNMENT_VALUES[index])) },
+        marks = marks,
     )
 }
 
@@ -262,6 +405,15 @@ private fun NavigationSection(
 @Composable
 private fun SettingsAppearancePreview() {
     TachiTheme(dynamicColor = false) {
-        SettingsAppearanceContent(state = SettingsUiState(), onEvent = {}, onBack = {})
+        SettingsAppearanceContent(
+            state =
+                SettingsUiState(
+                    lightTheme = Themes.DEFAULT,
+                    darkTheme = Themes.TOKYO_NIGHT,
+                    modifiedKeys = setOf(SettingsItems.darkTheme.key),
+                ),
+            onEvent = {},
+            onBack = {},
+        )
     }
 }

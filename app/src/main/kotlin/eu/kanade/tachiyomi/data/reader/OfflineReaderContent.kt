@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.download.DownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.DownloadWork
 import eu.kanade.tachiyomi.core.download.NovelDocument
+import eu.kanade.tachiyomi.core.download.NovelOfflineChapter
 import eu.kanade.tachiyomi.core.download.NovelTextFormat
 import eu.kanade.tachiyomi.core.download.OfflineChapterReader
 import eu.kanade.tachiyomi.core.download.OfflineRead
@@ -15,7 +16,7 @@ import eu.kanade.tachiyomi.core.download.OfflineReadFailure
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
-import eu.kanade.tachiyomi.source.local.EpubBook
+import eu.kanade.tachiyomi.feature.reader.shared.NovelChapterContent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -33,7 +34,10 @@ internal class OfflineReaderContent(
     private val library: LibraryRepository,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val sourceNames: (Long) -> String?,
+    private val images: NovelLocalImages,
 ) {
+    private val epub = DownloadedEpubContent(images = images, budgetBytes = EPUB_TEXT_BUDGET_BYTES)
+
     suspend fun hasChapter(
         key: WorkKey,
         chapterPath: String,
@@ -61,27 +65,39 @@ internal class OfflineReaderContent(
         key: WorkKey,
         chapterPath: String,
         name: String,
-    ): ChapterContentResult<ImageBitmap>? {
+    ): ChapterContentResult<ImageBitmap>? =
+        when (val bytes = mangaPageBytes(key = key, chapterPath = chapterPath, name = name)) {
+            null -> null
+            is ChapterContentResult.Failed -> bytes
+            is ChapterContentResult.Ready -> withContext(ioDispatcher) { decodePageBitmap(bytes.content) }
+        }
+
+    /** Null when [chapterPath] has no download, so the caller reads the chapter from its source instead. */
+    suspend fun mangaPageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray>? {
         val target = resolveTarget(key = key, chapterPath = chapterPath) ?: return null
 
         return withContext(ioDispatcher) {
             when (val read = reader.readMangaPage(target = target, name = name)) {
                 is OfflineRead.Failed -> offlineFailure(read.failure)
-                is OfflineRead.Ready -> decodePageBitmap(read.value.bytes)
+                is OfflineRead.Ready -> ChapterContentResult.Ready(read.value.bytes)
             }
         }
     }
 
-    suspend fun novelText(
+    suspend fun novelChapter(
         key: WorkKey,
         chapterPath: String,
-    ): ChapterContentResult<String>? {
+    ): ChapterContentResult<NovelChapterContent>? {
         val target = resolveTarget(key = key, chapterPath = chapterPath) ?: return null
 
         return withContext(ioDispatcher) {
             when (val read = reader.readNovel(target)) {
                 is OfflineRead.Failed -> offlineFailure(read.failure)
-                is OfflineRead.Ready -> novelTextOf(read.value.document)
+                is OfflineRead.Ready -> novelTextOf(chapter = read.value, chapterId = "${key.sourceId}:$chapterPath")
             }
         }
     }
@@ -118,11 +134,48 @@ internal class OfflineReaderContent(
             is OfflineReadFailure.PageMissing -> failed(ChapterContentFailure.PAGE_MISSING)
         }
 
-    private fun novelTextOf(document: NovelDocument): ChapterContentResult<String> =
-        when (document) {
-            is NovelDocument.Text -> textOf(document)
-            is NovelDocument.Epub -> epubText(document.bytes)
+    private fun novelTextOf(
+        chapter: NovelOfflineChapter,
+        chapterId: String,
+    ): ChapterContentResult<NovelChapterContent> =
+        when (val document = chapter.document) {
+            is NovelDocument.Text -> textContent(document = document, chapter = chapter, chapterId = chapterId)
+            is NovelDocument.Epub -> epub.read(bytes = document.bytes, chapterId = "$DOWNLOADED_PREFIX$chapterId")
         }
+
+    private fun textContent(
+        document: NovelDocument.Text,
+        chapter: NovelOfflineChapter,
+        chapterId: String,
+    ): ChapterContentResult<NovelChapterContent> {
+        val text = textOf(document)
+        val html = document.text.takeIf { document.format == NovelTextFormat.HTML }
+        val resources = chapter.resources.associateBy { resource -> resource.name }
+
+        // Downloaded images sit next to content.html, so their file names are their paths in the download.
+        val readResource = { path: String -> resources[path]?.let(reader::readResourceBytes) }
+        val localImages =
+            html?.let { markup ->
+                images.resolve(
+                    html = markup,
+                    chapterId = "$DOWNLOADED_PREFIX$chapterId",
+                    documentPath = OfflineChapterReader.NOVEL_CONTENT_HTML,
+                    read = readResource,
+                )
+            }
+
+        return when (text) {
+            is ChapterContentResult.Failed -> {
+                text
+            }
+
+            is ChapterContentResult.Ready -> {
+                ChapterContentResult.Ready(
+                    NovelChapterContent(text = text.content, html = html, localImages = localImages.orEmpty()),
+                )
+            }
+        }
+    }
 
     private fun textOf(document: NovelDocument.Text): ChapterContentResult<String> =
         when (document.format) {
@@ -137,53 +190,6 @@ internal class OfflineReaderContent(
             }
         }
 
-    private fun epubText(bytes: ByteArray): ChapterContentResult<String> =
-        EpubBook.open(bytes)?.use { opened ->
-            if (opened.isProtected) {
-                failed(ChapterContentFailure.UNREADABLE)
-            } else {
-                epubSectionsText(opened)
-            }
-        } ?: failed(ChapterContentFailure.UNREADABLE)
-
-    private fun epubSectionsText(book: EpubBook): ChapterContentResult<String> {
-        val sections = book.sections
-        val paragraphs = mutableListOf<String>()
-        var totalBytes = 0L
-        var failure: ChapterContentFailure? = null
-
-        for (section in sections) {
-            val chapterBytes = book.readBytes(section.path)
-
-            failure =
-                when {
-                    chapterBytes == null -> {
-                        ChapterContentFailure.UNREADABLE
-                    }
-
-                    totalBytes + chapterBytes.size > EPUB_TEXT_BUDGET_BYTES -> {
-                        ChapterContentFailure.TOO_LARGE
-                    }
-
-                    else -> {
-                        totalBytes += chapterBytes.size
-                        paragraphs += htmlParagraphs(chapterBytes)
-                        null
-                    }
-                }
-
-            if (failure != null) break
-        }
-
-        val reason = failure
-
-        return when {
-            reason != null -> failed(reason)
-            sections.isEmpty() -> failed(ChapterContentFailure.EMPTY)
-            else -> paragraphsText(paragraphs = paragraphs)
-        }
-    }
-
     private fun paragraphsText(paragraphs: List<String>): ChapterContentResult<String> =
         if (paragraphs.isEmpty()) {
             failed(ChapterContentFailure.EMPTY)
@@ -193,5 +199,6 @@ internal class OfflineReaderContent(
 
     companion object {
         const val EPUB_TEXT_BUDGET_BYTES: Int = 16 * 1024 * 1024
+        private const val DOWNLOADED_PREFIX = "downloaded:"
     }
 }

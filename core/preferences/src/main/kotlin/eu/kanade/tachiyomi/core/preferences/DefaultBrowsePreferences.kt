@@ -65,4 +65,7 @@ internal class DefaultBrowsePreferences(
     override fun trustedExtensions(): Preference<Set<String>> = store.getStringSet("trusted_extensions", emptySet())
 
     override fun extensionUpdatesCount(): Preference<Int> = store.getInt("ext_updates_count", 0)
+
+    override fun localSourceFolders(): Preference<String> =
+        store.getString(key = "local_source_folders", defaultValue = "")
 }

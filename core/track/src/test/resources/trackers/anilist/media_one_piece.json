@@ -1,0 +1,120 @@
+{
+  "data": {
+    "Media": {
+      "id": 30013,
+      "title": {
+        "romaji": "ONE PIECE",
+        "english": "One Piece",
+        "native": "ONE PIECE"
+      },
+      "synonyms": [
+        "ワンピース",
+        "One Piece",
+        "OP"
+      ],
+      "description": "Gol D. Roger, a man referred to as the \"Pirate King,\" is set to be executed.<br><br>\n<i>Monkey D. Luffy</i> sets out to find the One Piece &amp; become the next Pirate King.<br>\n<br>\n(Source: VIZ Media)",
+      "status": "RELEASING",
+      "countryOfOrigin": "JP",
+      "genres": [
+        "Action",
+        "Adventure",
+        "Comedy",
+        "Fantasy"
+      ],
+      "tags": [
+        {
+          "name": "Pirates",
+          "rank": 96,
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false
+        },
+        {
+          "name": "Shounen",
+          "rank": 92,
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false
+        },
+        {
+          "name": "Time Skip",
+          "rank": 87,
+          "isMediaSpoiler": true,
+          "isGeneralSpoiler": false
+        },
+        {
+          "name": "Ensemble Cast",
+          "rank": 85,
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false
+        },
+        {
+          "name": "Tragedy",
+          "rank": 70,
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": true
+        },
+        {
+          "name": "Cyborg",
+          "rank": 41,
+          "isMediaSpoiler": false,
+          "isGeneralSpoiler": false
+        }
+      ],
+      "coverImage": {
+        "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30013-tZVlfBCHbrNL.jpg",
+        "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-tZVlfBCHbrNL.jpg"
+      },
+      "staff": {
+        "edges": [
+          {
+            "role": "Story & Art",
+            "node": {
+              "name": {
+                "full": "Eiichirou Oda"
+              }
+            }
+          },
+          {
+            "role": "Translator (English)",
+            "node": {
+              "name": {
+                "full": "Stephen Paul"
+              }
+            }
+          },
+          {
+            "role": "Touch-up Art & Lettering (English)",
+            "node": {
+              "name": {
+                "full": "Vanessa Satone"
+              }
+            }
+          },
+          {
+            "role": "Translator (Portuguese, Brazilian)",
+            "node": {
+              "name": {
+                "full": "Drik Sada"
+              }
+            }
+          },
+          {
+            "role": "Assistant",
+            "node": {
+              "name": {
+                "full": "Hiroyuki Takei"
+              }
+            }
+          },
+          {
+            "role": "Art (ch 1-2)",
+            "node": {
+              "name": {
+                "full": "Guest Artist"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

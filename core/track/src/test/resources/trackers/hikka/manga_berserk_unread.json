@@ -1,0 +1,18 @@
+{
+  "data_type": "manga",
+  "title_original": "Berserk",
+  "media_type": "manga",
+  "title_ua": "Берсерк",
+  "title_en": "Berserk",
+  "chapters": 364,
+  "volumes": 42,
+  "translated_ua": true,
+  "status": "ongoing",
+  "image": "https://cdn.hikka.io/content/manga/berserk-fb9fbd/cover.jpg",
+  "year": 1989,
+  "scored_by": 160523,
+  "score": 9.47,
+  "slug": "berserk-fb9fbd",
+  "start_date": 619444800,
+  "read": []
+}

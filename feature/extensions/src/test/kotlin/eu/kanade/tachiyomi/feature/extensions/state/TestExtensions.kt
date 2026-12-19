@@ -1,0 +1,38 @@
+package eu.kanade.tachiyomi.feature.extensions.state
+
+@Suppress("LongParameterList") // One default per field, so each test sets only what it checks.
+internal fun extension(
+    name: String,
+    state: ExtensionState = ExtensionState.AVAILABLE,
+    lang: String = "en",
+    kind: ExtensionKind = ExtensionKind.MANGA,
+    isNsfw: Boolean = false,
+    installedAt: Long = 0L,
+    updatedAt: Long = 0L,
+): ExtensionInfo =
+    ExtensionInfo(
+        id = "eu.kanade.tachiyomi.extension.$lang.${name.lowercase().filter(Char::isLetterOrDigit)}",
+        name = name,
+        lang = lang,
+        versionName = "1.4.12",
+        state = state,
+        kind = kind,
+        isNsfw = isNsfw,
+        installedAt = installedAt,
+        updatedAt = updatedAt,
+    )
+
+internal fun details(
+    info: ExtensionInfo,
+    isShared: Boolean = true,
+    sources: List<ExtensionSourceInfo> = listOf(source(id = 1L, name = info.name)),
+): ExtensionDetails = ExtensionDetails(info = info, packageName = info.id, isShared = isShared, sources = sources)
+
+internal fun source(
+    id: Long,
+    name: String,
+    lang: String = "en",
+    isEnabled: Boolean = true,
+    isConfigurable: Boolean = false,
+): ExtensionSourceInfo =
+    ExtensionSourceInfo(id = id, name = name, lang = lang, isEnabled = isEnabled, isConfigurable = isConfigurable)

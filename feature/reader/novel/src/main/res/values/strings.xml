@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="novel_reader_back">Back</string>
+    <string name="novel_reader_previous_chapter">Previous chapter</string>
+    <string name="novel_reader_next_chapter">Next chapter</string>
+    <string name="novel_reader_progress">Chapter progress</string>
+    <!-- %1$d: how much of the chapter is read, from 0 to 100. -->
+    <string name="novel_reader_percent">%1$d%%</string>
+    <string name="novel_reader_settings">Reader settings</string>
+    <string name="novel_reader_auto_scroll_start">Start auto-scroll</string>
+    <string name="novel_reader_auto_scroll_stop">Stop auto-scroll</string>
+    <string name="novel_reader_retry">Retry</string>
+    <string name="novel_reader_reading_mode">Reading mode</string>
+    <string name="novel_reader_for_this_series">For this series</string>
+    <string name="novel_reader_mode_default">Default</string>
+    <string name="novel_reader_mode_continuous">Continuous</string>
+    <string name="novel_reader_mode_chapter">One chapter</string>
+    <string name="novel_reader_mode_paged">Paged</string>
+    <string name="novel_reader_page_animation">Animate page turns</string>
+    <string name="novel_reader_theme">Theme</string>
+    <string name="novel_reader_theme_light">Light</string>
+    <string name="novel_reader_theme_sepia">Sepia</string>
+    <string name="novel_reader_theme_dark">Dark</string>
+    <string name="novel_reader_theme_black">Black</string>
+    <string name="novel_reader_theme_custom">Custom</string>
+    <!-- Sample text drawn in each reading theme's colors. -->
+    <string name="novel_reader_theme_sample">Aa</string>
+    <string name="novel_reader_background">Background</string>
+    <string name="novel_reader_text_color">Text color</string>
+    <string name="novel_reader_text_color_auto">Automatic</string>
+    <!-- %1$d: position of the color in the list, from 1. -->
+    <string name="novel_reader_color">Color %1$d</string>
+    <string name="novel_reader_font">Font</string>
+    <string name="novel_reader_font_system">System</string>
+    <string name="novel_reader_font_serif">Serif</string>
+    <string name="novel_reader_font_monospace">Monospace</string>
+    <string name="novel_reader_font_nunito">Nunito</string>
+    <string name="novel_reader_text_size">Text size</string>
+    <!-- %1$d: text size in scaled pixels. -->
+    <string name="novel_reader_text_size_value">%1$d sp</string>
+    <string name="novel_reader_line_height">Line height</string>
+    <!-- %1$.1f: line height as a multiple of the text size. -->
+    <string name="novel_reader_line_height_value">%1$.1f×</string>
+    <string name="novel_reader_letter_spacing">Letter spacing</string>
+    <!-- %1$.2f: spacing in em, the width of the letter M. -->
+    <string name="novel_reader_letter_spacing_value">%1$.2f em</string>
+    <string name="novel_reader_indent">Paragraph indent</string>
+    <!-- %1$.1f: indent in em, the width of the letter M. -->
+    <string name="novel_reader_indent_value">%1$.1f em</string>
+    <string name="novel_reader_paragraph_spacing">Paragraph spacing</string>
+    <string name="novel_reader_paragraph_spacing_value">%1$.1f em</string>
+    <string name="novel_reader_display">Display</string>
+    <string name="novel_reader_fullscreen">Fullscreen</string>
+    <string name="novel_reader_rotation_default">Default</string>
+    <string name="novel_reader_saved_themes">Saved themes</string>
+    <string name="novel_reader_save_theme">Save theme</string>
+    <string name="novel_reader_saved_theme">Saved theme %1$s</string>
+    <string name="novel_reader_delete_saved_theme">Delete saved theme</string>
+    <string name="novel_reader_import_font">Import font</string>
+    <string name="novel_reader_remove_font">Remove font</string>
+    <string name="novel_reader_remove_font_title">Remove %1$s?</string>
+    <string name="novel_reader_remove_font_message">The font file is deleted from this device. Text that uses it goes back to the default font.</string>
+    <string name="novel_reader_remove">Remove</string>
+    <string name="novel_reader_font_not_imported">Could not import the font: %1$s</string>
+    <string name="novel_reader_font_problem_type">only .ttf and .otf files work</string>
+    <string name="novel_reader_font_problem_not_font">the file is not a usable font</string>
+    <string name="novel_reader_font_problem_too_large">the file is larger than 64 MB</string>
+    <string name="novel_reader_font_problem_unreadable">the file could not be read</string>
+    <string name="novel_reader_horizontal_margin">Side margins</string>
+    <string name="novel_reader_vertical_margin">Top and bottom margins</string>
+    <!-- %1$d: margin in density-independent pixels. -->
+    <string name="novel_reader_margin_value">%1$d dp</string>
+    <string name="novel_reader_alignment">Alignment</string>
+    <string name="novel_reader_align_left">Left</string>
+    <string name="novel_reader_align_center">Center</string>
+    <string name="novel_reader_align_right">Right</string>
+    <string name="novel_reader_align_justify">Justify</string>
+    <string name="novel_reader_search">Search in chapter</string>
+    <string name="novel_reader_search_close">Close search</string>
+    <string name="novel_reader_search_next">Next match</string>
+    <string name="novel_reader_search_previous">Previous match</string>
+    <!-- %1$d: position of the shown match, %2$d: number of matches in the chapter. -->
+    <string name="novel_reader_search_count">%1$d/%2$d</string>
+    <string name="novel_reader_search_none">No matches</string>
+    <string name="novel_reader_contents">Contents</string>
+    <!-- %1$d: position of the chapter in the contents, for a chapter that has no name. -->
+    <string name="novel_reader_contents_chapter">Chapter %1$d</string>
+    <string name="novel_reader_highlights">Highlights and notes</string>
+    <string name="novel_reader_highlights_empty">Long press the text to highlight it or add a note.</string>
+    <string name="novel_reader_export_markdown">Export as Markdown</string>
+    <string name="novel_reader_exported">Highlights exported</string>
+    <string name="novel_reader_export_failed">Could not export the highlights</string>
+    <string name="novel_reader_copy">Copy</string>
+    <string name="novel_reader_note">Note</string>
+    <string name="novel_reader_add_note">Add note</string>
+    <string name="novel_reader_edit_highlight">Edit highlight</string>
+    <string name="novel_reader_delete_highlight">Delete</string>
+    <string name="novel_reader_save">Save</string>
+    <string name="novel_reader_cancel">Cancel</string>
+    <string name="novel_reader_highlight_yellow">Yellow highlight</string>
+    <string name="novel_reader_highlight_green">Green highlight</string>
+    <string name="novel_reader_highlight_blue">Blue highlight</string>
+    <string name="novel_reader_highlight_pink">Pink highlight</string>
+    <string name="novel_reader_close">Close</string>
+    <string name="novel_reader_zoom_level">Zoom %1$d%%</string>
+    <string name="novel_reader_open_link">Open this link in the browser?</string>
+    <string name="novel_reader_open">Open</string>
+</resources>

@@ -4,11 +4,14 @@ import android.app.Application
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.data.merge.MergedChapterPath
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.download.ChapterContentSource
 import eu.kanade.tachiyomi.core.download.ChapterDownloadSource
 import eu.kanade.tachiyomi.core.download.DownloadKey
 import eu.kanade.tachiyomi.core.download.DownloadTarget
 import eu.kanade.tachiyomi.core.download.RemoteFile
+import eu.kanade.tachiyomi.data.reader.NovelLocalImages
 import eu.kanade.tachiyomi.di.IoDispatcher
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelTextSource
@@ -66,9 +69,11 @@ class AppChapterDownloadSource(
 
     override suspend fun resolveContent(target: DownloadTarget): ChapterContentSource? =
         withContext(ioDispatcher) {
-            when (val source = sources.get(target.work.source.id)) {
-                is NovelTextSource -> resolveNovel(source = source, target = target)
-                is HttpSource -> resolveManga(source = source, target = target)
+            val origin = memberOrigin(target)
+
+            when (val source = sources.get(origin.memberKey.sourceId)) {
+                is NovelTextSource -> resolveNovel(source = source, target = target, chapterPath = origin.chapterPath)
+                is HttpSource -> resolveManga(source = source, target = target, chapterPath = origin.chapterPath)
                 else -> null
             }
         }
@@ -83,7 +88,7 @@ class AppChapterDownloadSource(
 
                 readPrefetched(target = target, name = name)
             } else {
-                val source = sources.get(target.work.source.id)
+                val source = sources.get(memberOrigin(target).memberKey.sourceId)
 
                 if (source !is HttpSource) throw IOException("No content source for ${target.chapter.title}")
 
@@ -94,10 +99,11 @@ class AppChapterDownloadSource(
     private suspend fun resolveManga(
         source: HttpSource,
         target: DownloadTarget,
+        chapterPath: String,
     ): ChapterContentSource.Manga {
         val pages =
             sourceCall("Cannot load the page list for ${target.chapter.title}") {
-                source.getPageList(sChapter(target))
+                source.getPageList(sChapter(target = target, chapterPath = chapterPath))
             }
 
         val urls =
@@ -120,10 +126,11 @@ class AppChapterDownloadSource(
     private suspend fun resolveNovel(
         source: NovelTextSource,
         target: DownloadTarget,
+        chapterPath: String,
     ): ChapterContentSource.Novel {
         val html =
             sourceCall("Cannot load the chapter text for ${target.chapter.title}") {
-                source.getChapterText(sChapter(target))
+                source.getChapterText(sChapter(target = target, chapterPath = chapterPath))
             }
 
         val htmlBytes = html.toByteArray(Charsets.UTF_8)
@@ -138,10 +145,10 @@ class AppChapterDownloadSource(
         try {
             val content =
                 resolveNovelContent(
-                    target = target,
                     source = source,
                     html = String(htmlBytes, Charsets.UTF_8),
                     directory = directory,
+                    baseUrl = novelBaseUrl(source = source, chapterPath = chapterPath),
                 )
 
             isResolved = true
@@ -153,10 +160,10 @@ class AppChapterDownloadSource(
     }
 
     private suspend fun resolveNovelContent(
-        target: DownloadTarget,
         source: NovelTextSource,
         html: String,
         directory: File,
+        baseUrl: String?,
     ): ChapterContentSource.Novel {
         if ('<' !in html) {
             writePrefetched(directory = directory, name = CONTENT_HTML, bytes = html.toByteArray(Charsets.UTF_8))
@@ -166,8 +173,7 @@ class AppChapterDownloadSource(
             )
         }
 
-        val document =
-            parseHtml(html = html, baseUrl = novelBaseUrl(source = source, chapterPath = target.chapter.path))
+        val document = parseHtml(html = html, baseUrl = baseUrl)
         val resources = mutableListOf<RemoteFile>()
         var imageIndex = 0
 
@@ -191,7 +197,7 @@ class AppChapterDownloadSource(
                     }
 
                     image.attr("src", url)
-                    image.attr(LOCAL_IMAGE_ATTRIBUTE, name)
+                    image.attr(NovelLocalImages.LOCAL_IMAGE_ATTRIBUTE, name)
                     resources += RemoteFile(url = "$NOVEL_RESOURCE_PREFIX$name", fileName = name)
                 }
             }
@@ -393,13 +399,23 @@ class AppChapterDownloadSource(
     }
 
     @Suppress("DEPRECATION") // Installed extensions still read the deprecated SChapter.scanlator field.
-    private fun sChapter(target: DownloadTarget): SChapter =
+    private fun sChapter(
+        target: DownloadTarget,
+        chapterPath: String,
+    ): SChapter =
         SChapter.create().apply {
-            url = target.chapter.path
+            url = chapterPath
             name = target.chapter.title
             scanlator = target.chapter.scanlator
             scanlators = listOfNotNull(target.chapter.scanlator)
         }
+
+    // A merged work's chapter downloads through its member's source; the files stay under the merged work.
+    private fun memberOrigin(target: DownloadTarget): MergedChapterPath.Origin =
+        MergedChapterPath.resolve(
+            workKey = WorkKey(sourceId = target.work.source.id, path = target.work.path),
+            chapterPath = target.chapter.path,
+        )
 
     private fun novelBaseUrl(
         source: NovelTextSource,
@@ -457,7 +473,6 @@ class AppChapterDownloadSource(
     private companion object {
         const val PREFETCH_DIR = "download-prefetch"
         const val CONTENT_HTML = "content.html"
-        const val LOCAL_IMAGE_ATTRIBUTE = "data-novel-local"
         const val NOVEL_DOCUMENT_URL = "tachi-novel:document"
         const val NOVEL_RESOURCE_PREFIX = "tachi-novel:resource:"
         const val DEFAULT_DIGITS = 3

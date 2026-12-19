@@ -11,6 +11,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.backup.BackupSourceNameProvider
 import eu.kanade.tachiyomi.core.backup.LibraryBackup
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseImport
 import eu.kanade.tachiyomi.core.data.legacy.LegacyDatabaseSource
@@ -28,8 +29,10 @@ import eu.kanade.tachiyomi.data.backup.AndroidBackupSourcePreferenceProvider
 import eu.kanade.tachiyomi.data.legacy.AndroidLegacyDatabaseSource
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
+import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.migration.ExtensionMigrationSource
+import eu.kanade.tachiyomi.extension.obsoleteSourceIds
 import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.source.local.LocalSourceStrings
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,7 +40,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object DatabaseBindings {
-    private const val DATABASE_NAME = "tachi.db"
+    internal const val DATABASE_NAME = "tachi.db"
     private const val LEGACY_DATABASE_NAME = "tachiyomi.db"
     private const val LOCAL_SOURCE_LANGUAGE = "other"
 
@@ -70,16 +73,24 @@ object DatabaseBindings {
 
     @Provides
     @SingleIn(AppScope::class)
+    fun provideLibraryEditing(
+        database: TachiDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): LibraryEditingRepository = LibraryEditingRepository(database = database, ioDispatcher = ioDispatcher)
+
+    @Provides
+    @SingleIn(AppScope::class)
     fun provideLibraryRepository(
         database: TachiDatabase,
         sourceRegistry: SourceRegistry,
         downloadIndex: DownloadIndexStore,
+        localStrings: LocalSourceStrings,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): LibraryRepository =
         LibraryRepository(
             database = database,
             ioDispatcher = ioDispatcher,
-            sourceProvider = { sourceId -> librarySource(sourceRegistry, sourceId) },
+            sourceProvider = { sourceId -> librarySource(sourceRegistry, sourceId, localStrings.sourceName) },
             downloadedChapters = { key ->
                 downloadIndex.getDownloadCount(
                     DownloadWork(
@@ -94,10 +105,11 @@ object DatabaseBindings {
     private fun librarySource(
         registry: SourceRegistry,
         sourceId: Long,
+        localName: String,
     ): LibrarySource =
         if (sourceId == LocalSource.ID) {
             LibrarySource(
-                name = LocalSourceStrings().sourceName,
+                name = localName,
                 languageTag = LOCAL_SOURCE_LANGUAGE,
                 isLocal = true,
             )
@@ -121,12 +133,16 @@ object DatabaseBindings {
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
         onlineSource: MigrationOnlineSource,
         downloadRelocator: MigrationDownloadRelocator,
+        extensionManager: ExtensionManager,
     ): MigrationRepository =
         MigrationRepository(
             database = database,
             ioDispatcher = ioDispatcher,
             onlineSource = onlineSource,
             downloadRelocator = downloadRelocator,
+            obsoleteSourceIds = {
+                obsoleteSourceIds(extensionManager.installed.value, extensionManager.statuses.value)
+            },
         )
 
     @Provides

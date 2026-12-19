@@ -1,0 +1,181 @@
+package eu.kanade.tachiyomi.feature.settings.state
+
+import android.content.Context
+import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
+import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+class SettingsSearchIndexTest {
+    private val resources = RuntimeEnvironment.getApplication().resources
+
+    @Test
+    fun `the index holds every section and every row with a title`() {
+        val index = settingsSearchIndex(resources)
+        val sections = SETTINGS_SECTION_GROUPS.flatten().map { it.section }
+
+        assertEquals(sections.toSet(), index.filter { it.key == null }.map { it.section }.toSet())
+        assertEquals(SettingsItems.all.map { it.key }, index.mapNotNull { it.key })
+        assertTrue(index.all { it.title.isNotBlank() && it.breadcrumb.isNotBlank() })
+    }
+
+    @Test
+    fun `row keys are unique and each one is a stored preference or an action`() {
+        val shared = RuntimeEnvironment.getApplication().getSharedPreferences("index", Context.MODE_PRIVATE)
+        val bindings = SettingsPreferenceBindings(Preferences(AndroidPreferenceStore(shared), PreferenceDefaults()))
+        val keys = SettingsItems.all.map { it.key }
+
+        assertEquals(keys.size, keys.toSet().size)
+        // The Advanced page's own view model holds its network values, so the shared bindings leave them out.
+        assertEquals(keys.toSet() - SettingsItems.actionKeys - SettingsAdvancedItems.storedKeys, bindings.keys)
+    }
+
+    @Test
+    fun `a row in a category shows section and category`() {
+        val hit = settingsSearchIndex(resources).single { it.key == SettingsItems.seriesShortcuts.key }
+
+        assertEquals(SettingsSection.GENERAL, hit.section)
+        assertEquals(
+            resources.getString(
+                R.string.search_breadcrumb,
+                resources.getString(R.string.settings_general),
+                resources.getString(R.string.app_shortcuts),
+            ),
+            hit.breadcrumb,
+        )
+    }
+
+    @Test
+    fun `a novel row shows section, tab and category`() {
+        val hit = settingsSearchIndex(resources).single { it.key == SettingsNovelItems.textSize.key }
+
+        assertEquals(SettingsSection.READER, hit.section)
+        assertEquals("Reader > Novel > Text", hit.breadcrumb)
+    }
+
+    @Test
+    fun `a title both reader tabs have tells the tabs apart`() {
+        val hits = settingsSearchIndex(resources).search("keep screen on")
+
+        assertEquals(
+            setOf("Reader > Manga > Display", "Reader > Novel > General"),
+            hits.map { it.breadcrumb }.toSet(),
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese breadcrumb names the novel tab`() {
+        val hit = settingsSearchIndex(resources).search("altura da linha").first()
+
+        assertEquals(SettingsNovelItems.lineHeight.key, hit.key)
+        assertEquals("Leitor > Novel > Texto", hit.breadcrumb)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds portuguese titles`() {
+        val hits = settingsSearchIndex(resources).search(resources.getString(R.string.date_format))
+
+        assertEquals(SettingsItems.dateFormat.key, hits.first().key)
+    }
+
+    @Test
+    fun `search finds the advanced data rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "clear history of non-library" to SettingsAdvancedItems.clearDatabase,
+            "chapter cache" to SettingsAdvancedItems.clearChapterCache,
+            "refresh library covers" to SettingsAdvancedItems.refreshCovers,
+            "refresh library metadata" to SettingsAdvancedItems.refreshMetadata,
+            "dump crash logs" to SettingsAdvancedItems.dumpCrashLogs,
+            "debug info" to SettingsAdvancedItems.debugInfo,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals(SettingsSection.ADVANCED, hit.section)
+            assertEquals(resources.getString(R.string.settings_advanced), hit.breadcrumb)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds the advanced data rows`() {
+        val hits = settingsSearchIndex(resources).search("limpar cache de capitulo")
+
+        assertEquals(SettingsAdvancedItems.clearChapterCache.key, hits.first().key)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds the debug rows`() {
+        val index = settingsSearchIndex(resources)
+
+        assertEquals(SettingsAdvancedItems.debugInfo.key, index.search("informacoes de depuracao").first().key)
+        assertEquals(SettingsAdvancedItems.dumpCrashLogs.key, index.search("registros de travamentos").first().key)
+    }
+
+    @Test
+    fun `search finds the network and background activity rows under their category`() {
+        val index = settingsSearchIndex(resources)
+        val network = "Advanced > Network"
+        val background = "Advanced > Background activity"
+
+        listOf(
+            Triple("dns over https", SettingsAdvancedItems.doh, network),
+            Triple("user agent", SettingsAdvancedItems.userAgent, network),
+            Triple("battery optimization", SettingsAdvancedItems.disableBatteryOptimization, background),
+            Triple("kill my app", SettingsAdvancedItems.dontKillMyApp, background),
+        ).forEach { (query, item, breadcrumb) ->
+            val hit = index.search(query).first()
+
+            assertEquals(query, item.key, hit.key)
+            assertEquals(SettingsSection.ADVANCED, hit.section)
+            assertEquals(breadcrumb, hit.breadcrumb)
+        }
+    }
+
+    @Test
+    fun `a network category search lists every network row`() {
+        val keys = settingsSearchIndex(resources).search("advanced network").mapNotNull { it.key }
+
+        assertEquals(listOf(SettingsAdvancedItems.doh.key, SettingsAdvancedItems.userAgent.key), keys)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `the portuguese index finds the network and background activity rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            Triple("dns sobre https", SettingsAdvancedItems.doh, "Avançado > Rede"),
+            Triple("user agent padrao", SettingsAdvancedItems.userAgent, "Avançado > Rede"),
+            Triple(
+                "otimizacao da bateria",
+                SettingsAdvancedItems.disableBatteryOptimization,
+                "Avançado > Atividades em segundo plano",
+            ),
+            Triple(
+                "encerram os servicos",
+                SettingsAdvancedItems.dontKillMyApp,
+                "Avançado > Atividades em segundo plano",
+            ),
+        ).forEach { (query, item, breadcrumb) ->
+            val hit = index.search(query).first()
+
+            assertEquals(query, item.key, hit.key)
+            assertEquals(breadcrumb, hit.breadcrumb)
+        }
+    }
+}

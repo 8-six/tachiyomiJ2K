@@ -7,9 +7,11 @@ import java.io.IOException
 import java.util.Locale
 
 /**
- * Installed LNReader plugins on disk: dir/<id>/plugin.js, entry.json and meta.json. Writes are atomic per file and
+ * Installed LNReader plugins on disk: dir/<id>/plugin.js, entry.json, meta.json, the icon
+ * and the reader script. Writes are atomic per file and
  * the entry file is written last, so a plugin counts as installed only after every file is in place.
  */
+@Suppress("TooManyFunctions") // One reader per stored file, plus the atomic write helpers.
 class NovelPluginStore(
     private val dir: File,
 ) {
@@ -43,6 +45,7 @@ class NovelPluginStore(
         meta: NovelPluginMeta,
         code: String,
         icon: ByteArray? = null,
+        readerScript: String? = null,
     ) {
         require(entry.id.isNotBlank()) { "Plugin id must not be blank" }
         require(code.isNotEmpty()) { "Plugin code must not be empty" }
@@ -52,6 +55,10 @@ class NovelPluginStore(
             throw IOException("Plugin icon is larger than $MAX_ICON_BYTES bytes")
         }
 
+        require(readerScript == null || readerScript.length <= MAX_READER_SCRIPT_CHARS) {
+            "Plugin reader script is too large"
+        }
+
         val folder = folder(entry.id)
 
         if (!folder.mkdirs() && !folder.isDirectory) throw IOException("Could not create ${folder.path}")
@@ -59,6 +66,7 @@ class NovelPluginStore(
         write(File(folder, CODE), code)
         write(File(folder, META), json.encodeToString(NovelPluginMeta.serializer(), meta))
         writeBytes(File(folder, ICON), icon)
+        writeBytes(File(folder, READER_SCRIPT), readerScript?.toByteArray(Charsets.UTF_8))
         write(File(folder, ENTRY), json.encodeToString(NovelPluginEntry.serializer(), entry))
     }
 
@@ -72,6 +80,41 @@ class NovelPluginStore(
         } catch (_: IOException) {
             null
         }
+    }
+
+    /** The plugin's customJS, which the reader runs on each chapter's HTML; null when the plugin has none. */
+    fun readerScript(id: String): String? {
+        val file = File(folder(id), READER_SCRIPT)
+
+        if (!file.isFile || file.length() > MAX_READER_SCRIPT_BYTES) return null
+
+        return try {
+            file.readText()
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    /** Whether a reader script file is stored for the plugin, even one too large to read. */
+    fun hasReaderScript(id: String): Boolean = File(folder(id), READER_SCRIPT).isFile
+
+    /**
+     * Stores [script] as the reader script of the installed plugin [id], leaving its other files as they are. Returns
+     * false when the plugin is not installed.
+     */
+    fun saveReaderScript(
+        id: String,
+        script: String,
+    ): Boolean {
+        require(script.length <= MAX_READER_SCRIPT_CHARS) { "Plugin reader script is too large" }
+
+        val folder = folder(id)
+
+        if (!File(folder, ENTRY).isFile) return false
+
+        writeAtomically(file = File(folder, READER_SCRIPT), bytes = script.toByteArray(Charsets.UTF_8))
+
+        return true
     }
 
     fun remove(id: String) {
@@ -151,6 +194,9 @@ class NovelPluginStore(
         const val ENTRY = "entry.json"
         const val META = "meta.json"
         const val ICON = "icon"
+        const val READER_SCRIPT = "reader.js"
+        const val MAX_READER_SCRIPT_BYTES = 1L shl 20
+        const val MAX_READER_SCRIPT_CHARS = 256 shl 10
         const val MAX_PLUGIN_BYTES = 8L shl 20
         const val MAX_PLUGIN_CHARS = 4 shl 20
         const val MAX_ICON_BYTES = 1 shl 20

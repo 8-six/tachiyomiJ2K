@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "hid": "cjee7NwJ",
+      "slug": "the-extra-s-academy-survival-guide",
+      "title": "The Extra's Academy Survival Guide",
+      "year": 2022,
+      "description": "Ed Rothstaylor is a third-rate villain in a game, disowned by his family and kicked out of the dormitory for his misdeeds.",
+      "status": 1,
+      "bayesian_rating": 8.61,
+      "cover_url": "https://meo.comick.pictures/xV9pQ1.jpg",
+      "country": "kr",
+      "content_rating": "safe",
+      "url": "https://comick.dev/comic/the-extra-s-academy-survival-guide"
+    },
+    {
+      "hid": "kLm_k2Ri",
+      "slug": "academy-extra-one-shot",
+      "title": "Academy Extra",
+      "year": null,
+      "description": null,
+      "status": 7,
+      "bayesian_rating": null,
+      "cover_url": null,
+      "country": "jp",
+      "content_rating": "safe",
+      "url": "https://comick.dev/comic/academy-extra-one-shot"
+    }
+  ],
+  "next_cursor": null
+}

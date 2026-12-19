@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "data": {
+    "series_id": 377,
+    "state": "paused",
+    "is_private": true,
+    "progress_chapter": 1100.5,
+    "progress_volume": 105,
+    "rating": 85,
+    "start_date": "2024-01-15T00:00:00Z",
+    "finish_date": null,
+    "note": null,
+    "number_of_rereads": 0,
+    "created_at": "2024-01-15T09:12:44.531Z",
+    "updated_at": "2024-06-02T18:40:03.118Z"
+  }
+}

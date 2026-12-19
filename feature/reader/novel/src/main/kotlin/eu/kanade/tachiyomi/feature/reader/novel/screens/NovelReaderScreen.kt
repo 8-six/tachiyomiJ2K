@@ -1,205 +1,291 @@
 package eu.kanade.tachiyomi.feature.reader.novel.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedLayouts
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderTopBar
+import eu.kanade.tachiyomi.feature.reader.novel.components.NovelScrollViewer
+import eu.kanade.tachiyomi.feature.reader.novel.components.novelPagedLayouts
+import eu.kanade.tachiyomi.feature.reader.novel.components.paper
+import eu.kanade.tachiyomi.feature.reader.novel.components.textStyle
+import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelReaderSettingsSheet
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderViewModel
-import eu.kanade.tachiyomi.feature.reader.shared.ReaderChapterBar
-import eu.kanade.tachiyomi.feature.reader.shared.ReaderChapterBarState
-import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
+import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
+import java.io.File
+import android.view.KeyEvent as AndroidKeyEvent
 
-const val NOVEL_READER_LIST_TAG = "novel_reader_list"
+const val NOVEL_READER_ROOT_TAG = "novel_reader_root"
 
 @Composable
 fun NovelReaderScreen(
     viewModel: NovelReaderViewModel,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: ((chapterPath: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val settings = state.settings
 
     LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(NovelReaderEvent.Resumed)
         onPauseOrDispose { viewModel.onEvent(NovelReaderEvent.PauseRequested) }
     }
 
-    NovelReaderContent(state = state, onEvent = viewModel::onEvent, modifier = modifier)
+    // The bars come back with the menu, as in the manga reader.
+    ReaderSystemWindowEffects(
+        isKeepScreenOn = settings.isKeepScreenOn,
+        isSystemBarsHidden = settings.isFullscreen && !state.isMenuVisible,
+        orientation = settings.orientation,
+    )
+
+    NovelReaderContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        modifier = modifier,
+        onOpenInWebView =
+            onOpenInWebView?.let { open ->
+                {
+                    viewModel.onEvent(NovelReaderEvent.WebViewOpened)
+                    open(viewModel.currentChapterPath)
+                }
+            },
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NovelReaderContent(
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: (() -> Unit)? = null,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = state.chapterTitle.ifEmpty { state.title },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
-        },
-        bottomBar = {
-            ReaderChapterBar(
-                state =
-                    ReaderChapterBarState(
-                        isEnabled = !state.isLoading && state.error == null,
-                        hasPreviousChapter = state.hasPreviousChapter,
-                        hasNextChapter = state.hasNextChapter,
-                    ),
-                onPrevious = { onEvent(NovelReaderEvent.PreviousChapterRequested) },
-                onNext = { onEvent(NovelReaderEvent.NextChapterRequested) },
-            )
-        },
-    ) { padding ->
-        NovelReaderBody(state = state, onEvent = onEvent, contentPadding = padding)
+    val paper = remember(state.settings) { state.settings.paper() }
+    val style = rememberNovelTextStyle(state = state, paper = paper)
+
+    val pagedLayouts = remember { novelPagedLayouts() }
+    val isChromeVisible = state.isMenuVisible || state.error != null
+    val focusRequester = remember { FocusRequester() }
+    val currentState by rememberUpdatedState(state)
+    val currentOnEvent by rememberUpdatedState(onEvent)
+
+    // Focus can only move to the reader once it is laid out, a frame after it enters the composition.
+    LaunchedEffect(focusRequester) {
+        withFrameNanos {}
+        focusRequester.requestFocus()
     }
-}
 
-@Composable
-private fun NovelReaderBody(
-    state: NovelReaderUiState,
-    onEvent: (NovelReaderEvent) -> Unit,
-    contentPadding: PaddingValues,
-) {
-    when {
-        state.isLoading -> {
-            Box(
-                modifier = Modifier.padding(contentPadding).fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
-        }
-
-        state.error != null -> {
-            Box(
-                modifier = Modifier.padding(contentPadding).padding(24.dp).fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = readerErrorMessage(error = state.error),
-                    style = MaterialTheme.typography.bodyLarge,
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(paper.background)
+                .testTag(NOVEL_READER_ROOT_TAG)
+                .focusRequester(focusRequester)
+                .onPreviewKeyEvent { event -> onReaderKey(event, currentState, currentOnEvent) }
+                .focusable(),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides paper.text) {
+            Box(modifier = Modifier.fillMaxSize().stopAutoScrollOnTouch(state.isAutoScrolling, onEvent)) {
+                NovelReaderBody(
+                    state = state,
+                    style = style,
+                    layouts = pagedLayouts,
+                    onEvent = onEvent,
+                    onOpenInWebView = onOpenInWebView,
                 )
             }
         }
 
-        else -> {
-            key(state.text) {
-                NovelText(state = state, onEvent = onEvent, contentPadding = contentPadding)
-            }
+        AnimatedVisibility(
+            visible = isChromeVisible,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+            enter = slideInVertically { height -> -height } + fadeIn(),
+            exit = slideOutVertically { height -> -height } + fadeOut(),
+        ) {
+            NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent)
         }
+
+        AnimatedVisibility(
+            visible = isChromeVisible,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+            enter = slideInVertically { height -> height } + fadeIn(),
+            exit = slideOutVertically { height -> height } + fadeOut(),
+        ) {
+            NovelReaderBottomBar(state = state, onEvent = onEvent)
+        }
+
+        if (state.isSettingsSheetVisible) {
+            NovelReaderSettingsSheet(settings = state.settings, fonts = state.fonts, onEvent = onEvent)
+        }
+
+        if (state.isReady) NovelTextToolsLayer(state = state, onEvent = onEvent)
     }
 }
 
 @Composable
-private fun NovelText(
+private fun rememberNovelTextStyle(
+    state: NovelReaderUiState,
+    paper: NovelPaper,
+): TextStyle {
+    val importedPath = state.importedFont?.path
+    // One family per file, so the paged layouts keyed by style keep matching while other settings change. A file
+    // that went missing would make the system loader throw, so the text falls back to the bundled font instead.
+    val importedFamily =
+        remember(importedPath) {
+            importedPath?.let(::File)?.takeIf(File::isFile)?.let { file -> FontFamily(Font(file)) }
+        }
+
+    return remember(state.settings, paper, importedFamily) {
+        state.settings.textStyle(color = paper.text, fontFamily = importedFamily)
+    }
+}
+
+// Any key stops auto-scroll, as in J2K. The volume keys turn a screen when Settings > Reader > Novel allows it and
+// the menu is closed; their presses and releases are both kept from the system so the volume stays the same.
+private fun onReaderKey(
+    event: KeyEvent,
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
-    contentPadding: PaddingValues,
+): Boolean {
+    val isDown = event.type == KeyEventType.KeyDown
+    val key =
+        when (event.nativeKeyEvent.keyCode) {
+            AndroidKeyEvent.KEYCODE_VOLUME_UP -> NovelVolumeKey.UP
+            AndroidKeyEvent.KEYCODE_VOLUME_DOWN -> NovelVolumeKey.DOWN
+            else -> null
+        }
+
+    val isForward = key?.isForward(settings = state.settings, isMenuVisible = state.isMenuVisible)
+
+    if (state.isAutoScrolling && isDown) onEvent(NovelReaderEvent.AutoScrollStopped)
+
+    if (isForward != null && isDown && event.nativeKeyEvent.repeatCount == 0) {
+        onEvent(NovelReaderEvent.PageTurnRequested(isForward = isForward))
+    }
+
+    return isForward != null
+}
+
+// The first touch anywhere on the text stops auto-scroll and still reaches the text below.
+private fun Modifier.stopAutoScrollOnTouch(
+    isRunning: Boolean,
+    onEvent: (NovelReaderEvent) -> Unit,
+): Modifier =
+    if (isRunning) {
+        pointerInput(onEvent) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onEvent(NovelReaderEvent.AutoScrollStopped)
+            }
+        }
+    } else {
+        this
+    }
+
+@Composable
+private fun NovelReaderBody(
+    state: NovelReaderUiState,
+    style: TextStyle,
+    layouts: NovelPagedLayouts,
+    onEvent: (NovelReaderEvent) -> Unit,
+    onOpenInWebView: (() -> Unit)?,
 ) {
-    val scrollState = rememberScrollState()
-    val currentOnEvent by rememberUpdatedState(onEvent)
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    var isRestored by remember { mutableStateOf(false) }
-    var hasReportedViewportFit by remember { mutableStateOf(false) }
+    val error = state.error
+    val mode = state.settings.readingMode
 
-    LaunchedEffect(layout) {
-        val result = layout
+    when {
+        state.isLoading -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
 
-        if (result != null && !isRestored) {
-            val offset =
-                state.initialOffset.coerceIn(minimumValue = 0L, maximumValue = state.text.length.toLong()).toInt()
-            val line = result.getLineForOffset(offset)
+        error != null -> {
+            ReaderErrorContent(
+                error = error,
+                onRetry = { onEvent(NovelReaderEvent.RetryRequested) },
+                onOpenInWebView = onOpenInWebView,
+            )
+        }
 
-            scrollState.scrollTo(result.getLineTop(line).toInt())
-            isRestored = true
+        else -> {
+            val viewerModifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+
+            // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
+            key(mode) {
+                if (mode == NovelReadingMode.PAGED) {
+                    NovelPagedViewer(
+                        state = state,
+                        style = style,
+                        layouts = layouts,
+                        onEvent = onEvent,
+                        modifier =
+                            viewerModifier.padding(
+                                horizontal = state.settings.horizontalMargin.dp,
+                                vertical = state.settings.verticalMargin.dp,
+                            ),
+                    )
+                } else {
+                    NovelScrollViewer(state = state, style = style, onEvent = onEvent, modifier = viewerModifier)
+                }
+            }
         }
     }
-
-    LaunchedEffect(scrollState, layout) {
-        val result = layout
-
-        if (result != null) {
-            snapshotFlow { scrollState.value }
-                .distinctUntilChanged()
-                .map { y -> result.getLineStart(result.getLineForVerticalPosition(y.toFloat())).toLong() }
-                .distinctUntilChanged()
-                .collect { offset -> currentOnEvent(NovelReaderEvent.OffsetShown(offset)) }
-        }
-    }
-
-    LaunchedEffect(scrollState, layout) {
-        if (layout != null) {
-            snapshotFlow { scrollState.maxValue > 0 && scrollState.value >= scrollState.maxValue }
-                .distinctUntilChanged()
-                .filter { atEnd -> atEnd }
-                .collect { currentOnEvent(NovelReaderEvent.EndReached) }
-        }
-    }
-
-    LaunchedEffect(scrollState, layout, state.text) {
-        if (layout != null && state.text.isNotEmpty() && !hasReportedViewportFit) {
-            snapshotFlow { scrollState.maxValue == 0 }
-                .filter { fits -> fits }
-                .first()
-
-            hasReportedViewportFit = true
-            currentOnEvent(NovelReaderEvent.ContentFitsViewport)
-        }
-    }
-
-    Text(
-        text = state.text,
-        modifier =
-            Modifier
-                .padding(contentPadding)
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-                .fillMaxSize()
-                .testTag(NOVEL_READER_LIST_TAG)
-                .verticalScroll(scrollState),
-        style = MaterialTheme.typography.bodyLarge,
-        onTextLayout = { result -> layout = result },
-    )
 }
 
 @Preview
@@ -211,12 +297,20 @@ private fun NovelReaderContentPreview() {
                 NovelReaderUiState(
                     isLoading = false,
                     title = "Book",
-                    chapterTitle = "Chapter 1",
-                    text = "The first paragraph.\n\nThe second paragraph.",
-                    hasPreviousChapter = false,
+                    chapters =
+                        listOf(
+                            NovelChapterText(
+                                path = "/c1",
+                                title = "Chapter 1",
+                                text = "The first paragraph.\n\nThe second paragraph.",
+                            ),
+                        ),
+                    currentChapterPath = "/c1",
                     hasNextChapter = true,
+                    isMenuVisible = true,
                 ),
             onEvent = {},
+            onBack = {},
         )
     }
 }

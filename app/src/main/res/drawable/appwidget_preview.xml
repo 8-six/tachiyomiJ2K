@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker's preview before Android 12: four cover placeholders on the widget background. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="256dp"
+        android:height="110dp"
+        android:drawable="@drawable/appwidget_background" />
+    <item
+        android:width="58dp"
+        android:height="87dp"
+        android:drawable="@drawable/appwidget_cover_placeholder"
+        android:left="3dp"
+        android:top="11dp" />
+    <item
+        android:width="58dp"
+        android:height="87dp"
+        android:drawable="@drawable/appwidget_cover_placeholder"
+        android:left="67dp"
+        android:top="11dp" />
+    <item
+        android:width="58dp"
+        android:height="87dp"
+        android:drawable="@drawable/appwidget_cover_placeholder"
+        android:left="131dp"
+        android:top="11dp" />
+    <item
+        android:width="58dp"
+        android:height="87dp"
+        android:drawable="@drawable/appwidget_cover_placeholder"
+        android:left="195dp"
+        android:top="11dp" />
+</layer-list>

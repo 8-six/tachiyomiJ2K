@@ -101,6 +101,21 @@ class LocalSource(
     /** The file of the chapter, and the section of an EPUB novel chapter. Null when the file is gone. */
     fun resolve(chapter: SChapter): LocalChapterRef? = roots.resolveChapter(chapter.url)
 
+    /**
+     * Whether [manga] is read as a novel, its chapters being the sections of its EPUB books, as [getChapterList]
+     * decides. Reads the files, so it runs off the main thread.
+     */
+    fun isNovel(manga: SManga): Boolean = chapters.isNovel(manga)
+
+    /**
+     * Whether every chapter file of [manga] is an EPUB, the titles J2K lets the user read as a book or as a comic.
+     * Reads the folder, so it runs off the main thread.
+     */
+    fun isEpub(manga: SManga): Boolean =
+        chapters.files(manga).let { files ->
+            files.isNotEmpty() && files.all { file -> LocalFormat.detect(file) is LocalFormat.Epub }
+        }
+
     fun getMangaLang(manga: SManga): String = details.language(manga.url)
 
     /** Saves [manga] to the details file of its folder. False when the folder does not exist or is not writable. */
@@ -123,7 +138,7 @@ class LocalSource(
         withContext(ioDispatcher) {
             val matching =
                 roots.titleDirectories().filter {
-                    if (since == null) it.name.contains(query, ignoreCase = true) else it.lastModified() >= since
+                    if (since == null) it.name.contains(query, ignoreCase = true) else it.lastModified >= since
                 }
 
             // The name is unique only after the filter: a later root can hold the recent copy of a title.
@@ -139,25 +154,25 @@ class LocalSource(
         }
 
     private fun sorted(
-        folders: List<File>,
+        folders: List<LocalFile>,
         order: Filter.Sort.Selection,
-    ): List<File> {
+    ): List<LocalFile> {
         val ascending =
             when (order.index) {
                 ORDER_TITLE -> folders.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-                ORDER_DATE -> folders.sortedBy(File::lastModified)
+                ORDER_DATE -> folders.sortedBy { it.lastModified }
                 else -> return folders
             }
 
         return if (order.ascending) ascending else ascending.asReversed()
     }
 
-    private fun toManga(folder: File): SManga {
+    private fun toManga(folder: LocalFile): SManga {
         val manga =
             SManga.create().apply {
                 title = folder.name
                 url = folder.name
-                thumbnail_url = covers.find(folder.name)?.absolutePath
+                thumbnail_url = covers.find(folder.name)?.location
             }
 
         val files = chapters.files(manga)
@@ -172,7 +187,7 @@ class LocalSource(
 
     private fun fillFromOldestChapter(
         manga: SManga,
-        files: List<File>,
+        files: List<LocalFile>,
     ) {
         val chapterList = chapters.list(manga, files)
         val oldest = chapterList.lastOrNull() ?: return
@@ -195,10 +210,10 @@ class LocalSource(
 
     private fun fillFromBook(
         manga: SManga,
-        file: File,
+        file: LocalFile,
         singleBook: Boolean,
     ) {
-        val meta = EpubBook.open(file)?.use { it.metadata } ?: return
+        val meta = file.asDiskFile()?.let { EpubBook.open(it) }?.use { it.metadata } ?: return
 
         manga.author = meta.authors.takeIf { it.isNotEmpty() }?.joinToString(", ")
         manga.description = meta.description

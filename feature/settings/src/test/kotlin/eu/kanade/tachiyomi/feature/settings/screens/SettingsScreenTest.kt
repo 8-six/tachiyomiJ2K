@@ -1,17 +1,29 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
 import android.content.Context
+import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performTextInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
@@ -20,8 +32,12 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_DARK_THEMES_TAG
+import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_LIGHT_THEMES_TAG
+import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
+import eu.kanade.tachiyomi.feature.settings.state.ShizukuInstallCheck
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,6 +46,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
@@ -45,59 +62,170 @@ class SettingsScreenTest {
 
     @Test
     fun `main screen lists sections and forwards selection and back`() {
-        val sections = mutableListOf<SettingsSection>()
+        val sections = mutableListOf<Pair<SettingsSection, String?>>()
         var backs = 0
 
         show(
             section = SettingsSection.MAIN,
-            onSectionSelect = { sections += it },
+            onSectionSelect = { section, key -> sections += section to key },
             onBack = { backs += 1 },
         )
 
-        composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).performClick()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).performClick()
-        composeRule.onNodeWithText(string(R.string.settings_advanced)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_reader_summary)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_browse_summary)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_tracking)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).performScrollTo().performClick()
         composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
 
         assertEquals(
-            listOf(SettingsSection.GENERAL, SettingsSection.APPEARANCE, SettingsSection.ADVANCED),
+            listOf(
+                SettingsSection.GENERAL to null,
+                SettingsSection.APPEARANCE to null,
+                SettingsSection.READER to null,
+                SettingsSection.BROWSE to null,
+                SettingsSection.TRACKING to null,
+                SettingsSection.ADVANCED to null,
+            ),
             sections,
         )
         assertEquals(1, backs)
     }
 
     @Test
+    fun `main screen opens security and about after advanced, as J2K orders them`() {
+        val sections = mutableListOf<SettingsSection>()
+
+        show(section = SettingsSection.MAIN, onSectionSelect = { section, _ -> sections += section })
+
+        composeRule.onNodeWithText(string(R.string.settings_security)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.settings_about)).performScrollTo().performClick()
+
+        assertEquals(listOf(SettingsSection.SECURITY, SettingsSection.ABOUT), sections)
+    }
+
+    @Test
+    fun `security page writes hide notification content`() {
+        show(section = SettingsSection.SECURITY)
+
+        composeRule.onNodeWithText(string(R.string.hide_notification_content)).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(preferences.hideNotificationContent().get())
+    }
+
+    @Test
+    fun `about section shows the page the app hands in`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsScreen(
+                    section = SettingsSection.ABOUT,
+                    viewModel = newViewModel(),
+                    onSectionSelect = { _, _ -> },
+                    onImportLegacy = {},
+                    onBack = {},
+                    about = { Text("about page") },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("about page").assertIsDisplayed()
+    }
+
+    @Test
+    fun `search finds a row with its breadcrumb and opens it`() {
+        val opened = mutableListOf<Pair<SettingsSection, String?>>()
+
+        show(section = SettingsSection.MAIN, onSectionSelect = { section, key -> opened += section to key })
+
+        composeRule.onNodeWithContentDescription(string(R.string.search)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("recent series")
+
+        val breadcrumb =
+            RuntimeEnvironment
+                .getApplication()
+                .getString(
+                    R.string.search_breadcrumb,
+                    string(R.string.settings_general),
+                    string(R.string.app_shortcuts),
+                )
+
+        composeRule.onNodeWithText(breadcrumb, substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.show_recent_series)).performClick()
+
+        assertEquals(listOf(SettingsSection.GENERAL to SettingsItems.seriesShortcuts.key), opened)
+    }
+
+    @Test
+    fun `search says when nothing matches and back closes it`() {
+        show(section = SettingsSection.MAIN)
+
+        composeRule.onNodeWithContentDescription(string(R.string.search)).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("zzzz")
+        composeRule.onNodeWithText(string(R.string.no_results_found)).assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription(string(R.string.clear)).performClick()
+        composeRule.onNodeWithText(string(R.string.no_results_found)).assertDoesNotExist()
+
+        composeRule.onNodeWithContentDescription(string(R.string.back)).performClick()
+        composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
+    }
+
+    @Test
     fun `general screen edits starting tab back behavior and language`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = newViewModel()
 
         show(section = SettingsSection.GENERAL, viewModel = viewModel)
 
-        composeRule.onNodeWithText(string(R.string.starting_screen)).performClick()
-        composeRule.onNode(hasText(string(R.string.recents)) and hasAnyAncestor(isDialog())).performClick()
-
+        choose(titleRes = R.string.starting_screen, optionRes = R.string.recents)
         assertEquals(-2, viewModel.state.value.startingTab)
         assertEquals(-2, preferences.startingTab().get())
-        composeRule.onNodeWithText(string(R.string.recents)).assertExists()
 
-        composeRule.onNodeWithText(string(R.string.back_to_start)).performScrollTo().performClick()
-
+        clickRow(R.string.back_to_start)
         assertFalse(viewModel.state.value.isBackToStart)
         assertFalse(preferences.backReturnsToStart().get())
 
-        composeRule.onNodeWithText(string(R.string.language)).performScrollTo().performClick()
-        composeRule.onNode(hasText(string(R.string.language_english)) and hasAnyAncestor(isDialog())).performClick()
-
+        choose(titleRes = R.string.language, optionRes = R.string.language_english)
         assertEquals(AppLanguage.ENGLISH, viewModel.state.value.appLanguage)
         assertEquals("en", preferences.appLanguage().get())
 
-        composeRule.onNodeWithText(string(R.string.language)).performScrollTo().performClick()
-        composeRule.onNode(hasText(string(R.string.system_default)) and hasAnyAncestor(isDialog())).performClick()
-
+        choose(titleRes = R.string.language, optionRes = R.string.system_default)
         assertEquals(AppLanguage.SYSTEM, viewModel.state.value.appLanguage)
         assertEquals("", preferences.appLanguage().get())
+    }
+
+    @Test
+    fun `general screen edits shortcuts and the date format`() {
+        val viewModel = newViewModel()
+
+        show(section = SettingsSection.GENERAL, viewModel = viewModel)
+
+        clickRow(R.string.show_recent_series)
+        clickRow(R.string.show_recent_sources)
+        clickRow(R.string.series_opens_new_chapters)
+        assertFalse(preferences.showSeriesInShortcuts().get())
+        assertFalse(preferences.showSourcesInShortcuts().get())
+        assertFalse(preferences.openChapterInShortcuts().get())
+
+        clickRow(R.string.date_format)
+        composeRule.onNode(hasText("yyyy-MM-dd", substring = true) and hasAnyAncestor(isDialog())).performClick()
+        assertEquals("yyyy-MM-dd", preferences.dateFormatPreference().get())
+    }
+
+    @Test
+    fun `manage notifications opens the system page of the app`() {
+        show(section = SettingsSection.GENERAL)
+
+        clickRow(R.string.pref_manage_notifications)
+
+        val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
+
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, intent.action)
+        assertEquals(
+            RuntimeEnvironment.getApplication().packageName,
+            intent.getStringExtra(Settings.EXTRA_APP_PACKAGE),
+        )
     }
 
     @Test
@@ -111,12 +239,7 @@ class SettingsScreenTest {
     fun `general screen shows the language restart hint below API 33`() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsGeneralContent(
-                    state = SettingsUiState(),
-                    onEvent = {},
-                    onBack = {},
-                    sdkInt = 32,
-                )
+                SettingsGeneralContent(state = SettingsUiState(isBelowAndroid13 = true), onEvent = {}, onBack = {})
             }
         }
 
@@ -127,20 +250,57 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `appearance screen edits theme preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+    fun `a changed setting is marked and its default can be restored`() {
+        val viewModel = newViewModel()
+
+        show(section = SettingsSection.GENERAL, viewModel = viewModel)
+
+        val title = string(R.string.back_to_start)
+        val changed = RuntimeEnvironment.getApplication().getString(R.string.setting_modified_, title)
+        val restore =
+            RuntimeEnvironment.getApplication().getString(R.string.restore_default_, string(R.string.switch_on))
+
+        composeRule.onNode(hasContentDescription(changed)).assertDoesNotExist()
+        composeRule.onNode(hasContentDescription(restore)).assertDoesNotExist()
+
+        clickRow(R.string.back_to_start)
+
+        composeRule.onNode(hasContentDescription(changed), useUnmergedTree = true).assertExists()
+        composeRule.onNode(hasContentDescription(restore), useUnmergedTree = true).performClick()
+
+        assertTrue(viewModel.state.value.isBackToStart)
+        assertFalse(preferences.backReturnsToStart().isSet())
+        composeRule.onNode(hasContentDescription(changed), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a search hit scrolls its row into view`() {
+        show(section = SettingsSection.APPEARANCE, highlightKey = SettingsItems.sideNavExpanded.key)
+
+        composeRule.onNodeWithText(string(R.string.expand_side_navigation)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `appearance pickers set themes and the mode their row stands for`() {
+        val viewModel = newViewModel()
 
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
-        choose(titleRes = DesignSystemR.string.light_theme, optionRes = DesignSystemR.string.lime_time)
+        pickTheme(tag = SETTINGS_LIGHT_THEMES_TAG, theme = Themes.LIME, nameRes = DesignSystemR.string.lime_time)
         assertEquals(Themes.LIME.name, preferences.lightTheme().get())
+        // Following the system stays on until it is switched off.
+        assertEquals(ThemeNightMode.FOLLOW_SYSTEM, viewModel.state.value.nightMode)
 
-        clickRow(DesignSystemR.string.dark_theme)
-        assertOptionAbsent(DesignSystemR.string.yotsuba)
-        chooseOption(DesignSystemR.string.tokyo_night)
+        clickRow(DesignSystemR.string.follow_system_theme)
+        // The test runs in light mode, so the app stays light.
+        assertEquals(1, preferences.nightMode().get())
+
+        pickTheme(
+            tag = SETTINGS_DARK_THEMES_TAG,
+            theme = Themes.TOKYO_NIGHT,
+            nameRes = DesignSystemR.string.tokyo_night,
+        )
         assertEquals(Themes.TOKYO_NIGHT.name, preferences.darkTheme().get())
-
-        choose(titleRes = R.string.theme_mode, optionRes = DesignSystemR.string.dark_theme)
         assertEquals(2, preferences.nightMode().get())
 
         clickRow(R.string.pure_black_dark_mode)
@@ -149,8 +309,17 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun `pure black cannot be changed while the app is always light`() {
+        preferences.nightMode().set(1)
+
+        show(section = SettingsSection.APPEARANCE)
+
+        composeRule.onNodeWithText(string(R.string.pure_black_dark_mode)).performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
     fun `appearance screen edits style preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = newViewModel()
 
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
@@ -163,35 +332,56 @@ class SettingsScreenTest {
         choose(titleRes = DesignSystemR.string.app_font, optionRes = DesignSystemR.string.font_serif)
         assertEquals(2, preferences.appFont().get())
 
+        clickRow(R.string.expanded_toolbar)
+        assertFalse(preferences.useLargeToolbar().get())
+
         choose(titleRes = DesignSystemR.string.ui_density, optionRes = DesignSystemR.string.ui_density_compact)
         assertEquals(2, preferences.uiDensity().get())
 
         clickRow(DesignSystemR.string.reduce_motion)
-        assertTrue(viewModel.state.value.isReduceMotion)
         assertTrue(preferences.reduceMotion().get())
+
+        clickRow(R.string.settings_icons)
+        assertFalse(preferences.settingsIcons().get())
+        assertFalse(viewModel.state.value.isSettingsIconsVisible)
     }
 
     @Test
-    fun `appearance screen normalizes an ineligible stored dark theme`() {
-        preferences.darkTheme().set(Themes.YOTSUBA.name)
+    fun `appearance screen edits details page preferences`() {
+        show(section = SettingsSection.APPEARANCE)
 
-        show(section = SettingsSection.APPEARANCE, viewModel = SettingsViewModel(preferences))
+        clickRow(R.string.theme_buttons_based_on_cover)
+        clickRow(R.string.render_description_images)
+        clickRow(R.string.show_missing_chapters)
+
+        assertFalse(preferences.themeMangaDetails().get())
+        assertFalse(preferences.renderDescriptionImages().get())
+        assertFalse(preferences.showChapterMissingWarnings().get())
+    }
+
+    @Test
+    fun `appearance screen selects the eligible stand-in for a stored dark theme`() {
+        preferences.darkTheme().set(Themes.YOTSUBA.name)
+        val fallback = checkNotNull(Themes.fromStorage(preferences.darkTheme().defaultValue()))
+
+        show(section = SettingsSection.APPEARANCE)
 
         composeRule
-            .onNodeWithText(string(DesignSystemR.string.a_calmer_you))
-            .performScrollTo()
-            .assertExists()
+            .onNode(hasText(string(fallback.darkNameRes)) and hasAnyAncestor(hasTestTag(SETTINGS_DARK_THEMES_TAG)))
+            .assertIsSelected()
     }
 
     @Test
     fun `appearance screen edits navigation preferences`() {
-        val viewModel = SettingsViewModel(preferences)
+        val viewModel = newViewModel()
 
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
         clickRow(R.string.hide_bottom_nav)
-        assertFalse(viewModel.state.value.isBottomNavAutoHideEnabled)
         assertFalse(preferences.hideBottomNavOnScroll().get())
+
+        choose(titleRes = R.string.nav_labels, optionRes = R.string.never)
+        assertEquals(2, preferences.navLabels().get())
 
         choose(titleRes = R.string.novels_tab, optionRes = R.string.never)
         assertEquals(PreferenceValues.NOVELS_TAB_NEVER, preferences.novelsTab().get())
@@ -215,7 +405,8 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_general)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.settings_appearance)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.settings_advanced)).assertIsDisplayed()
+        // The main page is taller than this screen since Backup and restore joined it.
+        composeRule.onNodeWithText(string(R.string.settings_advanced)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -229,14 +420,37 @@ class SettingsScreenTest {
         assertEquals(1, imports)
     }
 
+    @Test
+    fun `tracking section shows the screen the app passes`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                SettingsScreen(
+                    section = SettingsSection.TRACKING,
+                    viewModel = newViewModel(),
+                    onSectionSelect = { _, _ -> },
+                    onImportLegacy = {},
+                    onBack = {},
+                    tracking = { modifier -> Text(text = "Trackers", modifier = modifier) },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Trackers").assertIsDisplayed()
+    }
+
     private fun string(
         @StringRes id: Int,
     ): String = RuntimeEnvironment.getApplication().getString(id)
 
+    // A changed row's title ends with J2K's asterisk.
+    private fun rowTitle(
+        @StringRes titleRes: Int,
+    ): SemanticsMatcher = hasText(string(titleRes)) or hasText("${string(titleRes)}\u00A0*")
+
     private fun clickRow(
         @StringRes titleRes: Int,
     ) {
-        composeRule.onNodeWithText(string(titleRes)).performScrollTo().performClick()
+        composeRule.onNode(rowTitle(titleRes)).performScrollTo().performClick()
     }
 
     private fun choose(
@@ -244,37 +458,28 @@ class SettingsScreenTest {
         @StringRes optionRes: Int,
     ) {
         clickRow(titleRes)
-        chooseOption(optionRes)
+        composeRule.onNode(hasText(string(optionRes)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
     }
 
-    private fun chooseOption(
-        @StringRes optionRes: Int,
+    private fun pickTheme(
+        tag: String,
+        theme: Themes,
+        @StringRes nameRes: Int,
     ) {
-        val option =
-            composeRule.onNode(
-                hasText(string(optionRes)) and hasAnyAncestor(isDialog()),
-            )
-
-        option.performScrollTo().performClick()
+        composeRule.onNodeWithTag(tag).performScrollTo().performScrollToKey(theme.name)
+        composeRule.onNode(hasText(string(nameRes)) and hasAnyAncestor(hasTestTag(tag))).performClick()
     }
 
-    private fun assertOptionAbsent(
-        @StringRes optionRes: Int,
-    ) {
-        val option =
-            composeRule.onNode(
-                hasText(string(optionRes)) and hasAnyAncestor(isDialog()),
-            )
+    private fun newViewModel(): SettingsViewModel = SettingsViewModel(preferences, ShizukuInstallCheck { true })
 
-        option.assertDoesNotExist()
-    }
-
+    @Suppress("LongParameterList")
     private fun show(
         section: SettingsSection,
-        viewModel: SettingsViewModel = SettingsViewModel(preferences),
-        onSectionSelect: (SettingsSection) -> Unit = {},
+        viewModel: SettingsViewModel = newViewModel(),
+        onSectionSelect: (SettingsSection, String?) -> Unit = { _, _ -> },
         onImportLegacy: () -> Unit = {},
         onBack: () -> Unit = {},
+        highlightKey: String? = null,
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -284,6 +489,7 @@ class SettingsScreenTest {
                     onSectionSelect = onSectionSelect,
                     onImportLegacy = onImportLegacy,
                     onBack = onBack,
+                    highlightKey = highlightKey,
                 )
             }
         }

@@ -11,7 +11,7 @@ data class TachiAppearance(
     val contrast: ThemeContrast = ThemeContrast.STANDARD,
     val corners: ThemeCorners = ThemeCorners.ROUNDED,
     val font: ThemeFont = ThemeFont.SYSTEM,
-    val density: ThemeDensity = ThemeDensity.SPACIOUS,
+    val density: ThemeDensity = ThemeDensity.COMFORTABLE,
     val isReduceMotionEnabled: Boolean = false,
     val nightMode: ThemeNightMode = ThemeNightMode.FOLLOW_SYSTEM,
 )

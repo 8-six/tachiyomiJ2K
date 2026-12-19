@@ -1,0 +1,131 @@
+{
+  "date": "2004-08-05",
+  "platform": "漫画",
+  "images": {
+    "small": "https://lain.bgm.tv/r/200/pic/cover/l/5e/2a/1872_Y8gRw.jpg",
+    "grid": "https://lain.bgm.tv/r/100/pic/cover/l/5e/2a/1872_Y8gRw.jpg",
+    "large": "https://lain.bgm.tv/pic/cover/l/5e/2a/1872_Y8gRw.jpg",
+    "medium": "https://lain.bgm.tv/r/800/pic/cover/l/5e/2a/1872_Y8gRw.jpg",
+    "common": "https://lain.bgm.tv/r/400/pic/cover/l/5e/2a/1872_Y8gRw.jpg"
+  },
+  "summary": "&quot;死神之笔记本&quot;是死神用来杀人的工具。\r\n名字被写在笔记本上的人类就会死亡。<br>\r\n\r\n\r\n\r\n天才高中生夜神月捡到了死神琉克掉落的笔记本……",
+  "name": "DEATH NOTE",
+  "name_cn": "死亡笔记",
+  "tags": [
+    {
+      "name": "漫画",
+      "count": 1520,
+      "total_count": 378919
+    },
+    {
+      "name": "小畑健",
+      "count": 1012,
+      "total_count": 2390
+    },
+    {
+      "name": "推理",
+      "count": 1310,
+      "total_count": 30412
+    },
+    {
+      "name": "JUMP",
+      "count": 640,
+      "total_count": 18210
+    },
+    {
+      "name": "大场鸫",
+      "count": 702,
+      "total_count": 1504
+    },
+    {
+      "name": "推理",
+      "count": 3,
+      "total_count": 30412
+    },
+    {
+      "name": " ",
+      "count": 2,
+      "total_count": 1
+    }
+  ],
+  "infobox": [
+    {
+      "key": "中文名",
+      "value": "死亡笔记"
+    },
+    {
+      "key": "别名",
+      "value": [
+        {
+          "v": "死亡笔记本"
+        },
+        {
+          "v": "Death Note"
+        }
+      ]
+    },
+    {
+      "key": "出版社",
+      "value": "集英社"
+    },
+    {
+      "key": "连载杂志",
+      "value": "週刊少年ジャンプ"
+    },
+    {
+      "key": "原作",
+      "value": "大場つぐみ"
+    },
+    {
+      "key": "作画",
+      "value": [
+        {
+          "v": "小畑健"
+        }
+      ]
+    },
+    {
+      "key": "册数",
+      "value": "12"
+    },
+    {
+      "key": "开始",
+      "value": "2003-12-01"
+    },
+    {
+      "key": "结束",
+      "value": "2006-05-15"
+    }
+  ],
+  "rating": {
+    "rank": 101,
+    "total": 6012,
+    "count": {
+      "1": 10,
+      "2": 4,
+      "3": 6,
+      "4": 12,
+      "5": 40,
+      "6": 180,
+      "7": 900,
+      "8": 2300,
+      "9": 1800,
+      "10": 760
+    },
+    "score": 8.2
+  },
+  "collection": {
+    "on_hold": 120,
+    "dropped": 40,
+    "wish": 600,
+    "collect": 5100,
+    "doing": 210
+  },
+  "id": 1872,
+  "eps": 0,
+  "volumes": 12,
+  "series": true,
+  "locked": false,
+  "nsfw": false,
+  "type": 1
+}

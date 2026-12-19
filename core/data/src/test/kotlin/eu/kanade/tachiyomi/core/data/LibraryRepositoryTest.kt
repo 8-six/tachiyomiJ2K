@@ -119,6 +119,29 @@ class LibraryRepositoryTest {
         }
 
     @Test
+    fun `viewer flags are stored per work and a missing work is reported`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val key = WorkKey(sourceId = 5L, path = "/work")
+
+                database.libraryQueries.insertWorkRow(WorkSeed(sourceId = 5L, path = "/work", title = "Work"))
+                val library = LibraryRepository(database, dispatcher)
+                val editing = LibraryEditingRepository(database, dispatcher)
+
+                val isStored = editing.chapterSettings.setViewerFlags(key = key, flags = 0x14)
+                val isMissingStored =
+                    editing.chapterSettings.setViewerFlags(key = WorkKey(sourceId = 9L, path = "/missing"), flags = 1)
+
+                assertTrue(isStored)
+                assertEquals(0x14, library.getWorkMetadata(key)?.viewerFlags)
+                assertFalse(isMissingStored)
+            }
+        }
+
+    @Test
     fun `snapshot roundtrip preserves v4 columns highlights and merged members`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

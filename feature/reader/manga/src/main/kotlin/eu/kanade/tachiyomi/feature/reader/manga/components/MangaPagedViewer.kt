@@ -1,0 +1,282 @@
+package eu.kanade.tachiyomi.feature.reader.manga.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
+import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.state.LongPressedPages
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageScale
+import eu.kanade.tachiyomi.feature.reader.manga.state.PageZoomState
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
+import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.landscapeZoom
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
+
+/** J2K's pager viewers: left to right, right to left (a reversed pager) and vertical, one page per screen. */
+@Composable
+internal fun MangaPagedViewer(
+    state: MangaReaderUiState,
+    pageColorFilter: ColorFilter?,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pagerState = rememberPagerState(initialPage = state.currentItem) { state.lastItem + 1 }
+    val currentState by rememberUpdatedState(state)
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    // A move made before this pager existed is already reflected in its initial page.
+    val initialMoveId = remember { state.move?.id }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { item -> currentOnEvent(currentState.itemShownEvent(item)) }
+    }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.targetPage }
+            .distinctUntilChanged()
+            .collect { item ->
+                currentState.viewerPages.getOrNull(item - 1)?.let { page ->
+                    currentOnEvent(MangaReaderEvent.PagePrefetchRequested(page.page))
+                }
+            }
+    }
+
+    // Pages found wide after decoding, or a changed layout, move the current page to another item.
+    LaunchedEffect(state.currentItem) {
+        if (!pagerState.isScrollInProgress && pagerState.currentPage != state.currentItem) {
+            pagerState.scrollToPage(state.currentItem)
+        }
+    }
+
+    LaunchedEffect(state.move) {
+        val move = state.move
+
+        if (move is ReaderMove.ToItem && move.id != initialMoveId) pagerState.moveTo(move)
+    }
+
+    ReaderAutomationEffect(state = state, onEvent = onEvent)
+
+    val pageModifier = Modifier.fillMaxSize().testTag(MANGA_READER_PAGER_TAG)
+
+    if (state.readingMode == ReadingMode.VERTICAL) {
+        VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
+            PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+        }
+    } else {
+        HorizontalPager(
+            state = pagerState,
+            modifier = modifier.then(pageModifier),
+            reverseLayout = state.readingMode == ReadingMode.RIGHT_TO_LEFT,
+        ) { item ->
+            PagerItem(state = state, item = item, pageColorFilter = pageColorFilter, onEvent = onEvent)
+        }
+    }
+}
+
+private suspend fun PagerState.moveTo(move: ReaderMove.ToItem) {
+    if (move.isAnimated) animateScrollToPage(move.item) else scrollToPage(move.item)
+}
+
+@Composable
+private fun PagerItem(
+    state: MangaReaderUiState,
+    item: Int,
+    pageColorFilter: ColorFilter?,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        when (item) {
+            0 -> {
+                state.previousTransition?.let { transition ->
+                    ChapterTransitionPage(
+                        transition = transition,
+                        onOpenChapter = { onEvent(MangaReaderEvent.PreviousChapterRequested) },
+                    )
+                }
+            }
+
+            state.lastItem -> {
+                state.nextTransition?.let { transition ->
+                    ChapterTransitionPage(
+                        transition = transition,
+                        onOpenChapter = { onEvent(MangaReaderEvent.NextChapterRequested) },
+                    )
+                }
+            }
+
+            else -> {
+                state.viewerPages.getOrNull(item - 1)?.let { page ->
+                    ViewerPageContent(state = state, page = page, colorFilter = pageColorFilter, onEvent = onEvent)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ViewerPageContent(
+    state: MangaReaderUiState,
+    page: ViewerPage,
+    colorFilter: ColorFilter?,
+    onEvent: (MangaReaderEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val zoom = remember { PageZoomState() }
+    var viewerSize by remember { mutableStateOf(IntSize.Zero) }
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val currentItem by rememberUpdatedState(page)
+    val zoomModifier =
+        Modifier
+            .fillMaxSize()
+            .onSizeChanged { size -> viewerSize = size }
+            .pageZoom(
+                zoom = zoom,
+                doubleTapMillis = state.settings.doubleTapMillis,
+                isPanNavigated = state.settings.isPanNavigated,
+                onTap = { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) },
+                onLongPress = { currentOnEvent(MangaReaderEvent.PageLongPressed(LongPressedPages.from(currentItem))) },
+            )
+
+    val drawing =
+        PageDrawing(
+            contentScale = state.settings.pageScale.contentScale(),
+            alignment = state.startAlignment(),
+            isBorderCropped = state.settings.isBorderCropped,
+            colorFilter = colorFilter,
+        )
+
+    ApplyLandscapeZoom(
+        state = state,
+        page = page,
+        image = (page as? ViewerPage.Single)?.let { single -> state.pageImages[single.page] },
+        viewerSize = viewerSize,
+        zoom = zoom,
+    )
+
+    Box(modifier = modifier.then(zoomModifier)) {
+        PageBody(state = state, page = page, drawing = drawing)
+    }
+}
+
+@Composable
+private fun ApplyLandscapeZoom(
+    state: MangaReaderUiState,
+    page: ViewerPage,
+    image: ImageBitmap?,
+    viewerSize: IntSize,
+    zoom: PageZoomState,
+) {
+    val isEnabled = state.settings.isLandscapeZoomed && state.settings.pageScale == PageScale.FIT_SCREEN
+    val bias = state.settings.zoomStart.bias(isRightToLeft = state.readingMode == ReadingMode.RIGHT_TO_LEFT)
+    val target =
+        if (isEnabled && image != null && viewerSize != IntSize.Zero) {
+            landscapeZoom(
+                viewerWidth = viewerSize.width.toFloat(),
+                viewerHeight = viewerSize.height.toFloat(),
+                imageWidth = image.width,
+                imageHeight = image.height,
+                bias = bias,
+            )
+        } else {
+            null
+        }
+
+    // Only a change of page, image, size or setting resets the zoom; the user's own pinch stays otherwise.
+    LaunchedEffect(page, image, viewerSize, isEnabled, bias) {
+        withFrameNanos { }
+        zoom.applyLandscapeZoom(target)
+    }
+}
+
+@Composable
+private fun PageBody(
+    state: MangaReaderUiState,
+    page: ViewerPage,
+    drawing: PageDrawing,
+) {
+    when (page) {
+        is ViewerPage.Single -> {
+            ReaderPage(state = state, page = page.page, drawing = drawing, modifier = Modifier.fillMaxSize())
+        }
+
+        is ViewerPage.Half -> {
+            ReaderPage(
+                state = state,
+                page = page.page,
+                drawing = drawing.copy(side = page.side),
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        is ViewerPage.Double -> {
+            // The two pages meet at the spine, J2K's look for a spread.
+            Row(modifier = Modifier.fillMaxSize()) {
+                ReaderPage(
+                    state = state,
+                    page = page.left,
+                    drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterEnd),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+                ReaderPage(
+                    state = state,
+                    page = page.right,
+                    drawing = drawing.copy(contentScale = ContentScale.Fit, alignment = Alignment.CenterStart),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderPage(
+    state: MangaReaderUiState,
+    page: Int,
+    drawing: PageDrawing,
+    modifier: Modifier = Modifier,
+) {
+    MangaPage(
+        image = state.pageImages[page],
+        contentDescription = stringResource(R.string.manga_reader_page, page + 1, state.pages.size),
+        drawing = drawing,
+        modifier = modifier,
+    )
+}
+
+private fun MangaReaderUiState.startAlignment(): Alignment =
+    when (settings.zoomStart.bias(isRightToLeft = readingMode == ReadingMode.RIGHT_TO_LEFT)) {
+        -1 -> Alignment.CenterStart
+        1 -> Alignment.CenterEnd
+        else -> Alignment.Center
+    }

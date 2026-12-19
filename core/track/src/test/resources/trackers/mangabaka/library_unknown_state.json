@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "data": {
+    "series_id": 377,
+    "state": "binge_reading",
+    "is_private": false,
+    "progress_chapter": 12,
+    "rating": null,
+    "start_date": null,
+    "finish_date": null
+  }
+}

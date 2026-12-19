@@ -7,10 +7,12 @@ import eu.kanade.tachiyomi.domain.session.ProgressSavePolicy
 import eu.kanade.tachiyomi.domain.session.ProgressSaveRequest
 import eu.kanade.tachiyomi.domain.session.ProgressSnapshot
 import eu.kanade.tachiyomi.domain.session.decide
+import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 
 /**
- * Saves the progress of one reading session when [policy] allows it. Not thread-safe: the reader calls it from one
- * coroutine at a time. [clock] is in epoch milliseconds.
+ * Saves the progress of one reading session when [policy] allows it, and when [tracking] says the session keeps its
+ * progress, which it decides once per session. A chapter that ends read is passed to [tracking] for the trackers. Not
+ * thread-safe: the reader calls it from one coroutine at a time. [clock] is in epoch milliseconds.
  */
 class ReadingProgressRecorder(
     private val library: LibraryRepository,
@@ -18,8 +20,10 @@ class ReadingProgressRecorder(
     private val kind: MediaKind,
     private val policy: ProgressSavePolicy = ProgressSavePolicy(),
     private val clock: () -> Long = System::currentTimeMillis,
+    private val tracking: TrackProgressSync? = null,
 ) {
     private var lastSaveAt = clock()
+    private var isKept: Boolean? = null
 
     /** The progress that is stored after the call: the saved candidate, or [saved] when nothing was written. */
     suspend fun record(
@@ -28,6 +32,8 @@ class ReadingProgressRecorder(
         isAtChapterEnd: Boolean,
         isForced: Boolean = false,
     ): ProgressSnapshot {
+        if (!isProgressKept()) return saved
+
         val now = clock()
         // A chapter marked unread while this session is open must not stay frozen on a stale read snapshot.
         val currentSaved =
@@ -46,11 +52,19 @@ class ReadingProgressRecorder(
                 isAtChapterEnd = isAtChapterEnd,
                 isForced = isForced,
             )
-        val progress = (policy.decide(request) as? ProgressSaveDecision.Save)?.progress ?: return currentSaved
-        val stored = library.saveReaderProgress(key = key, progress = progress, previous = saved)
+        val progress = (policy.decide(request) as? ProgressSaveDecision.Save)?.progress
+        val stored = progress?.let { library.saveReaderProgress(key = key, progress = it, previous = saved) }
 
         if (stored != null) lastSaveAt = now
 
-        return stored ?: currentSaved
+        val result = stored ?: currentSaved
+
+        // J2K sends the chapter whenever its end is reached, so a chapter read again still catches a tracker up.
+        if (isAtChapterEnd && result.isRead) tracking?.chapterRead(key = key, chapterPath = result.chapterPath)
+
+        return result
     }
+
+    private suspend fun isProgressKept(): Boolean =
+        isKept ?: (tracking?.isProgressKept(key) ?: true).also { isKept = it }
 }

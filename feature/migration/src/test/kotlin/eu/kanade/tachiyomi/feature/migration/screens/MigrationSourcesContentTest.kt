@@ -1,0 +1,196 @@
+package eu.kanade.tachiyomi.feature.migration.screens
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import com.github.takahirom.roborazzi.captureRoboImage
+import eu.kanade.tachiyomi.core.data.migration.MigrationLibraryWork
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.preferences.PreferenceValues.MigrationSourceOrder
+import eu.kanade.tachiyomi.feature.migration.overlays.MIGRATION_SORT_TAG
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourceGroup
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesEvent
+import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h640dp-xhdpi")
+class MigrationSourcesContentTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val frieren = work(sourceId = 1L, title = "Frieren")
+    private val dandadan = work(sourceId = 2L, title = "Dandadan")
+    private val blueLock = work(sourceId = 2L, title = "Blue Lock")
+
+    private val loaded =
+        MigrationSourcesUiState(
+            isLoading = false,
+            order = MigrationSourceOrder.Obsolete,
+            sources =
+                listOf(
+                    MigrationSourceGroup(
+                        sourceId = 3L,
+                        name = null,
+                        language = "",
+                        works = listOf(work(sourceId = 3L, title = "Berserk")),
+                    ),
+                    MigrationSourceGroup(
+                        sourceId = 4L,
+                        name = "Batoto",
+                        language = "en",
+                        works = listOf(work(sourceId = 4L, title = "Akira")),
+                        isObsolete = true,
+                    ),
+                    MigrationSourceGroup(
+                        sourceId = 2L,
+                        name = "Comick",
+                        language = "en",
+                        works = listOf(blueLock, dandadan),
+                    ),
+                    MigrationSourceGroup(sourceId = 1L, name = "MangaDex", language = "pt-BR", works = listOf(frieren)),
+                ),
+        )
+
+    @Test
+    fun `a source row opens its works and the all button migrates every work of it`() {
+        val events = mutableListOf<MigrationSourcesEvent>()
+        val migrated = mutableListOf<List<WorkKey>>()
+
+        show(loaded, onEvent = events::add, onMigrate = migrated::add)
+
+        composeRule.onNodeWithText("Comick (2)").performClick()
+        composeRule.onNodeWithContentDescription("Migrate all works of Comick").performClick()
+
+        assertEquals(listOf(MigrationSourcesEvent.SourceClicked(2L)), events)
+        assertEquals(listOf(listOf(blueLock.key, dandadan.key)), migrated)
+    }
+
+    @Test
+    fun `a work of the picked source migrates alone and back closes the source`() {
+        val events = mutableListOf<MigrationSourcesEvent>()
+        val migrated = mutableListOf<List<WorkKey>>()
+
+        show(loaded.copy(selectedSourceId = 2L), onEvent = events::add, onMigrate = migrated::add)
+
+        composeRule.onNodeWithTag(MIGRATION_WORKS_LIST_TAG).assertExists()
+        composeRule.onNodeWithText("Dandadan").performClick()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(listOf(listOf(dandadan.key)), migrated)
+        assertEquals(listOf(MigrationSourcesEvent.SourceClosed), events)
+    }
+
+    @Test
+    fun `an orphaned source shows its language and orphaned and a missing source shows not installed`() {
+        show(loaded)
+
+        composeRule.onNodeWithText("English  ORPHANED").assertExists()
+        composeRule.onAllNodesWithText("ORPHANED", substring = true).assertCountEquals(1)
+        composeRule.onAllNodesWithText("Source not installed").assertCountEquals(1)
+    }
+
+    @Test
+    fun `the sort menu picks an order`() {
+        val events = mutableListOf<MigrationSourcesEvent>()
+
+        show(loaded, onEvent = events::add)
+
+        composeRule.onNodeWithTag(MIGRATION_SORT_TAG).performClick()
+        composeRule.onNodeWithText("Most entries").performClick()
+
+        assertEquals(listOf(MigrationSourcesEvent.OrderSelected(MigrationSourceOrder.MostEntries)), events)
+    }
+
+    @Test
+    fun migrationSourcesLight() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun migrationSourcesDark() {
+        show(loaded, darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun migrationSourcesLargeFont() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun migrationSourcesPortuguese() {
+        show(loaded)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun migrationSourceWorksLight() {
+        show(loaded.copy(selectedSourceId = 2L))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun migrationSourceWorksDark() {
+        show(loaded.copy(selectedSourceId = 2L), darkTheme = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun migrationSourceWorksLargeFont() {
+        show(loaded.copy(selectedSourceId = 2L))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    fun migrationSourceWorksPortuguese() {
+        show(loaded.copy(selectedSourceId = 2L))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun show(
+        state: MigrationSourcesUiState,
+        darkTheme: Boolean = false,
+        onEvent: (MigrationSourcesEvent) -> Unit = {},
+        onMigrate: (List<WorkKey>) -> Unit = {},
+    ) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                MigrationSourcesContent(state = state, onEvent = onEvent, onBack = {}, onMigrate = onMigrate)
+            }
+        }
+    }
+
+    private fun work(
+        sourceId: Long,
+        title: String,
+    ): MigrationLibraryWork =
+        MigrationLibraryWork(
+            key = WorkKey(sourceId = sourceId, path = "/$title"),
+            title = title,
+            kind = MediaKind.MANGA,
+            sourceName = null,
+        )
+}

@@ -1,0 +1,97 @@
+{
+  "series_id": 47282617146,
+  "title": "Hell&#039;s Paradise: Jigokuraku",
+  "type": "Manga",
+  "year": "2018",
+  "status": "127 Chapters (Complete)",
+  "completed": true,
+  "description": "Gabimaru the Hollow, a ninja &amp; assassin, is sentenced to death.<BR><BR>He is offered a pardon.",
+  "image": {
+    "url": {
+      "original": "https://cdn.mangaupdates.com/image/i333045.jpg",
+      "thumb": "https://cdn.mangaupdates.com/image/thumb/i333045.jpg"
+    },
+    "height": 350,
+    "width": 250
+  },
+  "authors": [
+    {
+      "name": "KAKU Yuuji",
+      "author_id": 21093648572,
+      "url": "https://www.mangaupdates.com/author/9oxm7pu/kaku-yuuji",
+      "type": "Author"
+    },
+    {
+      "name": "KAKU Yuuji",
+      "author_id": 21093648572,
+      "url": "https://www.mangaupdates.com/author/9oxm7pu/kaku-yuuji",
+      "type": "Artist"
+    }
+  ],
+  "genres": [
+    {
+      "genre": "Action"
+    },
+    {
+      "genre": "Shounen"
+    },
+    {
+      "genre": "Supernatural"
+    }
+  ],
+  "categories": [
+    {
+      "series_id": 47282617146,
+      "category": "Ninja/s",
+      "votes": 9,
+      "votes_plus": 9,
+      "votes_minus": 0,
+      "added_by": 1
+    },
+    {
+      "series_id": 47282617146,
+      "category": "Death Row &amp; Execution",
+      "votes": 4,
+      "votes_plus": 4,
+      "votes_minus": 0,
+      "added_by": 2
+    }
+  ],
+  "associated": [
+    {
+      "title": "Jigokuraku"
+    },
+    {
+      "title": "地獄楽"
+    },
+    {
+      "title": "Hell&#039;s Paradise: Jigokuraku"
+    }
+  ],
+  "recommendations": [
+    {
+      "series_name": "Chainsaw Man",
+      "series_url": "https://www.mangaupdates.com/series/o2x0bp9/chainsaw-man",
+      "series_id": 6687412410,
+      "series_image": {
+        "url": {
+          "original": "https://cdn.mangaupdates.com/image/i361452.jpg",
+          "thumb": "https://cdn.mangaupdates.com/image/thumb/i361452.jpg"
+        }
+      },
+      "weight": 12
+    }
+  ],
+  "category_recommendations": [
+    {
+      "series_name": "Jujutsu Kaisen",
+      "series_url": "https://www.mangaupdates.com/series/4yb9klm/jujutsu-kaisen",
+      "series_id": 10561278282,
+      "series_image": {
+        "url": {
+          "original": "https://cdn.mangaupdates.com/image/i373018.jpg"
+        }
+      }
+    }
+  ]
+}

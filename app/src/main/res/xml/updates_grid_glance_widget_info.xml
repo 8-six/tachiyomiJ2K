@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later read xml-v31, which adds the live preview layout and the target cell size. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/appwidget_updates_description"
+    android:initialLayout="@layout/appwidget_loading"
+    android:minWidth="240dp"
+    android:minHeight="60dp"
+    android:minResizeWidth="80dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/appwidget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

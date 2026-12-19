@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalTonalElevationEnabled
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -83,9 +84,14 @@ fun TachiTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
+            motionScheme = motionSchemeFor(isEffectiveReduceMotion),
             typography = typography,
             shapes = shapes,
             content = content,
         )
     }
 }
+
+// Expressive spring motion as in Material 3 Expressive; reduced motion keeps the calmer standard scheme.
+internal fun motionSchemeFor(reduceMotion: Boolean): MotionScheme =
+    if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive()

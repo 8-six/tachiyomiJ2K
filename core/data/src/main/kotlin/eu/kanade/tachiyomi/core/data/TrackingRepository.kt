@@ -23,6 +23,16 @@ class TrackingRepository(
             }
         }
 
+    /** The tracker entries of the library's works: media ids by tracker id. */
+    suspend fun libraryMediaIds(): Map<Int, Set<Long>> =
+        withContext(ioDispatcher) {
+            queries
+                .favoriteTracking()
+                .executeAsList()
+                .groupBy(keySelector = { row -> row.sync_id.toInt() }, valueTransform = { row -> row.media_id })
+                .mapValues { (_, ids) -> ids.toSet() }
+        }
+
     suspend fun getTrack(
         key: WorkKey,
         syncId: Int,

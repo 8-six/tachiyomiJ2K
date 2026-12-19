@@ -189,7 +189,9 @@ WHERE EXISTS (SELECT 1 FROM work WHERE favorite = 1)
    OR EXISTS (SELECT 1 FROM category)
    OR EXISTS (SELECT 1 FROM work_genre)
    OR EXISTS (SELECT 1 FROM history)
-   OR EXISTS (SELECT 1 FROM tracking);
+   OR EXISTS (SELECT 1 FROM tracking)
+   OR EXISTS (SELECT 1 FROM work_custom_info)
+   OR EXISTS (SELECT 1 FROM work_custom_genre);
 
 favoriteChapters:
 SELECT chapter.* FROM chapter
@@ -228,7 +230,8 @@ favoriteDisplayMetadata:
 SELECT work.id AS work_id,
        work_category.category_id AS category_id,
        work_category.position AS position,
-       CASE WHEN work_custom_info.cover IS NULL THEN 0 ELSE 1 END AS has_cover
+       CASE WHEN work_custom_info.cover IS NULL THEN 0 ELSE 1 END AS has_cover,
+       COALESCE(length(work_custom_info.cover), 0) AS cover_size
 FROM work
 LEFT JOIN work_category ON work_category.work_id = work.id
 LEFT JOIN category ON category.id = work_category.category_id
@@ -266,6 +269,31 @@ insertWorkCustomInfo:
 INSERT OR REPLACE INTO work_custom_info(
     work_id, title, artist, author, description, status, genres_overridden, cover
 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+customCoverByWorkKey:
+SELECT work_custom_info.cover FROM work_custom_info
+JOIN work ON work.id = work_custom_info.work_id
+WHERE work.source_id = ? AND work.path = ?;
+
+deleteWorkCustomInfo:
+DELETE FROM work_custom_info WHERE work_id = ?;
+
+updateWorkCustomStatusGenres:
+UPDATE work_custom_info SET status = ?, genres_overridden = ? WHERE work_id = ?;
+
+favoriteCustomInfo:
+SELECT work_custom_info.work_id, work_custom_info.title, work_custom_info.artist,
+       work_custom_info.author, work_custom_info.description, work_custom_info.status,
+       work_custom_info.genres_overridden
+FROM work_custom_info
+JOIN work ON work.id = work_custom_info.work_id
+WHERE work.favorite = 1;
+
+favoriteCustomGenres:
+SELECT work_custom_genre.* FROM work_custom_genre
+JOIN work ON work.id = work_custom_genre.work_id
+WHERE work.favorite = 1
+ORDER BY work_custom_genre.work_id, work_custom_genre.position;
 
 deleteWorkCustomGenres:
 DELETE FROM work_custom_genre WHERE work_id = ?;
@@ -378,17 +406,36 @@ WHERE work_id = ? AND path = ?;
 saveProgress:
 UPDATE chapter SET position = ?, read = ? WHERE work_id = ? AND path = ?;
 
+-- A novel's remaining percent, written with its character offset as J2K's NovelProgress does.
+savePagesLeft:
+UPDATE chapter SET pages_left = ? WHERE work_id = ? AND path = ?;
+
+-- Marks every chapter of a work read or unread at once; unread chapters start again at the first page.
+setWorkChaptersRead:
+UPDATE chapter
+SET read = :read, position = CASE WHEN :read THEN position ELSE 0 END
+WHERE work_id = :work_id AND read != :read;
+
 favoriteWorks:
 SELECT * FROM work WHERE favorite = 1 ORDER BY title COLLATE NOCASE, id;
 
 renameCategory:
-UPDATE category SET name = ? WHERE id = ?;
+UPDATE category SET name = ?, date_modified = ? WHERE id = ?;
 
 updateCategoryOrder:
 UPDATE category SET sort_order = ? WHERE id = ?;
 
 deleteCategory:
 DELETE FROM category WHERE id = ?;
+
+categoryMembers:
+SELECT work_id, position FROM work_category WHERE category_id = ?;
+
+restoreCategoryRow:
+INSERT OR IGNORE INTO category(
+    id, name, kind, sort_order, flags, manga_sort, parent_name,
+    tracker_status, update_interval, update_last_run, date_added, date_modified
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 deleteCategoryMemberships:
 DELETE FROM work_category WHERE category_id = ?;
@@ -404,6 +451,9 @@ SELECT COUNT(*) FROM work_category WHERE work_id = ? AND category_id = ?;
 
 updateWorkFavorite:
 UPDATE work SET favorite = ? WHERE id = ?;
+
+updateWorkDateAdded:
+UPDATE work SET date_added = ? WHERE id = ?;
 
 insertWorkRecord:
 INSERT INTO work(
@@ -426,6 +476,43 @@ WHERE id = ?;
 
 updateWorkContentTypeLocked:
 UPDATE work SET content_type_locked = ? WHERE id = ?;
+
+-- Works of one source stored with a kind the user did not lock, for repairs that recheck the kind.
+unlockedWorksOfSourceKind:
+SELECT source_id, path FROM work WHERE source_id = ? AND kind = ? AND content_type_locked = 0 ORDER BY path;
+
+-- The kind the user locked with J2K's "Read as", or nothing when the work is missing or not locked.
+lockedWorkKind:
+SELECT kind FROM work WHERE source_id = ? AND path = ? AND content_type_locked = 1;
+
+updateWorkKind:
+UPDATE work SET kind = ? WHERE id = ?;
+
+updateWorkChapterFlags:
+UPDATE work SET chapter_flags = ? WHERE id = ?;
+
+updateWorkViewerFlags:
+UPDATE work SET viewer_flags = ? WHERE id = ?;
+
+updateWorkScanlators:
+UPDATE work SET filtered_scanlators = ?, scanlator_priority = ?, smart_merge_mode = ? WHERE id = ?;
+
+-- A library update writes only what the source reports; the user's flags and custom info stay.
+updateWorkFromSource:
+UPDATE work SET
+    title = ?, artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?, initialized = 1
+WHERE id = ?;
+
+-- Refresh library covers: only the cover follows the source; a blank source cover keeps the stored one.
+updateWorkThumbnail:
+UPDATE work SET thumbnail_url = :thumbnail_url WHERE source_id = :source_id AND path = :path;
+
+-- A work seen while browsing a source keeps the source's current title and cover until it joins the library.
+updateBrowsedWork:
+UPDATE work SET title = :title, thumbnail_url = coalesce(:thumbnail_url, thumbnail_url) WHERE id = :id AND favorite = 0;
+
+updateWorkLastUpdate:
+UPDATE work SET last_update = ? WHERE id = ?;
 
 updateRestoredWork:
 UPDATE work SET
@@ -470,8 +557,20 @@ UPDATE chapter SET
     date_upload = ?, pages_left = ?, chapter_number = ?, memo = ?
 WHERE work_id = ? AND path = ?;
 
+-- Reading state (read, bookmark, pages left, blacklist, memo) belongs to the user and stays.
+updateChapterFromSource:
+UPDATE chapter SET
+    title = ?, scanlator = ?, chapter_number = ?, date_upload = ?, source_order = ?
+WHERE work_id = ? AND path = ?;
+
 setChapterBookmark:
 UPDATE chapter SET bookmarked = ?, bookmark_color = ? WHERE work_id = ? AND path = ?;
+
+-- Unread chapters start again at the first page, as J2K's "Mark as unread" does.
+setChapterRead:
+UPDATE chapter
+SET read = :read, position = CASE WHEN :read THEN position ELSE 0 END
+WHERE work_id = :work_id AND path = :path AND read != :read;
 
 deleteChapter:
 DELETE FROM chapter WHERE work_id = ? AND path = ?;
@@ -501,6 +600,102 @@ JOIN work ON work.id = history.work_id
 LEFT JOIN chapter ON chapter.work_id = history.work_id AND chapter.path = history.chapter_path
 ORDER BY history.last_read DESC, work.id, history.chapter_path
 LIMIT :limit;
+
+recentsHistory:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    history.chapter_path AS chapter_path,
+    history.last_read AS last_read,
+    history.read_duration AS read_duration,
+    chapter.title AS chapter_title,
+    chapter.chapter_number AS chapter_number,
+    chapter.source_order AS source_order,
+    chapter.read AS chapter_read,
+    chapter.bookmarked AS bookmarked,
+    chapter.scanlator AS scanlator,
+    chapter.date_fetch AS date_fetch,
+    chapter.date_upload AS date_upload,
+    chapter.pages_left AS pages_left
+FROM history
+JOIN work ON work.id = history.work_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+LEFT JOIN chapter ON chapter.work_id = history.work_id AND chapter.path = history.chapter_path
+WHERE history.last_read > 0
+ORDER BY history.last_read DESC, work.id, history.chapter_path
+LIMIT :limit;
+
+recentsUpdates:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    chapter.path AS chapter_path,
+    chapter.title AS chapter_title,
+    chapter.chapter_number AS chapter_number,
+    chapter.source_order AS source_order,
+    chapter.read AS chapter_read,
+    chapter.bookmarked AS bookmarked,
+    chapter.scanlator AS scanlator,
+    chapter.date_fetch AS date_fetch,
+    chapter.date_upload AS date_upload,
+    chapter.pages_left AS pages_left
+FROM chapter
+JOIN work ON work.id = chapter.work_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1 AND chapter.date_fetch > 0 AND chapter.date_fetch > work.date_added
+    AND chapter.blacklisted = 0
+ORDER BY chapter.date_fetch DESC, chapter.date_upload DESC, work.id, chapter.source_order
+LIMIT :limit;
+
+recentsAdded:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    work.date_added AS date_added
+FROM work
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1 AND work.date_added > 0
+ORDER BY work.date_added DESC, work.id
+LIMIT :limit;
+
+nextUnreadChapters:
+SELECT
+    chapter.work_id AS work_id,
+    chapter.path AS chapter_path,
+    chapter.title AS chapter_title,
+    chapter.chapter_number AS chapter_number,
+    chapter.source_order AS source_order,
+    chapter.read AS chapter_read,
+    chapter.bookmarked AS bookmarked,
+    chapter.scanlator AS scanlator,
+    chapter.date_fetch AS date_fetch,
+    chapter.date_upload AS date_upload,
+    chapter.pages_left AS pages_left
+FROM chapter
+WHERE chapter.work_id IN :workIds AND chapter.read = 0 AND chapter.blacklisted = 0
+    AND chapter.source_order = (
+        SELECT MAX(next.source_order) FROM chapter AS next
+        WHERE next.work_id = chapter.work_id AND next.read = 0 AND next.blacklisted = 0
+    )
+ORDER BY chapter.work_id, chapter.path;
+
+deleteWorkHistory:
+DELETE FROM history WHERE work_id = ?;
 
 updateTracking:
 UPDATE tracking SET
@@ -545,6 +740,18 @@ DELETE FROM merged_member WHERE merge_id = ? AND work_id = ?;
 
 deleteMergedMembersForMerge:
 DELETE FROM merged_member WHERE merge_id = ?;
+
+mergeCountOfMember:
+SELECT COUNT(*) FROM merged_member WHERE work_id = ?;
+
+updateMergedMemberInfo:
+UPDATE merged_member SET is_info = ? WHERE merge_id = ? AND work_id = ?;
+
+deleteChaptersOfWork:
+DELETE FROM chapter WHERE work_id = ?;
+
+deleteWorkById:
+DELETE FROM work WHERE id = ?;
 
 highlightsByWork:
 SELECT highlight.*
@@ -653,3 +860,64 @@ SELECT
     (SELECT COUNT(DISTINCT work_id) FROM tracking) AS tracked_works,
     (SELECT COUNT(*) FROM highlight) AS highlights,
     (SELECT COUNT(DISTINCT merge_id) FROM merged_member) AS merged_works;
+
+libraryStatistics:
+SELECT
+    (SELECT COUNT(*) FROM work WHERE favorite = 1) AS works,
+    (SELECT COUNT(*) FROM work WHERE favorite = 1 AND source_id = 0) AS local_works,
+    (SELECT COUNT(*) FROM chapter JOIN work ON work.id = chapter.work_id WHERE work.favorite = 1) AS chapters,
+    (
+        SELECT COUNT(*) FROM chapter JOIN work ON work.id = chapter.work_id
+        WHERE work.favorite = 1 AND chapter.read = 1
+    ) AS read_chapters,
+    (
+        SELECT COUNT(DISTINCT tracking.work_id) FROM tracking JOIN work ON work.id = tracking.work_id
+        WHERE work.favorite = 1
+    ) AS tracked_works,
+    (SELECT COUNT(DISTINCT source_id) FROM work WHERE favorite = 1) AS sources,
+    (SELECT COALESCE(SUM(read_duration), 0) FROM history) AS read_duration;
+
+libraryStatusCounts:
+SELECT status, COUNT(*) AS works FROM work WHERE favorite = 1 GROUP BY status ORDER BY works DESC, status;
+
+libraryKindCounts:
+SELECT kind, COUNT(*) AS works FROM work WHERE favorite = 1 GROUP BY kind ORDER BY works DESC, kind;
+
+librarySourceCounts:
+SELECT source_id, COUNT(*) AS works FROM work WHERE favorite = 1 GROUP BY source_id ORDER BY works DESC, source_id;
+
+libraryTrackerCounts:
+SELECT
+    tracking.sync_id,
+    COUNT(*) AS works,
+    COALESCE(SUM(CASE WHEN tracking.score > 0 THEN tracking.score ELSE 0 END), 0) AS score_sum,
+    COUNT(CASE WHEN tracking.score > 0 THEN 1 END) AS scored
+FROM tracking JOIN work ON work.id = tracking.work_id
+WHERE work.favorite = 1
+GROUP BY tracking.sync_id
+ORDER BY works DESC, tracking.sync_id;
+
+historyReadSince:
+SELECT last_read, read_duration FROM history WHERE last_read >= :since ORDER BY last_read;
+
+favoriteChapterCounts:
+SELECT chapter.work_id, COUNT(*) AS chapters, COUNT(CASE WHEN chapter.read = 1 THEN 1 END) AS read_chapters
+FROM chapter
+JOIN work ON work.id = chapter.work_id
+WHERE work.favorite = 1
+GROUP BY chapter.work_id;
+
+historyReadBetween:
+SELECT
+    work.id,
+    work.source_id,
+    work.path,
+    COALESCE(work_custom_info.title, work.title) AS title,
+    COALESCE(SUM(history.read_duration), 0) AS read_duration,
+    COUNT(*) AS chapters
+FROM history
+JOIN work ON work.id = history.work_id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE history.last_read >= :start AND history.last_read < :end
+GROUP BY work.id
+ORDER BY read_duration DESC, work.id;

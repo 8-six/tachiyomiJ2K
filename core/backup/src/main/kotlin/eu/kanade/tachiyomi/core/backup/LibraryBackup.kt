@@ -4,6 +4,7 @@ package eu.kanade.tachiyomi.core.backup
 
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.LibraryRestoreOptions
+import eu.kanade.tachiyomi.core.data.RestoreProgressListener
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
@@ -51,11 +52,37 @@ class LibraryBackup(
         flags: Int = BackupConst.RESTORE_ALL,
     ): Result<Int> = restoreWithReport(input, flags).map { it.restoredWorks }
 
+    /** Reads the backup at [input] without restoring it, for the check J2K runs before its restore dialog. */
+    @Suppress("TooGenericExceptionCaught") // Boundary maps any decoding failure to Result.failure.
+    suspend fun inspect(input: InputStream): Result<BackupContents> =
+        withContext(ioDispatcher) {
+            try {
+                val payload = LegacyBrokenFieldRemapper.remap(readPayload(input))
+                val backup = ProtoBuf.decodeFromByteArray(LegacyBackup.serializer(), payload)
+                // Old backups keep some sources in the broken list; the current list wins for a source in both.
+                val names =
+                    backup.brokenSources.associate { source -> source.sourceId to source.name } +
+                        backup.sources.associate { source -> source.sourceId to source.name }
+
+                val sources = backup.entries.associate { entry -> entry.source to names[entry.source].orEmpty() }
+                val trackers =
+                    backup.entries.flatMapTo(mutableSetOf()) { entry -> entry.tracking.map { track -> track.syncId } }
+
+                Result
+                    .success(BackupContents(workCount = backup.entries.size, sources = sources, trackerIds = trackers))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }
+
     // Boundary rolls back preferences and rethrows cancellation; maps other failures to Result.failure.
     @Suppress("TooGenericExceptionCaught", "SuspendFunSwallowedCancellation")
     suspend fun restoreWithReport(
         input: InputStream,
         flags: Int = BackupConst.RESTORE_ALL,
+        progress: RestoreProgressListener? = null,
     ): Result<BackupRestoreReport> =
         withContext(ioDispatcher) {
             try {
@@ -71,6 +98,7 @@ class LibraryBackup(
                                 isRestoreLibrary = flags has BackupConst.RESTORE_LIBRARY,
                                 isRestoreCategories = flags has BackupConst.RESTORE_CATEGORY,
                             ),
+                            progress,
                         )
                     } catch (error: CancellationException) {
                         rollbackPreferences(restore = preferenceRestore, cause = error)

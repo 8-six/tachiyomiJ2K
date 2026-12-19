@@ -15,15 +15,26 @@ import eu.kanade.tachiyomi.core.download.FileDownloadStorage
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.data.backup.BackupWorkerFactory
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.download.DownloadNotifier
 import eu.kanade.tachiyomi.data.download.DownloadWorker
 import eu.kanade.tachiyomi.data.download.DownloadWorkerFactory
+import eu.kanade.tachiyomi.data.library.update.FakeLibraryUpdateDownloads
+import eu.kanade.tachiyomi.data.library.update.FakeLibraryUpdateEngine
+import eu.kanade.tachiyomi.data.library.update.FakeLibraryUpdateNotifier
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunState
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateRunner
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorker
+import eu.kanade.tachiyomi.data.library.update.LibraryUpdateWorkerFactory
+import eu.kanade.tachiyomi.data.track.DelayedTrackingUpdateWorkerFactory
+import eu.kanade.tachiyomi.data.updater.AppUpdateWorkerFactory
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateInput
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateSource
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorker
 import eu.kanade.tachiyomi.extension.update.ExtensionUpdateWorkerFactory
+import eu.kanade.tachiyomi.ui.updater.appUpdateCheck
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -47,8 +58,23 @@ class AppWorkerFactoryTest {
         )
 
     @Test
-    fun `composite factory dispatches both download and extension workers`() {
-        val factory = AppWorkerFactory(extensionUpdateFactory = extensionFactory(), downloadFactory = downloadFactory())
+    fun `composite factory dispatches the download, extension and library update workers`() {
+        val factory =
+            AppWorkerFactory(
+                extensionUpdateFactory = extensionFactory(),
+                downloadFactory = downloadFactory(),
+                libraryUpdateFactory = libraryUpdateFactory(),
+                // Lazy, so building the other workers never builds the tracker sync.
+                trackingUpdateFactory = DelayedTrackingUpdateWorkerFactory(lazy { error("unused") }),
+                backupFactory = BackupWorkerFactory(preferences = preferences, backup = lazy { error("unused") }),
+                appUpdateFactory =
+                    AppUpdateWorkerFactory(
+                        check = appUpdateCheck(),
+                        downloader = lazy { error("unused") },
+                        scheduler = lazy { error("unused") },
+                        preferences = preferences,
+                    ),
+            )
 
         val downloadWorker =
             TestListenableWorkerBuilder<DownloadWorker>(application)
@@ -58,9 +84,36 @@ class AppWorkerFactoryTest {
             TestListenableWorkerBuilder<ExtensionUpdateWorker>(application)
                 .setWorkerFactory(factory)
                 .build()
+        val libraryUpdateWorker =
+            TestListenableWorkerBuilder<LibraryUpdateWorker>(application)
+                .setWorkerFactory(factory)
+                .build()
 
         assertEquals(DownloadWorker::class.java, downloadWorker.javaClass)
         assertEquals(ExtensionUpdateWorker::class.java, extensionWorker.javaClass)
+        assertEquals(LibraryUpdateWorker::class.java, libraryUpdateWorker.javaClass)
+    }
+
+    private fun libraryUpdateFactory(): LibraryUpdateWorkerFactory {
+        val runState = LibraryUpdateRunState()
+        val notifier = FakeLibraryUpdateNotifier(application)
+
+        return LibraryUpdateWorkerFactory(
+            runner =
+                lazy {
+                    LibraryUpdateRunner(
+                        engine = FakeLibraryUpdateEngine(),
+                        preferences = preferences,
+                        notifier = notifier,
+                        downloads = FakeLibraryUpdateDownloads(),
+                        runState = runState,
+                        networkStatus = DownloadNetworkStatus { true },
+                        widgets = {},
+                    )
+                },
+            runState = runState,
+            notifier = notifier,
+        )
     }
 
     private fun downloadFactory(): DownloadWorkerFactory =
@@ -108,6 +161,7 @@ class AppWorkerFactoryTest {
                 object : ExtensionUpdateSettings {
                     override val isUpdateCheckEnabled: Boolean = false
                 },
+            autoInstaller = { emptySet() },
         )
 
     private class MemoryQueuePersistence : DownloadQueuePersistence {

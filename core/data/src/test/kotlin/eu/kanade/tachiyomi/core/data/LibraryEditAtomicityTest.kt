@@ -33,7 +33,7 @@ class LibraryEditAtomicityTest {
                         queries.attachCategory(workId = workId, categoryId = categoryId)
                     },
                     operation = { editor ->
-                        editor.removeCategory(CategoryKey(kind = MediaKind.MANGA, name = "A"))
+                        editor.removeCategory(CategoryKey(kind = MediaKind.MANGA, name = "A")) != null
                     },
                 )
 

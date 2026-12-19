@@ -1,0 +1,16 @@
+{
+  "id": 98765,
+  "user_id": 123456,
+  "target_id": 2,
+  "target_type": "Manga",
+  "score": 9,
+  "status": "completed",
+  "rewatches": 0,
+  "episodes": 0,
+  "volumes": 41,
+  "chapters": 374,
+  "text": null,
+  "text_html": "",
+  "created_at": "2025-01-10T12:00:00.000+03:00",
+  "updated_at": "2025-12-16T12:00:00.000+03:00"
+}

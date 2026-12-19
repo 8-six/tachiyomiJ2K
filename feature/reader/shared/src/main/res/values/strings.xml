@@ -11,6 +11,29 @@
     <string name="reader_error_content_page_missing">The source did not return this page. Reload the chapter and try again.</string>
     <string name="reader_error_content_unreadable">The chapter content is damaged or uses an unsupported format.</string>
     <string name="reader_error_content_empty">This chapter has no readable content.</string>
-    <string name="reader_error_content_network">Could not load this chapter. Check the connection and try again.</string>
+    <string name="reader_error_content_network">Could not connect to the site. Check the internet connection and try again.</string>
     <string name="reader_error_content_too_large">This chapter is too large for the reader to load.</string>
+    <string name="reader_error_content_source_error">The source could not load this chapter. Try again later, or update the extension.</string>
+    <string name="reader_error_content_rate_limited">The site is limiting requests. Wait a moment and try again.</string>
+    <string name="reader_error_content_timeout">The site took too long to answer. Try again.</string>
+    <string name="reader_retry">Retry</string>
+    <string name="reader_error_content_cloudflare">The site asks for a Cloudflare check. Open it in WebView to pass it.</string>
+    <string name="reader_error_content_login_required">The site asks you to log in. Open it in WebView to log in.</string>
+    <string name="reader_open_in_webview">Open in WebView</string>
+    <!-- %1$s: one of the reader_color_lut_problem_* reasons. -->
+    <string name="reader_color_lut_invalid">Not a usable .cube LUT: %1$s</string>
+    <string name="reader_color_lut_problem_not_3d">it is not a 3D LUT. Choose a .cube file with LUT_3D_SIZE</string>
+    <string name="reader_color_lut_problem_size">its LUT_3D_SIZE must be from 2 to 64</string>
+    <string name="reader_color_lut_problem_header">a DOMAIN or input range line is invalid</string>
+    <string name="reader_color_lut_problem_entry">a table line is not three numbers</string>
+    <string name="reader_color_lut_problem_count">the table does not have LUT_3D_SIZE³ lines</string>
+    <string name="reader_color_lut_problem_too_large">the file is larger than 16 MB</string>
+    <string name="reader_color_lut_problem_unreadable">the file could not be read. Choose it again</string>
+
+    <string name="reader_rotation">Rotation</string>
+    <string name="reader_rotation_free">Free</string>
+    <string name="reader_rotation_portrait">Portrait</string>
+    <string name="reader_rotation_landscape">Landscape</string>
+    <string name="reader_rotation_locked_portrait">Locked portrait</string>
+    <string name="reader_rotation_locked_landscape">Locked landscape</string>
 </resources>

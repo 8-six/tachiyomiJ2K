@@ -265,6 +265,7 @@ fun j2kParityEntries(expectedThemeDefault: String): List<ParityEntry> =
         ParityEntry("browse_search_history", ParityType.STRING, "[]") { it.browseSearchHistory() },
         // J2K stores JSON; absent default is the empty list represented as "[]".
         ParityEntry("saved_searches", ParityType.STRING, "[]") { it.savedSearches() },
+        ParityEntry("local_source_folders", ParityType.STRING, "") { it.localSourceFolders() },
         ParityEntry("migration_source_order", ParityType.INT, 0) { it.migrationSourceOrder() },
         ParityEntry("collapsed_categories", ParityType.STRING_SET, emptySet<String>()) { it.collapsedCategories() },
         ParityEntry(
@@ -378,14 +379,11 @@ fun j2kParityEntries(expectedThemeDefault: String): List<ParityEntry> =
         ParityEntry("use_large_toolbar", ParityType.BOOLEAN, true) { it.useLargeToolbar() },
         ParityEntry("doh_provider", ParityType.INT, -1) { it.dohProvider() },
         ParityEntry("default_user_agent", ParityType.STRING, J2K_DEFAULT_USER_AGENT) { it.defaultUserAgent() },
-        ParityEntry("flaresolverr_enabled", ParityType.BOOLEAN, false) { it.flareSolverrEnabled() },
-        ParityEntry("flaresolverr_url", ParityType.STRING, "http://localhost:8191") { it.flareSolverrUrl() },
-        ParityEntry("flaresolverr_timeout", ParityType.INT, 60) { it.flareSolverrTimeout() },
         ParityEntry("source_categories", ParityType.STRING, "{}") { it.sourceCategories() },
         ParityEntry("global_search_source_category", ParityType.STRING, "") { it.globalSearchSourceCategory() },
         ParityEntry("browse_source_category", ParityType.STRING, "") { it.browseSourceCategory() },
         ParityEntry("manga_suggestions", ParityType.INT, 1) { it.mangaSuggestions() },
-        ParityEntry("ui_density", ParityType.INT, 0) { it.uiDensity() },
+        ParityEntry("ui_density", ParityType.INT, 1) { it.uiDensity() },
         ParityEntry("ui_corner_style", ParityType.INT, 0) { it.cornerStyle() },
         ParityEntry("ui_color_contrast", ParityType.INT, 0) { it.colorContrast() },
         ParityEntry("ui_app_font", ParityType.INT, 0) { it.appFont() },

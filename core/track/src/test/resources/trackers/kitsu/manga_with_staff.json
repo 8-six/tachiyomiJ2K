@@ -1,0 +1,147 @@
+{
+  "data": {
+    "id": "176",
+    "type": "manga",
+    "attributes": {
+      "synopsis": "Guts, a former mercenary now known as the \"Black Swordsman,\" is out for revenge.<br><br>[i]After a tumultuous childhood[/i], he finally finds someone he respects.",
+      "titles": {
+        "en": "Berserk",
+        "en_jp": "Berserk",
+        "ja_jp": "ベルセルク"
+      },
+      "canonicalTitle": "Berserk",
+      "abbreviatedTitles": [
+        "Berserk: The Prototype",
+        "berserk"
+      ],
+      "subtype": "manga",
+      "status": "current",
+      "posterImage": {
+        "large": "https://media.kitsu.app/manga/176/poster_image/large-0d1b7b0b2a.jpeg",
+        "original": null
+      }
+    },
+    "relationships": {
+      "mangaStaff": {
+        "data": [
+          {
+            "type": "mangaStaff",
+            "id": "301"
+          },
+          {
+            "type": "mangaStaff",
+            "id": "302"
+          },
+          {
+            "type": "mangaStaff",
+            "id": "303"
+          }
+        ]
+      }
+    }
+  },
+  "included": [
+    {
+      "id": "1001",
+      "type": "people",
+      "attributes": {
+        "name": "Kentarou Miura"
+      }
+    },
+    {
+      "id": "1002",
+      "type": "people",
+      "attributes": {
+        "name": "Studio Gaga"
+      }
+    },
+    {
+      "id": "1003",
+      "type": "people",
+      "attributes": {
+        "name": "Kouji Mori"
+      }
+    },
+    {
+      "id": "301",
+      "type": "mangaStaff",
+      "attributes": {
+        "role": "Story & Art"
+      },
+      "relationships": {
+        "person": {
+          "data": {
+            "type": "people",
+            "id": "1001"
+          }
+        }
+      }
+    },
+    {
+      "id": "302",
+      "type": "mangaStaff",
+      "attributes": {
+        "role": "Art"
+      },
+      "relationships": {
+        "person": {
+          "data": {
+            "type": "people",
+            "id": "1002"
+          }
+        }
+      }
+    },
+    {
+      "id": "303",
+      "type": "mangaStaff",
+      "attributes": {
+        "role": "Story"
+      },
+      "relationships": {
+        "person": {
+          "data": {
+            "type": "people",
+            "id": "1003"
+          }
+        }
+      }
+    },
+    {
+      "id": "304",
+      "type": "mangaStaff",
+      "attributes": {
+        "role": "Art"
+      },
+      "relationships": {
+        "person": {
+          "data": {
+            "type": "people",
+            "id": "9999"
+          }
+        }
+      }
+    },
+    {
+      "id": "40",
+      "type": "categories",
+      "attributes": {
+        "title": "Action"
+      }
+    },
+    {
+      "id": "41",
+      "type": "categories",
+      "attributes": {
+        "title": "Dark Fantasy"
+      }
+    },
+    {
+      "id": "42",
+      "type": "categories",
+      "attributes": {
+        "title": "action"
+      }
+    }
+  ]
+}

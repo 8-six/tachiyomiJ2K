@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="appwidget_secondary_container">@android:color/system_accent2_100</color>
+    <color name="appwidget_on_secondary_container">@android:color/system_accent2_900</color>
+    <color name="appwidget_surface_variant">@android:color/system_neutral2_100</color>
+</resources>

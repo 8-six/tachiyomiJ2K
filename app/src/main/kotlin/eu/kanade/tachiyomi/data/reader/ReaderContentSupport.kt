@@ -6,7 +6,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentFailure
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CancellationException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.ByteArrayInputStream
@@ -41,7 +43,7 @@ internal fun htmlParagraphs(bytes: ByteArray): List<String> =
 
 internal fun htmlParagraphs(html: String): List<String> = htmlParagraphs(Jsoup.parse(html))
 
-private fun htmlParagraphs(document: Document): List<String> {
+internal fun htmlParagraphs(document: Document): List<String> {
     val blocks =
         document
             .body()
@@ -53,3 +55,27 @@ private fun htmlParagraphs(document: Document): List<String> {
 }
 
 private const val BLOCK_SELECTOR = "h1, h2, h3, h4, h5, h6, p, li, blockquote, pre"
+
+/**
+ * The web address relative links and images of a chapter resolve against: the source's chapter URL, else the chapter
+ * path on the source's base URL. Null when the source has no web address, so relative images are left out.
+ */
+internal fun chapterBaseUrl(
+    source: Any,
+    chapterPath: String,
+): String? {
+    val absolute = chapterPath.toHttpUrlOrNull()?.toString()
+    val http = source as? HttpSource
+    val sourceUrl =
+        http?.let { site ->
+            runCatching { site.getChapterUrl(readerChapter(chapterPath)) }
+                .getOrNull()
+                ?.takeIf { url -> url.toHttpUrlOrNull() != null }
+                ?: site.baseUrl
+                    .toHttpUrlOrNull()
+                    ?.resolve(chapterPath)
+                    ?.toString()
+        }
+
+    return absolute ?: sourceUrl
+}

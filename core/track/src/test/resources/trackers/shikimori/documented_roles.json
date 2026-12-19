@@ -1,0 +1,20 @@
+[
+  {
+    "roles": [
+      "Story & Art"
+    ],
+    "roles_russian": [],
+    "person": {
+      "id": 1,
+      "name": "Kentaro Miura"
+    }
+  },
+  {
+    "roles": [],
+    "person": null,
+    "character": {
+      "id": 5,
+      "name": "Guts"
+    }
+  }
+]

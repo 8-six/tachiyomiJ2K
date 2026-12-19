@@ -1,0 +1,53 @@
+package eu.kanade.tachiyomi.feature.settings.components
+
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.state.WorkerAction
+import eu.kanade.tachiyomi.feature.settings.state.WorkerActionType
+import eu.kanade.tachiyomi.feature.settings.state.WorkerInfoEvent
+import android.R as AndroidR
+
+const val WORKER_ACTION_CONFIRM_TAG = "worker_action_confirm"
+
+/** Asks before a job runs outside its schedule or a work is cancelled. */
+@Composable
+internal fun WorkerActionDialog(
+    action: WorkerAction,
+    onEvent: (WorkerInfoEvent) -> Unit,
+) {
+    val name = stringResource(action.worker.kind.labelRes)
+    val (messageRes, confirmRes) =
+        when (action.type) {
+            WorkerActionType.RUN -> R.string.worker_run_confirm to R.string.worker_run
+            WorkerActionType.CANCEL -> R.string.worker_cancel_confirm to R.string.worker_cancel
+        }
+
+    AlertDialog(
+        onDismissRequest = { onEvent(WorkerInfoEvent.ActionDismissed) },
+        text = { Text(text = stringResource(messageRes, name)) },
+        confirmButton = {
+            TextButton(
+                onClick = { onEvent(WorkerInfoEvent.ActionConfirmed) },
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(WORKER_ACTION_CONFIRM_TAG),
+            ) {
+                Text(text = stringResource(confirmRes))
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = { onEvent(WorkerInfoEvent.ActionDismissed) },
+                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
+            ) {
+                Text(text = stringResource(AndroidR.string.cancel))
+            }
+        },
+    )
+}

@@ -101,6 +101,26 @@ class ChapterRepository(
             }
         }
 
+    /** Marks the chapters of [paths] read or unread; unread ones restart at page one. Returns how many changed. */
+    suspend fun setChaptersRead(
+        key: WorkKey,
+        paths: Collection<String>,
+        isRead: Boolean,
+    ): Int =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+                if (work == null) {
+                    0
+                } else {
+                    paths.distinct().sumOf { path ->
+                        queries.setChapterRead(read = isRead, work_id = work.id, path = path).value.toInt()
+                    }
+                }
+            }
+        }
+
     suspend fun deleteChapter(
         key: WorkKey,
         chapterPath: String,

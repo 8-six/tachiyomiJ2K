@@ -266,5 +266,46 @@ class ReadingSessionTest {
         assertEquals(false, returned.currentChapter.isRead)
     }
 
+    @ParameterizedTest
+    @EnumSource(MediaKind::class)
+    fun `skipping duplicates jumps over another release of the current chapter number`(kind: MediaKind) {
+        val current = sessionChapter(path = "/a", kind = kind, sourceOrder = 3L).copy(chapterNumber = 5.0)
+        val duplicate = sessionChapter(path = "/b", kind = kind, sourceOrder = 2L).copy(chapterNumber = 5.0)
+        val next = sessionChapter(path = "/c", kind = kind, sourceOrder = 1L).copy(chapterNumber = 6.0)
+        val session =
+            opened(
+                openReadingSession(
+                    kind = kind,
+                    chapters = listOf(current, duplicate, next),
+                    currentChapterPath = "/a",
+                    isDuplicateSkipped = true,
+                ),
+            )
+
+        assertEquals(listOf(current, next), session.visibleChapters)
+        assertEquals(next, session.nextChapter)
+    }
+
+    @ParameterizedTest
+    @EnumSource(MediaKind::class)
+    fun `duplicates stay when the setting is off or the chapter has no number`(kind: MediaKind) {
+        val current = sessionChapter(path = "/a", kind = kind, sourceOrder = 2L).copy(chapterNumber = -1.0)
+        val other = sessionChapter(path = "/b", kind = kind, sourceOrder = 1L).copy(chapterNumber = -1.0)
+        val chapters = listOf(current, other)
+        val skipping =
+            opened(
+                openReadingSession(
+                    kind = kind,
+                    chapters = chapters,
+                    currentChapterPath = "/a",
+                    isDuplicateSkipped = true,
+                ),
+            )
+        val off = opened(openReadingSession(kind = kind, chapters = chapters, currentChapterPath = "/a"))
+
+        assertEquals(listOf(current, other), skipping.visibleChapters)
+        assertEquals(listOf(current, other), off.visibleChapters)
+    }
+
     private fun opened(result: ReadingSessionResult): ReadingSession = (result as ReadingSessionResult.Ready).session
 }

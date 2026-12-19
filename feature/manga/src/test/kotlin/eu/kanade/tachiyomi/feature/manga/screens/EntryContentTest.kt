@@ -2,14 +2,22 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
+import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +38,8 @@ class EntryContentTest {
             isLoading = false,
             title = "Blue Period",
             kind = MediaKind.MANGA,
+            isFavorite = true,
+            readingTarget = EntryReadingTarget(chapterPath = "/2", number = "2", isResume = true),
             chapters =
                 listOf(
                     EntryChapterRow(path = "/3", title = "Chapter 3", isRead = false, position = 0),
@@ -51,7 +61,7 @@ class EntryContentTest {
     fun clickingAChapterReportsItsPath() {
         val clicked = mutableListOf<String>()
 
-        show(loaded, onChapterClick = { clicked += it })
+        show(loaded, actions = EntryActions(onChapterClick = { clicked += it }))
         composeRule.onNodeWithText("Chapter 2").performClick()
 
         assertEquals(listOf("/2"), clicked)
@@ -61,10 +71,55 @@ class EntryContentTest {
     fun migrateActionReportsClick() {
         var clicks = 0
 
-        show(loaded, onMigrate = { clicks += 1 })
+        show(loaded, actions = EntryActions(onMigrate = { clicks += 1 }))
+        composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Migrate").performClick()
 
         assertEquals(1, clicks)
+    }
+
+    @Test
+    fun topBarAndChapterMenuSendTheirEvents() {
+        val work = mutableListOf<EntryWorkEvent>()
+        val chapters = mutableListOf<EntryChapterEvent>()
+
+        show(loaded, actions = EntryActions(onWorkEvent = { work += it }, onChapterEvent = { chapters += it }))
+        composeRule.onNodeWithText("In library").performClick()
+        composeRule.onNodeWithText("Remove from library").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Refresh").performClick()
+        composeRule.onAllNodesWithContentDescription("Chapter options")[0].performClick()
+        composeRule.onNodeWithText("Mark previous as read").performClick()
+
+        assertEquals(listOf(EntryWorkEvent.FavoriteToggled, EntryWorkEvent.Refreshed), work)
+        assertEquals(listOf(EntryChapterEvent.PreviousMarked(path = "/3", isRead = true)), chapters)
+    }
+
+    @Test
+    fun readButtonOpensTheTargetChapter() {
+        val clicked = mutableListOf<String>()
+
+        show(loaded, actions = EntryActions(onChapterClick = { clicked += it }))
+        composeRule.onNodeWithText("Continue: chapter 2", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag(ENTRY_READ_BUTTON_TAG).performClick()
+
+        assertEquals(listOf("/2"), clicked)
+    }
+
+    @Test
+    fun hiddenTitlesShowTheChapterNumber() {
+        show(
+            loaded.copy(
+                chapters =
+                    listOf(
+                        EntryChapterRow(path = "/9", title = "Finale", isRead = false, position = 0, number = "9"),
+                    ),
+                listSettings = EntryListSettings(shown = ChapterListSettings(isTitleHidden = true)),
+            ),
+        )
+
+        composeRule.onNodeWithText("Chapter 9").assertExists()
+        composeRule.onNodeWithText("Finale").assertDoesNotExist()
     }
 
     @Test
@@ -108,13 +163,19 @@ class EntryContentTest {
     private fun show(
         state: EntryUiState,
         darkTheme: Boolean = false,
-        onChapterClick: (String) -> Unit = {},
-        onMigrate: () -> Unit = {},
+        actions: EntryActions = EntryActions(),
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                EntryContent(state = state, onChapterClick = onChapterClick, onMigrate = onMigrate)
+                EntryContent(state = state, actions = actions)
             }
         }
+
+        // The screen's entry animations must have ended, or a capture taken early is blank.
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+    }
+
+    private companion object {
+        const val SETTLE_MILLIS = 1_000L
     }
 }

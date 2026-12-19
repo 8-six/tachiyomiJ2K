@@ -1,0 +1,6 @@
+{
+  "data": { "Media": { "recommendations": { "nodes": { "not": "a list" } } } },
+  "recommendations": "none",
+  "category_recommendations": 3,
+  "comic": []
+}

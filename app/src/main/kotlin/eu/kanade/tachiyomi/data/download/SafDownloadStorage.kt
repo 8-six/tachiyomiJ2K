@@ -14,7 +14,7 @@ import java.io.IOException
  */
 class SafDownloadStorage(
     private val resolver: ContentResolver,
-    tree: Uri,
+    val tree: Uri,
 ) : DownloadStorage {
     private val documents = SafTree(resolver, tree)
 

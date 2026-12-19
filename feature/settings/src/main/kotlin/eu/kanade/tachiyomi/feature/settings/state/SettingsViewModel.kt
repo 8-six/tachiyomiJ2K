@@ -1,141 +1,185 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
-import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
-import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
-import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
-import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
-import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
-import eu.kanade.tachiyomi.core.designsystem.theme.Themes
-import eu.kanade.tachiyomi.core.preferences.AppLanguage
-import eu.kanade.tachiyomi.core.preferences.Preference
-import eu.kanade.tachiyomi.core.preferences.PreferenceValues
+import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.logging.Level
+import java.util.logging.Logger
 
 @Inject
+@Suppress("LongParameterList") // The preferences and each app service a settings page reads or runs.
 class SettingsViewModel(
-    private val preferences: Preferences,
+    preferences: Preferences,
+    private val shizuku: ShizukuInstallCheck,
+    private val trust: ExtensionTrustRevoker = ExtensionTrustRevoker {},
+    // Before categories, so a trailing lambda still means the categories.
+    private val authenticator: SettingsAuthenticator = SettingsAuthenticator { true },
+    private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
+    private val downloadUsage: SettingsDownloadUsage = SettingsDownloadUsage { 0L },
+    private val lutImporter: SettingsLutImporter = SettingsLutImporter { null },
+    private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(load())
+    private val bindings = SettingsPreferenceBindings(preferences)
+    private val mutableState = MutableStateFlow(bindings.load())
+    private var authentication: Job? = null
+    private val logger = Logger.getLogger(SettingsViewModel::class.java.name)
 
     val state: StateFlow<SettingsUiState> = mutableState.asStateFlow()
 
+    init {
+        // Every settings page has its own view model, so a change made on one page reaches the others here.
+        viewModelScope.launch { bindings.changes().collect { reload() } }
+        viewModelScope.launch {
+            stores.count().collect { count ->
+                mutableState.update { current -> current.copy(extensionStoreCount = count) }
+            }
+        }
+    }
+
     fun onEvent(event: SettingsEvent) {
-        mutableState.update { it.reduce(event) }
-        persist(event)
+        val titleRes = lockPromptTitle(event)
+
+        if (titleRes == null) apply(event) else authenticateThenApply(event, titleRes)
     }
 
-    private fun load(): SettingsUiState =
-        SettingsUiState(
-            startingTab = preferences.startingTab().get(),
-            isBackToStart = preferences.backReturnsToStart().get(),
-            appLanguage = AppLanguage.fromStored(preferences.appLanguage().get()),
-            novelsTab = preferences.novelsTab().get(),
-            isBottomNavAutoHideEnabled = preferences.hideBottomNavOnScroll().get(),
-            sideNavMode = PreferenceValues.SideNavMode.fromValue(preferences.sideNavMode().get()),
-            sideNavIconAlignment = preferences.sideNavIconAlignment().get(),
-            isSideNavExpanded = preferences.sideNavExpanded().get(),
-            lightTheme = resolveTheme(preferences.lightTheme()),
-            darkTheme = resolveDarkTheme(preferences.darkTheme()),
-            nightMode = ThemeNightMode.fromStored(preferences.nightMode().get()),
-            isAmoled = preferences.themeDarkAmoled().get(),
-            contrast = ThemeContrast.fromLevel(preferences.colorContrast().get()),
-            corners = ThemeCorners.fromLevel(preferences.cornerStyle().get()),
-            font = ThemeFont.fromLevel(preferences.appFont().get()),
-            density = ThemeDensity.fromLevel(preferences.uiDensity().get()),
-            isReduceMotion = preferences.reduceMotion().get(),
-        )
+    private fun apply(event: SettingsEvent) {
+        val applied = checkShizuku(event)
 
-    private fun resolveTheme(preference: Preference<String>): Themes =
-        Themes.fromStorage(preference.get())
-            ?: Themes.fromStorage(preference.defaultValue())
-            ?: Themes.MONET
-
-    private fun resolveDarkTheme(preference: Preference<String>): Themes =
-        Themes.resolveDark(stored = preference.get(), fallback = preference.defaultValue())
-
-    private fun persist(event: SettingsEvent) {
-        when (event) {
-            is SettingsEvent.General -> persistGeneral(event)
-            is SettingsEvent.Navigation -> persistNavigation(event)
-            is SettingsEvent.Appearance -> persistAppearance(event)
+        if (applied is SettingsEvent.RestoreDefault) {
+            restore(applied.key)
+        } else if (applied == SettingsEvent.CategoriesRequested) {
+            loadCategories()
+        } else if (applied == SettingsEvent.DownloadUsageRequested) {
+            loadDownloadUsage()
+        } else if (applied is SettingsEvent.ReaderLutFileChosen) {
+            change(applied)
+            importLut(applied.uri)
+        } else {
+            if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
+            change(applied)
         }
     }
 
-    private fun persistGeneral(event: SettingsEvent.General) {
-        when (event) {
-            is SettingsEvent.StartingTabChanged -> preferences.startingTab().set(event.value)
-            is SettingsEvent.BackToStartChanged -> preferences.backReturnsToStart().set(event.isEnabled)
-            is SettingsEvent.AppLanguageChanged -> preferences.appLanguage().set(event.language.tag)
+    // The row keeps its old value until the prompt passes; a second change while one prompt shows is dropped.
+    private fun authenticateThenApply(
+        event: SettingsEvent,
+        titleRes: Int,
+    ) {
+        if (authentication?.isActive == true) return
+
+        authentication = viewModelScope.launch { if (authenticator.authenticate(titleRes)) apply(event) }
+    }
+
+    private fun change(applied: SettingsEvent) {
+        mutableState.update { it.reduce(applied) }
+        bindings.persist(applied, mutableState.value)
+        mutableState.update { it.copy(modifiedKeys = bindings.modifiedKeys()) }
+    }
+
+    private fun checkShizuku(event: SettingsEvent): SettingsEvent =
+        if (event == SettingsEvent.ExtensionInstallerChanged(EXTENSION_INSTALLER_SHIZUKU) && !shizuku.isInstalled()) {
+            SettingsEvent.ShizukuMissing
+        } else {
+            event
+        }
+
+    // A restored value can change other fields (a theme also resolves its fallback), so the page reloads them all.
+    private fun restore(key: String) {
+        bindings.restore(key)
+        reload()
+    }
+
+    private fun loadCategories() {
+        viewModelScope.launch {
+            val loaded = categories.load()
+
+            mutableState.update { current -> current.copy(library = current.library.copy(categories = loaded)) }
         }
     }
 
-    private fun persistNavigation(event: SettingsEvent.Navigation) {
-        when (event) {
-            is SettingsEvent.NovelsTabChanged -> {
-                preferences.novelsTab().set(event.value)
-            }
+    // An unreadable folder leaves the size unknown, and the row falls back to J2K's summary.
+    @Suppress("TooGenericExceptionCaught") // The storage may be a SAF tree, which throws what its provider throws.
+    private fun loadDownloadUsage() {
+        viewModelScope.launch {
+            val bytes =
+                try {
+                    downloadUsage.totalBytes()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logger.log(Level.WARNING, "Cannot size the downloads folder", error)
+                    null
+                }
 
-            is SettingsEvent.HideBottomNavOnScrollChanged -> {
-                preferences.hideBottomNavOnScroll().set(event.isEnabled)
-            }
-
-            is SettingsEvent.SideNavModeChanged -> {
-                preferences.sideNavMode().set(event.mode.prefValue)
-            }
-
-            is SettingsEvent.SideNavIconAlignmentChanged -> {
-                preferences.sideNavIconAlignment().set(event.alignment)
-            }
-
-            is SettingsEvent.SideNavExpandedChanged -> {
-                preferences.sideNavExpanded().set(event.isExpanded)
-            }
+            mutableState.update { current -> current.copy(downloads = current.downloads.copy(usedBytes = bytes)) }
         }
     }
 
-    private fun persistAppearance(event: SettingsEvent.Appearance) {
-        when (event) {
-            is SettingsEvent.LightThemeChanged -> {
-                preferences.lightTheme().set(event.theme.name)
-            }
+    // A file the importer cannot read counts as not a LUT, as in the reader sheet.
+    @Suppress("TooGenericExceptionCaught") // The picked document's provider throws what it throws.
+    private fun importLut(uri: String) {
+        viewModelScope.launch {
+            val name =
+                try {
+                    lutImporter.import(uri)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    logger.log(Level.WARNING, "Cannot import the reader LUT", error)
+                    null
+                }
 
-            is SettingsEvent.DarkThemeChanged -> {
-                preferences.darkTheme().set(event.theme.name)
-            }
-
-            is SettingsEvent.NightModeChanged -> {
-                preferences.nightMode().set(ThemeNightMode.toStored(event.mode))
-            }
-
-            is SettingsEvent.AmoledChanged -> {
-                preferences.themeDarkAmoled().set(event.isEnabled)
-            }
-
-            is SettingsEvent.ContrastChanged -> {
-                preferences.colorContrast().set(event.contrast.ordinal)
-            }
-
-            is SettingsEvent.CornersChanged -> {
-                preferences.cornerStyle().set(event.corners.ordinal)
-            }
-
-            is SettingsEvent.FontChanged -> {
-                preferences.appFont().set(event.font.ordinal)
-            }
-
-            is SettingsEvent.DensityChanged -> {
-                preferences.uiDensity().set(event.density.ordinal)
-            }
-
-            is SettingsEvent.ReduceMotionChanged -> {
-                preferences.reduceMotion().set(event.isEnabled)
-            }
+            change(SettingsEvent.ReaderLutImported(name))
         }
     }
+
+    private fun reload() {
+        mutableState.update { current ->
+            val loaded = bindings.load()
+
+            loaded.copy(
+                library = loaded.library.copy(categories = current.library.categories),
+                downloads = loaded.downloads.copy(usedBytes = current.downloads.usedBytes),
+                isSearchOpen = current.isSearchOpen,
+                searchQuery = current.searchQuery,
+                isShizukuDialogVisible = current.isShizukuDialogVisible,
+                isRevokeTrustDialogVisible = current.isRevokeTrustDialogVisible,
+                appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
+                dateSampleMillis = current.dateSampleMillis,
+                reader = loaded.reader.copy(lutStatus = current.reader.lutStatus),
+                extensionStoreCount = current.extensionStoreCount,
+            )
+        }
+    }
+}
+
+// The app lock rows and their restore marks ask for the device unlock first, with the row's title on the prompt.
+private val LOCK_PROMPT_TITLES =
+    mapOf(
+        PreferenceKeys.USE_BIOMETRICS to R.string.lock_with_biometrics,
+        PreferenceKeys.LOCK_AFTER to R.string.lock_when_idle,
+    )
+
+private fun lockPromptTitle(event: SettingsEvent): Int? {
+    val key =
+        if (event is SettingsEvent.AppLockChanged) {
+            PreferenceKeys.USE_BIOMETRICS
+        } else if (event is SettingsEvent.LockAfterChanged) {
+            PreferenceKeys.LOCK_AFTER
+        } else {
+            (event as? SettingsEvent.RestoreDefault)?.key
+        }
+
+    return LOCK_PROMPT_TITLES[key]
 }

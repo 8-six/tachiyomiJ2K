@@ -15,8 +15,8 @@ Requirements: JDK 21 and the Android SDK with platform 37.1.
 ./gradlew quality unitTest       # static checks and JVM tests
 ```
 
-Read [AGENTS.md](AGENTS.md) before you contribute. It has the module map, the code standards and
-every command.
+Read [AGENTS.md](AGENTS.md) before you contribute. It has the gate commands, the module map and the
+invariants, and points to the rules, specs and plans in [docs/](docs/README.md).
 
 ## License
 

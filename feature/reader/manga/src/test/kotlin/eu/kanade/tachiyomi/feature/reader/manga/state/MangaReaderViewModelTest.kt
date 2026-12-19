@@ -124,9 +124,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(0))
@@ -209,9 +208,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(0))
@@ -294,9 +292,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(0))
@@ -309,7 +306,103 @@ class MangaReaderViewModelTest {
         }
 
     @Test
-    fun `a shown page prefetches the next page and a gesture can prefetch another target`() =
+    fun `retry after a rate limit loads the chapter again`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 0L)
+
+                var calls = 0
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader(pagesByChapter = emptyMap()) {
+                        override suspend fun mangaPageNames(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<List<String>> {
+                            calls += 1
+
+                            return if (calls == 1) {
+                                ChapterContentResult.Failed(ChapterContentFailure.RATE_LIMITED)
+                            } else {
+                                ChapterContentResult.Ready(listOf("0", "1"))
+                            }
+                        }
+                    }
+
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = readerServices(database = database, library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+
+                assertEquals(ReaderError.CONTENT_RATE_LIMITED, viewModel.state.value.error)
+
+                viewModel.onEvent(MangaReaderEvent.RetryRequested)
+                advanceUntilIdle()
+
+                assertEquals(2, calls)
+                assertNull(viewModel.state.value.error)
+                assertEquals(listOf("0", "1"), viewModel.state.value.pages)
+            }
+        }
+
+    @Test
+    fun `coming back from the WebView retries a cloudflare failure once`() =
+        runTest(main.testDispatcher) {
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, StandardTestDispatcher(testScheduler))
+                val workId = insertWork(database = database, kind = MediaKind.MANGA)
+
+                insertChapter(database = database, workId = workId, path = "/c1", title = "Chapter 1", sourceOrder = 0L)
+
+                var calls = 0
+                val content =
+                    object : ReaderContentLoader by RecordingContentLoader(pagesByChapter = emptyMap()) {
+                        override suspend fun mangaPageNames(
+                            key: WorkKey,
+                            chapterPath: String,
+                        ): ChapterContentResult<List<String>> {
+                            calls += 1
+
+                            return ChapterContentResult.Failed(ChapterContentFailure.CLOUDFLARE)
+                        }
+                    }
+
+                val viewModel =
+                    MangaReaderViewModel(
+                        key = key,
+                        startChapterPath = "/c1",
+                        services = readerServices(database = database, library = library, content = content),
+                    )
+
+                advanceUntilIdle()
+                viewModel.onEvent(MangaReaderEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(1, calls)
+                assertEquals("/c1", viewModel.currentChapterPath)
+
+                viewModel.onEvent(MangaReaderEvent.WebViewOpened)
+                viewModel.onEvent(MangaReaderEvent.Resumed)
+                advanceUntilIdle()
+                // The retry failed too: the error stays and showing the reader again does not retry.
+                viewModel.onEvent(MangaReaderEvent.Resumed)
+                advanceUntilIdle()
+
+                assertEquals(2, calls)
+                assertEquals(ReaderError.CONTENT_CLOUDFLARE, viewModel.state.value.error)
+            }
+        }
+
+    @Test
+    fun `a shown page decodes its neighbor and warms the pages after it`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
                 val database = TachiDatabase(driver)
@@ -326,7 +419,7 @@ class MangaReaderViewModelTest {
                         override suspend fun mangaPageNames(
                             key: WorkKey,
                             chapterPath: String,
-                        ): ChapterContentResult<List<String>> = ChapterContentResult.Ready(listOf("0", "1", "2"))
+                        ): ChapterContentResult<List<String>> = ChapterContentResult.Ready(listOf("0", "1", "2", "3"))
 
                         override suspend fun mangaPage(
                             key: WorkKey,
@@ -375,27 +468,27 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(0))
                 advanceUntilIdle()
 
-                assertEquals(listOf("0"), pageRequests)
-                assertEquals(listOf("1"), prefetchRequests)
+                assertEquals(listOf("0", "1"), pageRequests)
+                // J2K's preload size defaults to 6, so the warm-up covers both pages after the decoded ones.
+                assertEquals(listOf("2", "3"), prefetchRequests)
 
-                viewModel.onEvent(MangaReaderEvent.PagePrefetchRequested(2))
+                viewModel.onEvent(MangaReaderEvent.PagePrefetchRequested(3))
                 advanceUntilIdle()
 
                 assertEquals(0, viewModel.state.value.currentPage)
-                assertEquals(listOf("1", "2"), prefetchRequests)
+                assertEquals(listOf("2", "3"), prefetchRequests)
             }
         }
 
     @Test
-    fun `moving chapter cancels an in-flight prefetch and loads the next chapter`() =
+    fun `moving chapter cancels an in-flight page warm-up and loads the next chapter`() =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
                 val database = TachiDatabase(driver)
@@ -412,7 +505,7 @@ class MangaReaderViewModelTest {
                         override suspend fun mangaPageNames(
                             key: WorkKey,
                             chapterPath: String,
-                        ): ChapterContentResult<List<String>> = ChapterContentResult.Ready(listOf("0", "1"))
+                        ): ChapterContentResult<List<String>> = ChapterContentResult.Ready(listOf("0", "1", "2"))
 
                         override suspend fun mangaPage(
                             key: WorkKey,
@@ -465,9 +558,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(0))
@@ -478,7 +570,7 @@ class MangaReaderViewModelTest {
                 viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
                 advanceUntilIdle()
 
-                assertEquals(listOf("/c1:1"), cancelledPrefetches)
+                assertEquals(listOf("/c1:2"), cancelledPrefetches)
                 assertEquals("Chapter 2", viewModel.state.value.chapterTitle)
                 assertTrue(viewModel.state.value.hasPreviousChapter)
                 assertFalse(viewModel.state.value.hasNextChapter)
@@ -502,9 +594,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(0))
@@ -537,9 +628,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(2))
@@ -566,9 +656,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(2))
@@ -598,9 +687,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(2))
@@ -629,9 +717,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(1))
@@ -662,9 +749,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(7))
@@ -712,9 +798,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(2))
@@ -763,9 +848,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(2))
@@ -810,9 +894,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(16))
@@ -858,9 +941,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(16))
@@ -919,9 +1001,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(1))
@@ -969,9 +1050,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(1))
@@ -1012,9 +1092,8 @@ class MangaReaderViewModelTest {
                     MangaReaderViewModel(
                         key = key,
                         startChapterPath = "/c1",
-                        library = library,
-                        content = content,
-                    ) { _, _, _ -> }
+                        services = readerServices(database = database, library = library, content = content),
+                    )
 
                 advanceUntilIdle()
                 viewModel.onEvent(MangaReaderEvent.PageShown(1))

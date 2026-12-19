@@ -1,12 +1,20 @@
 package eu.kanade.tachiyomi.feature.library.state
 
+import androidx.compose.ui.state.ToggleableState
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.backup.BackupRestoreReport
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
+import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
@@ -69,7 +77,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(listOf("Reading", "Later"), initial.mangaCategories.map { it.name })
                 assertEquals(listOf(1, 1), initial.mangaCategories.map { it.itemCount })
                 assertEquals(listOf("Novels A", "Novels B"), initial.novelCategories.map { it.name })
-                assertEquals(listOf("Manga One", "Manga Two"), initial.rows.map { it.title })
+                assertEquals(listOf("Manga One", "Manga Two"), initial.titles())
                 assertNull(initial.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(later))
@@ -78,7 +86,7 @@ class LibraryViewModelLibraryTest {
                 val laterState = viewModel.state.value
 
                 assertEquals(later, laterState.selectedMangaCategoryId)
-                assertEquals(listOf("Manga Two"), laterState.rows.map { it.title })
+                assertEquals(listOf("Manga Two"), laterState.titles())
                 assertFalse(laterState.isLastUsedCategoryAtTop)
                 assertEquals(1, fixture.store.raw()["last_used_category"])
                 assertEquals(false, fixture.store.raw()["last_used_category_at_top"])
@@ -89,7 +97,7 @@ class LibraryViewModelLibraryTest {
                 val novelState = viewModel.state.value
 
                 assertEquals(MediaKind.NOVEL, novelState.selectedKind)
-                assertEquals(listOf("Novel One", "Novel Two"), novelState.rows.map { it.title })
+                assertEquals(listOf("Novel One", "Novel Two"), novelState.titles())
                 assertNull(novelState.selectedCategoryId)
 
                 viewModel.onEvent(LibraryEvent.CategorySelected(novelsB))
@@ -98,7 +106,7 @@ class LibraryViewModelLibraryTest {
                 val novelSelected = viewModel.state.value
 
                 assertEquals(novelsB, novelSelected.selectedNovelCategoryId)
-                assertEquals(listOf("Novel Two"), novelSelected.rows.map { it.title })
+                assertEquals(listOf("Novel Two"), novelSelected.titles())
                 assertEquals(1, fixture.store.raw()["novel_last_used_category"])
                 assertEquals(1, fixture.store.raw()["last_used_category"])
                 assertEquals(false, fixture.store.raw()["novel_last_used_category_at_top"])
@@ -109,8 +117,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(later, viewModel.state.value.selectedMangaCategoryId)
                 assertEquals(
                     listOf("Manga Two"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -148,8 +155,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Alpha", "Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(listOf("Action", "Drama"), viewModel.state.value.filterOptions.tags)
 
@@ -158,8 +164,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertFalse(viewModel.state.value.hasNoResults)
 
@@ -169,8 +174,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(listOf("blue"), viewModel.state.value.searchHistory)
 
@@ -184,8 +188,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Alpha", "Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.FilterChanged(LibraryFilter(tags = listOf("Action"))))
@@ -193,8 +196,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(0, fixture.store.raw()["pref_filter_unread_key"])
 
@@ -204,8 +206,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(1, fixture.store.raw()["pref_filter_unread_key"])
 
@@ -216,8 +217,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period", "Alpha"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
                 assertEquals(0, fixture.store.raw()["library_sorting_mode"])
                 assertEquals(false, fixture.store.raw()["library_sorting_ascending"])
@@ -227,8 +227,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Period"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.FilterReset)
@@ -237,8 +236,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Blue Novel"),
-                    viewModel.state.value.rows
-                        .map { it.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -462,8 +460,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(LibraryUnreadBadge.Dot, totals.getValue("Alpha").badge.unread)
                 assertEquals(
                     listOf("Beta", "Alpha"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -498,7 +495,8 @@ class LibraryViewModelLibraryTest {
                 advanceUntilIdle()
 
                 assertTrue(
-                    viewModel.state.value.rows
+                    viewModel.state.value
+                        .titles()
                         .isEmpty(),
                 )
 
@@ -511,8 +509,7 @@ class LibraryViewModelLibraryTest {
                 )
                 assertEquals(
                     listOf("Imported"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.ImportPicked("content://bad"))
@@ -521,8 +518,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(LibraryImportStatus.Failed("broken file"), viewModel.state.value.importStatus)
                 assertEquals(
                     listOf("Imported"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
 
                 viewModel.onEvent(LibraryEvent.ImportStatusDismissed)
@@ -559,8 +555,7 @@ class LibraryViewModelLibraryTest {
                 assertFalse(viewModel.state.value.isLoading)
                 assertEquals(
                     listOf("Alpha"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -588,7 +583,7 @@ class LibraryViewModelLibraryTest {
                 val state = viewModel.state.value
 
                 assertNull(state.error)
-                assertEquals(listOf("Alpha"), state.rows.map { row -> row.title })
+                assertEquals(listOf("Alpha"), state.titles())
                 assertEquals(LibraryLayout.COMFORTABLE_GRID, state.display.layout)
                 assertEquals(LibrarySort.TITLE, state.sorting.sort)
                 assertEquals(LibraryGrouping.CATEGORY, state.grouping)
@@ -649,7 +644,7 @@ class LibraryViewModelLibraryTest {
                 assertFalse(recovered.isLoading)
                 assertEquals(LibraryLayout.LIST, recovered.display.layout)
                 assertEquals(UnreadFilter.INCLUDE, recovered.filter.unread)
-                assertEquals(listOf("Alpha", "Beta"), recovered.rows.map { row -> row.title })
+                assertEquals(listOf("Alpha", "Beta"), recovered.titles())
 
                 val gamma = fixture.insertWork(path = "/gamma", title = "Gamma", kind = MediaKind.MANGA)
 
@@ -658,8 +653,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(
                     listOf("Alpha", "Beta", "Gamma"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -694,7 +688,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(listOf("Reading"), filtered.mangaCategories.map { tab -> tab.name })
                 assertEquals(listOf(1), filtered.mangaCategories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Reading"), filtered.sections.map { section -> section.title })
-                assertEquals(listOf("Blue Period"), filtered.rows.map { row -> row.title })
+                assertEquals(listOf("Blue Period"), filtered.titles())
 
                 viewModel.onEvent(LibraryEvent.ShowEmptyCategoriesFilteringChanged(true))
                 viewModel.onEvent(LibraryEvent.CategorySelected(null))
@@ -721,7 +715,7 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(listOf(0, 1), searched.mangaCategories.map { tab -> tab.itemCount })
                 assertEquals(listOf("Reading", "Later"), searched.sections.map { section -> section.title })
-                assertEquals(listOf("Alpha"), searched.rows.map { row -> row.title })
+                assertEquals(listOf("Alpha"), searched.titles())
 
                 viewModel.onEvent(LibraryEvent.ShowEmptyCategoriesFilteringChanged(false))
                 advanceUntilIdle()
@@ -765,6 +759,173 @@ class LibraryViewModelLibraryTest {
 
                 assertEquals(LibraryUnreadBadge.Count(3), items.getValue("Alpha").badge.unread)
                 assertEquals(LibraryUnreadBadge.Count(2), items.getValue("Beta").badge.unread)
+            }
+        }
+
+    @Test
+    fun `a header sort is saved on its category and reorders only that section`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory(name = "Reading", kind = MediaKind.MANGA, order = 0)
+                val later = fixture.createCategory(name = "Later", kind = MediaKind.MANGA, order = 1)
+                val alpha = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val beta = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+                val gamma = fixture.insertWork(path = "/c", title = "Gamma", kind = MediaKind.MANGA)
+                val delta = fixture.insertWork(path = "/d", title = "Delta", kind = MediaKind.MANGA)
+
+                fixture.attach(workId = alpha, categoryId = reading)
+                fixture.attach(workId = beta, categoryId = reading)
+                fixture.attach(workId = gamma, categoryId = later)
+                fixture.attach(workId = delta, categoryId = later)
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+                viewModel.onEvent(
+                    LibraryEvent.CategorySortChanged(
+                        categoryId = reading,
+                        sorting = LibrarySorting(sort = LibrarySort.TITLE, isAscending = false),
+                    ),
+                )
+                advanceUntilIdle()
+
+                val sections = viewModel.state.value.sections
+                val readingSection = sections.first { section -> section.title == "Reading" }
+                val laterSection = sections.first { section -> section.title == "Later" }
+
+                assertEquals(listOf("Beta", "Alpha"), readingSection.entries.map { item -> item.title })
+                assertEquals(LibrarySorting(sort = LibrarySort.TITLE, isAscending = false), readingSection.sorting)
+                assertEquals(listOf("Delta", "Gamma"), laterSection.entries.map { item -> item.title })
+                assertEquals(
+                    'b',
+                    fixture.categories
+                        .getCategory(CategoryKey(kind = MediaKind.MANGA, name = "Reading"))
+                        ?.mangaSort,
+                )
+            }
+        }
+
+    @Test
+    fun `a drag into another category moves the entry there in place and undo puts it back`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory(name = "Reading", kind = MediaKind.MANGA, order = 0)
+                val planned = fixture.createCategory(name = "Planned", kind = MediaKind.MANGA, order = 1)
+
+                for (
+                (path, title, category) in
+                listOf(
+                    Triple(first = "/a", second = "Alpha", third = reading),
+                    Triple(first = "/b", second = "Beta", third = reading),
+                    Triple(first = "/c", second = "Gamma", third = planned),
+                    Triple(first = "/d", second = "Delta", third = planned),
+                )
+                ) {
+                    fixture.attach(
+                        workId = fixture.insertWork(path = path, title = title, kind = MediaKind.MANGA),
+                        categoryId = category,
+                    )
+                }
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                fun titles() =
+                    viewModel.state.value.sections
+                        .associate { section -> section.title to section.entries.map { item -> item.title } }
+
+                val keys =
+                    viewModel.state.value.sections
+                        .flatMap { section -> section.entries }
+                        .associate { item -> item.title to item.key }
+
+                val move =
+                    LibraryEvent.EntryMovedToCategory(
+                        key = keys.getValue("Alpha"),
+                        fromCategoryId = reading,
+                        toCategoryId = planned,
+                        keys = listOf("Gamma", "Alpha", "Delta").map(keys::getValue),
+                        fromKeys = listOf("Alpha", "Beta").map(keys::getValue),
+                    )
+
+                viewModel.onEvent(move)
+                advanceUntilIdle()
+
+                assertEquals(
+                    mapOf("Reading" to listOf("Beta"), "Planned" to listOf("Gamma", "Alpha", "Delta")),
+                    titles(),
+                )
+
+                viewModel.onEvent(move.undone())
+                advanceUntilIdle()
+
+                assertEquals(
+                    mapOf("Reading" to listOf("Alpha", "Beta"), "Planned" to listOf("Gamma", "Delta")),
+                    titles(),
+                )
+            }
+        }
+
+    @Test
+    fun `a drag saves the category order and a second drag is shown too`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory(name = "Reading", kind = MediaKind.MANGA, order = 0)
+
+                for ((path, title) in listOf("/a" to "Alpha", "/b" to "Beta", "/c" to "Gamma")) {
+                    fixture.attach(
+                        workId = fixture.insertWork(path = path, title = title, kind = MediaKind.MANGA),
+                        categoryId = reading,
+                    )
+                }
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                fun titles() =
+                    viewModel.state.value.sections
+                        .single()
+                        .entries
+                        .map { item -> item.title }
+
+                fun rearrange(vararg titles: String) {
+                    val keys =
+                        viewModel.state.value.sections
+                            .single()
+                            .entries
+                            .associate { item -> item.title to item.key }
+
+                    viewModel.onEvent(
+                        LibraryEvent.CategoryRearranged(categoryId = reading, keys = titles.map(keys::getValue)),
+                    )
+                }
+
+                rearrange("Gamma", "Alpha", "Beta")
+                advanceUntilIdle()
+
+                assertEquals(listOf("Gamma", "Alpha", "Beta"), titles())
+                assertEquals(
+                    LibrarySort.DRAG_AND_DROP,
+                    viewModel.state.value.sections
+                        .single()
+                        .sorting
+                        .sort,
+                )
+
+                rearrange("Beta", "Gamma", "Alpha")
+                advanceUntilIdle()
+
+                assertEquals(listOf("Beta", "Gamma", "Alpha"), titles())
+                assertEquals(
+                    null,
+                    fixture.categories
+                        .getCategory(CategoryKey(kind = MediaKind.MANGA, name = "Reading"))
+                        ?.mangaSort,
+                )
             }
         }
 
@@ -1022,8 +1183,7 @@ class LibraryViewModelLibraryTest {
                 assertEquals(reading, viewModel.state.value.selectedMangaCategoryId)
                 assertEquals(
                     listOf("Inside"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
@@ -1041,11 +1201,245 @@ class LibraryViewModelLibraryTest {
                 assertNull(viewModel.state.value.selectedMangaCategoryId)
                 assertEquals(
                     listOf("Alpha"),
-                    viewModel.state.value.rows
-                        .map { row -> row.title },
+                    viewModel.state.value.titles(),
                 )
             }
         }
+
+    @Test
+    fun `marking the picked works read ends the selection and undo puts the chapters back`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val a = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val b = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+
+                fixture.insertChapter(a, "/a/1", read = true)
+                fixture.insertChapter(a, "/a/2", read = false)
+                fixture.insertChapter(b, "/b/1", read = false)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha =
+                    viewModel.state.value.sections
+                        .single()
+                        .entries
+                        .first { item -> item.title == "Alpha" }
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionMarkedRead(isRead = true))
+                advanceUntilIdle()
+
+                val marked = viewModel.state.value
+                val notice = checkNotNull(marked.notice)
+
+                assertEquals(LibraryNotice.ReadMarked(id = notice.id, isRead = true), notice)
+                assertFalse(marked.isSelecting)
+                assertEquals(listOf(0, 1), marked.unreadCounts())
+
+                viewModel.onEvent(LibraryEvent.NoticeUndone(notice))
+                advanceUntilIdle()
+
+                assertNull(viewModel.state.value.notice)
+                assertEquals(listOf(1, 1), viewModel.state.value.unreadCounts())
+                assertTrue(fixture.tracking.markedRead.isEmpty())
+
+                // A mark that stays reaches the trackers once its snackbar goes.
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionMarkedRead(isRead = true))
+                advanceUntilIdle()
+                viewModel.onEvent(LibraryEvent.NoticeDismissed(checkNotNull(viewModel.state.value.notice)))
+                advanceUntilIdle()
+
+                assertEquals(listOf(listOf("/a/2")), fixture.tracking.markedRead)
+            }
+        }
+
+    @Test
+    fun `moving the picked works between categories ends the selection and undo puts them back`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                val reading = fixture.createCategory("Reading", MediaKind.MANGA, order = 0)
+                val later = fixture.createCategory("Later", MediaKind.MANGA, order = 1)
+                val a = fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                val b = fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+
+                fixture.attach(workId = a, categoryId = reading)
+                fixture.attach(workId = b, categoryId = reading)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha =
+                    viewModel.state.value.sections
+                        .flatMap { section -> section.entries }
+                        .first { item -> item.title == "Alpha" }
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                advanceUntilIdle()
+
+                val picks = viewModel.state.value.categoryPicks()
+
+                assertEquals(
+                    listOf(ToggleableState.On, ToggleableState.Off),
+                    picks.items.map { pick -> pick.state },
+                )
+
+                val laterKey = picks.items[1].key
+                val change = LibraryCategoryChange(added = setOf(laterKey), removed = setOf(picks.items[0].key))
+
+                viewModel.onEvent(LibraryEvent.SelectionCategoriesSet(change = change, movedTo = laterKey.name))
+                advanceUntilIdle()
+
+                val moved = viewModel.state.value
+                val notice = checkNotNull(moved.notice)
+
+                assertEquals(LibraryNotice.CategoriesSet(id = notice.id, movedTo = "Later"), notice)
+                assertFalse(moved.isSelecting)
+                assertEquals(listOf(1, 1), moved.mangaCategories.map { category -> category.itemCount })
+
+                viewModel.onEvent(LibraryEvent.NoticeUndone(notice))
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(2, 0),
+                    viewModel.state.value.mangaCategories
+                        .map { category -> category.itemCount },
+                )
+                assertEquals(
+                    later,
+                    viewModel.state.value.mangaCategories[1]
+                        .id,
+                )
+            }
+        }
+
+    @Test
+    fun `removing the picked works deletes their downloads only after the snackbar and undo restores them`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+                fixture.insertWork(path = "/b", title = "Beta", kind = MediaKind.MANGA)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha = viewModel.state.value.titled("Alpha")
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = true))
+                advanceUntilIdle()
+
+                val removed = checkNotNull(viewModel.state.value.notice)
+
+                assertEquals(LibraryNotice.Removed(id = removed.id), removed)
+                assertEquals(listOf("Beta"), viewModel.state.value.libraryTitles())
+                assertEquals(emptyList<Set<WorkKey>>(), fixture.downloads.deleted)
+
+                viewModel.onEvent(LibraryEvent.NoticeUndone(removed))
+                advanceUntilIdle()
+
+                assertEquals(listOf("Alpha", "Beta"), viewModel.state.value.libraryTitles())
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = true))
+                advanceUntilIdle()
+                viewModel.onEvent(LibraryEvent.NoticeDismissed(checkNotNull(viewModel.state.value.notice)))
+                advanceUntilIdle()
+
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.deleted)
+                assertEquals(listOf("Beta"), viewModel.state.value.libraryTitles())
+            }
+        }
+
+    @Test
+    fun `a removal still pending when the screen goes deletes its downloads once`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+
+                val store = ViewModelStore()
+                val viewModel =
+                    ViewModelProvider.create(store, viewModelFactory { initializer { fixture.viewModel() } })[
+                        LibraryViewModel::class,
+                    ]
+
+                advanceUntilIdle()
+
+                val alpha = viewModel.state.value.titled("Alpha")
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = true))
+                advanceUntilIdle()
+                store.clear()
+
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.detached)
+                assertEquals(emptyList<Set<WorkKey>>(), fixture.downloads.deleted)
+            }
+        }
+
+    @Test
+    fun `removing only the downloads keeps the works and download unread queues their chapters`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                fixture.store.put("last_used_category", -1)
+                fixture.insertWork(path = "/a", title = "Alpha", kind = MediaKind.MANGA)
+
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                val alpha = viewModel.state.value.titled("Alpha")
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionRemoved(isFromLibrary = false))
+                advanceUntilIdle()
+
+                val deleted = checkNotNull(viewModel.state.value.notice)
+
+                assertEquals(LibraryNotice.DownloadsDeleted(id = deleted.id), deleted)
+                assertFalse(deleted.isUndoable)
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.deleted)
+                assertEquals(listOf("Alpha"), viewModel.state.value.libraryTitles())
+
+                viewModel.onEvent(LibraryEvent.EntrySelectionToggled(alpha.key))
+                viewModel.onEvent(LibraryEvent.SelectionDownloaded)
+                advanceUntilIdle()
+
+                val queued = checkNotNull(viewModel.state.value.notice)
+
+                assertEquals(LibraryNotice.DownloadsQueued(id = queued.id, count = 2), queued)
+                assertEquals(listOf(setOf(alpha.key)), fixture.downloads.downloaded)
+                assertFalse(viewModel.state.value.isSelecting)
+            }
+        }
+
+    private fun LibraryUiState.titled(title: String): LibraryEntryItem =
+        sections
+            .flatMap { section -> section.entries }
+            .first { item -> item.title == title }
+
+    private fun LibraryUiState.libraryTitles(): List<String> =
+        sections
+            .asSequence()
+            .flatMap { section -> section.entries }
+            .map { item -> item.title }
+            .sorted()
+            .toList()
+
+    private fun LibraryUiState.unreadCounts(): List<Int> =
+        sections
+            .single()
+            .entries
+            .sortedBy { item -> item.title }
+            .map { item -> item.unreadCount }
 
     private suspend fun withLibrary(
         testScheduler: TestCoroutineScheduler,
@@ -1082,6 +1476,8 @@ class LibraryViewModelLibraryTest {
                 downloadedChapters = { key -> downloaded[key.path] ?: 0 },
             )
         val categories = CategoryRepository(database = database, ioDispatcher = dispatcher)
+        val downloads = FakeLibraryDownloads(queued = 2)
+        val tracking = FakeTrackProgressSync()
 
         fun viewModel(
             importer: LibraryBackupImporter = LibraryBackupImporter { Result.failure(IllegalStateException("unused")) },
@@ -1090,7 +1486,12 @@ class LibraryViewModelLibraryTest {
                 preferences = preferences,
                 library = library,
                 categories = categories,
+                editing = LibraryEditingRepository(database = database, ioDispatcher = dispatcher),
                 importer = importer,
+                downloads = downloads,
+                updates = FakeLibraryUpdateStarter(),
+                links = { null },
+                tracking = tracking,
                 defaultDispatcher = dispatcher,
             )
 

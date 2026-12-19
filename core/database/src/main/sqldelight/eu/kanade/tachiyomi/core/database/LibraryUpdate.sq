@@ -1,0 +1,19 @@
+updateCandidates:
+SELECT work.id, work.source_id, work.path,
+       COALESCE(work_custom_info.title, work.title) AS title,
+       COALESCE(work_custom_info.status, work.status) AS status,
+       work.update_strategy,
+       (SELECT count(*) FROM chapter
+        WHERE chapter.work_id = work.id AND chapter.blacklisted = 0 AND chapter.read = 0) AS unread_count,
+       (SELECT count(*) FROM chapter
+        WHERE chapter.work_id = work.id AND chapter.blacklisted = 0 AND chapter.read = 1) AS read_count
+FROM work
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1;
+
+updateCandidateCategories:
+SELECT work_category.work_id, work_category.category_id
+FROM work_category
+JOIN category ON category.id = work_category.category_id
+JOIN work ON work.id = work_category.work_id
+WHERE work.favorite = 1 AND category.kind = work.kind;

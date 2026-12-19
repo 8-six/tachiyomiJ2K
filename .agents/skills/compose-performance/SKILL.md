@@ -1,5 +1,5 @@
 ---
-name: Compose Performance
+name: compose-performance
 description: >-
   Sets the Jetpack Compose performance rules for Tachi: stable parameters, remember, lazy list keys,
   derived state, deferred state reads and recomposition. Use whenever you write, edit or review a

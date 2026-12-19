@@ -21,6 +21,7 @@ sealed interface CatalogEvent {
     data class PageFailed(
         val page: Int,
         val message: String,
+        val webIssue: CatalogWebIssue? = null,
     ) : CatalogEvent
 
     data class LibraryChanged(

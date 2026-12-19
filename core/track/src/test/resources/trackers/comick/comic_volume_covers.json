@@ -1,0 +1,34 @@
+{
+  "comic": {
+    "md_covers": [
+      {
+        "vol": "1",
+        "w": 600,
+        "h": 900,
+        "b2key": "one.jpg",
+        "is_primary": false
+      },
+      {
+        "vol": "12",
+        "w": 700,
+        "h": 1000,
+        "b2key": "twelve.jpg",
+        "is_primary": false
+      },
+      {
+        "vol": "2.5",
+        "w": 650,
+        "h": 950,
+        "b2key": "mid.jpg",
+        "is_primary": true
+      },
+      {
+        "vol": null,
+        "w": 10,
+        "h": 10,
+        "b2key": "nothing.jpg",
+        "is_primary": false
+      }
+    ]
+  }
+}

@@ -7,6 +7,450 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K does with its missing chapter warnings setting.
+- The chapter list scrolls clear of the floating read button.
+- Chapter rows show the upload date beside the scanlator and a download button at the end, as J2K does.
+- While the library search has the focus, chips type `author:`, `artist:`, `tag:`, `source:`, `type:`, `lang:`, `-` and `||` into it, as J2K's advanced search.
+- Recents shows J2K's Grouped, All, History and Updates row above the feed, so the view is one tap away in portrait.
+- The expanded filter drawer lists the trackers you are logged in to and filters the library by one of them, as J2K does.
+- The entry header buttons shrink their label so a Portuguese word no longer breaks across two lines.
+- With one category shown, a search keeps the picked category by name, and the search-all option reacts at once to a
+  change made elsewhere.
+- The expanded filter drawer has the J2K series type filter (manga, manhwa, manhua, comic, webtoon).
+- The narrow side rail sizes its labels in dp, so a large font scale shrinks them to fit instead of clipping them.
+- Search all categories: with one category shown, a search can look in every category, as in J2K. Pulling down to update is off
+  while a search is typed.
+- A closed drawer drops its display options, the drawer resize follows reduced motion, and the handle has a button
+  role and a label.
+- An unset filter chip is outlined and empty, so only a picked one reads as selected; the display options no longer
+  re-measure the grid while they grow.
+- The open display options no longer close the drawer when they scroll, and a hidden drawer takes no keyboard focus.
+- The side navigation stays narrow below 1200 dp of width, so a phone in landscape keeps its room for the content.
+- Opening an entry from the library grows its cover into the cover of the detail page, as a Material container
+  transform. It is skipped when reduced motion is on.
+- The sort and group sheets keep their last rows above the navigation bar, the filter button steps the drawer from
+  the chips to the options, and the large title folds while entries are selected.
+- The display options open inside the filter drawer as its next stage, the drawer stays composed so its first open
+  does not stall, and every switch row keeps one background whether it is on or off.
+- The library grid, list rows and section headers follow the density setting. The drawer, the layout swap and the
+  selection count stop moving when reduced motion is on, and screen readers get the start reading, refresh and edit
+  category actions by name.
+- The library search offers a row that searches all sources while a query is typed, and an empty search lists the
+  categories to jump to.
+- The library filter drawer keeps the list and the category selector clear of it, steps back to its chips on Back,
+  opens the display options from the filter button when expanded, and hides after a long scroll, as in J2K.
+- The density setting defaults to Comfortable, its roomiest step is named Material, and the Library sort, group and
+  display sheets pack their rows by it.
+- Library category headers swipe right to refresh and left to edit categories. The selection count rolls, icon buttons
+  show a tooltip on long press, the snackbar rides above the filter drawer, and the selector lists item counts. The big title folds in any short window.
+- The library search card centers its content and swaps its icon and hint with a short fade. A cover shows a
+  start reading button that opens the entry for now, with a switch to hide it, and "Always show current
+  category" is a switch that is off by default. The selection, the pull to refresh and the drawer scrim move
+  with the Material motion specs.
+- The library can keep one layout per category, shows one category at a time when "Show all categories"
+  is off, and places the category selector by `hopper_gravity`. The selector's arrows follow what the list
+  can still scroll, with a long press to the start or the end. The search folds the big title while it is
+  active, and the overflow menu has groups, a summary for incognito and an icon on the backup import.
+- The library hides the category refresh button by default, with a switch in the display options. The
+  filter drawer moves with J2K's sheet timings.
+- The library's section refresh button turns while its update runs, the sort arrow turns between
+  directions and the selection circle scales. The cover badge draws J2K's flag pictures with the
+  slanted divider, the section header has no fill, and the search card, selection bar, filter drawer
+  and sheets share a 640 dp width.
+- The display options are one sheet with Display, Badges and Categories in turn. The layout is
+  picked from small previews of the list and the grids, and the section headers are rounded cards.
+- The cover badge shows the flag of the language, and the cover's top-left corner no longer cuts
+  it. Switching between list and grid fades through, and the drawer and items move with Material
+  motion.
+- Library display options use Material 3 Expressive: connected buttons for layout, badge mode and
+  tabs, and grouped list items for the switches. Categories adds Hide category selector (Never, While
+  scrolling, Always) and the long press action of the selector: search, fold all, display options,
+  group by or a random series.
+- The library has the J2K filter drawer above the navigation bar: it peeks as one row of filter
+  chips and expands to group by, fold all and display options. Tapping the current page's navigation
+  icon steps it, and the toolbar filter button opens it.
+- Statistics has detailed views by series type, status, score, length, language, source, tracker,
+  category, tag, start year and reading time, with a chart, row search, ranks and percentages, J2K
+  filter chips with clear all, and weeks that follow the locale with day and week steps and a date
+  range picker. A read-duration row opens the series. The overview counts downloaded chapters of
+  library series.
+- The novel reader's paged mode shows illustrations, with tap to zoom, and table grids, paginated
+  with the text. A table taller than a page continues on the next page, and a table at the start of
+  a chapter opens.
+- About has an Open source licenses row that opens the list of libraries with their licenses.
+- Statistics details look like J2K: search in the top bar, one row of filter chips, a sort control,
+  a donut chart and cards with count, read chapters and read duration.
+- Settings > Reader has the J2K rows for the bottom buttons, the vertical seekbar, HDR, a `.cube`
+  LUT file and saving pages in separate folders.
+
+- Details' selection bar can export the selected chapters as an EPUB.
+- A series shortcut opens the next unread chapter, or Details when everything is read, and shows the
+  cover.
+- Migration marks sources whose extension is gone as ORPHANED and lists obsolete sources first.
+- Settings > Advanced can export the database through the system file picker, and can share crash
+  logs with personal data removed, debug info and worker info.
+- Settings > Downloads has sliders for simultaneous downloads (1 to 10) and per source (1 to 15) and
+  shows storage use. Extension updates can install on their own.
+- Settings search finds the DoH, user agent, battery optimization and Don't kill my app rows and
+  highlights the row.
+- The webtoon reader can zoom, zoom out wide pages and pinch, and double pages show right-to-left
+  labels.
+- The manga reader has color presets, contrast, sharpen and `.cube` LUTs (sharpen and LUT on Android
+  13 and up).
+- A long press on a page can save it, share it or set it as the cover.
+- The novel reader's paged mode can select text and save highlights and notes. A tap on a highlight
+  edits it.
+- The novel contents shows the heading of chapters named only by a number, a file name or a path.
+- Links to another chapter of the book open that chapter at the linked spot, even when it is not
+  loaded. Tapping an illustration opens a zoomable viewer. Tables are drawn as grids.
+- Novel reader paragraph spacing, per-series rotation, fullscreen, imported .ttf and .otf fonts and
+  saved custom themes.
+- Details shows tracker recommendations and a Related row (sequels, prequels and so on) from AniList
+  and MangaBaka, a suggestions screen and an "In library" badge. The sort sheet can hide the row.
+- Tracker details can reorder the trackers used and the title style, and has a MangaBaka section.
+  "Sync details when adding a tracker" and "Keep details in sync" now work.
+
+- The app checks for its own updates in the background, downloads them with a progress notification
+  and installs them. About has "Check for updates" and shows the build's commit, so two builds of
+  one version can be told apart.
+- Readers queue the next chapters for download while you read downloaded chapters (J2K's download
+  ahead).
+- Settings > Browse has J2K's "Clear search history".
+- A global search error and a failed refresh in Details offer "Open in WebView", and the refresh
+  runs again when you come back.
+- Settings > Advanced has the Network group (DoH provider, user agent) and the Background activity
+  group (battery optimization, Don't kill my app).
+- Settings > Advanced shows the chapter cache size and can clear it, and can refresh the library's
+  covers or details from their sources. Settings search finds these rows.
+
+- The library's large header shows J2K's small "Library" title on the toolbar row while the big
+  title scrolls away.
+- The migration source list shows source icons, and a source's work list shows covers, as in J2K.
+- Turning "Require unlock" on or off, or changing "Lock when idle", asks for your fingerprint or
+  device PIN first.
+- The extension details screen has an Incognito switch: reading from that extension's sources saves
+  no progress. Novel plugins have it too.
+- Settings > Advanced has J2K's "Clear history of non-library entries": pick sources by their count
+  of non-library entries, optionally keep entries with read chapters, and clear them in one step.
+  Library works, their chapters, merged entries, downloads and backups are never touched.
+- Before a restore, the dialog lists sources that are not installed and trackers you are not logged
+  in to. A file that is not a backup, or has no entries, is refused.
+- The restore notification counts works (X of N) and shows the current title.
+
+- Details can export a novel's downloaded chapters as an EPUB to a folder you pick, with progress
+  and the result shown on screen.
+- Downloaded novel chapters keep their HTML and images, the reader keeps the last two EPUB books
+  open instead of reopening the file for each chapter, and novel plugins installed before the reader
+  scripts existed get them at app start.
+- Remove after read works in the manga and novel readers, following the position and category
+  settings.
+- A load error in a Browse web source offers Open in WebView next to Retry, as J2K does, says when a
+  Cloudflare check or a log-in is the cause, and loads the list again when you come back.
+- J2K's recent updates home screen widget, built with Glance, shows a locked state while the app
+  lock is on and refreshes after a library update.
+
+- Cloudflare and log-in errors in the manga and novel readers offer Open in WebView, and the chapter
+  loads again once when you come back. Novel plugin log-ins kept in the site's web storage are saved
+  when the WebView closes.
+
+- Settings > Advanced > Clear WebView data, after a confirmation.
+
+- Local works have Read as book or Read as comic in the Details menu. The choice is locked, so the
+  startup repair leaves it alone.
+
+- Browse and global search mark results whose title is already in your library from another source,
+  when Show duplicates is on.
+
+- Launcher shortcuts for recently read works and recently used sources, following the Shortcuts
+  settings. J2K's shortcut and search intents (Library, Recents, Updates, History, Browse,
+  Extensions, Downloads, a work, a source, global search from the system or shared text) open the
+  right screen, on a cold start too.
+
+- Recents and Browse have J2K's ⋮ menu (Incognito mode, Settings, Statistics, About, Help). About
+  shows the build time on release and nightly builds, and Extension stores shows how many stores are
+  set up.
+
+- Browse has a Migration entry, as in J2K. It lists the sources that hold library works with their
+  counts, sorted alphabetically, by most entries or with missing sources first. A source opens its
+  works to migrate one, and All migrates every work of that source.
+
+- Settings > Library > Find duplicates lists works added more than once, grouped by title, and lets
+  you open or migrate each group.
+
+- Settings > Browse can open the extension stores and revoke trusted unknown extensions after a
+  confirmation.
+
+- Settings > General has J2K's auto-update rows (update the app, nightly builds, beta releases with
+  J2K's warning). They only store the choice until the in-app updater arrives.
+
+- App lock, as in J2K. Require unlock asks for a fingerprint, face or the device PIN, pattern or
+  password, and Lock when idle sets how long the app may stay in the background. Unlocking returns
+  to the same screen.
+
+- Secure screen (Always, Incognito mode or Never) hides the app in recents and blocks screenshots,
+  and follows the setting and incognito at once.
+
+- Settings > Backup and restore, as in J2K. You can create a backup and choose what goes in it,
+  including sensitive settings behind a warning, restore one and see what came back and what was
+  skipped, and schedule automatic backups with a frequency, a folder and how many to keep.
+
+- Settings lists Security and privacy (hide notification content) and About, and every section sits
+  in J2K's order and groups.
+
+- The Library ⋮ menu has J2K's entries: Incognito mode, Settings, Statistics, About and Help.
+  Statistics and About are now reachable in the app.
+
+- Turning off the large toolbar gives the Library J2K's search-only bar, which hides on scroll down
+  and comes back on scroll up. Short landscape windows use it automatically.
+
+- The WebView screen has J2K's bar with the page title and link, back and forward, a progress bar,
+  Retry on errors, and a menu to refresh, open in the browser, copy the link or clear the site's
+  data after a confirmation. The details button opens the work's page there with the source's user
+  agent and headers.
+
+- Extensions, J2K style: Extensions in the Browse menu lists pending updates with Update all, the
+  installed extensions with J2K's sort menu, then the available ones by language. Each row installs,
+  updates, trusts or retries in place and shows its download and install step. LNReader plugins sit
+  in the same list behind a type chip, and the repositories are read again when the list opens.
+  Tapping an installed extension opens J2K's details: version, language, 18+ and package, Update or
+  Trust, Uninstall (Remove for a private copy or a plugin) after a confirmation, App info, the
+  obsolete or untrusted warning, and a switch per source with its settings.
+- Extension stores: a screen opened from the extension list adds, edits, deletes with Undo and turns
+  on or off extension stores, with LNReader plugin repositories in a second tab. A URL is checked
+  before it is saved, each store shows its name and how its last read went, and the list is read
+  again after each change, even if you leave the screen first.
+- Migration, J2K style: migrate several works at once from the library selection. The batch searches
+  each work, lets you skip one, search by hand or migrate one row now, then applies the rest after a
+  confirmation and shows one report. You choose what carries over (chapters, history, categories,
+  tracking, custom info, downloads), and a single migration now asks before it applies.
+- Manga reader: double pages (single, double, or automatic in landscape) that keep the cover and
+  wide pages alone, with an invert option; wide pages split into two halves; crop borders, scale
+  type and zoom start position; pinch and double-tap zoom in the paged modes.
+- Novel reader: long-press to select text, then copy it, highlight it in four colours or add a note;
+  a list of highlights and notes per work that jumps to each passage and exports to Markdown; search
+  in the chapter ignoring case and accents; and a contents sheet that opens any chapter.
+- Suggestions on the details screen: a row between the chapter count and the chapters shows up to 30
+  works found by searching the work's own source, loaded only when the row is reached, with Retry
+  when the search fails. The manga suggestions setting turns it off.
+- Manga reader colour: brightness from -75 to 100 (a dim layer below zero), a colour filter with six
+  blend modes and its own colour sliders, grayscale and invert, all in the reader sheet, and an HDR
+  pages toggle on Android 14 and newer.
+- Tracker details: Settings > Tracking opens J2K's tracker details screen (syncing, cover, tags and
+  titles), stored under J2K's keys.
+- Manga reader auto-scroll: long strips scroll on their own and paged modes turn pages on a timer.
+  It starts from the top bar and stops on a touch, a key, leaving the reader, the end of the last
+  chapter or an optional time limit, using J2K's settings.
+- Optional flash on page change in the manga reader, which reduces ghosting on e-ink screens, with
+  its duration, how often it flashes and its colour.
+- Settings > Library: J2K's options for categories (default category, subcategories, a link to Edit
+  categories) and global updates (frequency, device restrictions, titles to skip, categories to
+  include or exclude, cover refresh), all searchable and resettable.
+- Novel chapters now show their formatting, images, links, footnotes and ruby instead of plain
+  paragraphs. Progress and highlights saved before stay in place, and a chapter whose HTML can't be
+  read falls back to plain text.
+- Long-strip settings in the manga reader sheet: crop borders, split wide pages into two stacked
+  halves, invert them, side padding and page gap, using J2K's saved settings. The page slider moves
+  one spread at a time in double-page mode and shows both pages, such as "3-4".
+- Settings > Reader: the defaults new manga start with, in J2K's groups (reading mode, orientation,
+  background, fullscreen, cutout, transitions, e-ink flash, auto-scroll, skipping chapters, tap
+  zones, scale and zoom, double pages, long strip, volume keys, preload), searchable and resettable.
+- Merged sources: a merged work shows its members' chapters in priority order, without duplicate
+  chapter numbers, and keeps each scanlator. Library updates fetch only the members that take
+  updates and write them with the merge in one step. Removing a merged work or a member leaves no
+  stray chapters, history or hidden works.
+- Settings > Reader has Manga and Novel tabs. The Novel tab sets the novel reader's defaults
+  (reading mode, page animation, keep screen on, theme, font, size, spacing, alignment, margins,
+  volume keys and more) on the keys the reader sheet already writes, and search names the tab.
+- Merge a work with the same series from another source with "Merge with…" in the details menu,
+  which opens a search to pick it. A merged work has a "Merged sources" sheet to reorder sources,
+  pick the one that gives the details, turn chapter updates on or off per source, remove a source or
+  unmerge.
+- The novel reader can scroll on its own from a play button, at the speed set in Settings; the paged
+  mode turns pages instead, and a touch, a key or leaving the reader stops it.
+- Settings > Downloads (location, Wi-Fi only, CBZ, split tall images, remove after read, download
+  new chapters by category, download ahead, delete removed chapters), and Settings > Browse gains
+  hide entries in library, the duplicate badge, extension update checks, sources to search, recent
+  searches and the NSFW switch. Some of these are saved before the app acts on them (block S5b).
+- More, About and Statistics screens: incognito mode and links to the download queue, categories,
+  statistics, settings, About and help; About with version, release notes and this fork's GitHub;
+  Statistics with library totals, last week's reading and charts by status, type, source and
+  tracker. They are reachable from the app once the menu entry lands (block U1).
+- The reader error screen has a Retry button in the manga and novel readers, and errors now say
+  whether the site limited requests, took too long, could not be reached or the source failed.
+- Novel plugins that ship a reader script now have it applied to chapters; if it fails, the original
+  chapter is shown.
+- Merging keeps what you read, your last page and your bookmarks from every merged source, and
+  unmerging gives them back. A merged entry keeps the title and details you edited.
+- Trackers update by themselves: when a chapter ends in either reader, or chapters are marked read
+  from the details screen or the library, linked trackers get the new chapter count when it is
+  higher. Updates made offline wait in a queue and are retried later, and a failing tracker never
+  stops reading. Library updates can also sync read progress from the trackers, as in J2K.
+- Settings, J2K style: the main page lists the sections with optional icons and a search over the
+  title and summary of every setting. A changed setting shows a mark and a button that restores its
+  default. General adds the start screen, back to start, date format, shortcuts and language, and
+  Appearance adds J2K's light and dark theme pickers, pure black, contrast, style and details page
+  options.
+- Shizuku install mode for extensions: Settings > Browse picks Default, Shizuku or Private as in
+  J2K, and the extension list opens it. When Shizuku is missing, not running or its permission is
+  denied, the install goes through the system installer and a message says why.
+- Bulk chapter selection on the details screen: a long press starts it, a second long press selects
+  the range, and the top bar selects all or inverts. The floating toolbar marks read or unread,
+  marks previous as read, bookmarks, downloads or deletes downloads (after a confirmation) for the
+  picked chapters, using the same actions as a single chapter.
+- Novel reader: continuous, one-chapter and paged modes chosen per series, with an optional
+  page-turn animation; previous and next chapter buttons and a progress slider; a settings sheet for
+  theme, custom colours, font, size, line height, letter spacing, indent, margins and alignment.
+- Tracking, J2K style: the details header shows Tracking or Tracked with how many trackers link the
+  work, and its sheet has one card per tracker for status, chapters, score and reading dates, with
+  search and link, private tracking, open in browser, copy link and remove. Settings > Tracking
+  lists the trackers with log in (browser or user name and password) and log out, the progress
+  options and AniList's score type.
+- Global search looks for a title in every enabled source, J2K style, with one row of covers per
+  source, Pinned only and Has results filters, the manga or novel type, a retry for a failed source
+  and a search history. A tap on a genre in the details header searches the work's source, and a
+  long press searches every source.
+- The manga reader has J2K's reading modes (left to right, right to left, vertical, webtoon and
+  continuous vertical, per work or by default), its top and bottom bars with the page slider and
+  buttons, tap zones per mode, volume and keyboard keys, rotation, keep screen on and full screen,
+  and J2K's page between chapters that warns about missing chapters.
+- The library selection menu can edit several works at once (status, series type and shared tags,
+  with Undo) and share the links of the picked works, as J2K's selection menu does.
+- Entry details show J2K's header above the chapters: the cover (tap for full screen), title, author
+  and artist, status, source, genres, and a description that folds and unfolds with links and
+  optional images. Its In library, Browser and Share buttons replace the top bar ones, and the
+  header takes the cover's colors when "Theme manga details" is on.
+- Opening a source from Browse shows its Popular, Latest and search results with infinite paging and
+  retry, in grid or list; a filter sheet with reset and saved searches, and search history, work for
+  extensions and LNReader plugins. A long press adds a work to the library or removes it.
+- Entry details have J2K's chapter controls: sort by source, chapter number or upload date, unread,
+  downloaded and bookmarked filters, hidden titles, a scanlator picker with priority and merge, and
+  a chapter menu to mark it or the previous ones read or unread, bookmark it with a color, and
+  download, start, cancel, retry or delete it. The entry can be shared or opened in the browser.
+- A download queue screen, opened from the Recents top bar, lists downloading, queued, failed and
+  recently completed chapters by work, with pause, reorder, move to top or bottom, cancel, retry and
+  cancel all; a storage screen shows the space each work's downloads use and deletes them.
+- Browse has a local folders screen that adds folders through the system picker, keeps each one's
+  permission and shows lost ones; the local source reads EPUB, CBZ, ZIP and image folders from them.
+- Each source and LNReader plugin has a settings screen, opened from its row menu in Browse.
+- Pull down on the library to update the shown category, or the whole library while every category
+  shows; each section header also has an update button, and the snackbar can cancel the run.
+- Chapter rows in Recents, History and Updates have J2K's download button (download, cancel, start
+  now, delete, retry, with progress), shown by the "Show download button" option.
+- Updates can start a library update by pulling down or with its Refresh button.
+- The Browse tab lists extension, LNReader plugin and local sources by language, with Pinned and
+  Last used sections, search, All / Manga / Novel chips, pin, swipe to hide with undo and Latest; a
+  sources filter screen enables languages and sources in the J2K keys.
+- The library can update itself: a scheduled or manual run, on WorkManager with the interval, Wi-Fi,
+  charging and battery rules and the category include and exclude lists, fetches each work's
+  chapters from its source (up to five sources at once, one work at a time per source) and its
+  details when new chapters arrive, then posts a notification of new chapters that opens Updates,
+  and one for errors. Local folders are rescanned too.
+- New chapters download on their own when "Download new chapters" is on and the work's categories
+  allow it, and downloads of chapters a source removed go when the preference asks for it.
+- J2K's confirmation before a selection read mark: Mark as read or unread in the selection menu
+  first shows the picked covers stacked over "Mark all chapters as read?", and only Confirm marks
+  them, still with Undo afterwards.
+- J2K's Migrate in the library selection bar. With one work from an online source picked, it ends
+  the selection and opens migration for that work.
+- J2K Edit entry, opened from the pencil on a work's screen. It edits the title, author, artist,
+  description, status and genres, each field hinting the source's value, and changes or resets the
+  cover from the photo picker. The new cover waits for Save, and a file over 4 MiB or one that is
+  not a picture is refused with a message instead of being saved.
+- J2K Edit categories, opened from Add/Edit categories in the library display sheet's Categories
+  tab. It lists the open tab's categories under a Create new category row; a row's handle drags it
+  to a new place, its buttons rename or delete it, and Delete asks first and offers Undo. A name
+  already used in the tab, in any case, or a blank name can't be saved (D-110).
+- J2K Manage category boxes in the category dialog: Download new chapters and Include in global
+  update each move from not set to included to excluded, and save into J2K's include and exclude
+  lists. Including a category turns Download new chapters on; removing the last included category
+  turns it off, and stops automatic library updates, instead of widening either to every category
+  (D-111).
+- J2K library selection: a long press picks an entry and, in a category, still drags it (a real move
+  ends the selection). While entries are picked a tap picks or drops one, a long press picks the
+  range from the last pick, and each section header shows a circle that picks the whole section.
+  Picked covers sit in a secondary container frame with a check. The selection bar takes the search
+  card's place with the count, select all, invert and close; back closes it too. Its menu marks the
+  picked works read or unread, and "Move to categories" checks each category of their kinds (partly
+  checked when only some are in it) and changes only the rows you touch. Both end the selection with
+  a snackbar whose Undo puts the chapters or categories back. "Remove" always deletes the downloads
+  and, unless you uncheck it, takes the works out of the library: Undo brings them back in their
+  categories and the downloads go only once the snackbar is gone. "Download unread" queues every
+  unread chapter of the picked works, oldest first, and says how many.
+- J2K Recents display options: the button in the search bar of Recents, History and Updates opens
+  the General, History and Updates tabs on the screen's own tab. They hold the reset history button,
+  read chapters in Grouped and All, title first, history grouping (by series, week, day or never),
+  collapsed groups, clearing the history after a confirmation, the updated time and the sort by
+  fetched time. The download button option comes with downloads in Recents.
+- J2K Recents tab: the grouped view shows "New chapters", "Continue reading" and "Newly added"
+  sections (4, up to 9 and 4 rows, as in J2K), and the All view lists the same rows newest first
+  with more loaded at the end. Reading rows offer the next unread chapter and the X button with the
+  reset dialog; new chapter rows show when the chapter was fetched and uploaded; additions show when
+  the series was added. Search shows every match, and manga and novel chips filter by kind. Both
+  Recents tabs show it in place of the placeholder.
+- J2K Updates tab: new chapters grouped by the day they were fetched under a "Fetched today · 2
+  series" header, one row per series with the first unread chapter and the rest listed under it
+  (expanded by default), small covers unless "Show updated time" is on, search, manga and novel
+  chips, and swipe to mark a chapter read or unread with Undo. Chapters fetched before a work was
+  added stay out, as in J2K. It replaces the Updates placeholder.
+- J2K History tab in its own `:feature:recents` module: the reading log grouped by series and week
+  by default (day, series only or every entry also work), J2K rows with the next unread chapter,
+  greyed read chapters, pages left and a fold with the earlier chapters, search, manga and novel
+  chips, the "Reset chapter?" dialog with the whole-series box, and swipe to remove with Undo
+  (D-108). It replaces the History placeholder; a chapter opens the reader and a cover the entry.
+- J2K drag to reorder in the library: with the library grouped by category and nothing filtered, a
+  long press lifts an entry, the others make room, and letting go saves the category's manual order
+  and switches it to drag and drop. Letting go on an entry of another category moves the entry
+  there, with a "Moved to" snackbar whose Undo puts it back (D-107).
+- J2K library search hint: with search suggestions on, the hint reads `Search "…"` with a source,
+  title or tag from the library, changes at most every two hours, and a long press on the search
+  icon searches it. The open search card lists this session's recent searches (D-106).
+- J2K sort label on section headers: the sort's name and direction arrow open `Sort by`, which stays
+  open, flips the direction of the current sort and saves the choice on the category; the default
+  category and dynamic groups change the library sort (D-105).
+- J2K `Display options` sheet from the filter sheet, with `Display`, `Badges` and `Categories` tabs:
+  layout, grid size with its per-row count, uniform, staggered and outlined covers, compact grid
+  authors, unread, language, source and download badges, item counts, and the dynamic and empty
+  category switches (D-104).
+- J2K `Group library by…` sheet from the filter sheet: categories, tag, sources, status, author,
+  tracking status, language and ungrouped, with J2K's icons and the picked grouping as a filled pill
+  (D-103).
+- J2K library filters behind the filter button beside the search card: not started or in progress,
+  unread or read, downloaded, completed, bookmarked and tracked, as Material 3 Expressive connected
+  toggle buttons, with clear filters and expand or collapse all categories (D-102). The button turns
+  the primary color while a filter is on.
+- J2K library top bar: a big title that scrolls away and a floating search card that stays, with the
+  section on screen as its subtitle. Typing searches the library, and the keyboard action saves the
+  search in the history.
+- J2K category hopper on a Material 3 Expressive floating toolbar: previous section, a menu of all
+  sections and next section. It hides while scrolling down and returns on the way up.
+
+- Library section headers in the J2K style: a collapse arrow, the category or group name and the
+  item count. A tap folds the section, and screen readers hear it as a heading with its state.
+
+- Library grid and list items in the J2K style: compact, comfortable and cover-only grids with the
+  unread and download badge on the cover, and a list row with a small cover. Each item reads its
+  title, author and unread count to screen readers.
+
+- `:core:track` brings the J2K tracker contract and the AniList, MyAnimeList and Kitsu clients as a
+  pure JVM module. Calls are cancellable, responses are size-capped, failures are typed, OAuth
+  logins check the redirect and its `state`, and tokens never reach a log or an exception message.
+  Client secrets come from the build instead of the source.
+- `:core:track` adds the Shikimori, Bangumi, MangaUpdates, Hikka, MangaBaka and ComicK clients.
+- `:core:track` adds the Komga, Kavita and Suwayomi trackers, which follow a work from its own
+  source without searching.
+- `:core:track` adds the shared tracker metadata model with title, description, tag and cover
+  choice, and the AniList, MyAnimeList, MangaUpdates and ComicK recommendation readers.
+- Each tracker in `:core:track` reads its own work metadata, and AniList, MyAnimeList, MangaUpdates,
+  MangaBaka and ComicK read recommendations.
+- Browse logic for the source list: pinned and last used sources, language sections, content type,
+  NSFW, name search, repository grouping, the sources filter and local folders.
+
+- `:core:novel` brings the J2K novel document model, HTML and CSS parser, EPUB reader, writer and
+  exporter, highlights with Markdown export, search, selection, bionic and vertical text as a pure
+  JVM module. Loading runs on injected dispatchers, source failures are typed, and extracted EPUB
+  images and fonts are written through a temporary file so an interrupted read never leaves a
+  truncated resource.
+
 - Library state, events and ViewModel now drive category tabs, sections, filters, search, sorting,
   grouping, collapse, badges, cover metadata and backup import from the existing J2K preferences.
   Filters and search run before tab counts and sections, empty categories follow
@@ -486,11 +930,125 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Screens cross-fade instead of sliding, so opening an entry and going back keeps the frame time near 16 ms.
+- The library cover badge is a small pill on the cover corner, with 4 dp corners, slanted dividers
+  and a thin outline, as in J2K.
+- The library filter and overflow buttons sit on the toolbar row above the big title, as in J2K, and
+  join the search card once it floats alone.
+- "Read as" for a local work is offered only for EPUB files, and a rescan of local files keeps the
+  kind you locked.
+
+- Hide entries already in library also applies to global search.
+
+- Browse's menu no longer has its own Settings entry; Settings is in the shared menu.
+
+- The reader says when a site wants a Cloudflare check or a log-in, instead of a generic source
+  error.
+
+- A single migration started from the migration list returns to that list instead of the library.
+
+- The Library header follows J2K's large toolbar: the big title sits lower and folds away on scroll,
+  and the search card stays, with a shadow when it floats alone.
+
+- The comfortable grid shows the author under the title when the title fits on one line, as in J2K.
+
+- The library draws its sections as the J2K grid or list, with headers, badges and cover ratios. It
+  now shows a loading indicator, an error with Retry, an empty library with a Browse button and a
+  no-matches message with Clear filters. Import backup moved to the overflow menu, and the Novels
+  tab opens the novel library.
+
+- Loading states show the Material 3 Expressive loading indicator in place of the circular spinner.
+
+- The app theme uses the Material 3 Expressive spring motion. With reduced motion on, it keeps the
+  standard motion.
+
 - Replaced the Start screen with the app shell and moved starting-tab and backup import settings
   into the General settings screen.
 
+### Changed
+
+- The tracking sheet follows the tracker order, logged-in trackers first.
+- The paged novel reader keeps up to 12 measured chapters and does not measure them again on reopen
+  or theme change. Changing highlights or the selection no longer lays the chapter out again.
+- Illustrations in novels keep their real proportions and are decoded at the size shown.
+
 ### Fixed
 
+- Opening a work shows the cover, title and actions first and the description a frame later, which cuts the slowest frame on a mid-range phone from about 38 to 28 ms.
+- The landscape zoom setting is back: a wide page in a portrait reader starts zoomed to the screen's height, as in J2K.
+- The local source is named in the app's language everywhere, and the work's action and theme labels no longer break inside a word.
+- On a phone on its side the read button waits until the list scrolls instead of covering the header actions, and the side rail gives the three recents views their own icons.
+- Settings no longer show the reader switches for chapter transitions and landscape zoom, or the duplicate choice for fetching new chapters, until they act.
+- The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside the filter drawer.
+- Opening a work shows its screen sooner: the header, a few chapter rows and then the rest appear over three frames, and the cover backdrop no longer blurs the full image.
+- A manga page that is being opened no longer waits for the pages preloaded after it.
+- A tap at the side of a zoomed manga page pans across it before it turns the page, as J2K's navigate to pan setting does.
+- Reading a manga chapter to its end marks the unread copies of the same chapter number as read when the duplicate setting asks for it.
+- The read button of a fully read work starts it over as the auto reread setting says: it asks, or marks the chapters unread and opens the first.
+- The chapter list names its rows by the chapter names setting: the source's names, number and title, or the number alone when a title is missing.
+- The manga reader skips the chapters the entry's filters hide when the skip filtered chapters setting is on, as J2K does.
+- The side rail hides its label when the navigation labels setting is never.
+- The reader follows the landscape cutout setting while the phone is on its side.
+- The double tap zoom in the reader takes as long as the double tap speed setting says, as in J2K.
+- The manga reader skips another release of the chapter it is on when the skip duplicates setting is on, as J2K does.
+- The reader warms as many pages ahead as the preload size setting says, six by default as in J2K.
+- The bottom bar follows the navigation labels setting: always, selected only or never.
+- Chapter dates follow the date format setting, as in J2K; the default is the system's short date.
+- The filter drawer handle has a 48 dp touch target.
+- The category header no longer shows the swipe's edit icon at rest.
+- Covers from sources that reject Coil's user agent load through the app's own client. The large title
+  no longer lingers under the status bar while the finger holds a scroll, and the search no longer
+  takes the focus when the library comes back.
+- Overlapping novel highlights show through each other, and a tap edits the innermost one.
+- Novel illustrations no longer draw over the text around them.
+- The novel reader saves J2K's percent left (`pages_left`).
+
+- Works from newer extensions such as MangaDex loaded no details and no chapters: the app now asks
+  the source through its newer update call, which those extensions implement.
+- The DoH provider and user agent settings now reach the network client.
+- Every web source error in Browse offers "Open in WebView", as in J2K.
+
+- On Android 11 and later, when the app can't write to J2K's default backup path, automatic backups
+  go to the app's own folder, and Settings says so.
+
+- Images in exported EPUBs get safe file names, so names with spaces or symbols no longer break the
+  book.
+
+- Local EPUB books added to the library as manga before the earlier fix move to the novels when the
+  app starts. They open in the novel reader and keep their chapters, read marks, history, tracking
+  and categories; works whose content type you locked, and merged works, are left alone.
+
+- Local EPUB novels, short ones included, open in the novel reader instead of showing "This chapter
+  has no readable content". The local source listed them as manga, so they opened in the comic
+  reader. Works added to the library before this fix keep the manga type until a later repair.
+
+- The app could only import a backup; it can now create one.
+
+- Chapters of a merged entry open and download through the source they came from, and leaving
+  chapters take their downloads with them.
+- The novel reader now follows the bionic reading, hyphenation and volume-key settings; before, they
+  were saved but ignored.
+- Images in downloaded novel chapters and inside local EPUB books now show offline, from the
+  download folder or the book instead of the website.
+- The manga reader no longer tries to fetch upcoming pages from the network while offline.
+- Opening a source no longer crashes when a stored last used entry is malformed.
+- MyAnimeList and MangaBaka recommendations load instead of always failing.
+- A cancelled metadata refresh on Shikimori or MangaBaka stops instead of going on.
+- Metadata from AniList no longer lists translation staff as artists, Hikka one-shots keep their
+  type, and MangaUpdates names no longer show HTML entities.
+- Removing works from the library now deletes their downloads even when the library screen closes
+  while the Undo snackbar is still showing; before, those downloads stayed on the device.
+- A cover the user set on a work now shows in the library instead of the source thumbnail. The app's
+  image loader reads it from the database and keys it by its size, so a replaced cover shows at
+  once.
+- The library now shows a work's edited title, author, artist, description, status and genres
+  instead of the source values, and updates when they change.
+- A new manual order in a library category now shows at once, also when only the positions changed
+  and the entries stream saw nothing new.
+- MangaBaka scores are saved as the chosen value instead of its position in the list.
+- A forged ComicK or Hikka login redirect no longer signs the user out.
+- Suwayomi no longer crashes a sync when the server has no chapter with the last read number, and
+  one broken Kavita server no longer stops tracking on the others.
 - Library screen strings (`:feature:library`) are translated to Brazilian Portuguese for the empty
   library, entry rows, backup import action and backup report messages.
 
@@ -516,16 +1074,153 @@ All notable changes to Tachi are recorded here. The format follows
   opened the downloaded CBZ chapter from `Page 1 of 2` to `Page 2 of 2` with pages `CBZ Page 1`/`CBZ
   Page 2` and no fatal exception.
 
+### Removed
+
+- FlareSolverr support, at the owner's request: the interceptor, its settings and the
+  `flaresolverr_*` keys. Old values in a backup are ignored.
+
 ### Technical
 
-- `SPEC.md` and `TODO.md` are now versioned at the repository root, and `SPEC.md` adds an onboarding
-  section for a new agent on another machine with repository and branch URLs, reference J2K commits,
-  build environment, workflow rules and verification commands; private agent notes remain ignored in
+- `ProgressSnapshot.pagesLeft`, `TrackService.relations` and `TrackingRepository.libraryMediaIds`
+  are new shared contracts; no DB migration. Tracker suggestions are cached on disk for 3 days (300
+  files).
+- Reader orientation and window effects moved to the shared reader module.
+- Tracker detail settings keep J2K's keys and older single choices for backup compatibility.
+
+- CI, nightly and release builds record the commit in the APK, so the updater can compare nightly
+  builds by commit.
+- The library update has a covers target.
+
+- New `:updater` module: checks the fork's GitHub releases on the stable, beta and nightly channels,
+  picks the APK for the device's ABI and verifies the download against the release's SHA256SUMS. The
+  app does not use it yet.
+- New `ClearDatabase.sq` queries and `ClearDatabaseRepository`. Restores take an optional per-work
+  progress listener, and backups can be inspected without restoring them.
+
+- Adds Glance 1.2.0 for the updates widget. Android 12 widget attributes live in `xml-v31`.
+
+- The app no longer adds the novel plugins module a second time for debug builds.
+
+- CI sets `TACHI_BUILD_TIME` for release and nightly builds; debug builds leave it empty so they
+  stay cacheable.
+
+- Deep links go through a pure intent-to-route mapping with unit tests; Local reads an exported EPUB
+  back in a test.
+
+- No database migration: two new queries change a stored work's kind in place, moving its categories
+  to novel categories with the same name.
+
+- A failed Cloudflare check is now a typed `CloudflareChallengeException`, still an `IOException`,
+  and `cf-mitigated: challenge` also counts as a check.
+
+- Added androidx.biometric 1.4.0 and lifecycle-process; MainActivity is a FragmentActivity for the
+  unlock prompt.
+
+- Automatic backups run as a WorkManager job that writes into `<backup location>/automatic/` and
+  keeps `backup_slots` files; manual backups and other files are never touched.
+
+- LNReader plugins can keep the web storage captured in the WebView for their own site, within fixed
+  size limits; it is never logged or backed up.
+
+- Library statistics queries in core/data and a new `:feature:more` module. The plugin store keeps a
+  plugin's reader script as `reader.js`. `docs/references/m3-expressive-reference.md` is the design
+  reference for UI work.
+- Merged sources use four new queries in `Library.sq` (including `updateWorkDateAdded`); no DB
+  schema or backup format change.
+
+- The novel reader draws chapter formatting with Coil 3 for images. The reader content loader now
+  returns chapter HTML with its base URL, and the reader cache counts it in its memory budget. Saved
+  offsets stay in the old plain-text coordinates and are mapped to the formatted text.
+
+- Each work in a batch migration is applied in its own transaction, so one failure does not stop the
+  others. Split and cropped manga pages draw a region of the decoded bitmap instead of keeping a
+  second full-size copy. Novel highlights use the existing highlight table; no schema change.
+- Detekt analyzes the files of a module one at a time, because its parallel mode crashed once in CI
+  on an unchanged file; Gradle still runs modules in parallel.
+- Shizuku 13.1.5 and its AIDL user service in `:core:extension`; in Default mode an extension that
+  has a private copy is updated privately, as in J2K. The novel reader saves its position as a text
+  offset and keeps at most four chapters in memory in the continuous mode.
+- A work's reader viewer flags are saved with one new update query; no schema change. The manga
+  reader loads pages off the main thread and keeps only the nearby pages in memory.
+- Two new update queries for bulk status and tag overrides and for resetting viewer flags; works
+  browsed from a source are stored as rows outside the library so details can open them. No schema
+  change.
+- `:core:domain` ports J2K's chapter flags, filters, sort and scanlator rules; two new update
+  queries for a work's chapter flags and scanlators, and one that marks a chapter read or unread
+  (unread starts again at page 1). No schema change.
+- New `:feature:downloads` module. `DownloadManager` can reorder the queue, cancel all and delete a
+  work's folders, and `DownloadUsageScanner` measures each download folder.
+- `:source-local` reads through `LocalFile` so the picked folders (storage access trees) and
+  `files/local` share one code path; zips stream from the tree. The app caches each tree's listing.
+- `:core:extension` reads and stores extension source preferences and LNReader plugin settings under
+  the same keys the sources use. The `local_source_folders` preference stores picked folders.
+- New `:feature:browse` module, and `DownloadManager.deleteChapter` deletes one downloaded chapter
+  that is no longer queued. The extension loader reads J2K's `show_nsfw_source` key.
+- `SourceChapterSync` writes a source's chapter list in one transaction per work: new chapters get
+  staggered fetch dates, changed ones keep their reading state, and missing ones are deleted with
+  their history. `LibraryUpdater` picks works with J2K's category and skip rules and, when
+  cancelled, returns only the works that finished. New read-only update queries; no schema change.
+- `:core:domain` holds the library update contracts (source reads, chapter sync, request, progress
+  and report), so the sync, the update engine and the worker can be built and tested apart.
+- The Compose stability check treats `LibrarySorting` as stable, since it holds only an enum and two
+  booleans; the library sort sheet failed the CI check without it.
+- `LibraryEditingRepository.custom` edits a work's overrides and custom cover in one transaction.
+  Values equal to the source fall back to it, a cover over 4 MiB is refused before any write, and a
+  row left empty is deleted. No schema change; the library stream also watches the custom tables.
+- Bulk read marks run as one `setWorkChaptersRead` update per work inside one transaction, and keep
+  each changed chapter's old state so Undo restores it. No schema change.
+- The library's bulk edits moved to `LibraryEditingRepository.bulk`. Setting categories for many
+  works runs in one transaction and keeps each changed work's old categories and positions for Undo.
+- Removing many works from the library runs in one transaction and keeps their categories, so Undo
+  puts them back in the library where they were.
+- `LibraryDownloads` is the library's port into the download queue; the app implements it with
+  `DownloadCoordinator`, skipping local works and filtered-out chapters.
+- Deleting a category returns it whole (id, order, settings, works and their positions), so Undo
+  restores it with the same id and the preferences that name it keep working. New categories record
+  when they were added, and renames record when they changed. Two new queries, no schema change.
+- Category names are unique per tab ignoring case, as in J2K: "reading" can't be created next to
+  "Reading", while a category can still change the case of its own name.
+- `CoverImage` skips the crossfade in previews and screenshot tests, so covers are captured fully
+  drawn instead of halfway through the fade.
+- `RecentsRepository` reads the J2K Recents data: the reading history with custom titles and
+  chapters the source no longer lists, the chapters library updates fetched, the next unread chapter
+  of each work, library works by the date they were added, and removing all of a work's history. The
+  queries only read and delete, so the schema stays at version 4.
+- The Recents state follows J2K's mix of activity: the chapter to continue after the last one read,
+  the first chapter of the newest update and the first unread chapter of a new addition, newest
+  first. Grouped, it keeps J2K's 25 newest with 4 new chapters, up to 9 rows with reading and 4
+  additions; the flat list and searches page through all of them.
+- New `:feature:recents` module (replaces the empty `feature/history` and `feature/updates`
+  folders). Its History state groups the reading history as J2K does: by day, by rolling week ending
+  today, by series or not at all, offers the next unread chapter in place of a read one, and filters
+  by the Manga/Novel chip and the search.
+- App navigation tests seed a novel for the novels tab and give each library entry its own
+  ViewModel, as the app graph does.
+- The release APK budget rises from 17408 KiB to 19456 KiB. The universal APK reached 17431 KiB once
+  the library moved to the Material 3 Expressive grid; `docs/references/performance.md` records the
+  measurement.
+
+- App navigation tests find library entries by the description that TalkBack reads, since grid items
+  no longer expose their title as text. The library route sets its media kind in a keyed side effect
+  instead of a coroutine.
+
+- The library state keeps only its sections. The flat row list that the old screen drew is gone, so
+  a library update builds one list instead of two.
+
+- The CI secret scan reads only the history of the checked-out commit. It used to scan every fetched
+  branch, including the old J2K `master` history, and failed on every run of `next`.
+
+- The product spec and the task plan are now versioned in the repository (today
+  `docs/product-specs/`, indexed by `docs/product-specs/spec-index.md`, and
+  `docs/exec-plans/active/2026-12-18-pr1-parity.md`), and the spec adds an onboarding section for a
+  new agent on another machine with repository and branch URLs, reference J2K commits, build
+  environment, workflow rules and verification commands; private agent notes remain ignored in
   `.agents/docs/`.
 
-- `docs/continuation.md` records the handoff after the 2026-12-16 interruption of the B2b, B4 and C1
-  subagents: published commits and gate results in `next`, the uncommitted local worktrees and what
-  each one left unfinished, C1 public APIs and risks, divergence ID ranges and the next tasks.
+- A handoff note (today part of `docs/exec-plans/active/2026-12-18-pr1-parity.md`) records the
+  handoff after the 2026-12-16 interruption of the B2b, B4 and C1 subagents: published commits and
+  gate results in `next`, the uncommitted local worktrees and what each one left unfinished, C1
+  public APIs and risks, divergence ID ranges and the next tasks.
 
 - SQLDelight schema v4 and repository APIs (`:core:database`, `:core:data`, `:app`): `Library.sq`
   adds the v4 `work` and `chapter` columns, `category.update_last_run`, the `merged_member`,
@@ -571,7 +1266,7 @@ All notable changes to Tachi are recorded here. The format follows
   519.779/240.657 ms for 1315 chapters. Warm reader open median was 254.878 ms (manga) and 229.800
   ms (novel); chapter switch median was 174.970 ms (manga) and 156.000 ms (novel). Timing logs were
   temporary debug instrumentation, removed before the commit; results and method are in
-  `docs/performance.md`.
+  `docs/references/performance.md`.
 - CI and build hardening from `grafana-android`: Gradle resolves Maven Central artifacts from
   Google's mirror first and keeps Central as fallback, and retries 429/5xx answers with a longer
   exponential backoff; `checkComposeStability` now depends on every Kotlin compilation and CI passes
@@ -593,7 +1288,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Device measurements on a Samsung SM-A546E (Android 16) on 2026-12-15 with the debug build
   `2ff3cc4e4`: startup median 1293.5 ms cold and 49.5 ms warm; PSS 134 MiB on the start screen, 194
   MiB on the library, 149–187 MiB in the readers; frame P99 34 ms scrolling the library, 11 ms
-  scrolling the novel reader and 13 ms swiping manga pages. See `docs/performance.md`.
+  scrolling the novel reader and 13 ms swiping manga pages. See `docs/references/performance.md`.
 - Module `:core:testing` holds the JUnit Jupiter `MainDispatcherExtension` used by ViewModel
   coroutine tests; it depends on the JUnit BOM shared with the Android modules.
 - Debug `FETCH` receiver action fetches a URL with the app client and logs the status, length, title

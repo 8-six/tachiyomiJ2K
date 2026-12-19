@@ -1,0 +1,78 @@
+{
+  "id": 2,
+  "name": "Berserk",
+  "russian": "Берсерк",
+  "image": {
+    "original": "/system/mangas/original/2.jpg?1705000000",
+    "preview": "/system/mangas/preview/2.jpg?1705000000",
+    "x96": "/system/mangas/x96/2.jpg?1705000000",
+    "x48": "/system/mangas/x48/2.jpg?1705000000"
+  },
+  "url": "/mangas/2-berserk",
+  "kind": "manga",
+  "score": "9.47",
+  "status": "ongoing",
+  "volumes": 0,
+  "chapters": 0,
+  "aired_on": "1989-08-25",
+  "released_on": null,
+  "english": [
+    "Berserk"
+  ],
+  "japanese": [
+    "ベルセルク"
+  ],
+  "synonyms": [
+    "Berserk: The Prototype",
+    "berserk"
+  ],
+  "license_name_ru": "Берсерк",
+  "description": "Гатс, известный как [character=422]Чёрный мечник[/character], ищет убежища от демонов.",
+  "description_html": "<div class=\"b-text_with_paragraphs\">Гатс, известный как <a class=\"bubbled b-link\" href=\"https://shikimori.one/characters/422-guts\">Чёрный мечник</a>, ищет убежища от демонов.<br>Его прошлое &quot;настигает&quot; его.</div>",
+  "description_source": null,
+  "franchise": "berserk",
+  "favoured": false,
+  "anons": false,
+  "ongoing": true,
+  "thread_id": 12345,
+  "topic_id": 12345,
+  "myanimelist_id": 2,
+  "rates_scores_stats": [],
+  "rates_statuses_stats": [],
+  "licensors": [
+    "Dark Horse"
+  ],
+  "genres": [
+    {
+      "id": 1,
+      "name": "Action",
+      "russian": "Экшен",
+      "kind": "manga"
+    },
+    {
+      "id": 10,
+      "name": "Fantasy",
+      "russian": "Фэнтези",
+      "kind": "manga"
+    },
+    {
+      "id": 42,
+      "name": "Seinen",
+      "russian": "Сэйнэн",
+      "kind": "manga"
+    },
+    {
+      "id": 1,
+      "name": "action",
+      "russian": "Экшен",
+      "kind": "manga"
+    }
+  ],
+  "publishers": [
+    {
+      "id": 3,
+      "name": "Young Animal"
+    }
+  ],
+  "user_rate": null
+}

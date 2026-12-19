@@ -5,8 +5,10 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineCandidate
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineChapter
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineDestination
+import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSearchRequest
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSearchResult
 import eu.kanade.tachiyomi.domain.migration.MigrationOnlineSource
+import eu.kanade.tachiyomi.domain.migration.MigrationSourceOption
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.extension.novel.NovelPluginSource
 import eu.kanade.tachiyomi.source.Source
@@ -36,15 +38,31 @@ class ExtensionMigrationSource(
         author: String?,
         kind: MediaKind,
         excludedSourceId: Long,
-    ): MigrationOnlineSearchResult {
-        val sources = eligibleSources(kind = kind, excludedSourceId = excludedSourceId)
+    ): MigrationOnlineSearchResult =
+        search(
+            MigrationOnlineSearchRequest(
+                query = title,
+                author = author,
+                kind = kind,
+                excludedSourceId = excludedSourceId,
+            ),
+        )
+
+    override suspend fun search(request: MigrationOnlineSearchRequest): MigrationOnlineSearchResult {
+        val picked = request.sourceIds
+        val sources =
+            eligibleSources(kind = request.kind, excludedSourceId = request.excludedSourceId).filter { source ->
+                picked == null || source.id in picked
+            }
 
         if (sources.isEmpty()) return MigrationOnlineSearchResult(candidates = emptyList(), failedSources = 0)
 
         val outcomes =
             supervisorScope {
                 val tasks =
-                    sources.map { source -> async { searchSource(source = source, title = title, kind = kind) } }
+                    sources.map { source ->
+                        async { searchSource(source = source, title = request.query, kind = request.kind) }
+                    }
 
                 tasks.awaitAll()
             }
@@ -54,6 +72,11 @@ class ExtensionMigrationSource(
             failedSources = outcomes.count { found -> found == null },
         )
     }
+
+    override fun sources(kind: MediaKind): List<MigrationSourceOption> =
+        eligibleSources(kind = kind, excludedSourceId = NO_SOURCE).map { source ->
+            MigrationSourceOption(id = source.id, name = source.name, language = source.language)
+        }
 
     override suspend fun fetch(candidate: MigrationOnlineCandidate): MigrationOnlineDestination? {
         val source = registry.get(candidate.key.sourceId)
@@ -202,6 +225,9 @@ class ExtensionMigrationSource(
     companion object {
         private const val SEARCH_TIMEOUT_MILLIS = 15_000L
         private const val FETCH_TIMEOUT_MILLIS = 30_000L
+
+        // No installed source has this id, so the source picker lists them all.
+        private const val NO_SOURCE = Long.MIN_VALUE
     }
 }
 

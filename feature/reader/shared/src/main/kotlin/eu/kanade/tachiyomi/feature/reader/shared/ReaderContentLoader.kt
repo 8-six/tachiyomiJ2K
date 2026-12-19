@@ -17,6 +17,16 @@ interface ReaderContentLoader {
         name: String,
     ): ChapterContentResult<ImageBitmap>
 
+    /**
+     * The page's encoded bytes, as stored or sent by the site, for saving, sharing or a cover. A loader that only
+     * draws pages keeps this default, and those actions then report the page as unreadable.
+     */
+    suspend fun mangaPageBytes(
+        key: WorkKey,
+        chapterPath: String,
+        name: String,
+    ): ChapterContentResult<ByteArray> = ChapterContentResult.Failed(ChapterContentFailure.UNREADABLE)
+
     /** Best-effort warm-up for an upcoming page; failures are ignored and the page request reports them later. */
     suspend fun prefetchMangaPage(
         key: WorkKey,
@@ -28,6 +38,19 @@ interface ReaderContentLoader {
         key: WorkKey,
         chapterPath: String,
     ): ChapterContentResult<String>
+
+    /**
+     * The chapter's flat text with the HTML it came from, so the reader can draw its rich blocks. A loader without the
+     * HTML returns [novelText] alone, and the reader then shows the plain text.
+     */
+    suspend fun novelChapter(
+        key: WorkKey,
+        chapterPath: String,
+    ): ChapterContentResult<NovelChapterContent> =
+        when (val text = novelText(key = key, chapterPath = chapterPath)) {
+            is ChapterContentResult.Failed -> text
+            is ChapterContentResult.Ready -> ChapterContentResult.Ready(NovelChapterContent(text = text.content))
+        }
 
     /** Whether a downloaded artifact exists for [chapterPath], without reading it. */
     suspend fun isChapterDownloaded(

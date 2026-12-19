@@ -11,9 +11,6 @@
     <string name="browse">Browse</string>
     <string name="settings">Settings</string>
     <string name="recents_placeholder">Series you read recently will appear here.</string>
-    <string name="history_placeholder">Chapters you read will appear here.</string>
-    <string name="updates_placeholder">New chapters from your library will appear here.</string>
-    <string name="browse_placeholder">Sources, extensions and local folders will appear here.</string>
     <string name="expand_side_navigation">Expand side navigation</string>
     <string name="collapse_side_navigation">Collapse side navigation</string>
     <string name="extension_update_channel_name">Extension updates</string>
@@ -69,4 +66,67 @@
     <string name="legacy_import_error_missing_schema">tachiyomi.db is missing required tables or columns.</string>
     <string name="legacy_import_error_io">Could not access the database files. Check that the file is readable and try again.</string>
     <string name="legacy_import_error_invalid_data">tachiyomi.db contains data that cannot be imported.</string>
+    <string name="library_update_channel_progress">Library updates</string>
+    <string name="library_update_channel_errors">Library update errors</string>
+    <string name="library_update_channel_new_chapters">New chapters</string>
+    <string name="library_update_progress_generic">Updating library</string>
+    <string name="library_update_progress_title">Updating library (%1$d/%2$d)</string>
+    <string name="library_update_cancel">Cancel</string>
+    <string name="library_update_new_chapters_title">New chapters found</string>
+    <plurals name="library_update_new_chapters_works">
+        <item quantity="one">For %1$d title</item>
+        <item quantity="other">For %1$d titles</item>
+    </plurals>
+    <string name="library_update_chapters_and_more" translatable="false">%1$s, %2$s</string>
+    <plurals name="library_update_more_chapters">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <plurals name="library_update_errors_title">
+        <item quantity="one">%1$d update failed</item>
+        <item quantity="other">%1$d updates failed</item>
+    </plurals>
+    <string name="library_update_error_line" translatable="false">%1$s: %2$s</string>
+    <string name="library_update_error_unknown">Unknown error</string>
+    <string name="ext_installer_shizuku_fallback_not_installed">Shizuku is not installed. Installing with the package installer instead.</string>
+    <string name="ext_installer_shizuku_fallback_not_running">Shizuku is not running. Installing with the package installer instead.</string>
+    <string name="ext_installer_shizuku_fallback_denied">Shizuku permission denied. Installing with the package installer instead.</string>
+    <string name="merged_source">Merged source</string>
+    <string name="backup_channel_progress">Backup and restore progress</string>
+    <string name="backup_channel_complete">Backup and restore results</string>
+    <string name="creating_backup">Creating backup</string>
+    <string name="restoring_backup">Restoring backup</string>
+    <string name="backup_created">Backup created</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="restore_completed">Restore completed</string>
+    <string name="restore_error">Failed to restore backup</string>
+    <plurals name="restore_completed_message">
+        <item quantity="one">%1$d entry restored, %2$d items skipped</item>
+        <item quantity="other">%1$d entries restored, %2$d items skipped</item>
+    </plurals>
+    <string name="unlock_library">Unlock to access Library</string>
+    <string name="unlock">Unlock</string>
+    <string name="appwidget_updates_description">See your recently updated library entries</string>
+    <string name="appwidget_unavailable_locked">Widget not available when app lock is enabled</string>
+    <string name="no_recent_read_updated_manga">No recently read or updated series</string>
+    <string name="appwidget_loading">Loading…</string>
+    <string name="app_update_channel">App updates</string>
+    <string name="app_update_progress_channel">App update download</string>
+    <string name="app_update_available">New version available</string>
+    <string name="app_update_available_beta">New beta version available</string>
+    <string name="app_update_available_nightly">New nightly build available</string>
+    <string name="app_update_version">Version %1$s</string>
+    <string name="app_update_download">Download</string>
+    <string name="app_update_install">Install</string>
+    <string name="app_update_skip">Skip</string>
+    <string name="app_update_cancel">Cancel</string>
+    <string name="app_update_downloading">Downloading update</string>
+    <string name="app_update_downloading_percent">Downloading: %1$d%%</string>
+    <string name="app_update_download_error">Couldn\'t download the update. Check your connection and try again.</string>
+    <string name="app_update_install_ready">Tap to install the update</string>
+    <string name="app_update_install_error">Couldn\'t install the update. Try again from the update notice.</string>
+    <string name="app_update_installed_title">Update complete</string>
+    <string name="app_update_installed">Updated to %1$s</string>
+    <string name="app_update_no_new">No new updates available</string>
+    <string name="app_update_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
 </resources>

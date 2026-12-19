@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "data": {
+    "id": 777,
+    "title": "Flat Tags",
+    "cover": {
+      "x350": {
+        "x1": "https://cdn.mangabaka.dev/imgproxy/plain/x350@1/777"
+      }
+    },
+    "authors": [],
+    "description": "   ",
+    "published": {
+      "start_date": null
+    },
+    "status": "upcoming",
+    "type": "novel",
+    "titles": null,
+    "tags": [
+      "Isekai",
+      "Magic",
+      "isekai"
+    ]
+  }
+}

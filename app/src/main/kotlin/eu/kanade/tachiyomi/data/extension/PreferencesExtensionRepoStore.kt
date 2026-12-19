@@ -5,6 +5,10 @@ import android.util.Log
 import androidx.core.content.edit
 import eu.kanade.tachiyomi.extension.ExtensionRepoStore
 import eu.kanade.tachiyomi.extension.RepoMetadata
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
@@ -34,7 +38,20 @@ class PreferencesExtensionRepoStore(
 
     fun repos(): List<StoredRepo> = synchronized(lock) { storedRepos }
 
-    fun metadata(indexUrl: String): RepoMetadata? = synchronized(lock) { storedMetadata[indexUrl] }
+    fun metadata(): Map<String, RepoMetadata> = synchronized(lock) { storedMetadata }
+
+    /** Emits at once and after every change of the list or the metadata, a restored backup's included. */
+    fun changes(): Flow<Unit> =
+        callbackFlow {
+            val listener =
+                SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                    if (key == REPOS_KEY || key == METADATA_KEY || key == null) trySend(Unit)
+                }
+
+            preferences.registerOnSharedPreferenceChangeListener(listener)
+            trySend(Unit)
+            awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.conflate()
 
     /** False when [url] is already in the list. */
     fun add(url: String): Boolean =

@@ -1,4 +1,28 @@
-# Material 3 skills for native Android
+# Skills
+
+Each folder holds one skill: a `SKILL.md` whose frontmatter `name` equals the folder name and whose
+`description` says what it does and when to load it, plus optional `scripts/`, `references/` and
+`assets/`. Any agent harness can read them; nothing here depends on one vendor. The `validate-docs`
+skill checks this layout.
+
+## Project skills
+
+| Skill | Load before you |
+| --- | --- |
+| kotlin | write or review any `.kt` or `.kts` file |
+| kotlin-coroutines | use `suspend`, `Flow`, `StateFlow`, `Channel` or a `CoroutineScope` |
+| tachi-architecture | add a screen, ViewModel, repository, use case, module or Metro binding |
+| compose-performance | write a composable, a lazy list or a state-reading modifier |
+| tachi-testing | write tests in `src/test`, `src/androidTest` or `e2e/maestro` |
+| tachi-benchmarking | touch `benchmark/` or `src/benchmark`, regenerate profiles, or claim a performance change |
+| run-gate | commit, push or call a block done: the Gradle gate, the APK budget and the docs check |
+| device-test | install, launch and check a build on a phone or emulator |
+| j2k-parity | compare a screen or behavior with TachiyomiJ2K and record a difference |
+| validate-docs | add, move or edit anything in `AGENTS.md`, `docs/` or `.agents/` |
+
+## Material 3 skills for native Android
+
+They come from an outside source: edit them only to keep them passing `validate-docs`.
 
 One model-invoked skill per M3 topic. Each covers Jetpack Compose and XML Views (MDC-Android) side by side, including M3 Expressive. Sources: m3.material.io, the androidx Compose Material 3 tokens/APIs, and the MDC-Android docs (as of Dec 2026). 
 

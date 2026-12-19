@@ -2,7 +2,12 @@ package eu.kanade.tachiyomi.data.extension
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Looper
 import eu.kanade.tachiyomi.extension.RepoMetadata
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class PreferencesExtensionRepoStoreTest {
@@ -75,8 +81,8 @@ class PreferencesExtensionRepoStoreTest {
         store().replaceRepo(oldUrl = old, newUrl = "https://example.org/index.min.json")
 
         assertEquals(listOf(StoredRepo("https://example.org/index.min.json", isEnabled = false)), store().repos())
-        assertEquals(metadata, store().metadata("https://example.org/index.min.json"))
-        assertNull(store().metadata(old))
+        assertEquals(metadata, store().metadata()["https://example.org/index.min.json"])
+        assertNull(store().metadata()[old])
     }
 
     @Test
@@ -106,7 +112,7 @@ class PreferencesExtensionRepoStoreTest {
             )
         store().remove(PreferencesExtensionRepoStore.KEIYOUSHI_REPO_URL)
 
-        assertNull(store().metadata(PreferencesExtensionRepoStore.KEIYOUSHI_REPO_URL))
+        assertNull(store().metadata()[PreferencesExtensionRepoStore.KEIYOUSHI_REPO_URL])
     }
 
     @Test
@@ -118,6 +124,23 @@ class PreferencesExtensionRepoStoreTest {
             .commit()
 
         assertEquals(listOf(PreferencesExtensionRepoStore.KEIYOUSHI_REPO_URL), store().enabledRepos())
-        assertNull(store().metadata("anything"))
+        assertNull(store().metadata()["anything"])
     }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun `changes emit at once and after every write`() =
+        runTest {
+            val store = store()
+            val seen = mutableListOf<Unit>()
+            val job = launch(UnconfinedTestDispatcher(testScheduler)) { store.changes().collect { seen += it } }
+
+            store.add("https://example.org/index.min.json")
+            store.saveMetadata("https://example.org/index.min.json", RepoMetadata(name = "Example", website = ""))
+            shadowOf(Looper.getMainLooper()).idle()
+            job.cancel()
+
+            assertEquals(3, seen.size)
+            assertEquals("Example", store.metadata()["https://example.org/index.min.json"]?.name)
+        }
 }

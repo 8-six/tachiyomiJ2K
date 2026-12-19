@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="downloads_title">Download queue</string>
+    <string name="downloads_back">Back</string>
+    <string name="downloads_more">More options</string>
+    <string name="downloads_pause">Pause</string>
+    <string name="downloads_resume">Resume</string>
+    <string name="downloads_paused">Downloads paused</string>
+    <string name="downloads_reorder_oldest">Oldest chapters first</string>
+    <string name="downloads_reorder_newest">Newest chapters first</string>
+    <string name="downloads_clear_completed">Clear completed</string>
+    <string name="downloads_cancel_all">Cancel all</string>
+    <string name="downloads_storage">Storage</string>
+    <string name="downloads_section_downloading">Downloading</string>
+    <string name="downloads_section_queued">Queued</string>
+    <string name="downloads_section_error">Failed</string>
+    <string name="downloads_section_completed">Recently completed</string>
+    <!-- Section header: the section name and the number of chapters in it. -->
+    <string name="downloads_section_count">%1$s (%2$d)</string>
+    <string name="downloads_status_queued">Waiting to download</string>
+    <!-- Progress of a chapter: downloaded pages and total pages. -->
+    <plurals name="downloads_status_progress">
+        <item quantity="one">%1$d of %2$d page</item>
+        <item quantity="other">%1$d of %2$d pages</item>
+    </plurals>
+    <string name="downloads_status_starting">Starting</string>
+    <string name="downloads_status_failed">Download failed</string>
+    <string name="downloads_status_completed">Downloaded</string>
+    <!-- Content description of a chapter row's menu button; the argument is the chapter name. -->
+    <string name="downloads_chapter_actions">Actions for %1$s</string>
+    <!-- Content description of a work header's menu button; the argument is the work title. -->
+    <string name="downloads_work_actions">Actions for %1$s</string>
+    <string name="downloads_move_to_top">Move to top</string>
+    <string name="downloads_move_to_bottom">Move to bottom</string>
+    <string name="downloads_move_series_to_top">Move series to top</string>
+    <string name="downloads_move_series_to_bottom">Move series to bottom</string>
+    <string name="downloads_cancel">Cancel download</string>
+    <string name="downloads_cancel_series">Cancel all for this series</string>
+    <string name="downloads_retry">Retry</string>
+    <string name="downloads_retry_series">Retry all for this series</string>
+    <string name="downloads_delete">Delete download</string>
+    <string name="downloads_empty_title">Nothing is downloading</string>
+    <string name="downloads_empty_message">Download chapters from a series page, the library or Recents. They wait here until they finish.</string>
+    <string name="downloads_swipe_tutorial">Swipe a queued chapter away to cancel it. Swipe this tip to dismiss it.</string>
+    <string name="downloads_load_failed">Can\'t read the download queue</string>
+    <string name="downloads_load_failed_message">Try again. If it keeps failing, restart the app.</string>
+    <string name="downloads_action_failed">Can\'t update the download queue. Try again.</string>
+    <string name="downloads_try_again">Try again</string>
+    <string name="storage_title">Download storage</string>
+    <string name="storage_folder">Download folder</string>
+    <string name="storage_folder_internal">App storage (internal)</string>
+    <string name="storage_change_folder">Change folder</string>
+    <string name="storage_restart_needed">Restart the app to save new downloads in this folder</string>
+    <!-- Total size of every download; the argument is a formatted size such as 1.2 GB. -->
+    <string name="storage_total">Downloads use %1$s</string>
+    <string name="storage_loading">Calculating</string>
+    <string name="storage_empty">No downloads found</string>
+    <string name="storage_empty_message">Downloaded chapters show here with the space each series uses.</string>
+    <!-- Button: delete the selected folders; the argument is a formatted size. -->
+    <string name="storage_delete_selected">Delete %1$s</string>
+    <string name="storage_delete_title">Delete downloads?</string>
+    <plurals name="storage_delete_message">
+        <item quantity="one">The downloads of %1$d series will be deleted, freeing %2$s. This can\'t be undone.</item>
+        <item quantity="other">The downloads of %1$d series will be deleted, freeing %2$s. This can\'t be undone.</item>
+    </plurals>
+    <string name="storage_delete">Delete</string>
+    <string name="storage_cancel">Cancel</string>
+    <string name="storage_deleted">Downloads deleted</string>
+    <string name="storage_delete_failed">Can\'t delete every selected folder. Try again.</string>
+    <string name="storage_folder_refused">Can\'t use that folder. Pick another folder.</string>
+    <string name="storage_load_failed">Can\'t read the download folder. Check that it still exists.</string>
+    <string name="storage_refresh">Refresh</string>
+</resources>

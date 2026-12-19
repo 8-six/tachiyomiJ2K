@@ -1,0 +1,153 @@
+package eu.kanade.tachiyomi.ui.navigation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.di.AppGraph
+import eu.kanade.tachiyomi.feature.browse.BrowseGraph
+import eu.kanade.tachiyomi.feature.browse.screens.BrowseScreen
+import eu.kanade.tachiyomi.feature.browse.screens.GlobalSearchScreen
+import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
+import eu.kanade.tachiyomi.feature.browse.screens.SourceScreen
+import eu.kanade.tachiyomi.feature.browse.screens.SourceSettingsScreen
+import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
+import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
+import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
+import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
+import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
+import eu.kanade.tachiyomi.feature.settings.SettingsSection
+
+internal fun EntryProviderScope<NavKey>.browseEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    entry<BrowseRoute> {
+        BrowseScreen(
+            viewModel = viewModel { (graph as BrowseGraph).browseViewModel },
+            onSourceClick = { source, isLatest ->
+                backStack.add(SourceRoute(sourceId = source.id, name = source.name, isLatest = isLatest))
+            },
+            onFilterClick = { backStack.add(SourcesFilterRoute) },
+            modifier = Modifier.fillMaxSize(),
+            onLocalFoldersClick = { backStack.add(LocalFoldersRoute) },
+            onSourceSettingsClick = { source ->
+                backStack.add(SourceSettingsRoute(sourceId = source.id, name = source.name))
+            },
+            onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+            onExtensionsClick = { backStack.add(ExtensionsRoute) },
+            onMigrationClick = { backStack.add(MigrationSourcesRoute) },
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
+        )
+    }
+
+    extensionEntries(graph = graph, backStack = backStack)
+
+    entry<SourceSettingsRoute> { route ->
+        SourceSettingsScreen(
+            viewModel = viewModel { (graph as BrowseGraph).sourceSettingsViewModelFactory.create(route.sourceId) },
+            title = route.name,
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<LocalFoldersRoute> {
+        LocalFoldersScreen(
+            viewModel = viewModel { (graph as BrowseGraph).localFoldersViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<SourcesFilterRoute> {
+        SourcesFilterScreen(
+            viewModel = viewModel { (graph as BrowseGraph).sourcesFilterViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    sourceEntries(graph = graph, backStack = backStack)
+}
+
+// The extension list, an extension's details and the repositories, all opened from Browse.
+private fun EntryProviderScope<NavKey>.extensionEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    entry<ExtensionsRoute> {
+        ExtensionsScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
+            onReposClick = { backStack.add(ReposRoute) },
+            modifier = Modifier.fillMaxSize(),
+            onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
+        )
+    }
+
+    entry<ReposRoute> {
+        ReposScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
+            onBack = { backStack.removeLastOrNull() },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<ExtensionDetailsRoute> { route ->
+        ExtensionDetailsScreen(
+            viewModel = viewModel { (graph as ExtensionsGraph).extensionDetailsViewModelFactory.create(route.id) },
+            onBack = { backStack.removeLastOrNull() },
+            onSourceSettingsClick = { sourceId, name -> backStack.add(SourceSettingsRoute(sourceId, name)) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+// A source's own list and global search, which opens it with the query.
+private fun EntryProviderScope<NavKey>.sourceEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    entry<GlobalSearchRoute> { route ->
+        GlobalSearchScreen(
+            viewModel = viewModel { (graph as BrowseGraph).globalSearchViewModelFactory.create(route.query) },
+            onBack = { backStack.removeLastOrNull() },
+            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onSourceClick = { source, search ->
+                backStack.add(SourceRoute(sourceId = source.id, name = source.name, search = search))
+            },
+            onWebViewClick = { source, url ->
+                backStack.add(WebViewRoute(url = url, sourceId = source.id, title = source.name))
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+
+    entry<MergeSearchRoute> { route -> MergeSearchDestination(graph = graph, route = route, backStack = backStack) }
+
+    entry<SourceRoute> { route ->
+        SourceScreen(
+            viewModel =
+                viewModel {
+                    (graph as BrowseGraph).sourceViewModelFactory.create(
+                        sourceId = route.sourceId,
+                        isLatest = route.isLatest,
+                        initialSearch = route.search,
+                    )
+                },
+            onBack = { backStack.removeLastOrNull() },
+            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onSettingsClick = { backStack.add(SourceSettingsRoute(sourceId = route.sourceId, name = route.name)) },
+            onWebViewClick = { url ->
+                backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = route.name))
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}

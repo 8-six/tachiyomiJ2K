@@ -1,0 +1,96 @@
+package eu.kanade.tachiyomi.data.download
+
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.download.DownloadKey
+import eu.kanade.tachiyomi.core.download.DownloadManager
+import eu.kanade.tachiyomi.core.download.DownloadQueueState
+import eu.kanade.tachiyomi.core.download.DownloadStatus
+import eu.kanade.tachiyomi.core.download.DownloadTask
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemKey
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadItemStatus
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsQueue
+import eu.kanade.tachiyomi.feature.downloads.state.DownloadsSnapshot
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/**
+ * The queue screen over the download manager. Reads and reorders go to the manager; actions that change pending work
+ * go through [DownloadCoordinator] so the download worker follows.
+ */
+@Inject
+@ContributesBinding(AppScope::class)
+class AppDownloadsQueue(
+    private val manager: DownloadManager,
+    private val downloads: DownloadCoordinator,
+) : DownloadsQueue {
+    override val snapshots: Flow<DownloadsSnapshot> = manager.state.map { state -> state.toSnapshot() }
+
+    override suspend fun pause() {
+        downloads.pause()
+    }
+
+    override suspend fun resume() {
+        downloads.resume()
+    }
+
+    override suspend fun cancel(keys: List<DownloadItemKey>) {
+        for (key in keys) {
+            downloads.cancel(key.toDownloadKey())
+        }
+    }
+
+    override suspend fun cancelAll() {
+        downloads.cancelAll()
+    }
+
+    override suspend fun retry(keys: List<DownloadItemKey>) {
+        for (key in keys) {
+            downloads.retry(key.toDownloadKey())
+        }
+    }
+
+    override suspend fun delete(key: DownloadItemKey) {
+        downloads.remove(key.toDownloadKey())
+    }
+
+    override suspend fun reorder(keys: List<DownloadItemKey>) {
+        manager.reorder(keys.map { key -> key.toDownloadKey() })
+    }
+
+    override suspend fun clearCompleted() {
+        downloads.clearCompleted()
+    }
+}
+
+internal fun DownloadQueueState.toSnapshot(): DownloadsSnapshot =
+    DownloadsSnapshot(items = tasks.map { task -> task.toItem() }, isPaused = isPaused)
+
+private fun DownloadTask.toItem(): DownloadItem =
+    DownloadItem(
+        key =
+            DownloadItemKey(
+                sourceId = key.sourceId,
+                workPath = key.workPath,
+                chapterPath = key.chapterPath,
+            ),
+        workTitle = target.work.title,
+        sourceName = target.work.source.name,
+        chapterTitle = target.chapter.title,
+        status =
+            when (status) {
+                DownloadStatus.QUEUED -> DownloadItemStatus.QUEUED
+                DownloadStatus.DOWNLOADING -> DownloadItemStatus.DOWNLOADING
+                DownloadStatus.ERROR -> DownloadItemStatus.ERROR
+                DownloadStatus.DOWNLOADED -> DownloadItemStatus.DOWNLOADED
+            },
+        sourceOrder = target.chapter.sourceOrder,
+        downloadedPages = progress.downloadedFiles,
+        totalPages = progress.totalFiles,
+        error = error,
+    )
+
+private fun DownloadItemKey.toDownloadKey(): DownloadKey =
+    DownloadKey(sourceId = sourceId, workPath = workPath, chapterPath = chapterPath)

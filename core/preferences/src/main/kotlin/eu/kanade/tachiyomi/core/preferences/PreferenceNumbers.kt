@@ -19,6 +19,5 @@ internal object PreferenceNumbers {
     const val NOVEL_CUSTOM_BACKGROUND = -725_800
     const val CONCURRENT_DOWNLOADS = 5
     const val DEFAULT_CATEGORY = -2
-    const val FLARESOLVERR_TIMEOUT_SECONDS = 60
     const val GRID_SIZE = 1f
 }

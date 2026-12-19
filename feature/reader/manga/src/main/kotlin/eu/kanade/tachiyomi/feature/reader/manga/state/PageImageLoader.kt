@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderContentLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
@@ -32,6 +33,9 @@ internal class PageImageLoader(
     private var decodeTarget: Int? = null
     private var prefetch: Job? = null
     private var prefetchTarget: Int? = null
+
+    // The fetch of the page being warmed now, so a decode waits for that page and not for the pages after it.
+    private var warming: Job? = null
     private var warmed: Set<Int> = emptySet()
 
     fun open(
@@ -99,7 +103,7 @@ internal class PageImageLoader(
         page: Int,
     ) {
         val name = names[page]
-        val pendingPrefetch = prefetch?.takeIf { job -> job.isActive && prefetchTarget == page }
+        val pendingPrefetch = warming?.takeIf { job -> job.isActive && prefetchTarget == page }
 
         decodeTarget = page
         decode =
@@ -152,7 +156,11 @@ internal class PageImageLoader(
                 pages.forEach { page ->
                     prefetchTarget = page
                     warmed = warmed + page
-                    content.prefetchMangaPage(key = key, chapterPath = path, name = names[page])
+                    // The page's own job is a child, so cancelling the warm-up cancels the fetch in flight.
+                    coroutineScope {
+                        warming =
+                            launch { content.prefetchMangaPage(key = key, chapterPath = path, name = names[page]) }
+                    }
                 }
             }
     }
@@ -167,6 +175,7 @@ internal class PageImageLoader(
             prefetch?.cancel()
             prefetchTarget = page
             prefetch = scope.launch { content.prefetchMangaPage(key = key, chapterPath = path, name = name) }
+            warming = prefetch
         }
     }
 }

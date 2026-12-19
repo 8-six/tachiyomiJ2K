@@ -5,6 +5,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -343,6 +344,8 @@ private fun EntryDialogs(
     }
 }
 
+private val ReadButtonClearance = 96.dp
+
 @Composable
 private fun ChapterList(
     state: EntryUiState,
@@ -351,7 +354,12 @@ private fun ChapterList(
     listState: LazyListState,
     onCoverClick: () -> Unit,
 ) {
-    LazyColumn(state = listState, modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG)) {
+    // The last rows scroll clear of the floating read button.
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
+        contentPadding = PaddingValues(bottom = ReadButtonClearance),
+    ) {
         item(key = "header", contentType = "header") {
             EntryHeaderItem(
                 state = state,

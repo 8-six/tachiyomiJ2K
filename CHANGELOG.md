@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The chapter list scrolls clear of the floating read button.
 - Chapter rows show the upload date beside the scanlator and a download button at the end, as J2K does.
 - While the library search has the focus, chips type `author:`, `artist:`, `tag:`, `source:`, `type:`, `lang:`, `-` and `||` into it, as J2K's advanced search.
 - Recents shows J2K's Grouped, All, History and Updates row above the feed, so the view is one tap away in portrait.

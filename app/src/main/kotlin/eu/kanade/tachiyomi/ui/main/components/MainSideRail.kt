@@ -402,11 +402,17 @@ private fun railDrawableRes(
             }
         }
 
-        MainDestination.RECENTS_GROUPED,
-        MainDestination.RECENTS_ALL,
-        MainDestination.UPDATES,
-        -> {
+        MainDestination.RECENTS_GROUPED -> {
             if (isSelected) R.drawable.ic_recents_filled_24dp else R.drawable.ic_recents_outline_24dp
+        }
+
+        // The three recents views sit side by side in the rail, so each needs an icon of its own.
+        MainDestination.RECENTS_ALL -> {
+            R.drawable.ic_history_24dp
+        }
+
+        MainDestination.UPDATES -> {
+            R.drawable.ic_updates_24dp
         }
 
         MainDestination.HISTORY -> {

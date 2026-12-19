@@ -32,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -171,6 +173,11 @@ private fun EntryScaffold(
     var isScanlatorDialogOpen by rememberSaveable { mutableStateOf(false) }
     var isCoverOpen by rememberSaveable { mutableStateOf(false) }
     // J2K's toolbar names the work only once the header's own title has scrolled away.
+    val isCompactHeight =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.height
+                .toDp()
+        } < COMPACT_HEIGHT_DP.dp
     val isTitleShown by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
     EntryMessageEffect(message = state.message, host = snackbar, onWorkEvent = actions.onWorkEvent)
@@ -192,7 +199,12 @@ private fun EntryScaffold(
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = { EntryFloatingAction(state = state, actions = actions) },
+        // On a short window the read button would sit over the header's actions, so it waits until the list scrolls.
+        floatingActionButton = {
+            if (!isCompactHeight || isTitleShown || state.selection.isActive) {
+                EntryFloatingAction(state = state, actions = actions)
+            }
+        },
         floatingActionButtonPosition = if (state.selection.isActive) FabPosition.Center else FabPosition.End,
     ) { padding ->
         EntryDialogs(state = state, actions = actions)
@@ -338,6 +350,9 @@ private fun EntryDialogs(
 }
 
 private val ReadButtonClearance = 96.dp
+
+// Below this window height (a phone on its side) the read button hides until the list scrolls.
+private const val COMPACT_HEIGHT_DP = 480
 
 @Composable
 private fun ChapterList(

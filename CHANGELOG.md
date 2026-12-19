@@ -974,6 +974,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- On a phone on its side the read button waits until the list scrolls instead of covering the header actions, and the side rail gives the three recents views their own icons.
 - Settings no longer show the reader switches for chapter transitions and landscape zoom, or the duplicate choice for fetching new chapters, until they act.
 - The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside the filter drawer.
 - Opening a work shows its screen sooner: the header, a few chapter rows and then the rest appear over three frames, and the cover backdrop no longer blurs the full image.

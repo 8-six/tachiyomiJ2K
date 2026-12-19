@@ -120,6 +120,11 @@
         <item quantity="one">%1$d chapter</item>
         <item quantity="other">%1$d chapters</item>
     </plurals>
+    <plurals name="entry_missing_chapters">
+        <item quantity="one">%1$d missing</item>
+        <item quantity="other">%1$d missing</item>
+    </plurals>
+    <string name="entry_count_with_missing">%1$s · %2$s</string>
     <string name="entry_genre_search">Search the source</string>
     <string name="entry_genre_search_all">Search all sources</string>
     <string name="entry_tracking">Tracking</string>

@@ -11,6 +11,8 @@ import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.floor
 
 /** The list part of the details screen, built from what is stored and the download states. */
 internal data class EntryChapterList(
@@ -33,9 +35,9 @@ internal fun buildChapterList(
 
     return EntryChapterList(
         rows =
-            visible.map { chapter ->
-                chapter.toRow(download = downloads[chapter.path], numbers = numbers, dates = dates)
-            },
+            visible
+                .map { chapter -> chapter.toRow(download = downloads[chapter.path], numbers = numbers, dates = dates) }
+                .let { rows -> if (source.isMissingShown) rows.withMissing(visible) else rows },
         readingTarget =
             next?.let { chapter ->
                 EntryReadingTarget(
@@ -116,4 +118,14 @@ private fun uploadDateFormat(pattern: String): DateFormat =
     } else {
         runCatching { SimpleDateFormat(pattern, Locale.getDefault()) }
             .getOrElse { DateFormat.getDateInstance(DateFormat.SHORT) }
+    }
+
+// J2K counts the whole chapter numbers skipped between two neighbors; side chapters (-1) and repeats leave no gap.
+private fun List<EntryChapterRow>.withMissing(chapters: List<Chapter>): List<EntryChapterRow> =
+    mapIndexed { index, row ->
+        val above = chapters.getOrNull(index - 1)?.chapterNumber?.takeIf { number -> number >= 0.0 }
+        val own = chapters[index].chapterNumber?.takeIf { number -> number >= 0.0 }
+        val gap = if (above != null && own != null) abs(floor(above) - floor(own)).toInt() - 1 else 0
+
+        row.copy(missingBefore = gap.coerceAtLeast(0))
     }

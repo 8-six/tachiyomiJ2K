@@ -130,6 +130,10 @@ val EntryUiState.isSelectionEpubExportable: Boolean
                 row.path in selection.paths && row.download?.status == EntryDownloadStatus.DOWNLOADED
             }
 
+/** The chapters the list skips over, for the count under the header. */
+val EntryUiState.missingChapters: Int
+    get() = chapters.sumOf { row -> row.missingBefore }
+
 /** The cover color the screen takes: only with J2K's `theme_manga_details` on and once the cover has one. */
 val EntryUiState.themeAccent: Int?
     get() = coverAccent.takeIf { header.isCoverThemed }

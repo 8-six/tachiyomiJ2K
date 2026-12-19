@@ -112,6 +112,12 @@
         <item quantity="many">%1$d capítulos</item>
         <item quantity="other">%1$d capítulos</item>
     </plurals>
+    <plurals name="entry_missing_chapters">
+        <item quantity="one">%1$d faltando</item>
+        <item quantity="many">%1$d faltando</item>
+        <item quantity="other">%1$d faltando</item>
+    </plurals>
+    <string name="entry_count_with_missing">%1$s · %2$s</string>
     <string name="entry_genre_search">Pesquisar na fonte</string>
     <string name="entry_genre_search_all">Pesquisar em todas as fontes</string>
     <string name="entry_tracking">Monitoramento</string>

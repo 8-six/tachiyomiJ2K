@@ -146,6 +146,13 @@ class EntryListSheetTest {
             }
         }
 
+        // The sheet's animations must have ended, or a capture taken early is blank.
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+
         return events
+    }
+
+    private companion object {
+        const val SETTLE_MILLIS = 1_000L
     }
 }

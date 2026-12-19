@@ -193,6 +193,7 @@ class EntryViewModel(
                         defaults = preferences.chapterDefaults(),
                         isSmartMergeGlobal = preferences.smartScanlatorMerge().get(),
                         dateFormat = preferences.dateFormatPreference().get(),
+                        isMissingShown = preferences.showChapterMissingWarnings().get(),
                         header =
                             buildHeader(
                                 key = key,

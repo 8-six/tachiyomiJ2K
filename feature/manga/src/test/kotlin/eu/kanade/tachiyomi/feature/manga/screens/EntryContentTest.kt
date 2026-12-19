@@ -170,5 +170,12 @@ class EntryContentTest {
                 EntryContent(state = state, actions = actions)
             }
         }
+
+        // The screen's entry animations must have ended, or a capture taken early is blank.
+        composeRule.mainClock.advanceTimeBy(SETTLE_MILLIS)
+    }
+
+    private companion object {
+        const val SETTLE_MILLIS = 1_000L
     }
 }

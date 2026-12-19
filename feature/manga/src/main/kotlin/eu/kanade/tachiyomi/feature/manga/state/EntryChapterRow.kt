@@ -16,4 +16,6 @@ data class EntryChapterRow(
     val download: EntryChapterDownload? = null,
     /** The upload date as the user's date format writes it, or null when the source gave none. */
     val uploadDate: String? = null,
+    /** How many chapter numbers are missing between the row above and this one; 0 when the setting is off. */
+    val missingBefore: Int = 0,
 )

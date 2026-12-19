@@ -402,22 +402,20 @@ private fun ChapterList(
         val isSelecting = state.selection.isActive
 
         items(state.chapters, key = { it.path }, contentType = { "chapter" }) { chapter ->
-            ChapterItem(
-                chapter = chapter,
-                kind = state.kind,
-                isTitleHidden = state.listSettings.shown.isTitleHidden,
-                isSelecting = isSelecting,
-                isSelected = chapter.path in state.selection.paths,
-                onClick = {
-                    if (isSelecting) {
-                        actions.onSelectionEvent(EntrySelectionEvent.Toggled(chapter.path))
-                    } else {
-                        actions.onChapterClick(chapter.path)
-                    }
-                },
-                onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
-                onEvent = actions.onChapterEvent,
-            )
+            Column {
+                if (chapter.missingBefore > 0) MissingChaptersDivider(count = chapter.missingBefore)
+
+                ChapterItem(
+                    chapter = chapter,
+                    kind = state.kind,
+                    isTitleHidden = state.listSettings.shown.isTitleHidden,
+                    isSelecting = isSelecting,
+                    isSelected = chapter.path in state.selection.paths,
+                    onClick = { actions.onChapterTap(chapter.path, isSelecting) },
+                    onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
+                    onEvent = actions.onChapterEvent,
+                )
+            }
         }
 
         // Room under the last chapter for the read button, which floats over the list's end.

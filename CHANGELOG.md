@@ -7,6 +7,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K does with its missing chapter warnings setting.
 - The chapter list scrolls clear of the floating read button.
 - Chapter rows show the upload date beside the scanlator and a download button at the end, as J2K does.
 - While the library search has the focus, chips type `author:`, `artist:`, `tag:`, `source:`, `type:`, `lang:`, `-` and `||` into it, as J2K's advanced search.

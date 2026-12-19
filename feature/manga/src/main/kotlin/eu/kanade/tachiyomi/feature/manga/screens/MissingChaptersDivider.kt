@@ -1,0 +1,45 @@
+package eu.kanade.tachiyomi.feature.manga.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
+
+/** J2K's mark for a gap in the chapter numbers: a line with how many chapters are missing. */
+@Composable
+internal fun MissingChaptersDivider(
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(
+            text = pluralStringResource(R.plurals.entry_missing_chapters, count, count),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
+    }
+}
+
+// A tap opens the chapter, or toggles it while a selection is active.
+internal fun EntryActions.onChapterTap(
+    path: String,
+    isSelecting: Boolean,
+) {
+    if (isSelecting) onSelectionEvent(EntrySelectionEvent.Toggled(path)) else onChapterClick(path)
+}

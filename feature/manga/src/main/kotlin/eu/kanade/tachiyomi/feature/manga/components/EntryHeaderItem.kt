@@ -9,11 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryActions
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.missingChapters
 
 const val ENTRY_HEADER_TAG = "entry_header"
 
@@ -52,14 +54,26 @@ internal fun EntryHeaderItem(
             modifier = Modifier.padding(top = 4.dp),
         )
         Text(
-            text =
-                pluralStringResource(
-                    id = R.plurals.entry_chapter_count,
-                    count = state.chapters.size,
-                    state.chapters.size,
-                ),
+            text = chapterCountText(state),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
         )
+    }
+}
+
+@Composable
+private fun chapterCountText(state: EntryUiState): String {
+    val count =
+        pluralStringResource(id = R.plurals.entry_chapter_count, count = state.chapters.size, state.chapters.size)
+    val missing = state.missingChapters
+
+    return if (missing > 0) {
+        stringResource(
+            R.string.entry_count_with_missing,
+            count,
+            pluralStringResource(id = R.plurals.entry_missing_chapters, count = missing, missing),
+        )
+    } else {
+        count
     }
 }

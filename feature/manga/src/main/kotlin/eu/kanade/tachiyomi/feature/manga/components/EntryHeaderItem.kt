@@ -39,7 +39,13 @@ internal fun EntryHeaderItem(
         }
 
     Column(modifier = modifier.fillMaxWidth().testTag(ENTRY_HEADER_TAG)) {
-        EntryHeaderTop(title = state.title, header = header, onCoverClick = onCoverClick, onAccent = onAccent)
+        EntryHeaderTop(
+            title = state.title,
+            header = header,
+            onCoverClick = onCoverClick,
+            onAccent = onAccent,
+            onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
+        )
         EntryHeaderActions(
             isFavorite = state.isFavorite,
             isLocal = header.isLocal,

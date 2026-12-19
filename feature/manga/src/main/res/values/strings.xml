@@ -222,4 +222,11 @@
     <string name="entry_mark_all_unread_question">Mark all chapters as unread?</string>
     <string name="entry_range_start">Select starting chapter</string>
     <string name="entry_range_end">Select ending chapter</string>
+    <string name="entry_text_actions">Search or copy</string>
+    <string name="entry_text_global_search">Global search</string>
+    <string name="entry_text_copy">Copy</string>
+    <!-- %1$s: what was copied, such as "Title". -->
+    <string name="entry_text_copied">%1$s copied to clipboard</string>
+    <string name="entry_text_title">Title</string>
+    <string name="entry_text_author">Author</string>
 </resources>

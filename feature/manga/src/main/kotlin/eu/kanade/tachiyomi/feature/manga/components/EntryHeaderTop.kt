@@ -53,6 +53,7 @@ private const val TITLE_LINES = 4
  * The top of J2K's header: the cover over a blurred copy of itself, with the title, the author line, the status and the
  * source beside it.
  */
+@Suppress("LongParameterList") // The cover, the accent and the text taps are separate stable callbacks.
 @Composable
 internal fun EntryHeaderTop(
     title: String,
@@ -60,6 +61,7 @@ internal fun EntryHeaderTop(
     onCoverClick: () -> Unit,
     onAccent: ((Int?) -> Unit)?,
     modifier: Modifier = Modifier,
+    onGlobalSearch: (String) -> Unit = {},
 ) {
     val model = header.cover?.model
     val surface = MaterialTheme.colorScheme.surface
@@ -81,7 +83,12 @@ internal fun EntryHeaderTop(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CoverCard(model = model, title = title, onClick = onCoverClick, onAccent = onAccent)
-            HeaderInfo(title = title, header = header, modifier = Modifier.weight(1f).padding(start = 16.dp))
+            HeaderInfo(
+                title = title,
+                header = header,
+                onGlobalSearch = onGlobalSearch,
+                modifier = Modifier.weight(1f).padding(start = 16.dp),
+            )
         }
     }
 }
@@ -120,19 +127,33 @@ private fun CoverCard(
 private fun HeaderInfo(
     title: String,
     header: EntryHeader,
+    onGlobalSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
+        EntryTextActions(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = TITLE_LINES,
-            overflow = TextOverflow.Ellipsis,
-        )
+            copiedLabel = R.string.entry_text_title,
+            onGlobalSearch = onGlobalSearch,
+        ) { taps ->
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+                modifier = taps,
+            )
+        }
 
         header.author?.let { author ->
-            InfoLine(icon = painterResource(R.drawable.ic_person_outline_24dp), text = author)
+            EntryTextActions(
+                text = author,
+                copiedLabel = R.string.entry_text_author,
+                onGlobalSearch = onGlobalSearch,
+            ) { taps ->
+                InfoLine(icon = painterResource(R.drawable.ic_person_outline_24dp), text = author, modifier = taps)
+            }
         }
 
         if (header.status != PublicationStatus.UNKNOWN) {
@@ -153,8 +174,9 @@ private fun HeaderInfo(
 private fun InfoLine(
     icon: Painter,
     text: String,
+    modifier: Modifier = Modifier,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(
             painter = icon,
             contentDescription = null,

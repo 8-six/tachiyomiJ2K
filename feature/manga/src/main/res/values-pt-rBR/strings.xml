@@ -221,4 +221,11 @@
     <string name="entry_mark_all_unread_question">Marcar todos os capítulos como não lidos?</string>
     <string name="entry_range_start">Selecione o início</string>
     <string name="entry_range_end">Selecione o final</string>
+    <string name="entry_text_actions">Pesquisar ou copiar</string>
+    <string name="entry_text_global_search">Pesquisa global</string>
+    <string name="entry_text_copy">Copiar</string>
+    <!-- %1$s: o que foi copiado, como "Título". -->
+    <string name="entry_text_copied">%1$s copiado para a área de transferência</string>
+    <string name="entry_text_title">Título</string>
+    <string name="entry_text_author">Autor</string>
 </resources>

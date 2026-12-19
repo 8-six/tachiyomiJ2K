@@ -87,6 +87,7 @@ private fun Chapter.toRow(download: EntryChapterDownload?): EntryChapterRow =
         scanlator = scanlator,
         number = formatNumber(chapterNumber),
         download = download,
+        dateUpload = dateUpload,
     )
 
 // J2K's details screen shows numbers with up to three decimals; sources mark a missing number with -1.

@@ -14,4 +14,5 @@ data class EntryChapterRow(
     val scanlator: String? = null,
     val number: String? = null,
     val download: EntryChapterDownload? = null,
+    val dateUpload: Long = 0,
 )

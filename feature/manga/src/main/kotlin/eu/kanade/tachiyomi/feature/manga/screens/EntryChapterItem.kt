@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Checkbox
@@ -19,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -31,14 +33,13 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
 import eu.kanade.tachiyomi.feature.manga.R
-import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
-import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
+import java.text.DateFormat
+import java.util.Date
 
 private const val READ_ALPHA = 0.6f
-private const val PERCENT = 100
 
 // The colors J2K's bookmark menu offers, by the names the library filter also reads.
 private val BookmarkColorNames =
@@ -75,7 +76,8 @@ internal fun ChapterItem(
             ?.takeIf { isTitleHidden }
             ?.let { number -> stringResource(R.string.entry_chapter_number, number) }
             ?: chapter.title
-    val details = listOfNotNull(progress(chapter, kind), chapter.scanlator, chapter.download?.let { downloadText(it) })
+    val date = remember(chapter.dateUpload) { chapter.dateUpload.takeIf { it > 0 }?.let(::formatUploadDate) }
+    val details = listOfNotNull(progress(chapter, kind), date, chapter.scanlator)
 
     ListItem(
         modifier =
@@ -112,7 +114,10 @@ internal fun ChapterItem(
             if (isSelecting) {
                 Checkbox(checked = isSelected, onCheckedChange = null)
             } else {
-                ChapterMenu(chapter = chapter, onEvent = onEvent)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+                    ChapterMenu(chapter = chapter, onEvent = onEvent)
+                }
             }
         },
     ) {
@@ -133,33 +138,7 @@ private fun progress(
         else -> stringResource(R.string.entry_chapter_started)
     }
 
-@Composable
-@ReadOnlyComposable
-private fun downloadText(download: EntryChapterDownload): String? =
-    when (download.status) {
-        EntryDownloadStatus.NOT_DOWNLOADED -> {
-            null
-        }
-
-        EntryDownloadStatus.QUEUED -> {
-            stringResource(R.string.entry_download_queued)
-        }
-
-        EntryDownloadStatus.DOWNLOADING -> {
-            stringResource(
-                R.string.entry_downloading,
-                (download.progress * PERCENT).toInt(),
-            )
-        }
-
-        EntryDownloadStatus.DOWNLOADED -> {
-            stringResource(R.string.entry_downloaded)
-        }
-
-        EntryDownloadStatus.ERROR -> {
-            stringResource(R.string.entry_download_error)
-        }
-    }
+private fun formatUploadDate(millis: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(millis))
 
 @Composable
 private fun BookmarkIcon(color: Int) {
@@ -260,7 +239,7 @@ private fun MenuItem(
     DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = onClick)
 }
 
-private fun EntryDownloadAction.label(): Int =
+internal fun EntryDownloadAction.label(): Int =
     when (this) {
         EntryDownloadAction.DOWNLOAD -> R.string.entry_download
         EntryDownloadAction.START_NOW -> R.string.entry_download_start_now

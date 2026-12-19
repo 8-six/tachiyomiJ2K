@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
@@ -76,7 +78,11 @@ private fun ActionGlyph(
 
     when (status) {
         EntryDownloadStatus.DOWNLOADING -> {
-            CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(IconSize), strokeWidth = 2.dp)
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(IconSize).semantics { contentDescription = label },
+                strokeWidth = 2.dp,
+            )
         }
 
         EntryDownloadStatus.ERROR -> {

@@ -21,7 +21,7 @@ class LibrarySearchTokensTest {
         field.typeToken("-")
         field.typeToken("tag:")
 
-        assertEquals("solo - tag:", field.text.toString())
+        assertEquals("solo -tag:", field.text.toString())
         assertEquals(field.text.length, field.selection.start)
     }
 

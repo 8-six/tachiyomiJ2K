@@ -64,9 +64,16 @@ private fun TokenChips(field: TextFieldState) {
 // A field or operator goes after a space, unless the query is empty or already ends in one.
 internal fun TextFieldState.typeToken(token: String) {
     edit {
-        if (length > 0 && !asCharSequence().endsWith(" ")) append(' ')
+        if (length > 0 && !asCharSequence().endsWith(" ") && !endsWithNot()) append(' ')
 
         append(token)
         placeCursorAtEnd()
     }
+}
+
+// A `-` typed by the chip negates the next field, so no space may separate them.
+private fun TextFieldState.endsWithNot(): Boolean {
+    val text = text
+
+    return text.endsWith("-") && (text.length == 1 || text[text.length - 2] == ' ')
 }

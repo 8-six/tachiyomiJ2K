@@ -299,7 +299,14 @@ class LibraryViewModel(
 
             LibraryEvent.Resumed -> {
                 // A login or logout elsewhere changes the trackers the filter offers.
-                _state.value = _state.value.copy(trackers = trackers.loggedIn())
+                val loggedIn = trackers.loggedIn()
+                val current = _state.value
+                val trackerId = current.filter.trackerId
+                val isGone = trackerId != null && loggedIn.none { it.id == trackerId }
+                val filter = if (isGone) current.filter.copy(trackerId = null) else current.filter
+
+                // A tracker that logged out no longer narrows the filter to its titles.
+                _state.value = current.copy(trackers = loggedIn, filter = filter)
 
                 val state = reduceState(event)
 

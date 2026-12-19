@@ -24,14 +24,16 @@ internal fun buildChapterList(
     val shown = ChapterFlags.settings(flags = source.chapterFlags, defaults = source.defaults)
     val visible = visibleChapters(source = source, downloads = downloads)
     val next = ChapterListing.nextUnread(visible = visible, sort = shown.sort)
+    // J2K's details screen shows numbers with up to three decimals; one formatter serves the whole list.
+    val numbers = DecimalFormat("#.###", DecimalFormatSymbols(Locale.ROOT))
 
     return EntryChapterList(
-        rows = visible.map { chapter -> chapter.toRow(download = downloads[chapter.path]) },
+        rows = visible.map { chapter -> chapter.toRow(download = downloads[chapter.path], numbers = numbers) },
         readingTarget =
             next?.let { chapter ->
                 EntryReadingTarget(
                     chapterPath = chapter.path,
-                    number = formatNumber(chapter.chapterNumber),
+                    number = formatNumber(chapter.chapterNumber, numbers),
                     isResume = chapter.position.index > 0,
                     isFirst = source.entry.chapters.none { stored -> stored.isRead || stored.position.index > 0 },
                 )
@@ -76,7 +78,10 @@ private fun scanlators(source: EntrySource): EntryScanlators {
     )
 }
 
-private fun Chapter.toRow(download: EntryChapterDownload?): EntryChapterRow =
+private fun Chapter.toRow(
+    download: EntryChapterDownload?,
+    numbers: DecimalFormat,
+): EntryChapterRow =
     EntryChapterRow(
         path = path,
         title = title,
@@ -85,13 +90,13 @@ private fun Chapter.toRow(download: EntryChapterDownload?): EntryChapterRow =
         isBookmarked = isBookmarked,
         bookmarkColor = bookmarkColor,
         scanlator = scanlator,
-        number = formatNumber(chapterNumber),
+        number = formatNumber(chapterNumber, numbers),
         download = download,
         dateUpload = dateUpload,
     )
 
-// J2K's details screen shows numbers with up to three decimals; sources mark a missing number with -1.
-private fun formatNumber(number: Double?): String? =
-    number?.takeIf { value -> value >= 0.0 }?.let { value ->
-        DecimalFormat("#.###", DecimalFormatSymbols(Locale.ROOT)).format(value)
-    }
+// Sources mark a missing number with -1.
+private fun formatNumber(
+    number: Double?,
+    format: DecimalFormat,
+): String? = number?.takeIf { value -> value >= 0.0 }?.let(format::format)

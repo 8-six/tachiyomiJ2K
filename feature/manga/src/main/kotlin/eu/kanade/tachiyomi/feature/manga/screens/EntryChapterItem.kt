@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 private const val READ_ALPHA = 0.6f
 
@@ -138,7 +139,17 @@ private fun progress(
         else -> stringResource(R.string.entry_chapter_started)
     }
 
-private fun formatUploadDate(millis: Long): String = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(millis))
+// Composition runs on the main thread, so one formatter per locale serves every row.
+private var uploadFormat: Pair<Locale, DateFormat>? = null
+
+private fun formatUploadDate(millis: Long): String {
+    val locale = Locale.getDefault()
+    val format =
+        uploadFormat?.takeIf { (cached, _) -> cached == locale }?.second
+            ?: DateFormat.getDateInstance(DateFormat.MEDIUM, locale).also { uploadFormat = locale to it }
+
+    return format.format(Date(millis))
+}
 
 @Composable
 private fun BookmarkIcon(color: Int) {

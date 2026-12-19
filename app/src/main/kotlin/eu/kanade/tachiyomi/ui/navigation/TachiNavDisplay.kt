@@ -143,8 +143,6 @@ fun TachiNavDisplay(
     }
 }
 
-// Two full screens sliding over each other costs more than the Moto G53 can draw at 60 fps; the cover's container
-// transform already carries the eye, so the screens only cross-fade.
 @Composable
 private fun NovelFallbackEffect(
     backStack: NavBackStack<NavKey>,

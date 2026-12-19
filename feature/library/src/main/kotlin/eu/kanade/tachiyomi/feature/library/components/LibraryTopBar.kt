@@ -353,6 +353,7 @@ private fun LibrarySearchCard(
             SearchSuggestions(
                 searchState = searchState,
                 isVisible = isFocused && searchState.field.text.isEmpty(),
+                isFocused = isFocused,
                 onSearch = search,
                 onCategoryPick = { index ->
                     searchState.onCategoryJump(index)
@@ -368,9 +369,11 @@ private fun LibrarySearchCard(
 private fun SearchSuggestions(
     searchState: LibrarySearchBarState,
     isVisible: Boolean,
+    isFocused: Boolean,
     onSearch: (String) -> Unit,
     onCategoryPick: (Int) -> Unit,
 ) {
+    LibrarySearchTokenChips(field = searchState.field, isVisible = isFocused)
     LibrarySearchCategories(titles = searchState.categories, isVisible = isVisible, onPick = onCategoryPick)
     LibrarySearchHistory(searchState = searchState, isVisible = isVisible, onSearch = onSearch)
 }

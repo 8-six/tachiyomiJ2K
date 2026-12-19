@@ -156,6 +156,7 @@
     <string name="library_sort_ascending">Ascending</string>
     <string name="library_sort_descending">Descending</string>
     <string name="library_search_suggestion_hint">Search “%1$s”</string>
+    <string name="library_search_tokens">Search by field</string>
     <string name="library_search_categories">Jump to a category</string>
     <string name="library_search_global">Search all sources for “%1$s”</string>
     <string name="library_search_recent">Recent searches</string>

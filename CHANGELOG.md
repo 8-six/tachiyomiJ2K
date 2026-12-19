@@ -973,6 +973,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
+- Chapter dates follow the date format setting, as in J2K; the default is the system's short date.
 - The filter drawer handle has a 48 dp touch target.
 - The category header no longer shows the swipe's edit icon at rest.
 - Covers from sources that reject Coil's user agent load through the app's own client. The large title

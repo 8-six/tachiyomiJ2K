@@ -15,5 +15,7 @@ data class EntrySource(
     val scanlators: ScanlatorSettings = ScanlatorSettings(),
     val defaults: ChapterListSettings = ChapterListSettings(),
     val isSmartMergeGlobal: Boolean = true,
+    /** J2K's `app_date_format` pattern; empty follows the system's short date. */
+    val dateFormat: String = "",
     val header: EntryHeader = EntryHeader(),
 )

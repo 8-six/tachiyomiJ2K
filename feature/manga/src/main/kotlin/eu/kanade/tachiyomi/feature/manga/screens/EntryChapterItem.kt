@@ -36,9 +36,6 @@ import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 
 private const val READ_ALPHA = 0.6f
 
@@ -77,8 +74,7 @@ internal fun ChapterItem(
             ?.takeIf { isTitleHidden }
             ?.let { number -> stringResource(R.string.entry_chapter_number, number) }
             ?: chapter.title
-    val date = remember(chapter.dateUpload) { chapter.dateUpload.takeIf { it > 0 }?.let(::formatUploadDate) }
-    val details = listOfNotNull(progress(chapter, kind), date, chapter.scanlator)
+    val details = listOfNotNull(progress(chapter, kind), chapter.uploadDate, chapter.scanlator)
 
     ListItem(
         modifier =
@@ -138,18 +134,6 @@ private fun progress(
         kind == MediaKind.MANGA -> stringResource(R.string.entry_chapter_page, chapter.position + 1)
         else -> stringResource(R.string.entry_chapter_started)
     }
-
-// Composition runs on the main thread, so one formatter per locale serves every row.
-private var uploadFormat: Pair<Locale, DateFormat>? = null
-
-private fun formatUploadDate(millis: Long): String {
-    val locale = Locale.getDefault()
-    val format =
-        uploadFormat?.takeIf { (cached, _) -> cached == locale }?.second
-            ?: DateFormat.getDateInstance(DateFormat.MEDIUM, locale).also { uploadFormat = locale to it }
-
-    return format.format(Date(millis))
-}
 
 @Composable
 private fun BookmarkIcon(color: Int) {

@@ -5,8 +5,11 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListing
 import eu.kanade.tachiyomi.domain.library.LibrarySmartMerge
 import eu.kanade.tachiyomi.domain.library.ScanlatorCoverage
+import java.text.DateFormat
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 /** The list part of the details screen, built from what is stored and the download states. */
@@ -26,9 +29,13 @@ internal fun buildChapterList(
     val next = ChapterListing.nextUnread(visible = visible, sort = shown.sort)
     // J2K's details screen shows numbers with up to three decimals; one formatter serves the whole list.
     val numbers = DecimalFormat("#.###", DecimalFormatSymbols(Locale.ROOT))
+    val dates = uploadDateFormat(source.dateFormat)
 
     return EntryChapterList(
-        rows = visible.map { chapter -> chapter.toRow(download = downloads[chapter.path], numbers = numbers) },
+        rows =
+            visible.map { chapter ->
+                chapter.toRow(download = downloads[chapter.path], numbers = numbers, dates = dates)
+            },
         readingTarget =
             next?.let { chapter ->
                 EntryReadingTarget(
@@ -81,6 +88,7 @@ private fun scanlators(source: EntrySource): EntryScanlators {
 private fun Chapter.toRow(
     download: EntryChapterDownload?,
     numbers: DecimalFormat,
+    dates: DateFormat,
 ): EntryChapterRow =
     EntryChapterRow(
         path = path,
@@ -92,7 +100,7 @@ private fun Chapter.toRow(
         scanlator = scanlator,
         number = formatNumber(chapterNumber, numbers),
         download = download,
-        dateUpload = dateUpload,
+        uploadDate = dateUpload.takeIf { millis -> millis > 0 }?.let { millis -> dates.format(Date(millis)) },
     )
 
 // Sources mark a missing number with -1.
@@ -100,3 +108,12 @@ private fun formatNumber(
     number: Double?,
     format: DecimalFormat,
 ): String? = number?.takeIf { value -> value >= 0.0 }?.let(format::format)
+
+// An empty pattern follows the system's short date, as J2K does; a bad pattern falls back to the same.
+private fun uploadDateFormat(pattern: String): DateFormat =
+    if (pattern.isEmpty()) {
+        DateFormat.getDateInstance(DateFormat.SHORT)
+    } else {
+        runCatching { SimpleDateFormat(pattern, Locale.getDefault()) }
+            .getOrElse { DateFormat.getDateInstance(DateFormat.SHORT) }
+    }

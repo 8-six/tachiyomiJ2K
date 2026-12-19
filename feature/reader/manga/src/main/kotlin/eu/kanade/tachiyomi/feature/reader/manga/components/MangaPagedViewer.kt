@@ -150,6 +150,7 @@ private fun ViewerPageContent(
     val zoomModifier =
         Modifier.fillMaxSize().pageZoom(
             zoom = zoom,
+            doubleTapMillis = state.settings.doubleTapMillis,
             onTap = { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) },
             onLongPress = { currentOnEvent(MangaReaderEvent.PageLongPressed(LongPressedPages.from(currentItem))) },
         )

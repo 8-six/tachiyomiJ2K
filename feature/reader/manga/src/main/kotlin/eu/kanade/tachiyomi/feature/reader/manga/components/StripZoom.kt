@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -23,6 +24,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderSettings
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomTarget
 import kotlin.math.roundToInt
@@ -149,13 +151,15 @@ internal fun StripZoomOutEffect(
 @Composable
 internal fun StripZoomBox(
     zoom: StripZoomState,
-    isPinchEnabled: Boolean,
+    settings: MangaReaderSettings,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val currentSpec by rememberUpdatedState(spec)
+    val tapSpec = tween<Float>(durationMillis = settings.doubleTapMillis)
+    val currentTapSpec by rememberUpdatedState(tapSpec)
     val currentOnEvent by rememberUpdatedState(onEvent)
     val scope = rememberCoroutineScope()
 
@@ -163,12 +167,12 @@ internal fun StripZoomBox(
         modifier =
             modifier.fillMaxSize().stripZoomGestures(
                 zoom = zoom,
-                isPinchEnabled = isPinchEnabled,
+                isPinchEnabled = !settings.isWebtoonPinchZoomDisabled,
                 onTap = { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) },
                 onDoubleTap = { x, y ->
                     val target = zoom.doubleTapTarget(x = x, y = y)
 
-                    zoom.launchAnimation(scope) { animateTo(target = target, spec = currentSpec) }
+                    zoom.launchAnimation(scope) { animateTo(target = target, spec = currentTapSpec) }
                 },
                 onFling = { velocityX ->
                     val target = zoom.flingTargetX(velocityX)

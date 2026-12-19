@@ -5,12 +5,17 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageZoomState
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 /**
@@ -18,16 +23,29 @@ import kotlin.math.abs
  * that hits the page edge, is left to the pager so swipes still turn pages. Single taps go to [onTap] as fractions of
  * the item, and long presses to [onLongPress], because this detector consumes them before the reader's own handler.
  */
+@Composable
 internal fun Modifier.pageZoom(
     zoom: PageZoomState,
+    doubleTapMillis: Int,
     onTap: (x: Float, y: Float) -> Unit,
     onLongPress: () -> Unit,
-): Modifier =
-    pointerInput(zoom) {
+): Modifier {
+    val scope = rememberCoroutineScope()
+    val currentMillis by rememberUpdatedState(doubleTapMillis)
+
+    return pointerInput(zoom) {
         detectTapGestures(
             onLongPress = { onLongPress() },
             onDoubleTap = { offset ->
-                zoom.toggle(x = offset.x, y = offset.y, width = size.width.toFloat(), height = size.height.toFloat())
+                scope.launch {
+                    zoom.animateToggle(
+                        x = offset.x,
+                        y = offset.y,
+                        width = size.width.toFloat(),
+                        height = size.height.toFloat(),
+                        durationMillis = currentMillis,
+                    )
+                }
             },
             onTap = { offset -> onTap(offset.x / size.width, offset.y / size.height) },
         )
@@ -47,6 +65,7 @@ internal fun Modifier.pageZoom(
         translationX = zoom.offsetX
         translationY = zoom.offsetY
     }
+}
 
 private fun PageZoomState.track(
     event: PointerEvent,

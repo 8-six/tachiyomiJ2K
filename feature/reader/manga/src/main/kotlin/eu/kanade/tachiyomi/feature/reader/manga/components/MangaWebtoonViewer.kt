@@ -114,7 +114,11 @@ internal fun MangaWebtoonViewer(
             if (move != null && move.id != initialMoveId) listState.moveTo(move = move, stepPixels = stepPixels)
         }
 
-        StripZoomBox(zoom = zoom, isPinchEnabled = !state.settings.isWebtoonPinchZoomDisabled, onEvent = onEvent) {
+        StripZoomBox(
+            zoom = zoom,
+            settings = state.settings,
+            onEvent = onEvent,
+        ) {
             LazyColumn(
                 state = listState,
                 modifier =

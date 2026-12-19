@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -46,6 +48,33 @@ class PageZoomState {
         offsetY = (offsetY + dy).coerceIn(minimumValue = -maxY, maximumValue = maxY)
 
         return offsetX - before
+    }
+
+    /** The double tap of [toggle], eased over [durationMillis] (J2K's `pref_double_tap_anim_speed`). */
+    suspend fun animateToggle(
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        durationMillis: Int,
+    ) {
+        val fromScale = scale
+        val fromX = offsetX
+        val fromY = offsetY
+
+        toggle(x = x, y = y, width = width, height = height)
+
+        val toScale = scale
+        val toX = offsetX
+        val toY = offsetY
+
+        if (durationMillis <= 0) return
+
+        animate(initialValue = 0f, targetValue = 1f, animationSpec = tween(durationMillis)) { fraction, _ ->
+            scale = fromScale + (toScale - fromScale) * fraction
+            offsetX = fromX + (toX - fromX) * fraction
+            offsetY = fromY + (toY - fromY) * fraction
+        }
     }
 
     /** J2K's double tap: zoom in toward the tapped point, or back out when already zoomed. */

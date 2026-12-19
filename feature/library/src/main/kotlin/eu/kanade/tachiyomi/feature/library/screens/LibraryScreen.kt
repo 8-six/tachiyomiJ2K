@@ -178,6 +178,16 @@ fun LibraryContent(
             )
         } ?: {}
 
+    // The display options are a bottom sheet like Sort by and Group by, so the drawer's last stage opens it instead.
+    val openDrawer: (LibraryDrawerStage) -> Unit = { stage ->
+        if (stage == LibraryDrawerStage.OPTIONS) {
+            drawer = LibraryDrawerStage.HIDDEN
+            shownSheet = LibrarySheet.DISPLAY
+        } else {
+            drawer = stage
+        }
+    }
+
     val drawerHider = rememberDrawerHideOnScroll(stage = drawer, onHide = { drawer = LibraryDrawerStage.HIDDEN })
 
     val refreshing =
@@ -215,7 +225,7 @@ fun LibraryContent(
                 overflowItems = overflowItems,
                 onFilterClick = {
                     // As in J2K, the filter button steps the drawer: the chips, the actions, then the display options.
-                    drawer = drawer.filterButton()
+                    openDrawer(drawer.filterButton())
                 },
                 isFilterActive = drawer != LibraryDrawerStage.HIDDEN || state.filter.isActive,
             )
@@ -241,7 +251,7 @@ fun LibraryContent(
                         state = state,
                         onEvent = onEvent,
                         onSheetChange = { sheet -> shownSheet = sheet },
-                        onOptions = { drawer = LibraryDrawerStage.OPTIONS },
+                        onOptions = { openDrawer(LibraryDrawerStage.OPTIONS) },
                         onSearch = { searchRequest++ },
                         onEntryClick = onEntryClick,
                     ),
@@ -263,7 +273,7 @@ fun LibraryContent(
                     onEntryClick = onEntryClick,
                     onBrowseClick = onBrowseClick,
                     onSortClick = sortSheet::open,
-                    onStageChange = { stage -> drawer = stage },
+                    onStageChange = openDrawer,
                     onSheetChange = { sheet -> shownSheet = sheet },
                     onDrawerHeightChange = { height -> drawerHeight = height },
                     onGlobalSearch = onGlobalSearch,

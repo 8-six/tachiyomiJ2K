@@ -8,11 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import eu.kanade.tachiyomi.feature.library.components.LibraryDisplaySheetContent
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterDrawer
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterSheetActions
-import eu.kanade.tachiyomi.feature.library.components.displaySheetState
 import eu.kanade.tachiyomi.feature.library.components.filterSheetState
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
@@ -44,7 +42,7 @@ internal fun LibraryFilterDrawerHost(
     modifier: Modifier = Modifier,
     onHeightChange: (Int) -> Unit = {},
 ) {
-    // The grouping sheet takes the drawer's place, as in J2K; the display options open inside the drawer.
+    // The grouping sheet takes the drawer's place, as in J2K; the display options take it too.
     val openGrouping = {
         onStageChange(LibraryDrawerStage.HIDDEN)
         onSheetChange(LibrarySheet.GROUPING)
@@ -63,18 +61,6 @@ internal fun LibraryFilterDrawerHost(
         onStageChange = onStageChange,
         modifier = modifier,
         onHeightChange = onHeightChange,
-        options = {
-            LibraryDisplaySheetContent(
-                state = state.displaySheetState(),
-                onDisplayChange = { display -> onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
-                onBadgesChange = { badges -> onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
-                // The drawer scrolls its whole content, so the options do not scroll on their own.
-                isScrollable = false,
-                onEditCategories = {
-                    onStageChange(LibraryDrawerStage.HIDDEN)
-                    onEvent(LibraryEvent.EditCategoriesClicked)
-                },
-            )
-        },
+        options = {},
     )
 }

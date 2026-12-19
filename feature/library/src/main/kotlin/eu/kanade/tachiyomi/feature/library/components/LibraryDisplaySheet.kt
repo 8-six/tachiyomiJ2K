@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -62,6 +64,26 @@ internal fun LibraryDisplaySheetContent(
         LibraryCategoriesTab(
             display = state.display,
             onDisplayChange = onDisplayChange,
+            onEditCategories = onEditCategories,
+        )
+    }
+}
+
+/** The J2K display options as a bottom sheet, like Sort by and Group by. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun LibraryDisplaySheet(
+    state: LibraryDisplaySheetState,
+    onDisplayChange: (LibraryDisplaySettings) -> Unit,
+    onBadgesChange: (LibraryBadgeSettings) -> Unit,
+    onEditCategories: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LibraryDisplaySheetContent(
+            state = state,
+            onDisplayChange = onDisplayChange,
+            onBadgesChange = onBadgesChange,
             onEditCategories = onEditCategories,
         )
     }

@@ -334,7 +334,7 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `display options swap the filter drawer for the display sheet`() {
+    fun `display options open as a bottom sheet and close the filter drawer`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
@@ -344,7 +344,7 @@ class LibraryContentTest {
         composeRule.onNodeWithText("Display options").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertExists()
+        composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(LIBRARY_DISPLAY_SHEET_TAG).assertExists()
         composeRule.onNodeWithText("List").performClick()
 

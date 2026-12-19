@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.compose.runtime.Composable
+import eu.kanade.tachiyomi.feature.library.components.LibraryDisplaySheet
 import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingSheet
+import eu.kanade.tachiyomi.feature.library.components.displaySheetState
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 
@@ -17,6 +19,19 @@ internal fun LibrarySheetHost(
             // No sheet is open.
         }
 
+        LibrarySheet.DISPLAY -> {
+            LibraryDisplaySheet(
+                state = state.displaySheetState(),
+                onDisplayChange = { display -> onEvent(LibraryEvent.DisplaySettingsChanged(display)) },
+                onBadgesChange = { badges -> onEvent(LibraryEvent.BadgeSettingsChanged(badges)) },
+                onEditCategories = {
+                    onSheetChange(LibrarySheet.NONE)
+                    onEvent(LibraryEvent.EditCategoriesClicked)
+                },
+                onDismiss = { onSheetChange(LibrarySheet.NONE) },
+            )
+        }
+
         LibrarySheet.GROUPING -> {
             LibraryGroupingSheet(
                 grouping = state.grouping,
@@ -29,4 +44,4 @@ internal fun LibrarySheetHost(
 }
 
 /** The library sheet on screen; J2K shows one at a time. */
-internal enum class LibrarySheet { NONE, GROUPING }
+internal enum class LibrarySheet { NONE, GROUPING, DISPLAY }

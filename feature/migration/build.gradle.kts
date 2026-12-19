@@ -25,3 +25,8 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// Roborazzi captures of one test class come out blank after another class ran in the same JVM.
+tasks.withType<Test>().configureEach {
+    forkEvery = 1
+}

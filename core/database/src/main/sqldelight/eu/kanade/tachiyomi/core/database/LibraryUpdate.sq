@@ -17,3 +17,9 @@ FROM work_category
 JOIN category ON category.id = work_category.category_id
 JOIN work ON work.id = work_category.work_id
 WHERE work.favorite = 1 AND category.kind = work.kind;
+
+scheduledCategories:
+SELECT id, update_interval, update_last_run FROM category;
+
+stampCategoryRun:
+UPDATE category SET update_last_run = ? WHERE id = ?;

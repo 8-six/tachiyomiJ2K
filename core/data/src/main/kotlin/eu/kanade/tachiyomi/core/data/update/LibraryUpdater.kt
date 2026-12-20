@@ -37,7 +37,7 @@ class LibraryUpdater(
     chapterSync: LibraryChapterSync,
     private val candidateReader: LibraryUpdateCandidateReader,
     private val tracking: LibraryTrackSync,
-    clock: () -> Long,
+    private val clock: () -> Long,
     private val ioDispatcher: CoroutineDispatcher,
 ) : LibraryUpdateEngine {
     private val workUpdater =
@@ -79,7 +79,10 @@ class LibraryUpdater(
         collector: LibraryUpdateCollector,
         onProgress: suspend (LibraryUpdateProgress) -> Unit,
     ) {
-        val plan = LibraryUpdateSelector.select(candidateReader.candidates(), request, settings)
+        val candidates = candidateReader.candidates()
+        val isLibraryWide = request.keys.isEmpty() && request.categoryId == null
+        val scheduled = if (isLibraryWide) candidateReader.dueCandidates(candidates, clock()) else candidates
+        val plan = LibraryUpdateSelector.select(scheduled, request, settings)
 
         if (request.target == LibraryUpdateTarget.TRACKING) {
             collector.begin(plan = plan, total = plan.works.size)

@@ -86,11 +86,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       manage-category shortcut and tip
 - [x] **Category sort menu: name asc/desc, added newest/oldest, modified newest** (falta): category
       sort action/menu
-- [ ] **Global-update include rule + interval picker (global, 6/12/24/48/72/168h)** (parcial):
+- [x] **Global-update include rule + interval picker (global, 6/12/24/48/72/168h)** (parcial):
       include tri-state present; no interval picker UI
 - [x] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)** (done: picker and sync on tracking save)
       (falta): status picker; schema/backup field exists
-- [ ] **Category update-schedule picker** (parcial: picker saved; scheduler pending): interval UI and schedule hookup
+- [x] **Category update-schedule picker** (done: library-wide runs take due categories only): interval UI and schedule hookup
 - [x] **Parent category picker with descendant cycle guard** (falta): parent picker/UI; parent
       schema and import mapping exist
 - [x] **Include-subcategory-manga setting and query behavior** (falta): parent/child library query

@@ -35,7 +35,35 @@ class LibraryUpdateCandidateReader(
             }
         }
 
+    /**
+     * J2K's per-category schedule for a library-wide run: keeps the works of the categories that are due at [now]
+     * (no interval, or the interval passed since their last run, plus the default category) and stamps the
+     * scheduled categories that came due.
+     */
+    internal fun dueCandidates(
+        candidates: List<LibraryUpdateCandidate>,
+        now: Long,
+    ): List<LibraryUpdateCandidate> =
+        queries.transactionWithResult {
+            val categories = queries.scheduledCategories().executeAsList()
+            val due =
+                categories.filter { category ->
+                    category.update_interval <= 0L ||
+                        now - category.update_last_run >= category.update_interval * HOUR_MS
+                }
+
+            for (category in due.filter { row -> row.update_interval > 0L }) {
+                queries.stampCategoryRun(update_last_run = now, id = category.id)
+            }
+
+            val dueIds = due.map { category -> category.id }.toSet() + DEFAULT_CATEGORY_ID
+
+            candidates.filter { candidate -> candidate.categoryIds.any { id -> id in dueIds } }
+        }
+
     private companion object {
+        const val HOUR_MS = 60L * 60L * 1000L
+
         // J2K's id for the default category, which holds the works with no category row.
         const val DEFAULT_CATEGORY_ID = 0L
     }

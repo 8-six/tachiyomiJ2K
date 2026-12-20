@@ -160,6 +160,28 @@ class LibraryUpdateSelectionTest {
     }
 
     @Test
+    fun `a library-wide run takes only the categories whose schedule is due and stamps them`() {
+        withLibrary { library ->
+            val hourMs = 60L * 60L * 1000L
+            val now = 100L * hourMs
+            val daily = library.category("Daily")
+            val weekly = library.category("Weekly")
+            val dueWork = library.work(UpdateWorkSeed(path = "/daily", categoryIds = listOf(daily)))
+            val uncategorized = library.work(UpdateWorkSeed(path = "/none"))
+
+            library.work(UpdateWorkSeed(path = "/weekly", categoryIds = listOf(weekly)))
+            library.schedule(id = daily, hours = 24L, lastRun = now - 25L * hourMs)
+            library.schedule(id = weekly, hours = 168L, lastRun = now - 2L * hourMs)
+
+            val due = library.reader.dueCandidates(library.reader.candidates(), now).map { it.work.key }
+
+            assertEquals(setOf(dueWork, uncategorized), due.toSet())
+            assertEquals(now, library.lastRun(daily))
+            assertEquals(now - 2L * hourMs, library.lastRun(weekly))
+        }
+    }
+
+    @Test
     fun `works sort by the title the library shows`() {
         withLibrary { library ->
             val zeta = library.work(UpdateWorkSeed(path = "/1", title = "Zeta"))

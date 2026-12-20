@@ -25,6 +25,23 @@ internal class UpdateLibrary(
         kind: MediaKind = MediaKind.MANGA,
     ): Long = queries.insertCategoryRow(name = name, kind = kind)
 
+    /** Gives [id] J2K's update schedule: every [hours], last run at [lastRun]. */
+    fun schedule(
+        id: Long,
+        hours: Long,
+        lastRun: Long,
+    ) {
+        driver
+            .execute(null, "UPDATE category SET update_interval = $hours, update_last_run = $lastRun WHERE id = $id", 0)
+    }
+
+    fun lastRun(id: Long): Long =
+        queries
+            .categories()
+            .executeAsList()
+            .first { row -> row.id == id }
+            .update_last_run
+
     fun work(seed: UpdateWorkSeed): WorkKey {
         val id =
             queries.insertWorkRow(

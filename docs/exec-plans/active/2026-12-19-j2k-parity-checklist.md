@@ -88,7 +88,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       sort action/menu
 - [ ] **Global-update include rule + interval picker (global, 6/12/24/48/72/168h)** (parcial):
       include tri-state present; no interval picker UI
-- [ ] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)** (parcial: picker saved; sync pending)
+- [x] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)** (done: picker and sync on tracking save)
       (falta): status picker; schema/backup field exists
 - [ ] **Category update-schedule picker** (parcial: picker saved; scheduler pending): interval UI and schedule hookup
 - [x] **Parent category picker with descendant cycle guard** (falta): parent picker/UI; parent

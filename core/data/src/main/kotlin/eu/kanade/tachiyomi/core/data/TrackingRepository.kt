@@ -95,6 +95,7 @@ class TrackingRepository(
                         )
                     }
 
+                    if (work.favorite) SmartCategorySync.sync(queries = queries, workId = work.id, kind = work.kind)
                     true
                 }
             }

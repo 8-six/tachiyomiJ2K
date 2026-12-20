@@ -67,7 +67,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 - [ ] **Search filter builder (AND/OR, optional, field/value dropdowns, date picker/range, score)**
       (falta): whole builder sheet and token insertion
-- [ ] **Series-type options derived from library / manga always offered** (parcial): Tachi always
+- [x] **Series-type options derived from library / manga always offered** (parcial): Tachi always
       shows all five types, no library detection
 - [ ] **Filter order customization / reorder** (falta): reorder dialog and use of saved
       `filter_order`

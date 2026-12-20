@@ -287,7 +287,11 @@ private fun DrawerContent(
                     onFilterChange = onFilterChange,
                     actions = actions,
                 )
-                DrawerSeriesTypes(filter = state.filter, onFilterChange = onFilterChange)
+                DrawerSeriesTypes(
+                    seriesTypes = state.seriesTypes,
+                    filter = state.filter,
+                    onFilterChange = onFilterChange,
+                )
                 DrawerTrackers(state = state, onFilterChange = onFilterChange)
             }
 

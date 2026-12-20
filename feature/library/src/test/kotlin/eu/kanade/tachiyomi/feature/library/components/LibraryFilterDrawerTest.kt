@@ -98,10 +98,28 @@ class LibraryFilterDrawerTest {
     fun `the expanded drawer picks a series type and a second tap clears it`() {
         var filter = LibraryFilter()
 
-        show(LibraryDrawerStage.EXPANDED, onFilterChange = { filter = it })
+        show(
+            LibraryDrawerStage.EXPANDED,
+            onFilterChange = { filter = it },
+            seriesTypes = listOf(SeriesType.MANGA, SeriesType.MANHWA),
+        )
 
         composeRule.onNodeWithText("Manhwa").performScrollTo().performClick()
         assertEquals(SeriesType.MANHWA, filter.seriesType)
+    }
+
+    @Test
+    fun `only the series types the library has are offered`() {
+        show(
+            LibraryDrawerStage.EXPANDED,
+            seriesTypes = listOf(SeriesType.MANGA, SeriesType.MANHWA),
+        )
+
+        composeRule.onNodeWithText("Manga").assertExists()
+        composeRule.onNodeWithText("Manhwa").assertExists()
+        composeRule.onNodeWithText("Manhua").assertDoesNotExist()
+        composeRule.onNodeWithText("Comic").assertDoesNotExist()
+        composeRule.onNodeWithText("Webtoon").assertDoesNotExist()
     }
 
     @Test
@@ -200,6 +218,7 @@ class LibraryFilterDrawerTest {
         actions: LibraryFilterSheetActions = LibraryFilterSheetActions(),
         isDark: Boolean = false,
         trackers: List<LibraryTracker> = emptyList(),
+        seriesTypes: List<SeriesType> = listOf(SeriesType.MANGA, SeriesType.MANHWA),
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = isDark, dynamicColor = false) {
@@ -212,6 +231,7 @@ class LibraryFilterDrawerTest {
                                     filter = filter,
                                     areAllExpanded = true,
                                     trackers = trackers,
+                                    seriesTypes = seriesTypes,
                                 ),
                             onFilterChange = onFilterChange,
                             actions = actions,

@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
+import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
@@ -59,6 +60,7 @@ internal data class LibraryFilterSheetState(
     val filter: LibraryFilter,
     val areAllExpanded: Boolean?,
     val trackers: List<LibraryTracker> = emptyList(),
+    val seriesTypes: List<SeriesType> = listOf(SeriesType.MANGA),
 )
 
 /** The J2K library filter sheet, opened from the filter button beside the search card. */
@@ -220,6 +222,7 @@ internal fun LibraryUiState.filterSheetState(): LibraryFilterSheetState =
         filter = filter,
         areAllExpanded = sections.takeIf { it.size > 1 }?.none { section -> section.isCollapsed },
         trackers = trackers,
+        seriesTypes = filterOptions.seriesTypes,
     )
 
 @Composable

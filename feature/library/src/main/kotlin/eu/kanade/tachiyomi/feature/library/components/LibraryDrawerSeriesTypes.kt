@@ -19,9 +19,11 @@ private val SeriesGap = 8.dp
 private val SeriesEdge = 16.dp
 
 /** J2K's series type filter: one type at a time, picked again to clear it. */
+@Suppress("UnstableCollections") // The types come from the library state and change with it.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DrawerSeriesTypes(
+    seriesTypes: List<SeriesType>,
     filter: LibraryFilter,
     onFilterChange: (LibraryFilter) -> Unit,
     modifier: Modifier = Modifier,
@@ -30,7 +32,7 @@ internal fun DrawerSeriesTypes(
         modifier = modifier.fillMaxWidth().padding(horizontal = SeriesEdge).padding(bottom = SeriesGap),
         horizontalArrangement = Arrangement.spacedBy(SeriesGap),
     ) {
-        SeriesType.entries.forEach { type ->
+        seriesTypes.forEach { type ->
             val isPicked = filter.seriesType == type
 
             FilterChip(

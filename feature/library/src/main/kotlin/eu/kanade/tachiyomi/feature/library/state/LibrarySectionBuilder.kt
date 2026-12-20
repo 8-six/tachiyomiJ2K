@@ -368,7 +368,12 @@ private fun filterOptions(entries: List<LibraryEntry>): LibraryFilterOptions {
             .sorted()
             .toList()
 
-    return LibraryFilterOptions(sources = sources, tags = tags, languages = languages)
+    return LibraryFilterOptions(
+        sources = sources,
+        tags = tags,
+        languages = languages,
+        seriesTypes = availableSeriesTypes(entries),
+    )
 }
 
 private fun entryLanguageTag(entry: LibraryEntry): String? =

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
+import eu.kanade.tachiyomi.core.data.ChapterRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.database.TachiDatabase
@@ -31,6 +32,7 @@ internal fun TestScope.readerServices(
 ): MangaReaderServices =
     MangaReaderServices(
         library = library,
+        chapters = ChapterRepository(database = database, ioDispatcher = StandardTestDispatcher(testScheduler)),
         editing = LibraryEditingRepository(database, StandardTestDispatcher(testScheduler)),
         content = content,
         exitProgress = exitProgress,

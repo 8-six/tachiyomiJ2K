@@ -1,12 +1,13 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
 /**
- * The bottom bar shortcuts of `reader_bottom_buttons` this reader has, in J2K's order. J2K's chapter list and shift
- * double pages buttons ("vc", "sdp") have no counterpart here yet; their stored values are kept and ignored.
+ * The bottom bar shortcuts of `reader_bottom_buttons` this reader has, in J2K's order. J2K's shift double pages
+ * button ("sdp") has no counterpart here yet; its stored value is kept and ignored.
  */
 enum class ReaderBottomButton(
     val prefValue: String,
 ) {
+    VIEW_CHAPTERS(prefValue = "vc"),
     WEBVIEW(prefValue = "wb"),
     READING_MODE(prefValue = "rm"),
     ROTATION(prefValue = "rot"),
@@ -20,7 +21,7 @@ enum class ReaderBottomButton(
         when (this) {
             CROP_BORDERS_PAGED, PAGE_LAYOUT -> mode.isPaged
             CROP_BORDERS_WEBTOON -> !mode.isPaged
-            WEBVIEW, READING_MODE, ROTATION -> true
+            VIEW_CHAPTERS, WEBVIEW, READING_MODE, ROTATION -> true
         }
 
     companion object {

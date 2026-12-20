@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -88,6 +90,16 @@ private fun Shortcut(
     modifier: Modifier = Modifier,
 ) {
     when (button) {
+        ReaderBottomButton.VIEW_CHAPTERS -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                ShortcutButton(
+                    painter = rememberVectorPainter(Icons.AutoMirrored.Filled.List),
+                    description = stringResource(R.string.manga_reader_chapters),
+                    onClick = { onEvent(MangaReaderEvent.ChapterListVisibilityChanged(isVisible = true)) },
+                )
+            }
+        }
+
         ReaderBottomButton.WEBVIEW -> {
             Box(modifier = modifier, contentAlignment = Alignment.Center) {
                 ShortcutButton(

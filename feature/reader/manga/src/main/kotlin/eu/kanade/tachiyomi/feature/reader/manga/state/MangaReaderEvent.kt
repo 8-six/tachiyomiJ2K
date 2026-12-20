@@ -133,6 +133,19 @@ sealed interface MangaReaderEvent {
     /** A touch, a key, a pause, the end of the reader or the configured duration stops hands-free reading. */
     data object AutomationStopped : MangaReaderAutomationEvent
 
+    /** J2K's chapter list sheet, from the bottom bar's chapters button. */
+    data class ChapterListVisibilityChanged(
+        val isVisible: Boolean,
+    ) : MangaReaderEvent
+
+    data class ChapterPicked(
+        val path: String,
+    ) : MangaReaderEvent
+
+    data class ChapterBookmarkToggled(
+        val path: String,
+    ) : MangaReaderEvent
+
     data object PreviousChapterRequested : MangaReaderEvent
 
     data object NextChapterRequested : MangaReaderEvent

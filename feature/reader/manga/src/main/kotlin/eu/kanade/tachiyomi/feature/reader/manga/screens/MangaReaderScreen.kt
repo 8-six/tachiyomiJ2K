@@ -73,12 +73,14 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderWindowEffects
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
 import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
+import eu.kanade.tachiyomi.feature.reader.manga.components.isConfirmKey
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
 import eu.kanade.tachiyomi.feature.reader.manga.components.pageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderChapterSheet
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -139,6 +141,7 @@ fun MangaReaderScreen(
     )
 }
 
+@Suppress("LongMethod", "LabeledExpression") // The reader root holds the key handling and every overlay.
 @Composable
 fun MangaReaderContent(
     state: MangaReaderUiState,
@@ -158,7 +161,10 @@ fun MangaReaderContent(
         focusRequester.requestFocus()
     }
 
-    val onKeyEvent: (KeyEvent) -> Boolean = { event ->
+    val onKeyEvent: (KeyEvent) -> Boolean = onKey@{ event ->
+        // J2K keeps the confirm keys from pressing the hidden menu's buttons.
+        if (!currentState.isMenuVisible && isConfirmKey(event.nativeKeyEvent.keyCode)) return@onKey true
+
         val key = readerKeyOf(event.nativeKeyEvent.keyCode)
         val result =
             key?.let { pressed ->
@@ -182,7 +188,8 @@ fun MangaReaderContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(state.settings.background.color())
+                // J2K's webtoon strips always sit on black, whatever the reader background.
+                .background(if (state.readingMode.isPaged) state.settings.background.color() else Color.Black)
                 .testTag(MANGA_READER_ROOT_TAG)
                 .focusRequester(focusRequester)
                 .onPreviewKeyEvent(onKeyEvent)
@@ -199,6 +206,16 @@ fun MangaReaderContent(
             onBack = onBack,
             onOpenInWebView = onOpenInWebView,
         )
+
+        if (state.isChapterListVisible) {
+            ReaderChapterSheet(
+                chapters = state.chapterList,
+                currentPath = state.currentChapterPath,
+                onPick = { path -> onEvent(MangaReaderEvent.ChapterPicked(path)) },
+                onBookmark = { path -> onEvent(MangaReaderEvent.ChapterBookmarkToggled(path)) },
+                onDismiss = { onEvent(MangaReaderEvent.ChapterListVisibilityChanged(isVisible = false)) },
+            )
+        }
 
         if (state.isSettingsSheetVisible) {
             ReaderSettingsSheet(

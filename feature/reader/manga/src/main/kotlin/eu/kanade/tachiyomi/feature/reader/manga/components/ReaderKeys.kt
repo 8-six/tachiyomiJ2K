@@ -27,3 +27,11 @@ private val readerKeys =
 
 /** J2K's reader key bindings; any other key is left to the system. */
 internal fun readerKeyOf(keyCode: Int): ReaderKey? = readerKeys[keyCode]
+
+/** J2K's confirm keys, which the reader swallows while its menu is hidden. */
+internal fun isConfirmKey(keyCode: Int): Boolean =
+    keyCode == KeyEvent.KEYCODE_BUTTON_A ||
+        keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+        keyCode == KeyEvent.KEYCODE_ENTER ||
+        keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER ||
+        keyCode == KeyEvent.KEYCODE_SPACE

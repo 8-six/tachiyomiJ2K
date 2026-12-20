@@ -33,7 +33,12 @@ class ReaderFlagsTest {
         assertEquals(MangaReaderSettings(), settings)
         // J2K's chapter list button has no shortcut here, so its default leaves WebView, the strip crop and layout.
         assertEquals(
-            listOf(ReaderBottomButton.WEBVIEW, ReaderBottomButton.CROP_BORDERS_WEBTOON, ReaderBottomButton.PAGE_LAYOUT),
+            listOf(
+                ReaderBottomButton.VIEW_CHAPTERS,
+                ReaderBottomButton.WEBVIEW,
+                ReaderBottomButton.CROP_BORDERS_WEBTOON,
+                ReaderBottomButton.PAGE_LAYOUT,
+            ),
             settings.bottomButtons,
         )
         assertEquals(setOf(ReadingMode.WEBTOON, ReadingMode.CONTINUOUS_VERTICAL), settings.verticalSeekbarModes)

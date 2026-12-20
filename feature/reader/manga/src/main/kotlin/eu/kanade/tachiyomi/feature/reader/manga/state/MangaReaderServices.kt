@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.ChapterRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -17,6 +18,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @Suppress("LongParameterList") // Metro injects the session's collaborators as one holder.
 data class MangaReaderServices(
     val library: LibraryRepository,
+    val chapters: ChapterRepository,
     val editing: LibraryEditingRepository,
     val content: ReaderContentLoader,
     val exitProgress: ReaderExitProgress,

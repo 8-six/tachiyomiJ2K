@@ -15,7 +15,12 @@ private const val DEFAULT_VERTICAL_SEEKBAR_HEIGHT_PERCENT = 65
 
 // J2K's defaults: the chapter list button ("vc") has no counterpart here.
 private val DEFAULT_BOTTOM_BUTTONS =
-    listOf(ReaderBottomButton.WEBVIEW, ReaderBottomButton.CROP_BORDERS_WEBTOON, ReaderBottomButton.PAGE_LAYOUT)
+    listOf(
+        ReaderBottomButton.VIEW_CHAPTERS,
+        ReaderBottomButton.WEBVIEW,
+        ReaderBottomButton.CROP_BORDERS_WEBTOON,
+        ReaderBottomButton.PAGE_LAYOUT,
+    )
 
 private val DEFAULT_VERTICAL_SEEKBAR_MODES = setOf(ReadingMode.WEBTOON, ReadingMode.CONTINUOUS_VERTICAL)
 

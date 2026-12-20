@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.ui.state.WebViewReturnRetry
 import eu.kanade.tachiyomi.domain.session.ReadingSession
 import eu.kanade.tachiyomi.domain.session.ReadingSessionResult
 import eu.kanade.tachiyomi.domain.session.ResumePositionResult
+import eu.kanade.tachiyomi.domain.session.movedTo
 import eu.kanade.tachiyomi.domain.session.movedToNext
 import eu.kanade.tachiyomi.domain.session.movedToPrevious
 import eu.kanade.tachiyomi.domain.session.openReadingSession
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Suppress("TooManyFunctions") // The reader session's event handlers.
 class MangaReaderViewModel(
     private val key: WorkKey,
     private val startChapterPath: String,
@@ -103,7 +105,7 @@ class MangaReaderViewModel(
         openSession()
     }
 
-    @Suppress("CyclomaticComplexMethod") // One flat branch per event; each family has its own handler.
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // One flat branch per event; each family has its own handler.
     fun onEvent(event: MangaReaderEvent) {
         val before = _state.value
 
@@ -160,6 +162,16 @@ class MangaReaderViewModel(
             -> {
                 moveChapter(next = event == MangaReaderEvent.NextChapterRequested)
             }
+
+            is MangaReaderEvent.ChapterPicked -> {
+                moveChapter(next = true, path = event.path)
+            }
+
+            is MangaReaderEvent.ChapterBookmarkToggled -> {
+                toggleBookmark(event.path)
+            }
+
+            is MangaReaderEvent.ChapterListVisibilityChanged -> {}
 
             is MangaReaderRetryEvent -> {
                 webViewRetry.handle(event = event, hasError = before.error != null, reload = ::reload)
@@ -324,8 +336,35 @@ class MangaReaderViewModel(
         }
     }
 
+    private fun toggleBookmark(path: String) {
+        val chapter = _state.value.chapterList.firstOrNull { it.path == path } ?: return
+        val isBookmarked = !chapter.isBookmarked
+
+        viewModelScope.launch {
+            services.chapters.setChapterBookmark(
+                key = key,
+                chapterPath = path,
+                isBookmarked = isBookmarked,
+                bookmarkColor = chapter.bookmarkColor,
+            )
+            _state.update { state ->
+                state.copy(
+                    chapterList =
+                        state.chapterList.map { item ->
+                            if (item.path == path) item.copy(isBookmarked = isBookmarked) else item
+                        },
+                )
+            }
+        }
+    }
+
     private fun loadCurrentChapter() {
         val current = session ?: return
+
+        _state.update { state ->
+            state.copy(chapterList = current.orderedChapters, currentChapterPath = current.currentChapterPath)
+        }
+
         val chapter = current.currentChapter
         val requestId = ++chapterRequestId
 
@@ -390,9 +429,19 @@ class MangaReaderViewModel(
         images.open(chapterPath = null, names = emptyList())
     }
 
-    private fun moveChapter(next: Boolean) {
+    // [path] jumps to a chapter picked in the chapter list instead of the next or previous one.
+    @Suppress("CyclomaticComplexMethod")
+    private fun moveChapter(
+        next: Boolean,
+        path: String? = null,
+    ) {
         val state = _state.value
-        val isAvailable = if (next) state.hasNextChapter else state.hasPreviousChapter
+        val isAvailable =
+            when {
+                path != null -> path != session?.currentChapterPath
+                next -> state.hasNextChapter
+                else -> state.hasPreviousChapter
+            }
 
         if (state.isLoading || state.error != null || !isAvailable) return
 
@@ -408,7 +457,14 @@ class MangaReaderViewModel(
             } else {
                 val updated = saved?.let { stored -> current.withSavedProgress(stored) } ?: current
 
-                when (val moved = if (next) updated.movedToNext() else updated.movedToPrevious()) {
+                val moved =
+                    when {
+                        path != null -> updated.movedTo(path)
+                        next -> updated.movedToNext()
+                        else -> updated.movedToPrevious()
+                    }
+
+                when (moved) {
                     is ReadingSessionResult.Ready -> {
                         session = moved.session
                         loadCurrentChapter()

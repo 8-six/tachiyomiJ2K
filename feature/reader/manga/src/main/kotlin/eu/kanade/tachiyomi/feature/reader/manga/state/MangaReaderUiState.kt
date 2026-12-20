@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.feature.reader.manga.state
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
+import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 import eu.kanade.tachiyomi.feature.reader.shared.lut.CubeLutProblem
@@ -39,6 +40,10 @@ data class MangaReaderUiState(
     /** Why the last chosen LUT file was rejected, shown in the filter settings until another is chosen. */
     val lutProblem: CubeLutProblem? = null,
     val pageActions: PageActionsState = PageActionsState(),
+    /** The session's chapters in reading order, for J2K's chapter list sheet. */
+    val chapterList: List<Chapter> = emptyList(),
+    val currentChapterPath: String = "",
+    val isChapterListVisible: Boolean = false,
 ) {
     val bitmap: ImageBitmap?
         get() = pageImages[currentPage]
@@ -100,6 +105,7 @@ data class MangaReaderUiState(
             }
 }
 
+@Suppress("LongMethod", "CyclomaticComplexMethod") // One branch per event family.
 fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
     when (event) {
         MangaReaderEvent.Loading -> {
@@ -161,6 +167,15 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
             reduceOverlay(event)
         }
 
+        is MangaReaderEvent.ChapterListVisibilityChanged -> {
+            copy(isChapterListVisible = event.isVisible, isMenuVisible = isMenuVisible && !event.isVisible)
+        }
+
+        is MangaReaderEvent.ChapterPicked -> {
+            copy(isChapterListVisible = false)
+        }
+
+        is MangaReaderEvent.ChapterBookmarkToggled,
         is MangaReaderEvent.VisiblePagesChanged,
         is MangaReaderEvent.PagePrefetchRequested,
         is MangaReaderEvent.Tapped,

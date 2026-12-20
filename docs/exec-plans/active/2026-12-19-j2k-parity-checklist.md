@@ -154,7 +154,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Split-pages as a page-layout value (`SPLIT_PAGES=3`)** (parcial): Tachi has 3 values;
       `fromPreference(3)`→AUTOMATIC, no UI option, no backup mapping
 - [ ] **Shift double pages (manual)** (falta): No manual shift control
-- [ ] **Confirm keys suppressed while menu hidden** (falta): No DPAD_CENTER/ENTER/A/SPACE consume
+- [x] **Confirm keys suppressed while menu hidden** (falta): No DPAD_CENTER/ENTER/A/SPACE consume
       mapping
 - [ ] **Ctrl + mouse wheel zoom** (falta): No wheel-zoom handling in Tachi reader
 - [ ] **Spread long-press actions (second/first/combined)** (parcial): No combined "set cover" for a
@@ -163,15 +163,15 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       button, not swipe
 - [ ] **Always-show-transition / transition skip policy** (falta): `always_show_chapter_transition`
       is a no-op in Tachi reader
-- [ ] **Chapter list sheet inside reader** (falta): No in-reader chapter list sheet or ViewChapters
+- [x] **Chapter list sheet inside reader** (falta): No in-reader chapter list sheet or ViewChapters
       button
-- [ ] **Chapter bookmark toggle + colour** (falta): No bookmark toggle or colour UI/data path in
+- [ ] **Chapter bookmark toggle + colour** (parcial: toggle in the reader chapter list; no colour picker): No bookmark toggle or colour UI/data path in
       reader
 - [ ] **Smart background colours (smart page / smart theme)** (falta): No SMART_PAGE/SMART_THEME
       modes
-- [ ] **Webtoon forced black background** (parcial): Strips use the chosen background instead of
+- [x] **Webtoon forced black background** (parcial): Strips use the chosen background instead of
       J2K's forced black
-- [ ] **Bottom shortcut buttons configuration** (parcial): No ViewChapters or ShiftDoublePage
+- [ ] **Bottom shortcut buttons configuration** (parcial: ViewChapters done): No ViewChapters or ShiftDoublePage
       shortcuts; "vc"/"sdp" ignored
 - [ ] **Themes APP (follow app) and E_INK** (falta): Tachi has only 5 themes
       (LIGHT/SEPIA/DARK/BLACK/CUSTOM); default is LIGHT vs J2K APP

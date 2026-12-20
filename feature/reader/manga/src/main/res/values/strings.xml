@@ -134,4 +134,7 @@
     <string name="manga_reader_share_page">Page %1$d</string>
     <!-- %1$s: two page numbers joined by a dash, such as 4-5. -->
     <string name="manga_reader_share_pages">Pages %1$s</string>
+    <string name="manga_reader_chapters">Chapters</string>
+    <string name="manga_reader_bookmark">Bookmark chapter</string>
+    <string name="manga_reader_remove_bookmark">Remove bookmark</string>
 </resources>

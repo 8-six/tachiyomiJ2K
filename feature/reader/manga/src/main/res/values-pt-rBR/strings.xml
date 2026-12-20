@@ -125,4 +125,7 @@
     <string name="manga_reader_share_chapter">Capítulo %1$s</string>
     <string name="manga_reader_share_page">Página %1$d</string>
     <string name="manga_reader_share_pages">Páginas %1$s</string>
+    <string name="manga_reader_chapters">Capítulos</string>
+    <string name="manga_reader_bookmark">Adicionar marcador</string>
+    <string name="manga_reader_remove_bookmark">Remover marcador</string>
 </resources>

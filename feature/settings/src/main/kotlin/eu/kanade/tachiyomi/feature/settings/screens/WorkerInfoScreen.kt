@@ -57,7 +57,9 @@ import eu.kanade.tachiyomi.feature.settings.state.WorkerKind
 import eu.kanade.tachiyomi.feature.settings.state.WorkerState
 import eu.kanade.tachiyomi.feature.settings.state.workerInfoText
 import eu.kanade.tachiyomi.feature.settings.state.workersIn
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
@@ -170,7 +172,9 @@ private fun WorkerNoticeEffect(
                 }
 
             currentOnEvent(WorkerInfoEvent.NoticeShown)
-            snackbars.showSnackbar(resources.getString(message))
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(resources.getString(message))
+            }
         }
     }
 }

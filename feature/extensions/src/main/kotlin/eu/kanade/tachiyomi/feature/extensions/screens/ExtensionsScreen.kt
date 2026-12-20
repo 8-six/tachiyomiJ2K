@@ -32,6 +32,8 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val EXTENSIONS_LIST_TAG = "extensions_list"
 
@@ -79,7 +81,9 @@ fun ExtensionsContent(
 
         if (message != null) {
             latestOnEvent(ExtensionsEvent.MessageShown)
-            snackbar.showSnackbar(message.text(resources))
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(message.text(resources))
+            }
         }
     }
 

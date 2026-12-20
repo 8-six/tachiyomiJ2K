@@ -33,6 +33,8 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.PageActionMessage
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageActionsState
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageShare
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /** The page long-press sheet, the cover question, the result of an action and the share sheet it may open. */
 @Composable
@@ -67,7 +69,9 @@ private fun PageActionMessageEffect(
     LaunchedEffect(message) {
         if (message != null) {
             currentOnEvent(MangaReaderEvent.PageActionMessageShown)
-            snackbar.showSnackbar(resources.getString(message.textRes()))
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(resources.getString(message.textRes()))
+            }
         }
     }
 }

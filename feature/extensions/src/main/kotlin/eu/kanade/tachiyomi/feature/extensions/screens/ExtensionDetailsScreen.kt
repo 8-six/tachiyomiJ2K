@@ -41,6 +41,8 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsViewModel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
 const val EXTENSION_DETAILS_LIST_TAG = "extension_details_list"
@@ -83,7 +85,9 @@ fun ExtensionDetailsContent(
 
         if (message != null) {
             latestOnEvent(ExtensionDetailsEvent.MessageShown)
-            snackbar.showSnackbar(message.text(resources))
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(message.text(resources))
+            }
         }
     }
 

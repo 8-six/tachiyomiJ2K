@@ -19,6 +19,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupUiState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsExportStatus
 import eu.kanade.tachiyomi.feature.settings.state.isRunning
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun SettingsRestoreRow(
@@ -86,7 +88,9 @@ internal fun SettingsExportMessages(
     LaunchedEffect(backup.isExportBusyMessageVisible) {
         if (backup.isExportBusyMessageVisible) {
             currentOnAction(SettingsBackupAction.BusyMessageShown)
-            snackbars.showSnackbar(exporting)
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(exporting)
+            }
         }
     }
 

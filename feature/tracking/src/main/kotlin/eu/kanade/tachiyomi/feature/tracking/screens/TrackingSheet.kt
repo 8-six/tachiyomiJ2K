@@ -42,6 +42,8 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetViewModel
 import eu.kanade.tachiyomi.feature.tracking.state.item
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val TRACKING_SHEET_TAG = "tracking_sheet"
 
@@ -84,7 +86,9 @@ fun TrackingSheetContent(
                 }
 
             actions.onEvent(TrackingSheetEvent.MessageShown)
-            snackbar.showSnackbar(text)
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(text)
+            }
         }
     }
 

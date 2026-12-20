@@ -51,6 +51,8 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackersEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersMessage
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersViewModel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val TRACKERS_SCORING_TAG = "trackers_scoring"
 const val TRACKERS_DETAILS_TAG = "trackers_details"
@@ -111,7 +113,9 @@ fun TrackersContent(
                 }
 
             onEvent(TrackersEvent.MessageShown)
-            snackbar.showSnackbar(text)
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(text)
+            }
         }
     }
 

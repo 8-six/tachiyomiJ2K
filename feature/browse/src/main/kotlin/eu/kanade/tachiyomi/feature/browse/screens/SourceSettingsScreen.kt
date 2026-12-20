@@ -31,6 +31,8 @@ import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsNotice
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceSettingsViewModel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val SOURCE_SETTINGS_SCREEN_TAG = "source_settings_screen"
 
@@ -71,7 +73,9 @@ fun SourceSettingsContent(
     LaunchedEffect(state.notice) {
         if (state.notice == SourceSettingsNotice.SAVE_FAILED) {
             latestOnEvent(SourceSettingsEvent.NoticeShown)
-            snackbar.showSnackbar(resources.getString(R.string.source_settings_save_failed))
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(resources.getString(R.string.source_settings_save_failed))
+            }
         }
     }
 

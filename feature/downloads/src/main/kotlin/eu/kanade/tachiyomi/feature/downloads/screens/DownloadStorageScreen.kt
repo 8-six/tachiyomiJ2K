@@ -47,6 +47,8 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageNotice
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageUiState
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadStorageViewModel
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsFolder
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val STORAGE_DELETE_TAG = "storage_delete_selected"
 const val STORAGE_LIST_TAG = "storage_list"
@@ -203,7 +205,9 @@ private fun StorageNoticeEffect(
     LaunchedEffect(notice) {
         if (notice != null) {
             latestOnEvent(DownloadStorageEvent.NoticeShown)
-            snackbar.showSnackbar(resources.getString(notice.message()))
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(resources.getString(notice.message()))
+            }
         }
     }
 }

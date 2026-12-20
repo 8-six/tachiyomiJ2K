@@ -52,6 +52,8 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseEvent
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseSource
 import eu.kanade.tachiyomi.feature.settings.state.ClearDatabaseUiState
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val CLEAR_DATABASE_FAB_TAG = "clear_database_fab"
 const val CLEAR_DATABASE_EMPTY_TAG = "clear_database_empty"
@@ -72,7 +74,9 @@ fun ClearDatabaseScreen(
     LaunchedEffect(state.isCompleted) {
         if (state.isCompleted) {
             currentOnEvent(ClearDatabaseEvent.CompletedShown)
-            snackbars.showSnackbar(resources.getString(R.string.clear_database_completed))
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(resources.getString(R.string.clear_database_completed))
+            }
         }
     }
 

@@ -16,6 +16,8 @@ import eu.kanade.tachiyomi.feature.settings.state.LibraryRefreshTarget
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /** J2K's data rows of Settings > Advanced: the chapter cache, Clear database and the library refreshes. */
 @Composable
@@ -84,7 +86,9 @@ internal fun ChapterCacheResultEffect(
                 }
 
             currentOnEvent(SettingsAdvancedEvent.ChapterCacheResultShown)
-            snackbars.showSnackbar(message)
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(message)
+            }
         }
     }
 }

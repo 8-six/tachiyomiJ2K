@@ -41,6 +41,8 @@ import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersEvent
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersNotice
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersUiState
 import eu.kanade.tachiyomi.feature.browse.state.LocalFoldersViewModel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val LOCAL_FOLDERS_SCREEN_TAG = "local_folders_screen"
 const val LOCAL_FOLDERS_ADD_TAG = "local_folders_add"
@@ -94,7 +96,9 @@ fun LocalFoldersContent(
     LaunchedEffect(state.notice) {
         if (state.notice == LocalFoldersNotice.ADD_FAILED) {
             latestOnEvent(LocalFoldersEvent.NoticeShown)
-            snackbar.showSnackbar(resources.getString(R.string.local_folders_add_failed))
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(resources.getString(R.string.local_folders_add_failed))
+            }
         }
     }
 

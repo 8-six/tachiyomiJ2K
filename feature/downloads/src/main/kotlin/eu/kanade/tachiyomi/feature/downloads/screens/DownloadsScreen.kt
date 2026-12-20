@@ -37,6 +37,8 @@ import eu.kanade.tachiyomi.feature.downloads.state.DownloadSectionsBuilder
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsEvent
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsUiState
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadsViewModel
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 const val DOWNLOADS_PAUSE_TAG = "downloads_pause"
 
@@ -58,6 +60,7 @@ fun DownloadsScreen(
     )
 }
 
+@Suppress("LongMethod") // The queue screen with its one-shot effects.
 @Composable
 fun DownloadsContent(
     state: DownloadsUiState,
@@ -73,7 +76,9 @@ fun DownloadsContent(
     LaunchedEffect(state.isActionFailed) {
         if (state.isActionFailed) {
             latestOnEvent(DownloadsEvent.ActionFailureShown)
-            snackbar.showSnackbar(failure)
+            withContext(NonCancellable) {
+                snackbar.showSnackbar(failure)
+            }
         }
     }
 

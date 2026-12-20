@@ -53,6 +53,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isAutomatic
 import eu.kanade.tachiyomi.feature.settings.state.value
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * J2K's Settings > Backup and restore. [backup] is the manual backup, restore and database export, which [onAction]
@@ -263,7 +265,9 @@ private fun BackupMessages(
     LaunchedEffect(backup.isBusyMessageVisible) {
         if (backup.isBusyMessageVisible) {
             currentOnAction(SettingsBackupAction.BusyMessageShown)
-            snackbars.showSnackbar(busy)
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(busy)
+            }
         }
     }
 
@@ -284,7 +288,7 @@ private fun BackupMessages(
 
         // A created backup needs no dialog: the message is the whole result.
         if (backup.status == SettingsBackupStatus.Created) currentOnAction(SettingsBackupAction.ResultDismissed)
-        if (message != null) snackbars.showSnackbar(message)
+        if (message != null) withContext(NonCancellable) { snackbars.showSnackbar(message) }
     }
 }
 

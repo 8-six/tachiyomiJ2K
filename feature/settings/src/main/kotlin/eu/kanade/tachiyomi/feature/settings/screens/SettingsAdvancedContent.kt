@@ -41,7 +41,9 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedNotice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedUiState
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.R as AndroidR
 
 const val SETTINGS_CLEAR_WEBVIEW_CONFIRM_TAG = "settings_clear_webview_confirm"
@@ -122,7 +124,9 @@ private fun AdvancedResultEffects(
                 }
 
             currentOnEvent(SettingsAdvancedEvent.NoticeShown)
-            snackbars.showSnackbar(resources.getString(message))
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(resources.getString(message))
+            }
         }
     }
 
@@ -131,7 +135,9 @@ private fun AdvancedResultEffects(
             val message = if (isCleared) R.string.webview_data_deleted else R.string.webview_data_delete_failed
 
             currentOnEvent(SettingsAdvancedEvent.ResultShown)
-            snackbars.showSnackbar(resources.getString(message))
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(resources.getString(message))
+            }
         }
     }
 

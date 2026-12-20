@@ -22,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The Novel tab of the Reader page, in the paged mode with two changed rows, in each look settings work in. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = NOVEL_PAGE)
+@Config(qualifiers = NOVEL_PAGE, fontScale = 0.85f)
 class SettingsNovelReaderContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -37,7 +37,7 @@ class SettingsNovelReaderContentScreenshotTest {
     fun `novel reader font scale 1_3`() = capture(isDark = false, fontScale = 1.3f)
 
     @Test
-    @Config(qualifiers = "pt-rBR-$NOVEL_PAGE")
+    @Config(qualifiers = "pt-rBR-$NOVEL_PAGE", fontScale = 0.85f)
     fun `novel reader portuguese`() = capture(isDark = false)
 
     private fun capture(
@@ -82,4 +82,4 @@ class SettingsNovelReaderContentScreenshotTest {
     }
 }
 
-private const val NOVEL_PAGE = "w360dp-h2400dp-mdpi"
+private const val NOVEL_PAGE = "w452dp-h2400dp-mdpi"

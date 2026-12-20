@@ -36,7 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h720dp-xhdpi")
+@Config(qualifiers = "w452dp-h720dp-450dpi", fontScale = 0.85f)
 class LibraryBulkEditDialogTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -120,7 +120,7 @@ class LibraryBulkEditDialogTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryBulkEditDialogDark() {
         show(form.copy(seriesType = LibraryBulkPick.Value(SeriesType.MANHWA)))
 
@@ -128,7 +128,7 @@ class LibraryBulkEditDialogTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h720dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h720dp-450dpi", fontScale = 1.3f)
     fun libraryBulkEditDialogLargeFont() {
         show(form)
 
@@ -136,7 +136,7 @@ class LibraryBulkEditDialogTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h720dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h720dp-450dpi", fontScale = 0.85f)
     fun libraryBulkEditDialogPortuguese() {
         show(form.copy(status = LibraryBulkPick.Source, seriesType = LibraryBulkPick.Value(SeriesType.COMIC)))
 

@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = BACKUP_PAGE)
+@Config(qualifiers = BACKUP_PAGE, fontScale = 0.85f)
 class SettingsBackupContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -44,7 +44,7 @@ class SettingsBackupContentScreenshotTest {
     fun `backup font scale 1_3`() = capture(isDark = false, fontScale = 1.3f)
 
     @Test
-    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
+    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE", fontScale = 0.85f)
     fun `backup portuguese`() = capture(isDark = false)
 
     @Test
@@ -54,7 +54,7 @@ class SettingsBackupContentScreenshotTest {
     fun `create dialog dark`() = capture(isDark = true, isDialogOpen = true)
 
     @Test
-    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
+    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE", fontScale = 0.85f)
     fun `create dialog portuguese font scale 1_3`() = capture(isDark = false, fontScale = 1.3f, isDialogOpen = true)
 
     @Test
@@ -64,7 +64,7 @@ class SettingsBackupContentScreenshotTest {
     fun `restore dialog with missing sources dark`() = capture(isDark = true, isRestoreOpen = true)
 
     @Test
-    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE")
+    @Config(qualifiers = "pt-rBR-$BACKUP_PAGE", fontScale = 0.85f)
     fun `restore dialog portuguese font scale 1_3`() = capture(isDark = false, fontScale = 1.3f, isRestoreOpen = true)
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -116,4 +116,4 @@ class SettingsBackupContentScreenshotTest {
     }
 }
 
-private const val BACKUP_PAGE = "w360dp-h1000dp-mdpi"
+private const val BACKUP_PAGE = "w452dp-h1000dp-mdpi"

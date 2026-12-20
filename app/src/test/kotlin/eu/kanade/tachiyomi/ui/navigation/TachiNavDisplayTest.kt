@@ -60,7 +60,7 @@ import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class TachiNavDisplayTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -342,7 +342,7 @@ class TachiNavDisplayTest {
     }
 
     @Test
-    @Config(qualifiers = "w800dp-h600dp-mdpi")
+    @Config(qualifiers = "w800dp-h600dp-mdpi", fontScale = 0.85f)
     fun `side rail selection replaces root and removes a pushed settings route`() {
         val graph = graphWithSettings()
 
@@ -449,7 +449,7 @@ class TachiNavDisplayTest {
     }
 
     @Test
-    @Config(qualifiers = "w800dp-h600dp-mdpi")
+    @Config(qualifiers = "w800dp-h600dp-mdpi", fontScale = 0.85f)
     fun `settings stays selected in the side rail at rail width`() {
         val graph = graphWithSettings()
 

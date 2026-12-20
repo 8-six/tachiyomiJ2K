@@ -14,7 +14,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h900dp-xhdpi")
+@Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
 class SuggestionsScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -25,19 +25,19 @@ class SuggestionsScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun suggestionsDark() {
         capture(suggestionsState(trackerStatus = SuggestionsRow.Status.FAILED), darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h900dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 1.3f)
     fun suggestionsFontScale() {
         capture(suggestionsState())
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h900dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h900dp-450dpi", fontScale = 0.85f)
     fun suggestionsPtBr() {
         capture(suggestionsState(trackerStatus = SuggestionsRow.Status.FAILED))
     }
@@ -48,7 +48,7 @@ class SuggestionsScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h900dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h900dp-450dpi", fontScale = 0.85f)
     fun suggestionsEmptyPtBr() {
         capture(SuggestionsUiState(title = "Blue Period", isLoadingRows = false))
     }

@@ -38,7 +38,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Selection, highlights and the highlight menu in the paged mode. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class NovelPagedTextToolsTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -163,21 +163,21 @@ class NovelPagedTextToolsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun novelPagedHighlightsDark() {
         show(highlighted.withTheme(NovelReaderTheme.DARK), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun novelPagedHighlightsFontScale() {
         show(highlighted)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun novelPagedHighlightsPortuguese() {
         show(highlighted.withTheme(NovelReaderTheme.SEPIA))
         composeRule.onRoot().captureRoboImage()

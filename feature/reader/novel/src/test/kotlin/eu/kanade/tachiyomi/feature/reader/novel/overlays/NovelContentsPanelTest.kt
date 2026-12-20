@@ -22,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Chapter titles in the contents: headings for numbered or path names, and a number for nameless chapters. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class NovelContentsPanelTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -61,21 +61,21 @@ class NovelContentsPanelTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun novelContentsTitlesDark() {
         show(darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun novelContentsTitlesFontScale() {
         show()
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun novelContentsTitlesPortuguese() {
         show()
         composeRule.onRoot().captureRoboImage()

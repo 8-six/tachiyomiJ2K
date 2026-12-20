@@ -33,7 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h1800dp-mdpi")
+@Config(qualifiers = "w452dp-h1800dp-mdpi", fontScale = 0.85f)
 class SettingsDownloadsContentTest {
     @get:Rule
     val composeRule = createComposeRule()

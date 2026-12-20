@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class SourceSettingsScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -28,7 +28,7 @@ class SourceSettingsScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceSettingsDark() {
         show(SourceSettingsContentTest.LOADED, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
@@ -37,7 +37,7 @@ class SourceSettingsScreenshotTest {
     // The dialog is a window of its own, so the whole screen is captured.
     @OptIn(ExperimentalRoborazziApi::class)
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun sourceSettingsListDialogFontScale13() {
         show(SourceSettingsContentTest.LOADED.copy(openDialog = SourceSettingsContentTest.LANGUAGES.key))
         captureScreenRoboImage()

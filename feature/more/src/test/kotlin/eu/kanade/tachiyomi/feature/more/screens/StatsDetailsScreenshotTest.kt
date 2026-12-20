@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class StatsDetailsScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -26,11 +26,11 @@ class StatsDetailsScreenshotTest {
     fun statsDetailsLight() = capture(StatsDetailsSamples.byType)
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun statsDetailsDark() = capture(StatsDetailsSamples.byType, darkTheme = true)
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun statsDetailsPortuguese() = capture(StatsDetailsSamples.byType)
 
     @Test
@@ -40,7 +40,7 @@ class StatsDetailsScreenshotTest {
     fun statsDetailsWeek() = capture(StatsDetailsSamples.week)
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun statsDetailsWeekPortuguese() = capture(StatsDetailsSamples.week)
 
     private fun capture(

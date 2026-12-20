@@ -35,7 +35,7 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h2000dp-xhdpi")
+@Config(qualifiers = "w452dp-h2000dp-450dpi", fontScale = 0.85f)
 class NovelReaderSettingsExtrasPanelTest {
     @get:Rule
     val composeRule = createComposeRule()

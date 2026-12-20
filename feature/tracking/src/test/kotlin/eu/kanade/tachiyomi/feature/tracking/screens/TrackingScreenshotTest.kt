@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class TrackingScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -39,19 +39,19 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackingSheetDark() {
         sheet(sheetState, darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackingSheetFontScale() {
         sheet(sheetState)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun trackingSheetPtBr() {
         sheet(sheetState)
     }
@@ -67,13 +67,13 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackingSearchDark() {
         sheet(searchState, darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackingSearchPtBrFontScale() {
         sheet(searchState)
     }
@@ -84,19 +84,19 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackingChaptersDialogDark() {
         dialog(sheetState.copy(dialog = TrackingDialog.Chapters(TrackerIds.ANILIST)), darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun trackingRemoveDialogPtBr() {
         dialog(sheetState.copy(dialog = TrackingDialog.Remove(TrackerIds.ANILIST)))
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackingReplaceDialogFontScale() {
         dialog(
             sheetState.copy(
@@ -106,25 +106,25 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    @Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun trackersLight() {
         trackers(trackersState)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp-night-xhdpi")
+    @Config(qualifiers = "w452dp-h800dp-night-xhdpi", fontScale = 0.85f)
     fun trackersDark() {
         trackers(trackersState, darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 1.3f)
     fun trackersFontScale() {
         trackers(trackersState)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun trackersPtBr() {
         trackers(trackersState)
     }
@@ -135,13 +135,13 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-night-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h640dp-night-xhdpi", fontScale = 0.85f)
     fun trackersLoginDialogPtBrDark() {
         trackersDialog(trackersState.copy(dialog = TrackersDialog.Credentials(TrackerIds.KITSU)), darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackersLogoutDialogFontScale() {
         trackersDialog(trackersState.copy(dialog = TrackersDialog.Logout(TrackerIds.MYANIMELIST)))
     }
@@ -152,26 +152,26 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackerDetailsDark() {
         trackerDetails(trackerDetailsState, darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackerDetailsFontScale() {
         trackerDetails(trackerDetailsState)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun trackerDetailsPtBr() {
         trackerDetails(trackerDetailsState)
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-night-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h640dp-night-xhdpi", fontScale = 0.85f)
     fun trackerDetailsFieldsDialogPtBrDark() {
         composeRule.setContent {
             TachiTheme(darkTheme = true, dynamicColor = false) {
@@ -193,19 +193,19 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackerDetailsMangaBakaDark() {
         trackerDetailsMangaBaka(darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackerDetailsMangaBakaFontScale() {
         trackerDetailsMangaBaka()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun trackerDetailsMangaBakaPtBr() {
         trackerDetailsMangaBaka()
     }
@@ -216,19 +216,19 @@ class TrackingScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun trackerOrderDialogDark() {
         trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER, darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun trackerOrderDialogFontScale() {
         trackerDetailsDialog(TrackerDetailsDialog.TRACKER_ORDER)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaBakaTitleOrderDialogPtBr() {
         trackerDetailsDialog(TrackerDetailsDialog.MANGABAKA_TITLE_ORDER)
     }

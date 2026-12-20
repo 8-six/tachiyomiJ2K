@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class BrowseScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -102,21 +102,21 @@ class BrowseScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun browseDark() {
         showBrowse(loaded, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun browsePortuguese() {
         showBrowse(loaded)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun browseFontScale13() {
         showBrowse(loaded)
         composeRule.onRoot().captureRoboImage()
@@ -135,7 +135,7 @@ class BrowseScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourcesFilterDark() {
         showFilter(filter, darkTheme = true)
         composeRule.onRoot().captureRoboImage()

@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class MangaReaderImageSettingsTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -128,7 +128,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderWebtoonImageSettingsDark() {
         show(webtoonSheet, darkTheme = true)
         composeRule.onNodeWithText("8 dp").performScrollTo()
@@ -136,7 +136,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderWebtoonImageSettingsFontScale() {
         show(webtoonSheet)
         composeRule.onNodeWithText("8 dp").performScrollTo()
@@ -144,7 +144,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderWebtoonImageSettingsPortuguese() {
         show(webtoonSheet)
         composeRule.onNodeWithText("8 dp").performScrollTo()
@@ -167,7 +167,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderImageSettingsDark() {
         show(sheet, darkTheme = true)
         composeRule.onNodeWithText("Fit screen").performScrollTo()
@@ -175,7 +175,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderImageSettingsFontScale() {
         show(sheet)
         composeRule.onNodeWithText("Fit screen").performScrollTo()
@@ -183,7 +183,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderImageSettingsPortuguese() {
         show(sheet)
         composeRule.onNodeWithText("Ajustar à tela").performScrollTo()
@@ -191,7 +191,7 @@ class MangaReaderImageSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "w640dp-h360dp-xhdpi")
+    @Config(qualifiers = "w640dp-h360dp-xhdpi", fontScale = 0.85f)
     fun mangaReaderDoublePageSpread() {
         show(spread)
         composeRule.onRoot().captureRoboImage()

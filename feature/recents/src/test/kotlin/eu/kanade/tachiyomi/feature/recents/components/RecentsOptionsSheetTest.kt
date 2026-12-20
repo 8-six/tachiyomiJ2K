@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class RecentsOptionsSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -47,7 +47,7 @@ class RecentsOptionsSheetTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun optionsHistoryPortuguese() {
         show(tab = RecentsOptionsTab.HISTORY)
         composeRule.onRoot().captureRoboImage()

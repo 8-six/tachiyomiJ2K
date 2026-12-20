@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LegacyImportDialogContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -26,7 +26,7 @@ class LegacyImportDialogContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `available portuguese light`() {
         capture(state = LegacyImportUiState.Available(works = 12, categories = 3))
     }
@@ -46,7 +46,7 @@ class LegacyImportDialogContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `available portuguese font scale two`() {
         capture(
             state = LegacyImportUiState.Available(works = 12, categories = 3),
@@ -77,7 +77,7 @@ class LegacyImportDialogContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `failed portuguese light`() {
         capture(state = LegacyImportUiState.Failed(error = LegacyImportError.UnsupportedVersion(version = 31)))
     }

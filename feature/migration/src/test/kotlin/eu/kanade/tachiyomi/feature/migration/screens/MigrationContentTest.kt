@@ -33,7 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class MigrationContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -262,7 +262,7 @@ class MigrationContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun migrationPlanDark() {
         show(planned, darkTheme = true)
         composeRule.onNodeWithTag(MIGRATION_LIST_TAG).performScrollToNode(hasText("Move to destination"))

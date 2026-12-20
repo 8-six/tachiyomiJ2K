@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = WHOLE_PAGE)
+@Config(qualifiers = WHOLE_PAGE, fontScale = 0.85f)
 class SettingsReaderContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -40,7 +40,7 @@ class SettingsReaderContentScreenshotTest {
     fun `reader font scale 1_3`() = capture(isDark = false, fontScale = 1.3f)
 
     @Test
-    @Config(qualifiers = "pt-rBR-$WHOLE_PAGE")
+    @Config(qualifiers = "pt-rBR-$WHOLE_PAGE", fontScale = 0.85f)
     fun `reader portuguese`() = capture(isDark = false)
 
     private fun capture(
@@ -83,4 +83,4 @@ class SettingsReaderContentScreenshotTest {
 }
 
 // The page is long; mdpi keeps a capture of all of it at a reasonable file size.
-private const val WHOLE_PAGE = "w360dp-h4600dp-mdpi"
+private const val WHOLE_PAGE = "w452dp-h4600dp-mdpi"

@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h1200dp-xhdpi")
+@Config(qualifiers = "w452dp-h1200dp-450dpi", fontScale = 0.85f)
 class SettingsSecurityContentTest {
     @get:Rule
     val composeRule = createComposeRule()

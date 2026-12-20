@@ -50,7 +50,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LibraryReorderTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -132,7 +132,7 @@ class LibraryReorderTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h900dp-xhdpi")
+    @Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
     fun `the default category keeps its order`() {
         val events = mutableListOf<LibraryEvent>()
 
@@ -153,7 +153,7 @@ class LibraryReorderTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h1000dp-xhdpi")
+    @Config(qualifiers = "w452dp-h1000dp-450dpi", fontScale = 0.85f)
     fun `dragging an entry into another category moves it there and undo puts it back`() {
         val events = mutableListOf<LibraryEvent>()
         val planned = LibraryCategory(id = 5L, name = "Planned")

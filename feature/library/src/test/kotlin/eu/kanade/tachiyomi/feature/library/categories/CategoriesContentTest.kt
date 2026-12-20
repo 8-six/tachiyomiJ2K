@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class CategoriesContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -195,7 +195,7 @@ class CategoriesContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun categoryDeleteDialogDark() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
@@ -207,7 +207,7 @@ class CategoriesContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun categoriesScreenEmptyDark() {
         show(CategoriesUiState(isLoading = false))
 

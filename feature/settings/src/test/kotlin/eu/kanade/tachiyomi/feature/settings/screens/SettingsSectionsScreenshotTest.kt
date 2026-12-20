@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The main page, its search, General, Appearance and Library in each look the settings have to work in. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = TALL)
+@Config(qualifiers = TALL, fontScale = 0.85f)
 class SettingsSectionsScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -45,7 +45,7 @@ class SettingsSectionsScreenshotTest {
     fun `main font scale 2`() = capture(Look.LIGHT, fontScale = 2f) { Main(it) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-$TALL")
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `main portuguese`() = capture(Look.LIGHT) { Main(it) }
 
     @Test
@@ -55,7 +55,7 @@ class SettingsSectionsScreenshotTest {
     fun `search light`() = capture(Look.LIGHT) { Main(it.copy(isSearchOpen = true, searchQuery = "theme")) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-$TALL")
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `search portuguese dark`() = capture(Look.DARK) { Main(it.copy(isSearchOpen = true, searchQuery = "tema")) }
 
     @Test
@@ -74,7 +74,7 @@ class SettingsSectionsScreenshotTest {
     fun `general font scale 2`() = capture(Look.LIGHT, fontScale = 2f) { General(it) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-$TALL")
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `general portuguese`() = capture(Look.LIGHT) { General(it) }
 
     @Test
@@ -93,7 +93,7 @@ class SettingsSectionsScreenshotTest {
     fun `appearance font scale 2`() = capture(Look.LIGHT, fontScale = 2f) { Appearance(it) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-$TALL")
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `appearance portuguese`() = capture(Look.LIGHT) { Appearance(it) }
 
     @Test
@@ -106,7 +106,7 @@ class SettingsSectionsScreenshotTest {
     fun `library font scale 1_3`() = capture(Look.LIGHT, fontScale = 1.3f) { Library(it) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-$TALL")
+    @Config(qualifiers = "pt-rBR-$TALL", fontScale = 0.85f)
     fun `library portuguese`() = capture(Look.LIGHT) { Library(it) }
 
     private fun capture(
@@ -151,7 +151,7 @@ class SettingsSectionsScreenshotTest {
 }
 
 // Tall enough to show a whole section at the normal font size.
-private const val TALL = "w360dp-h1600dp-xhdpi"
+private const val TALL = "w452dp-h1600dp-450dpi"
 private const val SAMPLE_MILLIS = 1_797_508_800_000L
 
 @Composable

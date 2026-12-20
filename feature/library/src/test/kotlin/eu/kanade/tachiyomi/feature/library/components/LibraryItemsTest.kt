@@ -39,7 +39,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LibraryItemsTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -88,7 +88,7 @@ class LibraryItemsTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `list item reads the unread count in brazilian portuguese`() {
         show {
             LibraryListItem(entry = withoutCover, onClick = {})
@@ -106,14 +106,14 @@ class LibraryItemsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryItemsDark() {
         show(darkTheme = true) { ItemShowcase() }
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 2f)
     fun libraryItemsFontScale20() {
         show { ItemShowcase() }
         composeRule.onRoot().captureRoboImage()

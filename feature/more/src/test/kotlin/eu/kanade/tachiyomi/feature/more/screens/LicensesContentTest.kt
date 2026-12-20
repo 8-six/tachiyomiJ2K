@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LicensesContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -85,11 +85,11 @@ class LicensesContentTest {
     fun licensesLight() = capture { LicensesContent(libraries = libraries, onBack = {}) }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun licensesDark() = capture(darkTheme = true) { LicensesContent(libraries = libraries, onBack = {}) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun licensesPortuguese() = capture { LicensesContent(libraries = libraries, onBack = {}) }
 
     private fun library(

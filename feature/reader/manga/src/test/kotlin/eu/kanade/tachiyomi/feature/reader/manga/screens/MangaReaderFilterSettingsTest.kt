@@ -45,7 +45,7 @@ import org.robolectric.annotation.GraphicsMode
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class MangaReaderFilterSettingsTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -178,7 +178,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderLutSettingsDark() {
         show(lutSheet, darkTheme = true)
         composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
@@ -186,7 +186,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderLutSettingsFontScale() {
         show(lutSheet)
         composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
@@ -194,7 +194,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderLutSettingsPortuguese() {
         show(lutSheet)
         composeRule.onNodeWithTag(MANGA_READER_LUT_PROBLEM_TAG).performScrollTo()
@@ -225,7 +225,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderFilterSettingsDark() {
         show(sheet, darkTheme = true)
         composeRule.onNodeWithText("Inverted colors").performScrollTo()
@@ -233,7 +233,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderFilterSettingsFontScale() {
         show(sheet)
         composeRule.onNodeWithText("Inverted colors").performScrollTo()
@@ -241,7 +241,7 @@ class MangaReaderFilterSettingsTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderFilterSettingsPortuguese() {
         show(sheet)
         composeRule.onNodeWithText("Cores invertidas").performScrollTo()

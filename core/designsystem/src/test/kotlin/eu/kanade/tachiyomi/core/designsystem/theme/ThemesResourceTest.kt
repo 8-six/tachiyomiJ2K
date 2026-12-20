@@ -22,7 +22,7 @@ class ThemesResourceTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR")
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `Brazilian Portuguese theme and appearance names match J2K`() {
         val resources = RuntimeEnvironment.getApplication().resources
 

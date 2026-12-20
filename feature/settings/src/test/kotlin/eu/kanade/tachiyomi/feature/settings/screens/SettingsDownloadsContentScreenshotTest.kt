@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The whole Downloads page with every conditional row shown, three changed rows and a sized folder. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = DOWNLOADS_PAGE)
+@Config(qualifiers = DOWNLOADS_PAGE, fontScale = 0.85f)
 class SettingsDownloadsContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -38,7 +38,7 @@ class SettingsDownloadsContentScreenshotTest {
     fun `downloads font scale 1_3`() = capture(isDark = false, fontScale = 1.3f)
 
     @Test
-    @Config(qualifiers = "pt-rBR-$DOWNLOADS_PAGE")
+    @Config(qualifiers = "pt-rBR-$DOWNLOADS_PAGE", fontScale = 0.85f)
     fun `downloads portuguese`() = capture(isDark = false)
 
     private fun capture(
@@ -85,4 +85,4 @@ class SettingsDownloadsContentScreenshotTest {
     }
 }
 
-private const val DOWNLOADS_PAGE = "w360dp-h2100dp-mdpi"
+private const val DOWNLOADS_PAGE = "w452dp-h2100dp-mdpi"

@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LegacyImportDialogContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -66,7 +66,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `available in brazilian portuguese reads localized resources and reports both clicks`() {
         val events = mutableListOf<LegacyImportEvent>()
 
@@ -85,7 +85,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `available in brazilian portuguese uses singular forms`() {
         show(state = LegacyImportUiState.Available(works = 1, categories = 1))
 
@@ -95,7 +95,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `available in brazilian portuguese at font scale two keeps actions accessible`() {
         val events = mutableListOf<LegacyImportEvent>()
 
@@ -183,7 +183,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `done in brazilian portuguese uses plural forms`() {
         show(
             state = LegacyImportUiState.Done(report = legacyImportReport(works = 3, chapters = 7, ignored = 2)),
@@ -195,7 +195,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `done in brazilian portuguese uses singular forms`() {
         show(
             state = LegacyImportUiState.Done(report = legacyImportReport(works = 1, chapters = 1, ignored = 1)),
@@ -245,7 +245,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `failed in brazilian portuguese shows the localized reason and reports close`() {
         val events = mutableListOf<LegacyImportEvent>()
 
@@ -276,7 +276,7 @@ class LegacyImportDialogContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `not found in brazilian portuguese reads the localized message`() {
         show(state = LegacyImportUiState.NotFound)
 

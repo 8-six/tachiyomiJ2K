@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class BatchMigrationContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -189,21 +189,21 @@ class BatchMigrationContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun batchReviewDark() {
         show(review, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun batchReviewPortuguese() {
         show(review)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun batchReviewLargeFont() {
         show(review)
         composeRule.onRoot().captureRoboImage()
@@ -216,7 +216,7 @@ class BatchMigrationContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun batchOptionsPortuguese() {
         show(options)
         composeRule.onRoot().captureRoboImage()

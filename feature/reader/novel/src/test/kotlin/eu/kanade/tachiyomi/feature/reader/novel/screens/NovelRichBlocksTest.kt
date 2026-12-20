@@ -55,7 +55,7 @@ import org.robolectric.annotation.GraphicsMode
 @OptIn(ExperimentalCoilApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class NovelRichBlocksTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -178,21 +178,21 @@ class NovelRichBlocksTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun novelRichBlocksDark() {
         show(state.copy(settings = state.settings.copy(theme = NovelReaderTheme.DARK)), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun novelRichBlocksFontScale() {
         show(state)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun novelRichBlocksPortuguese() {
         show(state.copy(isMenuVisible = true))
         composeRule.onRoot().captureRoboImage()

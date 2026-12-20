@@ -26,7 +26,7 @@ import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class MoreScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -71,11 +71,11 @@ class MoreScreenshotTest {
     fun moreLight() = capture { More() }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun moreDark() = capture(darkTheme = true) { More() }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun morePortuguese() = capture { More() }
 
     @Test
@@ -85,11 +85,11 @@ class MoreScreenshotTest {
     fun aboutLight() = capture { About() }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun aboutDark() = capture(darkTheme = true) { About() }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun aboutPortuguese() = capture { About() }
 
     @Test
@@ -99,11 +99,11 @@ class MoreScreenshotTest {
     fun statsLight() = capture { Stats(stats) }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun statsDark() = capture(darkTheme = true) { Stats(stats) }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun statsPortuguese() = capture { Stats(stats) }
 
     @Test

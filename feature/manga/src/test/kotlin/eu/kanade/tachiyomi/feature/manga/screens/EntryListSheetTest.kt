@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h900dp-xhdpi")
+@Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
 class EntryListSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -113,14 +113,14 @@ class EntryListSheetTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun entryListSheetDark() {
         show(EntryListSettings(), suggestionsSwitch = EntrySuggestionsSwitch(isChecked = false) {}, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h900dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "pt-rBR-w452dp-h900dp-450dpi", fontScale = 1.3f)
     fun entryListSheetPtBrFontScale() {
         show(EntryListSettings(), suggestionsSwitch = EntrySuggestionsSwitch(isChecked = true) {})
         composeRule.onRoot().captureRoboImage()

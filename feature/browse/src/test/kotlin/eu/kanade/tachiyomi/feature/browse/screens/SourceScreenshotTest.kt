@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class SourceScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -35,28 +35,28 @@ class SourceScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceListDark() {
         show(SourceContentTest.LOADED.copy(display = SourceDisplay(isList = true)), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceGridDark() {
         show(SourceContentTest.LOADED, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun sourceListFontScale13() {
         show(SourceContentTest.LOADED.copy(display = SourceDisplay(isList = true)))
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun sourceGridPortuguese() {
         show(SourceContentTest.LOADED)
         composeRule.onRoot().captureRoboImage()
@@ -81,21 +81,21 @@ class SourceScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceWebViewErrorDark() {
         show(SourceContentTest.WEB_ERROR, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun sourceWebViewErrorFontScale13() {
         show(SourceContentTest.WEB_ERROR)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun sourceWebViewErrorPortuguese() {
         show(SourceContentTest.WEB_ERROR)
         composeRule.onRoot().captureRoboImage()
@@ -117,7 +117,7 @@ class SourceScreenshotTest {
 
     @OptIn(ExperimentalRoborazziApi::class)
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceFilterSheetDark() {
         show(SourceContentTest.LOADED.copy(draftFilters = SourceContentTest.FILTERS), darkTheme = true)
         captureScreenRoboImage()

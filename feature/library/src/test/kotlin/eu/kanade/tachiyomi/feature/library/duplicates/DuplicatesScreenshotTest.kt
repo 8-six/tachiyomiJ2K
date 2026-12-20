@@ -19,7 +19,7 @@ private const val LARGE_FONT = 1.3f
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class DuplicatesScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -49,11 +49,11 @@ class DuplicatesScreenshotTest {
     fun duplicatesLight() = capture()
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun duplicatesDark() = capture(darkTheme = true)
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun duplicatesPortuguese() = capture()
 
     @Test

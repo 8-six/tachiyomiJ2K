@@ -73,7 +73,7 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR")
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `the portuguese breadcrumb names the novel tab`() {
         val hit = settingsSearchIndex(resources).search("altura da linha").first()
 
@@ -82,7 +82,7 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR")
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `the portuguese index finds portuguese titles`() {
         val hits = settingsSearchIndex(resources).search(resources.getString(R.string.date_format))
 
@@ -110,7 +110,7 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR")
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `the portuguese index finds the advanced data rows`() {
         val hits = settingsSearchIndex(resources).search("limpar cache de capitulo")
 
@@ -118,7 +118,7 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR")
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `the portuguese index finds the debug rows`() {
         val index = settingsSearchIndex(resources)
 
@@ -154,7 +154,7 @@ class SettingsSearchIndexTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR")
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `the portuguese index finds the network and background activity rows`() {
         val index = settingsSearchIndex(resources)
 

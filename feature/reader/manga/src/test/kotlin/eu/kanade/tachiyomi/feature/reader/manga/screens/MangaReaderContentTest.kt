@@ -45,7 +45,7 @@ import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class MangaReaderContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -335,21 +335,21 @@ class MangaReaderContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderVerticalBarDark() {
         show(strip.copy(settings = strip.settings.copy(isVerticalSeekbarDockedLeft = true)), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderVerticalBarFontScale() {
         show(strip, onOpenInWebView = {})
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderVerticalBarPortuguese() {
         show(strip, onOpenInWebView = {})
         composeRule.onRoot().captureRoboImage()
@@ -362,21 +362,21 @@ class MangaReaderContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderDark() {
         show(loaded, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderFontScale() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderPortuguese() {
         show(loaded.copy(viewerFlags = ReadingMode.LEFT_TO_RIGHT.flagValue))
         composeRule.onRoot().captureRoboImage()
@@ -395,21 +395,21 @@ class MangaReaderContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mangaReaderTransitionDark() {
         show(transition, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun mangaReaderTransitionFontScale() {
         show(transition)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun mangaReaderTransitionPortuguese() {
         show(transition)
         composeRule.onRoot().captureRoboImage()

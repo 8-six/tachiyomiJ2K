@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class WebViewScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -119,7 +119,7 @@ class WebViewScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun failedPageDarkScreenshot() {
         show(loaded.copy(error = WebViewError.LOAD_FAILED), isDark = true)
         composeRule.onRoot().captureRoboImage()
@@ -133,7 +133,7 @@ class WebViewScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun clearDataPortugueseScreenshot() {
         show(loaded.copy(isClearDataConfirmOpen = true))
         composeRule.onRoot().captureRoboImage()

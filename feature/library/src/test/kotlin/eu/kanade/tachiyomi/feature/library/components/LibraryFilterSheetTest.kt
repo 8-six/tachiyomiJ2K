@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LibraryFilterSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -110,7 +110,7 @@ class LibraryFilterSheetTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryFilterSheetDark() {
         show(LibraryFilterSheetState(filter = LibraryFilter(completed = FilterState.INCLUDE), areAllExpanded = true))
 

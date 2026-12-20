@@ -13,7 +13,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h900dp-xhdpi")
+@Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
 class EntrySuggestionsScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -24,31 +24,31 @@ class EntrySuggestionsScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun entrySuggestionsDark() {
         capture(loadedSuggestions(), darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h900dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 1.3f)
     fun entrySuggestionsFontScale() {
         capture(loadedSuggestions())
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h900dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h900dp-450dpi", fontScale = 0.85f)
     fun entrySuggestionsFailedPtBr() {
         capture(EntrySuggestions(status = EntrySuggestions.Status.FAILED))
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h1400dp-xhdpi")
+    @Config(qualifiers = "w452dp-h1400dp-450dpi", fontScale = 0.85f)
     fun entrySuggestionsWithRelations() {
         capture(loadedSuggestions())
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h1400dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h1400dp-450dpi", fontScale = 0.85f)
     fun entrySuggestionsWithRelationsPtBr() {
         capture(loadedSuggestions())
     }

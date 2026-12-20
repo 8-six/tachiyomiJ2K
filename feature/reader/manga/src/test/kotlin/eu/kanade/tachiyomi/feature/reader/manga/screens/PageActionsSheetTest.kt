@@ -41,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class PageActionsSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -154,21 +154,21 @@ class PageActionsSheetTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun pageActionsSheetDark() {
         showSheet(spread)
         composeRule.onNodeWithTag(MANGA_READER_PAGE_ACTIONS_TAG).captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun pageActionsSheetFontScale() {
         showSheet(spread)
         composeRule.onNodeWithTag(MANGA_READER_PAGE_ACTIONS_TAG).captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun pageActionsSheetPortuguese() {
         showSheet(spread)
         composeRule.onNodeWithTag(MANGA_READER_PAGE_ACTIONS_TAG).captureRoboImage()

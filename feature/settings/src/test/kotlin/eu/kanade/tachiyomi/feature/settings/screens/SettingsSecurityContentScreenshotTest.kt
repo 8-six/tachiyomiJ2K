@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-mdpi")
+@Config(qualifiers = "w452dp-h640dp-mdpi", fontScale = 0.85f)
 class SettingsSecurityContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -42,13 +42,13 @@ class SettingsSecurityContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-mdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h640dp-mdpi", fontScale = 0.85f)
     fun `portuguese light`() {
         capture(state = locked, darkTheme = false)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-mdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h640dp-mdpi", fontScale = 0.85f)
     fun `portuguese font scale 1_3`() {
         capture(state = locked, darkTheme = false, fontScale = 1.3f)
     }

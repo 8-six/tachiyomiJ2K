@@ -19,7 +19,7 @@ private const val CACHE_BYTES = 12_582_912L
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class SettingsAdvancedContentScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -30,7 +30,7 @@ class SettingsAdvancedContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `portuguese light`() {
         capture(darkTheme = false)
     }
@@ -41,14 +41,14 @@ class SettingsAdvancedContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `portuguese font scale two`() {
         capture(darkTheme = false, fontScale = 2f)
     }
 
     // Tall enough for every row, with the network rows changed so their values and restore buttons show.
     @Test
-    @Config(qualifiers = "w360dp-h1240dp-xhdpi")
+    @Config(qualifiers = "w452dp-h1240dp-450dpi", fontScale = 0.85f)
     fun `english dark network rows changed`() {
         capture(
             darkTheme = true,

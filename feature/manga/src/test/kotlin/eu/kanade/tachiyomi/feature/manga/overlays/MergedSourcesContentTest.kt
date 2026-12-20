@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h800dp-xhdpi")
+@Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 0.85f)
 class MergedSourcesContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -66,19 +66,19 @@ class MergedSourcesContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun mergedSourcesDark() {
         capture(state(), darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 1.3f)
     fun mergedSourcesFontScale() {
         capture(state())
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun mergedSourcesPtBr() {
         capture(state().copy(rows = state().rows.take(1)))
     }

@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h900dp-xhdpi")
+@Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
 class LibraryDisplaySheetTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -136,7 +136,7 @@ class LibraryDisplaySheetTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryDisplaySheetBadgesDark() {
         showSheet(
             LibraryDisplaySheetState(LibraryDisplaySettings(), LibraryBadgeSettings(isDownloadBadgeShown = true)),

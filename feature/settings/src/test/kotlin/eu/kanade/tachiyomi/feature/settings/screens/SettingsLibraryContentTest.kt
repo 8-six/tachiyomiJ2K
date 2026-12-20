@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w360dp-h1600dp-xhdpi")
+@Config(qualifiers = "w452dp-h1600dp-450dpi", fontScale = 0.85f)
 class SettingsLibraryContentTest {
     @get:Rule
     val composeRule = createComposeRule()

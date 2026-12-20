@@ -70,7 +70,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LibraryContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -157,7 +157,7 @@ class LibraryContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `empty library reads in brazilian portuguese`() {
         show(LibraryUiState(isLoading = false))
 
@@ -287,6 +287,7 @@ class LibraryContentTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi") // The drawer's steps are measured on this height.
     fun `the filter button opens the filter drawer`() {
         val events = mutableListOf<LibraryEvent>()
 
@@ -443,35 +444,35 @@ class LibraryContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryDark() {
         show(loaded, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryAmoled() {
         show(loaded, darkTheme = true, amoled = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun libraryFontScale13() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 2f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 2f)
     fun libraryFontScale20() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun libraryPortuguese() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()

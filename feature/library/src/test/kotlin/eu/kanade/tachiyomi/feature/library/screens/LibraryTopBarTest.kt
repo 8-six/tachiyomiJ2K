@@ -37,7 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class LibraryTopBarTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -104,7 +104,7 @@ class LibraryTopBarTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryHeaderExpandedDark() {
         show(library, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
@@ -118,7 +118,7 @@ class LibraryTopBarTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun libraryHeaderCollapsedDark() {
         show(library, darkTheme = true)
         scrollDown()
@@ -126,14 +126,14 @@ class LibraryTopBarTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun libraryHeaderFontScale13() {
         show(library)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun libraryHeaderCollapsedFontScale13() {
         show(library)
         scrollDown()
@@ -141,14 +141,14 @@ class LibraryTopBarTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun libraryHeaderPortuguese() {
         show(library)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun libraryHeaderCollapsedPortuguese() {
         show(library)
         scrollDown()

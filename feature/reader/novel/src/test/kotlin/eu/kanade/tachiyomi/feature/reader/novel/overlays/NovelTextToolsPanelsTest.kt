@@ -34,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h800dp-xhdpi")
+@Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 0.85f)
 class NovelTextToolsPanelsTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -119,21 +119,21 @@ class NovelTextToolsPanelsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun novelHighlightsDark() {
         showHighlights(tools, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h800dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 1.3f)
     fun novelHighlightsFontScale() {
         showHighlights(tools)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun novelHighlightsPortuguese() {
         showHighlights(tools)
         composeRule.onRoot().captureRoboImage()
@@ -146,14 +146,14 @@ class NovelTextToolsPanelsTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun novelTextBarsDark() {
         showBars(darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 1.3f)
     fun novelTextBarsPortugueseFontScale() {
         showBars()
         composeRule.onRoot().captureRoboImage()

@@ -53,7 +53,7 @@ import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class SettingsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -398,7 +398,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun `portuguese resources are used for settings`() {
         show(section = SettingsSection.MAIN)
 

@@ -44,7 +44,7 @@ import java.time.ZoneId
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class UpdatesContentTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -131,7 +131,7 @@ class UpdatesContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun updatesDark() {
         show(loaded, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
@@ -150,14 +150,14 @@ class UpdatesContentTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun updatesPortuguese() {
         show(loaded.copy(isUpdatedTimeShown = true))
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun updatesFontScale13() {
         show(loaded)
         composeRule.onRoot().captureRoboImage()
@@ -176,14 +176,14 @@ class UpdatesContentTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun updatesDownloadStatesDark() {
         show(withDownloads, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun updatesDownloadStatesPortuguese() {
         show(withDownloads.copy(isUpdatedTimeShown = true))
         composeRule.onRoot().captureRoboImage()

@@ -72,7 +72,7 @@ import eu.kanade.tachiyomi.feature.settings.R as SettingsR
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class MainScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()

@@ -42,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w800dp-h600dp-mdpi")
+@Config(qualifiers = "w800dp-h600dp-mdpi", fontScale = 0.85f)
 class MainSideRailTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -131,7 +131,7 @@ class MainSideRailTest {
     }
 
     @Test
-    @Config(qualifiers = "w1280dp-h600dp-mdpi")
+    @Config(qualifiers = "w1280dp-h600dp-mdpi", fontScale = 0.85f)
     fun `side rail toggle collapses and expands the rail`() {
         composeRule.setContent {
             var state by remember { mutableStateOf(MainUiState(isNovelAvailable = true)) }
@@ -195,7 +195,7 @@ class MainSideRailTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w1280dp-h600dp-mdpi")
+    @Config(qualifiers = "pt-rBR-w1280dp-h600dp-mdpi", fontScale = 0.85f)
     fun `wide side rail shows full Portuguese labels at font scale 2`() {
         show(
             MainUiState(

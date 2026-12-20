@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class EntryHeaderScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -38,25 +38,25 @@ class EntryHeaderScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun entryHeaderDark() {
         capture(loaded, darkTheme = true)
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun entryHeaderFontScale() {
         capture(loaded)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun entryHeaderPtBr() {
         capture(loaded.copy(isFavorite = false))
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h900dp-xhdpi")
+    @Config(qualifiers = "w452dp-h900dp-450dpi", fontScale = 0.85f)
     fun entryHeaderLongDescriptionExpanded() {
         capture(loaded.copy(header = sampleHeader(description = LONG_DESCRIPTION), isDescriptionExpanded = true))
     }
@@ -83,7 +83,7 @@ class EntryHeaderScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun entryHeaderCoverThemeDark() {
         capture(loaded.copy(header = sampleHeader().copy(isCoverThemed = true), coverAccent = ACCENT), darkTheme = true)
     }
@@ -94,13 +94,13 @@ class EntryHeaderScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun entryHeaderNotTrackedDark() {
         capture(loaded, darkTheme = true, tracking = EntryTracking())
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun entryHeaderTrackedPtBrFontScale() {
         capture(loaded, tracking = EntryTracking(linkedCount = 1))
     }

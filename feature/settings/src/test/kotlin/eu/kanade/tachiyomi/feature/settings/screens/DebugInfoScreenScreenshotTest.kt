@@ -19,7 +19,7 @@ private const val LARGE_FONT = 1.3f
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h800dp-xhdpi")
+@Config(qualifiers = "w452dp-h800dp-450dpi", fontScale = 0.85f)
 class DebugInfoScreenScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -35,13 +35,13 @@ class DebugInfoScreenScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun `portuguese light`() {
         capture(darkTheme = false)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h800dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h800dp-450dpi", fontScale = 0.85f)
     fun `portuguese large font`() {
         capture(darkTheme = false, fontScale = LARGE_FONT)
     }

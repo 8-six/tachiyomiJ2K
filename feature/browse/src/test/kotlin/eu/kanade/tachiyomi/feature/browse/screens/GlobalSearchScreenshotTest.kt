@@ -14,7 +14,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h640dp-xhdpi")
+@Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
 class GlobalSearchScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -26,7 +26,7 @@ class GlobalSearchScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun globalSearchResultsDark() {
         show(GlobalSearchContentTest.RESULTS, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
@@ -51,21 +51,21 @@ class GlobalSearchScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "+night")
+    @Config(qualifiers = "+night", fontScale = 0.85f)
     fun globalSearchWebErrorDark() {
         show(GlobalSearchContentTest.WEB_ERROR, darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun globalSearchWebErrorFontScale13() {
         show(GlobalSearchContentTest.WEB_ERROR)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun globalSearchWebErrorPortuguese() {
         show(GlobalSearchContentTest.WEB_ERROR)
         composeRule.onRoot().captureRoboImage()
@@ -84,14 +84,14 @@ class GlobalSearchScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.3f)
+    @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun globalSearchFontScale13() {
         show(GlobalSearchContentTest.ERROR)
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w360dp-h640dp-xhdpi")
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
     fun globalSearchPortuguese() {
         show(GlobalSearchContentTest.PARTIAL)
         composeRule.onRoot().captureRoboImage()

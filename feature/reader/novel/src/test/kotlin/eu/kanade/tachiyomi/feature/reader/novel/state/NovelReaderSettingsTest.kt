@@ -24,7 +24,7 @@ class NovelReaderSettingsTest {
         val preferences = testPreferences(store, NovelReadingMode.PAGED)
 
         store.put(key = "novel_reading_mode_$seriesKey", value = 1)
-        store.put(key = "novel_theme", value = 2)
+        store.put(key = "novel_theme", value = 3)
         store.put(key = "novel_font", value = "serif")
         store.put(key = "novel_text_size_sp", value = 99)
         store.put(key = "novel_alignment", value = 3)
@@ -84,7 +84,7 @@ class NovelReaderSettingsTest {
     fun `unknown stored values fall back`() {
         assertEquals(NovelFont.SYSTEM, NovelFont.fromPreference("comic"))
         assertNull(NovelReadingMode.fromPreference(NovelReadingMode.SERIES_DEFAULT))
-        assertEquals(NovelReaderTheme.LIGHT, NovelReaderTheme.fromPreference(42))
+        assertEquals(NovelReaderTheme.APP, NovelReaderTheme.fromPreference(42))
         assertEquals(NovelTextAlign.LEFT, NovelTextAlign.fromPreference(42))
     }
 }

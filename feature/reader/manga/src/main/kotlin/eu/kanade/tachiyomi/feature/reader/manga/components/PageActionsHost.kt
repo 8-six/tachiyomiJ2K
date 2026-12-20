@@ -6,17 +6,24 @@ import android.content.Intent
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.PageActionsSheet
@@ -25,6 +32,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageActionMessage
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageActionsState
 import eu.kanade.tachiyomi.feature.reader.manga.state.PageShare
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 
 /** The page long-press sheet, the cover question, the result of an action and the share sheet it may open. */
 @Composable
@@ -32,8 +40,11 @@ internal fun PageActionsHost(
     state: PageActionsState,
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
+    seriesMode: ReadingMode? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
+
+    SeriesModeEffect(mode = seriesMode, snackbar = snackbar, onEvent = onEvent)
 
     state.sheet?.let { pages -> PageActionsSheet(pages = pages, onEvent = onEvent) }
 
@@ -127,3 +138,28 @@ private fun PageActionMessage.textRes(): Int =
         PageActionMessage.COVER_TOO_LARGE -> R.string.manga_reader_cover_too_large
         PageActionMessage.COVER_FAILED -> R.string.manga_reader_cover_failed
     }
+
+// J2K tells when a work opens in its own reading mode and offers to go back to the default one.
+@Composable
+private fun SeriesModeEffect(
+    mode: ReadingMode?,
+    snackbar: SnackbarHostState,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    var shownMode by rememberSaveable { mutableStateOf<ReadingMode?>(null) }
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val locale = LocalConfiguration.current.locales[0]
+    val label = mode?.let { stringResource(it.labelRes()).lowercase(locale) }
+    val text = label?.let { stringResource(R.string.manga_reader_reading_in, it) }
+    val action = stringResource(R.string.manga_reader_use_default)
+
+    LaunchedEffect(mode) {
+        if (mode != null && text != null && mode != shownMode) {
+            shownMode = mode
+
+            val result = snackbar.showSnackbar(message = text, actionLabel = action, duration = SnackbarDuration.Short)
+
+            if (result == SnackbarResult.ActionPerformed) currentOnEvent(MangaReaderEvent.ReadingModeSelected(null))
+        }
+    }
+}

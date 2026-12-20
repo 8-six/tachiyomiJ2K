@@ -89,6 +89,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBackground
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.cutoutFor
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
@@ -226,7 +227,15 @@ fun MangaReaderContent(
             )
         }
 
-        PageActionsHost(state = state.pageActions, onEvent = onEvent, modifier = Modifier.align(Alignment.BottomCenter))
+        PageActionsHost(
+            state = state.pageActions,
+            onEvent = onEvent,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            seriesMode =
+                ReadingMode.fromFlag(state.viewerFlags)?.takeIf { mode ->
+                    !state.isLoading && mode.flagValue != state.settings.defaultReadingMode
+                },
+        )
     }
 }
 

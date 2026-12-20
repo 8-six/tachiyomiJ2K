@@ -123,7 +123,7 @@ private suspend fun LazyListState.turn(
             onEvent(NovelReaderEvent.PreviousChapterRequested)
         }
 
-        state.settings.isPageAnimated -> {
+        state.settings.isPageMotionOn -> {
             animateScrollBy(distance)
         }
 

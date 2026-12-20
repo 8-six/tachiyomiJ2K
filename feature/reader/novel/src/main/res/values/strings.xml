@@ -110,4 +110,6 @@
     <string name="novel_reader_remove_bookmark">Remove bookmark</string>
     <string name="novel_reader_chapter_start">Chapter start</string>
     <string name="novel_reader_webview">Open in WebView</string>
+    <string name="novel_reader_theme_app">App theme</string>
+    <string name="novel_reader_theme_e_ink">E-ink</string>
 </resources>

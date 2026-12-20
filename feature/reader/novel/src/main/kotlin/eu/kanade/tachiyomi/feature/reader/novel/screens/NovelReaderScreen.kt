@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderTopBar
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelScrollViewer
+import eu.kanade.tachiyomi.feature.reader.novel.components.appPaper
 import eu.kanade.tachiyomi.feature.reader.novel.components.novelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.paper
 import eu.kanade.tachiyomi.feature.reader.novel.components.textStyle
@@ -114,7 +115,8 @@ fun NovelReaderContent(
     modifier: Modifier = Modifier,
     onOpenInWebView: (() -> Unit)? = null,
 ) {
-    val paper = remember(state.settings) { state.settings.paper() }
+    val app = appPaper()
+    val paper = remember(state.settings, app) { state.settings.paper(app) }
     val style = rememberNovelTextStyle(state = state, paper = paper)
 
     val pagedLayouts = remember { novelPagedLayouts() }

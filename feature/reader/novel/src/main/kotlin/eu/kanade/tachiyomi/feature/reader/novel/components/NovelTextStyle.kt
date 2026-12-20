@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -23,8 +26,17 @@ private const val HUNDREDTHS = 100f
 
 private val NunitoFamily = FontFamily(Font(DesignR.font.nunito_variable))
 
-internal fun NovelReaderSettings.paper(): NovelPaper =
+// [app] is the app theme's paper, which the APP theme follows.
+internal fun NovelReaderSettings.paper(app: NovelPaper): NovelPaper =
     when (theme) {
+        NovelReaderTheme.APP -> {
+            app
+        }
+
+        NovelReaderTheme.E_INK -> {
+            NovelPaper(background = Color.White, text = Color.Black)
+        }
+
         NovelReaderTheme.LIGHT -> {
             NovelPapers.Light
         }
@@ -91,3 +103,9 @@ private fun NovelTextAlign.textAlign(): TextAlign =
         NovelTextAlign.RIGHT -> TextAlign.Right
         NovelTextAlign.JUSTIFY -> TextAlign.Justify
     }
+
+/** The paper of the app theme, for J2K's "App theme" reading theme. */
+@Composable
+@ReadOnlyComposable
+internal fun appPaper(): NovelPaper =
+    NovelPaper(background = MaterialTheme.colorScheme.background, text = MaterialTheme.colorScheme.onBackground)

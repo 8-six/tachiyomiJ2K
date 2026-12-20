@@ -137,4 +137,6 @@
     <string name="manga_reader_chapters">Chapters</string>
     <string name="manga_reader_bookmark">Bookmark chapter</string>
     <string name="manga_reader_remove_bookmark">Remove bookmark</string>
+    <string name="manga_reader_reading_in">Reading %1$s</string>
+    <string name="manga_reader_use_default">Use default</string>
 </resources>

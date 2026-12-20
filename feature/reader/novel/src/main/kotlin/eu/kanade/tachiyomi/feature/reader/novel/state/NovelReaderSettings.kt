@@ -17,7 +17,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderOrientation
 data class NovelReaderSettings(
     val defaultReadingMode: NovelReadingMode = NovelReadingMode.CONTINUOUS,
     val seriesReadingMode: NovelReadingMode? = null,
-    val theme: NovelReaderTheme = NovelReaderTheme.LIGHT,
+    val theme: NovelReaderTheme = NovelReaderTheme.APP,
     val customBackground: Int = DEFAULT_CUSTOM_BACKGROUND,
     val customText: Int = 0,
     val font: NovelFont = NovelFont.SYSTEM,
@@ -42,6 +42,10 @@ data class NovelReaderSettings(
     val importedFont: String? = null,
     val savedThemes: List<NovelSavedTheme> = emptyList(),
 ) {
+    /** J2K turns page motion off for the e-ink theme, whatever the animation setting. */
+    val isPageMotionOn: Boolean
+        get() = isPageAnimated && theme != NovelReaderTheme.E_INK
+
     val readingMode: NovelReadingMode
         get() = seriesReadingMode ?: defaultReadingMode
 

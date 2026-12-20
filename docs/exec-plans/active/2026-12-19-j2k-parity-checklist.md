@@ -146,7 +146,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Leitor
 
-- [ ] **Reset-to-default snackbar after per-series mode/rotation change** (falta): No snackbar
+- [ ] **Reset-to-default snackbar after per-series mode/rotation change** (parcial: reading mode done; rotation open)
       offering reset to default
 - [ ] **Smart fit page analysis** (parcial): SMART_FIT only fits screen; no per-page aspect analysis
 - [ ] **Landscape zoom** (parcial): Only when scale=FIT_SCREEN, wide/portrait conditions, cap 2x
@@ -173,7 +173,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       J2K's forced black
 - [ ] **Bottom shortcut buttons configuration** (parcial: ViewChapters done): No ViewChapters or ShiftDoublePage
       shortcuts; "vc"/"sdp" ignored
-- [ ] **Themes APP (follow app) and E_INK** (falta): Tachi has only 5 themes
+- [x] **Themes APP (follow app) and E_INK** (falta): Tachi has only 5 themes
       (LIGHT/SEPIA/DARK/BLACK/CUSTOM); default is LIGHT vs J2K APP
 - [x] **Text size slider** (parcial): Max 32 vs J2K 36 (value clamped)
 - [x] **PageUp/PageDown keys** (falta): No PAGE_UP/PAGE_DOWN handling

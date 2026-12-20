@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.novel.overlays
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -25,6 +26,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.reader.novel.R
+import eu.kanade.tachiyomi.feature.reader.novel.components.appPaper
 import eu.kanade.tachiyomi.feature.reader.novel.components.family
 import eu.kanade.tachiyomi.feature.reader.novel.components.labelRes
 import eu.kanade.tachiyomi.feature.reader.novel.components.paper
@@ -137,11 +139,17 @@ private fun ThemeSection(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
         SheetHeading(text = stringResource(R.string.novel_reader_theme))
         Row(
-            modifier = Modifier.padding(horizontal = spacing.large).selectableGroup(),
+            modifier =
+                Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = spacing.large)
+                    .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
+            val app = appPaper()
+
             NovelReaderTheme.entries.forEach { theme ->
-                val paper = settings.copy(theme = theme).paper()
+                val paper = settings.copy(theme = theme).paper(app)
 
                 Swatch(
                     color = paper.background,

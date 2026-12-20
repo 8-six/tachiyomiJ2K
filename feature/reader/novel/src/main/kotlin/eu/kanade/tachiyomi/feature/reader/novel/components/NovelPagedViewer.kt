@@ -424,7 +424,7 @@ internal suspend fun PagerState.turn(
     when {
         target < 0 -> if (state.hasPreviousChapter) onEvent(NovelReaderEvent.PreviousChapterRequested)
         target >= pageCount -> if (state.hasNextChapter) onEvent(NovelReaderEvent.NextChapterRequested)
-        state.settings.isPageAnimated -> animateScrollToPage(target)
+        state.settings.isPageMotionOn -> animateScrollToPage(target)
         else -> scrollToPage(target)
     }
 }

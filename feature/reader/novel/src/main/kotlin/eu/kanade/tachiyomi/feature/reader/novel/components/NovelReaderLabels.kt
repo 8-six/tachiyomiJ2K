@@ -20,6 +20,8 @@ internal fun NovelReadingMode?.labelRes(): Int =
 @StringRes
 internal fun NovelReaderTheme.labelRes(): Int =
     when (this) {
+        NovelReaderTheme.APP -> R.string.novel_reader_theme_app
+        NovelReaderTheme.E_INK -> R.string.novel_reader_theme_e_ink
         NovelReaderTheme.LIGHT -> R.string.novel_reader_theme_light
         NovelReaderTheme.SEPIA -> R.string.novel_reader_theme_sepia
         NovelReaderTheme.DARK -> R.string.novel_reader_theme_dark

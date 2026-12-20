@@ -69,9 +69,11 @@ internal fun ChapterItem(
     onEvent: (EntryChapterEvent) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    val color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead) READ_ALPHA else 1f)
+    val color =
+        MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead || chapter.isHidden) READ_ALPHA else 1f)
     val title = chapterTitle(chapter, isTitleHidden)
-    val details = listOfNotNull(progress(chapter, kind), chapter.uploadDate, chapter.scanlator)
+    val hiddenLabel = stringResource(R.string.entry_chapter_hidden).takeIf { chapter.isHidden }
+    val details = listOfNotNull(hiddenLabel, progress(chapter, kind), chapter.uploadDate, chapter.scanlator)
 
     ListItem(
         modifier =
@@ -141,6 +143,7 @@ private fun BookmarkIcon(color: Int) {
     )
 }
 
+@Suppress("LongMethod", "CognitiveComplexMethod") // One menu with the read, bookmark, download and link entries.
 @Composable
 private fun ChapterMenu(
     chapter: EntryChapterRow,
@@ -196,6 +199,11 @@ private fun ChapterMenu(
                         onClick = { send(EntryChapterEvent.DownloadRequested(path = path, action = action)) },
                     )
                 }
+
+                MenuItem(
+                    label = if (chapter.isHidden) R.string.entry_unhide_chapter else R.string.entry_hide_chapter,
+                    onClick = { send(EntryChapterEvent.HiddenToggled(path)) },
+                )
 
                 HorizontalDivider()
                 MenuItem(label = R.string.entry_share, onClick = { send(EntryChapterEvent.Shared(path)) })

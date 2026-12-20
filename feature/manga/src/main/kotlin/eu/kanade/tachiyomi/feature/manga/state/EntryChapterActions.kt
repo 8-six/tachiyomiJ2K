@@ -62,6 +62,15 @@ internal class EntryChapterActions(
                 null
             }
 
+            is EntryChapterEvent.HiddenToggled -> {
+                services.chapters.setChapterHidden(
+                    key = key,
+                    chapterPath = chapter.path,
+                    isHidden = !chapter.isBlacklisted,
+                )
+                null
+            }
+
             is EntryChapterEvent.Shared -> {
                 link(chapter = chapter, isShare = true)
             }

@@ -102,7 +102,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Detalhes da obra e capítulos
 
-- [ ] **Cover save/share/replace and long-press copy/paste** (falta): Full-cover Save, Share,
+- [ ] **Cover save/share/replace and long-press copy/paste** (parcial: save and share in the full cover; replace is in Edit; no copy/paste): Full-cover Save, Share,
       Replace; long-press Copy/Paste cover.
 - [ ] **Title tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
       copia estão feitos; falta a busca na biblioteca, que precisa de uma consulta na rota da
@@ -115,21 +115,21 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Tracking overflow actions: edit trackers, preferred tracker, sync details, refresh
       tracking** (falta): All four tracking menu actions.
 - [ ] **Cover crop/framing** (falta): Crop/framing dialog for a picked cover.
-- [ ] **Show hidden (blacklisted) chapters** (falta): Show hidden toggle; hidden chapters are always
+- [x] **Show hidden (blacklisted) chapters** (falta): Show hidden toggle; hidden chapters are always
       excluded.
 - [x] **Chapter search by title/scanlator** (falta): Toolbar search filtering chapter title and
       scanlator.
 - [ ] **Scroll bubble with chapter/volume/missing range** (falta): Fast-scroll bubble and range
       labels.
-- [ ] **Missing chapters before the oldest chapter** (falta): Leading gap when the oldest chapter
+- [x] **Missing chapters before the oldest chapter** (falta): Leading gap when the oldest chapter
       number is above 1.
 - [ ] **Missing range text and scroll bubble** (falta): `first-last` range label and bubble range.
-- [ ] **Hide/unhide chapter** (falta): Hide and unhide chapter actions.
+- [x] **Hide/unhide chapter** (falta): Hide and unhide chapter actions.
 - [x] **Direct mark all read/unread toolbar actions** (parcial): No direct toolbar mark-all
       read/unread actions; must select all then use bulk toolbar.
 - [ ] **Row metadata and last-read time** (parcial): Upload date, scanlator and progress show;
       relative last-read time does not.
-- [ ] **Swipe right bookmark / left read-unread (mirrored in RTL)** (falta): Chapter swipe gestures
+- [x] **Swipe right bookmark / left read-unread (mirrored in RTL)** (falta): Chapter swipe gestures
       and RTL mapping.
 - [x] **Download submenu: next unread, next 5, custom range, all unread, all** (falta): Toolbar
       download submenu and range selection.

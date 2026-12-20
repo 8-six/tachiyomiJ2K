@@ -57,16 +57,20 @@ internal fun LazyListScope.chapterRows(
         Column {
             if (chapter.missingBefore > 0) MissingChaptersDivider(count = chapter.missingBefore)
 
-            ChapterItem(
-                chapter = chapter,
-                kind = state.kind,
-                isTitleHidden = state.listSettings.shown.isTitleHidden,
-                isSelecting = isSelecting,
-                isSelected = chapter.path in state.selection.paths,
-                onClick = { actions.onChapterTap(chapter.path, isSelecting) },
-                onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
-                onEvent = actions.onChapterEvent,
-            )
+            SwipeableChapterRow(chapter = chapter, isEnabled = !isSelecting, onEvent = actions.onChapterEvent) {
+                ChapterItem(
+                    chapter = chapter,
+                    kind = state.kind,
+                    isTitleHidden = state.listSettings.shown.isTitleHidden,
+                    isSelecting = isSelecting,
+                    isSelected = chapter.path in state.selection.paths,
+                    onClick = { actions.onChapterTap(chapter.path, isSelecting) },
+                    onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
+                    onEvent = actions.onChapterEvent,
+                )
+            }
+
+            if (chapter.missingAfter > 0) MissingChaptersDivider(count = chapter.missingAfter)
         }
     }
 }

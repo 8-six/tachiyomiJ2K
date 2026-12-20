@@ -23,5 +23,7 @@ data class EntrySource(
     val nameFormat: Int = 0,
     /** J2K's `show_chapter_missing_warnings`: mark the gaps in the chapter numbers. */
     val isMissingShown: Boolean = false,
+    /** J2K's `show_hidden_chapters`: hidden chapters stay in the list, marked as hidden. */
+    val isHiddenShown: Boolean = false,
     val header: EntryHeader = EntryHeader(),
 )

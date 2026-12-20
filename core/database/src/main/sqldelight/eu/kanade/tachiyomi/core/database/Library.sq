@@ -566,6 +566,9 @@ WHERE work_id = ? AND path = ?;
 setChapterBookmark:
 UPDATE chapter SET bookmarked = ?, bookmark_color = ? WHERE work_id = ? AND path = ?;
 
+setChapterBlacklisted:
+UPDATE chapter SET blacklisted = ? WHERE work_id = ? AND path = ?;
+
 -- Unread chapters start again at the first page, as J2K's "Mark as unread" does.
 setChapterRead:
 UPDATE chapter

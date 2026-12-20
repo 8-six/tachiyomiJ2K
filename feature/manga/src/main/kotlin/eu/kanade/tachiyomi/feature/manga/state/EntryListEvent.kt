@@ -29,6 +29,11 @@ sealed interface EntryListEvent {
 
     data object FiltersReset : EntryListEvent
 
+    /** J2K's "Show hidden chapters", remembered for every work. */
+    data class HiddenShown(
+        val isShown: Boolean,
+    ) : EntryListEvent
+
     data class ScanlatorsSaved(
         val edit: ScanlatorEdit,
     ) : EntryListEvent

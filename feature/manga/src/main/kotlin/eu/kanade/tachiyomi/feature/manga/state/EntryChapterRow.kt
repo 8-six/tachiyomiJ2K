@@ -20,4 +20,8 @@ data class EntryChapterRow(
     val naming: ChapterNaming = ChapterNaming.SOURCE,
     /** How many chapter numbers are missing between the row above and this one; 0 when the setting is off. */
     val missingBefore: Int = 0,
+    /** J2K's gap below the oldest chapter in a descending list, when the source starts after chapter 1. */
+    val missingAfter: Int = 0,
+    /** A hidden chapter, listed only while "Show hidden chapters" is on. */
+    val isHidden: Boolean = false,
 )

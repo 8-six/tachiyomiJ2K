@@ -2,7 +2,7 @@ package eu.kanade.tachiyomi.feature.manga.state
 
 import eu.kanade.tachiyomi.core.data.WorkChapterSettings
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.preferences.LibraryPreferences
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.domain.chapter.ChapterFilterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
@@ -13,7 +13,7 @@ import eu.kanade.tachiyomi.domain.library.LibrarySmartMerge
 internal class EntryListActions(
     private val key: WorkKey,
     private val settings: WorkChapterSettings,
-    private val preferences: LibraryPreferences,
+    private val preferences: Preferences,
 ) {
     suspend fun run(
         event: EntryListEvent,
@@ -73,6 +73,10 @@ internal class EntryListActions(
 
             EntryListEvent.FiltersReset -> {
                 save(ChapterFlags.withGlobalFilters(flags))
+            }
+
+            is EntryListEvent.HiddenShown -> {
+                preferences.showHiddenChapters().set(event.isShown)
             }
 
             is EntryListEvent.ScanlatorsSaved -> {

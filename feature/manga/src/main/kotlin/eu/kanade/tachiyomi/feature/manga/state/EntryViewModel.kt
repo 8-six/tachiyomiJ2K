@@ -222,6 +222,7 @@ class EntryViewModel(
                         autoReread = preferences.autoReread().get(),
                         nameFormat = preferences.chapterNameFormat().get(),
                         isMissingShown = preferences.showChapterMissingWarnings().get(),
+                        isHiddenShown = preferences.showHiddenChapters().get(),
                         header =
                             buildHeader(
                                 key = key,

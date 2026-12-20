@@ -75,6 +75,25 @@ class ChapterRepository(
             }
         }
 
+    /** J2K's hide chapter: a hidden chapter keeps its history and bookmark but leaves the list and the counts. */
+    suspend fun setChapterHidden(
+        key: WorkKey,
+        chapterPath: String,
+        isHidden: Boolean,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            queries.transactionWithResult {
+                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+                if (work == null) {
+                    false
+                } else {
+                    queries.setChapterBlacklisted(blacklisted = isHidden, work_id = work.id, path = chapterPath)
+                    true
+                }
+            }
+        }
+
     suspend fun setChapterBookmark(
         key: WorkKey,
         chapterPath: String,

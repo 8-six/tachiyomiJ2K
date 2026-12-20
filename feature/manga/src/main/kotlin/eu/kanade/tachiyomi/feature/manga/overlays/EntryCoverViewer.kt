@@ -1,21 +1,33 @@
 package eu.kanade.tachiyomi.feature.manga.overlays
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -23,6 +35,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
+import kotlinx.coroutines.launch
 
 const val ENTRY_COVER_VIEWER_TAG = "entry_cover_viewer"
 
@@ -55,6 +68,12 @@ internal fun EntryCoverViewer(
                 modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
             )
 
+            CoverActions(
+                model = model,
+                title = title,
+                modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
+            )
+
             TachiIconButton(
                 icon = Icons.Filled.Close,
                 contentDescription = stringResource(R.string.entry_close),
@@ -65,6 +84,49 @@ internal fun EntryCoverViewer(
                         .safeDrawingPadding()
                         .padding(8.dp),
             )
+        }
+    }
+}
+
+// J2K's full cover offers save and share; the result shows as a toast since the dialog covers the snackbar.
+@Composable
+private fun CoverActions(
+    model: Any,
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val saved = stringResource(R.string.entry_cover_saved)
+    val failed = stringResource(R.string.entry_cover_save_failed)
+
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(
+            onClick = {
+                scope.launch {
+                    val isSaved = EntryCoverExport.save(context = context, model = model, title = title)
+
+                    Toast.makeText(context, if (isSaved) saved else failed, Toast.LENGTH_SHORT).show()
+                }
+            },
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_file_download_24dp), contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.entry_cover_save))
+        }
+
+        FilledTonalButton(
+            onClick = {
+                scope.launch {
+                    if (!EntryCoverExport.share(context = context, model = model, title = title)) {
+                        Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+        ) {
+            Icon(imageVector = Icons.Filled.Share, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.entry_cover_share))
         }
     }
 }

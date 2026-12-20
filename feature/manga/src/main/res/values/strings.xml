@@ -231,4 +231,12 @@
     <string name="entry_text_author">Author</string>
     <string name="entry_search_chapters">Search chapters</string>
     <string name="entry_search_clear">Clear search</string>
+    <string name="entry_cover_save">Save</string>
+    <string name="entry_cover_share">Share</string>
+    <string name="entry_cover_saved">Cover saved</string>
+    <string name="entry_cover_save_failed">Could not save the cover</string>
+    <string name="entry_hide_chapter">Hide chapter</string>
+    <string name="entry_unhide_chapter">Unhide chapter</string>
+    <string name="entry_show_hidden_chapters">Show hidden chapters</string>
+    <string name="entry_chapter_hidden">Hidden</string>
 </resources>

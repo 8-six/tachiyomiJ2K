@@ -34,9 +34,16 @@ internal fun buildChapterList(
     val dates = uploadDateFormat(source.dateFormat)
     val naming = naming(source.nameFormat, visible, numbers)
 
+    val hidden =
+        source.entry.chapters
+            .filter { chapter -> chapter.isBlacklisted }
+            .mapTo(HashSet()) { it.path }
+
     val rows =
         visible.map { chapter ->
-            chapter.toRow(download = downloads[chapter.path], numbers = numbers, dates = dates, naming = naming)
+            chapter
+                .toRow(download = downloads[chapter.path], numbers = numbers, dates = dates, naming = naming)
+                .copy(isHidden = chapter.path in hidden)
         }
 
     return EntryChapterList(
@@ -47,6 +54,7 @@ internal fun buildChapterList(
                 shown = shown,
                 isLocalSort = ChapterFlags.isLocalSort(source.chapterFlags),
                 isLocalFilter = ChapterFlags.isLocalFilter(source.chapterFlags),
+                isHiddenShown = source.isHiddenShown,
             ),
         scanlators = scanlators(source),
     )
@@ -97,7 +105,13 @@ internal fun visibleChapters(
     downloads: Map<String, EntryChapterDownload>,
 ): List<Chapter> =
     ChapterListing.visible(
-        chapters = source.entry.chapters,
+        // Shown hidden chapters pass the listing as ordinary ones; their rows still mark them.
+        chapters =
+            if (source.isHiddenShown) {
+                source.entry.chapters.map { chapter -> chapter.copy(isBlacklisted = false) }
+            } else {
+                source.entry.chapters
+            },
         settings = ChapterFlags.settings(flags = source.chapterFlags, defaults = source.defaults),
         scanlators = source.scanlators,
         isSmartMergeGlobal = source.isSmartMergeGlobal,
@@ -174,11 +188,28 @@ private fun uploadDateFormat(pattern: String): DateFormat =
     }
 
 // J2K counts the whole chapter numbers skipped between two neighbors; side chapters (-1) and repeats leave no gap.
-private fun List<EntryChapterRow>.withMissing(chapters: List<Chapter>): List<EntryChapterRow> =
-    mapIndexed { index, row ->
-        val above = chapters.getOrNull(index - 1)?.chapterNumber?.takeIf { number -> number >= 0.0 }
-        val own = chapters[index].chapterNumber?.takeIf { number -> number >= 0.0 }
-        val gap = if (above != null && own != null) abs(floor(above) - floor(own)).toInt() - 1 else 0
+private fun List<EntryChapterRow>.withMissing(chapters: List<Chapter>): List<EntryChapterRow> {
+    val rows =
+        mapIndexed { index, row ->
+            val above = chapters.getOrNull(index - 1)?.chapterNumber?.takeIf { number -> number >= 0.0 }
+            val own = chapters[index].chapterNumber?.takeIf { number -> number >= 0.0 }
+            val gap = if (above != null && own != null) abs(floor(above) - floor(own)).toInt() - 1 else 0
 
-        row.copy(missingBefore = gap.coerceAtLeast(0))
+            row.copy(missingBefore = gap.coerceAtLeast(0))
+        }
+
+    val first = chapters.firstOrNull()?.chapterNumber?.takeIf { number -> number >= 0.0 }
+    val last = chapters.lastOrNull()?.chapterNumber?.takeIf { number -> number >= 0.0 }
+
+    if (rows.isEmpty() || first == null || last == null) return rows
+
+    // J2K also marks the chapters missing before the oldest one, when the source starts after chapter 1.
+    val isDescending = first > last
+    val leading = (floor(if (isDescending) last else first).toInt() - 1).coerceAtLeast(0)
+
+    return when {
+        leading == 0 -> rows
+        isDescending -> rows.dropLast(1) + rows.last().copy(missingAfter = leading)
+        else -> listOf(rows.first().copy(missingBefore = leading)) + rows.drop(1)
     }
+}

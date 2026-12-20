@@ -162,6 +162,11 @@ private fun FilterSection(
             isChecked = shown.isTitleHidden,
             onChange = { isHidden -> onEvent(EntryListEvent.TitlesHidden(isHidden)) },
         )
+        CheckRow(
+            label = stringResource(R.string.entry_show_hidden_chapters),
+            isChecked = settings.isHiddenShown,
+            onChange = { isShown -> onEvent(EntryListEvent.HiddenShown(isShown)) },
+        )
 
         DefaultButtons(
             isLocal = settings.isLocalFilter,

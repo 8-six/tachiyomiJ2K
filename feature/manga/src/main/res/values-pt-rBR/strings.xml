@@ -230,4 +230,12 @@
     <string name="entry_text_author">Autor</string>
     <string name="entry_search_chapters">Pesquisar capítulos</string>
     <string name="entry_search_clear">Limpar pesquisa</string>
+    <string name="entry_cover_save">Salvar</string>
+    <string name="entry_cover_share">Compartilhar</string>
+    <string name="entry_cover_saved">Capa salva</string>
+    <string name="entry_cover_save_failed">Não foi possível salvar a capa</string>
+    <string name="entry_hide_chapter">Ocultar capítulo</string>
+    <string name="entry_unhide_chapter">Mostrar capítulo</string>
+    <string name="entry_show_hidden_chapters">Mostrar capítulos ocultos</string>
+    <string name="entry_chapter_hidden">Oculto</string>
 </resources>

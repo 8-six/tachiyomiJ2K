@@ -9,4 +9,5 @@ data class EntryListSettings(
     val shown: ChapterListSettings = ChapterListSettings(),
     val isLocalSort: Boolean = false,
     val isLocalFilter: Boolean = false,
+    val isHiddenShown: Boolean = false,
 )

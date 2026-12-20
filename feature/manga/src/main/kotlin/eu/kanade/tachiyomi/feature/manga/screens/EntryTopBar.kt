@@ -159,7 +159,11 @@ private fun OverflowMenu(
                 }
             }
 
-            MenuEntry(R.string.entry_migrate) { pick(actions.onMigrate) }
+            // J2K's canMigrate: a library work from an online source that is not merged.
+            val isMigratable =
+                state != null && state.isFavorite && !state.header.isLocal && actions.merge?.isMerged != true
+
+            if (isMigratable) MenuEntry(R.string.entry_migrate) { pick(actions.onMigrate) }
         }
     }
 }

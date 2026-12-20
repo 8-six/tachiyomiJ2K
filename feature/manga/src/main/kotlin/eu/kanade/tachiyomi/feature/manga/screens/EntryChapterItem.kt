@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -73,7 +74,12 @@ internal fun ChapterItem(
         MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead || chapter.isHidden) READ_ALPHA else 1f)
     val title = chapterTitle(chapter, isTitleHidden)
     val hiddenLabel = stringResource(R.string.entry_chapter_hidden).takeIf { chapter.isHidden }
-    val details = listOfNotNull(hiddenLabel, progress(chapter, kind), chapter.uploadDate, chapter.scanlator)
+    val uploaded =
+        chapter.uploadDate ?: chapter.uploadedAt.takeIf { millis -> millis > 0 }?.let { millis ->
+            DateUtils.getRelativeTimeSpanString(millis).toString()
+        }
+
+    val details = listOfNotNull(hiddenLabel, progress(chapter, kind), uploaded, chapter.scanlator)
 
     ListItem(
         modifier =

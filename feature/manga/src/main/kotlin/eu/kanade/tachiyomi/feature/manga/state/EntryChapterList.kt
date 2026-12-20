@@ -138,7 +138,7 @@ private fun scanlators(source: EntrySource): EntryScanlators {
 private fun Chapter.toRow(
     download: EntryChapterDownload?,
     numbers: DecimalFormat,
-    dates: DateFormat,
+    dates: DateFormat?,
     naming: ChapterNaming,
 ): EntryChapterRow =
     EntryChapterRow(
@@ -152,7 +152,9 @@ private fun Chapter.toRow(
         number = formatNumber(chapterNumber, numbers),
         download = download,
         naming = naming,
-        uploadDate = dateUpload.takeIf { millis -> millis > 0 }?.let { millis -> dates.format(Date(millis)) },
+        uploadDate = dateUpload.takeIf { millis -> millis > 0 }?.let { millis -> dates?.format(Date(millis)) },
+        // Without a date format J2K shows how long ago the chapter came out; the row formats it on screen.
+        uploadedAt = dateUpload.takeIf { millis -> millis > 0 && dates == null } ?: 0L,
     )
 
 // Format 2 falls back to the bare number for the whole list when any chapter has no title or no number.
@@ -178,13 +180,12 @@ private fun formatNumber(
     format: DecimalFormat,
 ): String? = number?.takeIf { value -> value >= 0.0 }?.let(format::format)
 
-// An empty pattern follows the system's short date, as J2K does; a bad pattern falls back to the same.
-private fun uploadDateFormat(pattern: String): DateFormat =
+// An empty pattern gives J2K's relative time ("2 days ago"); a bad pattern falls back to the same.
+private fun uploadDateFormat(pattern: String): DateFormat? =
     if (pattern.isEmpty()) {
-        DateFormat.getDateInstance(DateFormat.SHORT)
+        null
     } else {
-        runCatching { SimpleDateFormat(pattern, Locale.getDefault()) }
-            .getOrElse { DateFormat.getDateInstance(DateFormat.SHORT) }
+        runCatching { SimpleDateFormat(pattern, Locale.getDefault()) }.getOrNull()
     }
 
 // J2K counts the whole chapter numbers skipped between two neighbors; side chapters (-1) and repeats leave no gap.

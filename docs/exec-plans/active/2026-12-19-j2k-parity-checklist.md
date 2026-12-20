@@ -110,7 +110,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Author tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
       copia estão feitos; falta a busca na biblioteca, que precisa de uma consulta na rota da
       Biblioteca.
-- [ ] **Description selectable text and long-press actions** (parcial): Text is not selectable; no
+- [x] **Description selectable text and long-press actions** (parcial): Text is not selectable; no
       long-press copy/action mode.
 - [ ] **Tracking overflow actions: edit trackers, preferred tracker, sync details, refresh
       tracking** (falta): All four tracking menu actions.
@@ -127,7 +127,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Hide/unhide chapter** (falta): Hide and unhide chapter actions.
 - [x] **Direct mark all read/unread toolbar actions** (parcial): No direct toolbar mark-all
       read/unread actions; must select all then use bulk toolbar.
-- [ ] **Row metadata and last-read time** (parcial): Upload date, scanlator and progress show;
+- [x] **Row metadata and last-read time** (parcial): Upload date, scanlator and progress show;
       relative last-read time does not.
 - [x] **Swipe right bookmark / left read-unread (mirrored in RTL)** (falta): Chapter swipe gestures
       and RTL mapping.
@@ -137,7 +137,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       remove-downloads submenu and range selection.
 - [ ] **Add another source from merged sources sheet** (falta): Add-source action on an already
       merged work.
-- [ ] **Migrate entry in details** (parcial): No J2K canMigrate gate: shown for local, merged,
+- [x] **Migrate entry in details** (parcial): No J2K canMigrate gate: shown for local, merged,
       unfavorited or offline works. Single-work route matches J2K; batch route exists in
       `MigrationRoutes.kt:9-13`.
 - [ ] **Landscape tablet two-pane layout with static header pane, hinge divider and header read

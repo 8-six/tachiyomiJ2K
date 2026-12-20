@@ -16,6 +16,8 @@ data class EntryChapterRow(
     val download: EntryChapterDownload? = null,
     /** The upload date as the user's date format writes it, or null when the source gave none. */
     val uploadDate: String? = null,
+    /** The upload time in milliseconds when the row shows it as relative time, or 0. */
+    val uploadedAt: Long = 0L,
     /** How J2K's `chapter_name_format` names this row. */
     val naming: ChapterNaming = ChapterNaming.SOURCE,
     /** How many chapter numbers are missing between the row above and this one; 0 when the setting is off. */

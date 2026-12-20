@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -95,6 +96,7 @@ internal fun EntryDescriptionBlock(
     }
 }
 
+@Suppress("CognitiveComplexMethod") // The empty, folded and selectable expanded states.
 @Composable
 private fun DescriptionText(
     description: EntryDescription,
@@ -113,19 +115,24 @@ private fun DescriptionText(
         // The folded view needs a few lines only; laying out the whole text for them costs ~2 ms a pass.
         val folded = remember(description) { AnnotatedString(description.collapsed.take(COLLAPSED_CHARS)) }
 
-        Text(
-            text = if (isExpanded) linked(description) else folded,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = if (isExpanded) Int.MAX_VALUE else COLLAPSED_LINES,
-            overflow = TextOverflow.Ellipsis,
-            onTextLayout = { layout -> if (!isExpanded) onCut(layout.hasVisualOverflow) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = onToggle != null, onClick = { onToggle?.invoke() })
-                    .testTag(ENTRY_DESCRIPTION_TAG),
-        )
+        // As in J2K, the expanded description can be selected and copied with a long press.
+        val text: @Composable () -> Unit = {
+            Text(
+                text = if (isExpanded) linked(description) else folded,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (isExpanded) Int.MAX_VALUE else COLLAPSED_LINES,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { layout -> if (!isExpanded) onCut(layout.hasVisualOverflow) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = onToggle != null, onClick = { onToggle?.invoke() })
+                        .testTag(ENTRY_DESCRIPTION_TAG),
+            )
+        }
+
+        if (isExpanded) SelectionContainer { text() } else text()
     }
 }
 

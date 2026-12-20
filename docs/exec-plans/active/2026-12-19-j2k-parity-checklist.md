@@ -78,7 +78,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       year, length, categories)** (falta): whole filtered-library screen
 - [ ] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (falta):
       part of filtered library
-- [ ] **Library settings shortcut in display sheet** (falta): settings shortcut icon/action
+- [x] **Library settings shortcut in display sheet** (done): settings shortcut icon/action
 - [x] **Source badge: toggle and rendering** (parcial): toggle exists, no source icon rendered
 - [x] **Start-reading play button opens first unread chapter in reader** (parcial): play button
       opens entry details, not reader/first unread

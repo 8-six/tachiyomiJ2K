@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
+import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
 import eu.kanade.tachiyomi.ui.main.MainContent
@@ -281,6 +282,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                 onBrowseClick = onBrowseClick,
                 modifier = Modifier.fillMaxSize(),
                 onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
+                onLibrarySettings = { backStack.add(SettingsRoute(section = SettingsSection.LIBRARY)) },
                 onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
                 overflowItems = { onDismiss ->
                     MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)

@@ -283,4 +283,5 @@
     <string name="library_category_interval_2d">A cada 2 dias</string>
     <string name="library_category_interval_3d">A cada 3 dias</string>
     <string name="library_category_interval_weekly">Semanalmente</string>
+    <string name="library_more_settings">Mais configurações da biblioteca</string>
 </resources>

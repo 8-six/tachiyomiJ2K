@@ -29,6 +29,10 @@ internal fun LibrarySheetHost(
                     onEvent(LibraryEvent.EditCategoriesClicked)
                 },
                 onDismiss = { onSheetChange(LibrarySheet.NONE) },
+                onOpenSettings = {
+                    onSheetChange(LibrarySheet.NONE)
+                    onEvent(LibraryEvent.LibrarySettingsClicked)
+                },
             )
         }
 

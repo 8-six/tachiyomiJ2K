@@ -94,6 +94,7 @@ fun LibraryScreen(
     onBrowseClick: () -> Unit,
     modifier: Modifier = Modifier,
     onEditCategories: (MediaKind) -> Unit = {},
+    onLibrarySettings: () -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
@@ -119,6 +120,8 @@ fun LibraryScreen(
         onEvent = { event ->
             if (event == LibraryEvent.EditCategoriesClicked) {
                 onEditCategories(state.selectedKind)
+            } else if (event == LibraryEvent.LibrarySettingsClicked) {
+                onLibrarySettings()
             } else if (event is LibraryEvent.StartReadingClicked) {
                 onStartReading(event.key)
             } else if (event is LibraryEvent.MigrateClicked) {

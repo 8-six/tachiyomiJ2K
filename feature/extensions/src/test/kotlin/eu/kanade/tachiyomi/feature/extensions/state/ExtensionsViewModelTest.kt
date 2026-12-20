@@ -213,6 +213,36 @@ class ExtensionsViewModelTest {
         }
 
     @Test
+    fun `the language filter includes installed extensions and enabled languages`() =
+        withViewModel { viewModel ->
+            preferences.enabledLanguages().set(setOf("all"))
+            catalog.list.value =
+                listOf(
+                    extension("MangaDex", state = ExtensionState.UNTRUSTED, lang = ""),
+                    extension("Old Reader", state = ExtensionState.OBSOLETE, lang = "pt"),
+                )
+            advanceUntilIdle()
+
+            assertEquals(listOf("all", "pt", "other"), viewModel.state.value.availableLanguages)
+            assertEquals(setOf("all"), viewModel.state.value.enabledLanguages)
+        }
+
+    @Test
+    fun `the language filter keeps enabled languages without any extension`() =
+        withViewModel { viewModel ->
+            preferences.enabledLanguages().set(setOf("en"))
+            catalog.list.value = emptyList()
+            advanceUntilIdle()
+
+            assertEquals(listOf("en"), viewModel.state.value.availableLanguages)
+
+            preferences.enabledLanguages().set(emptySet())
+            advanceUntilIdle()
+
+            assertEquals(emptyList<String>(), viewModel.state.value.availableLanguages)
+        }
+
+    @Test
     fun `a refresh reports the repositories that failed`() =
         withViewModel { viewModel ->
             catalog.failedRepositories = 2

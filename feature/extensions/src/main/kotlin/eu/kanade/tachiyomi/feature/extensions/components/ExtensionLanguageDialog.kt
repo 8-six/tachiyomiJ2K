@@ -43,14 +43,21 @@ internal fun ExtensionLanguageDialog(
         modifier = modifier.testTag(EXTENSIONS_LANGUAGE_DIALOG_TAG),
         title = { Text(text = stringResource(R.string.extensions_filter_languages)) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                state.availableLanguages.forEach { language ->
-                    LanguageCheckRow(
-                        label = languageLabel(lang = language, locale = locale),
-                        isChecked = language in state.enabledLanguages,
-                        onChange = { isChecked -> onToggle(language, isChecked) },
-                        modifier = Modifier.testTag("extensions_language_$language"),
-                    )
+            if (state.availableLanguages.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.extensions_no_languages),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    state.availableLanguages.forEach { language ->
+                        LanguageCheckRow(
+                            label = languageLabel(lang = language, locale = locale),
+                            isChecked = language in state.enabledLanguages,
+                            onChange = { isChecked -> onToggle(language, isChecked) },
+                            modifier = Modifier.testTag("extensions_language_$language"),
+                        )
+                    }
                 }
             }
         },

@@ -122,18 +122,22 @@ class ExtensionsViewModel(
 
         viewModelScope.launch {
             combine(flow = catalog.extensions, flow2 = filters) { extensions, filter ->
+                val enabledLanguages =
+                    filter.enabledLanguages.mapTo(mutableSetOf()) { lang -> lang.ifBlank { OTHER_LANGUAGE } }
+
+                val languages =
+                    (
+                        extensions.asSequence().map { extension -> extension.lang.ifBlank { OTHER_LANGUAGE } } +
+                            enabledLanguages.asSequence()
+                    ).distinct()
+                        .sortedWith(languageOrder(enabled = enabledLanguages))
+                        .toList()
+
                 Listed(
                     sections = ExtensionSections.build(extensions = extensions, filter = filter),
                     isShowingKinds = extensions.map { extension -> extension.kind }.distinct().size > 1,
-                    languages =
-                        extensions
-                            .asSequence()
-                            .map { extension -> extension.lang }
-                            .filter { lang -> lang.isNotBlank() }
-                            .distinct()
-                            .sortedWith(languageOrder(enabled = filter.enabledLanguages))
-                            .toList(),
-                    enabledLanguages = filter.enabledLanguages,
+                    languages = languages,
+                    enabledLanguages = enabledLanguages,
                 )
             }.catch { error ->
                 logger.log(Level.WARNING, "The extension list failed to load", error)
@@ -217,7 +221,8 @@ class ExtensionsViewModel(
         isEnabled: Boolean,
     ) {
         val languages = preferences.enabledLanguages()
-        val updated = if (isEnabled) languages.get() + language else languages.get() - language
+        val others = languages.get().filterNot { existing -> existing.ifBlank { OTHER_LANGUAGE } == language }.toSet()
+        val updated = if (isEnabled) others + language else others
 
         languages.set(updated)
         _state.update { state -> state.copy(enabledLanguages = updated) }
@@ -270,13 +275,15 @@ class ExtensionsViewModel(
     )
 
     private companion object {
+        const val OTHER_LANGUAGE = "other"
+
         // J2K puts the languages on show first; "All" leads and "Other" closes the multi-language and unknown groups.
         fun languageOrder(enabled: Set<String>): Comparator<String> =
             compareBy<String> { lang -> lang !in enabled }.then(
                 compareBy<String> { lang ->
                     when (lang) {
                         "all" -> 0
-                        "other" -> 2
+                        OTHER_LANGUAGE -> 2
                         else -> 1
                     }
                 }.thenBy { lang -> lang },

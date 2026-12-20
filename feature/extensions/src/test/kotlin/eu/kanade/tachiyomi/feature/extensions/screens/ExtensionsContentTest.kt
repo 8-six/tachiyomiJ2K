@@ -168,6 +168,19 @@ class ExtensionsContentTest {
     }
 
     @Test
+    fun `the language dialog says when there are no languages`() {
+        show(
+            EXTENSIONS_STATE.copy(
+                isPickingLanguages = true,
+                availableLanguages = emptyList(),
+                enabledLanguages = emptySet(),
+            ),
+        )
+
+        composeRule.onNodeWithText("No languages").assertIsDisplayed()
+    }
+
+    @Test
     fun `an empty list says so`() {
         show(ExtensionsUiState(isLoading = false))
 

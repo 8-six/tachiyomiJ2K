@@ -111,4 +111,5 @@
     <string name="extensions_cookies_clear_failed">Não foi possível limpar os cookies</string>
     <string name="extensions_filter_languages">Filtrar idiomas</string>
     <string name="extensions_done">Concluído</string>
+    <string name="extensions_no_languages">Nenhum idioma</string>
 </resources>

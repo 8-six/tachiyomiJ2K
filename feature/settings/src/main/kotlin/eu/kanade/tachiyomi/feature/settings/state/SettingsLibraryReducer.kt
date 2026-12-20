@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
+@Suppress("CyclomaticComplexMethod") // Each Library row maps to its own branch.
 internal fun SettingsLibraryState.reduce(event: SettingsEvent.Library): SettingsLibraryState =
     when (event) {
         is SettingsEvent.RemoveArticlesChanged -> {
@@ -48,6 +49,14 @@ internal fun SettingsLibraryState.reduce(event: SettingsEvent.Library): Settings
 
         is SettingsEvent.RefreshCoversChanged -> {
             copy(isRefreshingCovers = event.isEnabled)
+        }
+
+        is SettingsEvent.WebhookChanged -> {
+            copy(isWebhookEnabled = event.isEnabled)
+        }
+
+        is SettingsEvent.WebhookUrlChanged -> {
+            copy(webhookUrl = event.url.takeUnless { it.isBlank() }.orEmpty())
         }
 
         // J2K's tri-state list: a category sits in at most one of the two sets.

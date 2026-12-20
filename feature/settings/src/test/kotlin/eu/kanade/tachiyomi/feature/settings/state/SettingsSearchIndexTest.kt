@@ -40,6 +40,38 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `search finds the webhook rows under library global updates`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "send new chapters" to SettingsItems.webhook,
+            "webhook url" to SettingsItems.webhookUrl,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals(SettingsSection.LIBRARY, hit.section)
+            assertEquals("Library > Global updates", hit.breadcrumb)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
+    fun `the portuguese index finds the webhook rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "envia novos capitulos" to SettingsItems.webhook,
+            "url do webhook" to SettingsItems.webhookUrl,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals("Biblioteca > Atualizações globais", hit.breadcrumb)
+        }
+    }
+
+    @Test
     fun `search finds the suggestion rows under suggestions`() {
         val index = settingsSearchIndex(resources)
 

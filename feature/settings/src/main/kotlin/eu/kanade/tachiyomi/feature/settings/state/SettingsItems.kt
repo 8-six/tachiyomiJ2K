@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import androidx.annotation.StringRes
+import eu.kanade.tachiyomi.core.preferences.Preference
 import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
@@ -232,6 +233,21 @@ object SettingsItems {
             categoryRes = R.string.global_updates,
         )
 
+    val webhook =
+        library(
+            key = "webhook_enabled",
+            titleRes = R.string.webhook,
+            summaryRes = R.string.webhook_summary,
+            categoryRes = R.string.global_updates,
+        )
+
+    val webhookUrl =
+        library(
+            key = Preference.privateKey("webhook_url"),
+            titleRes = R.string.webhook_url,
+            categoryRes = R.string.global_updates,
+        )
+
     val extensionInstaller =
         SettingsItem(
             key = "extension_installer",
@@ -338,6 +354,8 @@ object SettingsItems {
             updateEntryRestrictions,
             updateCategories,
             refreshCovers,
+            webhook,
+            webhookUrl,
             findDuplicates,
         ) + SettingsAppUpdateItems.all + SettingsReaderItems.all + SettingsNovelItems.all + SettingsDownloadItems.all +
             browseItems +

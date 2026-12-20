@@ -45,6 +45,8 @@ class SettingsLibraryViewModelTest {
         assertEquals(setOf(DEVICE_ONLY_ON_WIFI), library.updateDeviceRestrictions)
         assertEquals(setOf(MANGA_HAS_UNREAD, MANGA_NON_COMPLETED, MANGA_NON_READ), library.updateEntryRestrictions)
         assertEquals(DEFAULT_CATEGORY_LAST_USED, library.defaultCategory)
+        assertFalse(library.isWebhookEnabled)
+        assertEquals("", library.webhookUrl)
         assertTrue(
             viewModel.state.value.modifiedKeys
                 .isEmpty(),
@@ -73,6 +75,65 @@ class SettingsLibraryViewModelTest {
             ),
             viewModel.state.value.modifiedKeys,
         )
+    }
+
+    @Test
+    fun `webhook events persist j2k's keys and a blank url clears the stored one`() {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(SettingsEvent.WebhookChanged(true))
+        viewModel.onEvent(SettingsEvent.WebhookUrlChanged("https://discord.com/api/webhooks/1/abc"))
+
+        assertTrue(preferences.webhookEnabled().get())
+        assertEquals("https://discord.com/api/webhooks/1/abc", preferences.webhookUrl().get())
+        assertEquals("__PRIVATE_webhook_url", preferences.webhookUrl().key())
+        assertTrue(viewModel.state.value.library.isWebhookEnabled)
+        assertEquals("https://discord.com/api/webhooks/1/abc", viewModel.state.value.library.webhookUrl)
+        assertEquals(
+            setOf("webhook_enabled", "__PRIVATE_webhook_url"),
+            viewModel.state.value.modifiedKeys,
+        )
+
+        viewModel.onEvent(SettingsEvent.WebhookUrlChanged("   "))
+
+        assertEquals("", preferences.webhookUrl().get())
+        assertFalse(preferences.webhookUrl().isSet())
+        assertEquals("", viewModel.state.value.library.webhookUrl)
+        assertTrue(preferences.webhookEnabled().get())
+    }
+
+    @Test
+    fun `restoring the webhook url keeps the switch and restoring the switch clears only it`() {
+        preferences.webhookEnabled().set(true)
+        preferences.webhookUrl().set("https://example.com/hook")
+        val viewModel = viewModel()
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.webhookUrl.key))
+
+        assertEquals("", preferences.webhookUrl().get())
+        assertTrue(preferences.webhookEnabled().get())
+        assertTrue(viewModel.state.value.library.isWebhookEnabled)
+        assertEquals("", viewModel.state.value.library.webhookUrl)
+
+        viewModel.onEvent(SettingsEvent.RestoreDefault(SettingsItems.webhook.key))
+
+        assertFalse(preferences.webhookEnabled().get())
+        assertFalse(viewModel.state.value.library.isWebhookEnabled)
+        val modifiedKeys = viewModel.state.value.modifiedKeys
+
+        assertTrue(modifiedKeys.isEmpty())
+    }
+
+    @Test
+    fun `webhook preferences changed elsewhere reload the page`() {
+        val viewModel = viewModel()
+
+        preferences.webhookEnabled().set(true)
+        preferences.webhookUrl().set("https://example.com/hook")
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(viewModel.state.value.library.isWebhookEnabled)
+        assertEquals("https://example.com/hook", viewModel.state.value.library.webhookUrl)
     }
 
     @Test

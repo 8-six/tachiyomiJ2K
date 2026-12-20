@@ -29,6 +29,8 @@ data class SettingsLibraryState(
     val updateCategories: Set<String> = emptySet(),
     val updateCategoriesExcluded: Set<String> = emptySet(),
     val isRefreshingCovers: Boolean = true,
+    val isWebhookEnabled: Boolean = false,
+    val webhookUrl: String = "",
     val categories: List<SettingsLibraryCategory> = emptyList(),
 ) {
     // J2K shows the subcategory switch only once a category has a parent.

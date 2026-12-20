@@ -370,6 +370,15 @@ sealed interface SettingsEvent {
         val isEnabled: Boolean,
     ) : LibraryUpdate
 
+    data class WebhookChanged(
+        val isEnabled: Boolean,
+    ) : LibraryUpdate
+
+    /** J2K stores a blank URL as its unset default. */
+    data class WebhookUrlChanged(
+        val url: String,
+    ) : LibraryUpdate
+
     data class ReaderToggleChanged(
         val toggle: SettingsReaderToggle,
         val isEnabled: Boolean,

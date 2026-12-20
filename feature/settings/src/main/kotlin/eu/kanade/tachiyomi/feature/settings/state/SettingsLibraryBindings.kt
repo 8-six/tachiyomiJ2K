@@ -23,6 +23,8 @@ internal class SettingsLibraryBindings(
                 libraryUpdateMangaRestriction(),
                 libraryUpdateCategories(),
                 refreshCoversToo(),
+                webhookEnabled(),
+                webhookUrl(),
             )
         }
 
@@ -50,6 +52,8 @@ internal class SettingsLibraryBindings(
                 updateCategories = libraryUpdateCategories().get(),
                 updateCategoriesExcluded = libraryUpdateCategoriesExclude().get(),
                 isRefreshingCovers = refreshCoversToo().get(),
+                isWebhookEnabled = webhookEnabled().get(),
+                webhookUrl = webhookUrl().get(),
             )
         }
 
@@ -87,6 +91,14 @@ internal class SettingsLibraryBindings(
 
                 is SettingsEvent.RefreshCoversChanged -> {
                     refreshCoversToo().set(event.isEnabled)
+                }
+
+                is SettingsEvent.WebhookChanged -> {
+                    webhookEnabled().set(event.isEnabled)
+                }
+
+                is SettingsEvent.WebhookUrlChanged -> {
+                    if (event.url.isBlank()) webhookUrl().delete() else webhookUrl().set(event.url)
                 }
 
                 is SettingsEvent.UpdateCategoriesChanged -> {

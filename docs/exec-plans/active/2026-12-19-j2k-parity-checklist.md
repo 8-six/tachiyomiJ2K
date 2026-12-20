@@ -292,8 +292,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (D-221)
 - [ ] **Mark duplicate read chapters (existing/new)** (parcial): new-chapter option absent
       (tech-debt #24)
-- [ ] **Webhook enable** (falta): no settings row
-- [ ] **Webhook URL** (falta): no settings row
+- [x] **Webhook enable** (falta): no settings row
+- [x] **Webhook URL** (falta): no settings row
 - [x] **Bottom reader buttons info text** (falta): info preference
 - [x] **Reading: always show chapter transition** (falta): no screen row, not searchable
 - [ ] **Custom background color picker** (falta): no row

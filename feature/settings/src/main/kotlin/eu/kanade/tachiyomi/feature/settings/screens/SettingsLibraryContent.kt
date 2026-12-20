@@ -202,6 +202,16 @@ private fun UpdatesSection(
         onCheckedChange = { onEvent(SettingsEvent.RefreshCoversChanged(it)) },
         marks = marks,
     )
+    SettingsSwitchRow(
+        item = SettingsItems.webhook,
+        checked = library.isWebhookEnabled,
+        onCheckedChange = { onEvent(SettingsEvent.WebhookChanged(it)) },
+        marks = marks,
+    )
+
+    if (library.isWebhookEnabled) {
+        WebhookUrlRow(library = library, onEvent = onEvent, marks = marks)
+    }
 }
 
 // Plain functions, not composables: the label lists would make a composable's parameters unstable.

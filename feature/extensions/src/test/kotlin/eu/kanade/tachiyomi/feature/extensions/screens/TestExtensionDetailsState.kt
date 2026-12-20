@@ -20,6 +20,7 @@ internal val DETAILS_STATE =
                         source(id = 2L, name = "MangaDex", lang = "pt-BR", isEnabled = false, isConfigurable = true),
                         source(id = 3L, name = "MangaDex", lang = "ja"),
                     ),
+                repoUrl = "https://github.com/keiyoushi/extensions",
             ),
     )
 

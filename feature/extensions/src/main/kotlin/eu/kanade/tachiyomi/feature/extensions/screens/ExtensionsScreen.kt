@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,10 +26,13 @@ import androidx.compose.ui.res.vectorResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.extensions.R
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSectionHeader
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
@@ -36,6 +41,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 const val EXTENSIONS_LIST_TAG = "extensions_list"
+const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
 @Suppress("LongParameterList") // The view model and one callback for each place the list leads to.
 @Composable
@@ -124,6 +130,28 @@ fun ExtensionsContent(
             }
         }
     }
+
+    ExtensionsDialogs(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun ExtensionsDialogs(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+) {
+    state.confirmingUninstall?.let { extension ->
+        UninstallExtensionDialog(extension = extension, onEvent = onEvent)
+    }
+
+    if (state.isPickingLanguages) {
+        ExtensionLanguageDialog(
+            state = state,
+            onToggle = { language, isEnabled ->
+                onEvent(ExtensionsEvent.LanguageToggled(language = language, isEnabled = isEnabled))
+            },
+            onDismiss = { onEvent(ExtensionsEvent.LanguagesDismissed) },
+        )
+    }
 }
 
 @Composable
@@ -164,8 +192,39 @@ private fun ExtensionsList(
                         } else {
                             { onExtensionClick(extension.id) }
                         },
+                    onLongClick =
+                        if (extension.state == ExtensionState.AVAILABLE) {
+                            null
+                        } else {
+                            { onEvent(ExtensionsEvent.UninstallClicked(extension)) }
+                        },
                 )
             }
         }
     }
+}
+
+@Composable
+private fun UninstallExtensionDialog(
+    extension: ExtensionInfo,
+    onEvent: (ExtensionsEvent) -> Unit,
+) {
+    TachiAlertDialog(
+        onDismissRequest = { onEvent(ExtensionsEvent.UninstallDismissed) },
+        title = { Text(text = stringResource(R.string.extensions_uninstall_title, extension.name)) },
+        text = { Text(text = stringResource(R.string.extensions_uninstall_message)) },
+        confirmButton = {
+            TextButton(
+                onClick = { onEvent(ExtensionsEvent.UninstallConfirmed) },
+                modifier = Modifier.testTag(EXTENSIONS_UNINSTALL_CONFIRM_TAG),
+            ) {
+                Text(text = stringResource(R.string.extensions_uninstall))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onEvent(ExtensionsEvent.UninstallDismissed) }) {
+                Text(text = stringResource(R.string.extensions_cancel))
+            }
+        },
+    )
 }

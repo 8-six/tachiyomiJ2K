@@ -10,6 +10,11 @@ internal class FakeExtensionDetailsCatalog(
     val uninstalled = mutableListOf<String>()
     val appInfos = mutableListOf<String>()
     val toggles = mutableListOf<Pair<Long, Boolean>>()
+    val bulkToggles = mutableListOf<Pair<List<Long>, Boolean>>()
+    val clearedUrls = mutableListOf<List<String>>()
+    val openedUrls = mutableListOf<String>()
+    var cookieCount = 0
+    var isClearCookiesFailing = false
     var isUninstallFailing = false
 
     override fun details(id: String): Flow<ExtensionDetails?> = current
@@ -29,5 +34,23 @@ internal class FakeExtensionDetailsCatalog(
         isEnabled: Boolean,
     ) {
         toggles += sourceId to isEnabled
+    }
+
+    override suspend fun setSourcesEnabled(
+        sourceIds: Collection<Long>,
+        isEnabled: Boolean,
+    ) {
+        bulkToggles += sourceIds.toList() to isEnabled
+    }
+
+    override suspend fun clearCookies(urls: List<String>): Int {
+        if (isClearCookiesFailing) error("cookie jar busy")
+        clearedUrls += urls
+
+        return cookieCount
+    }
+
+    override fun openUrl(url: String) {
+        openedUrls += url
     }
 }

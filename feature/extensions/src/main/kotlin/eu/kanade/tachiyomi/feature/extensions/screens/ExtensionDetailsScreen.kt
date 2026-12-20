@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,6 +8,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -20,8 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -47,6 +54,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 const val EXTENSION_DETAILS_LIST_TAG = "extension_details_list"
 const val EXTENSION_UNINSTALL_CONFIRM_TAG = "extension_uninstall_confirm"
+const val EXTENSION_DETAILS_MORE_TAG = "extension_details_more"
+const val EXTENSION_OPEN_REPO_TAG = "extension_open_repo"
+const val EXTENSION_ENABLE_ALL_TAG = "extension_enable_all"
+const val EXTENSION_DISABLE_ALL_TAG = "extension_disable_all"
+const val EXTENSION_CLEAR_COOKIES_TAG = "extension_clear_cookies"
 
 @Composable
 fun ExtensionDetailsScreen(
@@ -101,24 +113,7 @@ fun ExtensionDetailsContent(
 
     Scaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = state.details?.run { info.name } ?: stringResource(R.string.extensions_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    TachiIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.extensions_back),
-                        onClick = onBack,
-                    )
-                },
-            )
-        },
+        topBar = { ExtensionDetailsTopBar(state = state, onBack = onBack, onEvent = onEvent) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         val details = state.details
@@ -139,6 +134,100 @@ fun ExtensionDetailsContent(
     if (state.isConfirmingUninstall && state.details != null) {
         UninstallDialog(details = state.details, onEvent = onEvent)
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExtensionDetailsTopBar(
+    state: ExtensionDetailsUiState,
+    onBack: () -> Unit,
+    onEvent: (ExtensionDetailsEvent) -> Unit,
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = state.details?.run { info.name } ?: stringResource(R.string.extensions_title),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        navigationIcon = {
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.extensions_back),
+                onClick = onBack,
+            )
+        },
+        actions = {
+            if (state.details != null) {
+                DetailsMenu(hasRepo = state.details.repoUrl != null, onEvent = onEvent)
+            }
+        },
+    )
+}
+
+@Composable
+private fun DetailsMenu(
+    hasRepo: Boolean,
+    onEvent: (ExtensionDetailsEvent) -> Unit,
+) {
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Default.MoreVert,
+            contentDescription = stringResource(R.string.extensions_more_options),
+            onClick = { isExpanded = true },
+            modifier = Modifier.testTag(EXTENSION_DETAILS_MORE_TAG),
+        )
+
+        DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+            if (hasRepo) {
+                MenuAction(
+                    label = R.string.extensions_open_repo,
+                    tag = EXTENSION_OPEN_REPO_TAG,
+                    onClick = { onEvent(ExtensionDetailsEvent.OpenRepoClicked) },
+                    onClose = { isExpanded = false },
+                )
+            }
+
+            MenuAction(
+                label = R.string.extensions_enable_all,
+                tag = EXTENSION_ENABLE_ALL_TAG,
+                onClick = { onEvent(ExtensionDetailsEvent.EnableAllClicked) },
+                onClose = { isExpanded = false },
+            )
+            MenuAction(
+                label = R.string.extensions_disable_all,
+                tag = EXTENSION_DISABLE_ALL_TAG,
+                onClick = { onEvent(ExtensionDetailsEvent.DisableAllClicked) },
+                onClose = { isExpanded = false },
+            )
+            MenuAction(
+                label = R.string.extensions_clear_cookies,
+                tag = EXTENSION_CLEAR_COOKIES_TAG,
+                onClick = { onEvent(ExtensionDetailsEvent.ClearCookiesClicked) },
+                onClose = { isExpanded = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuAction(
+    label: Int,
+    tag: String,
+    onClick: () -> Unit,
+    onClose: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(text = stringResource(label)) },
+        onClick = {
+            onClose()
+            onClick()
+        },
+        modifier = Modifier.testTag(tag),
+    )
 }
 
 @Composable

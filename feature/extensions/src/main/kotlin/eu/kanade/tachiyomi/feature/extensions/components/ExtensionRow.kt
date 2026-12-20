@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +30,7 @@ import java.util.Locale
  * One row of J2K's extension list: icon, name, then language, version and the 18+ mark, a warning line for an
  * obsolete or untrusted extension, and the action at the end.
  */
-@Suppress("LongParameterList") // The row, its two actions and the tap that opens the details.
+@Suppress("LongParameterList") // The row, its two actions, the tap that opens the details and the long press.
 @Composable
 internal fun ExtensionRow(
     extension: ExtensionInfo,
@@ -39,16 +39,38 @@ internal fun ExtensionRow(
     onTrust: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
+    val clickable =
+        when {
+            onClick != null && onLongClick != null -> {
+                Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            }
+
+            onClick != null -> {
+                Modifier.combinedClickable(onClick = onClick)
+            }
+
+            onLongClick != null -> {
+                Modifier.combinedClickable(onClick = {}, onLongClick = onLongClick)
+            }
+
+            else -> {
+                Modifier
+            }
+        }
+
+    val rowModifier =
+        modifier
+            .fillMaxWidth()
+            .then(clickable)
+            .heightIn(min = 64.dp)
+            .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp)
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(TachiTokens.ListHorizontalMargin),
         verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .heightIn(min = 64.dp)
-                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),
+        modifier = rowModifier,
     ) {
         ExtensionIcon(name = extension.name, url = extension.iconUrl)
 

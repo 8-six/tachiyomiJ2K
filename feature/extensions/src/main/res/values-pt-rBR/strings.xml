@@ -98,4 +98,17 @@
     </plurals>
     <string name="repos_check_failed">Não pôde ser lida na última vez</string>
     <string name="extensions_settings">Configurações de extensões</string>
+    <string name="extensions_more_options">Mais opções</string>
+    <string name="extensions_open_repo">Abrir repositório da fonte</string>
+    <string name="extensions_enable_all">Ativar todas</string>
+    <string name="extensions_disable_all">Desativar todas</string>
+    <string name="extensions_clear_cookies">Excluir cookies</string>
+    <plurals name="extensions_cookies_cleared">
+        <item quantity="one">%d cookie limpo</item>
+        <item quantity="many">%d cookies limpos</item>
+        <item quantity="other">%d cookies limpos</item>
+    </plurals>
+    <string name="extensions_cookies_clear_failed">Não foi possível limpar os cookies</string>
+    <string name="extensions_filter_languages">Filtrar idiomas</string>
+    <string name="extensions_done">Concluído</string>
 </resources>

@@ -22,7 +22,19 @@ class ExtensionDetailsViewModelTest {
     val main = MainDispatcherExtension()
 
     private val mangaDex = extension("MangaDex", ExtensionState.HAS_UPDATE, lang = "all")
-    private val details = FakeExtensionDetailsCatalog(details(mangaDex))
+    private val details =
+        FakeExtensionDetailsCatalog(
+            details(
+                info = mangaDex,
+                sources =
+                    listOf(
+                        source(id = 1L, name = "MangaDex", baseUrl = "https://mangadex.org"),
+                        source(id = 2L, name = "MangaDex", baseUrl = "https://mangadex.org"),
+                        source(id = 3L, name = "MangaDex"),
+                    ),
+                repoUrl = "https://github.com/keiyoushi/extensions",
+            ),
+        )
     private val catalog = FakeExtensionsCatalog(listOf(mangaDex))
     private val store = FakePreferenceStore()
     private val preferences = Preferences(store = store, defaults = PreferenceDefaults(isDynamicColorAvailable = false))
@@ -128,6 +140,52 @@ class ExtensionDetailsViewModelTest {
             advanceUntilIdle()
 
             assertEquals(ExtensionsMessage.TrustFailed("MangaDex"), viewModel.state.value.message)
+        }
+
+    @Test
+    fun `enable all and disable all reach every source of the extension`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionDetailsEvent.EnableAllClicked)
+            viewModel.onEvent(ExtensionDetailsEvent.DisableAllClicked)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(listOf(1L, 2L, 3L) to true, listOf(1L, 2L, 3L) to false),
+                details.bulkToggles,
+            )
+        }
+
+    @Test
+    fun `clear cookies sends the distinct source addresses and reports the count`() =
+        withViewModel { viewModel ->
+            details.cookieCount = 4
+            viewModel.onEvent(ExtensionDetailsEvent.ClearCookiesClicked)
+            advanceUntilIdle()
+
+            assertEquals(listOf(listOf("https://mangadex.org")), details.clearedUrls)
+            assertEquals(ExtensionsMessage.CookiesCleared(4), viewModel.state.value.message)
+
+            viewModel.onEvent(ExtensionDetailsEvent.MessageShown)
+            assertNull(viewModel.state.value.message)
+        }
+
+    @Test
+    fun `a failed cookie clear shows a message`() =
+        withViewModel { viewModel ->
+            details.isClearCookiesFailing = true
+            viewModel.onEvent(ExtensionDetailsEvent.ClearCookiesClicked)
+            advanceUntilIdle()
+
+            assertEquals(ExtensionsMessage.CookiesClearFailed, viewModel.state.value.message)
+        }
+
+    @Test
+    fun `open repo opens the extension's repository`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionDetailsEvent.OpenRepoClicked)
+            advanceUntilIdle()
+
+            assertEquals(listOf("https://github.com/keiyoushi/extensions"), details.openedUrls)
         }
 
     @Test

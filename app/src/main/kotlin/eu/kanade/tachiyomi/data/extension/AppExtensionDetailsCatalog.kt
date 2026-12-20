@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.data.extension
 
 import android.app.Application
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -15,17 +17,22 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetails
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsCatalog
+import eu.kanade.tachiyomi.network.AndroidCookieJar
+import eu.kanade.tachiyomi.network.NetworkHelper
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * One installed extension or plugin over the list's catalog, the loaded sources and the hidden sources. A shared
  * package goes through Android's uninstall dialog, which sends the removal back through the package receiver; a
  * private copy and a plugin go at once.
  */
+@Suppress("LongParameterList") // The manager, preferences and network it binds into one details operation.
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -35,6 +42,7 @@ class AppExtensionDetailsCatalog(
     private val manager: ExtensionManager,
     private val plugins: NovelPluginManager,
     private val preferences: Preferences,
+    private val network: NetworkHelper,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ExtensionDetailsCatalog {
     override fun details(id: String): Flow<ExtensionDetails?> =
@@ -43,13 +51,20 @@ class AppExtensionDetailsCatalog(
             flow2 = manager.installed,
             flow3 = plugins.installed,
             flow4 = preferences.hiddenSources().changes(),
-        ) { extensions, installed, novels, hidden ->
+            flow5 = manager.statuses,
+        ) { extensions, installed, novels, hidden, statuses ->
             ExtensionDetailsMapper.details(
                 info = extensions.firstOrNull { extension -> extension.id == id },
                 installed = installed,
                 plugins = novels,
                 hiddenSources = hidden,
                 isSharedPackage = ::isSharedPackage,
+                repoUrls =
+                    buildMap {
+                        statuses.forEach { (pkgName, status) ->
+                            status.repoUrl?.let { repoUrl -> put(key = pkgName, value = repoUrl) }
+                        }
+                    },
             )
         }.distinctUntilChanged()
             .flowOn(ioDispatcher)
@@ -74,10 +89,36 @@ class AppExtensionDetailsCatalog(
         sourceId: Long,
         isEnabled: Boolean,
     ) {
-        val hidden = preferences.hiddenSources()
-        val key = sourceId.toString()
+        setSourcesEnabled(sourceIds = listOf(sourceId), isEnabled = isEnabled)
+    }
 
-        hidden.set(if (isEnabled) hidden.get() - key else hidden.get() + key)
+    override suspend fun setSourcesEnabled(
+        sourceIds: Collection<Long>,
+        isEnabled: Boolean,
+    ) {
+        val hidden = preferences.hiddenSources()
+        val keys = sourceIds.mapTo(mutableSetOf()) { sourceId -> sourceId.toString() }
+
+        hidden.set(if (isEnabled) hidden.get() - keys else hidden.get() + keys)
+    }
+
+    override suspend fun clearCookies(urls: List<String>): Int =
+        withContext(ioDispatcher) {
+            val jar = network.cookieJar as? AndroidCookieJar
+
+            if (jar == null) {
+                0
+            } else {
+                urls.distinct().sumOf { url -> url.toHttpUrlOrNull()?.let(jar::remove) ?: 0 }
+            }
+        }
+
+    override fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // No browser can take the link; nothing else to offer.
+        }
     }
 
     private fun isSharedPackage(pkgName: String): Boolean =

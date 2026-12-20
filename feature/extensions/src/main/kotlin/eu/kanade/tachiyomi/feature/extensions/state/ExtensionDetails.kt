@@ -13,4 +13,5 @@ data class ExtensionDetails(
     val packageName: String,
     val isShared: Boolean,
     val sources: List<ExtensionSourceInfo> = emptyList(),
+    val repoUrl: String? = null,
 )

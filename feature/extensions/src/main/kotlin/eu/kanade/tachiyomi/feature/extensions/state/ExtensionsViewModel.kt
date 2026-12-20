@@ -37,6 +37,7 @@ class ExtensionsViewModel(
         refresh()
     }
 
+    @Suppress("CyclomaticComplexMethod") // One flat branch per event; each action has its own handler.
     fun onEvent(event: ExtensionsEvent) {
         when (event) {
             is ExtensionsEvent.QueryChanged -> {
@@ -66,6 +67,30 @@ class ExtensionsViewModel(
 
             is ExtensionsEvent.Trust -> {
                 trust(event.extension)
+            }
+
+            is ExtensionsEvent.UninstallClicked -> {
+                _state.update { state -> state.copy(confirmingUninstall = event.extension) }
+            }
+
+            ExtensionsEvent.UninstallDismissed -> {
+                _state.update { state -> state.copy(confirmingUninstall = null) }
+            }
+
+            ExtensionsEvent.UninstallConfirmed -> {
+                uninstall()
+            }
+
+            ExtensionsEvent.LanguagesClicked -> {
+                _state.update { state -> state.copy(isPickingLanguages = true) }
+            }
+
+            ExtensionsEvent.LanguagesDismissed -> {
+                _state.update { state -> state.copy(isPickingLanguages = false) }
+            }
+
+            is ExtensionsEvent.LanguageToggled -> {
+                toggleLanguage(language = event.language, isEnabled = event.isEnabled)
             }
 
             ExtensionsEvent.Refreshed -> {
@@ -100,6 +125,15 @@ class ExtensionsViewModel(
                 Listed(
                     sections = ExtensionSections.build(extensions = extensions, filter = filter),
                     isShowingKinds = extensions.map { extension -> extension.kind }.distinct().size > 1,
+                    languages =
+                        extensions
+                            .asSequence()
+                            .map { extension -> extension.lang }
+                            .filter { lang -> lang.isNotBlank() }
+                            .distinct()
+                            .sortedWith(languageOrder(enabled = filter.enabledLanguages))
+                            .toList(),
+                    enabledLanguages = filter.enabledLanguages,
                 )
             }.catch { error ->
                 logger.log(Level.WARNING, "The extension list failed to load", error)
@@ -110,6 +144,8 @@ class ExtensionsViewModel(
                         isLoading = false,
                         sections = listed.sections,
                         isShowingKinds = listed.isShowingKinds,
+                        availableLanguages = listed.languages,
+                        enabledLanguages = listed.enabledLanguages,
                     )
                 }
             }
@@ -159,6 +195,34 @@ class ExtensionsViewModel(
         }
     }
 
+    private fun uninstall() {
+        val extension = _state.value.confirmingUninstall ?: return
+
+        _state.update { state -> state.copy(confirmingUninstall = null) }
+
+        viewModelScope.launch {
+            try {
+                catalog.uninstall(extension.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Uninstalling ${extension.id} failed", e)
+                _state.update { state -> state.copy(message = ExtensionsMessage.UninstallFailed(extension.name)) }
+            }
+        }
+    }
+
+    private fun toggleLanguage(
+        language: String,
+        isEnabled: Boolean,
+    ) {
+        val languages = preferences.enabledLanguages()
+        val updated = if (isEnabled) languages.get() + language else languages.get() - language
+
+        languages.set(updated)
+        _state.update { state -> state.copy(enabledLanguages = updated) }
+    }
+
     private fun refresh() {
         if (_state.value.isRefreshing) return
 
@@ -201,5 +265,21 @@ class ExtensionsViewModel(
     private data class Listed(
         val sections: List<ExtensionSection> = emptyList(),
         val isShowingKinds: Boolean = false,
+        val languages: List<String> = emptyList(),
+        val enabledLanguages: Set<String> = emptySet(),
     )
+
+    private companion object {
+        // J2K puts the languages on show first; "All" leads and "Other" closes the multi-language and unknown groups.
+        fun languageOrder(enabled: Set<String>): Comparator<String> =
+            compareBy<String> { lang -> lang !in enabled }.then(
+                compareBy<String> { lang ->
+                    when (lang) {
+                        "all" -> 0
+                        "other" -> 2
+                        else -> 1
+                    }
+                }.thenBy { lang -> lang },
+            )
+    }
 }

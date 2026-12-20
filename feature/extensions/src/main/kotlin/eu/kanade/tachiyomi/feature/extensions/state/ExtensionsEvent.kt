@@ -25,6 +25,24 @@ sealed interface ExtensionsEvent {
         val extension: ExtensionInfo,
     ) : ExtensionsEvent
 
+    /** A long press on an extension on the device asks to uninstall it. */
+    data class UninstallClicked(
+        val extension: ExtensionInfo,
+    ) : ExtensionsEvent
+
+    data object UninstallConfirmed : ExtensionsEvent
+
+    data object UninstallDismissed : ExtensionsEvent
+
+    data object LanguagesClicked : ExtensionsEvent
+
+    data class LanguageToggled(
+        val language: String,
+        val isEnabled: Boolean,
+    ) : ExtensionsEvent
+
+    data object LanguagesDismissed : ExtensionsEvent
+
     data object Refreshed : ExtensionsEvent
 
     data object MessageShown : ExtensionsEvent

@@ -29,4 +29,6 @@ internal val EXTENSIONS_STATE =
             ),
         steps = mapOf(KOMGA.id to InstallStep.DOWNLOADING),
         isShowingKinds = true,
+        availableLanguages = listOf("all", "en", "pt"),
+        enabledLanguages = setOf("all", "en"),
     )

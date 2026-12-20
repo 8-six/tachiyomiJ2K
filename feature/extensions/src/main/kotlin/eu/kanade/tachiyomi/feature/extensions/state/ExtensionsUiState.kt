@@ -16,6 +16,10 @@ data class ExtensionsUiState(
     val steps: Map<String, InstallStep> = emptyMap(),
     val isShowingKinds: Boolean = false,
     val isRefreshing: Boolean = false,
+    val availableLanguages: List<String> = emptyList(),
+    val enabledLanguages: Set<String> = emptySet(),
+    val isPickingLanguages: Boolean = false,
+    val confirmingUninstall: ExtensionInfo? = null,
     val message: ExtensionsMessage? = null,
 ) {
     val isEmpty: Boolean get() = !isLoading && sections.isEmpty()

@@ -15,4 +15,7 @@ interface ExtensionsCatalog {
 
     /** Reads the repositories again and returns how many could not be read. */
     suspend fun refresh(): Int
+
+    /** Removes an installed extension or plugin; a shared package goes through Android's uninstall dialog. */
+    suspend fun uninstall(id: String)
 }

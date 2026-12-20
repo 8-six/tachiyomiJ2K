@@ -35,6 +35,7 @@ const val EXTENSIONS_REFRESH_TAG = "extensions_refresh"
 const val EXTENSIONS_SEARCH_TAG = "extensions_search"
 const val EXTENSIONS_REPOS_TAG = "extensions_repos"
 const val EXTENSIONS_SETTINGS_TAG = "extensions_settings"
+const val EXTENSIONS_LANGUAGES_TAG = "extensions_languages"
 
 /**
  * Back, title, J2K's stores action, refresh and the extension settings, then J2K's extension search and, with both
@@ -62,6 +63,12 @@ internal fun ExtensionsTopBar(
                 )
             },
             actions = {
+                TachiIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.ic_language_24dp),
+                    contentDescription = stringResource(R.string.extensions_filter_languages),
+                    onClick = { onEvent(ExtensionsEvent.LanguagesClicked) },
+                    modifier = Modifier.testTag(EXTENSIONS_LANGUAGES_TAG),
+                )
                 TachiIconButton(
                     icon = ImageVector.vectorResource(R.drawable.ic_extension_repos_24dp),
                     contentDescription = stringResource(R.string.repos_title),

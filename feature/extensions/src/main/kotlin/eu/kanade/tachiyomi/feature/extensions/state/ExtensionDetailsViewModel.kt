@@ -36,6 +36,7 @@ class ExtensionDetailsViewModel(
         watch()
     }
 
+    @Suppress("CyclomaticComplexMethod") // One flat branch per event; each action has its own handler.
     fun onEvent(event: ExtensionDetailsEvent) {
         when (event) {
             ExtensionDetailsEvent.UninstallClicked -> {
@@ -60,6 +61,22 @@ class ExtensionDetailsViewModel(
 
             ExtensionDetailsEvent.TrustClicked -> {
                 trust()
+            }
+
+            ExtensionDetailsEvent.EnableAllClicked -> {
+                setAllSources(isEnabled = true)
+            }
+
+            ExtensionDetailsEvent.DisableAllClicked -> {
+                setAllSources(isEnabled = false)
+            }
+
+            ExtensionDetailsEvent.ClearCookiesClicked -> {
+                clearCookies()
+            }
+
+            ExtensionDetailsEvent.OpenRepoClicked -> {
+                openRepo()
             }
 
             is ExtensionDetailsEvent.IncognitoToggled -> {
@@ -155,6 +172,44 @@ class ExtensionDetailsViewModel(
                 _state.update { state -> state.copy(message = ExtensionsMessage.TrustFailed(name())) }
             }
         }
+    }
+
+    private fun setAllSources(isEnabled: Boolean) {
+        val current = _state.value.details ?: return
+        val sourceIds = current.sources.map { source -> source.id }
+
+        if (sourceIds.isEmpty()) return
+
+        viewModelScope.launch { details.setSourcesEnabled(sourceIds = sourceIds, isEnabled = isEnabled) }
+    }
+
+    private fun clearCookies() {
+        val current = _state.value.details ?: return
+        val urls =
+            current.sources
+                .asSequence()
+                .mapNotNull { source -> source.baseUrl }
+                .distinct()
+                .toList()
+
+        viewModelScope.launch {
+            try {
+                val cleared = details.clearCookies(urls)
+
+                _state.update { state -> state.copy(message = ExtensionsMessage.CookiesCleared(cleared)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.log(Level.WARNING, "Clearing the cookies of $id failed", e)
+                _state.update { state -> state.copy(message = ExtensionsMessage.CookiesClearFailed) }
+            }
+        }
+    }
+
+    private fun openRepo() {
+        val url = _state.value.details?.repoUrl ?: return
+
+        details.openUrl(url)
     }
 
     private fun name(): String {

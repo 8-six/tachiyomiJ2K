@@ -24,4 +24,12 @@ sealed interface ExtensionsMessage {
     data class UninstallFailed(
         val name: String,
     ) : ExtensionsMessage
+
+    @Immutable
+    data class CookiesCleared(
+        val count: Int,
+    ) : ExtensionsMessage
+
+    @Immutable
+    data object CookiesClearFailed : ExtensionsMessage
 }

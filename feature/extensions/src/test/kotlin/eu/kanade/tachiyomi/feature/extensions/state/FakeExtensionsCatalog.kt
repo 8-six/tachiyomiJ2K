@@ -10,10 +10,12 @@ internal class FakeExtensionsCatalog(
     val list = MutableStateFlow(initial)
     val installed = mutableListOf<String>()
     val trusted = mutableListOf<String>()
+    val uninstalled = mutableListOf<String>()
     var steps: List<InstallStep> = listOf(InstallStep.DOWNLOADING, InstallStep.INSTALLING, InstallStep.INSTALLED)
     var failedRepositories = 0
     var isTrustFailing = false
     var isInstallThrowing = false
+    var isUninstallFailing = false
     var refreshes = 0
 
     override val extensions: Flow<List<ExtensionInfo>> = list
@@ -35,5 +37,11 @@ internal class FakeExtensionsCatalog(
         refreshes++
 
         return failedRepositories
+    }
+
+    override suspend fun uninstall(id: String) {
+        if (isUninstallFailing) error("package busy")
+        uninstalled += id
+        list.value = list.value.filterNot { extension -> extension.id == id }
     }
 }

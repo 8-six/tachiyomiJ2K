@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -118,6 +119,43 @@ class ExtensionDetailsContentTest {
         show(DETAILS_STATE)
 
         composeRule.onNodeWithText("Portuguese (Brazil)").assertIsOff()
+    }
+
+    @Test
+    fun `the menu sends open repo, enable all, disable all and clear cookies`() {
+        show(DETAILS_STATE)
+
+        val actions =
+            listOf(
+                EXTENSION_OPEN_REPO_TAG to ExtensionDetailsEvent.OpenRepoClicked,
+                EXTENSION_ENABLE_ALL_TAG to ExtensionDetailsEvent.EnableAllClicked,
+                EXTENSION_DISABLE_ALL_TAG to ExtensionDetailsEvent.DisableAllClicked,
+                EXTENSION_CLEAR_COOKIES_TAG to ExtensionDetailsEvent.ClearCookiesClicked,
+            )
+
+        actions.forEach { (tag, _) ->
+            composeRule.onNodeWithTag(EXTENSION_DETAILS_MORE_TAG).performClick()
+            composeRule.onNodeWithTag(tag).performClick()
+        }
+
+        assertEquals(actions.map { (_, event) -> event }, events)
+    }
+
+    @Test
+    fun `the menu hides open repo when the repository is unknown`() {
+        show(DETAILS_STATE.copy(details = DETAILS_STATE.details?.copy(repoUrl = null)))
+
+        composeRule.onNodeWithTag(EXTENSION_DETAILS_MORE_TAG).performClick()
+
+        assertEquals(0, composeRule.onAllNodesWithText("Open source repo").fetchSemanticsNodes().size)
+        composeRule.onNodeWithTag(EXTENSION_CLEAR_COOKIES_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun `cookies cleared counts the cookies`() {
+        show(DETAILS_STATE.copy(message = ExtensionsMessage.CookiesCleared(count = 3)))
+
+        composeRule.onNodeWithText("3 cookies cleared").assertIsDisplayed()
     }
 
     @Test

@@ -18,4 +18,16 @@ interface ExtensionDetailsCatalog {
         sourceId: Long,
         isEnabled: Boolean,
     )
+
+    /** Shows or hides every source of the extension at once. */
+    suspend fun setSourcesEnabled(
+        sourceIds: Collection<Long>,
+        isEnabled: Boolean,
+    )
+
+    /** Removes the cookies of [urls] and returns how many cookies were removed. */
+    suspend fun clearCookies(urls: List<String>): Int
+
+    /** Opens [url] in the browser. */
+    fun openUrl(url: String)
 }

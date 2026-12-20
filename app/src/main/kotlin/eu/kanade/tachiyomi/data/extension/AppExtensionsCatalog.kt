@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.data.extension
 
 import android.app.Application
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -76,6 +78,18 @@ class AppExtensionsCatalog(
 
     override suspend fun refresh(): Int = reader.read()
 
+    override suspend fun uninstall(id: String) {
+        val pluginId = id.removePrefix(PLUGIN_PREFIX)
+        val loaded = manager.installed.value.firstOrNull { extension -> extension.pkgName == id }
+        val isShared = loaded?.isShared ?: isSharedPackage(id)
+
+        when {
+            pluginId != id -> check(plugins.uninstall(pluginId)) { "The plugin $pluginId was not removed" }
+            isShared -> startActivity(Intent(Intent.ACTION_DELETE, packageUri(id)))
+            else -> check(manager.uninstallPrivate(id)) { "No private copy of $id was removed" }
+        }
+    }
+
     private fun installPlugin(pluginId: String): Flow<InstallStep> =
         flow {
             val entry = reader.pluginIndex.value.firstOrNull { entry -> entry.id == pluginId }
@@ -87,6 +101,21 @@ class AppExtensionsCatalog(
                 emit(InstallStep.ERROR)
             }
         }
+
+    private fun isSharedPackage(pkgName: String): Boolean =
+        try {
+            application.packageManager.getPackageInfo(pkgName, 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+
+    // The application context has no task of its own, so the system screen starts one.
+    private fun startActivity(intent: Intent) {
+        application.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun packageUri(pkgName: String): Uri = Uri.fromParts("package", pkgName, null)
 
     // A private copy is no package of the system, so it has no install or update time to sort by.
     private fun packageTimes(pkgName: String): PackageTimes =

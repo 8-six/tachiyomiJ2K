@@ -3,12 +3,17 @@ package eu.kanade.tachiyomi.feature.extensions.screens
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGES_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGE_DIALOG_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LANGUAGE_DONE_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REPOS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
@@ -105,6 +110,61 @@ class ExtensionsContentTest {
         composeRule.onNodeWithText("Webtoons").performClick()
 
         assertEquals(listOf(BATO.id), opened)
+    }
+
+    @Test
+    fun `a long press on an installed row asks to uninstall it`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithText("Bato.to").performTouchInput { longClick() }
+
+        assertEquals(listOf(ExtensionsEvent.UninstallClicked(BATO)), events)
+    }
+
+    @Test
+    fun `the uninstall dialog confirms and dismisses`() {
+        show(EXTENSIONS_STATE.copy(confirmingUninstall = BATO))
+
+        composeRule.onNodeWithText("Uninstall Bato.to?").assertIsDisplayed()
+        composeRule.onNodeWithTag(EXTENSIONS_UNINSTALL_CONFIRM_TAG).performClick()
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(
+            listOf(ExtensionsEvent.UninstallConfirmed, ExtensionsEvent.UninstallDismissed),
+            events,
+        )
+    }
+
+    @Test
+    fun `the language action opens the filter`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithTag(EXTENSIONS_LANGUAGES_TAG).performClick()
+
+        assertEquals(listOf<ExtensionsEvent>(ExtensionsEvent.LanguagesClicked), events)
+    }
+
+    @Test
+    fun `the language dialog checks the enabled languages and sends toggles`() {
+        show(
+            EXTENSIONS_STATE.copy(
+                isPickingLanguages = true,
+                availableLanguages = listOf("all", "en"),
+                enabledLanguages = setOf("all", "en"),
+            ),
+        )
+
+        composeRule.onNodeWithTag(EXTENSIONS_LANGUAGE_DIALOG_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag("extensions_language_en").performClick()
+        composeRule.onNodeWithTag(EXTENSIONS_LANGUAGE_DONE_TAG).performClick()
+
+        assertEquals(
+            listOf(
+                ExtensionsEvent.LanguageToggled(language = "en", isEnabled = false),
+                ExtensionsEvent.LanguagesDismissed,
+            ),
+            events,
+        )
     }
 
     @Test

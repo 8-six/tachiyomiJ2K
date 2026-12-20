@@ -21,4 +21,12 @@ internal fun ExtensionsMessage.text(resources: Resources): String =
         is ExtensionsMessage.UninstallFailed -> {
             resources.getString(R.string.extensions_uninstall_failed, name)
         }
+
+        is ExtensionsMessage.CookiesCleared -> {
+            resources.getQuantityString(R.plurals.extensions_cookies_cleared, count, count)
+        }
+
+        ExtensionsMessage.CookiesClearFailed -> {
+            resources.getString(R.string.extensions_cookies_clear_failed)
+        }
     }

@@ -26,13 +26,30 @@ internal fun details(
     info: ExtensionInfo,
     isShared: Boolean = true,
     sources: List<ExtensionSourceInfo> = listOf(source(id = 1L, name = info.name)),
-): ExtensionDetails = ExtensionDetails(info = info, packageName = info.id, isShared = isShared, sources = sources)
+    repoUrl: String? = null,
+): ExtensionDetails =
+    ExtensionDetails(
+        info = info,
+        packageName = info.id,
+        isShared = isShared,
+        sources = sources,
+        repoUrl = repoUrl,
+    )
 
+@Suppress("LongParameterList") // The fields a source test varies all sit in one row.
 internal fun source(
     id: Long,
     name: String,
     lang: String = "en",
     isEnabled: Boolean = true,
     isConfigurable: Boolean = false,
+    baseUrl: String? = null,
 ): ExtensionSourceInfo =
-    ExtensionSourceInfo(id = id, name = name, lang = lang, isEnabled = isEnabled, isConfigurable = isConfigurable)
+    ExtensionSourceInfo(
+        id = id,
+        name = name,
+        lang = lang,
+        isEnabled = isEnabled,
+        isConfigurable = isConfigurable,
+        baseUrl = baseUrl,
+    )

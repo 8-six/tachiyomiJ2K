@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.online.HttpSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,7 +27,11 @@ class ExtensionDetailsMapperTest {
     private val installed =
         installedExtension("a").copy(
             isShared = false,
-            sources = listOf(FakeSource(id = 1L, language = "en"), FakeConfigurableSource(id = 2L)),
+            sources =
+                listOf(
+                    FakeHttpSource(id = 1L, baseUrl = "https://fake.example/"),
+                    FakeConfigurableSource(id = 2L),
+                ),
         )
 
     @Test
@@ -44,7 +49,14 @@ class ExtensionDetailsMapperTest {
         assertFalse(details?.isShared == true)
         assertEquals(
             listOf(
-                ExtensionSourceInfo(id = 1L, name = "Fake 1", lang = "en", isEnabled = true, isConfigurable = false),
+                ExtensionSourceInfo(
+                    id = 1L,
+                    name = "Fake 1",
+                    lang = "en",
+                    isEnabled = true,
+                    isConfigurable = false,
+                    baseUrl = "https://fake.example/",
+                ),
                 ExtensionSourceInfo(id = 2L, name = "Fake 2", lang = "pt", isEnabled = false, isConfigurable = true),
             ),
             details?.sources,
@@ -90,6 +102,37 @@ class ExtensionDetailsMapperTest {
         assertFalse(details.isShared)
         assertEquals(listOf(entry.sourceId), sources.map { source -> source.id })
         assertEquals("Royal Road", sources.single().name)
+        assertEquals("https://royal.example/", sources.single().baseUrl)
+    }
+
+    @Test
+    fun `an installed extension opens the repository of the index that offers it`() {
+        val details =
+            ExtensionDetailsMapper.details(
+                info = info(id = "a"),
+                installed = listOf(installed),
+                plugins = emptyList(),
+                hiddenSources = emptySet(),
+                isSharedPackage = { true },
+                repoUrls = mapOf("a" to "https://raw.githubusercontent.com/user/repo/main/index.min.json"),
+            )
+
+        assertEquals("https://github.com/user/repo", details?.repoUrl)
+    }
+
+    @Test
+    fun `a repository address that is not a github index stays as it is`() {
+        val details =
+            ExtensionDetailsMapper.details(
+                info = info(id = "a"),
+                installed = listOf(installed),
+                plugins = emptyList(),
+                hiddenSources = emptySet(),
+                isSharedPackage = { true },
+                repoUrls = mapOf("a" to "https://repo.example/index.pb"),
+            )
+
+        assertEquals("https://repo.example/index.pb", details?.repoUrl)
     }
 
     @Test
@@ -128,6 +171,19 @@ class ExtensionDetailsMapperTest {
         override fun setupPreferenceScreen(screen: PreferenceScreen) = Unit
 
         override fun getSourcePreferences() = throw UnsupportedOperationException("unused")
+    }
+
+    private class FakeHttpSource(
+        override val id: Long,
+        override val baseUrl: String,
+    ) : HttpSource() {
+        override val name: String = "Fake $id"
+
+        @Suppress("OVERRIDE_DEPRECATION") // Source.lang stays abstract in the extension ABI.
+        override val lang: String = "en"
+
+        override val language: String = "en"
+        override val supportsLatest: Boolean = true
     }
 
     private open class FakeSource(

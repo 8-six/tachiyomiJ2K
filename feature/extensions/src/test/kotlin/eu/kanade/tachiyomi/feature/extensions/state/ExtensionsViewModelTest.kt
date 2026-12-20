@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.extensions.state
 
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
+import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -145,6 +146,70 @@ class ExtensionsViewModelTest {
             viewModel.onEvent(ExtensionsEvent.Trust(rogue))
             advanceUntilIdle()
             assertEquals(ExtensionsMessage.TrustFailed("Rogue"), viewModel.state.value.message)
+        }
+
+    @Test
+    fun `a long press asks to uninstall and confirming removes the extension`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
+            assertEquals(bato, viewModel.state.value.confirmingUninstall)
+
+            viewModel.onEvent(ExtensionsEvent.UninstallConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(listOf(bato.id), catalog.uninstalled)
+            assertNull(viewModel.state.value.confirmingUninstall)
+        }
+
+    @Test
+    fun `dismissing the uninstall dialog keeps the extension`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
+            viewModel.onEvent(ExtensionsEvent.UninstallDismissed)
+            advanceUntilIdle()
+
+            assertNull(viewModel.state.value.confirmingUninstall)
+            assertEquals(emptyList<String>(), catalog.uninstalled)
+        }
+
+    @Test
+    fun `a failed uninstall shows a message`() =
+        withViewModel { viewModel ->
+            catalog.isUninstallFailing = true
+            viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
+            viewModel.onEvent(ExtensionsEvent.UninstallConfirmed)
+            advanceUntilIdle()
+
+            assertEquals(ExtensionsMessage.UninstallFailed("Bato.to"), viewModel.state.value.message)
+            assertNull(viewModel.state.value.confirmingUninstall)
+        }
+
+    @Test
+    fun `the language dialog opens and closes`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.LanguagesClicked)
+            assertTrue(viewModel.state.value.isPickingLanguages)
+
+            viewModel.onEvent(ExtensionsEvent.LanguagesDismissed)
+            assertFalse(viewModel.state.value.isPickingLanguages)
+        }
+
+    @Test
+    fun `the language filter lists the languages and stores its choice in j2k's key`() =
+        withViewModel { viewModel ->
+            assertEquals(listOf("all", "en"), viewModel.state.value.availableLanguages)
+            assertEquals(setOf("all", "en"), viewModel.state.value.enabledLanguages)
+
+            viewModel.onEvent(ExtensionsEvent.LanguageToggled(language = "en", isEnabled = false))
+            advanceUntilIdle()
+
+            assertEquals(setOf("all"), preferences.enabledLanguages().get())
+            assertEquals(setOf("all"), viewModel.state.value.enabledLanguages)
+            assertFalse(
+                viewModel.state.value.sections
+                    .any { section -> section is ExtensionSection.Available },
+            )
+            assertEquals(setOf("all"), store.raw()[PreferenceKeys.ENABLED_LANGUAGES])
         }
 
     @Test

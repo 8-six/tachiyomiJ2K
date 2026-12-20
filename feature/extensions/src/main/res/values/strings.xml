@@ -94,4 +94,16 @@
     </plurals>
     <string name="repos_check_failed">Could not be read the last time</string>
     <string name="extensions_settings">Extension settings</string>
+    <string name="extensions_more_options">More options</string>
+    <string name="extensions_open_repo">Open source repo</string>
+    <string name="extensions_enable_all">Enable all</string>
+    <string name="extensions_disable_all">Disable all</string>
+    <string name="extensions_clear_cookies">Clear cookies</string>
+    <plurals name="extensions_cookies_cleared">
+        <item quantity="one">%d cookie cleared</item>
+        <item quantity="other">%d cookies cleared</item>
+    </plurals>
+    <string name="extensions_cookies_clear_failed">Could not clear the cookies</string>
+    <string name="extensions_filter_languages">Filter languages</string>
+    <string name="extensions_done">Done</string>
 </resources>

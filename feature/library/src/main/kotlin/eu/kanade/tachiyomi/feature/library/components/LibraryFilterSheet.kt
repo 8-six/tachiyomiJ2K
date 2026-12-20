@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
+import eu.kanade.tachiyomi.feature.library.state.LibraryFilterItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryTracker
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 
@@ -61,6 +62,7 @@ internal data class LibraryFilterSheetState(
     val areAllExpanded: Boolean?,
     val trackers: List<LibraryTracker> = emptyList(),
     val seriesTypes: List<SeriesType> = listOf(SeriesType.MANGA),
+    val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
 )
 
 /** The J2K library filter sheet, opened from the filter button beside the search card. */
@@ -102,12 +104,20 @@ internal fun LibraryFilterSheetContent(
             horizontalArrangement = Arrangement.spacedBy(ChoiceGap),
             verticalArrangement = Arrangement.spacedBy(ChoiceGap),
         ) {
-            LibraryFilterGroup.entries.forEach { group ->
-                LibraryFilterChoice(
-                    labels = group.labels(),
-                    choice = group.choiceIn(filter),
-                    onChoice = { choice -> onFilterChange(group.pick(filter, choice)) },
-                )
+            state.filterOrder.forEach { item ->
+                val group = item.group
+
+                if (group == null) {
+                    state.seriesTypes.forEach { type ->
+                        SeriesTypeChip(type = type, filter = filter, onFilterChange = onFilterChange)
+                    }
+                } else {
+                    LibraryFilterChoice(
+                        labels = group.labels(),
+                        choice = group.choiceIn(filter),
+                        onChoice = { choice -> onFilterChange(group.pick(filter, choice)) },
+                    )
+                }
             }
         }
 
@@ -126,6 +136,12 @@ internal fun LibraryFilterSheetContent(
             state.areAllExpanded?.let { areAllExpanded ->
                 ExpandAllButton(areAllExpanded = areAllExpanded, onClick = actions.onExpandAll)
             }
+
+            SheetActionButton(
+                icon = painterResource(R.drawable.ic_drag_handle_24dp),
+                label = stringResource(R.string.library_reorder_filters),
+                onClick = actions.onReorderFiltersClick,
+            )
 
             SheetActionButton(
                 icon = painterResource(R.drawable.ic_tune_24dp),
@@ -223,6 +239,7 @@ internal fun LibraryUiState.filterSheetState(): LibraryFilterSheetState =
         areAllExpanded = sections.takeIf { it.size > 1 }?.none { section -> section.isCollapsed },
         trackers = trackers,
         seriesTypes = filterOptions.seriesTypes,
+        filterOrder = filterOrder,
     )
 
 @Composable

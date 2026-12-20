@@ -23,6 +23,7 @@ data class LibraryPreferenceSnapshot(
     val coverColors: Map<Long, LibraryCoverColors> = emptyMap(),
     val searchSuggestion: String? = null,
     val isSmartMergeEnabled: Boolean = true,
+    val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
 ) {
     companion object {
         const val ALL_CATEGORY_ORDER = -1

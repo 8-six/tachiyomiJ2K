@@ -24,6 +24,7 @@ data class LibraryUiState(
     val isLastUsedCategoryAtTop: Boolean = true,
     val display: LibraryDisplaySettings = LibraryDisplaySettings(),
     val filter: LibraryFilter = LibraryFilter(),
+    val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
     val sorting: LibrarySorting = LibrarySorting(),
     val grouping: LibraryGrouping = LibraryGrouping.CATEGORY,
     val badgeSettings: LibraryBadgeSettings = LibraryBadgeSettings(),
@@ -198,6 +199,7 @@ private fun LibraryUiState.applySnapshot(
                 bookmarked = snapshot.filter.bookmarked,
                 seriesType = snapshot.filter.seriesType,
             ),
+        filterOrder = snapshot.filterOrder,
         sorting = snapshot.sorting,
         grouping = snapshot.grouping,
         badgeSettings = snapshot.badgeSettings,
@@ -271,6 +273,10 @@ private fun LibraryUiState.reduceQuery(event: LibraryEvent.QueryEvent): LibraryU
 
         LibraryEvent.FilterReset -> {
             copy(filter = LibraryFilter()).withDerived()
+        }
+
+        is LibraryEvent.FilterOrderChanged -> {
+            copy(filterOrder = event.order)
         }
 
         is LibraryEvent.SortingChanged -> {

@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
+import eu.kanade.tachiyomi.feature.library.state.LibraryFilterItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryTracker
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -142,6 +143,7 @@ class LibraryFilterDrawerTest {
     fun `the expanded drawer offers the group, fold and display actions`() {
         var group = 0
         var display = 0
+        var reorder = 0
         var isFoldRequested: Boolean? = null
 
         show(
@@ -151,15 +153,18 @@ class LibraryFilterDrawerTest {
                     onExpandAll = { isFoldRequested = it },
                     onGroupByClick = { group++ },
                     onDisplayOptionsClick = { display++ },
+                    onReorderFiltersClick = { reorder++ },
                 ),
         )
 
         composeRule.onNodeWithText("Group library by…").performClick()
         composeRule.onNodeWithText("Display options").performClick()
+        composeRule.onNodeWithText("Reorder filters").performClick()
         composeRule.onNodeWithText("Collapse all categories").performClick()
 
         assertEquals(1, group)
         assertEquals(1, display)
+        assertEquals(1, reorder)
         assertEquals(false, isFoldRequested)
     }
 
@@ -219,6 +224,7 @@ class LibraryFilterDrawerTest {
         isDark: Boolean = false,
         trackers: List<LibraryTracker> = emptyList(),
         seriesTypes: List<SeriesType> = listOf(SeriesType.MANGA, SeriesType.MANHWA),
+        filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = isDark, dynamicColor = false) {
@@ -232,6 +238,7 @@ class LibraryFilterDrawerTest {
                                     areAllExpanded = true,
                                     trackers = trackers,
                                     seriesTypes = seriesTypes,
+                                    filterOrder = filterOrder,
                                 ),
                             onFilterChange = onFilterChange,
                             actions = actions,

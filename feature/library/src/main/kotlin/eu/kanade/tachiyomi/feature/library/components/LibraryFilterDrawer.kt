@@ -83,7 +83,6 @@ import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.R
-import eu.kanade.tachiyomi.feature.library.state.LibraryFilterGroup
 import kotlinx.coroutines.flow.first
 
 const val LIBRARY_FILTER_DRAWER_TAG = "library_filter_drawer"
@@ -299,11 +298,6 @@ private fun DrawerContent(
                     onFilterChange = onFilterChange,
                     actions = actions,
                 )
-                DrawerSeriesTypes(
-                    seriesTypes = state.seriesTypes,
-                    filter = state.filter,
-                    onFilterChange = onFilterChange,
-                )
                 DrawerTrackers(state = state, onFilterChange = onFilterChange)
             }
 
@@ -385,12 +379,22 @@ private fun FilterRow(
             )
         }
 
-        LibraryFilterGroup.entries.forEach { group ->
-            LibraryFilterChoice(
-                labels = group.labels(),
-                choice = group.choiceIn(state.filter),
-                onChoice = { choice -> onFilterChange(group.pick(state.filter, choice)) },
-            )
+        state.filterOrder.forEach { item ->
+            val group = item.group
+
+            if (group == null) {
+                DrawerSeriesTypes(
+                    seriesTypes = state.seriesTypes,
+                    filter = state.filter,
+                    onFilterChange = onFilterChange,
+                )
+            } else {
+                LibraryFilterChoice(
+                    labels = group.labels(),
+                    choice = group.choiceIn(state.filter),
+                    onChoice = { choice -> onFilterChange(group.pick(state.filter, choice)) },
+                )
+            }
         }
     }
 }
@@ -426,6 +430,12 @@ private fun DrawerActions(
                 onClick = { actions.onExpandAll(!areAllExpanded) },
             )
         }
+
+        DrawerAction(
+            icon = painterResource(R.drawable.ic_drag_handle_24dp),
+            label = stringResource(R.string.library_reorder_filters),
+            onClick = actions.onReorderFiltersClick,
+        )
 
         DrawerAction(
             icon = painterResource(R.drawable.ic_tune_24dp),

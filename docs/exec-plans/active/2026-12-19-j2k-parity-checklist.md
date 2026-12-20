@@ -69,7 +69,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (falta): whole builder sheet and token insertion
 - [x] **Series-type options derived from library / manga always offered** (parcial): Tachi always
       shows all five types, no library detection
-- [ ] **Filter order customization / reorder** (falta): reorder dialog and use of saved
+- [x] **Filter order customization / reorder** (falta): reorder dialog and use of saved
       `filter_order`
 - [ ] **Filter tutorial tip / hide-tip action** (falta): first-run tip and hide-tip button
 - [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut

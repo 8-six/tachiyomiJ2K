@@ -83,6 +83,7 @@ internal class LibraryPreferencesAdapter(
             coverColors = parseCoverColors(library.coverColors().get()),
             searchSuggestion = library.librarySearchSuggestion().get().takeIf { it.isNotBlank() },
             isSmartMergeEnabled = library.smartScanlatorMerge().get(),
+            filterOrder = filterOrderFromStored(preferences.filterOrder().get()),
         )
     }
 
@@ -132,6 +133,7 @@ internal class LibraryPreferencesAdapter(
             preferences.filterBookmarked(),
             preferences.filterTracked(),
             preferences.filterMangaType(),
+            preferences.filterOrder(),
             preferences.librarySortingMode(),
             preferences.librarySortingAscending(),
             preferences.removeArticles(),
@@ -173,6 +175,10 @@ internal class LibraryPreferencesAdapter(
         library.filterTracked().set(filter.tracked.ordinal)
         library.filterBookmarked().set(filter.bookmarked.ordinal)
         library.filterMangaType().set(seriesTypeToStored(filter.seriesType))
+    }
+
+    fun setFilterOrder(order: List<LibraryFilterItem>) {
+        preferences.filterOrder().set(filterOrderToStored(order))
     }
 
     fun setSorting(sorting: LibrarySorting) {

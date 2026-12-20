@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.domain.library.LibrarySort
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
 import eu.kanade.tachiyomi.domain.library.LibrarySource
 import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
+import eu.kanade.tachiyomi.domain.library.SeriesType
 import eu.kanade.tachiyomi.domain.library.UnreadBadgeMode
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1422,6 +1423,42 @@ class LibraryViewModelLibraryTest {
                 assertEquals(LibraryNotice.DownloadsQueued(id = queued.id, count = 2), queued)
                 assertEquals(listOf(setOf(alpha.key)), fixture.downloads.downloaded)
                 assertFalse(viewModel.state.value.isSelecting)
+            }
+        }
+
+    @Test
+    fun `filter order is persisted and restored through the j2k key`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(LibraryFilterItem.DEFAULT_ORDER, viewModel.state.value.filterOrder)
+
+                val order =
+                    listOf(
+                        LibraryFilterItem.TRACKED,
+                        LibraryFilterItem.BOOKMARKED,
+                        LibraryFilterItem.SERIES_TYPE,
+                        LibraryFilterItem.COMPLETED,
+                        LibraryFilterItem.DOWNLOADED,
+                        LibraryFilterItem.UNREAD,
+                        LibraryFilterItem.UNREAD_PROGRESS,
+                    )
+
+                viewModel.onEvent(LibraryEvent.FilterOrderChanged(order))
+                advanceUntilIdle()
+
+                assertEquals("tbmcdru", fixture.store.raw()["filter_order"])
+                assertEquals(order, viewModel.state.value.filterOrder)
+
+                val restored = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                assertEquals(order, restored.state.value.filterOrder)
+                assertEquals(listOf(SeriesType.MANGA), restored.state.value.filterOptions.seriesTypes)
             }
         }
 

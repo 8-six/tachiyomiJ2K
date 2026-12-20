@@ -11,5 +11,6 @@ internal data class LibraryFilterSheetActions(
     val onExpandAll: (Boolean) -> Unit = {},
     val onGroupByClick: () -> Unit = {},
     val onDisplayOptionsClick: () -> Unit = {},
+    val onReorderFiltersClick: () -> Unit = {},
     val onUpdateClick: () -> Unit = {},
 )

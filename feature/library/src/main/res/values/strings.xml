@@ -84,6 +84,12 @@
     <string name="library_filter_not_bookmarked">Not bookmarked</string>
     <string name="library_filter_tracked">Tracked</string>
     <string name="library_filter_not_tracked">Not tracked</string>
+    <string name="library_filter_read_progress">Read progress</string>
+    <string name="library_filter_status">Status</string>
+    <string name="library_filter_bookmarked_title">Bookmarked</string>
+    <string name="library_filter_tracking">Tracking</string>
+    <string name="library_reorder_filters">Reorder filters</string>
+    <string name="library_reorder">Reorder</string>
     <string name="library_expand_all">Expand all categories</string>
     <string name="library_collapse_all">Collapse all categories</string>
     <string name="library_group_by">Group library by…</string>

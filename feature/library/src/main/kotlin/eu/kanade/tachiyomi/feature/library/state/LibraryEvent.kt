@@ -220,6 +220,10 @@ sealed interface LibraryEvent {
 
     data object FilterReset : QueryEvent
 
+    data class FilterOrderChanged(
+        val order: List<LibraryFilterItem>,
+    ) : QueryEvent
+
     data class SortingChanged(
         val sorting: LibrarySorting,
     ) : QueryEvent

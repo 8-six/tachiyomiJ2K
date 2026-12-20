@@ -7,9 +7,11 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterDrawer
+import eu.kanade.tachiyomi.feature.library.components.LibraryFilterOrderDialog
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterSheetActions
 import eu.kanade.tachiyomi.feature.library.components.filterSheetState
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -42,6 +44,8 @@ internal fun LibraryFilterDrawerHost(
     modifier: Modifier = Modifier,
     onHeightChange: (Int) -> Unit = {},
 ) {
+    var isReorderingFilters by rememberSaveable { mutableStateOf(false) }
+
     // The grouping sheet takes the drawer's place, as in J2K; the display options take it too.
     val openGrouping = {
         onStageChange(LibraryDrawerStage.HIDDEN)
@@ -57,10 +61,22 @@ internal fun LibraryFilterDrawerHost(
                 onExpandAll = { expand -> onEvent(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = !expand)) },
                 onGroupByClick = openGrouping,
                 onDisplayOptionsClick = { onStageChange(LibraryDrawerStage.OPTIONS) },
+                onReorderFiltersClick = { isReorderingFilters = true },
             ),
         onStageChange = onStageChange,
         modifier = modifier,
         onHeightChange = onHeightChange,
         options = {},
     )
+
+    if (isReorderingFilters) {
+        LibraryFilterOrderDialog(
+            order = state.filterOrder,
+            onConfirm = { order ->
+                isReorderingFilters = false
+                onEvent(LibraryEvent.FilterOrderChanged(order))
+            },
+            onDismiss = { isReorderingFilters = false },
+        )
+    }
 }

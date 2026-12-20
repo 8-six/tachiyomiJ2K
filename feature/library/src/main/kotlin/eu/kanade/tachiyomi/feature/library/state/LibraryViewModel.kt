@@ -396,6 +396,12 @@ class LibraryViewModel(
                 adapter.setFilter(state.filter)
             }
 
+            is LibraryEvent.FilterOrderChanged -> {
+                val state = reduceState(event)
+
+                adapter.setFilterOrder(state.filterOrder)
+            }
+
             is LibraryEvent.SortingChanged -> {
                 val state = reduceState(event)
 

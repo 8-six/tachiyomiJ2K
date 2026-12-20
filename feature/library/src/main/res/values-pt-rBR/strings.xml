@@ -88,6 +88,12 @@
     <string name="library_filter_not_bookmarked">Sem marcador</string>
     <string name="library_filter_tracked">Monitorado</string>
     <string name="library_filter_not_tracked">Não monitorado</string>
+    <string name="library_filter_read_progress">Progresso de leitura</string>
+    <string name="library_filter_status">Estado</string>
+    <string name="library_filter_bookmarked_title">Favorito</string>
+    <string name="library_filter_tracking">Monitoramento</string>
+    <string name="library_reorder_filters">Reordenar filtros</string>
+    <string name="library_reorder">Reordenar</string>
     <string name="library_expand_all">Expandir todas as categorias</string>
     <string name="library_collapse_all">Recolher todas as categorias</string>
     <string name="library_group_by">Agrupar biblioteca por…</string>

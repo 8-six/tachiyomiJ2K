@@ -34,6 +34,7 @@ class LibraryPreferencesAdapterTest {
         assertEquals(UnreadBadgeMode.COUNT, snapshot.badgeSettings.unreadMode)
         assertNull(snapshot.searchSuggestion)
         assertTrue(snapshot.isSmartMergeEnabled)
+        assertEquals(LibraryFilterItem.DEFAULT_ORDER, snapshot.filterOrder)
     }
 
     @Test
@@ -316,6 +317,43 @@ class LibraryPreferencesAdapterTest {
 
         assertTrue(adapter(store).read(MediaKind.MANGA).coverRatios.isEmpty())
         assertTrue(adapter(store).read(MediaKind.MANGA).coverColors.isEmpty())
+    }
+
+    @Test
+    fun `filter order reads and writes the j2k letters and completes missing groups`() {
+        val store = FakePreferenceStore()
+
+        store.put(key = "filter_order", value = "trud")
+        val adapter = adapter(store)
+
+        assertEquals(
+            listOf(
+                LibraryFilterItem.TRACKED,
+                LibraryFilterItem.UNREAD,
+                LibraryFilterItem.UNREAD_PROGRESS,
+                LibraryFilterItem.DOWNLOADED,
+                LibraryFilterItem.COMPLETED,
+                LibraryFilterItem.SERIES_TYPE,
+                LibraryFilterItem.BOOKMARKED,
+            ),
+            adapter.read(MediaKind.MANGA).filterOrder,
+        )
+
+        val custom =
+            listOf(
+                LibraryFilterItem.BOOKMARKED,
+                LibraryFilterItem.SERIES_TYPE,
+                LibraryFilterItem.TRACKED,
+                LibraryFilterItem.COMPLETED,
+                LibraryFilterItem.DOWNLOADED,
+                LibraryFilterItem.UNREAD,
+                LibraryFilterItem.UNREAD_PROGRESS,
+            )
+
+        adapter.setFilterOrder(custom)
+
+        assertEquals("bmtcdru", store.raw()["filter_order"])
+        assertEquals(custom, adapter.read(MediaKind.MANGA).filterOrder)
     }
 
     private fun adapter(store: FakePreferenceStore): LibraryPreferencesAdapter =

@@ -59,6 +59,11 @@ internal fun RecentsGeneralOptions(
             onCheckedChange = { onEvent(RecentsOptionsEvent.UniformCovers(it)) },
             subtitle = stringResource(R.string.recents_uniform_covers_subtitle),
         )
+        RecentsSheetSwitchRow(
+            label = stringResource(R.string.recents_outline_on_covers),
+            isChecked = options.isOutlineOnCovers,
+            onCheckedChange = { onEvent(RecentsOptionsEvent.OutlineOnCovers(it)) },
+        )
     }
 }
 

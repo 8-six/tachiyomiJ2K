@@ -54,6 +54,7 @@ internal fun HistoryRow(
                 model = item.work.coverUrl,
                 contentDescription = item.work.title,
                 isUniform = style.isUniformCovers,
+                isOutlined = style.isOutlineOnCovers,
                 modifier = Modifier.clickable { onAction(HistoryRowAction.OpenWork) },
             )
             HistoryRowText(

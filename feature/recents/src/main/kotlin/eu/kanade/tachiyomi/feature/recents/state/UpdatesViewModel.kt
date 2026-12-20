@@ -178,6 +178,7 @@ class UpdatesViewModel(
             query = search,
             isTitleFirst = settings.isTitleFirst,
             isUniformCovers = settings.isUniformCovers,
+            isOutlineOnCovers = settings.isOutlineOnCovers,
             isUpdatedTimeShown = settings.isUpdatedTimeShown,
             isSortedByFetch = settings.isSortedByFetch,
             isCollapsedByDefault = settings.isCollapsedByDefault,

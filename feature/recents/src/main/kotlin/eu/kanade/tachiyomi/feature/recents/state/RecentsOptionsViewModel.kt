@@ -30,6 +30,7 @@ class RecentsOptionsViewModel(
                 isReadShownInAll = general.isReadShownInAll,
                 isTitleFirst = general.isTitleFirst,
                 isUniformCovers = general.isUniformCovers,
+                isOutlineOnCovers = general.isOutlineOnCovers,
                 historyGrouping = history.historyGrouping,
                 isHistoryCollapsed = history.isHistoryCollapsed,
             )
@@ -42,6 +43,7 @@ class RecentsOptionsViewModel(
             is RecentsOptionsEvent.ReadShownInAll -> preferences.showReadInAllRecents().set(event.isShown)
             is RecentsOptionsEvent.TitleFirst -> preferences.showTitleFirstInRecents().set(event.isFirst)
             is RecentsOptionsEvent.UniformCovers -> preferences.uniformGrid().set(event.isUniform)
+            is RecentsOptionsEvent.OutlineOnCovers -> preferences.outlineOnCovers().set(event.isOutlined)
             is RecentsOptionsEvent.HistoryGrouping -> preferences.groupChaptersHistory().set(event.grouping)
             is RecentsOptionsEvent.HistoryCollapsed -> preferences.collapseGroupedHistory().set(event.isCollapsed)
             is RecentsOptionsEvent.UpdatedTimeShown -> preferences.showUpdatedTime().set(event.isShown)
@@ -64,8 +66,13 @@ class RecentsOptionsViewModel(
                 isReadShownInAll = readShown,
                 isTitleFirst = titleFirst,
             )
-        }.combine(preferences.uniformGrid().changes()) { general, isUniform ->
-            general.copy(isUniformCovers = isUniform)
+        }.combine(
+            combine(
+                flow = preferences.uniformGrid().changes(),
+                flow2 = preferences.outlineOnCovers().changes(),
+            ) { isUniform, isOutlined -> CoverOptions(isUniform = isUniform, isOutlined = isOutlined) },
+        ) { general, covers ->
+            general.copy(isUniformCovers = covers.isUniform, isOutlineOnCovers = covers.isOutlined)
         }
 
     private fun historyOptions() =
@@ -73,6 +80,11 @@ class RecentsOptionsViewModel(
             flow = preferences.groupChaptersHistory().changes(),
             flow2 = preferences.collapseGroupedHistory().changes(),
         ) { grouping, collapsed -> RecentsOptions(historyGrouping = grouping, isHistoryCollapsed = collapsed) }
+
+    private data class CoverOptions(
+        val isUniform: Boolean,
+        val isOutlined: Boolean,
+    )
 
     private fun updatesOptions() =
         combine(

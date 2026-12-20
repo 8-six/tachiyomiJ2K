@@ -9,6 +9,7 @@ internal data class UpdatesSettings(
     val kindFilter: RecentsKindFilter,
     val isTitleFirst: Boolean,
     val isUniformCovers: Boolean = true,
+    val isOutlineOnCovers: Boolean = true,
     val isUpdatedTimeShown: Boolean,
     val isSortedByFetch: Boolean,
     val isCollapsedByDefault: Boolean,
@@ -29,6 +30,11 @@ internal fun Preferences.updatesSettings(): Flow<UpdatesSettings> =
             isSortedByFetch = byFetch,
             isCollapsedByDefault = collapsed,
         )
-    }.combine(uniformGrid().changes()) { settings, isUniform ->
-        settings.copy(isUniformCovers = isUniform)
+    }.combine(
+        combine(
+            flow = uniformGrid().changes(),
+            flow2 = outlineOnCovers().changes(),
+        ) { isUniform, isOutlined -> isUniform to isOutlined },
+    ) { settings, covers ->
+        settings.copy(isUniformCovers = covers.first, isOutlineOnCovers = covers.second)
     }

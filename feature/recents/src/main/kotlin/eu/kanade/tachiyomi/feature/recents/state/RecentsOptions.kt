@@ -12,6 +12,7 @@ data class RecentsOptions(
     val isReadShownInAll: Boolean = true,
     val isTitleFirst: Boolean = false,
     val isUniformCovers: Boolean = true,
+    val isOutlineOnCovers: Boolean = true,
     val historyGrouping: GroupType = GroupType.ByWeek,
     val isHistoryCollapsed: Boolean = true,
     val isUpdatedTimeShown: Boolean = false,

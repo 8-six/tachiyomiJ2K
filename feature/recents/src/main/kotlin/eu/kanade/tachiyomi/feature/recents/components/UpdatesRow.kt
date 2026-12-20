@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +17,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsChapterDownload
 import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
@@ -53,21 +51,14 @@ internal fun UpdatesRow(
                     .padding(start = RecentsRowHorizontal, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = if (isSmall) Alignment.CenterVertically else Alignment.Top,
         ) {
-            if (isSmall) {
-                CoverImage(
-                    model = item.work.coverUrl,
-                    contentDescription = item.work.title,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.size(RecentsSmallCover).clickable { onAction(UpdatesRowAction.OpenWork) },
-                )
-            } else {
-                RecentsRowCover(
-                    model = item.work.coverUrl,
-                    contentDescription = item.work.title,
-                    isUniform = style.isUniformCovers,
-                    modifier = Modifier.clickable { onAction(UpdatesRowAction.OpenWork) },
-                )
-            }
+            RecentsRowCover(
+                model = item.work.coverUrl,
+                contentDescription = item.work.title,
+                isUniform = style.isUniformCovers,
+                isOutlined = style.isOutlineOnCovers,
+                modifier = Modifier.clickable { onAction(UpdatesRowAction.OpenWork) },
+                isSmall = isSmall,
+            )
 
             UpdatesRowText(
                 item = item,

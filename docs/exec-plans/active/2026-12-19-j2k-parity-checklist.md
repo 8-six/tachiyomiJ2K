@@ -252,7 +252,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       text and source timestamp are absent
 - [x] **Uniform covers toggle in Recents options** (parcial): No Uniform covers row in Recents
       options; Recents rows ignore the preference
-- [ ] **Outline on covers toggle in Recents options** (parcial): No Outline on covers row in Recents
+- [x] **Outline on covers toggle in Recents options** (parcial): No Outline on covers row in Recents
       options; Recents covers do not apply outline
 - [ ] **Long-press on a Recents row opens the reset dialog** (parcial): Reset is reachable via the
       reset button/swipe, not by long-press

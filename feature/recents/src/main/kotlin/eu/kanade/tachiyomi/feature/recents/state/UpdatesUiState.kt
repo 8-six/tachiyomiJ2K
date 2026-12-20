@@ -13,6 +13,7 @@ data class UpdatesUiState(
     val query: String = "",
     val isTitleFirst: Boolean = false,
     val isUniformCovers: Boolean = true,
+    val isOutlineOnCovers: Boolean = true,
     /** J2K `show_updated_time`: off keeps rows small, with no time line. */
     val isUpdatedTimeShown: Boolean = false,
     /** J2K `sort_fetched_time`: rows of a day by fetch time instead of upload time. */

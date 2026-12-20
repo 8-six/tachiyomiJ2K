@@ -30,10 +30,12 @@ class RecentsOptionsViewModelTest {
         withOptions { preferences, _, viewModel ->
             preferences.sortFetchedTime().set(true)
             preferences.uniformGrid().set(false)
+            preferences.outlineOnCovers().set(false)
             advanceUntilIdle()
 
             assertTrue(viewModel.options.value.isSortedByFetch)
             assertFalse(viewModel.options.value.isUniformCovers)
+            assertFalse(viewModel.options.value.isOutlineOnCovers)
 
             viewModel.onEvent(RecentsOptionsEvent.TitleFirst(isFirst = true))
             viewModel.onEvent(RecentsOptionsEvent.HistoryGrouping(GroupType.Never))
@@ -41,6 +43,7 @@ class RecentsOptionsViewModelTest {
             viewModel.onEvent(RecentsOptionsEvent.RemoveButtonShown(isShown = false))
             viewModel.onEvent(RecentsOptionsEvent.DownloadButtonsShown(ShowRecentsDls.OnlyUnread))
             viewModel.onEvent(RecentsOptionsEvent.UniformCovers(isUniform = true))
+            viewModel.onEvent(RecentsOptionsEvent.OutlineOnCovers(isOutlined = true))
             advanceUntilIdle()
 
             val options = viewModel.options.value
@@ -55,6 +58,8 @@ class RecentsOptionsViewModelTest {
             assertEquals(ShowRecentsDls.OnlyUnread, options.downloadButtons)
             assertTrue(preferences.uniformGrid().get())
             assertTrue(options.isUniformCovers)
+            assertTrue(preferences.outlineOnCovers().get())
+            assertTrue(options.isOutlineOnCovers)
         }
 
     @Test

@@ -208,6 +208,7 @@ private fun HistoryList(
             HistoryRowStyle(
                 isTitleFirst = state.isTitleFirst,
                 isUniformCovers = state.isUniformCovers,
+                isOutlineOnCovers = state.isOutlineOnCovers,
                 isRemoveButtonShown = state.isRemoveButtonShown,
                 now = state.builtAt,
             )

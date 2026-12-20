@@ -212,6 +212,7 @@ class RecentsViewModel(
             query = request.search,
             isTitleFirst = settings.isTitleFirst,
             isUniformCovers = settings.isUniformCovers,
+            isOutlineOnCovers = settings.isOutlineOnCovers,
             isRemoveButtonShown = settings.isRemoveButtonShown,
             // The grouped view shows J2K's fixed handful of rows; only the flat list pages.
             hasMore = isUngrouped && page.isFull(),

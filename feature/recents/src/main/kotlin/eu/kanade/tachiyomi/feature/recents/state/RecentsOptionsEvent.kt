@@ -24,6 +24,10 @@ sealed interface RecentsOptionsEvent {
         val isUniform: Boolean,
     ) : RecentsOptionsEvent
 
+    data class OutlineOnCovers(
+        val isOutlined: Boolean,
+    ) : RecentsOptionsEvent
+
     data class HistoryGrouping(
         val grouping: GroupType,
     ) : RecentsOptionsEvent

@@ -208,6 +208,7 @@ private fun UpdatesList(
         UpdatesRowStyle(
             isTitleFirst = state.isTitleFirst,
             isUniformCovers = state.isUniformCovers,
+            isOutlineOnCovers = state.isOutlineOnCovers,
             isUpdatedTimeShown = state.isUpdatedTimeShown,
             isSortedByFetch = state.isSortedByFetch,
             now = state.builtAt,

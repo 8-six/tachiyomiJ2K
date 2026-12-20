@@ -11,4 +11,5 @@ internal data class HistoryRowStyle(
     /** Recents names the last chapter read in the date line and has no fold to open. */
     val areExtrasShown: Boolean = true,
     val isUniformCovers: Boolean = true,
+    val isOutlineOnCovers: Boolean = true,
 )

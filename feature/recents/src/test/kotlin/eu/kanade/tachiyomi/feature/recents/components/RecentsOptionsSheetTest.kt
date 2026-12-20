@@ -61,6 +61,7 @@ class RecentsOptionsSheetTest {
         composeRule.onNodeWithText("Show reset history button").assertIsOn().performClick()
         composeRule.onNodeWithText("Show title first").assertIsOff().performClick()
         composeRule.onNodeWithText("Uniform covers").assertIsOn().performClick()
+        composeRule.onNodeWithText("Show outline around covers").assertIsOn().performClick()
         composeRule.onNodeWithText("History").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("By week").assertIsSelected()
@@ -71,6 +72,7 @@ class RecentsOptionsSheetTest {
                 RecentsOptionsEvent.RemoveButtonShown(false),
                 RecentsOptionsEvent.TitleFirst(true),
                 RecentsOptionsEvent.UniformCovers(false),
+                RecentsOptionsEvent.OutlineOnCovers(false),
                 RecentsOptionsEvent.HistoryGrouping(GroupType.ByDay),
             ),
             events,

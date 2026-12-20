@@ -178,6 +178,7 @@ class HistoryViewModel(
             query = search,
             isTitleFirst = settings.isTitleFirst,
             isUniformCovers = settings.isUniformCovers,
+            isOutlineOnCovers = settings.isOutlineOnCovers,
             isRemoveButtonShown = settings.isRemoveButtonShown,
             isCollapsedByDefault = settings.isCollapsedByDefault,
             hasMore = page.entries.size >= page.limit,

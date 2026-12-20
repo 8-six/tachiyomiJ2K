@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -24,6 +25,7 @@ internal val RecentsCoverHeight = 80.dp
 internal val RecentsSmallCover = 40.dp
 internal val RecentsCoverGap = 12.dp
 internal val RecentsRowHorizontal = 16.dp
+private val RecentsCoverOutlineWidth = 1.dp
 private const val MAX_EXTRA_CHAPTERS = 20
 
 // J2K greys read chapters out (`ChapterUtil.readColor`).
@@ -46,27 +48,37 @@ internal fun <T> foldedChapters(chapters: List<T>): Pair<List<T?>, Int> =
     }
 
 /** J2K's row cover: a uniform 60x80 crop, or the cover's own shape fitted to the same height. */
+@Suppress("LongParameterList") // The model, description, both cover options and the small-row mode.
 @Composable
 internal fun RecentsRowCover(
     model: Any?,
     contentDescription: String?,
     isUniform: Boolean,
+    isOutlined: Boolean,
     modifier: Modifier = Modifier,
+    isSmall: Boolean = false,
 ) {
     val shape = MaterialTheme.shapes.small
     val sizeModifier =
-        if (isUniform) {
-            Modifier.size(width = RecentsCoverWidth, height = RecentsCoverHeight)
+        when {
+            isSmall -> Modifier.size(RecentsSmallCover)
+            isUniform -> Modifier.size(width = RecentsCoverWidth, height = RecentsCoverHeight)
+            else -> Modifier.height(RecentsCoverHeight).widthIn(min = TachiTokens.TouchTarget)
+        }
+
+    val outlineModifier =
+        if (isOutlined) {
+            Modifier.border(RecentsCoverOutlineWidth, MaterialTheme.colorScheme.outlineVariant, shape)
         } else {
-            Modifier.height(RecentsCoverHeight).widthIn(min = TachiTokens.TouchTarget)
+            Modifier
         }
 
     CoverImage(
         model = model,
         contentDescription = contentDescription,
         shape = shape,
-        modifier = modifier.then(sizeModifier),
-        contentScale = if (isUniform) ContentScale.Crop else ContentScale.Fit,
+        modifier = modifier.then(sizeModifier).then(outlineModifier),
+        contentScale = if (isSmall || isUniform) ContentScale.Crop else ContentScale.Fit,
     )
 }
 

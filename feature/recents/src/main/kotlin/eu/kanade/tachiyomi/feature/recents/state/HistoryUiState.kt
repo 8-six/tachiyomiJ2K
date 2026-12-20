@@ -15,6 +15,7 @@ data class HistoryUiState(
     val query: String = "",
     val isTitleFirst: Boolean = false,
     val isUniformCovers: Boolean = true,
+    val isOutlineOnCovers: Boolean = true,
     val isRemoveButtonShown: Boolean = true,
     val isCollapsedByDefault: Boolean = true,
     /** Rows the user opened or closed against [isCollapsedByDefault]. */

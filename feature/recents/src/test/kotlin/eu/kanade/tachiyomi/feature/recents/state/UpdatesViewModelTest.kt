@@ -89,9 +89,11 @@ class UpdatesViewModelTest {
             assertEquals(setOf("Lord of Mysteries"), fixture.titles())
 
             fixture.preferences.uniformGrid().set(false)
+            fixture.preferences.outlineOnCovers().set(false)
             advanceUntilIdle()
 
             assertFalse(fixture.viewModel.state.value.isUniformCovers)
+            assertFalse(fixture.viewModel.state.value.isOutlineOnCovers)
         }
 
     @Test

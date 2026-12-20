@@ -63,6 +63,7 @@
     <string name="recents_show_title_first">Mostrar título primeiro</string>
     <string name="recents_uniform_covers">Capas uniformes</string>
     <string name="recents_uniform_covers_subtitle">Afeta a grade das capas na biblioteca</string>
+    <string name="recents_outline_on_covers">Mostrar contorno ao redor da capa</string>
     <string name="recents_group_chapters">Agrupar capítulos</string>
     <string name="recents_group_by_series">Por série</string>
     <string name="recents_group_by_week">Por semana</string>

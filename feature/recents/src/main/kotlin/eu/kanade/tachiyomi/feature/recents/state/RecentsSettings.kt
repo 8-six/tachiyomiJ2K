@@ -9,6 +9,7 @@ internal data class RecentsSettings(
     val kindFilter: RecentsKindFilter,
     val isTitleFirst: Boolean,
     val isUniformCovers: Boolean,
+    val isOutlineOnCovers: Boolean = true,
     val isRemoveButtonShown: Boolean,
     val isReadShown: Boolean,
 )
@@ -28,4 +29,6 @@ internal fun Preferences.recentsSettings(): Flow<RecentsSettings> =
             isRemoveButtonShown = showRemove,
             isReadShown = showRead,
         )
+    }.combine(outlineOnCovers().changes()) { settings, isOutlined ->
+        settings.copy(isOutlineOnCovers = isOutlined)
     }

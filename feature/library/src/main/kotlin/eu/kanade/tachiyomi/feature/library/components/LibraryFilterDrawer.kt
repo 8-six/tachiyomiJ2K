@@ -73,6 +73,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
@@ -271,17 +272,14 @@ private fun DrawerContent(
         label = "drawer height",
     )
 
-    Column(
-        modifier =
-            Modifier
-                .heightIn(max = maxHeight)
-                // Only the full drawer scrolls; a shorter one leaves the drag to the drawer, so it moves the drawer and
-                // never reaches the library behind it.
-                .verticalScroll(rememberScrollState(), enabled = stage == LibraryDrawerStage.OPTIONS)
-                .animateContentSize(
-                    if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
-                ),
-    ) {
+    val scroll = rememberScrollState()
+    // A drawer whose content fits leaves the drag to the drawer, so it moves the drawer and never reaches the library
+    // behind it; the full drawer and one that overflows scroll.
+    val isScrollable = stage == LibraryDrawerStage.OPTIONS || scroll.maxValue > 0
+    val sizeSpec = if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+    val scrolling = Modifier.heightIn(max = maxHeight).verticalScroll(state = scroll, enabled = isScrollable)
+
+    Column(modifier = scrolling.animateContentSize(sizeSpec)) {
         DrawerHandle(onClick = { onStageChange(stage.next()) })
 
         FilterRow(

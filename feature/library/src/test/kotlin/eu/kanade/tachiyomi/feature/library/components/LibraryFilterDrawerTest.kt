@@ -133,7 +133,7 @@ class LibraryFilterDrawerTest {
             trackers = listOf(LibraryTracker(id = 2L, name = "AniList")),
         )
 
-        composeRule.onNodeWithText("AniList").performScrollTo().performClick()
+        composeRule.onNodeWithText("AniList").performClick()
 
         assertEquals(2L, filter.trackerId)
         assertEquals(FilterState.INCLUDE, filter.tracked)

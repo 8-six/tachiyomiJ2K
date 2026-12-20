@@ -5,6 +5,9 @@ import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 sealed interface NovelReaderEvent {
     data object Loading : NovelReaderEvent
 
+    /** J2K's toolbar "Bookmark chapter" and "Remove bookmark" for the open chapter. */
+    data object BookmarkToggled : NovelReaderEvent
+
     data class SettingsLoaded(
         val settings: NovelReaderSettings,
     ) : NovelReaderEvent

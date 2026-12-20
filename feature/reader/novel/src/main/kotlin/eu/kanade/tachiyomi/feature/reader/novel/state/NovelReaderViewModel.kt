@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Suppress("TooManyFunctions") // The reader session's event handlers.
 class NovelReaderViewModel(
     private val key: WorkKey,
     private val startChapterPath: String,
@@ -177,6 +178,8 @@ class NovelReaderViewModel(
 
             NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
 
+            NovelReaderEvent.BookmarkToggled -> toggleBookmark()
+
             is NovelReaderToolEvent -> tools.handle(event)
 
             is NovelFontEvent -> if (fontFiles.handle(event)) saveSettings(before = before.settings)
@@ -276,6 +279,38 @@ class NovelReaderViewModel(
         )
     }
 
+    private fun toggleBookmark() {
+        val path = _state.value.currentChapterPath
+
+        if (path.isEmpty()) return
+
+        viewModelScope.launch {
+            val chapters =
+                services.library
+                    .getWork(key)
+                    ?.chapters
+                    .orEmpty()
+            val chapter = chapters.firstOrNull { it.path == path }
+
+            if (chapter != null) {
+                val isBookmarked = !chapter.isBookmarked
+
+                services.chapters.setChapterBookmark(
+                    key = key,
+                    chapterPath = path,
+                    isBookmarked = isBookmarked,
+                    bookmarkColor = chapter.bookmarkColor,
+                )
+                _state.update { state ->
+                    state.copy(
+                        bookmarkedPaths =
+                            if (isBookmarked) state.bookmarkedPaths + path else state.bookmarkedPaths - path,
+                    )
+                }
+            }
+        }
+    }
+
     private fun openSession() {
         onEvent(NovelReaderEvent.Loading)
         viewModelScope.launch {
@@ -285,6 +320,10 @@ class NovelReaderViewModel(
                 onEvent(NovelReaderEvent.LoadFailed(ReaderError.ENTRY_MISSING))
             } else {
                 workTitle = entry.work.title
+                _state.update { state ->
+                    state.copy(bookmarkedPaths = entry.chapters.filter { it.isBookmarked }.mapTo(HashSet()) { it.path })
+                }
+
                 tools.load()
 
                 when (

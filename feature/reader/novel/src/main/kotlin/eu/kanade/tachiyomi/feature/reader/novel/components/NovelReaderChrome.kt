@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
@@ -75,6 +76,7 @@ internal fun NovelReaderTopBar(
     onBack: () -> Unit,
     onEvent: (NovelReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenInWebView: (() -> Unit)? = null,
 ) {
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
         TopAppBar(
@@ -101,7 +103,10 @@ internal fun NovelReaderTopBar(
                     onClick = onBack,
                 )
             },
-            actions = { TextToolShortcuts(onEvent = onEvent) },
+            actions = {
+                TextToolShortcuts(onEvent = onEvent)
+                NovelReaderOverflow(state = state, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
+            },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         )
     }
@@ -330,6 +335,59 @@ private fun ReadingModeShortcut(
                     trailingIcon = {
                         if (mode == series) Icon(imageVector = Icons.Filled.Check, contentDescription = null)
                     },
+                )
+            }
+        }
+    }
+}
+
+// J2K's toolbar menu: bookmark the chapter, go back to its start, open it in WebView.
+@Composable
+private fun NovelReaderOverflow(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+    onOpenInWebView: (() -> Unit)?,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    val isBookmarked = state.currentChapterPath in state.bookmarkedPaths
+    val pick = { action: () -> Unit ->
+        isOpen = false
+        action()
+    }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Filled.MoreVert,
+            contentDescription = stringResource(R.string.novel_reader_more),
+            onClick = { isOpen = true },
+        )
+
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        stringResource(
+                            if (isBookmarked) R.string.novel_reader_remove_bookmark else R.string.novel_reader_bookmark,
+                        ),
+                    )
+                },
+                enabled = state.currentChapterPath.isNotEmpty(),
+                onClick = { pick { onEvent(NovelReaderEvent.BookmarkToggled) } },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.novel_reader_chapter_start)) },
+                enabled = state.isReady,
+                onClick = {
+                    pick {
+                        onEvent(NovelReaderEvent.ProgressSelected(0f))
+                        onEvent(NovelReaderEvent.MenuToggled)
+                    }
+                },
+            )
+            onOpenInWebView?.let { open ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.novel_reader_webview)) },
+                    onClick = { pick(open) },
                 )
             }
         }

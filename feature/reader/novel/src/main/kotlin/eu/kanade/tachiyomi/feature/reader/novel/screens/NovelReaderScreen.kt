@@ -157,7 +157,7 @@ fun NovelReaderContent(
             enter = slideInVertically { height -> -height } + fadeIn(),
             exit = slideOutVertically { height -> -height } + fadeOut(),
         ) {
-            NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent)
+            NovelReaderTopBar(state = state, onBack = onBack, onEvent = onEvent, onOpenInWebView = onOpenInWebView)
         }
 
         AnimatedVisibility(
@@ -210,7 +210,13 @@ private fun onReaderKey(
             else -> null
         }
 
-    val isForward = key?.isForward(settings = state.settings, isMenuVisible = state.isMenuVisible)
+    // J2K's Page Up and Page Down always turn a screen, whatever the volume key setting.
+    val isForward =
+        when (event.nativeKeyEvent.keyCode) {
+            AndroidKeyEvent.KEYCODE_PAGE_DOWN -> true
+            AndroidKeyEvent.KEYCODE_PAGE_UP -> false
+            else -> key?.isForward(settings = state.settings, isMenuVisible = state.isMenuVisible)
+        }
 
     if (state.isAutoScrolling && isDown) onEvent(NovelReaderEvent.AutoScrollStopped)
 

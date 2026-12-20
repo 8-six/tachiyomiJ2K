@@ -60,7 +60,7 @@ data class NovelReaderSettings(
         /** J2K stores an imported font in `novel_font` as this prefix and the file name. */
         const val IMPORTED_FONT_PREFIX = "file:"
 
-        val TextSizes = 12..32
+        val TextSizes = 12..36
         val LineHeights = 10..25
         val LetterSpacings = -5..20
         val Indents = 0..40

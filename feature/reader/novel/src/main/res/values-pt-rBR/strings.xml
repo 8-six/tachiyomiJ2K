@@ -95,4 +95,9 @@
     <string name="novel_reader_zoom_level">Zoom %1$d%%</string>
     <string name="novel_reader_open_link">Abrir este link no navegador?</string>
     <string name="novel_reader_open">Abrir</string>
+    <string name="novel_reader_more">Mais</string>
+    <string name="novel_reader_bookmark">Adicionar marcador</string>
+    <string name="novel_reader_remove_bookmark">Remover marcador</string>
+    <string name="novel_reader_chapter_start">Início do capítulo</string>
+    <string name="novel_reader_webview">Abrir no WebView</string>
 </resources>

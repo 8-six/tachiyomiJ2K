@@ -28,6 +28,8 @@ data class NovelReaderUiState(
     val isAutoScrolling: Boolean = false,
     val pageTurn: NovelPageTurn? = null,
     val fonts: NovelFontsState = NovelFontsState(),
+    /** The work's bookmarked chapters, for J2K's toolbar bookmark. */
+    val bookmarkedPaths: Set<String> = emptySet(),
 ) {
     val currentChapter: NovelChapterText?
         get() = chapters.firstOrNull { chapter -> chapter.path == currentChapterPath }
@@ -94,6 +96,7 @@ private fun NovelReaderUiState.reduced(event: NovelReaderEvent): NovelReaderUiSt
         NovelReaderEvent.PreviousChapterRequested,
         NovelReaderEvent.NextChapterRequested,
         NovelReaderEvent.RetryRequested,
+        NovelReaderEvent.BookmarkToggled,
         is NovelReaderWebViewEvent,
         -> {
             this

@@ -175,11 +175,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       shortcuts; "vc"/"sdp" ignored
 - [ ] **Themes APP (follow app) and E_INK** (falta): Tachi has only 5 themes
       (LIGHT/SEPIA/DARK/BLACK/CUSTOM); default is LIGHT vs J2K APP
-- [ ] **Text size slider** (parcial): Max 32 vs J2K 36 (value clamped)
-- [ ] **PageUp/PageDown keys** (falta): No PAGE_UP/PAGE_DOWN handling
-- [ ] **Jump to chapter start item** (falta): No "chapter start" action
-- [ ] **Chapter bookmark toggle** (falta): No bookmark toggle in novel reader
-- [ ] **Open in WebView** (parcial): Only offered on the error screen; no toolbar WebView button
+- [x] **Text size slider** (parcial): Max 32 vs J2K 36 (value clamped)
+- [x] **PageUp/PageDown keys** (falta): No PAGE_UP/PAGE_DOWN handling
+- [x] **Jump to chapter start item** (falta): No "chapter start" action
+- [x] **Chapter bookmark toggle** (falta): No bookmark toggle in novel reader
+- [x] **Open in WebView** (parcial): Only offered on the error screen; no toolbar WebView button
 - [ ] **Illustration save/share** (falta): Viewer has zoom/close only; no save or share
 
 ## Navegar: fontes, extensões, busca global, migração

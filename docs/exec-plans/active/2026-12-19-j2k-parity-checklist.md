@@ -200,13 +200,13 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       tap ignored; no cancel action for update or update-all
 - [ ] **Trust extension from list** (parcial): Trust installs directly with no confirmation dialog /
       uninstall option
-- [ ] **Uninstall extension by long-press in list** (falta): Long-press uninstall dialog; list row
+- [x] **Uninstall extension by long-press in list** (falta): Long-press uninstall dialog; list row
       has no `combinedClickable`
 - [ ] **Extension list language filter entry** (falta): Multi-select extension-language filter UI;
       pref is read but cannot be edited from Browse/Extensions settings
-- [ ] **Extension details menu: open extension repo** (falta): Open-repo action/menu
-- [ ] **Extension details menu: clear cookies** (falta): Clear-cookies action
-- [ ] **Extension details menu: enable all / disable all sources** (falta): Bulk enable-all and
+- [x] **Extension details menu: open extension repo** (falta): Open-repo action/menu
+- [x] **Extension details menu: clear cookies** (falta): Clear-cookies action
+- [x] **Extension details menu: enable all / disable all sources** (falta): Bulk enable-all and
       disable-all actions
 - [ ] **Per-extension private-install choice** (parcial): Global private-installer setting exists;
       no per-extension private-install action in list/details
@@ -281,7 +281,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Rastreamento, backup e configurações
 
-- [ ] **Settings main Help toolbar action** (falta): URL_HELP action
+- [x] **Settings main Help toolbar action** (falta): URL_HELP action
 - [ ] **Search covers runtime preference labels/summaries** (parcial): static titles/summaries only,
       no live values
 - [ ] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
@@ -328,9 +328,9 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       follow-up scheduling after restore
 - [ ] **MIUI optimization-disabled warning on create/restore** (falta): warning toast absent
 - [ ] **Backup file schema row and schema page with copy** (falta): row + page absent
-- [ ] **OneUI version row** (falta): row absent
-- [ ] **MIUI version row** (falta): row absent
-- [ ] **Version row tap copies debug info** (falta): copy + snackbar absent
-- [ ] **Helpful translation links** (falta): row absent
+- [x] **OneUI version row** (falta): row absent
+- [x] **MIUI version row** (falta): row absent
+- [x] **Version row tap copies debug info** (falta): copy + snackbar absent
+- [x] **Helpful translation links** (falta): row absent
 - [ ] **Social/mihon links row (website, Discord, X, Facebook, Reddit, GitHub mihon)** (falta):
       custom links row absent

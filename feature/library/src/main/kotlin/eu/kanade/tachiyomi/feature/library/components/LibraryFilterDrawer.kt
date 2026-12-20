@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // The drawer, its stages, its swipe and its sizing helpers.
+
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.animation.animateContentSize
@@ -45,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -52,10 +55,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -66,6 +73,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -207,6 +215,7 @@ private fun DrawerSurface(
     content: @Composable () -> Unit,
 ) {
     var height by remember { mutableIntStateOf(0) }
+    val flingSwipe = rememberDrawerFlingSwipe(stage = stage, onStageChange = onStageChange)
 
     // The grid keeps the clearance of the chips while the options grow, so it is not measured on every frame.
     SideEffect { if (stage != LibraryDrawerStage.OPTIONS) onHeightChange(if (isOpen) height else 0) }
@@ -228,7 +237,8 @@ private fun DrawerSurface(
                 .onSizeChanged { size -> height = size.height }
                 .graphicsLayer { translationY = (size.height + ShadowRoom.toPx()) * hiddenFraction() }
                 .then(presence)
-                .drawerSwipe(stage = stage, onStageChange = onStageChange),
+                .drawerSwipe(stage = stage, onStageChange = onStageChange)
+                .nestedScroll(flingSwipe),
         shape = RoundedCornerShape(topStart = DrawerCorner, topEnd = DrawerCorner),
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 3.dp,
@@ -266,7 +276,9 @@ private fun DrawerContent(
         modifier =
             Modifier
                 .heightIn(max = maxHeight)
-                .verticalScroll(rememberScrollState())
+                // Only the full drawer scrolls; a shorter one leaves the drag to the drawer, so it moves the drawer and
+                // never reaches the library behind it.
+                .verticalScroll(rememberScrollState(), enabled = stage == LibraryDrawerStage.OPTIONS)
                 .animateContentSize(
                     if (LocalReduceMotion.current) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
                 ),
@@ -499,3 +511,36 @@ private fun Modifier.drawerSwipe(
     )
 
 private val DrawerDragState = DraggableState {}
+
+// The drawer's content scrolls, so it takes the drag first; a fling it cannot use moves the drawer instead.
+@Composable
+private fun rememberDrawerFlingSwipe(
+    stage: LibraryDrawerStage,
+    onStageChange: (LibraryDrawerStage) -> Unit,
+): NestedScrollConnection {
+    val currentStage by rememberUpdatedState(stage)
+    val currentOnStageChange by rememberUpdatedState(onStageChange)
+
+    return remember {
+        object : NestedScrollConnection {
+            // The drawer keeps the drag its content leaves, so the library's pull to refresh never sees it.
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset = available
+
+            override suspend fun onPostFling(
+                consumed: Velocity,
+                available: Velocity,
+            ): Velocity {
+                when {
+                    available.y < -DRAG_VELOCITY_THRESHOLD -> currentOnStageChange(currentStage.swipedUp())
+                    available.y > DRAG_VELOCITY_THRESHOLD -> currentOnStageChange(currentStage.swipedDown())
+                }
+
+                return available
+            }
+        }
+    }
+}

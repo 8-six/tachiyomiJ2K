@@ -18,12 +18,16 @@ import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.feature.library.LibraryDefaultDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.logging.Level
@@ -31,6 +35,7 @@ import java.util.logging.Logger
 
 // Focused helpers; flow failures become typed state errors; one injected port per data source.
 @Inject
+@OptIn(ExperimentalCoroutinesApi::class)
 @Suppress("TooManyFunctions", "TooGenericExceptionCaught", "LongParameterList")
 class LibraryViewModel(
     preferences: Preferences,
@@ -47,6 +52,7 @@ class LibraryViewModel(
     private val trackers: LibraryTrackers = LibraryTrackers { emptyList() },
 ) : ViewModel() {
     private val adapter = LibraryPreferencesAdapter(preferences)
+    private val subcategories = preferences.includeSubcategoryManga()
     private val bulk = LibraryBulkActions(editing = editing, downloads = downloads, tracking = tracking)
     private val _state = MutableStateFlow(LibraryUiState())
     private val events = Channel<LibraryEvent>(Channel.UNLIMITED)
@@ -104,9 +110,13 @@ class LibraryViewModel(
         entriesJob =
             viewModelScope.launch {
                 try {
-                    library
-                        .getLibraryEntriesStream()
-                        .collect { entries -> events.send(LibraryEvent.StreamEntries(entries)) }
+                    // The rows come from a different read when J2K's subcategory option changes.
+                    val inclusion =
+                        subcategories.changes().onStart { emit(subcategories.get()) }.distinctUntilChanged()
+                    val entries =
+                        inclusion.flatMapLatest { library.getLibraryEntriesStream(includeSubcategories = it) }
+
+                    entries.collect { loaded -> events.send(LibraryEvent.StreamEntries(loaded)) }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: Exception) {
@@ -584,7 +594,7 @@ class LibraryViewModel(
     }
 
     private suspend fun refreshEntries() {
-        loadEntries { library.getLibraryEntries() }
+        loadEntries { library.getLibraryEntries(includeSubcategories = subcategories.get()) }
     }
 
     private suspend fun loadEntries(entriesProvider: suspend () -> List<LibraryEntry>) {

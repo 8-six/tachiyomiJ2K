@@ -93,7 +93,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Category update-schedule picker** (parcial: picker saved; scheduler pending): interval UI and schedule hookup
 - [x] **Parent category picker with descendant cycle guard** (falta): parent picker/UI; parent
       schema and import mapping exist
-- [ ] **Include-subcategory-manga setting and query behavior** (falta): parent/child library query
+- [x] **Include-subcategory-manga setting and query behavior** (falta): parent/child library query
       inclusion; settings toggle exists
 - [x] **Category fields preserved across schema/import** (parcial): fields exist/mapped but editor
       clears them on create/edit

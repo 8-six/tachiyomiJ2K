@@ -53,18 +53,18 @@ class LibraryRepository(
             queries.statistics().executeAsOne().library_works > 0L
         }
 
-    fun getLibraryEntriesStream(): Flow<List<LibraryEntry>> =
+    fun getLibraryEntriesStream(includeSubcategories: Boolean = false): Flow<List<LibraryEntry>> =
         queries
             .libraryEntriesTrigger()
             .asFlow()
             .conflate()
-            .map { entryReader.entries() }
+            .map { entryReader.entries(includeSubcategories) }
             .distinctUntilChanged()
             .flowOn(ioDispatcher)
 
-    suspend fun getLibraryEntries(): List<LibraryEntry> =
+    suspend fun getLibraryEntries(includeSubcategories: Boolean = false): List<LibraryEntry> =
         withContext(ioDispatcher) {
-            entryReader.entries()
+            entryReader.entries(includeSubcategories)
         }
 
     /**

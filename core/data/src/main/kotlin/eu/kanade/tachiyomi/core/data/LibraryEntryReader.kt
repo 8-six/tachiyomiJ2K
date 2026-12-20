@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.data
 
+import eu.kanade.tachiyomi.core.database.Category
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -33,8 +34,14 @@ internal class LibraryEntryReader(
     private val sourceProvider: (Long) -> LibrarySource,
     private val downloadedChapters: (WorkKey) -> Int,
 ) {
-    fun entries(): List<LibraryEntry> {
-        val rows = queries.transactionWithResult { readRows() }
+    /** [includeSubcategories] also lists each work in every ancestor of its categories, as J2K's option does. */
+    fun entries(includeSubcategories: Boolean = false): List<LibraryEntry> {
+        val rows =
+            queries.transactionWithResult {
+                val read = readRows()
+
+                if (includeSubcategories) read.withAncestors(queries.categories().executeAsList()) else read
+            }
 
         return rows.workRows.flatMap { sourceRow ->
             val custom = rows.customByWork[sourceRow.id]
@@ -223,7 +230,7 @@ internal class LibraryEntryReader(
     private fun publicationStatus(status: Long): PublicationStatus =
         PublicationStatus.entries.getOrNull(status.toInt()) ?: PublicationStatus.UNKNOWN
 
-    private data class LibraryRows(
+    internal data class LibraryRows(
         val workRows: List<WorkRow>,
         val chaptersByWork: Map<Long, List<ChapterRow>>,
         val genresByWork: Map<Long, List<String>>,
@@ -246,4 +253,39 @@ internal class LibraryEntryReader(
         const val ANILIST_SYNC_ID = 2L
         const val ANILIST_SCALE = 10.0
     }
+}
+
+// Adds each category's ancestors, found by `parent_name` within its kind, to the works filed under it.
+private fun LibraryEntryReader.LibraryRows.withAncestors(categories: List<Category>): LibraryEntryReader.LibraryRows {
+    val byName = categories.associateBy { category -> category.kind to category.name }
+
+    fun ancestors(row: CategoryRow): List<CategoryRow> {
+        val found = mutableListOf<CategoryRow>()
+        val seen = mutableSetOf(row.name)
+        var parent = byName[row.kind to row.name]?.parent_name
+
+        while (parent != null && seen.add(parent)) {
+            val category = byName[row.kind to parent] ?: break
+
+            found +=
+                CategoryRow(
+                    work_id = row.work_id,
+                    id = category.id,
+                    name = category.name,
+                    kind = category.kind,
+                    sort_order = category.sort_order,
+                    manga_sort = category.manga_sort,
+                )
+            parent = category.parent_name
+        }
+
+        return found
+    }
+
+    val expanded =
+        categoriesByWork.mapValues { (_, rows) ->
+            (rows + rows.flatMap(::ancestors)).distinctBy { row -> row.id }
+        }
+
+    return copy(categoriesByWork = expanded)
 }

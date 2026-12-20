@@ -21,6 +21,12 @@
     <string name="about_help_translate">Ajude a traduzir</string>
     <string name="about_helpful_translation_links">Links auxiliares para tradução</string>
     <string name="about_github">GitHub</string>
+    <string name="about_website">Site</string>
+    <string name="about_discord">Discord</string>
+    <string name="about_x">X</string>
+    <string name="about_facebook">Facebook</string>
+    <string name="about_reddit">Reddit</string>
+    <string name="about_mihon">Mihon</string>
     <string name="about_issues">Relatar um problema</string>
     <string name="about_open_source_licenses">Licenças de código aberto</string>
     <string name="about_app_info">Informações</string>

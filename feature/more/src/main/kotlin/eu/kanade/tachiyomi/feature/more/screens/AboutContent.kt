@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
+import eu.kanade.tachiyomi.feature.more.components.AboutLinksRow
 import eu.kanade.tachiyomi.feature.more.components.MoreRow
 import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
@@ -155,6 +156,8 @@ private fun LazyListScope.linkItems(
             onClick = onLicensesClick,
         )
     }
+
+    item { AboutLinksRow(onLinkClick = onLinkClick) }
 }
 
 @Composable

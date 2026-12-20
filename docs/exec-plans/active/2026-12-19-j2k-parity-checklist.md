@@ -332,5 +332,5 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **MIUI version row** (falta): row absent
 - [x] **Version row tap copies debug info** (falta): copy + snackbar absent
 - [x] **Helpful translation links** (falta): row absent
-- [ ] **Social/mihon links row (website, Discord, X, Facebook, Reddit, GitHub mihon)** (falta):
+- [x] **Social/mihon links row (website, Discord, X, Facebook, Reddit, GitHub mihon)** (falta):
       custom links row absent

@@ -2,13 +2,17 @@ package eu.kanade.tachiyomi.feature.more.screens
 
 import android.content.ClipboardManager
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
@@ -50,6 +54,39 @@ class AboutContentTest {
         composeRule.onNodeWithText(title).assertIsDisplayed().performClick()
 
         assertEquals(listOf(MoreLinks.HELPFUL_TRANSLATION), opened)
+    }
+
+    @Test
+    fun `social links row shows every link and opens its page`() {
+        val opened = mutableListOf<String>()
+
+        setContent(onLinkClick = { url -> opened += url })
+
+        val links =
+            listOf(
+                R.string.about_website to MoreLinks.WEBSITE,
+                R.string.about_discord to MoreLinks.DISCORD,
+                R.string.about_x to MoreLinks.X,
+                R.string.about_facebook to MoreLinks.FACEBOOK,
+                R.string.about_reddit to MoreLinks.REDDIT,
+                R.string.about_github to MoreLinks.REPOSITORY,
+                R.string.about_mihon to MoreLinks.MIHON,
+            )
+
+        links.forEach { (labelRes, url) ->
+            val label = string(labelRes)
+
+            composeRule.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(label))
+            composeRule
+                .onNodeWithContentDescription(label)
+                .assertIsDisplayed()
+                .assertHeightIsAtLeast(48.dp)
+                .performClick()
+
+            assertEquals(url, opened.last())
+        }
+
+        assertEquals(links.map { it.second }, opened)
     }
 
     @Test

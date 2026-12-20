@@ -90,6 +90,8 @@ private fun DownloadTask.toItem(): DownloadItem =
         downloadedPages = progress.downloadedFiles,
         totalPages = progress.totalFiles,
         error = error,
+        dateUpload = target.chapter.dateUpload,
+        chapterNumber = target.chapter.chapterNumber,
     )
 
 private fun DownloadItemKey.toDownloadKey(): DownloadKey =

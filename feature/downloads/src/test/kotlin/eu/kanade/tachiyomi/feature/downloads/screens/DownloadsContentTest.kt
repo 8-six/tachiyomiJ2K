@@ -143,6 +143,25 @@ class DownloadsContentTest {
     }
 
     @Test
+    fun `the queue menu sorts by upload date and chapter number`() {
+        show(loaded)
+        composeRule.onNodeWithTag(DOWNLOADS_MORE_TAG).performClick()
+        composeRule.onNodeWithText("By upload date").assertIsDisplayed()
+        composeRule.onNodeWithText("Newest").performClick()
+        composeRule.onNodeWithTag(DOWNLOADS_MORE_TAG).performClick()
+        composeRule.onNodeWithText("By chapter number").assertIsDisplayed()
+        composeRule.onNodeWithText("Ascending").performClick()
+
+        assertEquals(
+            listOf(
+                DownloadsEvent.Reorder(DownloadChapterOrder.UPLOAD_DATE_NEWEST),
+                DownloadsEvent.Reorder(DownloadChapterOrder.CHAPTER_NUMBER_ASCENDING),
+            ),
+            events,
+        )
+    }
+
+    @Test
     fun `swiping a queued chapter cancels it`() {
         show(DownloadsUiState().withSnapshot(DownloadsSnapshot(listOf(queued))))
         composeRule.onNodeWithText("Chapter 2").performTouchInput { swipeLeft() }

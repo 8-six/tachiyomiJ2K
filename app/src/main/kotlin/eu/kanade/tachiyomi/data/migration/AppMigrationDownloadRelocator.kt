@@ -178,6 +178,8 @@ class AppMigrationDownloadRelocator(
             title = title,
             scanlator = null,
             sourceOrder = sourceOrder,
+            dateUpload = dateUpload,
+            chapterNumber = chapterNumber,
         )
 
     private companion object {

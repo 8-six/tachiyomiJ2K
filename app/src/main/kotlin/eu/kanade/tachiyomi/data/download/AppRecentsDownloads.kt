@@ -134,6 +134,8 @@ class AppRecentsDownloads(
                                     title = chapter.title,
                                     scanlator = chapter.scanlator,
                                     sourceOrder = chapter.sourceOrder,
+                                    dateUpload = chapter.dateUpload,
+                                    chapterNumber = chapter.chapterNumber,
                                 ),
                         )
 

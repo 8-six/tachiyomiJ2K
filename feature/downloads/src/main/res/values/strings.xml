@@ -8,6 +8,12 @@
     <string name="downloads_paused">Downloads paused</string>
     <string name="downloads_reorder_oldest">Oldest chapters first</string>
     <string name="downloads_reorder_newest">Newest chapters first</string>
+    <string name="downloads_sort_by_upload_date">By upload date</string>
+    <string name="downloads_sort_newest">Newest</string>
+    <string name="downloads_sort_oldest">Oldest</string>
+    <string name="downloads_sort_by_chapter_number">By chapter number</string>
+    <string name="downloads_sort_ascending">Ascending</string>
+    <string name="downloads_sort_descending">Descending</string>
     <string name="downloads_clear_completed">Clear completed</string>
     <string name="downloads_cancel_all">Cancel all</string>
     <string name="downloads_storage">Storage</string>

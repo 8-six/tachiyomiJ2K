@@ -53,8 +53,9 @@ internal fun DownloadsTopBar(
                     count = menu.size,
                     label = { index -> menu[index].label },
                     contentDescription = stringResource(R.string.downloads_more),
-                    onSelect = { index -> onEvent(menu[index].event) },
+                    onSelect = { index -> menu[index].event?.let(onEvent) },
                     modifier = Modifier.testTag(DOWNLOADS_MORE_TAG),
+                    isHeading = { index -> menu[index].event == null },
                 )
             }
         },

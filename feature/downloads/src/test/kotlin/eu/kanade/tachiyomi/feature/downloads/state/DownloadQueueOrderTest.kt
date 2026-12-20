@@ -45,5 +45,73 @@ class DownloadQueueOrderTest {
         )
     }
 
+    @Test
+    fun `upload date newest first sorts each work by descending upload date`() {
+        val uploaded =
+            listOf(
+                item("1", dateUpload = 300),
+                item("2", dateUpload = 100),
+                item("3", dateUpload = 200),
+                naruto("10", dateUpload = 400),
+                naruto("11", dateUpload = 500),
+            )
+
+        assertEquals(
+            listOf(item("1"), item("3"), item("2"), naruto("11"), naruto("10")).keys(),
+            DownloadQueueOrder.sortChapters(uploaded, DownloadChapterOrder.UPLOAD_DATE_NEWEST),
+        )
+    }
+
+    @Test
+    fun `upload date oldest first sorts each work by ascending upload date`() {
+        val uploaded =
+            listOf(
+                item("1", dateUpload = 300),
+                item("2", dateUpload = 100),
+                item("3", dateUpload = 200),
+                naruto("10", dateUpload = 400),
+                naruto("11", dateUpload = 500),
+            )
+
+        assertEquals(
+            listOf(item("2"), item("3"), item("1"), naruto("10"), naruto("11")).keys(),
+            DownloadQueueOrder.sortChapters(uploaded, DownloadChapterOrder.UPLOAD_DATE_OLDEST),
+        )
+    }
+
+    @Test
+    fun `chapter number ascending sorts each work by chapter number with unnumbered chapters first`() {
+        val numbered =
+            listOf(
+                item("1", chapterNumber = 3.0),
+                item("2", chapterNumber = 1.0),
+                item("3", chapterNumber = null),
+                naruto("10", chapterNumber = 10.5),
+                naruto("11", chapterNumber = 9.5),
+            )
+
+        assertEquals(
+            listOf(item("3"), item("2"), item("1"), naruto("11"), naruto("10")).keys(),
+            DownloadQueueOrder.sortChapters(numbered, DownloadChapterOrder.CHAPTER_NUMBER_ASCENDING),
+        )
+    }
+
+    @Test
+    fun `chapter number descending sorts each work by chapter number with unnumbered chapters last`() {
+        val numbered =
+            listOf(
+                item("1", chapterNumber = 3.0),
+                item("2", chapterNumber = 1.0),
+                item("3", chapterNumber = null),
+                naruto("10", chapterNumber = 10.5),
+                naruto("11", chapterNumber = 9.5),
+            )
+
+        assertEquals(
+            listOf(item("1"), item("2"), item("3"), naruto("10"), naruto("11")).keys(),
+            DownloadQueueOrder.sortChapters(numbered, DownloadChapterOrder.CHAPTER_NUMBER_DESCENDING),
+        )
+    }
+
     private fun List<DownloadItem>.keys(): List<DownloadItemKey> = map { item -> item.key }
 }

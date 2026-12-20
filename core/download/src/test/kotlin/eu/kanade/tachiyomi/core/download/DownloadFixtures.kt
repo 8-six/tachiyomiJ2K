@@ -13,12 +13,15 @@ internal fun testWork(
     title: String = "One Piece",
 ): DownloadWork = DownloadWork(source = source, path = path, title = title)
 
+@Suppress("LongParameterList") // Test factory with defaults for every chapter field.
 internal fun testTarget(
     work: DownloadWork = testWork(),
     chapterPath: String = "/chapter/1",
     chapterTitle: String = "Chapter 1",
     scanlator: String? = null,
     sourceOrder: Long = 0L,
+    dateUpload: Long = 0L,
+    chapterNumber: Double? = null,
 ): DownloadTarget =
     DownloadTarget(
         work = work,
@@ -28,5 +31,7 @@ internal fun testTarget(
                 title = chapterTitle,
                 scanlator = scanlator,
                 sourceOrder = sourceOrder,
+                dateUpload = dateUpload,
+                chapterNumber = chapterNumber,
             ),
     )

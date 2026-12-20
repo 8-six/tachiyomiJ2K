@@ -57,4 +57,11 @@ private fun targets(
         .mapTo(ArrayList()) { chapter -> DownloadTarget(work = work, chapter = chapter.toDownloadChapter()) }
 
 internal fun Chapter.toDownloadChapter(): DownloadChapter =
-    DownloadChapter(path = path, title = title, scanlator = scanlator, sourceOrder = sourceOrder)
+    DownloadChapter(
+        path = path,
+        title = title,
+        scanlator = scanlator,
+        sourceOrder = sourceOrder,
+        dateUpload = dateUpload,
+        chapterNumber = chapterNumber,
+    )

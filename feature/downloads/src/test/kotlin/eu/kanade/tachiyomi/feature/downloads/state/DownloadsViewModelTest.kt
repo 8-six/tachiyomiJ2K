@@ -21,11 +21,32 @@ class DownloadsViewModelTest {
     @JvmField
     val main = MainDispatcherExtension()
 
-    private val downloading = item("1", DownloadItemStatus.DOWNLOADING, sourceOrder = 3)
-    private val queued = item("2", sourceOrder = 2)
-    private val narutoQueued = naruto("10", sourceOrder = 9)
-    private val narutoFailed = naruto("11", DownloadItemStatus.ERROR, sourceOrder = 8)
-    private val completed = item("3", DownloadItemStatus.DOWNLOADED, sourceOrder = 1)
+    private val downloading =
+        item(
+            chapter = "1",
+            status = DownloadItemStatus.DOWNLOADING,
+            sourceOrder = 3,
+            dateUpload = 300,
+            chapterNumber = 3.0,
+        )
+    private val queued = item(chapter = "2", sourceOrder = 2, dateUpload = 100, chapterNumber = 1.0)
+    private val narutoQueued = naruto(chapter = "10", sourceOrder = 9, dateUpload = 200, chapterNumber = 10.0)
+    private val narutoFailed =
+        naruto(
+            chapter = "11",
+            status = DownloadItemStatus.ERROR,
+            sourceOrder = 8,
+            dateUpload = 400,
+            chapterNumber = 11.0,
+        )
+    private val completed =
+        item(
+            chapter = "3",
+            status = DownloadItemStatus.DOWNLOADED,
+            sourceOrder = 1,
+            dateUpload = 150,
+            chapterNumber = 4.0,
+        )
     private val narutoGroup = narutoQueued.key.group
     private val queue =
         FakeDownloadsQueue(
@@ -140,6 +161,30 @@ class DownloadsViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(completed, queued, downloading, narutoFailed, narutoQueued).keys(), queue.reordered)
+        }
+
+    @Test
+    fun `upload date reorder sorts the chapters of each work by upload time`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(DownloadsEvent.Reorder(DownloadChapterOrder.UPLOAD_DATE_NEWEST))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(downloading, completed, queued, narutoFailed, narutoQueued).keys(),
+                queue.reordered,
+            )
+        }
+
+    @Test
+    fun `chapter number reorder sorts the chapters of each work by number`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(DownloadsEvent.Reorder(DownloadChapterOrder.CHAPTER_NUMBER_ASCENDING))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(queued, downloading, completed, narutoQueued, narutoFailed).keys(),
+                queue.reordered,
+            )
         }
 
     @Test

@@ -265,9 +265,9 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       section and work; J2K source headers are not shown
 - [ ] **Drag reorder in queue** (falta): No drag-and-drop reorder; only move to top/bottom and
       chapter reorder commands
-- [ ] **Sort queue by upload date (newest/oldest)** (falta): Upload-date sort (and upload date in
+- [x] **Sort queue by upload date (newest/oldest)** (falta): Upload-date sort (and upload date in
       the queue model) is absent
-- [ ] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number
+- [x] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number
       in the queue model) is absent
 - [ ] **Separate error / size-warning notifications** (parcial): No mass-download size warning;
       single error notification only; separate warning/error IDs absent

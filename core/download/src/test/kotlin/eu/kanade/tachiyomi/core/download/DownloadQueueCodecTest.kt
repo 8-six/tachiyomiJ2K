@@ -7,7 +7,15 @@ import org.junit.jupiter.api.Test
 class DownloadQueueCodecTest {
     @Test
     fun `round trips tasks order statuses progress errors and pause`() {
-        val first = testTarget(chapterPath = "/1", chapterTitle = "Chapter 1", scanlator = "Scan", sourceOrder = 10)
+        val first =
+            testTarget(
+                chapterPath = "/1",
+                chapterTitle = "Chapter 1",
+                scanlator = "Scan",
+                sourceOrder = 10,
+                dateUpload = 1_700_000_000_000L,
+                chapterNumber = 7.5,
+            )
         val second = testTarget(chapterPath = "/2", chapterTitle = "Chapter 2", sourceOrder = 20)
         val tasks =
             listOf(
@@ -47,6 +55,8 @@ class DownloadQueueCodecTest {
                         title = "Capítulo !\n1",
                         scanlator = "!",
                         sourceOrder = -5L,
+                        dateUpload = 42L,
+                        chapterNumber = -2.25,
                     ),
             )
         val task =
@@ -63,6 +73,55 @@ class DownloadQueueCodecTest {
         assertEquals(DownloadQueueDecodeResult.Decoded(tasks = listOf(task), isPaused = true), decoded)
         assertTrue(!encoded.contains("日本語"))
         assertTrue(!encoded.contains("Capítulo"))
+    }
+
+    @Test
+    fun `decodes a legacy queue without upload date and chapter number`() {
+        val work = testWork()
+        val target = testTarget(work = work, chapterPath = "/1", chapterTitle = "Chapter 1", scanlator = "Scan")
+        val tab = '\t'
+        val fields =
+            listOf(
+                "QUEUED",
+                "0",
+                "0",
+                "42",
+                Base64FieldCodec.encode(work.source.name),
+                Base64FieldCodec.encode(work.path),
+                Base64FieldCodec.encode(work.title),
+                Base64FieldCodec.encode(target.chapter.path),
+                Base64FieldCodec.encode(target.chapter.title),
+                Base64FieldCodec.encode("Scan"),
+                "7",
+                "!",
+            )
+        val legacy =
+            buildString {
+                appendLine("tachi-download-queue 1")
+                appendLine(listOf("paused", "0").joinToString(separator = tab.toString()))
+                appendLine(fields.joinToString(separator = tab.toString()))
+            }
+
+        val decoded = DownloadQueueCodec.decode(legacy)
+
+        assertEquals(
+            DownloadQueueDecodeResult.Decoded(
+                tasks =
+                    listOf(
+                        DownloadTask(
+                            target =
+                                testTarget(
+                                    chapterPath = "/1",
+                                    chapterTitle = "Chapter 1",
+                                    scanlator = "Scan",
+                                    sourceOrder = 7,
+                                ),
+                        ),
+                    ),
+                isPaused = false,
+            ),
+            decoded,
+        )
     }
 
     @Test
@@ -87,6 +146,8 @@ class DownloadQueueCodecTest {
                     oldValue = "QUEUED${tab}0${tab}0$tab",
                     newValue = "QUEUED${tab}2${tab}1$tab",
                 ),
+                valid.replace(oldValue = "${tab}0$tab!$newline", newValue = "${tab}bad$tab!$newline"),
+                valid.replace(oldValue = "${tab}0$tab!$newline", newValue = "${tab}0${tab}bad$newline"),
                 DownloadQueueCodec.encode(
                     tasks = listOf(DownloadTask(target = target), DownloadTask(target = target)),
                     isPaused = false,

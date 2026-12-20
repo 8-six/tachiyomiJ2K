@@ -28,6 +28,8 @@ class AppDownloadsQueueTest {
                             path = "/c/2",
                             status = DownloadStatus.DOWNLOADING,
                             progress = DownloadProgress(downloadedFiles = 3, totalFiles = 10),
+                            dateUpload = 500L,
+                            chapterNumber = 2.5,
                         ),
                         task(path = "/c/1", status = DownloadStatus.ERROR, error = "Timeout"),
                         task(path = "/c/0", status = DownloadStatus.DOWNLOADED),
@@ -52,17 +54,32 @@ class AppDownloadsQueueTest {
         assertEquals("Chapter /c/2", first.chapterTitle)
         assertEquals(3, first.downloadedPages)
         assertEquals(10, first.totalPages)
+        assertEquals(500L, first.dateUpload)
+        assertEquals(2.5, first.chapterNumber ?: Double.NaN, 0.0)
         assertEquals("Timeout", snapshot.items[1].error)
     }
 
+    @Suppress("LongParameterList") // Test factory with defaults for every task field.
     private fun task(
         path: String,
         status: DownloadStatus,
         progress: DownloadProgress = DownloadProgress(),
         error: String? = null,
+        dateUpload: Long = 0L,
+        chapterNumber: Double? = null,
     ): DownloadTask =
         DownloadTask(
-            target = DownloadTarget(work = work, chapter = DownloadChapter(path = path, title = "Chapter $path")),
+            target =
+                DownloadTarget(
+                    work = work,
+                    chapter =
+                        DownloadChapter(
+                            path = path,
+                            title = "Chapter $path",
+                            dateUpload = dateUpload,
+                            chapterNumber = chapterNumber,
+                        ),
+                ),
             status = status,
             error = error,
             progress = progress,

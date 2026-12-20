@@ -17,8 +17,10 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 
 /**
  * An overflow button with [count] menu entries; [label] names entry `index` and [onSelect] receives the picked index.
- * Indices keep the parameters stable where a list of entries would not be.
+ * Indices keep the parameters stable where a list of entries would not be. [isHeading] marks entries that label a
+ * group and cannot be picked.
  */
+@Suppress("LongParameterList") // The count/label pair keeps callers with parallel entry lists simple.
 @Composable
 internal fun DownloadOverflowMenu(
     count: Int,
@@ -26,6 +28,7 @@ internal fun DownloadOverflowMenu(
     contentDescription: String,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    isHeading: (Int) -> Boolean = { false },
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -38,12 +41,17 @@ internal fun DownloadOverflowMenu(
 
         DropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             repeat(count) { index ->
+                val isHeadingEntry = isHeading(index)
+
                 DropdownMenuItem(
                     text = { Text(stringResource(label(index))) },
                     onClick = {
-                        isExpanded = false
-                        onSelect(index)
+                        if (!isHeadingEntry) {
+                            isExpanded = false
+                            onSelect(index)
+                        }
                     },
+                    enabled = !isHeadingEntry,
                 )
             }
         }

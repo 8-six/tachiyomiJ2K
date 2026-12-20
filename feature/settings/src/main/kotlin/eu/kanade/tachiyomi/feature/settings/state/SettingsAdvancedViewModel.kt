@@ -23,6 +23,7 @@ class SettingsAdvancedViewModel(
     private val chapterCache: ChapterCacheStore,
     private val libraryRefresh: LibraryRefreshStarter,
     private val crashLogs: CrashLogDumper,
+    private val dataCleaner: AdvancedDataCleaner,
 ) : ViewModel() {
     private val dohPreference = preferences.dohProvider()
     private val userAgentPreference = preferences.defaultUserAgent()
@@ -40,6 +41,7 @@ class SettingsAdvancedViewModel(
         viewModelScope.launch { measureChapterCache() }
     }
 
+    @Suppress("CyclomaticComplexMethod") // One flat branch per event.
     fun onEvent(event: SettingsAdvancedEvent) {
         when (event) {
             SettingsAdvancedEvent.ClearWebViewRequested -> {
@@ -88,6 +90,20 @@ class SettingsAdvancedViewModel(
 
             SettingsAdvancedEvent.ClearChapterCacheRequested -> {
                 clearChapterCache()
+            }
+
+            SettingsAdvancedEvent.ClearCookiesRequested -> {
+                viewModelScope.launch {
+                    dataCleaner.clearCookies()
+                    _state.update { state -> state.copy(notice = SettingsAdvancedNotice.COOKIES_CLEARED) }
+                }
+            }
+
+            SettingsAdvancedEvent.ClearCoverCacheRequested -> {
+                viewModelScope.launch {
+                    dataCleaner.clearCoverCache()
+                    _state.update { state -> state.copy(notice = SettingsAdvancedNotice.COVERS_CLEARED) }
+                }
             }
 
             is SettingsAdvancedEvent.LibraryRefreshRequested -> {

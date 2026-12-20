@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.feature.settings.state.AdvancedDataCleaner
 import eu.kanade.tachiyomi.feature.settings.state.ChapterCacheStore
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
 
@@ -17,4 +18,10 @@ internal fun idleSettingsAdvancedViewModel(preferences: Preferences): SettingsAd
             },
         libraryRefresh = { true },
         crashLogs = { null },
+        dataCleaner =
+            object : AdvancedDataCleaner {
+                override suspend fun clearCookies() = Unit
+
+                override suspend fun clearCoverCache() = Unit
+            },
     )

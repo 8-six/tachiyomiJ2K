@@ -38,6 +38,11 @@ internal fun SettingsAdvancedDataRows(
         summary = cacheSummary,
     )
     SettingsActionRow(
+        item = SettingsAdvancedItems.clearCoverCache,
+        onClick = { onEvent(SettingsAdvancedEvent.ClearCoverCacheRequested) },
+        marks = marks,
+    )
+    SettingsActionRow(
         item = SettingsAdvancedItems.clearDatabase,
         onClick = { onEvent(SettingsAdvancedEvent.ClearDatabaseOpened) },
         marks = marks,
@@ -50,6 +55,11 @@ internal fun SettingsAdvancedDataRows(
     SettingsActionRow(
         item = SettingsAdvancedItems.refreshMetadata,
         onClick = { onEvent(SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.METADATA)) },
+        marks = marks,
+    )
+    SettingsActionRow(
+        item = SettingsAdvancedItems.refreshTracking,
+        onClick = { onEvent(SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.TRACKING)) },
         marks = marks,
     )
 }

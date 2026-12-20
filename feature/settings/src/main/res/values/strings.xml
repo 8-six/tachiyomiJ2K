@@ -565,4 +565,11 @@
     <string name="vertical_seekbar_dock_left">Place vertical bar</string>
     <string name="save_pages_separately">Save pages in separate folders</string>
     <string name="create_folders_by_manga_title">Creates folders according to manga title</string>
+    <string name="clear_cookies">Clear cookies</string>
+    <string name="cookies_cleared">Cookies cleared</string>
+    <string name="refresh_tracking_metadata">Refresh tracking metadata</string>
+    <string name="updates_tracking_details">Updates status, score and last chapter read from the tracking services</string>
+    <string name="clear_cover_cache">Clear cover cache</string>
+    <string name="clear_cover_cache_summary">Deletes the cached covers; they download again when shown</string>
+    <string name="cover_cache_cleared">Cover cache cleared</string>
 </resources>

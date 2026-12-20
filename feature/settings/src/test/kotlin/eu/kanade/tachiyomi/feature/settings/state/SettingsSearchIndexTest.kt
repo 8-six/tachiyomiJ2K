@@ -150,7 +150,14 @@ class SettingsSearchIndexTest {
     fun `a network category search lists every network row`() {
         val keys = settingsSearchIndex(resources).search("advanced network").mapNotNull { it.key }
 
-        assertEquals(listOf(SettingsAdvancedItems.doh.key, SettingsAdvancedItems.userAgent.key), keys)
+        assertEquals(
+            listOf(
+                SettingsAdvancedItems.clearCookies.key,
+                SettingsAdvancedItems.doh.key,
+                SettingsAdvancedItems.userAgent.key,
+            ),
+            keys,
+        )
     }
 
     @Test

@@ -10,4 +10,8 @@ enum class SettingsAdvancedNotice {
 
     /** The crash log file could not be written, J2K's "Failed to get logs". */
     LOGS_FAILED,
+
+    COOKIES_CLEARED,
+
+    COVERS_CLEARED,
 }

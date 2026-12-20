@@ -117,6 +117,8 @@ private fun AdvancedResultEffects(
                     SettingsAdvancedNotice.RESTART_REQUIRED -> R.string.requires_app_restart
                     SettingsAdvancedNotice.USER_AGENT_INVALID -> R.string.error_user_agent_string_invalid
                     SettingsAdvancedNotice.LOGS_FAILED -> R.string.failed_to_get_logs
+                    SettingsAdvancedNotice.COOKIES_CLEARED -> R.string.cookies_cleared
+                    SettingsAdvancedNotice.COVERS_CLEARED -> R.string.cover_cache_cleared
                 }
 
             currentOnEvent(SettingsAdvancedEvent.NoticeShown)

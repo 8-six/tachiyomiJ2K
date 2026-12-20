@@ -564,4 +564,11 @@
     <string name="vertical_seekbar_dock_left">Posição da barra vertical</string>
     <string name="save_pages_separately">Salvar as páginas em pastas diferentes</string>
     <string name="create_folders_by_manga_title">Cria pastas de acordo com o título do mangá</string>
+    <string name="clear_cookies">Excluir cookies</string>
+    <string name="cookies_cleared">Cookies limpos</string>
+    <string name="refresh_tracking_metadata">Atualizar metadados do monitoramento</string>
+    <string name="updates_tracking_details">Atualiza estado, avaliação e último capítulo lido dos serviços de monitoramento</string>
+    <string name="clear_cover_cache">Limpar cache de capas</string>
+    <string name="clear_cover_cache_summary">Exclui as capas em cache; elas são baixadas de novo quando aparecem</string>
+    <string name="cover_cache_cleared">Cache de capas limpo</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
+import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
@@ -93,6 +94,11 @@ internal fun SettingsAdvancedNetworkRows(
     val selected = DOH_PROVIDERS.indexOfFirst { (value, _) -> value == state.dohProvider }.coerceAtLeast(0)
 
     SettingsCategory(titleRes = R.string.network)
+    SettingsActionRow(
+        item = SettingsAdvancedItems.clearCookies,
+        onClick = { onEvent(SettingsAdvancedEvent.ClearCookiesRequested) },
+        marks = marks,
+    )
     SettingsChoiceRow(
         item = SettingsAdvancedItems.doh,
         choice = SettingsChoice(options = options, selectedIndex = selected, defaultIndex = 0),

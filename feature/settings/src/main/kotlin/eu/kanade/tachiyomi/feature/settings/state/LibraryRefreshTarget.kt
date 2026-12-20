@@ -4,4 +4,5 @@ package eu.kanade.tachiyomi.feature.settings.state
 enum class LibraryRefreshTarget {
     COVERS,
     METADATA,
+    TRACKING,
 }

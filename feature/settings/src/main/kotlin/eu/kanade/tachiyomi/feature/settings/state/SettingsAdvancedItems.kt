@@ -53,6 +53,23 @@ object SettingsAdvancedItems {
             summaryRes = R.string.updates_covers_genres_desc,
         )
 
+    val refreshTracking =
+        advanced(
+            key = "refresh_teacking_meta",
+            titleRes = R.string.refresh_tracking_metadata,
+            summaryRes = R.string.updates_tracking_details,
+        )
+
+    /** J2K's two cover cleanups are one row: Coil's disk cache keeps library and browse covers together. */
+    val clearCoverCache =
+        advanced(
+            key = "clear_cached_not_library",
+            titleRes = R.string.clear_cover_cache,
+            summaryRes = R.string.clear_cover_cache_summary,
+        )
+
+    val clearCookies = network(key = "clear_cookies", titleRes = R.string.clear_cookies)
+
     val doh = network(key = "doh_provider", titleRes = R.string.doh)
 
     val userAgent = network(key = "default_user_agent", titleRes = R.string.user_agent_string)
@@ -65,9 +82,12 @@ object SettingsAdvancedItems {
             disableBatteryOptimization,
             dontKillMyApp,
             clearChapterCache,
+            clearCoverCache,
             clearDatabase,
             refreshCovers,
             refreshMetadata,
+            refreshTracking,
+            clearCookies,
             doh,
             userAgent,
         )

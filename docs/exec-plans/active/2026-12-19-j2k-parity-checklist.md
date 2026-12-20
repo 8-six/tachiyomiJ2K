@@ -317,11 +317,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (falta):
       single-tracker sheet only
 - [ ] **Force download cache refresh** (falta): row absent
-- [ ] **Clean up cached covers** (falta): row absent
-- [ ] **Clear cached covers not in library** (falta): row absent
+- [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse covers together)
+- [x] **Clear cached covers not in library** (done: same "Clear cover cache" row)
 - [ ] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
-- [ ] **Clear cookies** (falta): row absent
-- [ ] **Refresh tracking metadata** (falta): row + target absent
+- [x] **Clear cookies** (done)
+- [x] **Refresh tracking metadata** (done)
 - [ ] **Notification actions (share backup, stop restore, open error log), hide content, restore
       duration/error summary** (parcial): no actions, hide-content check, or result summary
 - [ ] **Restore follow-up jobs (extension update, library update, backup reschedule)** (falta): no

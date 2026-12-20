@@ -50,6 +50,12 @@ class SettingsAdvancedViewModelTest {
                     dumps += 1
                     dumpedLog.await()
                 },
+            dataCleaner =
+                object : AdvancedDataCleaner {
+                    override suspend fun clearCookies() = Unit
+
+                    override suspend fun clearCoverCache() = Unit
+                },
         )
 
     @Test

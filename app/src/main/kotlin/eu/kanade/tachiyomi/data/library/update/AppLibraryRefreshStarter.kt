@@ -23,4 +23,5 @@ internal fun LibraryRefreshTarget.updateTarget(): LibraryUpdateTarget =
     when (this) {
         LibraryRefreshTarget.COVERS -> LibraryUpdateTarget.COVERS
         LibraryRefreshTarget.METADATA -> LibraryUpdateTarget.DETAILS
+        LibraryRefreshTarget.TRACKING -> LibraryUpdateTarget.TRACKING
     }

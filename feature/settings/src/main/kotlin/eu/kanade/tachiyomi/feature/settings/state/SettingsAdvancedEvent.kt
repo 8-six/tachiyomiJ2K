@@ -28,6 +28,10 @@ sealed interface SettingsAdvancedEvent {
 
     data object NoticeShown : SettingsAdvancedEvent
 
+    data object ClearCookiesRequested : SettingsAdvancedEvent
+
+    data object ClearCoverCacheRequested : SettingsAdvancedEvent
+
     data object ClearChapterCacheRequested : SettingsAdvancedEvent
 
     data object ChapterCacheResultShown : SettingsAdvancedEvent

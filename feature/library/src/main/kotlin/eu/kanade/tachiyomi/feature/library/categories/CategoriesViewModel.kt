@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.data.CategoryDetails
+import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.RemovedCategory
@@ -18,6 +20,7 @@ import kotlinx.coroutines.launch
  * J2K's Edit categories: create, rename, reorder and delete the categories of one kind. A deleted
  * category comes back whole with Undo while its snackbar shows.
  */
+@Suppress("TooManyFunctions") // One handler per screen event.
 @Inject
 class CategoriesViewModel(
     private val categories: CategoryRepository,
@@ -98,6 +101,10 @@ class CategoriesViewModel(
             _state.value.categories.items
                 .firstOrNull { row -> row.name == name }
 
+        if (isCreated && created != null && event.details != created.details) {
+            saveDetails(name = name, details = event.details)
+        }
+
         if (isCreated && created != null) {
             val updated = rules.apply(id = created.id, before = _state.value.rules.flagsFor(null), after = event.flags)
 
@@ -112,11 +119,25 @@ class CategoriesViewModel(
 
         val isNamed = name == key.name || save { editing.renameCategory(key = key, newName = name) }
 
+        val row =
+            _state.value.categories.items
+                .firstOrNull { item -> item.id == event.id }
+
+        if (isNamed && row != null && row.details != event.details) saveDetails(name = name, details = event.details)
+
         if (isNamed) {
             val updated = rules.apply(id = event.id, before = before, after = event.flags)
 
             _state.update { state -> state.copy(rules = updated) }
         }
+    }
+
+    private suspend fun saveDetails(
+        name: String,
+        details: CategoryDetails,
+    ) {
+        editing.setCategoryDetails(key = CategoryKey(kind = kind, name = name), details = details)
+        reload()
     }
 
     private suspend fun delete(id: Long) {
@@ -173,11 +194,25 @@ class CategoriesViewModel(
     }
 
     private suspend fun reload(notice: CategoriesNotice? = _state.value.notice) {
+        val records = categories.getCategories(kind).associateBy { record -> record.name }
         val rows =
             categories
                 .getLibraryCategories(kind)
                 .sortedBy { category -> category.order }
-                .map { category -> CategoryRow(id = category.id, name = category.name) }
+                .map { category ->
+                    val record = records[category.name]
+
+                    CategoryRow(
+                        id = category.id,
+                        name = category.name,
+                        details =
+                            CategoryDetails(
+                                parentName = record?.parentName,
+                                trackerStatus = record?.trackerStatus ?: 0,
+                                updateInterval = record?.updateInterval ?: 0,
+                            ),
+                    )
+                }
 
         _state.update { state ->
             state.copy(

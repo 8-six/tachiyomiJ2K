@@ -543,6 +543,12 @@ UPDATE category SET update_last_run = ? WHERE name = ? AND kind = ?;
 updateCategoryParent:
 UPDATE category SET parent_name = ? WHERE id = ?;
 
+updateCategoryDetails:
+UPDATE category SET parent_name = ?, tracker_status = ?, update_interval = ?, date_modified = ? WHERE id = ?;
+
+renameCategoryParent:
+UPDATE category SET parent_name = :new_name WHERE kind = :kind AND parent_name = :old_name;
+
 insertChapterRecord:
 INSERT INTO chapter(
     work_id, path, title, source_order, position, read, bookmarked,

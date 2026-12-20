@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
+@Suppress("TooManyFunctions") // One entry point per library edit.
 class LibraryEditingRepository(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
@@ -43,6 +44,14 @@ class LibraryEditingRepository(
     ): Boolean =
         withContext(ioDispatcher) {
             categoryEditor.renameCategory(key = key, newName = newName)
+        }
+
+    suspend fun setCategoryDetails(
+        key: CategoryKey,
+        details: CategoryDetails,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            categoryEditor.setCategoryDetails(key = key, details = details)
         }
 
     /** Deletes the category and returns it whole for [restoreCategory], or null when it is missing. */

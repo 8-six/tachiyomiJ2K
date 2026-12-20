@@ -227,4 +227,48 @@ class LibraryCategoryOperationsTest {
                 assertEquals(5L, novelOrder)
             }
         }
+
+    @Test
+    fun `category details refuse a cycle and follow a renamed parent`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val editor = LibraryEditingRepository(database, dispatcher)
+                val kind = MediaKind.MANGA
+
+                editor.createCategory("Shounen", kind)
+                editor.createCategory("Reading", kind)
+                val isChildSet =
+                    editor.setCategoryDetails(
+                        key = CategoryKey(kind = kind, name = "Reading"),
+                        details = CategoryDetails(parentName = "Shounen", trackerStatus = 1, updateInterval = 12),
+                    )
+                val isCycleSet =
+                    editor.setCategoryDetails(
+                        key = CategoryKey(kind = kind, name = "Shounen"),
+                        details = CategoryDetails(parentName = "Reading"),
+                    )
+                val isSelfSet =
+                    editor.setCategoryDetails(
+                        key = CategoryKey(kind = kind, name = "Shounen"),
+                        details = CategoryDetails(parentName = "Shounen"),
+                    )
+
+                editor.renameCategory(CategoryKey(kind = kind, name = "Shounen"), "Action")
+                val child =
+                    database.libraryQueries
+                        .categories()
+                        .executeAsList()
+                        .first { row -> row.name == "Reading" }
+
+                assertTrue(isChildSet)
+                assertFalse(isCycleSet)
+                assertFalse(isSelfSet)
+                assertEquals("Action", child.parent_name)
+                assertEquals(1L, child.tracker_status)
+                assertEquals(12L, child.update_interval)
+            }
+        }
 }

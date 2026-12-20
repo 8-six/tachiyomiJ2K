@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.categories
 
+import eu.kanade.tachiyomi.core.data.CategoryDetails
 import eu.kanade.tachiyomi.core.domain.MediaKind
 
 sealed interface CategoriesEvent {
@@ -12,6 +13,7 @@ sealed interface CategoriesEvent {
     data class Created(
         val name: String,
         val flags: CategoryFlags = CategoryFlags(),
+        val details: CategoryDetails = CategoryDetails(),
     ) : CategoriesEvent
 
     /** Save the Manage category dialog: a new [name] and the boxes set to [flags]. */
@@ -19,6 +21,7 @@ sealed interface CategoriesEvent {
         val id: Long,
         val name: String,
         val flags: CategoryFlags = CategoryFlags(),
+        val details: CategoryDetails = CategoryDetails(),
     ) : CategoriesEvent
 
     data class Deleted(

@@ -88,14 +88,14 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       sort action/menu
 - [ ] **Global-update include rule + interval picker (global, 6/12/24/48/72/168h)** (parcial):
       include tri-state present; no interval picker UI
-- [ ] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)**
+- [ ] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)** (parcial: picker saved; sync pending)
       (falta): status picker; schema/backup field exists
-- [ ] **Category update-schedule picker** (falta): interval UI and schedule hookup
-- [ ] **Parent category picker with descendant cycle guard** (falta): parent picker/UI; parent
+- [ ] **Category update-schedule picker** (parcial: picker saved; scheduler pending): interval UI and schedule hookup
+- [x] **Parent category picker with descendant cycle guard** (falta): parent picker/UI; parent
       schema and import mapping exist
 - [ ] **Include-subcategory-manga setting and query behavior** (falta): parent/child library query
       inclusion; settings toggle exists
-- [ ] **Category fields preserved across schema/import** (parcial): fields exist/mapped but editor
+- [x] **Category fields preserved across schema/import** (parcial): fields exist/mapped but editor
       clears them on create/edit
 - [x] **Duplicate row cover/source/progress/open details** (parcial): Tachi shows unread count; no
       "N of M chapters read" subtitle

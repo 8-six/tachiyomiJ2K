@@ -9,6 +9,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,6 +20,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import eu.kanade.tachiyomi.core.data.CategoryDetails
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.feature.library.R
 
@@ -28,12 +30,12 @@ import eu.kanade.tachiyomi.feature.library.R
  * that [flags] shows.
  */
 @Composable
-@Suppress("LongParameterList") // The dialog takes the row, its neighbours, its boxes and both answers.
+@Suppress("LongParameterList", "LongMethod") // The dialog takes the row, its neighbours, its boxes and both answers.
 internal fun CategoryEditDialog(
     editing: CategoryRow?,
     categories: CategoryRows,
     flags: CategoryFlags,
-    onConfirm: (String, CategoryFlags) -> Unit,
+    onConfirm: (String, CategoryFlags, CategoryDetails) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -41,12 +43,17 @@ internal fun CategoryEditDialog(
     var download by rememberSaveable { mutableStateOf(flags.download) }
     var update by rememberSaveable { mutableStateOf(flags.update) }
     val edited = CategoryFlags(download = download, update = update)
+    val original = editing?.details ?: CategoryDetails()
+    var parent by rememberSaveable { mutableStateOf(original.parentName) }
+    var status by rememberSaveable { mutableIntStateOf(original.trackerStatus) }
+    var interval by rememberSaveable { mutableIntStateOf(original.updateInterval) }
+    val details = CategoryDetails(parentName = parent, trackerStatus = status, updateInterval = interval)
     var isEdited by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val isBlank = name.isBlank()
     val isTaken = categories.isNameTaken(name = name, exceptId = editing?.id)
     val isUnchanged = name.trim() == editing?.name
-    val isSavable = !isBlank && !isTaken && (!isUnchanged || edited != flags)
+    val isSavable = !isBlank && !isTaken && (!isUnchanged || edited != flags || details != original)
     val title = if (editing == null) R.string.library_new_category else R.string.library_manage_category
     val error =
         when {
@@ -68,7 +75,7 @@ internal fun CategoryEditDialog(
                         name = value
                         isEdited = true
                     },
-                    onDone = { if (isSavable) onConfirm(name.trim(), edited) },
+                    onDone = { if (isSavable) onConfirm(name.trim(), edited, details) },
                     modifier = Modifier.focusRequester(focus),
                 )
                 CategoryFlagBoxes(
@@ -78,12 +85,21 @@ internal fun CategoryEditDialog(
                         update = changed.update
                     },
                 )
+                CategoryDetailPickers(
+                    details = details,
+                    parents = categories.parentOptions(editing),
+                    onChange = { changed ->
+                        parent = changed.parentName
+                        status = changed.trackerStatus
+                        interval = changed.updateInterval
+                    },
+                )
             }
 
             SideEffect(focus) { focus.requestFocus() }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name.trim(), edited) }, enabled = isSavable) {
+            TextButton(onClick = { onConfirm(name.trim(), edited, details) }, enabled = isSavable) {
                 Text(text = stringResource(R.string.library_save))
             }
         },

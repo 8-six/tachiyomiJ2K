@@ -257,4 +257,21 @@
     <string name="library_categories_long_press_expand">Expand or collapse all categories</string>
     <string name="library_categories_long_press_random">Open random series</string>
     <string name="library_badge_unread_title">Unread badge</string>
+    <string name="library_category_parent">Parent category</string>
+    <string name="library_category_parent_none">None (top level)</string>
+    <string name="library_category_status">Tracker status</string>
+    <string name="library_category_status_none">None</string>
+    <string name="library_category_status_reading">Reading</string>
+    <string name="library_category_status_completed">Completed</string>
+    <string name="library_category_status_planning">Plan to read</string>
+    <string name="library_category_status_on_hold">On hold</string>
+    <string name="library_category_status_dropped">Dropped</string>
+    <string name="library_category_interval">Update schedule</string>
+    <string name="library_category_interval_global">Follow global schedule</string>
+    <string name="library_category_interval_6h">Every 6 hours</string>
+    <string name="library_category_interval_12h">Every 12 hours</string>
+    <string name="library_category_interval_daily">Daily</string>
+    <string name="library_category_interval_2d">Every 2 days</string>
+    <string name="library_category_interval_3d">Every 3 days</string>
+    <string name="library_category_interval_weekly">Weekly</string>
 </resources>

@@ -127,13 +127,13 @@ private fun CategoryEditHost(
         editing = editing,
         categories = state.categories,
         flags = state.rules.flagsFor(editing?.id),
-        onConfirm = { name, flags ->
+        onConfirm = { name, flags, details ->
             onClose()
             onEvent(
                 if (editing == null) {
-                    CategoriesEvent.Created(name = name, flags = flags)
+                    CategoriesEvent.Created(name = name, flags = flags, details = details)
                 } else {
-                    CategoriesEvent.Edited(id = id, name = name, flags = flags)
+                    CategoriesEvent.Edited(id = id, name = name, flags = flags, details = details)
                 },
             )
         },

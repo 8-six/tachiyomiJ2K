@@ -165,7 +165,7 @@ class CategoriesContentTest {
                     editing = CategoryRow(id = 1L, name = "Reading"),
                     categories = loaded.categories,
                     flags = CategoryFlags(download = CategoryFlag.INCLUDED, update = CategoryFlag.EXCLUDED),
-                    onConfirm = { _, _ -> },
+                    onConfirm = { _, _, _ -> },
                     onDismiss = {},
                 )
             }
@@ -183,7 +183,7 @@ class CategoriesContentTest {
                     editing = null,
                     categories = loaded.categories,
                     flags = CategoryFlags(download = CategoryFlag.DEFAULT),
-                    onConfirm = { _, _ -> },
+                    onConfirm = { _, _, _ -> },
                     onDismiss = {},
                 )
             }

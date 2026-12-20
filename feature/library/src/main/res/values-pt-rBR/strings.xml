@@ -266,4 +266,21 @@
     <string name="library_categories_long_press_expand">Expandir ou recolher todas as categorias</string>
     <string name="library_categories_long_press_random">Abrir série aleatória</string>
     <string name="library_badge_unread_title">Selo de não lido</string>
+    <string name="library_category_parent">Categoria pai</string>
+    <string name="library_category_parent_none">Nenhuma (nível superior)</string>
+    <string name="library_category_status">Estado no monitoramento</string>
+    <string name="library_category_status_none">Nenhum</string>
+    <string name="library_category_status_reading">Lendo</string>
+    <string name="library_category_status_completed">Concluído</string>
+    <string name="library_category_status_planning">Planejo ler</string>
+    <string name="library_category_status_on_hold">Em espera</string>
+    <string name="library_category_status_dropped">Abandonado</string>
+    <string name="library_category_interval">Agenda de atualização</string>
+    <string name="library_category_interval_global">Seguir agenda global</string>
+    <string name="library_category_interval_6h">A cada 6 horas</string>
+    <string name="library_category_interval_12h">A cada 12 horas</string>
+    <string name="library_category_interval_daily">Diariamente</string>
+    <string name="library_category_interval_2d">A cada 2 dias</string>
+    <string name="library_category_interval_3d">A cada 3 dias</string>
+    <string name="library_category_interval_weekly">Semanalmente</string>
 </resources>

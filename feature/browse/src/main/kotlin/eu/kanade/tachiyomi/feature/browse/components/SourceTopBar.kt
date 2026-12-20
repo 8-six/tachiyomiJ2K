@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,10 +48,14 @@ import kotlinx.coroutines.flow.drop
 const val SOURCE_SEARCH_TAG = "source_search"
 const val SOURCE_WEBVIEW_TAG = "source_webview"
 
+// J2K LocalSource.HELP_URL.
+private const val LOCAL_SOURCE_HELP_URL = "https://mihon.app/docs/guides/local-source/"
+
 /**
  * J2K's browse source toolbar: the source name, a search that runs on the keyboard's search key, the grid or list
  * toggle and the source's settings.
  */
+@Suppress("CognitiveComplexMethod") // One flat branch per J2K toolbar action.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SourceTopBar(
@@ -107,6 +112,9 @@ internal fun SourceTopBar(
                 }
             }
 
+            // J2K's "Local source guide", only on the local source.
+            if (state.isLocal && !state.isSearchOpen) LocalSourceHelpButton()
+
             if (state.isConfigurable) {
                 TachiIconButton(
                     icon = Icons.Default.Settings,
@@ -117,6 +125,22 @@ internal fun SourceTopBar(
         },
         modifier = modifier,
     )
+}
+
+@Composable
+private fun LocalSourceHelpButton() {
+    val uriHandler = LocalUriHandler.current
+
+    IconButton(
+        onClick = { uriHandler.openUri(LOCAL_SOURCE_HELP_URL) },
+        modifier = Modifier.size(TachiTokens.TouchTarget),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_source_help_outline_24dp),
+            contentDescription = stringResource(R.string.source_local_help_guide),
+            modifier = Modifier.size(TachiTokens.Icon),
+        )
+    }
 }
 
 @Composable

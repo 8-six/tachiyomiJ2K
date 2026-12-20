@@ -184,7 +184,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Navegar: fontes, extensões, busca global, migração
 
-- [ ] **Local source help entry in source screen** (falta): No local-source help menu/link (J2K
+- [x] **Local source help entry in source screen** (falta): No local-source help menu/link (J2K
       opens `LocalSource.HELP_URL`)
 - [ ] **8SIX source-category filter in Browse (sources grouped/filtered by source category)**
       (falta): Category picker, read/apply of `browseSourceCategory`, category-grouped sections;
@@ -228,7 +228,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (`BrowseController.HELP_URL`)
 - [ ] **Local metadata/cover write wired to app UI** (parcial): Write helpers exist, but no
       app/screen caller was found; J2K updates local cover/info from manga details
-- [ ] **Local source help guide** (falta): Local-source help menu/link (`LocalSource.HELP_URL`)
+- [x] **Local source help guide** (falta): Local-source help menu/link (`LocalSource.HELP_URL`)
 - [ ] **Source-scoped extras on search intents (`sourceId`, `sourceName`, `searchQuery`)**
       (parcial): Source extras are parsed but dropped for search intents; J2K opens the named
       source's search

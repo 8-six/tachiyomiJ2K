@@ -3,7 +3,9 @@ package eu.kanade.tachiyomi.feature.recents.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -147,6 +149,13 @@ class UpdatesContentTest {
     fun updatesTitleFirstSortedByFetch() {
         show(loaded.copy(isTitleFirst = true, isUpdatedTimeShown = true, isSortedByFetch = true))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun updatesLastUpdated() {
+        show(loaded.copy(lastUpdatedAt = NOW - 2 * HOUR))
+        composeRule.onRoot().captureRoboImage()
+        composeRule.onAllNodesWithText("Library last updated", substring = true).assertCountEquals(1)
     }
 
     @Test

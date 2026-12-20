@@ -88,4 +88,5 @@
     <string name="recents_update_library">Update library</string>
     <string name="recents_updating_library">Updating library</string>
     <string name="recents_library_update_running">The library is already being updated</string>
+    <string name="recents_last_update_info">Library last updated: %s</string>
 </resources>

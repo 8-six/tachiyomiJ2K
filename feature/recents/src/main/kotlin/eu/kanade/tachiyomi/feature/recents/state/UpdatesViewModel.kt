@@ -184,6 +184,7 @@ class UpdatesViewModel(
             isCollapsedByDefault = settings.isCollapsedByDefault,
             hasMore = page.updates.size >= page.limit,
             builtAt = clock.now(),
+            lastUpdatedAt = settings.lastUpdatedAt,
         )
     }
 

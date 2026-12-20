@@ -225,17 +225,25 @@ private fun UpdatesList(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {
-        state.sections.forEach { section ->
-            updatesSection(section = section, state = state, style = style, actions = actions)
+        state.sections.forEachIndexed { index, section ->
+            updatesSection(
+                section = section,
+                state = state,
+                style = style,
+                actions = actions,
+                isFirst = index == 0,
+            )
         }
     }
 }
 
+@Suppress("LongParameterList") // The section, the whole state, its style, its actions and its position.
 private fun LazyListScope.updatesSection(
     section: UpdatesSection,
     state: UpdatesUiState,
     style: UpdatesRowStyle,
     actions: UpdatesListActions,
+    isFirst: Boolean,
 ) {
     item(key = "day|${section.day}", contentType = "day") {
         UpdatesDayHeader(
@@ -243,6 +251,8 @@ private fun LazyListScope.updatesSection(
             seriesCount = section.seriesCount,
             now = style.now,
             modifier = Modifier.animateItem(),
+            lastUpdatedAt = state.lastUpdatedAt,
+            isFirst = isFirst,
         )
     }
 

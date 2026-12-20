@@ -248,7 +248,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 - [ ] **Content type filter (manga / novel) in Recents** (parcial): Tachi uses kind chips that show
       only when the feed has novels; no content-type preference in the options sheet
-- [ ] **Updates first-row "last updated" library timestamp** (falta): First-row last-update info
+- [x] **Updates first-row "last updated" library timestamp** (falta): First-row last-update info
       text and source timestamp are absent
 - [x] **Uniform covers toggle in Recents options** (parcial): No Uniform covers row in Recents
       options; Recents rows ignore the preference

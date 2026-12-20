@@ -94,6 +94,11 @@ class UpdatesViewModelTest {
 
             assertFalse(fixture.viewModel.state.value.isUniformCovers)
             assertFalse(fixture.viewModel.state.value.isOutlineOnCovers)
+
+            fixture.preferences.libraryUpdateLastTimestamp().set(NOW - HOUR)
+            advanceUntilIdle()
+
+            assertEquals(NOW - HOUR, fixture.viewModel.state.value.lastUpdatedAt)
         }
 
     @Test

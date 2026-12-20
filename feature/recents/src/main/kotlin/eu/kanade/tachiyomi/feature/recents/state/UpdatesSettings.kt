@@ -13,6 +13,7 @@ internal data class UpdatesSettings(
     val isUpdatedTimeShown: Boolean,
     val isSortedByFetch: Boolean,
     val isCollapsedByDefault: Boolean,
+    val lastUpdatedAt: Long = 0L,
 )
 
 internal fun Preferences.updatesSettings(): Flow<UpdatesSettings> =
@@ -37,4 +38,6 @@ internal fun Preferences.updatesSettings(): Flow<UpdatesSettings> =
         ) { isUniform, isOutlined -> isUniform to isOutlined },
     ) { settings, covers ->
         settings.copy(isUniformCovers = covers.first, isOutlineOnCovers = covers.second)
+    }.combine(libraryUpdateLastTimestamp().changes()) { settings, lastUpdated ->
+        settings.copy(lastUpdatedAt = lastUpdated)
     }

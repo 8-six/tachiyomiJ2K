@@ -1,9 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +43,7 @@ internal fun rememberRevealStage(listState: LazyListState): Int {
     return stage
 }
 
-// The chapter rows, each with the divider that marks the chapters missing before it.
+// The chapter rows and the dividers that mark the chapters missing around them, in J2K's list order.
 internal fun LazyListScope.chapterRows(
     state: EntryUiState,
     actions: EntryActions,
@@ -53,10 +51,14 @@ internal fun LazyListScope.chapterRows(
 ) {
     val isSelecting = state.selection.isActive
 
-    items(chapters, key = { it.path }, contentType = { "chapter" }) { chapter ->
-        Column {
-            if (chapter.missingBefore > 0) MissingChaptersDivider(count = chapter.missingBefore)
+    chapters.forEach { chapter ->
+        if (chapter.missingBefore > 0) {
+            item(key = missingKey(chapter, isAfter = false), contentType = "missing") {
+                MissingChaptersDivider(count = chapter.missingBefore)
+            }
+        }
 
+        item(key = chapter.path, contentType = "chapter") {
             SwipeableChapterRow(chapter = chapter, isEnabled = !isSelecting, onEvent = actions.onChapterEvent) {
                 ChapterItem(
                     chapter = chapter,
@@ -69,8 +71,17 @@ internal fun LazyListScope.chapterRows(
                     onEvent = actions.onChapterEvent,
                 )
             }
+        }
 
-            if (chapter.missingAfter > 0) MissingChaptersDivider(count = chapter.missingAfter)
+        if (chapter.missingAfter > 0) {
+            item(key = missingKey(chapter, isAfter = true), contentType = "missing") {
+                MissingChaptersDivider(count = chapter.missingAfter)
+            }
         }
     }
 }
+
+private fun missingKey(
+    chapter: EntryChapterRow,
+    isAfter: Boolean,
+): String = "missing-${if (isAfter) "after" else "before"}-${chapter.path}"

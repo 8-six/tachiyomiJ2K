@@ -12,7 +12,6 @@ import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.floor
 
 /** The list part of the details screen, built from what is stored and the download states. */
@@ -192,11 +191,16 @@ private fun uploadDateFormat(pattern: String): DateFormat? =
 private fun List<EntryChapterRow>.withMissing(chapters: List<Chapter>): List<EntryChapterRow> {
     val rows =
         mapIndexed { index, row ->
-            val above = chapters.getOrNull(index - 1)?.chapterNumber?.takeIf { number -> number >= 0.0 }
-            val own = chapters[index].chapterNumber?.takeIf { number -> number >= 0.0 }
-            val gap = if (above != null && own != null) abs(floor(above) - floor(own)).toInt() - 1 else 0
+            val above =
+                chapters
+                    .getOrNull(index - 1)
+                    ?.chapterNumber
+                    ?.takeIf { number -> number >= 0.0 }
+                    ?.let(::floor)
+            val own = chapters[index].chapterNumber?.takeIf { number -> number >= 0.0 }?.let(::floor)
+            val range = gapRange(above, own)
 
-            row.copy(missingBefore = gap.coerceAtLeast(0))
+            row.copy(missingBefore = range?.count ?: 0, missingBeforeRange = range)
         }
 
     val first = chapters.firstOrNull()?.chapterNumber?.takeIf { number -> number >= 0.0 }
@@ -207,10 +211,23 @@ private fun List<EntryChapterRow>.withMissing(chapters: List<Chapter>): List<Ent
     // J2K also marks the chapters missing before the oldest one, when the source starts after chapter 1.
     val isDescending = first > last
     val leading = (floor(if (isDescending) last else first).toInt() - 1).coerceAtLeast(0)
+    val range = if (leading > 0) ChapterRange(start = 1, end = leading) else null
 
     return when {
         leading == 0 -> rows
-        isDescending -> rows.dropLast(1) + rows.last().copy(missingAfter = leading)
-        else -> listOf(rows.first().copy(missingBefore = leading)) + rows.drop(1)
+        isDescending -> rows.dropLast(1) + rows.last().copy(missingAfter = leading, missingAfterRange = range)
+        else -> listOf(rows.first().copy(missingBefore = leading, missingBeforeRange = range)) + rows.drop(1)
     }
+}
+
+private fun gapRange(
+    above: Double?,
+    own: Double?,
+): ChapterRange? {
+    if (above == null || own == null) return null
+
+    val start = minOf(a = above, b = own).toInt() + 1
+    val end = maxOf(a = above, b = own).toInt() - 1
+
+    return if (start <= end) ChapterRange(start = start, end = end) else null
 }

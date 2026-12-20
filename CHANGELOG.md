@@ -7,6 +7,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- The chapter list has a draggable scroll bar with a bubble naming the top chapter, volume, season
+  or missing range, and gap dividers say how many chapters are missing as in J2K.
 - The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K does with its missing chapter warnings setting.
 - The chapter list scrolls clear of the floating read button.
 - Chapter rows show the upload date beside the scanlator and a download button at the end, as J2K does.

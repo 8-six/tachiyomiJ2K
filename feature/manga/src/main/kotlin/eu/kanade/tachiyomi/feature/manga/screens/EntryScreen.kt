@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
+import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
@@ -65,6 +66,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
+import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
+import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
 
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
@@ -385,7 +388,7 @@ private val ReadButtonClearance = 96.dp
 // Below this window height (a phone on its side) the read button hides until the list scrolls.
 private const val COMPACT_HEIGHT_DP = 480
 
-@Suppress("LongParameterList") // The list state, the search query and the callbacks are separate inputs.
+@Suppress("LongParameterList", "LongMethod") // The inputs plus the list overlay.
 @Composable
 private fun ChapterList(
     state: EntryUiState,
@@ -397,61 +400,77 @@ private fun ChapterList(
 ) {
     val stage = rememberRevealStage(listState)
     val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
-
-    // The last rows scroll clear of the floating read button.
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
-        contentPadding = PaddingValues(bottom = ReadButtonClearance),
-    ) {
-        item(key = "header", contentType = "header") {
-            EntryHeaderItem(
-                state = state,
-                actions = actions,
-                onCoverClick = onCoverClick,
-                isBodyShown = stage >= REVEAL_ROWS,
-            )
+    val mode = remember(state.chapters) { scrollMode(state.chapters) }
+    val rollingItems = if (stage >= REVEAL_ALL) 2 else 0
+    val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL) 1 else 0
+    val leadingItems = 1 + rollingItems + emptyItems
+    val bubbles =
+        remember(chapters, mode, leadingItems) {
+            EntryScrollLabels(scrollBubbles(chapters, mode, leadingItems))
         }
 
-        // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
-        if (stage >= REVEAL_ALL) {
-            item(key = "suggestions", contentType = "suggestions") {
-                val title = state.title
-
-                // The view model searches once, so the repeats of a recomposition cost nothing.
-                SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
-                EntrySuggestionsRow(
-                    suggestions = suggestions,
-                    onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
-                    onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
-                    onShowAll = actions.onSuggestionsOpen,
+    Box(modifier = Modifier.fillMaxSize()) {
+        // The last rows scroll clear of the floating read button.
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
+            contentPadding = PaddingValues(bottom = ReadButtonClearance),
+        ) {
+            item(key = "header", contentType = "header") {
+                EntryHeaderItem(
+                    state = state,
+                    actions = actions,
+                    onCoverClick = onCoverClick,
+                    isBodyShown = stage >= REVEAL_ROWS,
                 )
             }
-        }
 
-        if (stage >= REVEAL_ALL) {
-            item(key = "relations", contentType = "relations") {
-                EntryRelationsRow(
-                    suggestions = suggestions,
-                    onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
-                )
+            // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
+            if (stage >= REVEAL_ALL) {
+                item(key = "suggestions", contentType = "suggestions") {
+                    val title = state.title
+
+                    // The view model searches once, so the repeats of a recomposition cost nothing.
+                    SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
+                    EntrySuggestionsRow(
+                        suggestions = suggestions,
+                        onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
+                        onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
+                        onShowAll = actions.onSuggestionsOpen,
+                    )
+                }
             }
-        }
 
-        if (state.chapters.isEmpty() && stage >= REVEAL_ALL) {
-            item(key = "empty", contentType = "empty") {
-                Text(
-                    text = stringResource(R.string.entry_no_chapters),
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+            if (stage >= REVEAL_ALL) {
+                item(key = "relations", contentType = "relations") {
+                    EntryRelationsRow(
+                        suggestions = suggestions,
+                        onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
+                    )
+                }
             }
+
+            if (state.chapters.isEmpty() && stage >= REVEAL_ALL) {
+                item(key = "empty", contentType = "empty") {
+                    Text(
+                        text = stringResource(R.string.entry_no_chapters),
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+
+            chapterRows(state = state, actions = actions, chapters = chapters)
+
+            // Room under the last chapter for the read button, which floats over the list's end.
+            item(key = "fab_space", contentType = "space") { Spacer(Modifier.height(ListBottomSpace)) }
         }
 
-        chapterRows(state = state, actions = actions, chapters = chapters)
-
-        // Room under the last chapter for the read button, which floats over the list's end.
-        item(key = "fab_space", contentType = "space") { Spacer(Modifier.height(ListBottomSpace)) }
+        ChapterFastScroller(
+            listState = listState,
+            labels = bubbles,
+            modifier = Modifier.matchParentSize(),
+        )
     }
 }
 

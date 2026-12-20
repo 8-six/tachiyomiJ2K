@@ -118,6 +118,18 @@
         <item quantity="many">%1$d faltando</item>
         <item quantity="other">%1$d faltando</item>
     </plurals>
+    <plurals name="entry_missing_chapters_gap">
+        <item quantity="one">Falta %1$d capítulo</item>
+        <item quantity="many">Faltam %1$d capítulos</item>
+        <item quantity="other">Faltam %1$d capítulos</item>
+    </plurals>
+    <string name="entry_scroll_top">Início</string>
+    <string name="entry_scroll_volume">Volume %1$d</string>
+    <string name="entry_scroll_season">Temporada %1$d</string>
+    <string name="entry_scroll_chapters">Capítulos %1$s</string>
+    <!-- %1$s: os números dos capítulos faltando, como 3 ou 3-4. -->
+    <string name="entry_scroll_missing_range">Capítulos faltando %1$s</string>
+    <string name="entry_scroll_bar">Barra de rolagem da lista de capítulos</string>
     <string name="entry_count_with_missing">%1$s · %2$s</string>
     <string name="entry_genre_search">Pesquisar na fonte</string>
     <string name="entry_genre_search_all">Pesquisar em todas as fontes</string>

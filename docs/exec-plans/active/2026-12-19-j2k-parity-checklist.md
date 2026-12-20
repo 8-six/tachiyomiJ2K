@@ -119,11 +119,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       excluded.
 - [x] **Chapter search by title/scanlator** (falta): Toolbar search filtering chapter title and
       scanlator.
-- [ ] **Scroll bubble with chapter/volume/missing range** (falta): Fast-scroll bubble and range
+- [x] **Scroll bubble with chapter/volume/missing range** (falta): Fast-scroll bubble and range
       labels.
 - [x] **Missing chapters before the oldest chapter** (falta): Leading gap when the oldest chapter
       number is above 1.
-- [ ] **Missing range text and scroll bubble** (falta): `first-last` range label and bubble range.
+- [x] **Missing range text and scroll bubble** (falta): `first-last` range label and bubble range.
 - [x] **Hide/unhide chapter** (falta): Hide and unhide chapter actions.
 - [x] **Direct mark all read/unread toolbar actions** (parcial): No direct toolbar mark-all
       read/unread actions; must select all then use bulk toolbar.

@@ -24,6 +24,10 @@ data class EntryChapterRow(
     val missingBefore: Int = 0,
     /** J2K's gap below the oldest chapter in a descending list, when the source starts after chapter 1. */
     val missingAfter: Int = 0,
+    /** The chapter numbers [missingBefore] counts, for the scroll bubble's range; null when 0. */
+    val missingBeforeRange: ChapterRange? = null,
+    /** The chapter numbers [missingAfter] counts, for the scroll bubble's range; null when 0. */
+    val missingAfterRange: ChapterRange? = null,
     /** A hidden chapter, listed only while "Show hidden chapters" is on. */
     val isHidden: Boolean = false,
 )

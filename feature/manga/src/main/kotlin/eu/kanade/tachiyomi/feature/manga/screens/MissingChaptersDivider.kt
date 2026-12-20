@@ -28,7 +28,7 @@ internal fun MissingChaptersDivider(
     ) {
         HorizontalDivider(modifier = Modifier.weight(1f))
         Text(
-            text = pluralStringResource(R.plurals.entry_missing_chapters, count, count),
+            text = pluralStringResource(R.plurals.entry_missing_chapters_gap, count, count),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.error,
         )

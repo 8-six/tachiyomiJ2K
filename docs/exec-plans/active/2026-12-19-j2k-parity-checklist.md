@@ -259,7 +259,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Marking read triggers remove-after-marked-as-read in Recents/Updates** (parcial):
       Recents/Updates read toggles do not delete the downloaded chapter when the preference is on
       (entry screen does)
-- [ ] **Pull-to-refresh updates the library on Recents/All/History** (parcial): Recents and History
+- [x] **Pull-to-refresh updates the library on Recents/All/History** (parcial): Recents and History
       screens have no pull-to-refresh
 - [ ] **Queue grouping: source headers vs status sections** (parcial): Tachi groups by status
       section and work; J2K source headers are not shown

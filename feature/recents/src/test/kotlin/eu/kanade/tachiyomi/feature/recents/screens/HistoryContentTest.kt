@@ -8,10 +8,12 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
@@ -26,6 +28,7 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
+import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -158,6 +161,33 @@ class HistoryContentTest {
     fun historyLoading() {
         show(HistoryUiState())
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `pulling down updates the library`() {
+        val events = mutableListOf<HistoryEvent>()
+
+        show(state = loaded, onEvent = { event -> events += event })
+        composeRule.onNodeWithTag(HISTORY_LIST_TAG).performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        assertTrue(HistoryEvent.LibraryUpdateRequested in events)
+    }
+
+    @Test
+    fun `the updating snackbar shows once and its Cancel stops the update`() {
+        val events = mutableListOf<HistoryEvent>()
+        val state = loaded.copy(libraryUpdateNotice = UpdatesLibraryNotice.STARTED)
+
+        show(state = state, onEvent = { event -> events += event })
+        composeRule.onNodeWithText("Updating library").assertExists()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(HistoryEvent.LibraryUpdateCancelled, HistoryEvent.LibraryUpdateNoticeShown),
+            events,
+        )
     }
 
     @Test

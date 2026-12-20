@@ -20,4 +20,6 @@ data class RecentsUiState(
     /** When [sections] were built; the rows say how long ago things happened from here. */
     val builtAt: Long = 0L,
     val downloads: RecentsDownloadButtons = RecentsDownloadButtons(),
+    /** Shown once, then cleared with [RecentsEvent.LibraryUpdateNoticeShown]. */
+    val libraryUpdateNotice: UpdatesLibraryNotice? = null,
 )

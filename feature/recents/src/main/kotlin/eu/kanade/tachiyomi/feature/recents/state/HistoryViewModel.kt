@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsHistoryEntry
 import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,11 +32,13 @@ import java.util.logging.Logger
 /** History tab: the reading history grouped as J2K's History view, with its search and type chip. */
 @Inject
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList") // Data, downloads and update job, plus the clock and dispatcher tests replace.
 class HistoryViewModel(
     private val preferences: Preferences,
     private val recents: RecentsRepository,
     private val history: HistoryRepository,
     private val downloads: RecentsDownloads,
+    private val libraryUpdates: LibraryUpdateStarter,
     private val clock: RecentsClock,
     @param:RecentsDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -85,7 +88,10 @@ class HistoryViewModel(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod") // Routes every History, restore and library-update event of one J2K screen.
     fun onEvent(event: HistoryEvent) {
+        if (handleLibraryUpdate(event)) return
+
         when (event) {
             is HistoryEvent.QueryChanged -> {
                 query.value = event.query
@@ -130,8 +136,52 @@ class HistoryViewModel(
             is HistoryEvent.DownloadRequested -> {
                 viewModelScope.launch { downloads.run(event.request) }
             }
+
+            HistoryEvent.LibraryUpdateRequested,
+            HistoryEvent.LibraryUpdateCancelled,
+            HistoryEvent.LibraryUpdateNoticeShown,
+            -> {
+                // Handled before the when above.
+            }
         }
     }
+
+    private fun handleLibraryUpdate(event: HistoryEvent): Boolean =
+        when (event) {
+            HistoryEvent.LibraryUpdateRequested -> {
+                val notice = libraryUpdates.requestLibraryUpdate()
+
+                _state.update { state -> state.copy(libraryUpdateNotice = notice) }
+
+                true
+            }
+
+            HistoryEvent.LibraryUpdateCancelled -> {
+                libraryUpdates.stop()
+
+                true
+            }
+
+            HistoryEvent.LibraryUpdateNoticeShown -> {
+                _state.update { state -> state.copy(libraryUpdateNotice = null) }
+
+                true
+            }
+
+            is HistoryEvent.QueryChanged,
+            is HistoryEvent.KindFilterChanged,
+            is HistoryEvent.GroupingChanged,
+            is HistoryEvent.ExpandToggled,
+            HistoryEvent.LoadMore,
+            HistoryEvent.Resumed,
+            is HistoryEvent.ChapterHistoryRemoved,
+            is HistoryEvent.WorkHistoryRemoved,
+            is HistoryEvent.ChapterHistoryRestored,
+            is HistoryEvent.DownloadRequested,
+            -> {
+                false
+            }
+        }
 
     private fun restore(event: HistoryEvent.ChapterHistoryRestored) {
         val record =

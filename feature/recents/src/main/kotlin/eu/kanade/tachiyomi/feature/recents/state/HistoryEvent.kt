@@ -43,4 +43,11 @@ sealed interface HistoryEvent {
     data class DownloadRequested(
         val request: RecentsDownloadRequest,
     ) : HistoryEvent
+
+    /** J2K's pull to refresh on History: a manual update of the whole library. */
+    data object LibraryUpdateRequested : HistoryEvent
+
+    data object LibraryUpdateCancelled : HistoryEvent
+
+    data object LibraryUpdateNoticeShown : HistoryEvent
 }

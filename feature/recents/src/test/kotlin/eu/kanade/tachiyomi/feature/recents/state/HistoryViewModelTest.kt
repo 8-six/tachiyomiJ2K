@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.core.preferences.GroupType
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -18,6 +19,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -163,6 +165,23 @@ class HistoryViewModelTest {
             assertEquals(listOf(request), fixture.downloads.requests)
         }
 
+    @Test
+    fun `pulling to refresh starts a library update and reports it once`() =
+        withHistory { fixture ->
+            fixture.viewModel.onEvent(HistoryEvent.LibraryUpdateRequested)
+
+            assertEquals(listOf(LibraryUpdateRequest()), fixture.libraryUpdates.started)
+            assertEquals(UpdatesLibraryNotice.STARTED, fixture.viewModel.state.value.libraryUpdateNotice)
+
+            fixture.viewModel.onEvent(HistoryEvent.LibraryUpdateRequested)
+            assertEquals(UpdatesLibraryNotice.ALREADY_RUNNING, fixture.viewModel.state.value.libraryUpdateNotice)
+
+            fixture.viewModel.onEvent(HistoryEvent.LibraryUpdateCancelled)
+            assertEquals(1, fixture.libraryUpdates.stops)
+            fixture.viewModel.onEvent(HistoryEvent.LibraryUpdateNoticeShown)
+            assertNull(fixture.viewModel.state.value.libraryUpdateNotice)
+        }
+
     private fun withHistory(block: suspend TestScope.(Fixture) -> Unit) =
         runTest(main.testDispatcher) {
             JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
@@ -174,12 +193,14 @@ class HistoryViewModelTest {
                         defaults = PreferenceDefaults(isDynamicColorAvailable = false),
                     )
                 val downloads = FakeRecentsDownloads()
+                val libraryUpdates = FakeLibraryUpdateStarter()
                 val viewModel =
                     HistoryViewModel(
                         preferences = preferences,
                         recents = RecentsRepository(database = database, ioDispatcher = dispatcher),
                         history = HistoryRepository(database = database, ioDispatcher = dispatcher),
                         downloads = downloads,
+                        libraryUpdates = libraryUpdates,
                         clock = FixedClock,
                         defaultDispatcher = dispatcher,
                     )
@@ -190,6 +211,7 @@ class HistoryViewModelTest {
                         preferences = preferences,
                         viewModel = viewModel,
                         downloads = downloads,
+                        libraryUpdates = libraryUpdates,
                     ),
                 )
             }
@@ -200,6 +222,7 @@ class HistoryViewModelTest {
         val preferences: Preferences,
         val viewModel: HistoryViewModel,
         val downloads: FakeRecentsDownloads,
+        val libraryUpdates: FakeLibraryUpdateStarter,
     ) {
         fun titles(): List<String> =
             viewModel.state.value.items

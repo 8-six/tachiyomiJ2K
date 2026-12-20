@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -54,6 +56,8 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsWorkDownloads
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.downloadChapter
 import eu.kanade.tachiyomi.feature.recents.state.forWork
+
+const val RECENTS_LIST_TAG = "recents_list"
 
 /** The Recents tab; [isGrouped] picks J2K's grouped view or its flat "All" list. */
 @Suppress("LongParameterList") // Both ViewModels, the mode and the ways out of the screen.
@@ -102,7 +106,7 @@ fun RecentsScreen(
     }
 }
 
-@Suppress("LongParameterList") // The state, its events, the ways out and the top bar buttons.
+@Suppress("LongParameterList", "LongMethod") // The state, its events, the ways out and the top bar buttons.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecentsContent(
@@ -121,6 +125,13 @@ fun RecentsContent(
 
     var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
     val snackbar = remember { SnackbarHostState() }
+
+    LibraryUpdateNoticeEffect(
+        notice = state.libraryUpdateNotice,
+        host = snackbar,
+        onCancel = { onEvent(RecentsEvent.LibraryUpdateCancelled) },
+        onDismiss = { onEvent(RecentsEvent.LibraryUpdateNoticeShown) },
+    )
     val historyEvents = remember(onEvent) { { event: HistoryEvent -> onEvent(RecentsEvent.HistoryChanged(event)) } }
     val actions =
         rememberRecentsListActions(
@@ -155,11 +166,18 @@ fun RecentsContent(
                 )
             }
 
-            RecentsBody(
-                state = state,
-                actions = actions,
+            // The update runs in the background and reports in its notification, so the indicator does not stay.
+            PullToRefreshBox(
+                isRefreshing = false,
+                onRefresh = { onEvent(RecentsEvent.LibraryUpdateRequested) },
                 modifier = Modifier.weight(1f),
-            )
+            ) {
+                RecentsBody(
+                    state = state,
+                    actions = actions,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 
@@ -279,7 +297,7 @@ private fun RecentsList(
 
     LazyColumn(
         state = listState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().testTag(RECENTS_LIST_TAG),
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {
         state.sections.forEach { section ->

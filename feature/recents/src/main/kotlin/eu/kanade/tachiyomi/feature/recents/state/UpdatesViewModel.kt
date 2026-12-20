@@ -8,7 +8,6 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsUpdate
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.Preferences
-import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
@@ -142,12 +141,7 @@ class UpdatesViewModel(
             }
 
             UpdatesEvent.LibraryUpdateRequested -> {
-                val notice =
-                    if (libraryUpdates.start(LibraryUpdateRequest())) {
-                        UpdatesLibraryNotice.STARTED
-                    } else {
-                        UpdatesLibraryNotice.ALREADY_RUNNING
-                    }
+                val notice = libraryUpdates.requestLibraryUpdate()
 
                 _state.update { state -> state.copy(libraryUpdateNotice = notice) }
             }

@@ -28,4 +28,11 @@ sealed interface RecentsEvent {
     data class UpdatesChanged(
         val event: UpdatesEvent,
     ) : RecentsEvent
+
+    /** J2K's pull to refresh on the Recents and All views: a manual update of the whole library. */
+    data object LibraryUpdateRequested : RecentsEvent
+
+    data object LibraryUpdateCancelled : RecentsEvent
+
+    data object LibraryUpdateNoticeShown : RecentsEvent
 }

@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.core.data.recents.RecentsRepository
 import eu.kanade.tachiyomi.core.data.recents.RecentsUpdate
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateStarter
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import eu.kanade.tachiyomi.feature.recents.RecentsDefaultDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -41,6 +42,7 @@ class RecentsViewModel(
     private val history: HistoryRepository,
     private val library: LibraryRepository,
     private val downloads: RecentsDownloads,
+    private val libraryUpdates: LibraryUpdateStarter,
     private val clock: RecentsClock,
     @param:RecentsDefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
@@ -104,13 +106,47 @@ class RecentsViewModel(
 
     fun onEvent(event: RecentsEvent) {
         when (event) {
-            is RecentsEvent.ModeSet -> groupedMode.value = event.isGrouped
-            is RecentsEvent.QueryChanged -> query.value = event.query
-            is RecentsEvent.KindFilterChanged -> preferences.recentsContentType().set(event.filter.preferenceValue)
-            RecentsEvent.LoadMore -> if (_state.value.hasMore) limit.update { it + PAGE_SIZE }
-            RecentsEvent.Resumed -> resumes.update { it + 1 }
-            is RecentsEvent.HistoryChanged -> onHistoryChanged(event.event)
-            is RecentsEvent.UpdatesChanged -> onUpdatesChanged(event.event)
+            is RecentsEvent.ModeSet -> {
+                groupedMode.value = event.isGrouped
+            }
+
+            is RecentsEvent.QueryChanged -> {
+                query.value = event.query
+            }
+
+            is RecentsEvent.KindFilterChanged -> {
+                preferences.recentsContentType().set(event.filter.preferenceValue)
+            }
+
+            RecentsEvent.LoadMore -> {
+                if (_state.value.hasMore) limit.update { it + PAGE_SIZE }
+            }
+
+            RecentsEvent.Resumed -> {
+                resumes.update { it + 1 }
+            }
+
+            is RecentsEvent.HistoryChanged -> {
+                onHistoryChanged(event.event)
+            }
+
+            is RecentsEvent.UpdatesChanged -> {
+                onUpdatesChanged(event.event)
+            }
+
+            RecentsEvent.LibraryUpdateRequested -> {
+                val notice = libraryUpdates.requestLibraryUpdate()
+
+                _state.update { state -> state.copy(libraryUpdateNotice = notice) }
+            }
+
+            RecentsEvent.LibraryUpdateCancelled -> {
+                libraryUpdates.stop()
+            }
+
+            RecentsEvent.LibraryUpdateNoticeShown -> {
+                _state.update { state -> state.copy(libraryUpdateNotice = null) }
+            }
         }
     }
 
@@ -140,6 +176,9 @@ class RecentsViewModel(
                 is HistoryEvent.ExpandToggled,
                 HistoryEvent.LoadMore,
                 HistoryEvent.Resumed,
+                HistoryEvent.LibraryUpdateRequested,
+                HistoryEvent.LibraryUpdateCancelled,
+                HistoryEvent.LibraryUpdateNoticeShown,
                 -> {
                     null
                 }

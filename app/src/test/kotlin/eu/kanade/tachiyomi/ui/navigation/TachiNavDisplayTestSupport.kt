@@ -485,6 +485,7 @@ private fun emptyRecentsViewModel(): RecentsViewModel {
         history = HistoryRepository(database, dispatcher),
         library = LibraryRepository(database, dispatcher),
         downloads = UnusedRecentsDownloads,
+        libraryUpdates = UnusedLibraryUpdateStarter,
         clock = SystemRecentsClock(),
         defaultDispatcher = dispatcher,
     ).apply { addCloseable(driver) }

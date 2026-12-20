@@ -6,10 +6,12 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
@@ -31,6 +33,7 @@ import eu.kanade.tachiyomi.feature.recents.state.RecentsUiState
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesChapter
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesItem
+import eu.kanade.tachiyomi.feature.recents.state.UpdatesLibraryNotice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -159,6 +162,33 @@ class RecentsContentTest {
     fun recentsEmpty() {
         show(RecentsUiState(isLoading = false))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun `pulling down updates the library`() {
+        val events = mutableListOf<RecentsEvent>()
+
+        show(state = grouped, onEvent = { event -> events += event })
+        composeRule.onNodeWithTag(RECENTS_LIST_TAG).performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        assertTrue(RecentsEvent.LibraryUpdateRequested in events)
+    }
+
+    @Test
+    fun `the updating snackbar shows once and its Cancel stops the update`() {
+        val events = mutableListOf<RecentsEvent>()
+        val state = grouped.copy(libraryUpdateNotice = UpdatesLibraryNotice.STARTED)
+
+        show(state = state, onEvent = { event -> events += event })
+        composeRule.onNodeWithText("Updating library").assertExists()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(RecentsEvent.LibraryUpdateCancelled, RecentsEvent.LibraryUpdateNoticeShown),
+            events,
+        )
     }
 
     @Test

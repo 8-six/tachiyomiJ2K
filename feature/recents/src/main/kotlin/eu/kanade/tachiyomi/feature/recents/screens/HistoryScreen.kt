@@ -12,6 +12,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -43,6 +45,8 @@ import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.forWork
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
+
+const val HISTORY_LIST_TAG = "history_list"
 
 @Suppress("LongParameterList") // Both ViewModels, the ways out of the screen and the app's overflow.
 @Composable
@@ -85,7 +89,7 @@ fun HistoryScreen(
     }
 }
 
-@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
+@Suppress("LongParameterList", "LongMethod") // The state, its events, the two ways out and the options button.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryContent(
@@ -104,6 +108,13 @@ fun HistoryContent(
 
     var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
     val snackbar = remember { SnackbarHostState() }
+
+    LibraryUpdateNoticeEffect(
+        notice = state.libraryUpdateNotice,
+        host = snackbar,
+        onCancel = { onEvent(HistoryEvent.LibraryUpdateCancelled) },
+        onDismiss = { onEvent(HistoryEvent.LibraryUpdateNoticeShown) },
+    )
     val swipe = rememberHistorySwipeRemoval(host = snackbar, onEvent = onEvent)
 
     Scaffold(
@@ -130,18 +141,25 @@ fun HistoryContent(
                 )
             }
 
-            HistoryBody(
-                state = state,
-                actions =
-                    HistoryListActions(
-                        onEvent = onEvent,
-                        onWorkClick = onWorkClick,
-                        onChapterClick = onChapterClick,
-                        onResetClick = { target -> resetTarget = target },
-                        onSwipe = swipe,
-                    ),
+            // The update runs in the background and reports in its notification, so the indicator does not stay.
+            PullToRefreshBox(
+                isRefreshing = false,
+                onRefresh = { onEvent(HistoryEvent.LibraryUpdateRequested) },
                 modifier = Modifier.weight(1f),
-            )
+            ) {
+                HistoryBody(
+                    state = state,
+                    actions =
+                        HistoryListActions(
+                            onEvent = onEvent,
+                            onWorkClick = onWorkClick,
+                            onChapterClick = onChapterClick,
+                            onResetClick = { target -> resetTarget = target },
+                            onSwipe = swipe,
+                        ),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     }
 
@@ -220,7 +238,7 @@ private fun HistoryList(
 
     LazyColumn(
         state = listState,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().testTag(HISTORY_LIST_TAG),
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {
         items(items = state.items, key = { item -> item.key }) { item ->

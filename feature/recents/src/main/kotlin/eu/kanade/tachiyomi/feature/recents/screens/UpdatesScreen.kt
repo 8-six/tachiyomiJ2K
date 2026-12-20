@@ -91,7 +91,7 @@ fun UpdatesScreen(
     }
 }
 
-@Suppress("LongParameterList") // The state, its events, the two ways out and the options button.
+@Suppress("LongParameterList", "LongMethod") // The state, its events, the two ways out and the options button.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatesContent(
@@ -111,7 +111,12 @@ fun UpdatesContent(
     val snackbar = remember { SnackbarHostState() }
     val swipe = rememberUpdatesReadToggle(host = snackbar, onEvent = onEvent)
 
-    UpdatesLibraryNoticeEffect(notice = state.libraryUpdateNotice, host = snackbar, onEvent = onEvent)
+    LibraryUpdateNoticeEffect(
+        notice = state.libraryUpdateNotice,
+        host = snackbar,
+        onCancel = { onEvent(UpdatesEvent.LibraryUpdateCancelled) },
+        onDismiss = { onEvent(UpdatesEvent.LibraryUpdateNoticeShown) },
+    )
 
     Scaffold(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),

@@ -1,0 +1,38 @@
+package eu.kanade.tachiyomi.feature.recents.state
+
+import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.preferences.Preferences
+import kotlinx.coroutines.flow.first
+
+/**
+ * J2K's "Remove after marked as read": a downloaded chapter marked read goes, except a bookmarked one
+ * while "Remove bookmarked chapters" is off.
+ */
+internal suspend fun RecentsDownloads.removeDownloadAfterMarkedRead(
+    library: LibraryRepository,
+    preferences: Preferences,
+    key: WorkKey,
+    chapterPath: String,
+) {
+    val chapter =
+        library
+            .getWork(key)
+            ?.chapters
+            .orEmpty()
+            .firstOrNull { stored -> stored.path == chapterPath }
+
+    val isRemoveNeeded =
+        chapter != null &&
+            preferences.removeAfterMarkedAsRead().get() &&
+            (!chapter.isBookmarked || preferences.removeBookmarkedChapters().get())
+
+    if (isRemoveNeeded) {
+        val requested = RecentsDownloadChapter(work = key, chapterPath = chapterPath)
+        val state = states(setOf(requested)).first()[requested]
+
+        if (state?.status == RecentsDownloadStatus.DOWNLOADED) {
+            run(RecentsDownloadRequest(chapter = requested, action = RecentsDownloadAction.DELETE))
+        }
+    }
+}

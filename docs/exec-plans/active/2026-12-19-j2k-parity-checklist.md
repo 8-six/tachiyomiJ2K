@@ -256,7 +256,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       options; Recents covers do not apply outline
 - [x] **Long-press on a Recents row opens the reset dialog** (parcial): Reset is reachable via the
       reset button/swipe, not by long-press
-- [ ] **Marking read triggers remove-after-marked-as-read in Recents/Updates** (parcial):
+- [x] **Marking read triggers remove-after-marked-as-read in Recents/Updates** (parcial):
       Recents/Updates read toggles do not delete the downloaded chapter when the preference is on
       (entry screen does)
 - [ ] **Pull-to-refresh updates the library on Recents/All/History** (parcial): Recents and History
@@ -271,7 +271,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       in the queue model) is absent
 - [ ] **Separate error / size-warning notifications** (parcial): No mass-download size warning;
       single error notification only; separate warning/error IDs absent
-- [ ] **Remove when marked as read** (parcial): Setting works on the entry screen, not on
+- [x] **Remove when marked as read** (parcial): Setting works on the entry screen, not on
       Recents/Updates read toggles
 - [ ] **Per-page automatic retry with backoff** (falta): No automatic retry/backoff per page; failed
       task waits for explicit Retry

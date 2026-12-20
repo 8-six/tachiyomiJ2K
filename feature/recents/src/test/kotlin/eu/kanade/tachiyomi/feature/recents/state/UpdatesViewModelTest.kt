@@ -120,6 +120,56 @@ class UpdatesViewModelTest {
         }
 
     @Test
+    fun `marking a downloaded chapter read removes it when the preference is on`() =
+        withUpdates { fixture ->
+            val chapter = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")
+
+            fixture.work(path = "/blue", title = "Blue Period")
+            fixture.chapters(path = "/blue", ChapterRecord(path = "/b1", title = "Chapter 1", dateFetch = NOW - HOUR))
+            fixture.downloads.queue.value = mapOf(chapter to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED))
+            fixture.preferences.removeAfterMarkedAsRead().set(true)
+            advanceUntilIdle()
+
+            fixture.viewModel.onEvent(UpdatesEvent.ReadChanged(work = BLUE_KEY, chapterPath = "/b1", isRead = true))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE)),
+                fixture.downloads.requests,
+            )
+        }
+
+    @Test
+    fun `a bookmarked downloaded chapter stays unless removing bookmarked is on`() =
+        withUpdates { fixture ->
+            val chapter = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")
+
+            fixture.work(path = "/blue", title = "Blue Period")
+            fixture.chapters(
+                path = "/blue",
+                ChapterRecord(path = "/b1", title = "Chapter 1", dateFetch = NOW - HOUR, isBookmarked = true),
+            )
+            fixture.downloads.queue.value = mapOf(chapter to RecentsChapterDownload(RecentsDownloadStatus.DOWNLOADED))
+            fixture.preferences.removeAfterMarkedAsRead().set(true)
+            advanceUntilIdle()
+
+            fixture.viewModel.onEvent(UpdatesEvent.ReadChanged(work = BLUE_KEY, chapterPath = "/b1", isRead = true))
+            advanceUntilIdle()
+
+            assertTrue(fixture.downloads.requests.isEmpty())
+
+            fixture.viewModel.onEvent(UpdatesEvent.ReadChanged(work = BLUE_KEY, chapterPath = "/b1", isRead = false))
+            fixture.preferences.removeBookmarkedChapters().set(true)
+            fixture.viewModel.onEvent(UpdatesEvent.ReadChanged(work = BLUE_KEY, chapterPath = "/b1", isRead = true))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(RecentsDownloadRequest(chapter = chapter, action = RecentsDownloadAction.DELETE)),
+                fixture.downloads.requests,
+            )
+        }
+
+    @Test
     fun `the download buttons follow the queue and the show option`() =
         withUpdates { fixture ->
             val first = RecentsDownloadChapter(work = BLUE_KEY, chapterPath = "/b1")

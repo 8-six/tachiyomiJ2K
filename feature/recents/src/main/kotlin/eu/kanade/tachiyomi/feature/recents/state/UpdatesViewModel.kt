@@ -92,6 +92,21 @@ class UpdatesViewModel(
         }
     }
 
+    private fun markRead(event: UpdatesEvent.ReadChanged) {
+        viewModelScope.launch {
+            library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead)
+
+            if (event.isRead) {
+                downloads.removeDownloadAfterMarkedRead(
+                    library = library,
+                    preferences = preferences,
+                    key = event.work,
+                    chapterPath = event.chapterPath,
+                )
+            }
+        }
+    }
+
     fun onEvent(event: UpdatesEvent) {
         when (event) {
             is UpdatesEvent.QueryChanged -> {
@@ -119,9 +134,7 @@ class UpdatesViewModel(
             }
 
             is UpdatesEvent.ReadChanged -> {
-                viewModelScope.launch {
-                    library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead)
-                }
+                markRead(event)
             }
 
             is UpdatesEvent.DownloadRequested -> {

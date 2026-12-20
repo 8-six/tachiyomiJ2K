@@ -153,7 +153,18 @@ class RecentsViewModel(
         val change: (suspend () -> Unit)? =
             when (event) {
                 is UpdatesEvent.ReadChanged -> {
-                    { library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead) }
+                    {
+                        library.setChapterRead(key = event.work, chapterPath = event.chapterPath, read = event.isRead)
+
+                        if (event.isRead) {
+                            downloads.removeDownloadAfterMarkedRead(
+                                library = library,
+                                preferences = preferences,
+                                key = event.work,
+                                chapterPath = event.chapterPath,
+                            )
+                        }
+                    }
                 }
 
                 is UpdatesEvent.DownloadRequested -> {

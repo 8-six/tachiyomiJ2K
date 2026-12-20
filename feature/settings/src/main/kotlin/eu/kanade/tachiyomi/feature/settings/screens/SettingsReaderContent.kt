@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsReaderOptionSpec
 import eu.kanade.tachiyomi.feature.settings.components.SettingsReaderOptions
@@ -229,6 +230,7 @@ private fun GeneralSection(
         onEvent = onEvent,
         marks = marks,
     )
+    SettingsInfoText(textRes = R.string.certain_buttons_can_be_found)
 }
 
 @Composable
@@ -354,6 +356,12 @@ private fun ReadingSection(
     ReaderSwitchRow(toggle = SettingsReaderToggle.SKIP_READ, reader = reader, onEvent = onEvent, marks = marks)
     ReaderSwitchRow(toggle = SettingsReaderToggle.SKIP_FILTERED, reader = reader, onEvent = onEvent, marks = marks)
     ReaderSwitchRow(toggle = SettingsReaderToggle.SKIP_DUPE, reader = reader, onEvent = onEvent, marks = marks)
+    ReaderSwitchRow(
+        toggle = SettingsReaderToggle.ALWAYS_SHOW_CHAPTER_TRANSITION,
+        reader = reader,
+        onEvent = onEvent,
+        marks = marks,
+    )
 }
 
 @Composable

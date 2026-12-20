@@ -23,6 +23,7 @@ internal class SettingsReaderBindings(
                 SettingsReaderToggle.SKIP_READ to skipRead(),
                 SettingsReaderToggle.SKIP_FILTERED to skipFiltered(),
                 SettingsReaderToggle.SKIP_DUPE to skipDupe(),
+                SettingsReaderToggle.ALWAYS_SHOW_CHAPTER_TRANSITION to alwaysShowChapterTransition(),
                 SettingsReaderToggle.PAGER_CROP_BORDERS to cropBorders(),
                 SettingsReaderToggle.LANDSCAPE_ZOOM to landscapeZoom(),
                 SettingsReaderToggle.NAVIGATE_TO_PAN to navigateToPan(),

@@ -553,6 +553,7 @@
     <string name="worker_copy">Copy worker info</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="display_buttons_bottom_reader">Buttons at bottom of reader</string>
+    <string name="certain_buttons_can_be_found">Certain buttons can be found in other places if disabled here</string>
     <string name="reading_mode">Reading mode</string>
     <string name="rotation">Rotation</string>
     <string name="open_in_webview">Open in WebView</string>

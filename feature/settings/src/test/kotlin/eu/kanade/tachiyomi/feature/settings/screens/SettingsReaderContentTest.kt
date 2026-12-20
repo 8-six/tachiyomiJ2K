@@ -143,6 +143,31 @@ class SettingsReaderContentTest {
     }
 
     @Test
+    fun `chapter transition sends its switch`() {
+        show(SettingsReaderState())
+
+        composeRule.onNodeWithText("Always show chapter transition").performScrollTo().performClick()
+
+        assertEquals(
+            SettingsEvent.ReaderToggleChanged(
+                SettingsReaderToggle.ALWAYS_SHOW_CHAPTER_TRANSITION,
+                isEnabled = false,
+            ),
+            events.last(),
+        )
+    }
+
+    @Test
+    fun `the bottom buttons row says some buttons move elsewhere`() {
+        show(SettingsReaderState())
+
+        composeRule
+            .onNodeWithText("Certain buttons can be found in other places if disabled here")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `save pages separately sends its switch`() {
         show(SettingsReaderState())
 

@@ -92,6 +92,27 @@ class SettingsReaderViewModelTest {
     }
 
     @Test
+    fun `chapter transition writes j2k's key and search finds its row`() {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(
+            SettingsEvent.ReaderToggleChanged(SettingsReaderToggle.ALWAYS_SHOW_CHAPTER_TRANSITION, isEnabled = false),
+        )
+
+        assertFalse(preferences.alwaysShowChapterTransition().get())
+        assertEquals(
+            setOf(PreferenceKeys.ALWAYS_SHOW_CHAPTER_TRANSITION),
+            viewModel.state.value.modifiedKeys,
+        )
+
+        val resources = RuntimeEnvironment.getApplication().resources
+        val hit = settingsSearchIndex(resources).search("chapter transition").first()
+
+        assertEquals(SettingsReaderItems.chapterTransition.key, hit.key)
+        assertEquals("Reader > Manga > Reading", hit.breadcrumb)
+    }
+
+    @Test
     fun `the enum rows store the enum the reader reads`() {
         val viewModel = viewModel()
 

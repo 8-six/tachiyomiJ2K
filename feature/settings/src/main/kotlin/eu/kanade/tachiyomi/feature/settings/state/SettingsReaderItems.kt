@@ -228,6 +228,7 @@ object SettingsReaderItems {
             skipRead,
             skipFiltered,
             skipDupe,
+            chapterTransition,
             pagerTapZones,
             pagerInvertTaps,
             scaleType,

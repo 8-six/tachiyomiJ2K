@@ -552,6 +552,7 @@
     <string name="worker_copy">Copiar as informações das tarefas</string>
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
     <string name="display_buttons_bottom_reader">Botões embaixo do leitor</string>
+    <string name="certain_buttons_can_be_found">Certos botões podem estar em outros lugares se desativados aqui</string>
     <string name="reading_mode">Modo de leitura</string>
     <string name="rotation">Orientação</string>
     <string name="open_in_webview">Abrir no WebView</string>

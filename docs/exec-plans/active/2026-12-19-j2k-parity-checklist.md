@@ -294,8 +294,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       (tech-debt #24)
 - [ ] **Webhook enable** (falta): no settings row
 - [ ] **Webhook URL** (falta): no settings row
-- [ ] **Bottom reader buttons info text** (falta): info preference
-- [ ] **Reading: always show chapter transition** (falta): no screen row, not searchable
+- [x] **Bottom reader buttons info text** (falta): info preference
+- [x] **Reading: always show chapter transition** (falta): no screen row, not searchable
 - [ ] **Custom background color picker** (falta): no row
 - [ ] **Custom text color picker** (falta): no row
 - [ ] **Import font** (falta): no row

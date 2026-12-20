@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,12 +42,18 @@ internal fun HistoryRow(
     modifier: Modifier = Modifier,
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
+    val clicks =
+        Modifier.combinedClickable(
+            onClick = { onAction(HistoryRowAction.OpenChapter(item.chapter.path)) },
+            onLongClick = { onAction(HistoryRowAction.Reset) },
+        )
+
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable { onAction(HistoryRowAction.OpenChapter(item.chapter.path)) }
+                    .then(clicks)
                     .padding(start = RecentsRowHorizontal, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.Top,
         ) {
@@ -198,13 +205,20 @@ private fun HistoryExtraChapter(
     onAction: (HistoryRowAction) -> Unit,
 ) {
     val download = downloads.button(chapterPath = chapter.path, isRead = chapter.isRead)
+    val clicks =
+        Modifier.combinedClickable(
+            onClick = { onAction(HistoryRowAction.OpenChapter(chapter.path)) },
+            onLongClick = {
+                onAction(HistoryRowAction.ResetChapter(chapterPath = chapter.path, chapterTitle = chapter.title))
+            },
+        )
 
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clickable { onAction(HistoryRowAction.OpenChapter(chapter.path)) }
+                .then(clicks)
                 .padding(start = startPadding, end = if (download == null) RecentsRowHorizontal else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

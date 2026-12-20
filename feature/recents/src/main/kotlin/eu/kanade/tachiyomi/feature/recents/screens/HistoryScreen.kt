@@ -38,12 +38,10 @@ import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
-import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.forWork
-import eu.kanade.tachiyomi.feature.recents.state.historyChapter
 import eu.kanade.tachiyomi.feature.recents.state.isExpanded
 
 @Suppress("LongParameterList") // Both ViewModels, the ways out of the screen and the app's overflow.
@@ -104,7 +102,7 @@ fun HistoryContent(
     val searchField =
         rememberRecentsSearchField(initialQuery = state.query) { query -> onEvent(HistoryEvent.QueryChanged(query)) }
 
-    var resetTarget by remember { mutableStateOf<HistoryItem?>(null) }
+    var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val swipe = rememberHistorySwipeRemoval(host = snackbar, onEvent = onEvent)
 
@@ -139,7 +137,7 @@ fun HistoryContent(
                         onEvent = onEvent,
                         onWorkClick = onWorkClick,
                         onChapterClick = onChapterClick,
-                        onRemoveClick = { item -> resetTarget = item },
+                        onResetClick = { target -> resetTarget = target },
                         onSwipe = swipe,
                     ),
                 modifier = Modifier.weight(1f),
@@ -147,15 +145,15 @@ fun HistoryContent(
         }
     }
 
-    resetTarget?.let { item ->
+    resetTarget?.let { target ->
         HistoryResetDialog(
-            chapterTitle = item.historyChapter.title,
+            chapterTitle = target.chapterTitle,
             onConfirm = { isWholeSeries ->
                 onEvent(
                     if (isWholeSeries) {
-                        HistoryEvent.WorkHistoryRemoved(item.work.key)
+                        HistoryEvent.WorkHistoryRemoved(target.work)
                     } else {
-                        HistoryEvent.ChapterHistoryRemoved(work = item.work.key, chapterPath = item.historyChapter.path)
+                        HistoryEvent.ChapterHistoryRemoved(work = target.work, chapterPath = target.chapterPath)
                     },
                 )
                 resetTarget = null

@@ -12,6 +12,6 @@ internal data class HistoryListActions(
     val onEvent: (HistoryEvent) -> Unit,
     val onWorkClick: (WorkKey) -> Unit,
     val onChapterClick: (RecentsWork, String) -> Unit,
-    val onRemoveClick: (HistoryItem) -> Unit,
+    val onResetClick: (HistoryResetTarget) -> Unit,
     val onSwipe: (HistoryItem) -> Unit,
 )

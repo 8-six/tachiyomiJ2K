@@ -254,7 +254,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       options; Recents rows ignore the preference
 - [x] **Outline on covers toggle in Recents options** (parcial): No Outline on covers row in Recents
       options; Recents covers do not apply outline
-- [ ] **Long-press on a Recents row opens the reset dialog** (parcial): Reset is reachable via the
+- [x] **Long-press on a Recents row opens the reset dialog** (parcial): Reset is reachable via the
       reset button/swipe, not by long-press
 - [ ] **Marking read triggers remove-after-marked-as-read in Recents/Updates** (parcial):
       Recents/Updates read toggles do not delete the downloaded chapter when the preference is on

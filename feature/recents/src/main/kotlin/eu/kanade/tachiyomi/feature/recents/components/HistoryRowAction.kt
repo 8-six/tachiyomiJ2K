@@ -11,6 +11,13 @@ internal sealed interface HistoryRowAction {
 
     data object Remove : HistoryRowAction
 
+    data object Reset : HistoryRowAction
+
+    data class ResetChapter(
+        val chapterPath: String,
+        val chapterTitle: String,
+    ) : HistoryRowAction
+
     data object ToggleExpanded : HistoryRowAction
 
     data class Download(

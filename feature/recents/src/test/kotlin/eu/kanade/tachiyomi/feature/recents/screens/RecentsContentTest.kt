@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -221,6 +222,24 @@ class RecentsContentTest {
                 UpdatesEvent.ReadChanged(work = frieren.key, chapterPath = "/f41", isRead = true),
             ),
             events[2],
+        )
+    }
+
+    @Test
+    fun `a long press on a reading row opens the reset dialog`() {
+        val events = mutableListOf<RecentsEvent>()
+
+        show(state = grouped, onEvent = { events += it })
+
+        composeRule.onNodeWithText("Chapter 15").performTouchInput { longClick() }
+        composeRule.onNodeWithText("This will remove the read date of \"Chapter 14\". Are you sure?").assertExists()
+        composeRule.onNodeWithText("Reset").performClick()
+
+        assertEquals(
+            listOf<RecentsEvent>(
+                RecentsEvent.HistoryChanged(HistoryEvent.ChapterHistoryRemoved(work = blue.key, chapterPath = "/b14")),
+            ),
+            events,
         )
     }
 

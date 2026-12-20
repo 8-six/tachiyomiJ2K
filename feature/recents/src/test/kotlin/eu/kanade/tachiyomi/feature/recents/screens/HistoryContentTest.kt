@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -195,6 +196,32 @@ class HistoryContentTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun `a long press opens the reset dialog for the read chapter`() {
+        val events = mutableListOf<HistoryEvent>()
+
+        show(state = loaded, onEvent = { event -> events += event })
+
+        composeRule.onNodeWithText("Chapter 13: Paint").performTouchInput { longClick() }
+        composeRule.onNodeWithText("This will remove the read date of \"Chapter 12\". Are you sure?").assertExists()
+        composeRule.onNodeWithText("Reset").performClick()
+
+        assertEquals(listOf(HistoryEvent.ChapterHistoryRemoved(work = blue.key, chapterPath = "/b12")), events)
+    }
+
+    @Test
+    fun `a long press on a folded chapter resets that chapter`() {
+        val events = mutableListOf<HistoryEvent>()
+
+        show(state = loaded.copy(toggledKeys = setOf("1|/b12")), onEvent = { event -> events += event })
+
+        composeRule.onNodeWithText("Chapter 11").performTouchInput { longClick() }
+        composeRule.onNodeWithText("This will remove the read date of \"Chapter 11\". Are you sure?").assertExists()
+        composeRule.onNodeWithText("Reset").performClick()
+
+        assertEquals(listOf(HistoryEvent.ChapterHistoryRemoved(work = blue.key, chapterPath = "/b11")), events)
     }
 
     @Test

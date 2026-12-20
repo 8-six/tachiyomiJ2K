@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.combine
 internal data class RecentsSettings(
     val kindFilter: RecentsKindFilter,
     val isTitleFirst: Boolean,
+    val isUniformCovers: Boolean,
     val isRemoveButtonShown: Boolean,
     val isReadShown: Boolean,
 )
@@ -18,10 +19,12 @@ internal fun Preferences.recentsSettings(): Flow<RecentsSettings> =
         flow2 = showTitleFirstInRecents().changes(),
         flow3 = showRecentsRemHistory().changes(),
         flow4 = showReadInAllRecents().changes(),
-    ) { kind, titleFirst, showRemove, showRead ->
+        flow5 = uniformGrid().changes(),
+    ) { kind, titleFirst, showRemove, showRead, isUniform ->
         RecentsSettings(
             kindFilter = RecentsKindFilter.fromPreference(kind),
             isTitleFirst = titleFirst,
+            isUniformCovers = isUniform,
             isRemoveButtonShown = showRemove,
             isReadShown = showRead,
         )

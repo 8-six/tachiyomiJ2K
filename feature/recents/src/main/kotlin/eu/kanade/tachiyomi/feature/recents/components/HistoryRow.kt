@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
-import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.HistoryChapter
 import eu.kanade.tachiyomi.feature.recents.state.HistoryItem
@@ -52,14 +50,11 @@ internal fun HistoryRow(
                     .padding(start = RecentsRowHorizontal, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            CoverImage(
+            RecentsRowCover(
                 model = item.work.coverUrl,
                 contentDescription = item.work.title,
-                shape = MaterialTheme.shapes.small,
-                modifier =
-                    Modifier
-                        .size(width = RecentsCoverWidth, height = RecentsCoverHeight)
-                        .clickable { onAction(HistoryRowAction.OpenWork) },
+                isUniform = style.isUniformCovers,
+                modifier = Modifier.clickable { onAction(HistoryRowAction.OpenWork) },
             )
             HistoryRowText(
                 item = item,

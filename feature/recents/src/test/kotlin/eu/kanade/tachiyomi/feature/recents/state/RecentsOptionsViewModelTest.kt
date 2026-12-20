@@ -29,15 +29,18 @@ class RecentsOptionsViewModelTest {
     fun `the options follow the J2K preferences and write them back`() =
         withOptions { preferences, _, viewModel ->
             preferences.sortFetchedTime().set(true)
+            preferences.uniformGrid().set(false)
             advanceUntilIdle()
 
             assertTrue(viewModel.options.value.isSortedByFetch)
+            assertFalse(viewModel.options.value.isUniformCovers)
 
             viewModel.onEvent(RecentsOptionsEvent.TitleFirst(isFirst = true))
             viewModel.onEvent(RecentsOptionsEvent.HistoryGrouping(GroupType.Never))
             viewModel.onEvent(RecentsOptionsEvent.UpdatesCollapsed(isCollapsed = true))
             viewModel.onEvent(RecentsOptionsEvent.RemoveButtonShown(isShown = false))
             viewModel.onEvent(RecentsOptionsEvent.DownloadButtonsShown(ShowRecentsDls.OnlyUnread))
+            viewModel.onEvent(RecentsOptionsEvent.UniformCovers(isUniform = true))
             advanceUntilIdle()
 
             val options = viewModel.options.value
@@ -50,6 +53,8 @@ class RecentsOptionsViewModelTest {
             assertFalse(options.isRemoveButtonShown)
             assertEquals(ShowRecentsDls.OnlyUnread, preferences.showRecentsDownloads().get())
             assertEquals(ShowRecentsDls.OnlyUnread, options.downloadButtons)
+            assertTrue(preferences.uniformGrid().get())
+            assertTrue(options.isUniformCovers)
         }
 
     @Test

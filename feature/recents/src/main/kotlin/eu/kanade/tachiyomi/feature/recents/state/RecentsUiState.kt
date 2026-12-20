@@ -13,6 +13,7 @@ data class RecentsUiState(
     val hasNovels: Boolean = false,
     val query: String = "",
     val isTitleFirst: Boolean = false,
+    val isUniformCovers: Boolean = true,
     val isRemoveButtonShown: Boolean = true,
     val hasMore: Boolean = false,
     /** When [sections] were built; the rows say how long ago things happened from here. */

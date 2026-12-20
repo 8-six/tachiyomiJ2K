@@ -53,6 +53,12 @@ internal fun RecentsGeneralOptions(
             isChecked = options.isTitleFirst,
             onCheckedChange = { onEvent(RecentsOptionsEvent.TitleFirst(it)) },
         )
+        RecentsSheetSwitchRow(
+            label = stringResource(R.string.recents_uniform_covers),
+            isChecked = options.isUniformCovers,
+            onCheckedChange = { onEvent(RecentsOptionsEvent.UniformCovers(it)) },
+            subtitle = stringResource(R.string.recents_uniform_covers_subtitle),
+        )
     }
 }
 

@@ -58,6 +58,8 @@
     <string name="recents_show_reset_button">Show reset history button</string>
     <string name="recents_show_read_in_all">Show read chapters in Grouped and All</string>
     <string name="recents_show_title_first">Show title first</string>
+    <string name="recents_uniform_covers">Uniform covers</string>
+    <string name="recents_uniform_covers_subtitle">Affects library grid covers</string>
     <string name="recents_group_chapters">Group chapters together</string>
     <string name="recents_group_by_series">By series</string>
     <string name="recents_group_by_week">By week</string>

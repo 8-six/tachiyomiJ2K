@@ -177,6 +177,7 @@ class UpdatesViewModel(
             hasNovels = page.updates.any { update -> update.work.kind == MediaKind.NOVEL },
             query = search,
             isTitleFirst = settings.isTitleFirst,
+            isUniformCovers = settings.isUniformCovers,
             isUpdatedTimeShown = settings.isUpdatedTimeShown,
             isSortedByFetch = settings.isSortedByFetch,
             isCollapsedByDefault = settings.isCollapsedByDefault,

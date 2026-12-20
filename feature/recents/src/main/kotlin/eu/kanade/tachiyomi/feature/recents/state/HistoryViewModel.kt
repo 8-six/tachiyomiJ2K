@@ -177,6 +177,7 @@ class HistoryViewModel(
             hasNovels = page.entries.any { entry -> entry.work.kind == MediaKind.NOVEL },
             query = search,
             isTitleFirst = settings.isTitleFirst,
+            isUniformCovers = settings.isUniformCovers,
             isRemoveButtonShown = settings.isRemoveButtonShown,
             isCollapsedByDefault = settings.isCollapsedByDefault,
             hasMore = page.entries.size >= page.limit,

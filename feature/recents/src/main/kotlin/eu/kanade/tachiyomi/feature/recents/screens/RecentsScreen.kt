@@ -260,6 +260,7 @@ private fun RecentsList(
             history =
                 HistoryRowStyle(
                     isTitleFirst = state.isTitleFirst,
+                    isUniformCovers = state.isUniformCovers,
                     isRemoveButtonShown = state.isRemoveButtonShown,
                     now = state.builtAt,
                     areExtrasShown = false,
@@ -267,6 +268,7 @@ private fun RecentsList(
             updates =
                 UpdatesRowStyle(
                     isTitleFirst = state.isTitleFirst,
+                    isUniformCovers = state.isUniformCovers,
                     isUpdatedTimeShown = true,
                     isSortedByFetch = false,
                     now = state.builtAt,

@@ -10,6 +10,7 @@ internal data class HistorySettings(
     val grouping: GroupType,
     val kindFilter: RecentsKindFilter,
     val isTitleFirst: Boolean,
+    val isUniformCovers: Boolean = true,
     val isRemoveButtonShown: Boolean,
     val isCollapsedByDefault: Boolean,
 )
@@ -29,4 +30,6 @@ internal fun Preferences.historySettings(): Flow<HistorySettings> =
             isRemoveButtonShown = showRemove,
             isCollapsedByDefault = collapsed,
         )
+    }.combine(uniformGrid().changes()) { settings, isUniform ->
+        settings.copy(isUniformCovers = isUniform)
     }

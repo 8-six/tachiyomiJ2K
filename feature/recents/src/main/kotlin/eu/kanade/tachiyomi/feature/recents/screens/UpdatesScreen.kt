@@ -207,6 +207,7 @@ private fun UpdatesList(
     val style =
         UpdatesRowStyle(
             isTitleFirst = state.isTitleFirst,
+            isUniformCovers = state.isUniformCovers,
             isUpdatedTimeShown = state.isUpdatedTimeShown,
             isSortedByFetch = state.isSortedByFetch,
             now = state.builtAt,

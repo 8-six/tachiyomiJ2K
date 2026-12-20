@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.combine
 internal data class UpdatesSettings(
     val kindFilter: RecentsKindFilter,
     val isTitleFirst: Boolean,
+    val isUniformCovers: Boolean = true,
     val isUpdatedTimeShown: Boolean,
     val isSortedByFetch: Boolean,
     val isCollapsedByDefault: Boolean,
@@ -28,4 +29,6 @@ internal fun Preferences.updatesSettings(): Flow<UpdatesSettings> =
             isSortedByFetch = byFetch,
             isCollapsedByDefault = collapsed,
         )
+    }.combine(uniformGrid().changes()) { settings, isUniform ->
+        settings.copy(isUniformCovers = isUniform)
     }

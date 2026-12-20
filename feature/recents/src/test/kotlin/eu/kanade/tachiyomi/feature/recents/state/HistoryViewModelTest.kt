@@ -84,6 +84,11 @@ class HistoryViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf("Blue Period"), fixture.titles())
+
+            fixture.preferences.uniformGrid().set(false)
+            advanceUntilIdle()
+
+            assertFalse(fixture.viewModel.state.value.isUniformCovers)
         }
 
     @Test

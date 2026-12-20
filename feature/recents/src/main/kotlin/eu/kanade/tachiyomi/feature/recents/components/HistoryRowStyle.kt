@@ -10,4 +10,5 @@ internal data class HistoryRowStyle(
     val now: Long,
     /** Recents names the last chapter read in the date line and has no fold to open. */
     val areExtrasShown: Boolean = true,
+    val isUniformCovers: Boolean = true,
 )

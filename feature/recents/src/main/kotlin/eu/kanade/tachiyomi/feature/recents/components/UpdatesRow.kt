@@ -43,12 +43,6 @@ internal fun UpdatesRow(
     downloads: RecentsWorkDownloads = RecentsWorkDownloads(),
 ) {
     val isSmall = !style.isUpdatedTimeShown
-    val coverSize =
-        if (isSmall) {
-            Modifier.size(RecentsSmallCover)
-        } else {
-            Modifier.size(width = RecentsCoverWidth, height = RecentsCoverHeight)
-        }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -59,12 +53,22 @@ internal fun UpdatesRow(
                     .padding(start = RecentsRowHorizontal, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = if (isSmall) Alignment.CenterVertically else Alignment.Top,
         ) {
-            CoverImage(
-                model = item.work.coverUrl,
-                contentDescription = item.work.title,
-                shape = MaterialTheme.shapes.small,
-                modifier = coverSize.clickable { onAction(UpdatesRowAction.OpenWork) },
-            )
+            if (isSmall) {
+                CoverImage(
+                    model = item.work.coverUrl,
+                    contentDescription = item.work.title,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.size(RecentsSmallCover).clickable { onAction(UpdatesRowAction.OpenWork) },
+                )
+            } else {
+                RecentsRowCover(
+                    model = item.work.coverUrl,
+                    contentDescription = item.work.title,
+                    isUniform = style.isUniformCovers,
+                    modifier = Modifier.clickable { onAction(UpdatesRowAction.OpenWork) },
+                )
+            }
+
             UpdatesRowText(
                 item = item,
                 isExpanded = isExpanded,

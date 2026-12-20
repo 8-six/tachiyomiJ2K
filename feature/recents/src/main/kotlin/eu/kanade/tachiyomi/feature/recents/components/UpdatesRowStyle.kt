@@ -9,4 +9,5 @@ internal data class UpdatesRowStyle(
     val isUpdatedTimeShown: Boolean,
     val isSortedByFetch: Boolean,
     val now: Long,
+    val isUniformCovers: Boolean = true,
 )

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,6 +29,7 @@ class RecentsOptionsViewModel(
                 isRemoveButtonShown = general.isRemoveButtonShown,
                 isReadShownInAll = general.isReadShownInAll,
                 isTitleFirst = general.isTitleFirst,
+                isUniformCovers = general.isUniformCovers,
                 historyGrouping = history.historyGrouping,
                 isHistoryCollapsed = history.isHistoryCollapsed,
             )
@@ -39,6 +41,7 @@ class RecentsOptionsViewModel(
             is RecentsOptionsEvent.RemoveButtonShown -> preferences.showRecentsRemHistory().set(event.isShown)
             is RecentsOptionsEvent.ReadShownInAll -> preferences.showReadInAllRecents().set(event.isShown)
             is RecentsOptionsEvent.TitleFirst -> preferences.showTitleFirstInRecents().set(event.isFirst)
+            is RecentsOptionsEvent.UniformCovers -> preferences.uniformGrid().set(event.isUniform)
             is RecentsOptionsEvent.HistoryGrouping -> preferences.groupChaptersHistory().set(event.grouping)
             is RecentsOptionsEvent.HistoryCollapsed -> preferences.collapseGroupedHistory().set(event.isCollapsed)
             is RecentsOptionsEvent.UpdatedTimeShown -> preferences.showUpdatedTime().set(event.isShown)
@@ -48,7 +51,7 @@ class RecentsOptionsViewModel(
         }
     }
 
-    private fun generalOptions() =
+    private fun generalOptions(): Flow<RecentsOptions> =
         combine(
             flow = preferences.showRecentsDownloads().changes(),
             flow2 = preferences.showRecentsRemHistory().changes(),
@@ -61,6 +64,8 @@ class RecentsOptionsViewModel(
                 isReadShownInAll = readShown,
                 isTitleFirst = titleFirst,
             )
+        }.combine(preferences.uniformGrid().changes()) { general, isUniform ->
+            general.copy(isUniformCovers = isUniform)
         }
 
     private fun historyOptions() =

@@ -20,6 +20,10 @@ sealed interface RecentsOptionsEvent {
         val isFirst: Boolean,
     ) : RecentsOptionsEvent
 
+    data class UniformCovers(
+        val isUniform: Boolean,
+    ) : RecentsOptionsEvent
+
     data class HistoryGrouping(
         val grouping: GroupType,
     ) : RecentsOptionsEvent

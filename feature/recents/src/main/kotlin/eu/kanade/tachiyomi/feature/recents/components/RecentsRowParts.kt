@@ -1,15 +1,22 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.recents.R
 
 internal val RecentsCoverWidth = 60.dp
@@ -37,6 +44,31 @@ internal fun <T> foldedChapters(chapters: List<T>): Pair<List<T?>, Int> =
     } else {
         chapters to 0
     }
+
+/** J2K's row cover: a uniform 60x80 crop, or the cover's own shape fitted to the same height. */
+@Composable
+internal fun RecentsRowCover(
+    model: Any?,
+    contentDescription: String?,
+    isUniform: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val shape = MaterialTheme.shapes.small
+    val sizeModifier =
+        if (isUniform) {
+            Modifier.size(width = RecentsCoverWidth, height = RecentsCoverHeight)
+        } else {
+            Modifier.height(RecentsCoverHeight).widthIn(min = TachiTokens.TouchTarget)
+        }
+
+    CoverImage(
+        model = model,
+        contentDescription = contentDescription,
+        shape = shape,
+        modifier = modifier.then(sizeModifier),
+        contentScale = if (isUniform) ContentScale.Crop else ContentScale.Fit,
+    )
+}
 
 @Composable
 internal fun RecentsExpandButton(

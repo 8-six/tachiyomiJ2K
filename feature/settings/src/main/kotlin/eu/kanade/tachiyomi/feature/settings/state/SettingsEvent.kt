@@ -206,6 +206,9 @@ sealed interface SettingsEvent {
     /** Opens the library duplicates page; the screen handles it, the state does not change. */
     data object FindDuplicatesRequested : SettingsEvent
 
+    /** Opens J2K's migration sources page; the screen handles it, the state does not change. */
+    data object SourceMigrationRequested : SettingsEvent
+
     /** [value] is J2K's stored choice, see [APP_AUTO_UPDATE_WIFI]. */
     data class AppAutoUpdateChanged(
         val value: Int,
@@ -235,6 +238,27 @@ sealed interface SettingsEvent {
     /** [value] is J2K's stored choice, see [AUTO_UPDATE_EXTENSIONS_WIFI]. */
     data class AutoUpdateExtensionsChanged(
         val value: Int,
+    ) : BrowseRow
+
+    /** J2K writes the pinned catalogues into `migrate_sources` and offers Undo on the snackbar. */
+    data object MatchPinnedSourcesRequested : BrowseRow
+
+    /** J2K writes the enabled catalogue sources into `migrate_sources` and offers Undo on the snackbar. */
+    data object MatchEnabledSourcesRequested : BrowseRow
+
+    /** The match row wrote [sources] into `migrate_sources`; [previous] is what Undo puts back. */
+    data class MigrationSourcesMatched(
+        val sources: String,
+        val previous: String,
+    ) : BrowseRow
+
+    data class MigrationSourcesUndo(
+        val id: Long,
+        val previous: String,
+    ) : BrowseRow
+
+    data class MigrationSourcesNoticeDismissed(
+        val id: Long,
     ) : BrowseRow
 
     data class DownloadToggleChanged(

@@ -28,6 +28,7 @@ class SettingsViewModel(
     private val stores: SettingsExtensionStores = SettingsExtensionStores { emptyFlow() },
     private val downloadUsage: SettingsDownloadUsage = SettingsDownloadUsage { 0L },
     private val lutImporter: SettingsLutImporter = SettingsLutImporter { null },
+    private val catalogueSources: SettingsCatalogueSources = SettingsCatalogueSources { emptyList() },
     private val categories: SettingsLibraryCategories = SettingsLibraryCategories { emptyList() },
 ) : ViewModel() {
     private val bindings = SettingsPreferenceBindings(preferences)
@@ -65,6 +66,11 @@ class SettingsViewModel(
         } else if (applied is SettingsEvent.ReaderLutFileChosen) {
             change(applied)
             importLut(applied.uri)
+        } else if (
+            applied == SettingsEvent.MatchPinnedSourcesRequested ||
+            applied == SettingsEvent.MatchEnabledSourcesRequested
+        ) {
+            matchMigrationSources(isPinned = applied == SettingsEvent.MatchPinnedSourcesRequested)
         } else {
             if (applied == SettingsEvent.RevokeTrustConfirmed) trust.revokeAll()
             change(applied)
@@ -98,6 +104,19 @@ class SettingsViewModel(
     private fun restore(key: String) {
         bindings.restore(key)
         reload()
+    }
+
+    // J2K writes the matched list straight into `migrate_sources` and offers Undo; the old list is kept for it.
+    private fun matchMigrationSources(isPinned: Boolean) {
+        val previous = bindings.storedMigrationSources()
+        val sources =
+            if (isPinned) {
+                bindings.pinnedMigrationSources()
+            } else {
+                bindings.enabledMigrationSources(catalogueSources.sources())
+            }
+
+        change(SettingsEvent.MigrationSourcesMatched(sources = sources, previous = previous))
     }
 
     private fun loadCategories() {
@@ -158,6 +177,7 @@ class SettingsViewModel(
                 appUpdate = loaded.appUpdate.copy(isBetaWarningVisible = current.appUpdate.isBetaWarningVisible),
                 dateSampleMillis = current.dateSampleMillis,
                 reader = loaded.reader.copy(lutStatus = current.reader.lutStatus),
+                browse = loaded.browse.copy(migrationSourcesUndo = current.browse.migrationSourcesUndo),
                 extensionStoreCount = current.extensionStoreCount,
             )
         }

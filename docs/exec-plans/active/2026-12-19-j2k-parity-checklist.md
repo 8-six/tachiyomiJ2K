@@ -306,10 +306,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Suggestions: manga suggestions source** (falta): no row
 - [ ] **Suggestions: precache cover choices** (falta): no row
 - [ ] **Suggestions: show related manga** (falta): no row
-- [ ] **Migration: source migration action row** (falta): migration entry in settings
-- [ ] **Migration: skip pre-migration** (parcial): key only on migration screen, no settings row
-- [ ] **Migration: match pinned sources** (falta): pref + row absent
-- [ ] **Migration: match enabled sources** (falta): pref + row absent
+- [x] **Migration: source migration action row** (falta): migration entry in settings
+- [x] **Migration: skip pre-migration** (parcial): key only on migration screen, no settings row
+- [x] **Migration: match pinned sources** (falta): pref + row absent
+- [x] **Migration: match enabled sources** (falta): pref + row absent
 - [ ] **Per-tracker metadata fields (`tracker_metadata_fields_<id>`)** (falta): no UI (tech-debt #8)
 - [ ] **Refresh trackers on sheet open** (falta): no refresh on open
 - [ ] **Refresh after returning from browser** (falta): no refresh trigger

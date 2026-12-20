@@ -25,8 +25,9 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
  * One settings page. [onSectionSelect] opens a section, with the key of a search hit to scroll to and flash;
  * that key comes back here as [highlightKey]. The app hands in the tracking page from :feature:tracking and
  * [about] from :feature:more; [onEditCategories] opens the app's Edit categories, [onExtensionRepos] its extension
- * stores, [onFindDuplicates] the library duplicates page and [onDownloadLocation] its download storage page,
- * which picks the folder and lists the storage usage. The backup page shows [backup], the manual backup and
+ * stores, [onFindDuplicates] the library duplicates page, [onMigration] its migration sources page and
+ * [onDownloadLocation] its download storage page, which picks the folder and lists the storage usage.
+ * The backup page shows [backup], the manual backup and
  * database export that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with
  * [backupFileName] and [databaseFileName].
  */
@@ -44,6 +45,7 @@ fun SettingsScreen(
     onDownloadLocation: () -> Unit = {},
     onExtensionRepos: () -> Unit = {},
     onFindDuplicates: () -> Unit = {},
+    onMigration: () -> Unit = {},
     backup: SettingsBackupUiState = SettingsBackupUiState(),
     onBackupAction: (SettingsBackupAction) -> Unit = {},
     backupFileName: () -> String = { "" },
@@ -63,6 +65,7 @@ fun SettingsScreen(
             onDownloadLocation = onDownloadLocation,
             onExtensionRepos = onExtensionRepos,
             onFindDuplicates = onFindDuplicates,
+            onMigration = onMigration,
         )
 
     when (section) {
@@ -192,6 +195,7 @@ fun SettingsScreen(
 }
 
 // The view model takes every event but the ones that leave the settings for another page.
+@Suppress("LongParameterList") // Each app page the settings hand off to.
 @Composable
 private fun rememberSettingsEvents(
     forward: (SettingsEvent) -> Unit,
@@ -199,6 +203,7 @@ private fun rememberSettingsEvents(
     onDownloadLocation: () -> Unit,
     onExtensionRepos: () -> Unit,
     onFindDuplicates: () -> Unit,
+    onMigration: () -> Unit,
 ): (SettingsEvent) -> Unit {
     val context = LocalContext.current
     val currentForward by rememberUpdatedState(forward)
@@ -209,6 +214,7 @@ private fun rememberSettingsEvents(
             SettingsEvent.StorageUsageRequested to onDownloadLocation,
             SettingsEvent.ExtensionReposRequested to onExtensionRepos,
             SettingsEvent.FindDuplicatesRequested to onFindDuplicates,
+            SettingsEvent.SourceMigrationRequested to onMigration,
         ),
     )
 

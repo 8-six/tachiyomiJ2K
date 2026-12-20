@@ -15,30 +15,61 @@ internal class SettingsBrowseBindings(
                 SettingsBrowseToggle.CHECK_EXTENSION_UPDATES to automaticExtUpdates(),
                 SettingsBrowseToggle.ONLY_SEARCH_PINNED to onlySearchPinned(),
                 SettingsBrowseToggle.SHOW_SEARCH_HISTORY to showBrowseSearchHistory(),
+                SettingsBrowseToggle.SKIP_PRE_MIGRATION to skipPreMigration(),
                 SettingsBrowseToggle.SHOW_NSFW to showNsfwSources(),
             )
         }
 
     private val autoUpdate = preferences.autoUpdateExtensions()
     private val searchHistory = preferences.browseSearchHistory()
+    private val migrationSources = preferences.migrationSources()
+    private val pinnedCatalogues = preferences.pinnedCatalogues()
+    private val enabledLanguages = preferences.enabledLanguages()
+    private val hiddenSources = preferences.hiddenSources()
 
     val bound: List<Preference<*>> = toggles.values + autoUpdate
 
-    /** The history has no row of its own to restore, but its clear row shows only while it holds searches. */
-    val watched: List<Preference<*>> = listOf(searchHistory)
+    /**
+     * The history has no row of its own to restore, but its clear row shows only while it holds searches.
+     * The migration sources are written by the match rows and keep the skip row visible once set.
+     */
+    val watched: List<Preference<*>> = listOf(searchHistory, migrationSources)
 
     fun load(): SettingsBrowseState =
         SettingsBrowseState(
             toggles = toggles.mapValues { (_, preference) -> preference.get() },
             autoUpdateExtensions = autoUpdate.get(),
             hasSearchHistory = hasStoredSearches(searchHistory.get()),
+            hasSavedMigrationSources = migrationSources.isSet(),
         )
+
+    fun storedMigrationSources(): String = migrationSources.get()
+
+    fun pinnedMigrationSources(): String = pinnedCatalogues.get().joinToString("/")
+
+    /** J2K sorts by the "language and name" label it shows in the migration source picker, then stores ids. */
+    fun enabledMigrationSources(sources: List<SettingsCatalogueSource>): String {
+        val languages = enabledLanguages.get()
+        val hidden = hiddenSources.get()
+
+        return sources
+            .asSequence()
+            .filter { source -> source.language in languages }
+            .filterNot { source -> source.id.toString() in hidden }
+            .sortedBy { source -> "(${source.language}) ${source.name}" }
+            .joinToString("/") { source -> source.id.toString() }
+    }
 
     fun persist(event: SettingsEvent.BrowseRow) {
         when (event) {
             is SettingsEvent.BrowseToggleChanged -> toggles.getValue(event.toggle).set(event.isEnabled)
             is SettingsEvent.AutoUpdateExtensionsChanged -> autoUpdate.set(event.value)
             SettingsEvent.SearchHistoryCleared -> searchHistory.delete()
+            is SettingsEvent.MigrationSourcesMatched -> migrationSources.set(event.sources)
+            is SettingsEvent.MigrationSourcesUndo -> migrationSources.set(event.previous)
+            SettingsEvent.MatchPinnedSourcesRequested -> Unit
+            SettingsEvent.MatchEnabledSourcesRequested -> Unit
+            is SettingsEvent.MigrationSourcesNoticeDismissed -> Unit
         }
     }
 }

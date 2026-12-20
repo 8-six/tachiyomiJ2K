@@ -41,6 +41,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             onDownloadLocation = { backStack.add(DownloadStorageRoute) },
             onExtensionRepos = { backStack.add(ReposRoute) },
             onFindDuplicates = { backStack.add(DuplicatesRoute) },
+            onMigration = { backStack.add(MigrationSourcesRoute) },
             backup = backup,
             onBackupAction = backupViewModel::onAction,
             backupFileName = backupViewModel::fileName,

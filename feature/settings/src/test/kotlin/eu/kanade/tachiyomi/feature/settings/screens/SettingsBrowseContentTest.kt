@@ -9,11 +9,15 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PRIVATE
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_SHIZUKU
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseState
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
+import eu.kanade.tachiyomi.feature.settings.state.SettingsMigrationSourcesUndo
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -127,6 +131,65 @@ class SettingsBrowseContentTest {
         composeRule.onNodeWithText(string(R.string.revoke)).performClick()
 
         assertEquals(listOf<SettingsEvent>(SettingsEvent.RevokeTrustConfirmed), events)
+    }
+
+    @Test
+    fun `migration rows open migration, match sources and explain migrating in the library`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.you_can_migrate_in_library)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.source_migration)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.match_pinned_sources)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.match_enabled_sources)).performScrollTo().performClick()
+
+        assertEquals(
+            listOf(
+                SettingsEvent.SourceMigrationRequested,
+                SettingsEvent.MatchPinnedSourcesRequested,
+                SettingsEvent.MatchEnabledSourcesRequested,
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `skip pre-migration shows only once sources were saved or the option is on`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.skip_pre_migration)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `skip pre-migration toggles once migration sources were saved`() {
+        show(SettingsUiState(browse = SettingsBrowseState(hasSavedMigrationSources = true)))
+
+        composeRule.onNodeWithText(string(R.string.skip_pre_migration)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.use_last_saved_migration_preferences)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.skip_pre_migration)).performClick()
+
+        assertEquals(
+            listOf(
+                SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.SKIP_PRE_MIGRATION, true),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `a matched migration source list offers undo with the previous list`() {
+        show(
+            SettingsUiState(
+                browse =
+                    SettingsBrowseState(
+                        migrationSourcesUndo = SettingsMigrationSourcesUndo(id = 1L, previous = "7/9"),
+                    ),
+            ),
+        )
+
+        composeRule.onNodeWithText(string(R.string.migration_sources_changed)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.undo)).performClick()
+
+        assertEquals(listOf(SettingsEvent.MigrationSourcesUndo(id = 1L, previous = "7/9")), events)
     }
 
     @Test

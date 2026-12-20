@@ -575,4 +575,15 @@
     <string name="clear_cover_cache">Limpar cache de capas</string>
     <string name="clear_cover_cache_summary">Exclui as capas em cache; elas são baixadas de novo quando aparecem</string>
     <string name="cover_cache_cleared">Cache de capas limpo</string>
+    <string name="source_migration">Migração de fonte</string>
+    <string name="migration">Migração</string>
+    <string name="skip_pre_migration">Pular pré-migração</string>
+    <string name="match_pinned_sources">Corresponder às fontes fixadas</string>
+    <string name="match_enabled_sources">Corresponder às fontes ativadas</string>
+    <string name="only_enable_pinned_for_migration">Ative apenas suas fontes fixadas para migração</string>
+    <string name="only_enable_enabled_for_migration">Ative apenas suas fontes ativadas atualmente para migração</string>
+    <string name="use_last_saved_migration_preferences">Usar as últimas preferências de pré-migração salvas e fontes para migrar em massa</string>
+    <string name="migration_sources_changed">Fontes de migração alteradas</string>
+    <string name="you_can_migrate_in_library">Você também pode migrar selecionando os itens em sua biblioteca</string>
+    <string name="undo">Desfazer</string>
 </resources>

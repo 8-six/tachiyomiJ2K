@@ -67,6 +67,37 @@ object SettingsBrowseItems {
             categoryRes = R.string.search_history,
         )
 
+    val sourceMigration =
+        item(
+            key = "source_migration",
+            titleRes = R.string.source_migration,
+            categoryRes = R.string.migration,
+        )
+
+    val skipPreMigration =
+        item(
+            key = PreferenceKeys.SKIP_PRE_MIGRATION,
+            titleRes = R.string.skip_pre_migration,
+            summaryRes = R.string.use_last_saved_migration_preferences,
+            categoryRes = R.string.migration,
+        )
+
+    val matchPinnedSources =
+        item(
+            key = "match_pinned_sources",
+            titleRes = R.string.match_pinned_sources,
+            summaryRes = R.string.only_enable_pinned_for_migration,
+            categoryRes = R.string.migration,
+        )
+
+    val matchEnabledSources =
+        item(
+            key = "match_enabled_sources",
+            titleRes = R.string.match_enabled_sources,
+            summaryRes = R.string.only_enable_enabled_for_migration,
+            categoryRes = R.string.migration,
+        )
+
     val showNsfw =
         item(
             key = PreferenceKeys.SHOW_NSFW_SOURCE,

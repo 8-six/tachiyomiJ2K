@@ -40,6 +40,42 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `search finds the migration rows under migration`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "source migration" to SettingsBrowseItems.sourceMigration,
+            "skip pre-migration" to SettingsBrowseItems.skipPreMigration,
+            "match pinned sources" to SettingsBrowseItems.matchPinnedSources,
+            "match enabled sources" to SettingsBrowseItems.matchEnabledSources,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals(SettingsSection.BROWSE, hit.section)
+            assertEquals("Browse > Migration", hit.breadcrumb)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
+    fun `the portuguese index finds the migration rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "migracao de fonte" to SettingsBrowseItems.sourceMigration,
+            "pular pre-migracao" to SettingsBrowseItems.skipPreMigration,
+            "fontes fixadas" to SettingsBrowseItems.matchPinnedSources,
+            "fontes ativadas" to SettingsBrowseItems.matchEnabledSources,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals("Navegar > Migração", hit.breadcrumb)
+        }
+    }
+
+    @Test
     fun `a row in a category shows section and category`() {
         val hit = settingsSearchIndex(resources).single { it.key == SettingsItems.seriesShortcuts.key }
 

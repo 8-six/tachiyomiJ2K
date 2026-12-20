@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
 /** Reads and writes the preferences behind the settings pages, and finds and restores the changed ones. */
+@Suppress("TooManyFunctions") // The bindings and helpers for every settings page live here.
 internal class SettingsPreferenceBindings(
     private val preferences: Preferences,
 ) {
@@ -141,6 +142,13 @@ internal class SettingsPreferenceBindings(
         linked[key]?.delete()
     }
 
+    fun storedMigrationSources(): String = browse.storedMigrationSources()
+
+    fun pinnedMigrationSources(): String = browse.pinnedMigrationSources()
+
+    fun enabledMigrationSources(sources: List<SettingsCatalogueSource>): String =
+        browse.enabledMigrationSources(sources)
+
     /** Writes what [event] changed, reading the values from [state], the state after the event. */
     fun persist(
         event: SettingsEvent,
@@ -181,6 +189,7 @@ internal class SettingsPreferenceBindings(
             SettingsEvent.DownloadUsageRequested,
             SettingsEvent.ExtensionReposRequested,
             SettingsEvent.FindDuplicatesRequested,
+            SettingsEvent.SourceMigrationRequested,
             -> Unit
         }
     }

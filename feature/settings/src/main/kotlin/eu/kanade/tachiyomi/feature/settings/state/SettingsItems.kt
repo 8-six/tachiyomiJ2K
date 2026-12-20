@@ -257,7 +257,7 @@ object SettingsItems {
             summaryRes = R.string.settings_import_legacy_summary,
         )
 
-    // J2K's Browse page order: library rows, then extensions with the installer, global search, history, NSFW.
+    // J2K's Browse page order: library, extensions with the installer, global search, history, migration, NSFW.
     private val browseItems: List<SettingsItem>
         get() =
             with(SettingsBrowseItems) {
@@ -272,6 +272,10 @@ object SettingsItems {
                     onlySearchPinned,
                     showSearchHistory,
                     clearSearchHistory,
+                    sourceMigration,
+                    skipPreMigration,
+                    matchPinnedSources,
+                    matchEnabledSources,
                     showNsfw,
                 )
             }
@@ -347,6 +351,9 @@ object SettingsItems {
             SettingsBrowseItems.extensionRepos.key,
             SettingsBrowseItems.revokeTrust.key,
             SettingsBrowseItems.clearSearchHistory.key,
+            SettingsBrowseItems.sourceMigration.key,
+            SettingsBrowseItems.matchPinnedSources.key,
+            SettingsBrowseItems.matchEnabledSources.key,
             SettingsReaderItems.lut.key,
         ) + SettingsBackupItems.actionKeys + SettingsAdvancedItems.actionKeys
 

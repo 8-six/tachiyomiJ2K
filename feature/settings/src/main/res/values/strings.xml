@@ -576,4 +576,15 @@
     <string name="clear_cover_cache">Clear cover cache</string>
     <string name="clear_cover_cache_summary">Deletes the cached covers; they download again when shown</string>
     <string name="cover_cache_cleared">Cover cache cleared</string>
+    <string name="source_migration">Source migration</string>
+    <string name="migration">Migration</string>
+    <string name="skip_pre_migration">Skip pre-migration</string>
+    <string name="match_pinned_sources">Match pinned sources</string>
+    <string name="match_enabled_sources">Match enabled sources</string>
+    <string name="only_enable_pinned_for_migration">Only enable your pinned sources for migration</string>
+    <string name="only_enable_enabled_for_migration">Only enable your currently enabled sources for migration</string>
+    <string name="use_last_saved_migration_preferences">Use last saved pre-migration preferences and sources to mass migrate</string>
+    <string name="migration_sources_changed">Migration sources changed</string>
+    <string name="you_can_migrate_in_library">You can also migrate by selecting entries in your library</string>
+    <string name="undo">Undo</string>
 </resources>

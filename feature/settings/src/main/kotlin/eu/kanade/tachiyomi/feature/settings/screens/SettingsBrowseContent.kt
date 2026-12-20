@@ -7,10 +7,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -35,8 +44,10 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
+import eu.kanade.tachiyomi.feature.settings.state.SettingsMigrationSourcesUndo
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
+import eu.kanade.tachiyomi.feature.settings.state.isSkipPreMigrationVisible
 
 const val SETTINGS_SHIZUKU_DIALOG_TAG = "settings_shizuku_dialog"
 const val SETTINGS_REVOKE_TRUST_DIALOG_TAG = "settings_revoke_trust_dialog"
@@ -56,10 +67,14 @@ fun SettingsBrowseContent(
     highlightKey: String? = null,
 ) {
     val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
+    val snackbars = remember { SnackbarHostState() }
+
+    MigrationSourcesUndoEffect(undo = state.browse.migrationSourcesUndo, snackbars = snackbars, onEvent = onEvent)
 
     Scaffold(
         modifier = modifier,
         topBar = { SettingsTopBar(titleRes = R.string.browse, onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbars) },
     ) { padding ->
         Column(
             modifier =
@@ -82,6 +97,7 @@ fun SettingsBrowseContent(
             )
             ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
             SearchSection(state = state, onEvent = onEvent, marks = marks)
+            MigrationSection(state = state, onEvent = onEvent, marks = marks)
             SettingsCategory(titleRes = R.string.nsfw_sources)
             BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_NSFW, state = state, onEvent = onEvent, marks = marks)
             SettingsInfoText(textRes = R.string.does_not_prevent_unofficial_nsfw)
@@ -188,6 +204,68 @@ private fun SearchSection(
             onClick = { onEvent(SettingsEvent.SearchHistoryCleared) },
             marks = marks,
         )
+    }
+}
+
+@Composable
+private fun MigrationSection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsCategory(titleRes = R.string.migration)
+    SettingsActionRow(
+        item = SettingsBrowseItems.sourceMigration,
+        onClick = { onEvent(SettingsEvent.SourceMigrationRequested) },
+        marks = marks,
+    )
+
+    if (state.browse.isSkipPreMigrationVisible) {
+        BrowseToggleRow(
+            toggle = SettingsBrowseToggle.SKIP_PRE_MIGRATION,
+            state = state,
+            onEvent = onEvent,
+            marks = marks,
+        )
+    }
+
+    SettingsActionRow(
+        item = SettingsBrowseItems.matchPinnedSources,
+        onClick = { onEvent(SettingsEvent.MatchPinnedSourcesRequested) },
+        marks = marks,
+    )
+    SettingsActionRow(
+        item = SettingsBrowseItems.matchEnabledSources,
+        onClick = { onEvent(SettingsEvent.MatchEnabledSourcesRequested) },
+        marks = marks,
+    )
+    SettingsInfoText(textRes = R.string.you_can_migrate_in_library)
+}
+
+@Composable
+private fun MigrationSourcesUndoEffect(
+    undo: SettingsMigrationSourcesUndo?,
+    snackbars: SnackbarHostState,
+    onEvent: (SettingsEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val currentOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(undo?.id) {
+        undo?.let { pending ->
+            val result =
+                snackbars.showSnackbar(
+                    message = resources.getString(R.string.migration_sources_changed),
+                    actionLabel = resources.getString(R.string.undo),
+                    duration = SnackbarDuration.Long,
+                )
+
+            if (result == SnackbarResult.ActionPerformed) {
+                currentOnEvent(SettingsEvent.MigrationSourcesUndo(pending.id, pending.previous))
+            } else {
+                currentOnEvent(SettingsEvent.MigrationSourcesNoticeDismissed(pending.id))
+            }
+        }
     }
 }
 

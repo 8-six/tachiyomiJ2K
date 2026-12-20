@@ -13,13 +13,43 @@ data class SettingsBrowseState(
     val autoUpdateExtensions: Int = AUTO_UPDATE_EXTENSIONS_WIFI,
     // J2K shows "Clear history" only while there is a recent search to clear.
     val hasSearchHistory: Boolean = false,
+    // J2K shows "Skip pre-migration" once a migration source list was saved or the option is on.
+    val hasSavedMigrationSources: Boolean = false,
+    val migrationSourcesUndo: SettingsMigrationSourcesUndo? = null,
 )
 
 fun SettingsBrowseState.isOn(toggle: SettingsBrowseToggle): Boolean = toggles[toggle] ?: toggle.isOnByDefault
+
+val SettingsBrowseState.isSkipPreMigrationVisible: Boolean
+    get() = isOn(SettingsBrowseToggle.SKIP_PRE_MIGRATION) || hasSavedMigrationSources
 
 internal fun SettingsBrowseState.reduce(event: SettingsEvent.BrowseRow): SettingsBrowseState =
     when (event) {
         is SettingsEvent.BrowseToggleChanged -> copy(toggles = toggles + (event.toggle to event.isEnabled))
         is SettingsEvent.AutoUpdateExtensionsChanged -> copy(autoUpdateExtensions = event.value)
         SettingsEvent.SearchHistoryCleared -> copy(hasSearchHistory = false)
+        is SettingsEvent.MigrationSourcesMatched -> withMatchedMigrationSources(event.previous)
+        is SettingsEvent.MigrationSourcesUndo -> withUndoneMigrationSources(event.id)
+        is SettingsEvent.MigrationSourcesNoticeDismissed -> withDismissedMigrationSources(event.id)
+        SettingsEvent.MatchPinnedSourcesRequested -> this
+        SettingsEvent.MatchEnabledSourcesRequested -> this
     }
+
+private fun SettingsBrowseState.withMatchedMigrationSources(previous: String): SettingsBrowseState =
+    copy(
+        hasSavedMigrationSources = true,
+        migrationSourcesUndo =
+            SettingsMigrationSourcesUndo(
+                id = (migrationSourcesUndo?.id ?: 0L) + 1L,
+                previous = previous,
+            ),
+    )
+
+private fun SettingsBrowseState.withUndoneMigrationSources(id: Long): SettingsBrowseState =
+    copy(
+        hasSavedMigrationSources = true,
+        migrationSourcesUndo = migrationSourcesUndo?.takeUnless { it.id == id },
+    )
+
+private fun SettingsBrowseState.withDismissedMigrationSources(id: Long): SettingsBrowseState =
+    copy(migrationSourcesUndo = migrationSourcesUndo?.takeUnless { it.id == id })

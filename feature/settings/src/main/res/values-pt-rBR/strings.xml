@@ -52,6 +52,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Instale e inicie o Shizuku para utilizá-lo como o instalador de extensões.</string>
     <string name="ext_installer_shizuku_download">Baixar</string>
     <string name="search">Pesquisar</string>
+    <string name="help">Ajuda</string>
     <string name="search_settings">Pesquisar configurações</string>
     <string name="clear">Limpar</string>
     <string name="no_results_found">Nenhum resultado encontrado</string>
@@ -513,6 +514,8 @@
     <string name="debug_abis">ABIs compatíveis</string>
     <string name="debug_database_size">Tamanho do banco de dados</string>
     <string name="debug_model">Modelo</string>
+    <string name="debug_one_ui_version">Versão do OneUI</string>
+    <string name="debug_miui_version">Versão do MIUI</string>
     <string name="debug_android_version">Versão do Android</string>
     <string name="debug_unknown">Desconhecido</string>
     <string name="worker_info">Tarefas em segundo plano</string>

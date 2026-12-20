@@ -25,6 +25,9 @@ class AppDebugInfoReader(
     override suspend fun read(): DebugInfo =
         withContext(ioDispatcher) {
             val database = application.getDatabasePath(DatabaseBindings.DATABASE_NAME)
+            val oneUiVersion = DeviceVersions.oneUiVersion
+            // J2K's DebugController shows the MIUI row only when the OneUI row is absent.
+            val miuiVersion = if (oneUiVersion == null) DeviceVersions.miuiVersion else null
 
             DebugInfo(
                 versionName = BuildConfig.VERSION_NAME,
@@ -36,6 +39,8 @@ class AppDebugInfoReader(
                 databaseBytes = database.takeIf { file -> file.exists() }?.length(),
                 model = "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})",
                 androidVersion = "${androidRelease()} (${Build.DISPLAY})",
+                oneUiVersion = oneUiVersion,
+                miuiVersion = miuiVersion,
             )
         }
 

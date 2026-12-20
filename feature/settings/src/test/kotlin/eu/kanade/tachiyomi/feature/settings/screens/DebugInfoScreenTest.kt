@@ -62,6 +62,24 @@ class DebugInfoScreenTest {
     }
 
     @Test
+    fun `the one ui version shows only on a samsung device`() {
+        show(state = DebugInfoUiState(info = DEBUG_INFO.copy(oneUiVersion = "6.1")))
+
+        composeRule.onNodeWithText(string(R.string.debug_one_ui_version)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("6.1").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.debug_miui_version)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the miui version shows only on a miui device`() {
+        show(state = DebugInfoUiState(info = DEBUG_INFO.copy(miuiVersion = "14")))
+
+        composeRule.onNodeWithText(string(R.string.debug_miui_version)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("14").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.debug_one_ui_version)).assertDoesNotExist()
+    }
+
+    @Test
     fun `missing facts read as unknown and a local build hides commit and build time`() {
         val info = DEBUG_INFO.copy(commitSha = "", buildTime = null, webView = null, databaseBytes = null)
 

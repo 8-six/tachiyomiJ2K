@@ -16,3 +16,15 @@ data class AboutInfo(
         const val SHORT_COMMIT_LENGTH = 7
     }
 }
+
+/**
+ * What the About version row copies, in English as J2K's debug info goes to developers: the build facts, with the
+ * full commit when the build has one and the build time when the build recorded it.
+ */
+fun AboutInfo.clipboardText(): String =
+    buildString {
+        appendLine("Version: $versionName ($buildType)")
+
+        commitSha.trim().takeIf { commit -> commit.isNotEmpty() }?.let { commit -> appendLine("Commit: $commit") }
+        buildTime?.let { time -> appendLine("Build time: $time") }
+    }.trimEnd()

@@ -18,4 +18,8 @@ data class DebugInfo(
     val databaseBytes: Long? = null,
     val model: String = "",
     val androidVersion: String = "",
+    /** The OneUI version on Samsung devices; null on other devices and when it cannot be read. */
+    val oneUiVersion: String? = null,
+    /** The MIUI major version on MIUI devices; null on other devices and when it cannot be read. */
+    val miuiVersion: String? = null,
 )

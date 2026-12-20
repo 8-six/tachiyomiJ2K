@@ -37,6 +37,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -45,6 +47,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.SettingsLinks
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
@@ -69,13 +72,19 @@ fun SettingsMainContent(
 ) {
     BackHandler(enabled = state.isSearchOpen) { onEvent(SettingsEvent.SearchClosed) }
 
+    val uriHandler = LocalUriHandler.current
+
     Scaffold(
         modifier = modifier,
         topBar = {
             if (state.isSearchOpen) {
                 SettingsSearchBar(query = state.searchQuery, onEvent = onEvent)
             } else {
-                SettingsMainTopBar(onSearch = { onEvent(SettingsEvent.SearchOpened) }, onBack = onBack)
+                SettingsMainTopBar(
+                    onSearch = { onEvent(SettingsEvent.SearchOpened) },
+                    onHelp = { uriHandler.openUri(SettingsLinks.HELP) },
+                    onBack = onBack,
+                )
             }
         },
     ) { padding ->
@@ -101,6 +110,7 @@ fun SettingsMainContent(
 @Composable
 private fun SettingsMainTopBar(
     onSearch: () -> Unit,
+    onHelp: () -> Unit,
     onBack: () -> Unit,
 ) {
     TopAppBar(
@@ -109,6 +119,13 @@ private fun SettingsMainTopBar(
         actions = {
             IconButton(onClick = onSearch, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
                 Icon(imageVector = Icons.Default.Search, contentDescription = stringResource(R.string.search))
+            }
+
+            IconButton(onClick = onHelp, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_help_outline_24dp),
+                    contentDescription = stringResource(R.string.help),
+                )
             }
         },
     )

@@ -4,7 +4,11 @@ import android.content.Context
 import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -22,6 +26,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
@@ -31,6 +36,7 @@ import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.settings.R
+import eu.kanade.tachiyomi.feature.settings.SettingsLinks
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_DARK_THEMES_TAG
 import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_LIGHT_THEMES_TAG
@@ -103,6 +109,38 @@ class SettingsScreenTest {
         composeRule.onNodeWithText(string(R.string.settings_about)).performScrollTo().performClick()
 
         assertEquals(listOf(SettingsSection.SECURITY, SettingsSection.ABOUT), sections)
+    }
+
+    @Test
+    fun `main screen opens the help page from its toolbar`() {
+        val opened = mutableListOf<String>()
+        val handler =
+            object : UriHandler {
+                override fun openUri(uri: String) {
+                    opened += uri
+                }
+            }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides handler) {
+                TachiTheme(dynamicColor = false) {
+                    SettingsScreen(
+                        section = SettingsSection.MAIN,
+                        viewModel = newViewModel(),
+                        onSectionSelect = { _, _ -> },
+                        onImportLegacy = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+
+        composeRule
+            .onNodeWithContentDescription(string(R.string.help))
+            .assertHeightIsAtLeast(48.dp)
+            .performClick()
+
+        assertEquals(listOf(SettingsLinks.HELP), opened)
     }
 
     @Test

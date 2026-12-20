@@ -20,9 +20,13 @@
     <string name="about_version_commit_value">%1$s (%2$s) · %3$s</string>
     <string name="about_build_time">Build time</string>
     <string name="about_help_translate">Help translate</string>
+    <string name="about_helpful_translation_links">Helpful translation links</string>
     <string name="about_github">GitHub</string>
     <string name="about_issues">Report an issue</string>
     <string name="about_open_source_licenses">Open source licenses</string>
+    <string name="about_app_info">App info</string>
+    <!-- The clipboard confirmation on Android 12 and below; Android 13 and later show their own. -->
+    <string name="about_copied_to_clipboard">%1$s copied to clipboard</string>
 
     <string name="stats_loading">Loading statistics</string>
     <string name="stats_load_failed">Couldn\'t load statistics</string>

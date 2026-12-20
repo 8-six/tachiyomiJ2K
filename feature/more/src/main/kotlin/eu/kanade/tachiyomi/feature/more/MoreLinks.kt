@@ -6,5 +6,6 @@ object MoreLinks {
     const val RELEASES = "$REPOSITORY/releases"
     const val ISSUES = "$REPOSITORY/issues"
     const val TRANSLATE = "https://hosted.weblate.org/projects/mihon/tachiyomij2k/"
+    const val HELPFUL_TRANSLATION = "https://mihon.app/docs/contribute#translation"
     const val HELP = "https://mihon.app/docs/guides/troubleshooting/"
 }

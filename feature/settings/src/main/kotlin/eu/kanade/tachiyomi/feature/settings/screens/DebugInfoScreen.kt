@@ -90,6 +90,14 @@ private fun DeviceInfoRows(info: DebugInfo) {
     Column {
         SettingsCategory(titleRes = R.string.debug_device_info)
         DebugInfoRow(labelRes = R.string.debug_model, value = info.model)
+        info.oneUiVersion?.let { version ->
+            DebugInfoRow(labelRes = R.string.debug_one_ui_version, value = version)
+        }
+
+        info.miuiVersion?.let { version ->
+            DebugInfoRow(labelRes = R.string.debug_miui_version, value = version)
+        }
+
         DebugInfoRow(labelRes = R.string.debug_android_version, value = info.androidVersion)
     }
 }

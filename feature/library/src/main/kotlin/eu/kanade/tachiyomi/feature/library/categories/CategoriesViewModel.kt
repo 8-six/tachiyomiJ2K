@@ -48,13 +48,40 @@ class CategoriesViewModel(
 
     private suspend fun process(event: CategoriesEvent) {
         when (event) {
-            is CategoriesEvent.Opened -> open(event)
-            is CategoriesEvent.Created -> create(event)
-            is CategoriesEvent.Edited -> edit(event)
-            is CategoriesEvent.Deleted -> delete(event.id)
-            is CategoriesEvent.Reordered -> reorder(event.ids)
-            is CategoriesEvent.DeleteUndone -> undo(event.noticeId)
-            is CategoriesEvent.NoticeDismissed -> dismiss(event.noticeId)
+            is CategoriesEvent.Opened -> {
+                open(event)
+            }
+
+            is CategoriesEvent.Created -> {
+                create(event)
+            }
+
+            is CategoriesEvent.Edited -> {
+                edit(event)
+            }
+
+            is CategoriesEvent.Deleted -> {
+                delete(event.id)
+            }
+
+            is CategoriesEvent.Reordered -> {
+                reorder(event.ids)
+            }
+
+            is CategoriesEvent.SortRequested -> {
+                sort(event.mode)
+            }
+
+            is CategoriesEvent.DeleteUndone -> {
+                undo(event.noticeId)
+            }
+
+            is CategoriesEvent.NoticeDismissed -> {
+                if (removed?.first == event.noticeId) removed = null
+                _state.update { state ->
+                    state.copy(notice = state.notice?.takeUnless { notice -> notice.id == event.noticeId })
+                }
+            }
         }
     }
 
@@ -114,6 +141,17 @@ class CategoriesViewModel(
         reload()
     }
 
+    private suspend fun sort(mode: CategorySortMode) {
+        val records = categories.getCategories(kind)
+        val orderedNames = CategorySorter.sorted(categories = records, mode = mode).map { record -> record.name }
+
+        if (editing.reorderCategories(kind = kind, orderedNames = orderedNames)) {
+            reload(notice = CategoriesNotice.Sorted(id = nextNoticeId++))
+        } else {
+            reload()
+        }
+    }
+
     private suspend fun undo(noticeId: Long) {
         val category = removed?.takeIf { (id, _) -> id == noticeId }?.second ?: return
 
@@ -124,11 +162,6 @@ class CategoriesViewModel(
         } else {
             reload(notice = CategoriesNotice.NameTaken(id = nextNoticeId++))
         }
-    }
-
-    private fun dismiss(noticeId: Long) {
-        if (removed?.first == noticeId) removed = null
-        _state.update { state -> state.copy(notice = state.notice?.takeUnless { it.id == noticeId }) }
     }
 
     private suspend fun save(write: suspend () -> Boolean): Boolean {

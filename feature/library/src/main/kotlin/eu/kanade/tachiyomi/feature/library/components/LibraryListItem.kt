@@ -46,6 +46,7 @@ internal fun LibraryListItem(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
     isOutlined: Boolean = true,
+    isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
 ) {
     val description = libraryEntryDescription(entry)
@@ -77,6 +78,7 @@ internal fun LibraryListItem(
             isOutlined = isOutlined || isSelected,
             isBehindTitleShown = false,
             isBadgeShown = false,
+            isSourceBadgeShown = isSourceBadgeShown,
             isSelected = isSelected,
             modifier = Modifier.size(CoverSize),
         )

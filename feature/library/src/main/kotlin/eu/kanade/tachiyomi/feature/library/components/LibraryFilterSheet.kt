@@ -1,18 +1,20 @@
 package eu.kanade.tachiyomi.feature.library.components
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -23,14 +25,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
@@ -172,19 +177,39 @@ private fun SheetActionButton(
     }
 }
 
-/** The filter button beside the search card; it takes the primary color while a filter is on. */
+/**
+ * The filter button beside the search card; it takes the primary color while a filter is on, and a
+ * long press clears the filters, as J2K's filter button does.
+ */
 @Composable
 internal fun LibraryFilterButton(
     isActive: Boolean,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val tint = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val label = stringResource(R.string.library_filter)
+    val clearLabel = stringResource(R.string.library_clear_filters)
 
-    IconButton(onClick = onClick) {
+    Box(
+        modifier =
+            Modifier
+                .size(TachiTokens.TouchTarget)
+                .clip(CircleShape)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = clearLabel.takeIf { onLongClick != null },
+                    role = Role.Button,
+                    onClickLabel = label,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(
             painter = painterResource(R.drawable.ic_filter_list_24dp),
-            contentDescription = stringResource(R.string.library_filter),
+            contentDescription = label,
             tint = tint,
+            modifier = Modifier.size(TachiTokens.Icon),
         )
     }
 }

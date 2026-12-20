@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.library.duplicates
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -165,10 +166,27 @@ private fun DuplicateRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        supportingContent =
-            entry.sourceName.takeIf { name -> name.isNotEmpty() }?.let { name ->
-                { Text(text = name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            },
+        supportingContent = {
+            Column {
+                if (entry.sourceName.isNotEmpty()) {
+                    Text(text = entry.sourceName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+
+                if (entry.totalCount > 0) {
+                    Text(
+                        text =
+                            pluralStringResource(
+                                id = R.plurals.library_duplicate_read_progress,
+                                count = entry.totalCount,
+                                entry.readCount,
+                                entry.totalCount,
+                            ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        },
         leadingContent = {
             CoverImage(
                 model = entry.coverUrl,

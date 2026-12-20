@@ -9,10 +9,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
@@ -61,6 +63,25 @@ class LibrarySectionHeaderTest {
             .performClick()
 
         assertEquals(1, toggles)
+    }
+
+    @Test
+    fun `long pressing the header edits categories without folding the section`() {
+        var toggles = 0
+        var edits = 0
+
+        show {
+            LibrarySectionHeader(
+                section = reading,
+                onToggleCollapse = { toggles++ },
+                onTitleLongClick = { edits++ },
+            )
+        }
+
+        composeRule.onNode(isHeading()).performTouchInput { longClick() }
+
+        assertEquals(0, toggles)
+        assertEquals(1, edits)
     }
 
     @Test

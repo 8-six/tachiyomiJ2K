@@ -272,6 +272,9 @@ private class LibraryGridItems(
                 section = section,
                 isItemCountShown = display.isCategoryItemCountShown,
                 onToggleCollapse = event?.let { toggle -> { onEvent(toggle) } },
+                onTitleLongClick =
+                    { onEvent(LibraryEvent.EditCategoriesClicked) }
+                        .takeIf { section.key is LibraryGroupKey.Category },
                 onSortClick = onSortClick?.let { open -> { open(section) } },
                 onSelectClick =
                     { onEvent(LibraryEvent.SectionSelectionToggled(section.key)) }
@@ -317,6 +320,7 @@ private class LibraryGridItems(
                 longClick(entry.key)
             },
             isOutlined = display.isOutlineOnCovers,
+            isSourceBadgeShown = display.isSourceBadgeShown,
             isSelected = entry.key in model.selectedKeys,
             modifier =
                 modifier.libraryDraggedItem(
@@ -355,6 +359,7 @@ private class LibraryGridItems(
                 ),
             coverAspectRatio = coverAspectRatio(storedRatio = ratio, isUniform = display.isUniformGrid),
             isOutlined = display.isOutlineOnCovers,
+            isSourceBadgeShown = display.isSourceBadgeShown,
             isAuthorShown = display.isCompactGridAuthors,
             isSelected = entry.key in model.selectedKeys,
             isStartReadingShown = !display.isStartReadingHidden && !model.isSelecting,

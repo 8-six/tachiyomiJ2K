@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -31,8 +32,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiSheetSlideSpec
 import eu.kanade.tachiyomi.domain.library.FilterState
 import eu.kanade.tachiyomi.domain.library.LibraryFilter
@@ -331,6 +332,12 @@ private fun FilterRow(
     onFilterChange: (LibraryFilter) -> Unit,
     onToggle: () -> Unit,
 ) {
+    val label = stringResource(R.string.library_filter)
+    val clearLabel = stringResource(R.string.library_clear_filters)
+    val isActive = state.filter.isActive
+    val clearFilter = { onFilterChange(LibraryFilter()) }
+    val buttonColor = if (isExpanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+
     Row(
         modifier =
             Modifier
@@ -340,17 +347,25 @@ private fun FilterRow(
         horizontalArrangement = Arrangement.spacedBy(ChipGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(
-            onClick = onToggle,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor =
-                        if (isExpanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                ),
+        Box(
+            modifier =
+                Modifier
+                    .size(TachiTokens.TouchTarget)
+                    .clip(CircleShape)
+                    .background(color = buttonColor, shape = CircleShape)
+                    .combinedClickable(
+                        onClick = onToggle,
+                        onLongClick = clearFilter.takeIf { isActive },
+                        onLongClickLabel = clearLabel.takeIf { isActive },
+                        role = Role.Button,
+                        onClickLabel = label,
+                    ),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_filter_list_24dp),
-                contentDescription = stringResource(R.string.library_filter),
+                contentDescription = label,
+                modifier = Modifier.size(TachiTokens.Icon),
             )
         }
 

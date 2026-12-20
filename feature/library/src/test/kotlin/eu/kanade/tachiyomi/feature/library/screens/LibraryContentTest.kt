@@ -125,6 +125,16 @@ class LibraryContentTest {
     }
 
     @Test
+    fun `long pressing a category header opens the category editor`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EditCategoriesClicked), events)
+    }
+
+    @Test
     fun `a folded section hides its entries`() {
         show(loaded.copy(sections = listOf(loaded.sections.first().copy(isCollapsed = true))))
 
@@ -290,6 +300,26 @@ class LibraryContentTest {
 
         assertTrue(LibraryEvent.FilterChanged(LibraryFilter(unread = UnreadFilter.INCLUDE)) in events)
         assertTrue(LibraryEvent.AllSectionsCollapsedChanged(isCollapsed = true) in events)
+    }
+
+    @Test
+    fun `long pressing an active filter button clears the filters`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded.copy(filter = LibraryFilter(unread = UnreadFilter.INCLUDE)), onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Filter").performTouchInput { longClick() }
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.FilterReset), events)
+    }
+
+    @Test
+    fun `long pressing the filter button without a filter does nothing`() {
+        val events = mutableListOf<LibraryEvent>()
+
+        show(loaded, onEvent = { events += it })
+        composeRule.onNodeWithContentDescription("Filter").performTouchInput { longClick() }
+
+        assertTrue(events.isEmpty())
     }
 
     @Test

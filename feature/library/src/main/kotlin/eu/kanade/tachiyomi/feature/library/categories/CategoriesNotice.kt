@@ -16,4 +16,9 @@ sealed interface CategoriesNotice {
     data class NameTaken(
         override val id: Long,
     ) : CategoriesNotice
+
+    /** J2K's "Categories sorted" after the sort menu persists a new order. */
+    data class Sorted(
+        override val id: Long,
+    ) : CategoriesNotice
 }

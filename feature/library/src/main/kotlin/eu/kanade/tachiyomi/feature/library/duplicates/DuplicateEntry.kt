@@ -12,6 +12,8 @@ data class DuplicateEntry(
     val sourceName: String,
     val coverUrl: String?,
     val unreadCount: Int,
+    val readCount: Int = 0,
+    val totalCount: Int = 0,
 )
 
 internal fun LibraryEntry.toDuplicateEntry(): DuplicateEntry =
@@ -21,4 +23,6 @@ internal fun LibraryEntry.toDuplicateEntry(): DuplicateEntry =
         sourceName = details.source.name,
         coverUrl = details.cover.thumbnailUrl,
         unreadCount = unreadCount,
+        readCount = readCount,
+        totalCount = totalChapters,
     )

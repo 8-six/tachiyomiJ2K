@@ -315,6 +315,8 @@ private fun LibraryScreenTopBar(
     isFilterActive: Boolean,
     searchFocusRequest: Int,
 ) {
+    val resetFilter = { onEvent(LibraryEvent.FilterReset) }
+
     LibraryTopBar(
         title = stringResource(state.selectedKind.libraryTitle()),
         search =
@@ -333,7 +335,11 @@ private fun LibraryScreenTopBar(
         isLargeToolbar = isLargeToolbar,
         selectionBar = state.librarySelectionBar(onEvent),
         actions = {
-            LibraryFilterButton(isActive = isFilterActive, onClick = onFilterClick)
+            LibraryFilterButton(
+                isActive = isFilterActive,
+                onClick = onFilterClick,
+                onLongClick = resetFilter.takeIf { state.filter.isActive },
+            )
             LibraryOverflowMenu(
                 isImportEnabled = state.importStatus != LibraryImportStatus.Running,
                 onImportClick = onImportClick,

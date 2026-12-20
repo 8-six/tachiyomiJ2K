@@ -140,6 +140,13 @@
     <string name="library_categories_hide_update_button">Hide the category refresh button</string>
     <string name="library_categories_empty_while_filtering">Show empty categories while filtering</string>
     <string name="library_sort_by">Sort by</string>
+    <string name="library_sort_categories">Sort categories</string>
+    <string name="library_category_sort_name_asc">Name (A–Z)</string>
+    <string name="library_category_sort_name_desc">Name (Z–A)</string>
+    <string name="library_category_sort_added_newest">Date added (newest first)</string>
+    <string name="library_category_sort_added_oldest">Date added (oldest first)</string>
+    <string name="library_category_sort_modified_newest">Date modified (newest first)</string>
+    <string name="library_categories_sorted">Categories sorted</string>
     <string name="library_sort_title">Title</string>
     <string name="library_sort_last_read">Last read</string>
     <string name="library_sort_latest_chapter">Latest chapter</string>
@@ -233,6 +240,10 @@
     <string name="library_series_webtoon">Webtoon</string>
     <string name="library_find_duplicates">Find duplicates</string>
     <string name="library_no_duplicates_found">No series is in your library more than once</string>
+    <plurals name="library_duplicate_read_progress">
+        <item quantity="one">%1$d of %2$d chapter read</item>
+        <item quantity="other">%1$d of %2$d chapters read</item>
+    </plurals>
     <plurals name="library_duplicate_group">
         <item quantity="one">%d entry with this title</item>
         <item quantity="other">%d entries with this title</item>

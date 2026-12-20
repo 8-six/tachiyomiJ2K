@@ -145,6 +145,13 @@
     <string name="library_categories_hide_update_button">Ocultar o botão de atualizar categoria</string>
     <string name="library_categories_empty_while_filtering">Mostrar categorias vazias enquanto filtra</string>
     <string name="library_sort_by">Ordenar por</string>
+    <string name="library_sort_categories">Ordenar categorias</string>
+    <string name="library_category_sort_name_asc">Nome (A–Z)</string>
+    <string name="library_category_sort_name_desc">Nome (Z–A)</string>
+    <string name="library_category_sort_added_newest">Data de adição (mais recentes primeiro)</string>
+    <string name="library_category_sort_added_oldest">Data de adição (mais antigas primeiro)</string>
+    <string name="library_category_sort_modified_newest">Data de modificação (mais recentes primeiro)</string>
+    <string name="library_categories_sorted">Categorias ordenadas</string>
     <string name="library_sort_title">Título</string>
     <string name="library_sort_last_read">Lido por último</string>
     <string name="library_sort_latest_chapter">Último capítulo</string>
@@ -240,6 +247,11 @@
     <string name="library_series_webtoon">Webtoon</string>
     <string name="library_find_duplicates">Encontrar duplicatas</string>
     <string name="library_no_duplicates_found">Nenhuma série está na sua biblioteca mais de uma vez</string>
+    <plurals name="library_duplicate_read_progress">
+        <item quantity="one">%1$d de %2$d capítulo lido</item>
+        <item quantity="many">%1$d de %2$d capítulos lidos</item>
+        <item quantity="other">%1$d de %2$d capítulos lidos</item>
+    </plurals>
     <plurals name="library_duplicate_group">
         <item quantity="one">%d entrada com este título</item>
         <item quantity="many">%d entradas com este título</item>

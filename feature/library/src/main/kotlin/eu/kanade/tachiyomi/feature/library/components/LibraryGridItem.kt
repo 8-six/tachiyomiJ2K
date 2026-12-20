@@ -78,6 +78,7 @@ private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
 private val BadgeInsetStart = 3.dp
 private val BadgeInsetTop = 3.dp
+private val SourceBadgeInset = 4.dp
 private val SubtitleSpacing = 2.dp
 
 /**
@@ -94,6 +95,7 @@ internal fun LibraryGridItem(
     onLongClick: (() -> Unit)? = null,
     coverAspectRatio: Float = UNIFORM_COVER_ASPECT,
     isOutlined: Boolean = true,
+    isSourceBadgeShown: Boolean = false,
     isAuthorShown: Boolean = false,
     isSelected: Boolean = false,
     isStartReadingShown: Boolean = false,
@@ -135,6 +137,7 @@ internal fun LibraryGridItem(
             shape = corner,
             isOutlined = isOutlined || isSelected,
             isSelected = isSelected,
+            isSourceBadgeShown = isSourceBadgeShown,
             isBehindTitleShown = layout != LibraryLayout.COMPACT_GRID,
             modifier =
                 Modifier
@@ -254,6 +257,7 @@ internal fun LibraryCover(
     isOutlined: Boolean = true,
     isBehindTitleShown: Boolean = true,
     isBadgeShown: Boolean = true,
+    isSourceBadgeShown: Boolean = false,
     isSelected: Boolean = false,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -308,6 +312,22 @@ internal fun LibraryCover(
                 modifier = Modifier.align(Alignment.TopStart).offset(x = -BadgeInsetStart, y = -BadgeInsetTop),
             )
         }
+
+        if (isSourceBadgeShown) {
+            CoverSourceBadge(sourceName = entry.sourceName)
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.CoverSourceBadge(sourceName: String) {
+    val name = sourceName.trim()
+
+    if (name.isNotEmpty()) {
+        LibrarySourceBadge(
+            sourceName = name,
+            modifier = Modifier.align(Alignment.TopEnd).padding(SourceBadgeInset),
+        )
     }
 }
 

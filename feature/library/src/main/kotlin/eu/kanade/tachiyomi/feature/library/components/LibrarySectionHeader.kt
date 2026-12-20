@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -72,17 +73,19 @@ private val SortPadding = 8.dp
 /**
  * The J2K category header: a collapse arrow, the category title, its item count and, when
  * [onSortClick] is set, the sort at the end. A tap on the row folds the section when
- * [onToggleCollapse] is set; dynamic "All" sections have none. While entries are picked, J2K's
- * circle takes the sort's place when [onSelectClick] is set and picks the whole section. J2K's refresh
- * button follows the sort when [onUpdateClick] is set, and updates the section.
+ * [onToggleCollapse] is set; a long press edits categories when [onTitleLongClick] is set. Dynamic
+ * "All" sections have neither. While entries are picked, J2K's circle takes the sort's place when
+ * [onSelectClick] is set and picks the whole section. J2K's refresh button follows the sort when
+ * [onUpdateClick] is set, and updates the section.
  */
-@Suppress("LongParameterList") // Section, display flag and the four header actions are separate inputs.
+@Suppress("LongParameterList") // Section, display flag and the header actions are separate inputs.
 @Composable
 internal fun LibrarySectionHeader(
     section: LibrarySection,
     modifier: Modifier = Modifier,
     isItemCountShown: Boolean = false,
     onToggleCollapse: (() -> Unit)? = null,
+    onTitleLongClick: (() -> Unit)? = null,
     onSortClick: (() -> Unit)? = null,
     onSelectClick: (() -> Unit)? = null,
     isSelected: Boolean = false,
@@ -90,19 +93,13 @@ internal fun LibrarySectionHeader(
     isUpdating: Boolean = false,
 ) {
     val title = librarySectionTitle(section.key, section.title)
-    val stateText =
-        stringResource(
-            if (section.isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded,
-        )
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
     val toggle =
-        if (onToggleCollapse != null) {
-            Modifier
-                .clickable(onClick = onToggleCollapse)
-                .semantics { stateDescription = stateText }
-        } else {
-            Modifier
-        }
+        Modifier.sectionToggle(
+            isCollapsed = section.isCollapsed,
+            onToggleCollapse = onToggleCollapse,
+            onTitleLongClick = onTitleLongClick,
+        )
 
     Row(
         modifier =
@@ -147,6 +144,26 @@ internal fun LibrarySectionHeader(
             )
         }
     }
+}
+
+@Composable
+private fun Modifier.sectionToggle(
+    isCollapsed: Boolean,
+    onToggleCollapse: (() -> Unit)?,
+    onTitleLongClick: (() -> Unit)?,
+): Modifier {
+    if (onToggleCollapse == null) return this
+
+    val stateText =
+        stringResource(if (isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded)
+    val longClickLabel = stringResource(R.string.library_edit_categories)
+
+    return semantics { stateDescription = stateText }
+        .combinedClickable(
+            onClick = onToggleCollapse,
+            onLongClick = onTitleLongClick,
+            onLongClickLabel = longClickLabel.takeIf { onTitleLongClick != null },
+        )
 }
 
 // The sort, then J2K's refresh, both of which give way to the selection circle.

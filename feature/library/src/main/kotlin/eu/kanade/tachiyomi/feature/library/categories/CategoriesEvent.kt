@@ -30,6 +30,11 @@ sealed interface CategoriesEvent {
         val ids: List<Long>,
     ) : CategoriesEvent
 
+    /** Sort the categories once; the result becomes their saved order. */
+    data class SortRequested(
+        val mode: CategorySortMode,
+    ) : CategoriesEvent
+
     data class DeleteUndone(
         val noticeId: Long,
     ) : CategoriesEvent

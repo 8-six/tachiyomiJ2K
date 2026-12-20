@@ -8,10 +8,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.FilterState
@@ -149,6 +152,17 @@ class LibraryFilterDrawerTest {
         show(LibraryDrawerStage.EXPANDED, filter = filter, onFilterChange = { filter = it })
 
         composeRule.onNodeWithText("Clear filters").performClick()
+
+        assertEquals(LibraryFilter(), filter)
+    }
+
+    @Test
+    fun `long pressing the filter row clears an active filter`() {
+        var filter = LibraryFilter(unread = UnreadFilter.UNREAD_AND_STARTED)
+
+        show(LibraryDrawerStage.EXPANDED, filter = filter, onFilterChange = { filter = it })
+
+        composeRule.onNodeWithContentDescription("Filter").performTouchInput { longClick() }
 
         assertEquals(LibraryFilter(), filter)
     }

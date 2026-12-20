@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -60,12 +61,13 @@ internal fun CategoriesContent(
     val host = remember { SnackbarHostState() }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isSortDialogShown by rememberSaveable { mutableStateOf(false) }
 
     state.notice?.let { notice -> CategoriesNoticeEffect(notice = notice, host = host, onEvent = onEvent) }
 
     Scaffold(
         modifier = modifier,
-        topBar = { CategoriesTopBar(onBack = onBack) },
+        topBar = { CategoriesTopBar(onBack = onBack, onSortClick = { isSortDialogShown = true }) },
         snackbarHost = { SnackbarHost(hostState = host) },
     ) { padding ->
         if (state.isLoading) {
@@ -88,24 +90,7 @@ internal fun CategoriesContent(
     }
 
     editingId?.let { id ->
-        val editing = state.categories.items.firstOrNull { row -> row.id == id }
-
-        CategoryEditDialog(
-            editing = editing,
-            categories = state.categories,
-            flags = state.rules.flagsFor(editing?.id),
-            onConfirm = { name, flags ->
-                editingId = null
-                onEvent(
-                    if (editing == null) {
-                        CategoriesEvent.Created(name = name, flags = flags)
-                    } else {
-                        CategoriesEvent.Edited(id = id, name = name, flags = flags)
-                    },
-                )
-            },
-            onDismiss = { editingId = null },
-        )
+        CategoryEditHost(state = state, id = id, onEvent = onEvent, onClose = { editingId = null })
     }
 
     deletingId?.let { id ->
@@ -117,11 +102,51 @@ internal fun CategoriesContent(
             onDismiss = { deletingId = null },
         )
     }
+
+    if (isSortDialogShown) {
+        CategorySortDialog(
+            onSort = { mode ->
+                isSortDialogShown = false
+                onEvent(CategoriesEvent.SortRequested(mode))
+            },
+            onDismiss = { isSortDialogShown = false },
+        )
+    }
+}
+
+@Composable
+private fun CategoryEditHost(
+    state: CategoriesUiState,
+    id: Long,
+    onEvent: (CategoriesEvent) -> Unit,
+    onClose: () -> Unit,
+) {
+    val editing = state.categories.items.firstOrNull { row -> row.id == id }
+
+    CategoryEditDialog(
+        editing = editing,
+        categories = state.categories,
+        flags = state.rules.flagsFor(editing?.id),
+        onConfirm = { name, flags ->
+            onClose()
+            onEvent(
+                if (editing == null) {
+                    CategoriesEvent.Created(name = name, flags = flags)
+                } else {
+                    CategoriesEvent.Edited(id = id, name = name, flags = flags)
+                },
+            )
+        },
+        onDismiss = onClose,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CategoriesTopBar(onBack: () -> Unit) {
+private fun CategoriesTopBar(
+    onBack: () -> Unit,
+    onSortClick: () -> Unit,
+) {
     TopAppBar(
         title = { Text(text = stringResource(R.string.library_edit_categories)) },
         navigationIcon = {
@@ -129,6 +154,14 @@ private fun CategoriesTopBar(onBack: () -> Unit) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.library_back),
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onSortClick, modifier = Modifier.size(TachiTokens.TouchTarget)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_sort_24dp),
+                    contentDescription = stringResource(R.string.library_sort_categories),
                 )
             }
         },
@@ -158,14 +191,27 @@ private fun CategoriesNoticeEffect(
                 is CategoriesNotice.NameTaken -> {
                     host.showSnackbar(message = resources.getString(R.string.library_category_exists))
                 }
+
+                is CategoriesNotice.Sorted -> {
+                    host.showSnackbar(message = resources.getString(R.string.library_categories_sorted))
+                }
             }
 
-        currentOnEvent(
-            if (result == SnackbarResult.ActionPerformed) {
-                CategoriesEvent.DeleteUndone(notice.id)
-            } else {
-                CategoriesEvent.NoticeDismissed(notice.id)
-            },
-        )
+        val event =
+            when (notice) {
+                is CategoriesNotice.Deleted -> {
+                    if (result == SnackbarResult.ActionPerformed) {
+                        CategoriesEvent.DeleteUndone(notice.id)
+                    } else {
+                        CategoriesEvent.NoticeDismissed(notice.id)
+                    }
+                }
+
+                is CategoriesNotice.NameTaken, is CategoriesNotice.Sorted -> {
+                    CategoriesEvent.NoticeDismissed(notice.id)
+                }
+            }
+
+        currentOnEvent(event)
     }
 }

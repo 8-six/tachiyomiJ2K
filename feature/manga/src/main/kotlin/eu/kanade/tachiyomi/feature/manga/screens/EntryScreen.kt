@@ -87,6 +87,7 @@ fun EntryScreen(
     merge: EntryMerge? = null,
     onSuggestionsOpen: () -> Unit = {},
     onOpenWebView: ((url: String) -> Unit)? = null,
+    onLibrarySearch: ((query: String) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val suggestions by suggestionsViewModel.state.collectAsStateWithLifecycle()
@@ -120,6 +121,7 @@ fun EntryScreen(
                 merge,
                 onOpenWebView,
                 onSuggestionsOpen,
+                onLibrarySearch,
             ) {
                 EntryActions(
                     onChapterClick = { path -> onChapterClick(path, kind) },
@@ -138,6 +140,7 @@ fun EntryScreen(
                     tracking = tracking,
                     merge = merge,
                     onOpenWebView = onOpenWebView,
+                    onLibrarySearch = onLibrarySearch,
                 )
             },
         modifier = modifier,

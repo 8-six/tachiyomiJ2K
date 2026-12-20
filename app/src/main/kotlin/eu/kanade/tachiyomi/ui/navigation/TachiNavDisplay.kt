@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package eu.kanade.tachiyomi.ui.navigation
 
 import android.app.Activity
@@ -62,8 +64,10 @@ import eu.kanade.tachiyomi.ui.main.destinationOf
 import eu.kanade.tachiyomi.ui.main.novelsTabDefinitivelyHidden
 import eu.kanade.tachiyomi.ui.main.routeFor
 import eu.kanade.tachiyomi.ui.main.startDestination
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 @Suppress("LongParameterList") // Graph, state and navigation/import callbacks are stable Compose parameters.
@@ -94,6 +98,7 @@ fun TachiNavDisplay(
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
     val reselectEvents = rememberReselectEvents()
+    val librarySearches = remember { Channel<String>(Channel.CONFLATED) }
     val handleDestinationSelect = destinationSelectHandler(backStack, currentDestination, reselectEvents)
 
     val handleBack: () -> Unit = {
@@ -135,6 +140,7 @@ fun TachiNavDisplay(
                                 onImportLegacy = onImportLegacy,
                                 libraryReloadEvents = libraryReloadEvents,
                                 libraryReselectEvents = reselectEvents,
+                                librarySearches = librarySearches,
                                 onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
                                 onDestinationSelect = handleDestinationSelect,
                             )
@@ -223,6 +229,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     onImportLegacy: () -> Unit,
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
+    librarySearches: Channel<String>,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
@@ -231,6 +238,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         libraryReloadEvents = libraryReloadEvents,
         libraryReselectEvents = libraryReselectEvents,
+        librarySearches = librarySearches,
         onBrowseClick = onBrowseClick,
     )
     shellEntries(
@@ -240,14 +248,16 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         onImportLegacy = onImportLegacy,
         onDestinationSelect = onDestinationSelect,
     )
-    detailEntries(graph = graph, backStack = backStack)
+    detailEntries(graph = graph, backStack = backStack, librarySearches = librarySearches)
 }
 
+@Suppress("LongParameterList") // The library's event flows and navigation.
 private fun EntryProviderScope<NavKey>.libraryEntry(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
+    librarySearches: Channel<String>,
     onBrowseClick: () -> Unit,
 ) {
     entry<LibraryRoute> { route ->
@@ -282,6 +292,7 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                     scope.launch { backStack.add(graph.nextChapterRoutes.routeFor(entry) ?: entry) }
                 },
                 onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+                searchRequests = remember(librarySearches) { librarySearches.receiveAsFlow() },
             )
         }
     }
@@ -370,14 +381,25 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     moreEntries(graph = graph, backStack = backStack, onBack = onBack)
 }
 
+@Suppress("LongMethod") // Every detail destination in one place.
 private fun EntryProviderScope<NavKey>.detailEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
+    librarySearches: Channel<String>,
 ) {
     entry<EntryRoute> { route ->
         CompositionLocalProvider(LocalTachiSharedCoverKey provides tachiCoverKey(route.sourceId, route.path)) {
             NavSharedScope {
-                EntryDestination(graph = graph, route = route, backStack = backStack, modifier = Modifier.fillMaxSize())
+                EntryDestination(
+                    graph = graph,
+                    route = route,
+                    backStack = backStack,
+                    modifier = Modifier.fillMaxSize(),
+                    onLibrarySearch = { query, kind ->
+                        librarySearches.trySend(query)
+                        backStack.openLibrary(kind)
+                    },
+                )
             }
         }
     }
@@ -500,3 +522,16 @@ private tailrec fun Context.findActivity(): Activity? =
         is ContextWrapper -> baseContext.findActivity()
         else -> null
     }
+
+// J2K's "Search library" returns to the library tab of the work's kind, dropping what was opened over it.
+private fun NavBackStack<NavKey>.openLibrary(kind: MediaKind) {
+    val index = indexOfLast { route -> route is LibraryRoute && route.kind == kind }
+
+    if (index < 0) {
+        add(LibraryRoute(kind = kind))
+
+        while (size > 1) removeAt(0)
+    } else {
+        while (size > index + 1) removeAt(lastIndex)
+    }
+}

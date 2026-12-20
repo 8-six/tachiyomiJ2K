@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
@@ -46,6 +47,7 @@ internal fun EntryDestination(
         viewModel { (graph as EntryGraph).entrySuggestionsViewModelFactory.create(route.key()) },
     trackingViewModel: TrackingSheetViewModel =
         viewModel { (graph as TrackingGraph).trackingSheetViewModelFactory.create(route.key()) },
+    onLibrarySearch: ((query: String, kind: MediaKind) -> Unit)? = null,
 ) {
     val trackingState by trackingViewModel.state.collectAsStateWithLifecycle()
     var isTrackingOpen by rememberSaveable { mutableStateOf(false) }
@@ -95,6 +97,10 @@ internal fun EntryDestination(
                 ),
             )
         },
+        onLibrarySearch =
+            onLibrarySearch?.let { search ->
+                { query -> search(query, entryViewModel.state.value.kind) }
+            },
         onOpenWebView = { url ->
             backStack.add(WebViewRoute(url = url, sourceId = route.sourceId, title = entryViewModel.state.value.title))
         },

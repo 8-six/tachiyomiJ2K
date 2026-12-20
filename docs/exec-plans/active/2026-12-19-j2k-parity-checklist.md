@@ -104,10 +104,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 - [ ] **Cover save/share/replace and long-press copy/paste** (parcial: save and share in the full cover; replace is in Edit; no copy/paste): Full-cover Save, Share,
       Replace; long-press Copy/Paste cover.
-- [ ] **Title tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
+- [x] **Title tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
       copia estão feitos; falta a busca na biblioteca, que precisa de uma consulta na rota da
       Biblioteca.
-- [ ] **Author tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
+- [x] **Author tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
       copia estão feitos; falta a busca na biblioteca, que precisa de uma consulta na rota da
       Biblioteca.
 - [x] **Description selectable text and long-press actions** (parcial): Text is not selectable; no

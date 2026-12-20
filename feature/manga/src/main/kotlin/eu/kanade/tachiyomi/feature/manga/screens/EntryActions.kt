@@ -34,4 +34,6 @@ data class EntryActions(
     val merge: EntryMerge? = null,
     /** Opens the work's page in the app's WebView; without it the page opens in the browser. */
     val onOpenWebView: ((url: String) -> Unit)? = null,
+    /** J2K's "Search library" for the title or author: the library opens with the text in its search. */
+    val onLibrarySearch: ((query: String) -> Unit)? = null,
 )

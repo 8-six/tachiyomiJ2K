@@ -238,4 +238,5 @@
     <string name="entry_unhide_chapter">Mostrar capítulo</string>
     <string name="entry_show_hidden_chapters">Mostrar capítulos ocultos</string>
     <string name="entry_chapter_hidden">Oculto</string>
+    <string name="entry_text_library_search">Pesquisar na biblioteca</string>
 </resources>

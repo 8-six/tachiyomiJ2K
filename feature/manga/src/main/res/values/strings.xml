@@ -239,4 +239,5 @@
     <string name="entry_unhide_chapter">Unhide chapter</string>
     <string name="entry_show_hidden_chapters">Show hidden chapters</string>
     <string name="entry_chapter_hidden">Hidden</string>
+    <string name="entry_text_library_search">Search library</string>
 </resources>

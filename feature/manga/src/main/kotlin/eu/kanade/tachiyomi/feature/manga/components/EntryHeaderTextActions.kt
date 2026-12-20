@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -37,6 +38,7 @@ internal fun EntryTextActions(
 ) {
     var isOpen by remember { mutableStateOf(false) }
     val copy = rememberCopy(copiedLabel)
+    val onLibrarySearch = LocalEntryLibrarySearch.current
 
     Box {
         content(
@@ -56,6 +58,16 @@ internal fun EntryTextActions(
                     onGlobalSearch(text)
                 },
             )
+            onLibrarySearch?.let { search ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.entry_text_library_search)) },
+                    onClick = {
+                        isOpen = false
+                        search(text)
+                    },
+                )
+            }
+
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.entry_text_copy)) },
                 onClick = {
@@ -85,3 +97,7 @@ private fun rememberCopy(copiedLabel: Int): (String) -> Unit {
         }
     }
 }
+
+/** The header's "Search library" action, provided by the details screen; null hides the entry. */
+@Suppress("CompositionLocalAllowlist", "ComposeCompositionLocalUsage") // Saves threading one menu action.
+internal val LocalEntryLibrarySearch = staticCompositionLocalOf<((String) -> Unit)?> { null }

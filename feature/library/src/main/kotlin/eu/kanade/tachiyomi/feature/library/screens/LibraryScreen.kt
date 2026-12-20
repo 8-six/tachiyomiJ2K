@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -98,6 +99,8 @@ fun LibraryScreen(
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: (String) -> Unit = {},
     onStartReading: (WorkKey) -> Unit = onEntryClick,
+    /** Text another screen asked the library to search for, as J2K's "Search library" does. */
+    searchRequests: Flow<String> = emptyFlow(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -132,6 +135,7 @@ fun LibraryScreen(
         overflowItems = overflowItems,
         reselectEvents = reselectEvents,
         onGlobalSearch = onGlobalSearch,
+        searchRequests = searchRequests,
     )
 }
 
@@ -148,6 +152,7 @@ fun LibraryContent(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: ((String) -> Unit)? = null,
+    searchRequests: Flow<String> = emptyFlow(),
 ) {
     var drawer by rememberLibraryDrawerStage(reselectEvents)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
@@ -158,6 +163,11 @@ fun LibraryContent(
     val hopperScroll = libraryHopperScrollBehavior()
     val scroller = rememberLibraryScroller()
     val searchField = rememberLibrarySearchField(initialQuery = state.searchQuery, onEvent = onEvent)
+
+    LaunchedEffect(searchRequests, searchField) {
+        searchRequests.collect { query -> searchField.setTextAndPlaceCursorAtEnd(query) }
+    }
+
     val hopperState = rememberLibraryHopperState(state = state, scroller = scroller)
     val model = hopperState.model
     val sections = hopperState.sections

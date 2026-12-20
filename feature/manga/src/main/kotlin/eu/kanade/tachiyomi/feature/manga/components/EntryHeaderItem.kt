@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -39,13 +40,16 @@ internal fun EntryHeaderItem(
         }
 
     Column(modifier = modifier.fillMaxWidth().testTag(ENTRY_HEADER_TAG)) {
-        EntryHeaderTop(
-            title = state.title,
-            header = header,
-            onCoverClick = onCoverClick,
-            onAccent = onAccent,
-            onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
-        )
+        CompositionLocalProvider(LocalEntryLibrarySearch provides actions.onLibrarySearch) {
+            EntryHeaderTop(
+                title = state.title,
+                header = header,
+                onCoverClick = onCoverClick,
+                onAccent = onAccent,
+                onGlobalSearch = { query -> actions.onGenreSearch(query, true) },
+            )
+        }
+
         EntryHeaderActions(
             isFavorite = state.isFavorite,
             isLocal = header.isLocal,

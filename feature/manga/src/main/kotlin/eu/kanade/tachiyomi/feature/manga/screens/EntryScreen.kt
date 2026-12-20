@@ -159,7 +159,7 @@ fun EntryContent(
 }
 
 // It holds the state the bar, the sheets and the list share, so it outgrows the length limit by the suggestions row.
-@Suppress("LongMethod")
+@Suppress("LongMethod", "CognitiveComplexMethod", "CyclomaticComplexMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EntryScaffold(
@@ -173,6 +173,8 @@ private fun EntryScaffold(
     var isListSheetOpen by rememberSaveable { mutableStateOf(false) }
     var isScanlatorDialogOpen by rememberSaveable { mutableStateOf(false) }
     var isCoverOpen by rememberSaveable { mutableStateOf(false) }
+    // Null while the search field is closed; J2K filters the rows by name and scanlator as you type.
+    var chapterQuery by rememberSaveable { mutableStateOf<String?>(null) }
     // J2K's toolbar names the work only once the header's own title has scrolled away.
     val isCompactHeight =
         with(LocalDensity.current) {
@@ -192,13 +194,25 @@ private fun EntryScaffold(
         modifier = modifier,
         topBar = {
             Column {
-                EntryBar(
-                    state = state,
-                    isTitleShown = isTitleShown || state.isLoading || state.isMissing,
-                    actions = actions,
-                    onFilter = { isListSheetOpen = true },
-                    onScanlators = { isScanlatorDialogOpen = true },
-                )
+                val query = chapterQuery
+
+                if (query != null && !state.selection.isActive) {
+                    EntryChapterSearchBar(
+                        query = query,
+                        onQueryChange = { text -> chapterQuery = text },
+                        onClose = { chapterQuery = null },
+                    )
+                } else {
+                    EntryBar(
+                        state = state,
+                        isTitleShown = isTitleShown || state.isLoading || state.isMissing,
+                        actions = actions,
+                        onFilter = { isListSheetOpen = true },
+                        onScanlators = { isScanlatorDialogOpen = true },
+                        onSearch = { chapterQuery = "" },
+                    )
+                }
+
                 EpubExportProgress(isExporting = state.isExportingEpub)
             }
         },
@@ -256,6 +270,7 @@ private fun EntryScaffold(
                 actions = actions,
                 suggestions = suggestions,
                 listState = listState,
+                query = chapterQuery,
                 onCoverClick = { isCoverOpen = true },
             )
         }
@@ -263,6 +278,7 @@ private fun EntryScaffold(
 }
 
 // Selection mode swaps the top bar for J2K's action mode.
+@Suppress("LongParameterList") // The bar callbacks are separate inputs.
 @Composable
 private fun EntryBar(
     state: EntryUiState,
@@ -270,6 +286,7 @@ private fun EntryBar(
     actions: EntryActions,
     onFilter: () -> Unit,
     onScanlators: () -> Unit,
+    onSearch: () -> Unit,
 ) {
     if (state.selection.isActive) {
         EntrySelectionBar(
@@ -288,6 +305,7 @@ private fun EntryBar(
             actions = actions,
             onFilter = onFilter,
             onScanlators = onScanlators,
+            onSearch = onSearch,
         )
     }
 }
@@ -364,16 +382,18 @@ private val ReadButtonClearance = 96.dp
 // Below this window height (a phone on its side) the read button hides until the list scrolls.
 private const val COMPACT_HEIGHT_DP = 480
 
+@Suppress("LongParameterList") // The list state, the search query and the callbacks are separate inputs.
 @Composable
 private fun ChapterList(
     state: EntryUiState,
     actions: EntryActions,
     suggestions: EntrySuggestions,
     listState: LazyListState,
+    query: String?,
     onCoverClick: () -> Unit,
 ) {
     val stage = rememberRevealStage(listState)
-    val chapters = state.chapters.revealedAt(stage)
+    val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
 
     // The last rows scroll clear of the floating read button.
     LazyColumn(

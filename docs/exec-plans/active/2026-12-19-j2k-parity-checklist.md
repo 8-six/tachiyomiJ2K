@@ -72,19 +72,19 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Filter order customization / reorder** (falta): reorder dialog and use of saved
       `filter_order`
 - [ ] **Filter tutorial tip / hide-tip action** (falta): first-run tip and hide-tip button
-- [ ] **Clear filters via long-press filter button** (falta): long-press clear shortcut
-- [ ] **Refresh action inside filter drawer** (falta): drawer refresh action
+- [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut
+- [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh; inventory error): drawer refresh action
 - [ ] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
       year, length, categories)** (falta): whole filtered-library screen
 - [ ] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (falta):
       part of filtered library
 - [ ] **Library settings shortcut in display sheet** (falta): settings shortcut icon/action
-- [ ] **Source badge: toggle and rendering** (parcial): toggle exists, no source icon rendered
+- [x] **Source badge: toggle and rendering** (parcial): toggle exists, no source icon rendered
 - [x] **Start-reading play button opens first unread chapter in reader** (parcial): play button
       opens entry details, not reader/first unread
-- [ ] **Long-press category title opens manage category + tutorial tip** (falta): long-press title
+- [x] **Long-press category title opens manage category + tutorial tip** (falta): long-press title
       manage-category shortcut and tip
-- [ ] **Category sort menu: name asc/desc, added newest/oldest, modified newest** (falta): category
+- [x] **Category sort menu: name asc/desc, added newest/oldest, modified newest** (falta): category
       sort action/menu
 - [ ] **Global-update include rule + interval picker (global, 6/12/24/48/72/168h)** (parcial):
       include tri-state present; no interval picker UI
@@ -97,7 +97,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       inclusion; settings toggle exists
 - [ ] **Category fields preserved across schema/import** (parcial): fields exist/mapped but editor
       clears them on create/edit
-- [ ] **Duplicate row cover/source/progress/open details** (parcial): Tachi shows unread count; no
+- [x] **Duplicate row cover/source/progress/open details** (parcial): Tachi shows unread count; no
       "N of M chapters read" subtitle
 
 ## Detalhes da obra e capítulos
@@ -117,7 +117,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Cover crop/framing** (falta): Crop/framing dialog for a picked cover.
 - [ ] **Show hidden (blacklisted) chapters** (falta): Show hidden toggle; hidden chapters are always
       excluded.
-- [ ] **Chapter search by title/scanlator** (falta): Toolbar search filtering chapter title and
+- [x] **Chapter search by title/scanlator** (falta): Toolbar search filtering chapter title and
       scanlator.
 - [ ] **Scroll bubble with chapter/volume/missing range** (falta): Fast-scroll bubble and range
       labels.

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +35,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.isEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.readAsTarget
 
+@Suppress("LongParameterList") // The bar callbacks are separate inputs.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EntryTopBar(
@@ -42,6 +44,7 @@ internal fun EntryTopBar(
     actions: EntryActions,
     onFilter: () -> Unit,
     onScanlators: () -> Unit,
+    onSearch: () -> Unit = {},
 ) {
     val isLoaded = !state.isLoading && !state.isMissing
     val choices = state.massChoices
@@ -69,6 +72,14 @@ internal fun EntryTopBar(
             }
         },
         actions = {
+            if (isLoaded && state.chapters.size > 1) {
+                TachiIconButton(
+                    icon = Icons.Filled.Search,
+                    contentDescription = stringResource(R.string.entry_search_chapters),
+                    onClick = onSearch,
+                )
+            }
+
             if (isLoaded && choices.isDownloadable) {
                 EntryDownloadMenuButton(onAction = request, onSelectionEvent = actions.onSelectionEvent)
             }

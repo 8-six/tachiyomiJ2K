@@ -229,4 +229,6 @@
     <string name="entry_text_copied">%1$s copied to clipboard</string>
     <string name="entry_text_title">Title</string>
     <string name="entry_text_author">Author</string>
+    <string name="entry_search_chapters">Search chapters</string>
+    <string name="entry_search_clear">Clear search</string>
 </resources>

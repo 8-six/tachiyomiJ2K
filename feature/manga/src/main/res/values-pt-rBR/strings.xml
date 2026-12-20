@@ -228,4 +228,6 @@
     <string name="entry_text_copied">%1$s copiado para a área de transferência</string>
     <string name="entry_text_title">Título</string>
     <string name="entry_text_author">Autor</string>
+    <string name="entry_search_chapters">Pesquisar capítulos</string>
+    <string name="entry_search_clear">Limpar pesquisa</string>
 </resources>

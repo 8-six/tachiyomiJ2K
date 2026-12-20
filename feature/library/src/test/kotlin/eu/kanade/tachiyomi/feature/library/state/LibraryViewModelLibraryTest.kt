@@ -52,6 +52,8 @@ class LibraryViewModelLibraryTest {
     fun `category selection is persisted per kind and filters the displayed entries`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
+                // J2K narrows the list to the selected category only with every category hidden.
+                fixture.store.put("show_all_categories", false)
                 fixture.store.put("last_used_category", -1)
                 fixture.store.put("novel_last_used_category", -1)
                 val reading = fixture.createCategory("Reading", MediaKind.MANGA, order = 0)
@@ -1171,6 +1173,8 @@ class LibraryViewModelLibraryTest {
     fun `default category order zero selects the matching category when present`() =
         runTest(main.testDispatcher) {
             withLibrary(testScheduler) { fixture ->
+                // J2K narrows the list to the selected category only with every category hidden.
+                fixture.store.put("show_all_categories", false)
                 val reading = fixture.createCategory("Reading", MediaKind.MANGA, order = 0)
                 val inside = fixture.insertWork(path = "/inside", title = "Inside", kind = MediaKind.MANGA)
 

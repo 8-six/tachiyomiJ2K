@@ -54,11 +54,14 @@ internal fun buildLibraryUiState(
         }
 
     val matching = matched.filter { entry -> entry.kind == current.selectedKind }
+    // J2K narrows the list to one category only in single-category mode, grouped by category; the selection
+    // otherwise only marks where the hopper stands.
+    val isSingleCategory = !current.display.isAllCategoriesShown && current.grouping == LibraryGrouping.CATEGORY
     val sections =
         arrangeSections(
             current = current,
             matchingEntries = matching,
-            selectedCategoryId = selectedCategoryId,
+            selectedCategoryId = selectedCategoryId?.takeIf { isSingleCategory },
             visibleTabs = currentTabs,
             smartMergeSettings = settings,
         )

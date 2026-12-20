@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -37,6 +38,23 @@ class LibraryCategoryPickTest {
                     novelCategories = listOf(novels),
                 ),
         )
+
+    @Test
+    fun `uncategorized works still show when categories exist and grouping is not by category`() {
+        for (grouping in LibraryGrouping.entries) {
+            // J2K's `last_used_category` 0 selects the first category while every category shows.
+            val current = LibraryUiState(isLoading = false, grouping = grouping, selectedMangaCategoryId = reading.id)
+            val content =
+                LibraryContentData(
+                    entries = listOf(entry(alpha, MediaKind.MANGA, null), entry(beta, MediaKind.MANGA, null)),
+                    mangaCategories = listOf(reading, later),
+                )
+
+            val built = buildLibraryUiState(current = current.copy(content = content), content = content)
+
+            assertTrue(built.hasEntries, grouping.name)
+        }
+    }
 
     @Test
     fun `each category of the picked kinds is checked, partly checked or unchecked`() {

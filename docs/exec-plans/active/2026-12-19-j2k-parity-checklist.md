@@ -302,10 +302,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Imported font list/delete** (falta): no UI
 - [ ] **Global search: source categories manager** (falta): SourceCategoriesDialog manager
 - [ ] **Global search: source category picker** (falta): no picker row
-- [ ] **Suggestions: show manga suggestions** (falta): no row
-- [ ] **Suggestions: manga suggestions source** (falta): no row
-- [ ] **Suggestions: precache cover choices** (falta): no row
-- [ ] **Suggestions: show related manga** (falta): no row
+- [x] **Suggestions: show manga suggestions** (falta): no row
+- [x] **Suggestions: manga suggestions source** (falta): no row
+- [x] **Suggestions: precache cover choices** (falta): no row
+- [x] **Suggestions: show related manga** (falta): no row
 - [x] **Migration: source migration action row** (falta): migration entry in settings
 - [x] **Migration: skip pre-migration** (parcial): key only on migration screen, no settings row
 - [x] **Migration: match pinned sources** (falta): pref + row absent

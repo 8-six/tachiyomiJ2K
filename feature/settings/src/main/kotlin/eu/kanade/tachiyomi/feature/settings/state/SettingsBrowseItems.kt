@@ -52,6 +52,35 @@ object SettingsBrowseItems {
             categoryRes = R.string.label_global_search,
         )
 
+    val showMangaSuggestions =
+        item(
+            key = "manga_suggestions",
+            titleRes = R.string.show_manga_suggestions,
+            categoryRes = R.string.suggestions,
+        )
+
+    val mangaSuggestionsSource =
+        item(
+            key = "manga_suggestions_source",
+            titleRes = R.string.manga_suggestions_source,
+            categoryRes = R.string.suggestions,
+        )
+
+    val precacheCoverChoices =
+        item(
+            key = "precache_cover_choices",
+            titleRes = R.string.precache_cover_choices,
+            categoryRes = R.string.suggestions,
+        )
+
+    val showRelatedManga =
+        item(
+            key = "manga_relations",
+            titleRes = R.string.show_related_manga,
+            summaryRes = R.string.show_related_manga_summary,
+            categoryRes = R.string.suggestions,
+        )
+
     val showSearchHistory =
         item(
             key = PreferenceKeys.SHOW_BROWSE_SEARCH_HISTORY,

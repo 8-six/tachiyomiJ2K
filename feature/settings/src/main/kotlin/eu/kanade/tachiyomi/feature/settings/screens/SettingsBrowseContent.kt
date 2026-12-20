@@ -97,6 +97,8 @@ fun SettingsBrowseContent(
             )
             ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
             SearchSection(state = state, onEvent = onEvent, marks = marks)
+            SuggestionsSection(state = state, onEvent = onEvent, marks = marks)
+            SearchHistorySection(state = state, onEvent = onEvent, marks = marks)
             MigrationSection(state = state, onEvent = onEvent, marks = marks)
             SettingsCategory(titleRes = R.string.nsfw_sources)
             BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_NSFW, state = state, onEvent = onEvent, marks = marks)
@@ -195,6 +197,14 @@ private fun SearchSection(
         },
         marks = marks,
     )
+}
+
+@Composable
+private fun SearchHistorySection(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
     SettingsCategory(titleRes = R.string.search_history)
     BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_SEARCH_HISTORY, state = state, onEvent = onEvent, marks = marks)
 
@@ -270,7 +280,7 @@ private fun MigrationSourcesUndoEffect(
 }
 
 @Composable
-private fun BrowseToggleRow(
+internal fun BrowseToggleRow(
     toggle: SettingsBrowseToggle,
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,

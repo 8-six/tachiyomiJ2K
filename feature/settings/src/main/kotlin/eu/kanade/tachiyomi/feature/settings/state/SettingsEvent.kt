@@ -240,6 +240,12 @@ sealed interface SettingsEvent {
         val value: Int,
     ) : BrowseRow
 
+    /** [value] is what the preference stores for the row [choice] names. */
+    data class BrowseChoiceChanged(
+        val choice: SettingsBrowseChoice,
+        val value: Int,
+    ) : BrowseRow
+
     /** J2K writes the pinned catalogues into `migrate_sources` and offers Undo on the snackbar. */
     data object MatchPinnedSourcesRequested : BrowseRow
 

@@ -9,6 +9,7 @@ enum class SettingsBrowseToggle(
     SHOW_DUPLICATES(SettingsBrowseItems.showDuplicates, isOnByDefault = false),
     CHECK_EXTENSION_UPDATES(SettingsBrowseItems.checkExtensionUpdates, isOnByDefault = true),
     ONLY_SEARCH_PINNED(SettingsBrowseItems.onlySearchPinned, isOnByDefault = false),
+    SHOW_RELATED_MANGA(SettingsBrowseItems.showRelatedManga, isOnByDefault = true),
     SHOW_SEARCH_HISTORY(SettingsBrowseItems.showSearchHistory, isOnByDefault = true),
     SKIP_PRE_MIGRATION(SettingsBrowseItems.skipPreMigration, isOnByDefault = false),
     SHOW_NSFW(SettingsBrowseItems.showNsfw, isOnByDefault = true),

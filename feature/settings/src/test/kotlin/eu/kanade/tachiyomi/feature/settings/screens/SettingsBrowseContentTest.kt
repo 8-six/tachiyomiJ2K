@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PRIVATE
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_SHIZUKU
+import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBrowseToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -131,6 +132,52 @@ class SettingsBrowseContentTest {
         composeRule.onNodeWithText(string(R.string.revoke)).performClick()
 
         assertEquals(listOf<SettingsEvent>(SettingsEvent.RevokeTrustConfirmed), events)
+    }
+
+    @Test
+    fun `suggestion rows show j2k's choices and send their values`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.suggestions)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.show_manga_suggestions)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.always)).performClick()
+        composeRule.onNodeWithText(string(R.string.manga_suggestions_source)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.manga_suggestions_from_trackers)).performClick()
+        composeRule.onNodeWithText(string(R.string.show_related_manga)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.manga_suggestions_info)).performScrollTo().assertIsDisplayed()
+
+        assertEquals(
+            listOf(
+                SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.MANGA_SUGGESTIONS, 2),
+                SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.MANGA_SUGGESTIONS_SOURCE, 1),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `show related manga is a switch that sends its new value`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.show_related_manga)).performScrollTo().performClick()
+
+        assertEquals(
+            listOf(SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.SHOW_RELATED_MANGA, false)),
+            events,
+        )
+    }
+
+    @Test
+    fun `precache cover choices lists never, wifi only and always`() {
+        show(SettingsUiState())
+
+        composeRule.onNodeWithText(string(R.string.precache_cover_choices)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.never)).performClick()
+
+        assertEquals(
+            listOf(SettingsEvent.BrowseChoiceChanged(SettingsBrowseChoice.PRECACHE_COVER_CHOICES, 0)),
+            events,
+        )
     }
 
     @Test

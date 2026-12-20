@@ -10,6 +10,8 @@ const val AUTO_UPDATE_EXTENSIONS_WIFI = 1
 data class SettingsBrowseState(
     val toggles: Map<SettingsBrowseToggle, Boolean> =
         SettingsBrowseToggle.entries.associateWith { toggle -> toggle.isOnByDefault },
+    val choices: Map<SettingsBrowseChoice, Int> =
+        SettingsBrowseChoice.entries.associateWith { choice -> choice.default },
     val autoUpdateExtensions: Int = AUTO_UPDATE_EXTENSIONS_WIFI,
     // J2K shows "Clear history" only while there is a recent search to clear.
     val hasSearchHistory: Boolean = false,
@@ -20,6 +22,8 @@ data class SettingsBrowseState(
 
 fun SettingsBrowseState.isOn(toggle: SettingsBrowseToggle): Boolean = toggles[toggle] ?: toggle.isOnByDefault
 
+fun SettingsBrowseState.value(choice: SettingsBrowseChoice): Int = choices[choice] ?: choice.default
+
 val SettingsBrowseState.isSkipPreMigrationVisible: Boolean
     get() = isOn(SettingsBrowseToggle.SKIP_PRE_MIGRATION) || hasSavedMigrationSources
 
@@ -27,6 +31,7 @@ internal fun SettingsBrowseState.reduce(event: SettingsEvent.BrowseRow): Setting
     when (event) {
         is SettingsEvent.BrowseToggleChanged -> copy(toggles = toggles + (event.toggle to event.isEnabled))
         is SettingsEvent.AutoUpdateExtensionsChanged -> copy(autoUpdateExtensions = event.value)
+        is SettingsEvent.BrowseChoiceChanged -> copy(choices = choices + (event.choice to event.value))
         SettingsEvent.SearchHistoryCleared -> copy(hasSearchHistory = false)
         is SettingsEvent.MigrationSourcesMatched -> withMatchedMigrationSources(event.previous)
         is SettingsEvent.MigrationSourcesUndo -> withUndoneMigrationSources(event.id)

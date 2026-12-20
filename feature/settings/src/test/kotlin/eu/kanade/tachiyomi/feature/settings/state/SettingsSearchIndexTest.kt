@@ -40,6 +40,42 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `search finds the suggestion rows under suggestions`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "show suggestions on the manga page" to SettingsBrowseItems.showMangaSuggestions,
+            "find suggestions with" to SettingsBrowseItems.mangaSuggestionsSource,
+            "pre-load tracker covers" to SettingsBrowseItems.precacheCoverChoices,
+            "show related manga" to SettingsBrowseItems.showRelatedManga,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals(SettingsSection.BROWSE, hit.section)
+            assertEquals("Browse > Suggestions", hit.breadcrumb)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
+    fun `the portuguese index finds the suggestion rows`() {
+        val index = settingsSearchIndex(resources)
+
+        listOf(
+            "mostrar sugestoes na pagina" to SettingsBrowseItems.showMangaSuggestions,
+            "encontrar sugestoes com" to SettingsBrowseItems.mangaSuggestionsSource,
+            "pre-carregar capas" to SettingsBrowseItems.precacheCoverChoices,
+            "mostrar mangas relacionados" to SettingsBrowseItems.showRelatedManga,
+        ).forEach { (query, item) ->
+            val hit = index.search(query).first()
+
+            assertEquals(item.key, hit.key)
+            assertEquals("Navegar > Sugestões", hit.breadcrumb)
+        }
+    }
+
+    @Test
     fun `search finds the migration rows under migration`() {
         val index = settingsSearchIndex(resources)
 

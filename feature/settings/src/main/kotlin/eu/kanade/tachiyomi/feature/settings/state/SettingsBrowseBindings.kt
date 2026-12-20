@@ -14,9 +14,19 @@ internal class SettingsBrowseBindings(
                 SettingsBrowseToggle.SHOW_DUPLICATES to showDuplicateInLibraryItems(),
                 SettingsBrowseToggle.CHECK_EXTENSION_UPDATES to automaticExtUpdates(),
                 SettingsBrowseToggle.ONLY_SEARCH_PINNED to onlySearchPinned(),
+                SettingsBrowseToggle.SHOW_RELATED_MANGA to mangaRelations(),
                 SettingsBrowseToggle.SHOW_SEARCH_HISTORY to showBrowseSearchHistory(),
                 SettingsBrowseToggle.SKIP_PRE_MIGRATION to skipPreMigration(),
                 SettingsBrowseToggle.SHOW_NSFW to showNsfwSources(),
+            )
+        }
+
+    private val choices: Map<SettingsBrowseChoice, Preference<Int>> =
+        with(preferences) {
+            mapOf(
+                SettingsBrowseChoice.MANGA_SUGGESTIONS to mangaSuggestions(),
+                SettingsBrowseChoice.MANGA_SUGGESTIONS_SOURCE to mangaSuggestionsSource(),
+                SettingsBrowseChoice.PRECACHE_COVER_CHOICES to precacheCoverChoices(),
             )
         }
 
@@ -27,7 +37,7 @@ internal class SettingsBrowseBindings(
     private val enabledLanguages = preferences.enabledLanguages()
     private val hiddenSources = preferences.hiddenSources()
 
-    val bound: List<Preference<*>> = toggles.values + autoUpdate
+    val bound: List<Preference<*>> = toggles.values + choices.values + autoUpdate
 
     /**
      * The history has no row of its own to restore, but its clear row shows only while it holds searches.
@@ -38,6 +48,7 @@ internal class SettingsBrowseBindings(
     fun load(): SettingsBrowseState =
         SettingsBrowseState(
             toggles = toggles.mapValues { (_, preference) -> preference.get() },
+            choices = choices.mapValues { (_, preference) -> preference.get() },
             autoUpdateExtensions = autoUpdate.get(),
             hasSearchHistory = hasStoredSearches(searchHistory.get()),
             hasSavedMigrationSources = migrationSources.isSet(),
@@ -64,6 +75,7 @@ internal class SettingsBrowseBindings(
         when (event) {
             is SettingsEvent.BrowseToggleChanged -> toggles.getValue(event.toggle).set(event.isEnabled)
             is SettingsEvent.AutoUpdateExtensionsChanged -> autoUpdate.set(event.value)
+            is SettingsEvent.BrowseChoiceChanged -> choices.getValue(event.choice).set(event.value)
             SettingsEvent.SearchHistoryCleared -> searchHistory.delete()
             is SettingsEvent.MigrationSourcesMatched -> migrationSources.set(event.sources)
             is SettingsEvent.MigrationSourcesUndo -> migrationSources.set(event.previous)

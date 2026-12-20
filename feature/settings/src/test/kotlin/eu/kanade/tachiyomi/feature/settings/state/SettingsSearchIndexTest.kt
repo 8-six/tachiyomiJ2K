@@ -200,6 +200,7 @@ class SettingsSearchIndexTest {
         listOf(
             "clear history of non-library" to SettingsAdvancedItems.clearDatabase,
             "chapter cache" to SettingsAdvancedItems.clearChapterCache,
+            "clean up downloaded chapters" to SettingsAdvancedItems.cleanDownloadedChapters,
             "refresh library covers" to SettingsAdvancedItems.refreshCovers,
             "refresh library metadata" to SettingsAdvancedItems.refreshMetadata,
             "dump crash logs" to SettingsAdvancedItems.dumpCrashLogs,
@@ -216,9 +217,16 @@ class SettingsSearchIndexTest {
     @Test
     @Config(qualifiers = "pt-rBR", fontScale = 0.85f)
     fun `the portuguese index finds the advanced data rows`() {
-        val hits = settingsSearchIndex(resources).search("limpar cache de capitulo")
+        val index = settingsSearchIndex(resources)
 
-        assertEquals(SettingsAdvancedItems.clearChapterCache.key, hits.first().key)
+        assertEquals(
+            SettingsAdvancedItems.clearChapterCache.key,
+            index.search("limpar cache de capitulo").first().key,
+        )
+        assertEquals(
+            SettingsAdvancedItems.cleanDownloadedChapters.key,
+            index.search("limpar capitulos baixados").first().key,
+        )
     }
 
     @Test

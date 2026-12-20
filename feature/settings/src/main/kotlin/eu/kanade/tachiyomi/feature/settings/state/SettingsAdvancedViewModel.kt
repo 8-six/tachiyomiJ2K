@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
  * the user agent on every request, the DoH provider when the client is built.
  */
 @Inject
+@Suppress("LongParameterList") // One collaborator per Advanced action.
 class SettingsAdvancedViewModel(
     preferences: Preferences,
     private val webViewData: WebViewDataCleaner,
@@ -24,6 +25,7 @@ class SettingsAdvancedViewModel(
     private val libraryRefresh: LibraryRefreshStarter,
     private val crashLogs: CrashLogDumper,
     private val dataCleaner: AdvancedDataCleaner,
+    private val downloadedChapters: DownloadedChaptersCleaner,
 ) : ViewModel() {
     private val dohPreference = preferences.dohProvider()
     private val userAgentPreference = preferences.defaultUserAgent()
@@ -41,7 +43,7 @@ class SettingsAdvancedViewModel(
         viewModelScope.launch { measureChapterCache() }
     }
 
-    @Suppress("CyclomaticComplexMethod") // One flat branch per event.
+    @Suppress("CyclomaticComplexMethod", "LongMethod") // One flat branch per event.
     fun onEvent(event: SettingsAdvancedEvent) {
         when (event) {
             SettingsAdvancedEvent.ClearWebViewRequested -> {
@@ -67,6 +69,7 @@ class SettingsAdvancedViewModel(
             SettingsAdvancedEvent.NoticeShown,
             SettingsAdvancedEvent.ChapterCacheResultShown,
             SettingsAdvancedEvent.LogShared,
+            SettingsAdvancedEvent.DownloadCleanupResultShown,
             -> {
                 _state.update { state -> state.consumed(event) }
             }
@@ -108,6 +111,13 @@ class SettingsAdvancedViewModel(
 
             is SettingsAdvancedEvent.LibraryRefreshRequested -> {
                 libraryRefresh.start(event.target)
+            }
+
+            is SettingsAdvancedEvent.CleanDownloadedChaptersRequested -> {
+                cleanDownloadedChapters(
+                    deleteRead = event.isDeletingRead,
+                    deleteNonFavorite = event.isDeletingNonFavorite,
+                )
             }
         }
     }
@@ -166,6 +176,23 @@ class SettingsAdvancedViewModel(
         }
     }
 
+    private fun cleanDownloadedChapters(
+        deleteRead: Boolean,
+        deleteNonFavorite: Boolean,
+    ) {
+        if (_state.value.isCleaningDownloads) return
+
+        _state.update { state -> state.copy(isCleaningDownloads = true) }
+        viewModelScope.launch {
+            val removed =
+                downloadedChapters.clean(removeRead = deleteRead, removeNonFavorite = deleteNonFavorite)
+
+            _state.update { state ->
+                state.copy(isCleaningDownloads = false, cleanedDownloadFolders = removed)
+            }
+        }
+    }
+
     // A second tap while logcat is still read would write the same file twice.
     private fun dumpLogs() {
         if (_state.value.isDumpingLogs) return
@@ -199,6 +226,8 @@ private fun SettingsAdvancedUiState.consumed(event: SettingsAdvancedEvent): Sett
         copy(notice = null)
     } else if (event == SettingsAdvancedEvent.ChapterCacheResultShown) {
         copy(clearedCacheFiles = null)
+    } else if (event == SettingsAdvancedEvent.DownloadCleanupResultShown) {
+        copy(cleanedDownloadFolders = null)
     } else {
         copy(sharedLog = null)
     }

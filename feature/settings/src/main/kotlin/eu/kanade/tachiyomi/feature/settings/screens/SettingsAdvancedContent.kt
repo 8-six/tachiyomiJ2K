@@ -141,6 +141,22 @@ private fun AdvancedResultEffects(
         }
     }
 
+    LaunchedEffect(state.cleanedDownloadFolders) {
+        state.cleanedDownloadFolders?.let { folders ->
+            val message =
+                if (folders == 0) {
+                    resources.getString(R.string.no_folders_to_cleanup)
+                } else {
+                    resources.getQuantityString(R.plurals.cleanup_done, folders, folders)
+                }
+
+            currentOnEvent(SettingsAdvancedEvent.DownloadCleanupResultShown)
+            withContext(NonCancellable) {
+                snackbars.showSnackbar(message)
+            }
+        }
+    }
+
     ChapterCacheResultEffect(clearedFiles = state.clearedCacheFiles, snackbars = snackbars, onEvent = onEvent)
     DebugLogShareEffect(sharedLog = state.sharedLog, onEvent = onEvent)
 }

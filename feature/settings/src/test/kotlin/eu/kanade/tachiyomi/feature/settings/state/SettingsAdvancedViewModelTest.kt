@@ -31,6 +31,9 @@ class SettingsAdvancedViewModelTest {
     private val refreshes = mutableListOf<LibraryRefreshTarget>()
     private var dumps = 0
     private val dumpedLog = CompletableDeferred<String?>()
+    private val cleanupCalls = mutableListOf<Pair<Boolean, Boolean>>()
+    private var cleanupGate: CompletableDeferred<Int>? = null
+    private var cleanupResult = 0
     private val viewModel =
         SettingsAdvancedViewModel(
             preferences = preferences,
@@ -55,6 +58,11 @@ class SettingsAdvancedViewModelTest {
                     override suspend fun clearCookies() = Unit
 
                     override suspend fun clearCoverCache() = Unit
+                },
+            downloadedChapters =
+                DownloadedChaptersCleaner { removeRead, removeNonFavorite ->
+                    cleanupCalls += removeRead to removeNonFavorite
+                    cleanupGate?.await() ?: cleanupResult
                 },
         )
 
@@ -241,6 +249,53 @@ class SettingsAdvancedViewModelTest {
         idle()
 
         assertEquals(1, viewModel.state.value.dohProvider)
+    }
+
+    @Test
+    fun `clean downloaded chapters passes the dialog choices and reports the count once`() {
+        cleanupResult = 3
+
+        viewModel.onEvent(
+            SettingsAdvancedEvent.CleanDownloadedChaptersRequested(
+                isDeletingRead = true,
+                isDeletingNonFavorite = false,
+            ),
+        )
+        idle()
+
+        assertEquals(listOf(true to false), cleanupCalls)
+        assertEquals(3, viewModel.state.value.cleanedDownloadFolders)
+        assertFalse(viewModel.state.value.isCleaningDownloads)
+
+        viewModel.onEvent(SettingsAdvancedEvent.DownloadCleanupResultShown)
+
+        assertNull(viewModel.state.value.cleanedDownloadFolders)
+    }
+
+    @Test
+    fun `a cleanup already running ignores another request`() {
+        val gate = CompletableDeferred<Int>()
+
+        cleanupGate = gate
+        viewModel.onEvent(
+            SettingsAdvancedEvent.CleanDownloadedChaptersRequested(
+                isDeletingRead = true,
+                isDeletingNonFavorite = true,
+            ),
+        )
+        assertTrue(viewModel.state.value.isCleaningDownloads)
+        viewModel.onEvent(
+            SettingsAdvancedEvent.CleanDownloadedChaptersRequested(
+                isDeletingRead = false,
+                isDeletingNonFavorite = false,
+            ),
+        )
+        gate.complete(2)
+        idle()
+
+        assertEquals(listOf(true to true), cleanupCalls)
+        assertEquals(2, viewModel.state.value.cleanedDownloadFolders)
+        assertFalse(viewModel.state.value.isCleaningDownloads)
     }
 
     private fun idle() {

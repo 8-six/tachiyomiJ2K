@@ -48,4 +48,12 @@ sealed interface SettingsAdvancedEvent {
     data class LibraryRefreshRequested(
         val target: LibraryRefreshTarget,
     ) : SettingsAdvancedEvent
+
+    /** J2K's Clean up downloaded chapters dialog: its read and not-in-library options. */
+    data class CleanDownloadedChaptersRequested(
+        val isDeletingRead: Boolean,
+        val isDeletingNonFavorite: Boolean,
+    ) : SettingsAdvancedEvent
+
+    data object DownloadCleanupResultShown : SettingsAdvancedEvent
 }

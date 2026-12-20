@@ -598,4 +598,15 @@
     <string name="webhook">Webhook</string>
     <string name="webhook_summary">Envia os novos capítulos encontrados nas atualizações da biblioteca para um webhook (webhooks do Discord são suportados)</string>
     <string name="webhook_url">URL do webhook</string>
+    <string name="clean_up_downloaded_chapters">Limpar capítulos baixados</string>
+    <string name="delete_unused_chapters">Excluir arquivos inexistentes, parcialmente baixados, e lê as pastas dos capítulos</string>
+    <string name="clean_orphaned_downloads">Limpar capítulos órfãos</string>
+    <string name="clean_read_downloads">Limpar capítulos lidos</string>
+    <string name="clean_read_manga_not_in_library">Limpar ítens que não estão na biblioteca</string>
+    <string name="no_folders_to_cleanup">Nenhuma pasta para limpar</string>
+    <plurals name="cleanup_done">
+        <item quantity="one">Limpeza realizada. %d pasta removida</item>
+        <item quantity="many">Limpeza realizada. %d pastas removidas</item>
+        <item quantity="other">Limpeza realizada. %d pastas removidas</item>
+    </plurals>
 </resources>

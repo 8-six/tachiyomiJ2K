@@ -319,7 +319,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Force download cache refresh** (falta): row absent
 - [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse covers together)
 - [x] **Clear cached covers not in library** (done: same "Clear cover cache" row)
-- [ ] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
+- [x] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
 - [x] **Clear cookies** (done)
 - [x] **Refresh tracking metadata** (done)
 - [ ] **Notification actions (share backup, stop restore, open error log), hide content, restore

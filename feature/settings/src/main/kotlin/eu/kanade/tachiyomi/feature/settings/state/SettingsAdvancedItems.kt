@@ -32,6 +32,13 @@ object SettingsAdvancedItems {
 
     val clearChapterCache = advanced(key = "pref_clear_cache_key", titleRes = R.string.clear_chapter_cache)
 
+    val cleanDownloadedChapters =
+        advanced(
+            key = "clean_downloaded_chapters",
+            titleRes = R.string.clean_up_downloaded_chapters,
+            summaryRes = R.string.delete_unused_chapters,
+        )
+
     val clearDatabase =
         advanced(
             key = "clear_database",
@@ -83,6 +90,7 @@ object SettingsAdvancedItems {
             dontKillMyApp,
             clearChapterCache,
             clearCoverCache,
+            cleanDownloadedChapters,
             clearDatabase,
             refreshCovers,
             refreshMetadata,

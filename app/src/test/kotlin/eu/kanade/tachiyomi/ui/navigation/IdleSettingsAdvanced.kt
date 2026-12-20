@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.navigation
 import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.settings.state.AdvancedDataCleaner
 import eu.kanade.tachiyomi.feature.settings.state.ChapterCacheStore
+import eu.kanade.tachiyomi.feature.settings.state.DownloadedChaptersCleaner
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedViewModel
 
 /** An Advanced settings ViewModel whose actions all succeed and touch nothing, for navigation tests. */
@@ -24,4 +25,5 @@ internal fun idleSettingsAdvancedViewModel(preferences: Preferences): SettingsAd
 
                 override suspend fun clearCoverCache() = Unit
             },
+        downloadedChapters = DownloadedChaptersCleaner { _, _ -> 0 },
     )

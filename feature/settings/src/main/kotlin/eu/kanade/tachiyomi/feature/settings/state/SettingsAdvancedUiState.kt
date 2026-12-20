@@ -25,6 +25,9 @@ data class SettingsAdvancedUiState(
     val isDumpingLogs: Boolean = false,
     /** The content URI of a dumped log to share once; null nothing to share. */
     val sharedLog: String? = null,
+    val isCleaningDownloads: Boolean = false,
+    /** The folders removed by the last cleanup, shown once; null nothing to show. */
+    val cleanedDownloadFolders: Int? = null,
 )
 
 const val SETTINGS_DOH_DISABLED = -1

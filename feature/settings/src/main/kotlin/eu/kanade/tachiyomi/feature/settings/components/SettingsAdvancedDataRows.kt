@@ -44,6 +44,7 @@ internal fun SettingsAdvancedDataRows(
         onClick = { onEvent(SettingsAdvancedEvent.ClearCoverCacheRequested) },
         marks = marks,
     )
+    SettingsCleanupDownloadRow(onEvent = onEvent, marks = marks)
     SettingsActionRow(
         item = SettingsAdvancedItems.clearDatabase,
         onClick = { onEvent(SettingsAdvancedEvent.ClearDatabaseOpened) },

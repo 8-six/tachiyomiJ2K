@@ -1462,6 +1462,30 @@ class LibraryViewModelLibraryTest {
             }
         }
 
+    @Test
+    fun `filter tutorial dismissal is persisted and restored through the j2k key`() =
+        runTest(main.testDispatcher) {
+            withLibrary(testScheduler) { fixture ->
+                val viewModel = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                assertFalse(viewModel.state.value.isFilterTutorialShown)
+
+                viewModel.onEvent(LibraryEvent.FilterTutorialDismissed)
+                advanceUntilIdle()
+
+                assertEquals(true, fixture.store.raw()["shown_filter_tutorial"])
+                assertTrue(viewModel.state.value.isFilterTutorialShown)
+
+                val restored = fixture.viewModel()
+
+                advanceUntilIdle()
+
+                assertTrue(restored.state.value.isFilterTutorialShown)
+            }
+        }
+
     private fun LibraryUiState.titled(title: String): LibraryEntryItem =
         sections
             .flatMap { section -> section.entries }

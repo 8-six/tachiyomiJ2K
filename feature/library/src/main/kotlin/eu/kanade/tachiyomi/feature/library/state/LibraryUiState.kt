@@ -25,6 +25,7 @@ data class LibraryUiState(
     val display: LibraryDisplaySettings = LibraryDisplaySettings(),
     val filter: LibraryFilter = LibraryFilter(),
     val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
+    val isFilterTutorialShown: Boolean = false,
     val sorting: LibrarySorting = LibrarySorting(),
     val grouping: LibraryGrouping = LibraryGrouping.CATEGORY,
     val badgeSettings: LibraryBadgeSettings = LibraryBadgeSettings(),
@@ -173,6 +174,10 @@ private fun LibraryUiState.reducePreferences(event: LibraryEvent.PreferencesEven
             this
         }
 
+        LibraryEvent.FilterTutorialDismissed -> {
+            copy(isFilterTutorialShown = true)
+        }
+
         is LibraryEvent.PreferencesLoaded -> {
             applySnapshot(
                 snapshot = event.snapshot,
@@ -200,6 +205,7 @@ private fun LibraryUiState.applySnapshot(
                 seriesType = snapshot.filter.seriesType,
             ),
         filterOrder = snapshot.filterOrder,
+        isFilterTutorialShown = snapshot.isFilterTutorialShown,
         sorting = snapshot.sorting,
         grouping = snapshot.grouping,
         badgeSettings = snapshot.badgeSettings,

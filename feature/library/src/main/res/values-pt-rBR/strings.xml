@@ -94,6 +94,8 @@
     <string name="library_filter_tracking">Monitoramento</string>
     <string name="library_reorder_filters">Reordenar filtros</string>
     <string name="library_reorder">Reordenar</string>
+    <string name="library_filter_tip">Toque no ícone da Biblioteca para mostrar os filtros</string>
+    <string name="library_filter_tip_hide">Ocultar</string>
     <string name="library_expand_all">Expandir todas as categorias</string>
     <string name="library_collapse_all">Recolher todas as categorias</string>
     <string name="library_group_by">Agrupar biblioteca por…</string>

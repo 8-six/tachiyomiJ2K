@@ -340,8 +340,19 @@ class LibraryViewModel(
 
     private suspend fun processPreferences(event: LibraryEvent.PreferencesEvent) {
         when (event) {
-            LibraryEvent.PreferencesChanged -> reloadPreferences()
-            is LibraryEvent.PreferencesLoaded -> reduceState(event)
+            LibraryEvent.PreferencesChanged -> {
+                reloadPreferences()
+            }
+
+            LibraryEvent.FilterTutorialDismissed -> {
+                val state = reduceState(event)
+
+                adapter.setFilterTutorialShown(state.isFilterTutorialShown)
+            }
+
+            is LibraryEvent.PreferencesLoaded -> {
+                reduceState(event)
+            }
         }
     }
 

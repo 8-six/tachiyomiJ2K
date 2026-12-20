@@ -90,6 +90,8 @@
     <string name="library_filter_tracking">Tracking</string>
     <string name="library_reorder_filters">Reorder filters</string>
     <string name="library_reorder">Reorder</string>
+    <string name="library_filter_tip">Tap the Library icon to show filters</string>
+    <string name="library_filter_tip_hide">Hide</string>
     <string name="library_expand_all">Expand all categories</string>
     <string name="library_collapse_all">Collapse all categories</string>
     <string name="library_group_by">Group library by…</string>

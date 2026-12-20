@@ -184,6 +184,8 @@ sealed interface LibraryEvent {
 
     data object PreferencesChanged : PreferencesEvent
 
+    data object FilterTutorialDismissed : PreferencesEvent
+
     data class PreferencesLoaded(
         val snapshot: LibraryPreferenceSnapshot,
         val selectedMangaCategoryId: Long?,

@@ -35,6 +35,7 @@ class LibraryPreferencesAdapterTest {
         assertNull(snapshot.searchSuggestion)
         assertTrue(snapshot.isSmartMergeEnabled)
         assertEquals(LibraryFilterItem.DEFAULT_ORDER, snapshot.filterOrder)
+        assertFalse(snapshot.isFilterTutorialShown)
     }
 
     @Test
@@ -354,6 +355,22 @@ class LibraryPreferencesAdapterTest {
 
         assertEquals("bmtcdru", store.raw()["filter_order"])
         assertEquals(custom, adapter.read(MediaKind.MANGA).filterOrder)
+    }
+
+    @Test
+    fun `filter tutorial flag persists through the j2k key`() {
+        val store = FakePreferenceStore()
+        val adapter = adapter(store)
+
+        assertFalse(adapter.read(MediaKind.MANGA).isFilterTutorialShown)
+
+        adapter.setFilterTutorialShown(true)
+
+        assertEquals(true, store.raw()["shown_filter_tutorial"])
+        assertTrue(adapter.read(MediaKind.MANGA).isFilterTutorialShown)
+        val stored = FakePreferenceStore().apply { put(key = "shown_filter_tutorial", value = true) }
+
+        assertTrue(adapter(stored).read(MediaKind.MANGA).isFilterTutorialShown)
     }
 
     private fun adapter(store: FakePreferenceStore): LibraryPreferencesAdapter =

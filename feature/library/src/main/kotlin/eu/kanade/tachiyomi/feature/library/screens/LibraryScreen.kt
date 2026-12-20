@@ -25,6 +25,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -142,7 +143,12 @@ fun LibraryScreen(
     )
 }
 
-@Suppress("LongParameterList", "LongMethod") // The Scaffold slots and the navigation callbacks are stable inputs.
+@Suppress(
+    "LongParameterList",
+    "LongMethod",
+    "CognitiveComplexMethod",
+    "CyclomaticComplexMethod",
+) // The Scaffold slots, navigation callbacks and first-run filter tip are stable inputs.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LibraryContent(
@@ -159,6 +165,38 @@ fun LibraryContent(
 ) {
     var drawer by rememberLibraryDrawerStage(reselectEvents)
     var shownSheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
+    var hasOpenedFilters by rememberSaveable { mutableStateOf(false) }
+    var isFilterTipOpen by rememberSaveable { mutableStateOf(false) }
+
+    val latestOnEvent by rememberUpdatedState(onEvent)
+    val filterTipKeys = Triple(first = drawer, second = state.isLoading, third = state.isFilterTutorialShown)
+    val previousFilterTipKeys = remember { mutableStateOf(filterTipKeys) }
+
+    // J2K shows the filter tip once the drawer closes, and retires it when the drawer opens again.
+    SideEffect {
+        if (filterTipKeys != previousFilterTipKeys.value) {
+            previousFilterTipKeys.value = filterTipKeys
+
+            when {
+                drawer != LibraryDrawerStage.HIDDEN -> {
+                    hasOpenedFilters = true
+
+                    if (isFilterTipOpen) {
+                        isFilterTipOpen = false
+                        latestOnEvent(LibraryEvent.FilterTutorialDismissed)
+                    }
+                }
+
+                state.isFilterTutorialShown -> {
+                    isFilterTipOpen = false
+                }
+
+                hasOpenedFilters && !state.isLoading -> {
+                    isFilterTipOpen = true
+                }
+            }
+        }
+    }
 
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
@@ -295,6 +333,11 @@ fun LibraryContent(
                     onGlobalSearch = onGlobalSearch,
                 ),
             drawer = drawer,
+            isFilterTipShown = isFilterTipOpen && !state.isFilterTutorialShown,
+            onFilterTipDismiss = {
+                isFilterTipOpen = false
+                onEvent(LibraryEvent.FilterTutorialDismissed)
+            },
             modifier = Modifier.padding(padding).fillMaxSize(),
         )
     }

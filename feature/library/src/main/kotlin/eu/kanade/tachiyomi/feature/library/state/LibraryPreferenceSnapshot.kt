@@ -24,6 +24,7 @@ data class LibraryPreferenceSnapshot(
     val searchSuggestion: String? = null,
     val isSmartMergeEnabled: Boolean = true,
     val filterOrder: List<LibraryFilterItem> = LibraryFilterItem.DEFAULT_ORDER,
+    val isFilterTutorialShown: Boolean = false,
 ) {
     companion object {
         const val ALL_CATEGORY_ORDER = -1

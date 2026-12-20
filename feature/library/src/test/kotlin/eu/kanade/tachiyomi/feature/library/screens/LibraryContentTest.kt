@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_DISPLAY_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_DRAWER_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_TIP_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GROUPING_SHEET_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_HISTORY_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SORT_SHEET_TAG
@@ -342,6 +343,38 @@ class LibraryContentTest {
         reselects.tryEmit(Unit)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(LIBRARY_FILTER_DRAWER_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the filter tip appears once the drawer closes and hide retires it`() {
+        val events = mutableListOf<LibraryEvent>()
+        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 3)
+
+        show(loaded, onEvent = { events += it }, reselectEvents = reselects)
+        repeat(3) {
+            reselects.tryEmit(Unit)
+            composeRule.waitForIdle()
+        }
+
+        composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).assertExists()
+        composeRule.onNodeWithText("Hide").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.FilterTutorialDismissed), events)
+        composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the filter tip stays away after it was shown`() {
+        val reselects = MutableSharedFlow<Unit>(extraBufferCapacity = 3)
+
+        show(loaded.copy(isFilterTutorialShown = true), reselectEvents = reselects)
+        repeat(3) {
+            reselects.tryEmit(Unit)
+            composeRule.waitForIdle()
+        }
+
+        composeRule.onNodeWithTag(LIBRARY_FILTER_TIP_TAG).assertDoesNotExist()
     }
 
     @Test

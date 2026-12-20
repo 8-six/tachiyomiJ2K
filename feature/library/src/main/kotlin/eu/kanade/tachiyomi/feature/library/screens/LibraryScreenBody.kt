@@ -6,6 +6,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -16,7 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
+import eu.kanade.tachiyomi.feature.library.components.LibraryFilterTip
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryScroller
@@ -36,6 +40,8 @@ internal fun LibraryScreenBody(
     callbacks: LibraryBodyCallbacks,
     drawer: LibraryDrawerStage,
     modifier: Modifier = Modifier,
+    isFilterTipShown: Boolean = false,
+    onFilterTipDismiss: () -> Unit = {},
 ) {
     Column(modifier = modifier) {
         LibraryImportStatusBar(
@@ -65,6 +71,17 @@ internal fun LibraryScreenBody(
 
             DrawerScrim(isVisible = drawer == LibraryDrawerStage.EXPANDED || drawer == LibraryDrawerStage.OPTIONS) {
                 callbacks.onStageChange(LibraryDrawerStage.PEEK)
+            }
+
+            if (isFilterTipShown) {
+                LibraryFilterTip(
+                    onDismiss = onFilterTipDismiss,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(16.dp)
+                            .fillMaxWidth(),
+                )
             }
 
             LibraryFilterDrawerHost(

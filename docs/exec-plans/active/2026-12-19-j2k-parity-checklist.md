@@ -71,7 +71,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       shows all five types, no library detection
 - [x] **Filter order customization / reorder** (falta): reorder dialog and use of saved
       `filter_order`
-- [ ] **Filter tutorial tip / hide-tip action** (falta): first-run tip and hide-tip button
+- [x] **Filter tutorial tip / hide-tip action** (falta): first-run tip and hide-tip button
 - [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut
 - [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh; inventory error): drawer refresh action
 - [ ] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,

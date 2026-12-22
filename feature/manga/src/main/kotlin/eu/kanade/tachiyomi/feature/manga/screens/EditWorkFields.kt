@@ -2,17 +2,10 @@ package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -21,10 +14,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,12 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
@@ -65,28 +53,32 @@ internal val WorkEditFieldsSaver =
 private const val SAVED_TEXT_FIELDS = 5
 private const val DESCRIPTION_MIN_LINES = 3
 private const val DESCRIPTION_MAX_LINES = 8
+private const val ORIGINAL_MAX_LINES = 2
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun StatusField(
     status: Int,
+    source: Int,
     onSelect: (Int) -> Unit,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
-    val selected = PublicationStatus.entries.getOrNull(status) ?: PublicationStatus.UNKNOWN
+    val name = stringResource(R.string.entry_edit_status)
 
     ExposedDropdownMenuBox(expanded = isExpanded, onExpandedChange = { isExpanded = it }) {
-        OutlinedTextField(
-            value = stringResource(selected.label),
+        CompactTextField(
+            value = stringResource(statusOf(status).label),
             onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(stringResource(R.string.entry_edit_status)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            isReadOnly = true,
+            label = name,
+            trailingIcon = {
+                Row {
+                    if (status != source) ResetButton(name = name, onClick = { onSelect(source) })
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded, modifier = Modifier.padding(12.dp))
+                }
+            },
+            supportingText = originalText(stringResource(statusOf(source).label).takeIf { status != source }),
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
             PublicationStatus.entries.forEach { option ->
@@ -108,15 +100,14 @@ internal fun EditTextFields(
     fields: WorkEditFields,
     source: WorkEditFields,
     onChange: (WorkEditFields) -> Unit,
-) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     EditField(
         value = fields.title,
         source = source.title,
         label = R.string.entry_edit_title,
         onChange = { onChange(fields.copy(title = it)) },
-        isOriginalShown = true,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EditField(
             value = fields.author,
             source = source.author,
@@ -142,7 +133,7 @@ internal fun EditTextFields(
     )
 }
 
-// A field that differs from the source offers to go back to it.
+// A field that differs from the source says what the source has and offers to go back to it.
 @Suppress("LongParameterList") // The field's value, its source, label and layout.
 @Composable
 private fun EditField(
@@ -151,150 +142,52 @@ private fun EditField(
     label: Int,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isOriginalShown: Boolean = false,
     minLines: Int = 1,
 ) {
     val name = stringResource(label)
+    val isEdited = value != source
 
-    OutlinedTextField(
+    CompactTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(name) },
-        singleLine = minLines == 1,
+        label = name,
         minLines = minLines,
         maxLines = if (minLines == 1) 1 else DESCRIPTION_MAX_LINES,
         trailingIcon =
-            if (value == source) {
-                null
-            } else {
-                {
-                    IconButton(onClick = { onChange(source) }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_history_24dp),
-                            contentDescription = stringResource(R.string.entry_edit_reset_field, name),
-                        )
-                    }
-                }
-            },
-        supportingText =
-            if (isOriginalShown && source.isNotEmpty()) {
-                { Text(stringResource(R.string.entry_edit_original, source)) }
+            if (isEdited) {
+                { ResetButton(name = name, onClick = { onChange(source) }) }
             } else {
                 null
             },
+        supportingText = originalText(source.takeIf { isEdited && source.isNotBlank() }),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
     )
 }
 
-/** J2K's tags: each one removable, a field that takes several split by commas, and the source tags left out. */
-@Composable
-internal fun TagsField(
-    fields: WorkEditFields,
-    source: WorkEditFields,
-    onChange: (WorkEditFields) -> Unit,
-) {
-    val tags = fields.genres
-    val onTagsChange = { list: List<String> -> onChange(fields.copy(genres = list)) }
-    var typed by rememberSaveable { mutableStateOf("") }
-    val add = {
-        val added =
-            typed
-                .split(',')
-                .map(String::trim)
-                .filter(String::isNotEmpty)
-
-        onTagsChange((tags + added).distinctBy { it.lowercase() })
-        typed = ""
-    }
-
-    val unused = source.genres.filter { genre -> tags.none { it.equals(genre, ignoreCase = true) } }
-
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+private fun originalText(source: String?): (@Composable () -> Unit)? =
+    source?.let { original ->
+        {
             Text(
-                text = stringResource(R.string.entry_edit_tags),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.entry_edit_original, original),
+                maxLines = ORIGINAL_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
             )
-
-            if (tags != source.genres) {
-                IconButton(onClick = { onTagsChange(source.genres) }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_history_24dp),
-                        contentDescription =
-                            stringResource(R.string.entry_edit_reset_field, stringResource(R.string.entry_edit_tags)),
-                    )
-                }
-            }
-        }
-
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tags.forEach { tag -> TagChip(tag = tag, onRemove = { onTagsChange(tags - tag) }) }
-        }
-
-        OutlinedTextField(
-            value = typed,
-            onValueChange = { typed = it },
-            label = { Text(stringResource(R.string.entry_edit_add_tag)) },
-            singleLine = true,
-            trailingIcon = {
-                IconButton(onClick = add, enabled = typed.isNotBlank()) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
-                }
-            },
-            supportingText = { Text(stringResource(R.string.entry_edit_tags_hint)) },
-            keyboardOptions =
-                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { add() }),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        if (unused.isNotEmpty()) {
-            Text(text = stringResource(R.string.entry_edit_unused_tags), style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                unused.forEach { tag -> UnusedTagChip(tag = tag, onAdd = { onTagsChange(tags + tag) }) }
-            }
         }
     }
-}
 
 @Composable
-private fun TagChip(
-    tag: String,
-    onRemove: () -> Unit,
+internal fun ResetButton(
+    name: String,
+    onClick: () -> Unit,
 ) {
-    val removeLabel = stringResource(R.string.entry_edit_remove_genre, tag)
-
-    InputChip(
-        selected = false,
-        onClick = onRemove,
-        label = { Text(tag) },
-        trailingIcon = {
-            Icon(
-                Icons.Filled.Close,
-                contentDescription = removeLabel,
-                modifier = Modifier.size(InputChipDefaults.IconSize),
-            )
-        },
-    )
-}
-
-@Composable
-private fun UnusedTagChip(
-    tag: String,
-    onAdd: () -> Unit,
-) {
-    val addLabel = stringResource(R.string.entry_edit_use_tag, tag)
-
-    AssistChip(
-        onClick = onAdd,
-        label = { Text(tag) },
-        leadingIcon = {
-            Icon(Icons.Filled.Add, contentDescription = addLabel, modifier = Modifier.size(AssistChipDefaults.IconSize))
-        },
-    )
+    IconButton(onClick = onClick) {
+        Icon(
+            painter = painterResource(R.drawable.ic_history_24dp),
+            contentDescription = stringResource(R.string.entry_edit_reset_field, name),
+            modifier = Modifier.size(20.dp),
+        )
+    }
 }
 
 internal val PublicationStatus.label: Int

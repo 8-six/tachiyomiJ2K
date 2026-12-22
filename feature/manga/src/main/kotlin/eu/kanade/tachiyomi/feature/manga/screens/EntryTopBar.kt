@@ -19,10 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+
+/** J2K's 56 dp toolbar; the list reserves the same height under the status bar. */
+internal val EntryBarHeight = 56.dp
 
 /**
  * J2K's details toolbar: back, chapter search, download and the overflow menu. It is clear over the header's backdrop
@@ -40,6 +44,8 @@ internal fun EntryTopBar(
     onSearch: () -> Unit = {},
 ) {
     val isLoaded = !state.isLoading && !state.isMissing
+    // Search and download keep their place from the first frame, off until there are chapters to act on.
+    val hasChapters = isLoaded && state.chapters.isNotEmpty()
     var pending by remember { mutableStateOf<EntryMassAction?>(null) }
     // J2K asks before removing downloads or marking every chapter; downloads start at once.
     val request = { action: EntryMassAction ->
@@ -71,16 +77,21 @@ internal fun EntryTopBar(
             )
         },
         actions = {
-            if (isLoaded && state.chapters.isNotEmpty()) {
+            if (!state.isMissing) {
                 TachiIconButton(
                     icon = Icons.Filled.Search,
                     contentDescription = stringResource(R.string.entry_search_chapters),
                     onClick = onSearch,
+                    enabled = hasChapters,
                 )
             }
 
-            if (isLoaded && state.massChoices.isDownloadable) {
-                EntryDownloadMenuButton(onAction = request, onSelectionEvent = actions.onSelectionEvent)
+            if (!state.isMissing && !state.header.isLocal) {
+                EntryDownloadMenuButton(
+                    isEnabled = hasChapters,
+                    onAction = request,
+                    onSelectionEvent = actions.onSelectionEvent,
+                )
             }
 
             EntryOverflowMenu(
@@ -90,6 +101,7 @@ internal fun EntryTopBar(
                 onMassAction = request,
             )
         },
+        expandedHeight = EntryBarHeight,
         colors =
             TopAppBarDefaults.topAppBarColors(
                 containerColor = container,

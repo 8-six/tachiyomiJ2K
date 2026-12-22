@@ -24,7 +24,13 @@ data class WorkEditState(
     /** The offered cover that was picked, outlined in the row. */
     val pickedCoverUrl: String? = null,
     val isCoverLoading: Boolean = false,
+    /** The offered cover that is being loaded, marked in the row. */
+    val loadingCoverUrl: String? = null,
 )
+
+/** The cover part of the edit is not saved yet. */
+val WorkEditState.isCoverChanged: Boolean
+    get() = cover != CoverChange.Keep || isCoverLoading
 
 /** What the dialog's cover shows: a picked file, the stored custom cover or the source thumbnail. */
 val WorkEditState.coverModel: Any?

@@ -51,7 +51,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 const val ENTRY_FAVORITE_BUTTON_TAG = "entry_favorite_button"
 const val ENTRY_TRACKING_BUTTON_TAG = "entry_tracking_button"
 
-private val ActionMinHeight = 56.dp
+private val ActionMinHeight = 48.dp
 private const val BOUNCE_FROM = 0.6f
 
 /**
@@ -69,7 +69,7 @@ internal fun EntryHeaderActions(
     tracking: EntryTracking? = null,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         FavoriteAction(
@@ -205,9 +205,9 @@ private fun HeaderAction(
                 .clip(MaterialTheme.shapes.medium)
                 .combinedClickable(role = Role.Button, onLongClick = toggle.onLongClick, onClick = onClick)
                 .heightIn(min = ActionMinHeight)
-                .padding(horizontal = 2.dp, vertical = 8.dp),
+                .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(
             painter = icon,
@@ -215,7 +215,7 @@ private fun HeaderAction(
             tint = tint,
             modifier =
                 Modifier
-                    .size(24.dp)
+                    .size(22.dp)
                     .graphicsLayer {
                         scaleX = scale.value
                         scaleY = scale.value

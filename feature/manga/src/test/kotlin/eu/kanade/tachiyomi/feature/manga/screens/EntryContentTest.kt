@@ -1,22 +1,40 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.feature.manga.components.ENTRY_COVER_TAG
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
+import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
+import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import org.junit.Assert.assertEquals
@@ -34,6 +52,7 @@ class EntryContentTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val topBarButtons = listOf("Back", "Search chapters", "Download", "More options")
     private val loaded =
         EntryUiState(
             isLoading = false,
@@ -98,9 +117,140 @@ class EntryContentTest {
     fun theTopBarHasBackSearchDownloadAndOverflow() {
         show(loaded)
 
-        listOf("Back", "Search chapters", "Download", "More options").forEach { label ->
+        topBarButtons.forEach { label ->
+            composeRule.onAllNodesWithContentDescription(label)[0].assertIsDisplayed().assertIsEnabled()
+        }
+    }
+
+    // The buttons used to appear only once chapters were loaded, so a slow, empty or failed work had none.
+    @Test
+    fun theTopBarKeepsItsButtonsInEveryState() {
+        var state by mutableStateOf(EntryUiState())
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) { EntryContent(state = state, actions = EntryActions()) }
+        }
+
+        listOf(
+            EntryUiState(),
+            EntryUiState(title = "Blue Period"),
+            loaded.copy(chapters = emptyList(), readingTarget = null),
+            loaded.copy(selection = EntrySelection(paths = setOf("/3"))),
+            loaded,
+        ).forEach { shown ->
+            state = shown
+            composeRule.waitForIdle()
+
+            if (!shown.selection.isActive) {
+                topBarButtons.forEach { label ->
+                    composeRule.onAllNodesWithContentDescription(label)[0].assertIsDisplayed()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theTopBarKeepsItsButtonsAfterScrolling() {
+        show(loaded.copy(chapters = manyChapters()))
+        composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG).performScrollToIndex(SCROLLED_INDEX)
+
+        topBarButtons.forEach { label ->
             composeRule.onAllNodesWithContentDescription(label)[0].assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun aLocalWorkHasNoDownloadButton() {
+        show(loaded.copy(header = EntryHeader(isLocal = true)))
+
+        composeRule.onNodeWithContentDescription("Search chapters").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Download").assertDoesNotExist()
+    }
+
+    @Test
+    fun theTrackingSubmenuTakesTheMenusPlaceAndGoesBack() {
+        val work = mutableListOf<EntryWorkEvent>()
+
+        show(loaded, actions = EntryActions(onWorkEvent = { work += it }, tracking = EntryTracking(linkedCount = 1)))
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onAllNodesWithText("Tracking").onLast().performClick()
+        composeRule.onNodeWithText("Edit all services").assertExists()
+        composeRule.onNodeWithText("Migrate").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Back to the menu").performClick()
+        composeRule.onNodeWithText("Migrate").assertExists()
+        composeRule.onNodeWithText("Refresh tracking").performClick()
+
+        assertEquals(listOf<EntryWorkEvent>(EntryTrackingEvent.Refreshed), work)
+    }
+
+    @Test
+    fun trackingIsNotRefreshedWithoutALinkedTracker() {
+        show(loaded, actions = EntryActions(tracking = EntryTracking()))
+        composeRule.onNodeWithContentDescription("More options").performClick()
+
+        composeRule.onNodeWithText("Refresh tracking").assertDoesNotExist()
+    }
+
+    @Test
+    fun aKnownTitleShowsWhileTheWorkLoads() {
+        show(EntryUiState(title = "Blue Period"))
+
+        composeRule.onNodeWithText("Blue Period").assertIsDisplayed()
+        composeRule.onNodeWithText("Source not installed").assertDoesNotExist()
+    }
+
+    @Test
+    fun aLongPressOnTheCoverOffersCopy() {
+        show(loaded.copy(header = sampleHeader()))
+        composeRule.onNodeWithTag(ENTRY_COVER_TAG).performTouchInput { longClick() }
+
+        composeRule.onNodeWithText("Copy cover").assertExists()
+        composeRule.onNodeWithText("Paste cover").assertDoesNotExist()
+    }
+
+    @Test
+    fun pasteOpensTheEditorWithTheClipboardsPicture() {
+        val edits = mutableListOf<EntryEditEvent>()
+
+        copyPicture()
+        show(loaded.copy(header = sampleHeader()), actions = EntryActions(onEditEvent = { edits += it }))
+        composeRule.onNodeWithTag(ENTRY_COVER_TAG).performTouchInput { longClick() }
+        composeRule.onNodeWithText("Paste cover").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.OpenedWithCover("content://clip/cover")), edits)
+    }
+
+    @Test
+    fun aWorkOutsideTheLibraryTakesNoPastedCover() {
+        copyPicture()
+        show(loaded.copy(header = sampleHeader(), isFavorite = false))
+        composeRule.onNodeWithTag(ENTRY_COVER_TAG).performTouchInput { longClick() }
+
+        composeRule.onNodeWithText("Paste cover").assertDoesNotExist()
+    }
+
+    @Test
+    fun theFullCoverOffersReplaceForALibraryWork() {
+        show(loaded.copy(header = sampleHeader()))
+        composeRule.onNodeWithTag(ENTRY_COVER_TAG).performClick()
+
+        listOf("Save", "Share", "Replace").forEach { label ->
+            composeRule.onAllNodesWithText(label).onLast().assertExists()
+        }
+    }
+
+    private fun copyPicture() {
+        val clip =
+            ClipData(
+                "Cover",
+                arrayOf("image/jpeg"),
+                ClipData.Item(Uri.parse("content://clip/cover")),
+            )
+
+        ApplicationProvider
+            .getApplicationContext<Context>()
+            .getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(clip)
     }
 
     @Test
@@ -197,5 +347,6 @@ class EntryContentTest {
 
     private companion object {
         const val SETTLE_MILLIS = 1_000L
+        const val SCROLLED_INDEX = 20
     }
 }

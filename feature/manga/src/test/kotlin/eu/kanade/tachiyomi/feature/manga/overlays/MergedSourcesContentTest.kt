@@ -53,6 +53,21 @@ class MergedSourcesContentTest {
     }
 
     @Test
+    fun addSourceOpensTheMergeSearch() {
+        var opened = 0
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MergedSourcesContent(state = state(), onEvent = {}, onAddSource = { opened++ })
+            }
+        }
+
+        composeRule.onNodeWithText("Add source").performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
     fun theLastMemberCannotBeRemoved() {
         show(state().copy(rows = state().rows.take(1)))
 

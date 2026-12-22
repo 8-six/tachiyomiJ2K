@@ -3128,7 +3128,7 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner found the titles misaligned and the app too big.
 - **Risk**: the Library title sits 52 dp higher than in J2K.
 
-### D-253 Chapter options sit in the selection bar
+### D-285 Chapter options sit in the selection bar
 
 - **J2K**: a chapter row has a download button; its other actions come from swipes and selection.
 - **Tachi**: the same, and one picked chapter adds a menu to the selection bar with the entries a
@@ -3136,13 +3136,46 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the rows match J2K and no action is lost.
 - **Risk**: the menu takes a long press to reach.
 
-### D-254 The editor shows every tracker cover in one row
+### D-286 The editor shows every tracker cover in one row
 
-- **J2K**: a cover row with "See all" opens a grid per tracker, with paste, crop and compare.
-- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, paste, crop,
-  compare, or size of the current cover yet.
+- **J2K**: a cover row with "See all" opens a grid per tracker, with crop.
+- **Tachi**: one scrolling row, sorted by volume, language or source. No grid page, crop, or size of
+  the current cover yet.
 - **Why**: the row covers the common pick; the rest is left for later.
 - **Risk**: a series with many volumes is a long scroll.
+
+### D-280 A replaced or pasted cover goes through the editor
+
+- **J2K**: Paste on the details' cover and Replace in the full cover save the picture at once.
+- **Tachi**: both open the editor with the picture in it; Save keeps it and Cancel drops it.
+- **Why**: one path saves edits, and a wrong paste is not lost work.
+- **Evidence**: `EntryContentTest`, `EntryViewModelLookupTest`. Not run on a device.
+- **Risk**: one more tap.
+
+### D-281 The editor asks before it drops changes
+
+- **J2K**: a swipe, back or Cancel closes the sheet and what was typed is gone.
+- **Tachi**: with something changed, leaving asks "Discard changes?".
+- **Why**: the sheet closes with a short swipe, over a long description.
+- **Evidence**: `EditWorkSheetTest` for Cancel. The swipe and back were not run on a device.
+- **Risk**: none.
+
+### D-282 Saving does not wait for a service's cover
+
+- **J2K**: Save waits until the picked cover has loaded.
+- **Tachi**: Save keeps the fields and closes at once; the cover follows when its service answers,
+  and a message says so when it does not.
+- **Why**: a slow or offline service must not hold the edits.
+- **Evidence**: `EntryViewModelLookupTest`.
+- **Risk**: the old cover shows for a moment after Save.
+
+### D-283 Search and download stay in the details bar while there are no chapters
+
+- **J2K**: the two actions show once chapters are loaded.
+- **Tachi**: they keep their place, disabled until there are chapters. A local work has no download.
+- **Why**: the buttons looked missing on a slow, empty or failed work.
+- **Evidence**: `EntryContentTest.theTopBarKeepsItsButtonsInEveryState`.
+- **Risk**: none.
 
 ## Checked and kept equal
 

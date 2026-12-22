@@ -13,13 +13,22 @@ All notable changes to Tachi are recorded here. The format follows
 - Extensions: a downloaded APK was refused as "not signed" on Android versions that read its signers
   only when the older signature flag is asked for too.
 
+- Details: search and download no longer leave the top bar while chapters load or are missing.
+- Details: a tracker that fails or is slow no longer holds the editor or a tracking refresh back;
+  the editor names it and offers another try.
+
 ### Changed
 
+- Details: more compact chapter rows, header buttons and editor, closer to J2K. The active sort
+  order carries an arrow that a tap turns, and every menu item has an icon.
+- Details: the cover and title show in the first frame when opened from the library or a source.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 
 ### Added
 
+- Details: copy and paste the cover with a long press, replace it from the full cover, compare each
+  detail with the trackers' in the editor, and add a source from the merged sources sheet.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

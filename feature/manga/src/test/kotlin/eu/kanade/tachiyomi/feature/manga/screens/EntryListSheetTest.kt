@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.material3.Surface
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,7 +38,7 @@ class EntryListSheetTest {
         val events = show(EntryListSettings())
 
         composeRule.onNodeWithText("By upload date").performClick()
-        composeRule.onNodeWithText("Descending").performClick()
+        composeRule.onNodeWithText("By source").performClick()
 
         assertEquals(
             listOf(
@@ -44,6 +47,18 @@ class EntryListSheetTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun theActiveOrderSaysItsDirection() {
+        show(EntryListSettings())
+
+        composeRule
+            .onNodeWithText("By source")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Descending"))
+        composeRule
+            .onNodeWithText("By upload date")
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     @Test

@@ -133,7 +133,7 @@ internal class EntryFixture(
         )
     }
 
-    fun viewModel(): EntryViewModel {
+    fun viewModel(preview: EntryPreview? = null): EntryViewModel {
         val viewModel =
             EntryViewModel(
                 key = key,
@@ -158,6 +158,7 @@ internal class EntryFixture(
                         localFiles = { isLocalEpub },
                         metadata = metadata,
                     ),
+                preview = preview,
             )
 
         scope.advanceUntilIdle()

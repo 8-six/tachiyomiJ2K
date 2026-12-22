@@ -1,10 +1,66 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
+import eu.kanade.tachiyomi.domain.library.LibraryEntry
+import eu.kanade.tachiyomi.feature.manga.state.EntryPreview
 import kotlinx.serialization.Serializable
 
+/**
+ * The details of a work. [title], [coverUrl] and the rest are what the opening screen already showed, for the page's
+ * first frame; two routes to one work are the same page whatever they carry, see [isFor].
+ */
 @Serializable
 data class EntryRoute(
     val sourceId: Long,
     val path: String,
+    val title: String? = null,
+    val coverUrl: String? = null,
+    val customCoverRevision: Long? = null,
+    val isFavorite: Boolean = false,
 ) : NavKey
+
+internal fun EntryRoute.key(): WorkKey = WorkKey(sourceId = sourceId, path = path)
+
+internal fun NavKey.isFor(work: WorkKey): Boolean = this is EntryRoute && key() == work
+
+internal fun EntryRoute.preview(): EntryPreview? =
+    title?.let { shown ->
+        EntryPreview(
+            title = shown,
+            coverUrl = coverUrl,
+            customCoverRevision = customCoverRevision,
+            isFavorite = isFavorite,
+        )
+    }
+
+/** The route to [key], with what [entry] shows of it when the opening screen still has it. */
+internal fun entryRoute(
+    key: WorkKey,
+    entry: LibraryEntry?,
+): EntryRoute {
+    val cover = entry?.details?.cover
+
+    return EntryRoute(
+        sourceId = key.sourceId,
+        path = key.path,
+        title = entry?.work?.title,
+        coverUrl = cover?.thumbnailUrl,
+        customCoverRevision = cover?.customCoverRevision?.takeIf { cover.hasCustomCover },
+        isFavorite = entry != null,
+    )
+}
+
+/** The route to [key], with what the source's result [found] shows of it. */
+internal fun entryRoute(
+    key: WorkKey,
+    found: CatalogEntry?,
+): EntryRoute =
+    EntryRoute(
+        sourceId = key.sourceId,
+        path = key.path,
+        title = found?.item?.title,
+        coverUrl = found?.item?.thumbnailUrl,
+        isFavorite = found?.isInLibrary == true,
+    )

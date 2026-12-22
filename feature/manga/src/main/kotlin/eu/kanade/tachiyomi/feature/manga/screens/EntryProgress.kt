@@ -9,16 +9,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 
-// The export reads every chapter from disk; an indeterminate bar under the toolbar says it runs until the snackbar.
+// An EPUB export and the trackers take their time; an indeterminate bar under the toolbar runs until the snackbar.
 @Composable
-internal fun EpubExportProgress(
-    isExporting: Boolean,
+internal fun EntryProgress(
+    state: EntryUiState,
     modifier: Modifier = Modifier,
 ) {
-    val label = stringResource(R.string.entry_epub_exporting)
+    val label =
+        stringResource(if (state.isExportingEpub) R.string.entry_epub_exporting else R.string.entry_asking_trackers)
 
-    AnimatedVisibility(visible = isExporting, modifier = modifier) {
+    AnimatedVisibility(visible = state.isExportingEpub || state.isAskingTrackers, modifier = modifier) {
         LinearProgressIndicator(
             modifier =
                 Modifier

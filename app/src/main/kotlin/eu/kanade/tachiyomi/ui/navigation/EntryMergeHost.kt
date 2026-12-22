@@ -50,6 +50,7 @@ internal fun MergedSourcesHost(
     graph: AppGraph,
     route: EntryRoute,
     backStack: NavBackStack<NavKey>,
+    title: () -> String,
     onDismiss: () -> Unit,
 ) {
     MergedSourcesSheet(
@@ -59,6 +60,10 @@ internal fun MergedSourcesHost(
             onDismiss()
             backStack.remove(route)
             backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path))
+        },
+        onAddSource = {
+            onDismiss()
+            backStack.add(MergeSearchRoute(sourceId = route.sourceId, path = route.path, query = title()))
         },
     )
 }

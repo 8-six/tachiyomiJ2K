@@ -299,7 +299,14 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
 
         LibraryScreen(
             viewModel = libraryViewModel,
-            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onEntryClick = { key ->
+                val entries =
+                    libraryViewModel.state.value.content
+                        ?.entries
+                val entry = entries?.firstOrNull { shown -> shown.work.key == key }
+
+                backStack.add(entryRoute(key = key, entry = entry))
+            },
             onBrowseClick = onBrowseClick,
             modifier = Modifier.fillMaxSize(),
             onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },

@@ -1,12 +1,15 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -14,18 +17,23 @@ import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,6 +51,7 @@ const val ENTRY_LIST_SHEET_TAG = "entry_list_sheet"
 const val ENTRY_SUGGESTIONS_SWITCH_TAG = "entry_suggestions_switch"
 
 private val SheetEdge = 16.dp
+private const val HALF_TURN = 180f
 
 /** J2K's chapter sort and filter sheet, opened from the filter button of the details screen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,20 +95,23 @@ internal fun EntryListSheetContent(
         SheetHeading(text = stringResource(R.string.entry_sort))
 
         ChapterSortOrder.entries.forEach { sort ->
-            RadioRow(
+            val isSelected = shown.sort == sort
+
+            SortRow(
                 label = stringResource(sort.label()),
-                isSelected = shown.sort == sort,
-                onClick = { onEvent(EntryListEvent.SortChanged(sort = sort, isDescending = shown.isDescending)) },
+                isSelected = isSelected,
+                isDescending = shown.isDescending,
+                onClick = {
+                    // The active order's arrow turns; another order keeps the direction.
+                    onEvent(
+                        EntryListEvent.SortChanged(
+                            sort = sort,
+                            isDescending = if (isSelected) !shown.isDescending else shown.isDescending,
+                        ),
+                    )
+                },
             )
         }
-
-        CheckRow(
-            label = stringResource(R.string.entry_sort_descending),
-            isChecked = shown.isDescending,
-            onChange = { isDescending ->
-                onEvent(EntryListEvent.SortChanged(sort = shown.sort, isDescending = isDescending))
-            },
-        )
 
         DefaultButtons(
             isLocal = settings.isLocalSort,
@@ -187,22 +199,46 @@ private fun SheetHeading(text: String) {
 }
 
 @Composable
-private fun RadioRow(
+private fun SortRow(
     label: String,
     isSelected: Boolean,
+    isDescending: Boolean,
     onClick: () -> Unit,
 ) {
+    val direction =
+        stringResource(if (isDescending) R.string.entry_sort_descending else R.string.entry_sort_ascending)
+    val rotation by animateFloatAsState(
+        targetValue = if (isDescending) 0f else HALF_TURN,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "direction",
+    )
+
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = TachiTokens.TouchTarget)
                 .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
+                .semantics { if (isSelected) stateDescription = direction }
                 .padding(horizontal = SheetEdge),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = isSelected, onClick = null)
-        Text(text = label, modifier = Modifier.padding(start = SheetEdge))
+        Box(modifier = Modifier.size(TachiTokens.Icon)) {
+            if (isSelected) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_downward_24dp),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.rotate(rotation),
+                )
+            }
+        }
+
+        Text(
+            text = label,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = SheetEdge),
+        )
     }
 }
 

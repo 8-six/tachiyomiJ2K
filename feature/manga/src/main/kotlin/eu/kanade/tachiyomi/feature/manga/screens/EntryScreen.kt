@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -41,10 +43,13 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -59,12 +64,14 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
 import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
 import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
+import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -85,6 +92,7 @@ import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
 import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
+import kotlinx.coroutines.launch
 
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
 const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
@@ -193,6 +201,8 @@ private fun EntryScaffold(
     suggestions: EntrySuggestions,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
     var isListSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -216,7 +226,7 @@ private fun EntryScaffold(
     EntryEpubExportEffect(request = state.epubRequest, onWorkEvent = actions.onWorkEvent)
 
     // The bar floats over the header's backdrop, so the list reserves its height itself.
-    val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + BarHeight
+    val barHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + EntryBarHeight
     val isScrolled by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
     }
@@ -282,12 +292,22 @@ private fun EntryScaffold(
         }
 
         val cover = state.header.cover?.model
+        val replaceCover =
+            rememberCoverPicker { uri ->
+                isCoverOpen = false
+                actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri))
+            }
 
         if (isCoverOpen && cover != null) {
-            EntryCoverViewer(model = cover, title = state.title, onDismiss = { isCoverOpen = false })
+            EntryCoverViewer(
+                model = cover,
+                title = state.title,
+                onDismiss = { isCoverOpen = false },
+                onReplace = replaceCover.takeIf { state.isFavorite },
+            )
         }
 
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             EntryBody(state = state, actions = actions, barHeight = barHeight) {
                 ChapterList(
                     state = state,
@@ -296,7 +316,21 @@ private fun EntryScaffold(
                     listState = listState,
                     query = chapterQuery,
                     barHeight = barHeight,
-                    onCoverClick = { isCoverOpen = true },
+                    cover =
+                        EntryCoverActions(
+                            onOpen = { isCoverOpen = true },
+                            onCopy = {
+                                cover?.let { model ->
+                                    scope.launch {
+                                        EntryCoverClipboard.copy(context = context, model = model, title = state.title)
+                                    }
+                                }
+                            },
+                            onPaste =
+                                { uri: Uri ->
+                                    actions.onEditEvent(EntryEditEvent.OpenedWithCover(uri.toString()))
+                                }.takeIf { state.isFavorite },
+                        ),
                     onFilter = { isListSheetOpen = true },
                 )
             }
@@ -324,7 +358,7 @@ private fun EntryScaffold(
                             EntryTopBar(
                                 state = state,
                                 isScrolled = isScrolled,
-                                isTitleShown = isTitleShown || state.isLoading || state.isMissing,
+                                isTitleShown = isTitleShown,
                                 actions = actions,
                                 onScanlators = { isScanlatorDialogOpen = true },
                                 onSearch = { chapterQuery = "" },
@@ -333,16 +367,13 @@ private fun EntryScaffold(
                     }
                 }
 
-                EpubExportProgress(isExporting = state.isExportingEpub)
+                EntryProgress(state = state)
             }
         }
     }
 }
 
 private enum class EntryBarMode { DEFAULT, SEARCH, SELECTION }
-
-// TopAppBar's height under the status bar.
-private val BarHeight = 64.dp
 
 // Selection mode swaps the top bar for J2K's action mode; one picked chapter brings its menu.
 @Composable
@@ -402,7 +433,8 @@ private fun EntryBody(
     list: @Composable () -> Unit,
 ) {
     when {
-        state.isLoading -> {
+        // With the cover and title already known the header shows at once, and the list fills in under it.
+        state.isLoading && state.title.isEmpty() -> {
             Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 LoadingState()
             }
@@ -471,10 +503,10 @@ private fun ChapterList(
     listState: LazyListState,
     query: String?,
     barHeight: Dp,
-    onCoverClick: () -> Unit,
+    cover: EntryCoverActions,
     onFilter: () -> Unit,
 ) {
-    val stage = rememberRevealStage(listState)
+    val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
     val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
     val mode = remember(state.chapters) { scrollMode(state.chapters) }
     val rollingItems = if (stage >= REVEAL_ALL) 2 else 0
@@ -496,12 +528,14 @@ private fun ChapterList(
                 EntryHeaderItem(
                     state = state,
                     actions = actions,
-                    onCoverClick = onCoverClick,
+                    cover = cover,
                     isBodyShown = stage >= REVEAL_ROWS,
                     topInset = barHeight,
                     onFilter = onFilter,
                 )
             }
+
+            if (state.isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
 
             // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
             if (stage >= REVEAL_ALL) {
@@ -580,16 +614,29 @@ private fun EntryEditor(
     edit: WorkEditState,
     onEditEvent: (EntryEditEvent) -> Unit,
 ) {
-    val coverPicker =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            uri?.let { picked -> onEditEvent(EntryEditEvent.CoverPicked(picked.toString())) }
-        }
+    val context = LocalContext.current
+    // The clipboard can only be read with the focus, and may change while another app has it.
+    val isFocused = LocalWindowInfo.current.isWindowFocused
+    val clipboard = remember(isFocused) { EntryCoverClipboard.picture(context) }
 
     EditWorkSheet(
         state = edit,
-        onPickCover = {
-            coverPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        },
+        onPickCover = rememberCoverPicker { uri -> onEditEvent(EntryEditEvent.CoverPicked(uri)) },
         onEvent = onEditEvent,
+        onPasteCover = clipboard?.let { uri -> { onEditEvent(EntryEditEvent.CoverPicked(uri.toString())) } },
     )
+}
+
+// The system's photo picker, limited to pictures.
+@Composable
+private fun rememberCoverPicker(onPick: (uri: String) -> Unit): () -> Unit {
+    val report by rememberUpdatedState(onPick)
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            uri?.let { picked -> report(picked.toString()) }
+        }
+
+    return remember(picker) {
+        { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    }
 }

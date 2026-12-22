@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import eu.kanade.tachiyomi.feature.manga.state.isEpubExportable
 import eu.kanade.tachiyomi.feature.manga.state.readAsTarget
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private enum class MenuPage(
     val title: Int,
@@ -77,7 +78,7 @@ internal fun EntryOverflowMenu(
 
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             Column(modifier = Modifier.animateContentSize()) {
-                if (page != MenuPage.ROOT) PageTitle(page = page, onBack = { page = MenuPage.ROOT })
+                if (page != MenuPage.ROOT) EntryMenuTitle(title = page.title, onBack = { page = MenuPage.ROOT })
 
                 when (page) {
                     MenuPage.ROOT -> {
@@ -107,21 +108,6 @@ internal fun EntryOverflowMenu(
             }
         }
     }
-}
-
-@Composable
-private fun ColumnScope.PageTitle(
-    page: MenuPage,
-    onBack: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text(stringResource(page.title)) },
-        leadingIcon = {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.entry_menu_back))
-        },
-        onClick = onBack,
-    )
-    HorizontalDivider()
 }
 
 @Suppress("LongParameterList", "CyclomaticComplexMethod", "CognitiveComplexMethod") // One flat list of entries.
@@ -155,8 +141,11 @@ private fun ColumnScope.RootEntries(
             Entry(R.string.entry_tracking, painterResource(R.drawable.ic_sync_24dp), hasMore = true) {
                 onPage(MenuPage.TRACKING)
             }
+        }
 
-            Entry(R.string.entry_tracking_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
+        // Without a linked tracker there is nothing to refresh.
+        if (actions.tracking != null && actions.tracking.linkedCount > 0) {
+            Entry(R.string.entry_tracking_refresh, painterResource(R.drawable.ic_history_24dp)) {
                 onPick { actions.onWorkEvent(EntryTrackingEvent.Refreshed) }
             }
         }
@@ -172,25 +161,36 @@ private fun ColumnScope.RootEntries(
         }
 
         HorizontalDivider()
-        Entry(R.string.entry_refresh) { onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) } }
+        Entry(R.string.entry_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
+            onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) }
+        }
 
         if (loaded.scanlators.order.size > 1) {
-            Entry(R.string.entry_scanlators) { onPick(onScanlators) }
+            Entry(R.string.entry_scanlators, painterResource(R.drawable.ic_person_outline_24dp)) {
+                onPick(onScanlators)
+            }
         }
 
         loaded.readAsTarget?.let { kind ->
             val label = if (kind == MediaKind.NOVEL) R.string.entry_read_as_book else R.string.entry_read_as_comic
 
-            Entry(label) { onPick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) } }
+            Entry(label, painterResource(UiR.drawable.ic_book_24dp)) {
+                onPick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) }
+            }
         }
 
         if (loaded.isEpubExportable) {
-            Entry(R.string.entry_export_epub) { onPick { actions.onWorkEvent(EntryEpubEvent.Opened) } }
+            Entry(R.string.entry_export_epub, painterResource(R.drawable.ic_file_download_24dp)) {
+                onPick { actions.onWorkEvent(EntryEpubEvent.Opened) }
+            }
         }
     }
 
     actions.merge?.let { merge ->
-        Entry(if (merge.isMerged) R.string.entry_merged_sources else R.string.entry_merge_with) {
+        Entry(
+            label = if (merge.isMerged) R.string.entry_merged_sources else R.string.entry_merge_with,
+            icon = painterResource(R.drawable.ic_call_merge_24dp),
+        ) {
             onPick(merge.onClick)
         }
     }
@@ -198,7 +198,9 @@ private fun ColumnScope.RootEntries(
     // J2K's canMigrate: a library work from an online source that is not merged.
     val isMigratable = state != null && state.isFavorite && !state.header.isLocal && actions.merge?.isMerged != true
 
-    if (isMigratable) Entry(R.string.entry_migrate) { onPick(actions.onMigrate) }
+    if (isMigratable) {
+        Entry(R.string.entry_migrate, painterResource(R.drawable.ic_swap_horiz_24dp)) { onPick(actions.onMigrate) }
+    }
 }
 
 @Composable
@@ -206,12 +208,17 @@ private fun ColumnScope.TrackingEntries(
     actions: EntryActions,
     onPick: (() -> Unit) -> Unit,
 ) {
-    Entry(R.string.entry_tracking_edit_all) { onPick { actions.tracking?.run { onClick() } } }
-    Entry(R.string.entry_tracking_preferred) {
+    Entry(R.string.entry_tracking_edit_all, rememberVectorPainter(Icons.Filled.Edit)) {
+        onPick { actions.tracking?.run { onClick() } }
+    }
+
+    Entry(R.string.entry_tracking_preferred, rememberVectorPainter(Icons.Filled.Star)) {
         onPick { actions.onWorkEvent(EntryTrackingEvent.PreferredServiceRequested) }
     }
 
-    Entry(R.string.entry_tracking_sync) { onPick { actions.onWorkEvent(EntryTrackingEvent.DetailsSyncRequested) } }
+    Entry(R.string.entry_tracking_sync, painterResource(R.drawable.ic_auto_fix_24dp)) {
+        onPick { actions.onWorkEvent(EntryTrackingEvent.DetailsSyncRequested) }
+    }
 }
 
 @Composable
@@ -221,16 +228,21 @@ private fun ColumnScope.RemoveEntries(
     onMassAction: (EntryMassAction) -> Unit,
     onSelectionEvent: (EntrySelectionEvent) -> Unit,
 ) {
-    Entry(R.string.entry_remove_all) { onPick { onMassAction(EntryMassAction.REMOVE_ALL) } }
+    Entry(R.string.entry_remove_all, painterResource(R.drawable.ic_delete_24dp)) {
+        onPick { onMassAction(EntryMassAction.REMOVE_ALL) }
+    }
 
     if (hasBookmarks) {
-        Entry(R.string.entry_remove_non_bookmarked) {
+        Entry(R.string.entry_remove_non_bookmarked, painterResource(R.drawable.ic_bookmark_outline_24dp)) {
             onPick { onMassAction(EntryMassAction.REMOVE_NON_BOOKMARKED) }
         }
     }
 
-    Entry(R.string.entry_remove_read) { onPick { onMassAction(EntryMassAction.REMOVE_READ) } }
-    Entry(R.string.entry_download_custom_range) {
+    Entry(R.string.entry_remove_read, painterResource(R.drawable.ic_done_all_24dp)) {
+        onPick { onMassAction(EntryMassAction.REMOVE_READ) }
+    }
+
+    Entry(R.string.entry_download_custom_range, painterResource(R.drawable.ic_select_all_24dp)) {
         onPick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)) }
     }
 }
@@ -238,13 +250,13 @@ private fun ColumnScope.RemoveEntries(
 @Composable
 private fun Entry(
     label: Int,
-    icon: Painter? = null,
+    icon: Painter,
     hasMore: Boolean = false,
     onClick: () -> Unit,
 ) {
     DropdownMenuItem(
         text = { Text(stringResource(label)) },
-        leadingIcon = icon?.let { painter -> { Icon(painter, contentDescription = null) } },
+        leadingIcon = { Icon(icon, contentDescription = null) },
         trailingIcon =
             if (hasMore) {
                 { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }

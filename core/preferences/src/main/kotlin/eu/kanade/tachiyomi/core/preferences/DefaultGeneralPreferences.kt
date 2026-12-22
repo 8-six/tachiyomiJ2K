@@ -158,7 +158,7 @@ internal class DefaultGeneralPreferences(
 
     override fun animationSpeed(): Preference<Int> = store.getInt("ui_animation_speed", FULL_PERCENT)
 
-    override fun displayScale(): Preference<Int> = store.getInt(PreferenceKeys.DISPLAY_SCALE, FULL_PERCENT)
+    override fun displayScale(): Preference<Int> = store.getInt(DISPLAY_SCALE_KEY, FULL_PERCENT)
 
     override fun floatingNavBar(): Preference<Boolean> = store.getBoolean("ui_floating_nav_bar", false)
 

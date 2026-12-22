@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.core.preferences
 
+/** Tachi's own key, outside [PreferenceKeys], which holds J2K's. The shell reads it before the graph exists. */
+const val DISPLAY_SCALE_KEY = "ui_display_scale"
+
 object PreferenceKeys {
     const val NIGHT_MODE = "night_mode"
     const val LIGHT_THEME = "light_theme"
     const val DARK_THEME = "dark_theme"
     const val THEME_DARK_AMOLED = "pref_theme_dark_amoled_key"
-    const val DISPLAY_SCALE = "ui_display_scale"
     const val APP_LANGUAGE = "app_language"
     const val STARTING_TAB = "starting_tab"
     const val BACK_TO_START = "back_to_start"

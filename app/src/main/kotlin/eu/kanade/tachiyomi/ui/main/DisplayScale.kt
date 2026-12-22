@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import eu.kanade.tachiyomi.core.preferences.AndroidPreferenceStore
-import eu.kanade.tachiyomi.core.preferences.PreferenceKeys
+import eu.kanade.tachiyomi.core.preferences.DISPLAY_SCALE_KEY
 import kotlin.math.roundToInt
 
 private const val FULL_SCALE = 100
@@ -12,7 +12,7 @@ private const val FULL_SCALE = 100
 /** This app's own display size: the system density times the percent picked in Appearance. */
 object DisplayScale {
     fun wrapBaseContext(newBase: Context): Context {
-        val percent = AndroidPreferenceStore(newBase).getInt(PreferenceKeys.DISPLAY_SCALE, FULL_SCALE).get()
+        val percent = AndroidPreferenceStore(newBase).getInt(DISPLAY_SCALE_KEY, FULL_SCALE).get()
 
         if (percent == FULL_SCALE) return newBase
 

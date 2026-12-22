@@ -90,6 +90,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-28  | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
 | D-260 | core:extension       | A removed repo.json or legacy index falls back to index.pb                                   | correctness |
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
+| D-275 | feature:recents      | Recents has a calendar of predicted releases                                                 | feature     |
+| D-276 | feature:recents      | The type chip row stays while another Recents mode loads                                     | feature     |
 
 ## core:extension
 
@@ -3172,4 +3174,25 @@ WorkManager, notifications and the notified set are wired.
   stays for settings and repository links.
 - **Why**: the owner asked for the repositories beside the extension list.
 - **Evidence**: `BrowseContentTest`, `ExtensionsScreenshotTest`. Not run on a device.
+- **Risk**: none.
+
+### D-275 Recents has a calendar of predicted releases
+
+- **J2K**: has no release calendar and no predicted date. Not re-checked beyond the Recents views.
+- **Tachi**: an Upcoming chip, and side rail item, opens a month grid with a list by day. The dates
+  come from the chapter dates in the library, by the rule in
+  [recents.md](../product-specs/recents.md).
+- **Why**: the owner asked for it.
+- **Evidence**: `ReleasePredictorTest`, `RecentsRepositoryTest`, `UpcomingViewModelTest`,
+  `UpcomingContentTest`. Not run on a device.
+- **Risk**: a prediction can be wrong; every row says "Estimated". A source that sends the fetch time
+  as the upload date gives a rhythm of library updates, not of releases.
+
+### D-276 The type chip row stays while another Recents mode loads
+
+- **J2K**: one screen for the four views, so its chips never reload. Not re-checked.
+- **Tachi**: each mode is a route with its own ViewModel. The header the modes share also keeps the
+  scroll of the mode chips and the last type chip until the new mode has loaded.
+- **Why**: the row disappeared and came back on every mode change (audit 5.4).
+- **Evidence**: `RecentsHeaderTest`. Not run on a device.
 - **Risk**: none.

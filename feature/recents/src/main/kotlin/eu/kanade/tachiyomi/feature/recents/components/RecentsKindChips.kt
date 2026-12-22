@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,28 @@ internal fun RecentsKindChips(
                 onClick = { onSelect(filter) },
             )
         }
+    }
+}
+
+/** The chips of a mode that shares [header]: while it loads they stay as the last mode left them. */
+@Composable
+internal fun SharedRecentsKindChips(
+    header: RecentsHeaderState,
+    isLoading: Boolean,
+    hasNovels: Boolean,
+    selected: RecentsKindFilter,
+    onSelect: (RecentsKindFilter) -> Unit,
+) {
+    val loaded = selected.takeIf { hasNovels }
+
+    SideEffect(isLoading, loaded) {
+        if (!isLoading) header.kindFilter = loaded
+    }
+
+    val shown = if (isLoading) header.kindFilter else loaded
+
+    if (shown != null) {
+        RecentsKindChips(selected = shown, onSelect = onSelect, modifier = Modifier.padding(vertical = 4.dp))
     }
 }
 

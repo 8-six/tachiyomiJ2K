@@ -37,10 +37,10 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
-import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
+import eu.kanade.tachiyomi.feature.recents.components.SharedRecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.SyncRecentsSearch
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesDayHeader
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
@@ -147,13 +147,13 @@ fun UpdatesContent(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             modeTabs?.invoke()
 
-            if (state.hasNovels) {
-                RecentsKindChips(
-                    selected = state.kindFilter,
-                    onSelect = { filter -> onEvent(UpdatesEvent.KindFilterChanged(filter)) },
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
+            SharedRecentsKindChips(
+                header = header,
+                isLoading = state.isLoading,
+                hasNovels = state.hasNovels,
+                selected = state.kindFilter,
+                onSelect = { filter -> onEvent(UpdatesEvent.KindFilterChanged(filter)) },
+            )
 
             // The update runs in the background and reports in its notification, so the indicator does not stay.
             PullToRefreshBox(

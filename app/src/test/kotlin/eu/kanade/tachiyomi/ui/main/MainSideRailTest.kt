@@ -64,6 +64,7 @@ class MainSideRailTest {
             MainDestination.RECENTS_ALL,
             MainDestination.HISTORY,
             MainDestination.UPDATES,
+            MainDestination.UPCOMING,
             MainDestination.BROWSE,
             MainDestination.SETTINGS,
         ).forEach { destination ->

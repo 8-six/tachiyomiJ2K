@@ -92,4 +92,43 @@
     <string name="recents_updating_library">Atualizando a biblioteca</string>
     <string name="recents_library_update_running">A biblioteca já está sendo atualizada</string>
     <string name="recents_last_update_info">Última atualização da biblioteca: %s</string>
+    <string name="recents_upcoming">Próximos</string>
+    <string name="recents_upcoming_note">As datas são previstas pelo ritmo dos últimos capítulos de cada obra.</string>
+    <string name="recents_upcoming_error">Não foi possível carregar os próximos lançamentos</string>
+    <string name="recents_no_upcoming">Nenhum lançamento previsto</string>
+    <string name="recents_no_upcoming_message">Obras em andamento da biblioteca ganham uma data prevista a partir de quatro dias de lançamento.</string>
+    <string name="recents_no_upcoming_in">Nada previsto para %1$s</string>
+    <string name="recents_previous_month">Mês anterior</string>
+    <string name="recents_next_month">Próximo mês</string>
+    <string name="recents_show_whole_month">Ver o mês</string>
+    <string name="recents_today_date">Hoje · %1$s</string>
+    <string name="recents_tomorrow_date">Amanhã · %1$s</string>
+    <plurals name="recents_day_releases">
+        <item quantity="one">%1$s, %2$d lançamento previsto</item>
+        <item quantity="many">%1$s, %2$d lançamentos previstos</item>
+        <item quantity="other">%1$s, %2$d lançamentos previstos</item>
+    </plurals>
+    <string name="recents_estimated">Previsto</string>
+    <string name="recents_chapter_number">Capítulo %1$d</string>
+    <string name="recents_next_chapter">Próximo capítulo</string>
+    <string name="recents_release_detail">%1$s · %2$s</string>
+    <string name="recents_cadence_monthly">Mensal</string>
+    <string name="recents_cadence_weekly">Semanal</string>
+    <string name="recents_cadence_daily">Diário</string>
+    <string name="recents_cadence_irregular_daily">Irregular, quase diário</string>
+    <plurals name="recents_cadence_weeks">
+        <item quantity="one">A cada %1$d semana</item>
+        <item quantity="many">A cada %1$d semanas</item>
+        <item quantity="other">A cada %1$d semanas</item>
+    </plurals>
+    <plurals name="recents_cadence_days">
+        <item quantity="one">A cada %1$d dia</item>
+        <item quantity="many">A cada %1$d dias</item>
+        <item quantity="other">A cada %1$d dias</item>
+    </plurals>
+    <plurals name="recents_cadence_irregular">
+        <item quantity="one">Irregular, cerca de %1$d dia</item>
+        <item quantity="many">Irregular, cerca de %1$d dias</item>
+        <item quantity="other">Irregular, cerca de %1$d dias</item>
+    </plurals>
 </resources>

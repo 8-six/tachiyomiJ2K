@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
+import eu.kanade.tachiyomi.feature.recents.screens.UpcomingScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.source.local.LocalSource
@@ -156,7 +157,7 @@ private fun rememberPageMotion(destination: MainDestination?): PageMotionState {
     return motion
 }
 
-// One title, search text and fold for the four Recents modes, so their chips feel like one screen.
+// One title, search text and fold for the Recents modes, so their chips feel like one screen.
 @Composable
 private fun rememberSharedRecentsHeader(destination: MainDestination?): RecentsHeaderState {
     val header = rememberRecentsHeaderState()
@@ -342,6 +343,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     moreEntries(graph = graph, backStack = backStack, onBack = onBack)
 }
 
+@Suppress("LongMethod") // The four Recents destinations in one place.
 private fun EntryProviderScope<NavKey>.recentsEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
@@ -357,6 +359,7 @@ private fun EntryProviderScope<NavKey>.recentsEntries(
             modeTabs =
                 recentsTabs(
                     selected = if (route.mode == RecentsMode.GROUPED) RecentsViewTab.GROUPED else RecentsViewTab.ALL,
+                    header = header,
                     onSelect = onDestinationSelect,
                 ),
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
@@ -376,7 +379,7 @@ private fun EntryProviderScope<NavKey>.recentsEntries(
     entry<HistoryRoute> {
         HistoryScreen(
             header = header,
-            modeTabs = recentsTabs(selected = RecentsViewTab.HISTORY, onSelect = onDestinationSelect),
+            modeTabs = recentsTabs(selected = RecentsViewTab.HISTORY, header = header, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).historyViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
@@ -392,10 +395,24 @@ private fun EntryProviderScope<NavKey>.recentsEntries(
         )
     }
 
+    entry<UpcomingRoute> {
+        UpcomingScreen(
+            header = header,
+            modeTabs = recentsTabs(selected = RecentsViewTab.UPCOMING, header = header, onSelect = onDestinationSelect),
+            viewModel = viewModel { (graph as RecentsGraph).upcomingViewModel },
+            optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
+            onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            modifier = Modifier.fillMaxSize(),
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
+        )
+    }
+
     entry<UpdatesRoute> {
         UpdatesScreen(
             header = header,
-            modeTabs = recentsTabs(selected = RecentsViewTab.UPDATES, onSelect = onDestinationSelect),
+            modeTabs = recentsTabs(selected = RecentsViewTab.UPDATES, header = header, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).updatesViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             onWorkClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },

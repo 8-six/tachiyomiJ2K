@@ -15,11 +15,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Recents: the view chips keep their scroll and the type chips stay while another view loads.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 
 ### Added
 
+- Recents: an Upcoming calendar of predicted releases for ongoing manga and novels, worked out from
+  the days their last chapters came out, with a list by day.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

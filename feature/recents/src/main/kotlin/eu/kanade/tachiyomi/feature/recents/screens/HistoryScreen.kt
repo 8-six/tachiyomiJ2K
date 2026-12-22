@@ -36,10 +36,10 @@ import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
-import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
+import eu.kanade.tachiyomi.feature.recents.components.SharedRecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.SyncRecentsSearch
 import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
@@ -139,13 +139,13 @@ fun HistoryContent(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             modeTabs?.invoke()
 
-            if (state.hasNovels) {
-                RecentsKindChips(
-                    selected = state.kindFilter,
-                    onSelect = { filter -> onEvent(HistoryEvent.KindFilterChanged(filter)) },
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
+            SharedRecentsKindChips(
+                header = header,
+                isLoading = state.isLoading,
+                hasNovels = state.hasNovels,
+                selected = state.kindFilter,
+                onSelect = { filter -> onEvent(HistoryEvent.KindFilterChanged(filter)) },
+            )
 
             // The update runs in the background and reports in its notification, so the indicator does not stay.
             PullToRefreshBox(

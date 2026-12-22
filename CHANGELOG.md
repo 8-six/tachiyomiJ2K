@@ -958,6 +958,15 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
+- Screens move as in J2K: a shared axis on open and back, a fade through between tabs, and an animated
+  back gesture. The cover no longer flies over the chapter list.
+- Bottom navigation: J2K's animated icons, the press shows on the pill only, and the bar slides away
+  and back.
+- Library, Recents and Browse titles line up; chips, buttons, the search card and the bottom bar are
+  closer to J2K's sizes.
+- Recents modes keep one title, search and fold; lists and empty screens fade in.
+- The library search no longer lists field prefixes or categories to jump to.
+
 - Settings, Tracking, More and About follow Material 3 Expressive: rows sit on grouped cards under a
   large title, Settings has a labeled search pill, choices of two or three short options are a
   connected button group on the card, notes carry an info icon and switches show a check while on.

@@ -60,7 +60,7 @@ Cobre o antigo §3 (Design system: §3.1 a §3.5), o parágrafo introdutório do
 | Id                 | Gatilho                   | Especificação                                                                               | Fallback de redução de movimento |
 | ------------------ | ------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
 | `M-THEME`          | Troca de tema             | `animateColorAsState` 200 ms                                                                | troca imediata                   |
-| `M-NAV`            | Troca de aba/rota         | fade do `NavDisplay` M3 200 ms                                                              | corte seco                       |
+| `M-NAV`            | Troca de aba/rota         | J2K: shared axis X 30 dp (abrir/voltar), fade through (abas), predictive back com escala    | corte seco                       |
 | `M-SHEET`          | Abrir/fechar sheet        | padrão M3 `ModalBottomSheet`                                                                | corte seco                       |
 | `M-READER-PAGE`    | Página manga paged        | transição do J2K (`pref_enable_transitions_key`, `pager_cutout_behavior`) adaptada ao pager | corte seco                       |
 | `M-READER-CHAPTER` | Fim/início de capítulo    | transição de capítulo do J2K (`always_show_chapter_transition`)                             | corte seco                       |

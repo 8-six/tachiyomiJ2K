@@ -3106,6 +3106,26 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the gradient heuristic is long and only changes the margins of some scans.
 - **Risk**: a scan with one dark end shows a solid margin where J2K fades.
 
+### D-253 Page motion is drawn with layer properties alone
+
+- **J2K**: shared axis X of 30 dp for a push or pop, fade through between tabs, pages moved by
+  `Animator`.
+- **Tachi**: the same times (90 ms out, 210 ms in, 30 dp) with alpha, translation and scale on one
+  layer per page. The back gesture shrinks and rounds the page on top over the one under it. The
+  Recents modes swap at once, under one title, search field and fold. No cover grows from the grid
+  into the details: that container transform drew the cover over the chapter list on the way back.
+- **Why**: transitions were off for jank on a Moto G53 (full-screen offscreen layers).
+- **Risk**: not measured on that phone again; `ModulateAlpha` can show overlap inside a fading page.
+
+### D-254 One top space on the main tabs, and compact search and bottom bar
+
+- **J2K**: the big title starts 52 dp under the toolbar row; the search box shows no helpers.
+- **Tachi**: the big title starts under the 56 dp toolbar row on Library, Recents and Browse alike.
+  The search card is 48 dp and the bottom bar 68 dp, as J2K. The library search shows only recent
+  searches: the field prefixes and "Jump to a category" are gone (the syntax still works).
+- **Why**: the owner found the titles misaligned and the app too big.
+- **Risk**: the Library title sits 52 dp higher than in J2K.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

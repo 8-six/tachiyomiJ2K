@@ -3186,7 +3186,9 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: Appearance, Library, Reading, Sources and downloads, Tracking, Backup and storage,
   Security, Advanced, About. General is gone: start screen, shortcuts, language and date format are
   in Appearance, notifications in Security. Details page options and suggestions are in Library, and
-  the download folder, its usage and the cache cleanups are in Backup and storage.
+  the download folder, its usage and the cache cleanups are in Backup and storage. In Reading, the
+  group J2K calls General is named after its rows: "Reading mode and buttons" for manga, "Reading
+  mode and screen" for novels.
 - **Why**: the owner asked for groups by subject.
 - **Evidence**: `SettingsReachTest` checks that every earlier row is still indexed and that its
   section shows it. Not run on a device.
@@ -3227,5 +3229,5 @@ WorkManager, notifications and the notified set are wired.
 - **Tachi**: they are on the About page, under the update check. The page opened from the overflow
   menu has them too.
 - **Why**: they belong with the version and the update check.
-- **Evidence**: `SettingsAppUpdateSectionTest`, `SettingsReachTest`.
+- **Evidence**: `SettingsAppUpdateSectionTest`, `SettingsReachTest`, `AppAboutPageTest`.
 - **Risk**: none.

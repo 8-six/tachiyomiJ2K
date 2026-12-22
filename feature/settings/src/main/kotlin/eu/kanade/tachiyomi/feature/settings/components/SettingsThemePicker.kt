@@ -71,6 +71,8 @@ private val CheckSize = 22.dp
 private val CardGap = 8.dp
 private const val LINE_FRACTION = 0.8f
 private const val SHORT_LINE_FRACTION = 0.5f
+private const val COVER_ALPHA = 0.35f
+private const val LINE_ALPHA = 0.6f
 
 /** The carousel. Its cards are keyed by [Themes.name], and a mix of two themes by [SETTINGS_CURRENT_THEME_KEY]. */
 const val SETTINGS_THEMES_TAG = "settings_themes"
@@ -245,7 +247,8 @@ private fun SelectedCheck(
     }
 }
 
-// The title, a cover, its two lines and a button. Both halves draw the same, so only the colors tell them apart.
+// The title, a cover, its line and a button. Both halves draw the same, so only the colors tell them apart. Cover and
+// lines are tints of the text colors, as in the layout picker, so they also show on pure black.
 @Composable
 private fun ThemeHalf(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
@@ -254,15 +257,18 @@ private fun ThemeHalf(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(PreviewGap),
         modifier = modifier.fillMaxHeight().background(colors.background).padding(PreviewInset),
     ) {
-        PreviewLine(color = colors.onBackground, widthFraction = LINE_FRACTION)
+        PreviewLine(color = colors.onBackground.copy(alpha = LINE_ALPHA), widthFraction = LINE_FRACTION)
         Box(
             modifier =
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .background(colors.surfaceVariant, RoundedCornerShape(BlockCorner)),
+                    .background(
+                        colors.onSurfaceVariant.copy(alpha = COVER_ALPHA),
+                        RoundedCornerShape(BlockCorner),
+                    ),
         )
-        PreviewLine(color = colors.onSurfaceVariant, widthFraction = SHORT_LINE_FRACTION)
+        PreviewLine(color = colors.onBackground.copy(alpha = LINE_ALPHA), widthFraction = SHORT_LINE_FRACTION)
         Box(modifier = Modifier.fillMaxWidth().height(PillHeight).background(colors.primary, CircleShape))
     }
 }

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings">Configurações</string>
-    <string name="settings_general">Geral</string>
+    <string name="reader_mode_and_buttons">Modo de leitura e botões</string>
+    <string name="reader_mode_and_screen">Modo de leitura e tela</string>
     <string name="settings_appearance">Aparência</string>
     <string name="settings_appearance_summary">Tema, tamanho, navegação, idioma</string>
     <string name="settings_advanced">Avançado</string>

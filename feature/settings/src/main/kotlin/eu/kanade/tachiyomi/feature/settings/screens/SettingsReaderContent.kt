@@ -186,7 +186,7 @@ fun SettingsReaderContent(
             when (tab) {
                 SettingsReaderTab.MANGA -> {
                     TachiCardGroups(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        GeneralSection(reader = reader, onEvent = onEvent, marks = marks)
+                        ModeAndButtonsSection(reader = reader, onEvent = onEvent, marks = marks)
                         DisplaySection(reader = reader, onEvent = onEvent, marks = marks)
                         EInkSection(reader = reader, onEvent = onEvent, marks = marks)
                         AutoScrollSection(reader = reader, onEvent = onEvent, marks = marks)
@@ -211,12 +211,12 @@ fun SettingsReaderContent(
 }
 
 @Composable
-private fun GeneralSection(
+private fun ModeAndButtonsSection(
     reader: SettingsReaderState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
 ) {
-    SettingsCategory(titleRes = R.string.settings_general)
+    SettingsCategory(titleRes = R.string.reader_mode_and_buttons)
     ReaderChoiceRow(
         choice = SettingsReaderChoice.READING_MODE,
         options = labeledOptions(READING_MODES),

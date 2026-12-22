@@ -694,12 +694,17 @@ SELECT
     chapter.scanlator AS scanlator,
     chapter.date_fetch AS date_fetch,
     chapter.date_upload AS date_upload,
-    chapter.pages_left AS pages_left
+    chapter.pages_left AS pages_left,
+    work.chapter_flags AS chapter_flags,
+    work.filtered_scanlators AS filtered_scanlators,
+    work.scanlator_priority AS scanlator_priority,
+    work.smart_merge_mode AS smart_merge_mode
 FROM chapter
-WHERE chapter.work_id IN :workIds AND chapter.read = 0 AND chapter.blacklisted = 0
-    AND chapter.source_order = (
-        SELECT MAX(next.source_order) FROM chapter AS next
-        WHERE next.work_id = chapter.work_id AND next.read = 0 AND next.blacklisted = 0
+JOIN work ON work.id = chapter.work_id
+WHERE chapter.work_id IN :workIds AND chapter.blacklisted = 0
+    AND EXISTS (
+        SELECT 1 FROM chapter AS unread
+        WHERE unread.work_id = chapter.work_id AND unread.read = 0 AND unread.blacklisted = 0
     )
 ORDER BY chapter.work_id, chapter.path;
 

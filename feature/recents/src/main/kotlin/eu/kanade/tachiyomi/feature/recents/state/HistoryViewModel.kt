@@ -205,7 +205,11 @@ class HistoryViewModel(
                 settings.kindFilter.accepts(entry.work.kind) && entry.work.title.contains(trimmed, ignoreCase = true)
             }
 
-        val nextUnread = recents.nextUnreadChapters(HistoryItemsBuilder.worksNeedingNextChapter(shown))
+        val nextUnread =
+            recents.nextUnreadChapters(
+                workIds = HistoryItemsBuilder.worksNeedingNextChapter(shown),
+                preferences = preferences,
+            )
         val now = clock.now()
         val items =
             withContext(defaultDispatcher) {

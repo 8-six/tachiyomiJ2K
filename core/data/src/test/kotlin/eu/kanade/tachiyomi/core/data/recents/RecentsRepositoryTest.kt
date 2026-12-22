@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.data.insertWorkRow
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -123,9 +124,41 @@ class RecentsRepositoryTest {
             )
             fixture.chapters(path = "/done", ChapterRecord(path = "/d1", title = "Only", isRead = true))
 
-            val next = fixture.repository.nextUnreadChapters(listOf(blue, done, blue))
+            val next =
+                fixture.repository.nextUnreadChapters(
+                    workIds = listOf(blue, done, blue),
+                    defaults = ChapterListSettings(),
+                    isSmartMergeGlobal = false,
+                )
 
             assertEquals(mapOf(blue to "/b2"), next.mapValues { (_, chapter) -> chapter.path })
+        }
+
+    @Test
+    fun `the next chapter skips a hidden scanlator`() =
+        withRecents { fixture ->
+            val blue = fixture.work(path = "/blue", title = "Blue Period")
+
+            fixture.chapters(
+                path = "/blue",
+                ChapterRecord(path = "/b2", title = "Chapter 2", sourceOrder = 0L, scanlator = "Kept"),
+                ChapterRecord(path = "/b1", title = "Chapter 1", sourceOrder = 1L, scanlator = "Hidden"),
+            )
+            fixture.database.libraryQueries.updateWorkScanlators(
+                filtered_scanlators = "Hidden",
+                scanlator_priority = null,
+                smart_merge_mode = 0L,
+                id = blue,
+            )
+
+            val next =
+                fixture.repository.nextUnreadChapters(
+                    workIds = listOf(blue),
+                    defaults = ChapterListSettings(),
+                    isSmartMergeGlobal = false,
+                )
+
+            assertEquals("/b2", next[blue]?.path)
         }
 
     @Test

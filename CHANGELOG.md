@@ -12,6 +12,7 @@ All notable changes to Tachi are recorded here. The format follows
   chapter list, plus the shift-one-page and view-chapters bottom buttons.
 - Novel reader: a full screen illustration can be saved or shared.
 - Downloads: a page that fails is retried three times, and a large bulk download shows J2K's warning.
+- Recents: the next chapter offered follows the entry's own sort, hidden scanlators and bookmark filter.
 - Reader: the two smart background colours read each page's margins, as J2K does (one colour per page, no
   gradient).
 - The chapter list has a draggable scroll bar with a bubble naming the top chapter, volume, season

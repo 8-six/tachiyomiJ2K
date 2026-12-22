@@ -239,7 +239,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Recentes, atualizações, histórico e downloads
 
-- [ ] **Content type filter (manga / novel) in Recents** (parcial): Tachi uses kind chips that show
+- [x] **Content type filter (manga / novel) in Recents** (covered: the chips write `recents_content_type`) (parcial): Tachi uses kind chips that show
       only when the feed has novels; no content-type preference in the options sheet
 - [x] **Updates first-row "last updated" library timestamp** (falta): First-row last-update info
       text and source timestamp are absent
@@ -268,7 +268,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       Recents/Updates read toggles
 - [x] **Per-page automatic retry with backoff** (done: 3 retries, 2, 4 and 8 seconds) (falta): No automatic retry/backoff per page; failed
       task waits for explicit Retry
-- [ ] **Scanlator/series-sort filters on offered Recents/History chapters** (parcial): Per-series
+- [x] **Scanlator/series-sort filters on offered Recents/History chapters** (done) (parcial): Per-series
       chapter sort and scanlator filters are not applied to the next-unread chapter offered in
       Recents/History
 

@@ -238,7 +238,11 @@ class RecentsViewModel(
             )
         val sources =
             withoutNext.copy(
-                nextUnread = recents.nextUnreadChapters(RecentsEntriesBuilder.worksNeedingNextChapter(withoutNext)),
+                nextUnread =
+                    recents.nextUnreadChapters(
+                        workIds = RecentsEntriesBuilder.worksNeedingNextChapter(withoutNext),
+                        preferences = preferences,
+                    ),
             )
         val options =
             RecentsBuildOptions(

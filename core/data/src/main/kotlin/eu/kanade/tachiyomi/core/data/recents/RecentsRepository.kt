@@ -8,8 +8,15 @@ import eu.kanade.tachiyomi.core.database.RecentsAdded
 import eu.kanade.tachiyomi.core.database.RecentsHistory
 import eu.kanade.tachiyomi.core.database.RecentsUpdates
 import eu.kanade.tachiyomi.core.database.TachiDatabase
+import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.domain.ReadingPosition
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.chapter.ChapterFlags
+import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
+import eu.kanade.tachiyomi.domain.chapter.ChapterListing
+import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
+import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -58,15 +65,28 @@ class RecentsRepository(
             .map { rows -> rows.map(::added) }
     }
 
-    /** The first unread chapter in reading order for each work that has one. */
-    suspend fun nextUnreadChapters(workIds: Collection<Long>): Map<Long, RecentsChapter> =
+    /**
+     * The chapter J2K offers next for each work: the first unread one in reading order under the work's own sort,
+     * among those its scanlator choices and bookmark filter keep. [defaults] apply where the work sets none.
+     */
+    suspend fun nextUnreadChapters(
+        workIds: Collection<Long>,
+        defaults: ChapterListSettings,
+        isSmartMergeGlobal: Boolean,
+    ): Map<Long, RecentsChapter> =
         withContext(ioDispatcher) {
-            workIds
-                .toSet()
-                .chunked(MAX_SQL_ARGUMENTS)
-                .flatMap { chunk -> queries.nextUnreadChapters(workIds = chunk).executeAsList() }
-                .groupBy { row -> row.work_id }
-                .mapValues { (_, rows) -> nextChapter(rows.first()) }
+            val works =
+                workIds
+                    .toSet()
+                    .chunked(MAX_SQL_ARGUMENTS)
+                    .flatMap { chunk -> queries.nextUnreadChapters(workIds = chunk).executeAsList() }
+                    .groupBy { row -> row.work_id }
+
+            buildMap {
+                works.forEach { (workId, rows) ->
+                    offered(rows, defaults, isSmartMergeGlobal)?.let { row -> put(workId, nextChapter(row)) }
+                }
+            }
         }
 
     /** Removes every history row of the work, as J2K's "remove all" does. */
@@ -178,3 +198,41 @@ class RecentsRepository(
         const val MAX_SQL_ARGUMENTS = 500
     }
 }
+
+private fun offered(
+    rows: List<NextUnreadChapters>,
+    defaults: ChapterListSettings,
+    isSmartMergeGlobal: Boolean,
+): NextUnreadChapters? {
+    val work = rows.first()
+    val settings = ChapterFlags.settings(flags = work.chapter_flags.toInt(), defaults = defaults)
+    val visible =
+        ChapterListing.visible(
+            chapters = rows.map { row -> domainChapter(row) },
+            settings = settings.copy(unread = ChapterTriState.ANY, downloaded = ChapterTriState.ANY),
+            scanlators =
+                ScanlatorSettings.fromStored(
+                    hidden = work.filtered_scanlators,
+                    priority = work.scanlator_priority,
+                    mergeMode = work.smart_merge_mode.toInt(),
+                ),
+            isSmartMergeGlobal = isSmartMergeGlobal,
+            isDownloaded = { true },
+        )
+    val next = ChapterListing.nextUnread(visible = visible, sort = settings.sort)
+
+    return rows.firstOrNull { row -> row.chapter_path == next?.path }
+}
+
+private fun domainChapter(row: NextUnreadChapters): Chapter =
+    Chapter(
+        path = row.chapter_path,
+        title = row.chapter_title,
+        sourceOrder = row.source_order,
+        position = ReadingPosition.Page(0),
+        isRead = row.chapter_read,
+        isBookmarked = row.bookmarked,
+        scanlator = row.scanlator,
+        chapterNumber = row.chapter_number,
+        dateUpload = row.date_upload,
+    )

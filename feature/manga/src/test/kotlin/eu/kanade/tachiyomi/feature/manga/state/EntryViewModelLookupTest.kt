@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.feature.manga.state
 
+import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -60,7 +62,7 @@ class EntryViewModelLookupTest {
             settle()
 
             assertEquals(2, metadata.lookups)
-            assertEquals("Blue Period", edit(viewModel).lookup?.fields?.title)
+            assertEquals("Blue Period", edit(viewModel).lookup?.run { fields.title })
         }
 
     @Test
@@ -140,6 +142,42 @@ class EntryViewModelLookupTest {
 
             assertArrayEquals(PICTURE, editing.custom.cover(key))
             assertEquals("Ao", viewModel.state.value.title)
+        }
+
+    @Test
+    fun `a cover saved while it loads is kept when the page closes first`() =
+        runEditor {
+            metadata.coverBytes = PICTURE
+            metadata.coverGate = CompletableDeferred()
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverChosen("cover://1"))
+            settle()
+            viewModel.onEditEvent(EntryEditEvent.Saved(edit(viewModel).current.copy(title = "Ao")))
+            settle()
+            viewModel.viewModelScope.cancel()
+            metadata.coverGate?.complete(Unit)
+            settle()
+
+            assertArrayEquals(PICTURE, editing.custom.cover(key))
+            assertEquals("Ao", editing.custom.info(key)?.title)
+        }
+
+    @Test
+    fun `closing the page drops a cover that was not saved`() =
+        runEditor {
+            metadata.coverBytes = PICTURE
+            metadata.coverGate = CompletableDeferred()
+            val viewModel = opened()
+
+            viewModel.onEditEvent(EntryEditEvent.CoverChosen("cover://1"))
+            settle()
+            viewModel.viewModelScope.cancel()
+            metadata.coverGate?.complete(Unit)
+            settle()
+
+            assertNull(editing.custom.cover(key))
+            assertEquals(0, metadata.coversAnswered)
         }
 
     @Test
@@ -232,9 +270,11 @@ class EntryViewModelLookupTest {
 
     private fun runEditor(block: suspend EditorScope.() -> Unit) =
         runTest(main.testDispatcher) {
-            withFixture(this) {
-                source.isInstalled = false
-                EditorScope(fixture = this, test = this@runTest).block()
+            val test = this
+
+            withFixture(test) {
+                markInitialized()
+                EditorScope(fixture = this, test = test).block()
             }
         }
 

@@ -123,19 +123,7 @@ private fun ColumnScope.RootEntries(
     val loaded = state
 
     if (loaded != null) {
-        val choices = loaded.massChoices
-
-        if (choices.hasUnread) {
-            Entry(R.string.entry_mark_all_read, painterResource(R.drawable.ic_done_all_24dp)) {
-                onPick { onMassAction(EntryMassAction.MARK_ALL_READ) }
-            }
-        }
-
-        if (choices.hasRead) {
-            Entry(R.string.entry_mark_all_unread, painterResource(R.drawable.ic_eye_off_24dp)) {
-                onPick { onMassAction(EntryMassAction.MARK_ALL_UNREAD) }
-            }
-        }
+        MarkEntries(state = loaded, onPick = onPick, onMassAction = onMassAction)
 
         if (actions.tracking != null) {
             Entry(R.string.entry_tracking, painterResource(R.drawable.ic_sync_24dp), hasMore = true) {
@@ -150,7 +138,7 @@ private fun ColumnScope.RootEntries(
             }
         }
 
-        if (choices.hasDownloads) {
+        if (loaded.massChoices.hasDownloads) {
             Entry(R.string.entry_remove_downloads, painterResource(R.drawable.ic_download_off_24dp), hasMore = true) {
                 onPage(MenuPage.REMOVE_DOWNLOADS)
             }
@@ -200,6 +188,25 @@ private fun ColumnScope.RootEntries(
 
     if (isMigratable) {
         Entry(R.string.entry_migrate, painterResource(R.drawable.ic_swap_horiz_24dp)) { onPick(actions.onMigrate) }
+    }
+}
+
+@Composable
+private fun ColumnScope.MarkEntries(
+    state: EntryUiState,
+    onPick: (() -> Unit) -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
+) {
+    if (state.massChoices.hasUnread) {
+        Entry(R.string.entry_mark_all_read, painterResource(R.drawable.ic_done_all_24dp)) {
+            onPick { onMassAction(EntryMassAction.MARK_ALL_READ) }
+        }
+    }
+
+    if (state.massChoices.hasRead) {
+        Entry(R.string.entry_mark_all_unread, painterResource(R.drawable.ic_eye_off_24dp)) {
+            onPick { onMassAction(EntryMassAction.MARK_ALL_UNREAD) }
+        }
     }
 }
 

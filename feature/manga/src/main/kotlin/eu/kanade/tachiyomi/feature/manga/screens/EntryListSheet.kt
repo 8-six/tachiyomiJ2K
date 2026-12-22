@@ -51,6 +51,9 @@ const val ENTRY_LIST_SHEET_TAG = "entry_list_sheet"
 const val ENTRY_SUGGESTIONS_SWITCH_TAG = "entry_suggestions_switch"
 
 private val SheetEdge = 16.dp
+
+// A text button pads its label by 12 dp, so this lines the label up with the headings.
+private val ButtonEdge = 4.dp
 private const val HALF_TURN = 180f
 
 /** J2K's chapter sort and filter sheet, opened from the filter button of the details screen. */
@@ -122,7 +125,7 @@ internal fun EntryListSheetContent(
         FilterSection(settings = settings, onEvent = onEvent)
 
         if (onScanlators != null) {
-            TextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = SheetEdge)) {
+            TextButton(onClick = onScanlators, modifier = Modifier.padding(horizontal = ButtonEdge)) {
                 Text(stringResource(R.string.entry_scanlators))
             }
         }
@@ -237,6 +240,7 @@ private fun SortRow(
         Text(
             text = label,
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(start = SheetEdge),
         )
     }
@@ -258,7 +262,11 @@ private fun CheckRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = isChecked, onCheckedChange = null)
-        Text(text = label, modifier = Modifier.padding(start = SheetEdge))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(start = SheetEdge),
+        )
     }
 }
 
@@ -278,7 +286,11 @@ private fun SwitchRow(
                 .testTag(ENTRY_SUGGESTIONS_SWITCH_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, modifier = Modifier.weight(1f).padding(end = SheetEdge))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f).padding(end = SheetEdge),
+        )
         Switch(checked = isChecked, onCheckedChange = null)
     }
 }
@@ -314,7 +326,11 @@ private fun TriStateRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TriStateCheckbox(state = toggle, onClick = null)
-        Text(text = label, modifier = Modifier.padding(start = SheetEdge))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(start = SheetEdge),
+        )
     }
 }
 
@@ -327,7 +343,7 @@ private fun DefaultButtons(
 ) {
     if (isLocal) {
         FlowRow(
-            modifier = Modifier.padding(horizontal = SheetEdge),
+            modifier = Modifier.padding(horizontal = ButtonEdge),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TextButton(onClick = onSetAsDefault) { Text(stringResource(R.string.entry_set_as_default)) }

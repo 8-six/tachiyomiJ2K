@@ -11,6 +11,7 @@ class FakeEntryMetadata : EntryMetadata {
     var isRefreshing = true
     val refreshed = mutableListOf<WorkKey>()
     var lookups = 0
+    var coversAnswered = 0
 
     /** While set, the call waits for it, as a slow service does. */
     var lookupGate: CompletableDeferred<Unit>? = null
@@ -25,6 +26,7 @@ class FakeEntryMetadata : EntryMetadata {
 
     override suspend fun cover(url: String): CoverChange {
         coverGate?.await()
+        coversAnswered++
 
         return coverBytes?.let(CoverChange::Replace) ?: CoverChange.Keep
     }

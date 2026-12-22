@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -38,18 +37,10 @@ internal fun WorkEditFields.withTags(typed: String): WorkEditFields {
  */
 @Composable
 internal fun TagsCard(
-    fields: WorkEditFields,
+    form: WorkEditForm,
     source: WorkEditFields,
-    typed: String,
-    onTypedChange: (String) -> Unit,
-    onChange: (WorkEditFields) -> Unit,
 ) {
-    val tags = fields.genres
-    val add = {
-        onChange(fields.withTags(typed))
-        onTypedChange("")
-    }
-
+    val tags = form.genres
     val unused = source.genres.filter { genre -> tags.none { it.equals(genre, ignoreCase = true) } }
     val name = stringResource(R.string.entry_edit_tags)
 
@@ -57,7 +48,7 @@ internal fun TagsCard(
         title = name,
         actions = {
             if (tags != source.genres) {
-                ResetButton(name = name, onClick = { onChange(fields.copy(genres = source.genres)) })
+                ResetButton(name = name, onClick = { form.genres = source.genres })
             }
         },
     ) {
@@ -66,31 +57,30 @@ internal fun TagsCard(
                 TagChip(
                     tag = tag,
                     isCustom = source.genres.none { it.equals(tag, ignoreCase = true) },
-                    onRemove = { onChange(fields.copy(genres = tags - tag)) },
+                    onRemove = { form.genres = tags - tag },
                 )
             }
         }
 
         CompactTextField(
-            value = typed,
-            onValueChange = onTypedChange,
+            state = form.tag,
             label = stringResource(R.string.entry_edit_add_tag),
             trailingIcon = {
-                IconButton(onClick = add, enabled = typed.isNotBlank()) {
+                IconButton(onClick = form::addTypedTags, enabled = form.tag.text.isNotBlank()) {
                     Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
                 }
             },
             supportingText = { Text(stringResource(R.string.entry_edit_tags_hint)) },
             keyboardOptions =
                 KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { add() }),
+            onKeyboardAction = { form.addTypedTags() },
         )
 
         if (unused.isNotEmpty()) {
             Text(text = stringResource(R.string.entry_edit_unused_tags), style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 unused.forEach { tag ->
-                    UnusedTagChip(tag = tag, onAdd = { onChange(fields.copy(genres = tags + tag)) })
+                    UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag })
                 }
             }
         }

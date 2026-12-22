@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -18,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,23 +35,23 @@ import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 
-/** Keeps the dialog's typed values across rotation; the genres follow the five text fields. */
+/** Keeps the compare dialog's picks across rotation. */
 internal val WorkEditFieldsSaver =
-    listSaver<WorkEditFields, String>(
-        save = { fields ->
-            listOf(fields.title, fields.author, fields.artist, fields.description, fields.status.toString()) +
-                fields.genres
-        },
-        restore = { saved ->
-            WorkEditFields(
-                title = saved[0],
-                author = saved[1],
-                artist = saved[2],
-                description = saved[3],
-                status = saved[4].toInt(),
-                genres = saved.drop(SAVED_TEXT_FIELDS),
-            )
-        },
+    listSaver<WorkEditFields, String>(save = { fields -> fields.toSaved() }, restore = ::workEditFieldsOf)
+
+/** These fields as one list a Bundle can hold; the genres follow the five text fields. */
+internal fun WorkEditFields.toSaved(): List<String> =
+    listOf(title, author, artist, description, status.toString()) + genres
+
+/** The fields [toSaved] wrote. */
+internal fun workEditFieldsOf(saved: List<String>): WorkEditFields =
+    WorkEditFields(
+        title = saved[0],
+        author = saved[1],
+        artist = saved[2],
+        description = saved[3],
+        status = saved[4].toInt(),
+        genres = saved.drop(SAVED_TEXT_FIELDS),
     )
 
 private const val SAVED_TEXT_FIELDS = 5
@@ -64,11 +68,12 @@ internal fun StatusField(
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val name = stringResource(R.string.entry_edit_status)
+    val shown = stringResource(statusOf(status).label)
+    val field = remember(shown) { TextFieldState(shown) }
 
     ExposedDropdownMenuBox(expanded = isExpanded, onExpandedChange = { isExpanded = it }) {
         CompactTextField(
-            value = stringResource(statusOf(status).label),
-            onValueChange = {},
+            state = field,
             isReadOnly = true,
             label = name,
             trailingIcon = {
@@ -97,65 +102,56 @@ internal fun StatusField(
 
 @Composable
 internal fun EditTextFields(
-    fields: WorkEditFields,
+    form: WorkEditForm,
     source: WorkEditFields,
-    onChange: (WorkEditFields) -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    EditField(
-        value = fields.title,
-        source = source.title,
-        label = R.string.entry_edit_title,
-        onChange = { onChange(fields.copy(title = it)) },
-    )
+    EditField(state = form.title, source = source.title, label = R.string.entry_edit_title)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         EditField(
-            value = fields.author,
+            state = form.author,
             source = source.author,
             label = R.string.entry_edit_author,
-            onChange = { onChange(fields.copy(author = it)) },
             modifier = Modifier.weight(1f),
         )
         EditField(
-            value = fields.artist,
+            state = form.artist,
             source = source.artist,
             label = R.string.entry_edit_artist,
-            onChange = { onChange(fields.copy(artist = it)) },
             modifier = Modifier.weight(1f),
         )
     }
 
     EditField(
-        value = fields.description,
+        state = form.description,
         source = source.description,
         label = R.string.entry_edit_description,
-        onChange = { onChange(fields.copy(description = it)) },
-        minLines = DESCRIPTION_MIN_LINES,
+        lineLimits =
+            TextFieldLineLimits.MultiLine(
+                minHeightInLines = DESCRIPTION_MIN_LINES,
+                maxHeightInLines = DESCRIPTION_MAX_LINES,
+            ),
     )
 }
 
 // A field that differs from the source says what the source has and offers to go back to it.
-@Suppress("LongParameterList") // The field's value, its source, label and layout.
 @Composable
 private fun EditField(
-    value: String,
+    state: TextFieldState,
     source: String,
     label: Int,
-    onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    minLines: Int = 1,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
 ) {
     val name = stringResource(label)
-    val isEdited = value != source
+    val isEdited = !state.text.contentEquals(source)
 
     CompactTextField(
-        value = value,
-        onValueChange = onChange,
+        state = state,
         label = name,
-        minLines = minLines,
-        maxLines = if (minLines == 1) 1 else DESCRIPTION_MAX_LINES,
+        lineLimits = lineLimits,
         trailingIcon =
             if (isEdited) {
-                { ResetButton(name = name, onClick = { onChange(source) }) }
+                { ResetButton(name = name, onClick = { state.setTextAndPlaceCursorAtEnd(source) }) }
             } else {
                 null
             },

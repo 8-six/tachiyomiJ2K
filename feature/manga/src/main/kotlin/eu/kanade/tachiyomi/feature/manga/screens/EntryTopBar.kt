@@ -13,10 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,12 +54,7 @@ internal fun EntryTopBar(
         if (action.isConfirmed) pending = action else actions.onMassAction(action)
     }
 
-    val surface = MaterialTheme.colorScheme.surfaceContainer
-    val container by animateColorAsState(
-        targetValue = if (isScrolled) surface else surface.copy(alpha = 0f),
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "bar",
-    )
+    val container by barColor(isScrolled)
 
     pending?.let { action ->
         PendingMassAction(action = action, onConfirm = actions.onMassAction, onClose = { pending = null })
@@ -109,6 +106,17 @@ internal fun EntryTopBar(
                 navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
                 actionIconContentColor = MaterialTheme.colorScheme.onSurface,
             ),
+    )
+}
+
+@Composable
+private fun barColor(isScrolled: Boolean): State<Color> {
+    val surface = MaterialTheme.colorScheme.surfaceContainer
+
+    return animateColorAsState(
+        targetValue = if (isScrolled) surface else surface.copy(alpha = 0f),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "bar",
     )
 }
 

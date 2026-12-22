@@ -7,10 +7,11 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The edit sheet's work over [state]. The services only offer: they answer while the user types, and neither a slow
@@ -24,21 +25,26 @@ internal class EntryEditor(
     private val onSaved: (isCoverChanged: Boolean) -> Unit,
 ) {
     private var lookupJob: Job? = null
-
-    // The cover being loaded from a service, and the job that shows it in the sheet once it arrives.
-    private var coverLoad: Deferred<CoverChange>? = null
-    private var coverJob: Job? = null
+    private val covers = EntryEditorCovers(metadata = stores.metadata, scope = scope, updateEdit = ::updateEdit)
 
     fun onEvent(event: EntryEditEvent) {
         when (event) {
             EntryEditEvent.Opened -> scope.launch { open() }
+
             EntryEditEvent.Dismissed -> dismiss()
+
             is EntryEditEvent.CoverPicked -> scope.launch { pickCover(event.uri) }
+
             is EntryEditEvent.OpenedWithCover -> openWithCover(event.uri)
+
             EntryEditEvent.CoverReset -> resetCover()
-            is EntryEditEvent.CoverChosen -> chooseCover(event.url)
+
+            is EntryEditEvent.CoverChosen -> covers.choose(event.url)
+
             EntryEditEvent.LookupRetried -> lookUp()
-            is EntryEditEvent.Saved -> scope.launch { save(event.fields) }
+
+            // Leaving the page right after Save must not lose the edit.
+            is EntryEditEvent.Saved -> scope.launch { withContext(NonCancellable) { save(event.fields) } }
         }
     }
 
@@ -87,7 +93,7 @@ internal class EntryEditor(
 
     private fun dismiss() {
         lookupJob?.cancel()
-        cancelCoverLoad()
+        covers.cancel()
         state.update { it.copy(edit = null) }
     }
 
@@ -102,37 +108,13 @@ internal class EntryEditor(
             }
     }
 
-    // The last choice wins: another cover, a picked file or a reset drops the one still loading.
-    private fun chooseCover(url: String) {
-        cancelCoverLoad()
-        updateEdit { it.copy(isCoverLoading = true, loadingCoverUrl = url, coverProblem = null) }
-
-        val load = scope.async { stores.metadata.cover(url) }
-
-        coverLoad = load
-        coverJob =
-            scope.launch {
-                val change = load.await()
-
-                updateEdit { edit ->
-                    val loaded = edit.copy(isCoverLoading = false, loadingCoverUrl = null)
-
-                    if (change is CoverChange.Replace) {
-                        loaded.copy(cover = change, pickedCoverUrl = url)
-                    } else {
-                        loaded.copy(coverProblem = CoverProblem.NOT_LOADED)
-                    }
-                }
-            }
-    }
-
     private fun resetCover() {
-        cancelCoverLoad()
+        covers.cancel()
         updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
     }
 
     private suspend fun pickCover(uri: String) {
-        cancelCoverLoad()
+        covers.cancel()
 
         val file = stores.coverReader.read(uri)
 
@@ -153,16 +135,8 @@ internal class EntryEditor(
         }
     }
 
-    private fun cancelCoverLoad() {
-        coverJob?.cancel()
-        coverLoad?.cancel()
-        coverLoad = null
-        updateEdit { it.copy(isCoverLoading = false, loadingCoverUrl = null) }
-    }
-
     private suspend fun save(fields: WorkEditFields) {
         val edit = state.value.edit ?: return
-        val pending = coverLoad?.takeIf { edit.isCoverLoading }
         val info =
             WorkCustomInfo(
                 title = fields.title,
@@ -175,6 +149,8 @@ internal class EntryEditor(
 
         when (stores.editing.custom.edit(key = key, info = info, cover = edit.cover)) {
             WorkEditResult.SAVED -> {
+                val pending = covers.handOver()
+
                 lookupJob?.cancel()
                 state.update { it.copy(edit = null) }
                 onSaved(edit.cover != CoverChange.Keep)
@@ -192,15 +168,11 @@ internal class EntryEditor(
         }
     }
 
-    // The fields are already saved and the sheet closed; the chosen cover follows when its service answers. The load
-    // leaves [coverLoad], so editing again meanwhile does not cancel it.
+    // The fields are already saved and the sheet closed; the chosen cover follows when its service answers.
     private suspend fun saveLoadedCover(
         load: Deferred<CoverChange>,
         info: WorkCustomInfo,
     ) {
-        coverJob?.cancel()
-        coverLoad = null
-
         val change = load.await()
         val latest = stores.editing.custom.info(key = key, withCover = false) ?: info
         val isSaved =

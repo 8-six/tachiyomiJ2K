@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -38,7 +39,6 @@ import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
 import eu.kanade.tachiyomi.feature.manga.state.EntryLookupFields
-import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.filledFrom
 import eu.kanade.tachiyomi.feature.manga.state.isCoverChanged
@@ -57,13 +57,10 @@ fun EditWorkSheet(
     onPickCover: () -> Unit,
     onEvent: (EntryEditEvent) -> Unit,
     modifier: Modifier = Modifier,
-    /** Takes the clipboard's picture as the cover; null while it holds none. */
-    onPasteCover: (() -> Unit)? = null,
 ) {
-    var fields by rememberSaveable(state.key, stateSaver = WorkEditFieldsSaver) { mutableStateOf(state.current) }
-    var typedTag by rememberSaveable(state.key) { mutableStateOf("") }
+    val form = rememberSaveable(state.key, saver = WorkEditForm.Saver) { WorkEditForm(state.current) }
     var isDiscardAsked by rememberSaveable { mutableStateOf(false) }
-    val edited = fields.withTags(typedTag)
+    val edited = form.fields.withTags(form.tag.text.toString())
     val isChanged by rememberUpdatedState(edited != state.current || state.isCoverChanged)
     val close = { if (isChanged) isDiscardAsked = true else onEvent(EntryEditEvent.Dismissed) }
 
@@ -95,15 +92,9 @@ fun EditWorkSheet(
                         .padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                EditCovers(state = state, onPickCover = onPickCover, onPasteCover = onPasteCover, onEvent = onEvent)
-                DetailsCard(state = state, fields = fields, onChange = { fields = it })
-                TagsCard(
-                    fields = fields,
-                    source = state.source,
-                    typed = typedTag,
-                    onTypedChange = { typedTag = it },
-                    onChange = { fields = it },
-                )
+                EditCovers(state = state, onPickCover = onPickCover, onEvent = onEvent)
+                DetailsCard(state = state, form = form)
+                TagsCard(form = form, source = state.source)
             }
         }
     }
@@ -138,8 +129,7 @@ private fun EditHeader(
 @Composable
 private fun DetailsCard(
     state: WorkEditState,
-    fields: WorkEditFields,
-    onChange: (WorkEditFields) -> Unit,
+    form: WorkEditForm,
 ) {
     val lookup = state.lookup
     var isComparing by rememberSaveable { mutableStateOf(false) }
@@ -149,26 +139,26 @@ private fun DetailsCard(
         actions = {
             LookupActions(
                 lookup = lookup,
-                onFill = { found -> onChange(fields.filledFrom(found)) },
+                onFill = { found -> form.fill(form.fields.filledFrom(found)) },
                 onCompare = { isComparing = true },
             )
         },
     ) {
-        EditTextFields(fields = fields, source = state.source, onChange = onChange)
+        EditTextFields(form = form, source = state.source)
         StatusField(
-            status = fields.status,
+            status = form.status,
             source = state.source.status,
-            onSelect = { status -> onChange(fields.copy(status = status)) },
+            onSelect = { status -> form.status = status },
         )
     }
 
     if (isComparing && lookup != null) {
         EditWorkCompareDialog(
             lookup = lookup,
-            current = fields,
+            current = form.fields,
             onApply = { chosen ->
                 isComparing = false
-                onChange(chosen)
+                form.fill(chosen)
             },
             onDismiss = { isComparing = false },
         )
@@ -177,7 +167,7 @@ private fun DetailsCard(
 
 // J2K's compare and auto fill; both wait for the services, which answer after the editor is up.
 @Composable
-private fun LookupActions(
+private fun RowScope.LookupActions(
     lookup: EntryLookup?,
     onFill: (EntryLookupFields) -> Unit,
     onCompare: () -> Unit,

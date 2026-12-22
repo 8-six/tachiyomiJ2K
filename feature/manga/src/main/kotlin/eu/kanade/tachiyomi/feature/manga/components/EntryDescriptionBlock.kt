@@ -89,36 +89,14 @@ internal fun EntryDescriptionBlock(
     val isToggleShown = isExpanded || isCut || description.images.isNotEmpty() || header.genres.isNotEmpty()
 
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize()) {
-        // Folded, the text fades out under the chevron, as J2K's does.
-        Box(modifier = Modifier.fillMaxWidth()) {
+        FadedDescription(isFaded = !isExpanded && isCut, onToggle = onToggle) { textModifier ->
             DescriptionText(
                 description = description,
                 isExpanded = isExpanded,
                 onToggle = onToggle.takeIf { isToggleShown },
                 onCut = { cut -> isCut = cut },
-                modifier = Modifier.padding(bottom = if (!isExpanded && isCut) FoldedSpace else 0.dp),
+                modifier = textModifier,
             )
-
-            if (!isExpanded && isCut) {
-                val background = MaterialTheme.colorScheme.background
-
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    FADE_START to background.copy(alpha = 0f),
-                                    1f to background.copy(alpha = FADE_END_ALPHA),
-                                ),
-                            ),
-                )
-                ToggleButton(
-                    isExpanded = false,
-                    onClick = onToggle,
-                    modifier = Modifier.align(Alignment.BottomCenter).offset(y = ChevronDrop),
-                )
-            }
         }
 
         if (isExpanded) {
@@ -138,6 +116,35 @@ internal fun EntryDescriptionBlock(
                 isExpanded = true,
                 onClick = onToggle,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
+    }
+}
+
+// Folded, the text fades out under the chevron, as J2K's does.
+@Composable
+private fun FadedDescription(
+    isFaded: Boolean,
+    onToggle: () -> Unit,
+    text: @Composable (Modifier) -> Unit,
+) {
+    val background = MaterialTheme.colorScheme.background
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        text(Modifier.padding(bottom = if (isFaded) FoldedSpace else 0.dp))
+
+        if (isFaded) {
+            val fade =
+                Brush.verticalGradient(
+                    FADE_START to background.copy(alpha = 0f),
+                    1f to background.copy(alpha = FADE_END_ALPHA),
+                )
+
+            Box(modifier = Modifier.matchParentSize().background(fade))
+            ToggleButton(
+                isExpanded = false,
+                onClick = onToggle,
+                modifier = Modifier.align(Alignment.BottomCenter).offset(y = ChevronDrop),
             )
         }
     }

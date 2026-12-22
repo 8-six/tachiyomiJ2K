@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -13,18 +10,13 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
@@ -38,13 +30,11 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -66,11 +55,8 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverActions
 import eu.kanade.tachiyomi.feature.manga.components.EntryCoverTheme
-import eu.kanade.tachiyomi.feature.manga.components.EntryHeaderItem
-import eu.kanade.tachiyomi.feature.manga.components.EntryRelationsRow
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionBar
 import eu.kanade.tachiyomi.feature.manga.components.EntrySelectionToolbar
-import eu.kanade.tachiyomi.feature.manga.components.EntrySuggestionsRow
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverViewer
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
@@ -79,7 +65,6 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryListEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
-import eu.kanade.tachiyomi.feature.manga.state.EntryScrollLabels
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsEvent
@@ -87,17 +72,12 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModel
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
-import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
 import eu.kanade.tachiyomi.feature.manga.state.isSelectionEpubExportable
-import eu.kanade.tachiyomi.feature.manga.state.scrollBubbles
-import eu.kanade.tachiyomi.feature.manga.state.scrollMode
 import eu.kanade.tachiyomi.feature.manga.state.themeAccent
 import kotlinx.coroutines.launch
 
 const val ENTRY_CHAPTERS_TAG = "entry_chapters"
 const val ENTRY_READ_BUTTON_TAG = "entry_read_button"
-
-private val ListBottomSpace = 88.dp
 
 @Suppress("LongParameterList") // The app's navigation callbacks and the tracking button it may add.
 @Composable
@@ -489,102 +469,8 @@ private fun EntryDialogs(
     }
 }
 
-private val ReadButtonClearance = 96.dp
-
 // Below this window height (a phone on its side) the read button hides until the list scrolls.
 private const val COMPACT_HEIGHT_DP = 480
-
-@Suppress("LongParameterList", "LongMethod") // The inputs plus the list overlay.
-@Composable
-private fun ChapterList(
-    state: EntryUiState,
-    actions: EntryActions,
-    suggestions: EntrySuggestions,
-    listState: LazyListState,
-    query: String?,
-    barHeight: Dp,
-    cover: EntryCoverActions,
-    onFilter: () -> Unit,
-) {
-    val stage = rememberRevealStage(listState = listState, isLoading = state.isLoading)
-    val chapters = remember(state.chapters, query, stage) { state.chapters.matching(query).revealedAt(stage) }
-    val mode = remember(state.chapters) { scrollMode(state.chapters) }
-    val rollingItems = if (stage >= REVEAL_ALL) 2 else 0
-    val emptyItems = if (state.chapters.isEmpty() && stage >= REVEAL_ALL) 1 else 0
-    val leadingItems = 1 + rollingItems + emptyItems
-    val bubbles =
-        remember(chapters, mode, leadingItems) {
-            EntryScrollLabels(scrollBubbles(chapters, mode, leadingItems))
-        }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        // The last rows scroll clear of the floating read button.
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().testTag(ENTRY_CHAPTERS_TAG),
-            contentPadding = PaddingValues(bottom = ReadButtonClearance),
-        ) {
-            item(key = "header", contentType = "header") {
-                EntryHeaderItem(
-                    state = state,
-                    actions = actions,
-                    cover = cover,
-                    isBodyShown = stage >= REVEAL_ROWS,
-                    topInset = barHeight,
-                    onFilter = onFilter,
-                )
-            }
-
-            if (state.isLoading) item(key = "loading", contentType = "loading") { LoadingState() }
-
-            // A lazy item composes only on screen, so the source is searched once the row's place scrolls into view.
-            if (stage >= REVEAL_ALL) {
-                item(key = "suggestions", contentType = "suggestions") {
-                    val title = state.title
-
-                    // The view model searches once, so the repeats of a recomposition cost nothing.
-                    SideEffect { actions.onSuggestionsEvent(EntrySuggestionsEvent.Shown(title)) }
-                    EntrySuggestionsRow(
-                        suggestions = suggestions,
-                        onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
-                        onRetry = { actions.onSuggestionsEvent(EntrySuggestionsEvent.Retried(title)) },
-                        onShowAll = actions.onSuggestionsOpen,
-                    )
-                }
-            }
-
-            if (stage >= REVEAL_ALL) {
-                item(key = "relations", contentType = "relations") {
-                    EntryRelationsRow(
-                        suggestions = suggestions,
-                        onClick = { item -> actions.onSuggestionsEvent(EntrySuggestionsEvent.Clicked(item)) },
-                    )
-                }
-            }
-
-            if (state.chapters.isEmpty() && stage >= REVEAL_ALL) {
-                item(key = "empty", contentType = "empty") {
-                    Text(
-                        text = stringResource(R.string.entry_no_chapters),
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
-
-            chapterRows(state = state, actions = actions, chapters = chapters)
-
-            // Room under the last chapter for the read button, which floats over the list's end.
-            item(key = "fab_space", contentType = "space") { Spacer(Modifier.height(ListBottomSpace)) }
-        }
-
-        ChapterFastScroller(
-            listState = listState,
-            labels = bubbles,
-            modifier = Modifier.matchParentSize().padding(top = barHeight),
-        )
-    }
-}
 
 @Preview
 @Composable
@@ -606,37 +492,5 @@ private fun EntryContentPreview() {
                 ),
             actions = EntryActions(),
         )
-    }
-}
-
-@Composable
-private fun EntryEditor(
-    edit: WorkEditState,
-    onEditEvent: (EntryEditEvent) -> Unit,
-) {
-    val context = LocalContext.current
-    // The clipboard can only be read with the focus, and may change while another app has it.
-    val isFocused = LocalWindowInfo.current.isWindowFocused
-    val clipboard = remember(isFocused) { EntryCoverClipboard.picture(context) }
-
-    EditWorkSheet(
-        state = edit,
-        onPickCover = rememberCoverPicker { uri -> onEditEvent(EntryEditEvent.CoverPicked(uri)) },
-        onEvent = onEditEvent,
-        onPasteCover = clipboard?.let { uri -> { onEditEvent(EntryEditEvent.CoverPicked(uri.toString())) } },
-    )
-}
-
-// The system's photo picker, limited to pictures.
-@Composable
-private fun rememberCoverPicker(onPick: (uri: String) -> Unit): () -> Unit {
-    val report by rememberUpdatedState(onPick)
-    val picker =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            uri?.let { picked -> report(picked.toString()) }
-        }
-
-    return remember(picker) {
-        { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     }
 }

@@ -146,7 +146,7 @@ private fun CoverMenu(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val picture = remember(isOpen) { if (isOpen) EntryCoverClipboard.picture(context) else null }
+    val hasPicture = remember(isOpen) { isOpen && EntryCoverClipboard.hasPicture(context) }
 
     DropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
         DropdownMenuItem(
@@ -158,13 +158,13 @@ private fun CoverMenu(
             },
         )
 
-        if (picture != null && actions.onPaste != null) {
+        if (hasPicture && actions.onPaste != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.entry_cover_paste)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_content_paste_24dp), contentDescription = null) },
                 onClick = {
                     onDismiss()
-                    actions.onPaste.invoke(picture)
+                    EntryCoverClipboard.picture(context)?.let(actions.onPaste)
                 },
             )
         }

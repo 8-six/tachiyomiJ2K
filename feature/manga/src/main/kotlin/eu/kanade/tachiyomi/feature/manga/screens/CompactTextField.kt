@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -16,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
@@ -27,33 +28,27 @@ private val FieldPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CompactTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     modifier: Modifier = Modifier,
     isReadOnly: Boolean = false,
-    minLines: Int = 1,
-    maxLines: Int = 1,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
     trailingIcon: (@Composable () -> Unit)? = null,
     supportingText: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val scheme = MaterialTheme.colorScheme
-    val isSingleLine = maxLines == 1
 
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         readOnly = isReadOnly,
-        singleLine = isSingleLine,
-        minLines = minLines,
-        maxLines = maxLines,
+        lineLimits = lineLimits,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
         cursorBrush = SolidColor(scheme.primary),
         keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
+        onKeyboardAction = onKeyboardAction,
         interactionSource = interactions,
         modifier =
             modifier
@@ -61,19 +56,17 @@ internal fun CompactTextField(
                 .semantics(mergeDescendants = true) {}
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = TachiTokens.TouchTarget),
-        decorationBox = { field ->
-            OutlinedTextFieldDefaults.DecorationBox(
-                value = value,
-                innerTextField = field,
+        decorator =
+            OutlinedTextFieldDefaults.decorator(
+                state = state,
                 enabled = true,
-                singleLine = isSingleLine,
-                visualTransformation = VisualTransformation.None,
+                lineLimits = lineLimits,
+                outputTransformation = null,
                 interactionSource = interactions,
                 label = { Text(label) },
                 trailingIcon = trailingIcon,
                 supportingText = supportingText,
                 contentPadding = FieldPadding,
-            )
-        },
+            ),
     )
 }

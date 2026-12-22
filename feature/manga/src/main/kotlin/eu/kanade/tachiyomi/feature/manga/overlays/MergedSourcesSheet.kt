@@ -68,9 +68,9 @@ fun MergedSourcesSheet(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val latestOnRestore by rememberUpdatedState(onRestore)
 
-    // A source added since the sheet last showed is read again.
-    LaunchedEffect(viewModel) { viewModel.onEvent(MergedSourcesEvent.Opened) }
     LaunchedEffect(viewModel) {
+        // A source added since the sheet last showed is read again.
+        viewModel.onEvent(MergedSourcesEvent.Opened)
         viewModel.state
             .mapNotNull { current -> current.restoredKey }
             .collect { key ->

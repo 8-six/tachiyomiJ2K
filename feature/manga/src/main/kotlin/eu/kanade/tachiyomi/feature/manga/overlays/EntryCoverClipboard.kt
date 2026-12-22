@@ -13,11 +13,17 @@ private const val ANY_IMAGE = "image/*"
 
 /** J2K's copy and paste of a cover through the system clipboard. */
 internal object EntryCoverClipboard {
-    /** The picture the clipboard holds, or null. The app can only read it while it has the focus. */
+    /**
+     * True while the clipboard holds a picture. It asks for the description only: Android 12 tells the user each time
+     * an app reads the clip itself. Both are hidden from an app without the focus.
+     */
+    fun hasPicture(context: Context): Boolean =
+        context.getSystemService<ClipboardManager>()?.primaryClipDescription?.hasMimeType(ANY_IMAGE) == true
+
+    /** The picture the clipboard holds, or null. Read it only when the user pastes. */
     fun picture(context: Context): Uri? {
-        val clipboard = context.getSystemService<ClipboardManager>()
-        val hasImage = clipboard?.primaryClipDescription?.hasMimeType(ANY_IMAGE) == true
-        val clip = if (hasImage) clipboard.primaryClip else null
+        val clip =
+            if (hasPicture(context)) context.getSystemService<ClipboardManager>()?.primaryClip else null
 
         return clip?.takeIf { held -> held.itemCount > 0 }?.run { getItemAt(0).uri }
     }

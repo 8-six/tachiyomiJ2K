@@ -1,20 +1,25 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -256,6 +261,50 @@ class EditWorkSheetTest {
     }
 
     @Test
+    fun `a picture in the clipboard can be pasted as the cover`() {
+        val clip = ClipData("Cover", arrayOf("image/jpeg"), ClipData.Item(Uri.parse("content://clip/cover")))
+
+        ApplicationProvider
+            .getApplicationContext<Context>()
+            .getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(clip)
+        show(EntryUiState(isLoading = false, edit = edit))
+        composeRule.onNodeWithContentDescription("Paste cover").performClick()
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverPicked("content://clip/cover")), events)
+    }
+
+    @Test
+    fun `paste is not offered without a picture in the clipboard`() {
+        show(EntryUiState(isLoading = false, edit = edit))
+
+        composeRule.onNodeWithContentDescription("Paste cover").assertDoesNotExist()
+    }
+
+    @Test
+    fun `what was typed survives a recreated screen`() {
+        val restoration = StateRestorationTester(composeRule)
+
+        restoration.setContent {
+            TachiTheme(dynamicColor = false) {
+                EditWorkSheet(state = edit, onPickCover = {}, onEvent = events::add)
+            }
+        }
+
+        composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
+        composeRule
+            .onNode(hasSetTextAction() and hasText("Add tag"))
+            .performScrollTo()
+            .performTextInput("Seinen")
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.onNodeWithText("Save").performClick()
+
+        val expected = source.copy(title = "Ao", genres = listOf("Drama", "Art", "Seinen"))
+
+        assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Saved(expected)), events)
+    }
+
+    @Test
     fun `a cover over the limit shows why it was refused`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(coverProblem = CoverProblem.TOO_LARGE)))
 
@@ -277,9 +326,30 @@ class EditWorkSheetTest {
 
     @Test
     fun editWorkSheetCompare() {
-        showDialog(darkTheme = false, lookup = offered)
-        composeRule.onNodeWithContentDescription("Compare with a service").performClick()
-        composeRule.onAllNodes(isDialog()).onLast().captureRoboImage()
+        captureComparison(darkTheme = false)
+    }
+
+    @Test
+    @Config(qualifiers = "+night", fontScale = 0.85f)
+    fun editWorkSheetCompareDark() {
+        captureComparison(darkTheme = true)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w360dp-h800dp-450dpi", fontScale = 1.3f)
+    fun editWorkSheetComparePtBrFontScale() {
+        captureComparison(darkTheme = false)
+    }
+
+    // Without the sheet: with two dialogs open, the capture takes the lower one.
+    private fun captureComparison(darkTheme: Boolean) {
+        composeRule.setContent {
+            TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
+                EditWorkCompareDialog(lookup = offered, current = edit.current, onApply = {}, onDismiss = {})
+            }
+        }
+
+        composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test

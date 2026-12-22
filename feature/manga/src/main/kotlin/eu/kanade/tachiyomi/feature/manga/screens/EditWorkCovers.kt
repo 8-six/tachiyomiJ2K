@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
 import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.overlays.EntryCoverClipboard
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
 import eu.kanade.tachiyomi.feature.manga.state.EntryCoverChoice
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
@@ -90,7 +94,6 @@ internal fun List<EntryCoverChoice>.sortedBy(sort: CoverSort): List<EntryCoverCh
 internal fun EditCovers(
     state: WorkEditState,
     onPickCover: () -> Unit,
-    onPasteCover: (() -> Unit)?,
     onEvent: (EntryEditEvent) -> Unit,
 ) {
     var sort by rememberSaveable { mutableStateOf(CoverSort.VOLUME) }
@@ -102,7 +105,7 @@ internal fun EditCovers(
         contentPadding = PaddingValues(),
         actions = {
             if (covers.size > 1) SortButton(sort = sort, onSort = { sort = it })
-            CoverButtons(onPickCover = onPickCover, onPasteCover = onPasteCover)
+            CoverButtons(onPickCover = onPickCover, onPaste = { uri -> onEvent(EntryEditEvent.CoverPicked(uri)) })
         },
     ) {
         LazyRow(
@@ -145,7 +148,9 @@ private fun LookupProblem(
     lookup: EntryLookup?,
     onRetry: () -> Unit,
 ) {
-    if (lookup == null || (lookup.failures.isEmpty() && !lookup.isFailed)) return
+    val hasProblem = lookup != null && (lookup.isFailed || lookup.failures.isNotEmpty())
+
+    if (lookup == null || !hasProblem) return
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp),
@@ -184,12 +189,17 @@ private fun LoadingCell() {
 }
 
 @Composable
-private fun CoverButtons(
+private fun RowScope.CoverButtons(
     onPickCover: () -> Unit,
-    onPasteCover: (() -> Unit)?,
+    onPaste: (uri: String) -> Unit,
 ) {
-    onPasteCover?.let { paste ->
-        IconButton(onClick = paste) {
+    val context = LocalContext.current
+    // The clipboard may change while another app has the focus. This is the sheet's own window, not the page's.
+    val isFocused = LocalWindowInfo.current.isWindowFocused
+    val hasPicture = remember(isFocused) { EntryCoverClipboard.hasPicture(context) }
+
+    if (hasPicture) {
+        IconButton(onClick = { EntryCoverClipboard.picture(context)?.let { uri -> onPaste(uri.toString()) } }) {
             Icon(
                 painter = painterResource(R.drawable.ic_content_paste_24dp),
                 contentDescription = stringResource(R.string.entry_cover_paste),
@@ -326,7 +336,8 @@ private fun CoverCell(
 
         Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
-        if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        // Language and size take a second line when a large font leaves no room for both.
+        if (info.isNotEmpty()) Text(info, style = MaterialTheme.typography.labelSmall, maxLines = 2)
 
         if (detail.isNotEmpty()) {
             Text(

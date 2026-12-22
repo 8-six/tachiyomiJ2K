@@ -21,6 +21,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -277,6 +279,21 @@ class EntryContentTest {
     }
 
     @Test
+    fun theReadButtonShrinksOnTheWayDownAndGrowsOnTheWayUp() {
+        show(loaded.copy(chapters = manyChapters()))
+        val list = composeRule.onNodeWithTag(ENTRY_CHAPTERS_TAG)
+
+        composeRule.onNodeWithText(READ_LABEL, useUnmergedTree = true).assertIsDisplayed()
+
+        list.performTouchInput { swipeUp() }
+        composeRule.onNodeWithText(READ_LABEL, useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(READ_LABEL).assertIsDisplayed()
+
+        list.performTouchInput { swipeDown(startY = centerY, endY = centerY + height / 4) }
+        composeRule.onNodeWithText(READ_LABEL, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun hiddenTitlesShowTheChapterNumber() {
         show(
             loaded.copy(
@@ -348,5 +365,6 @@ class EntryContentTest {
     private companion object {
         const val SETTLE_MILLIS = 1_000L
         const val SCROLLED_INDEX = 20
+        const val READ_LABEL = "Continue: chapter 2"
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -52,6 +54,7 @@ const val ENTRY_FAVORITE_BUTTON_TAG = "entry_favorite_button"
 const val ENTRY_TRACKING_BUTTON_TAG = "entry_tracking_button"
 
 private val ActionMinHeight = 48.dp
+private val LabelMinSize = 10.sp
 private const val BOUNCE_FROM = 0.6f
 
 /**
@@ -70,7 +73,6 @@ internal fun EntryHeaderActions(
 ) {
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         FavoriteAction(
             isFavorite = isFavorite,
@@ -185,6 +187,7 @@ private fun HeaderAction(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "action",
     )
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp)
     val scale = remember { Animatable(1f) }
     val bounce = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     var isShownChecked by remember { mutableStateOf(toggle.isChecked) }
@@ -223,10 +226,12 @@ private fun HeaderAction(
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = labelStyle,
             color = tint,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            // One word never breaks in two; it shrinks a little when a large font leaves it no room.
+            autoSize = TextAutoSize.StepBased(minFontSize = LabelMinSize, maxFontSize = labelStyle.fontSize),
+            maxLines = if (' ' in label) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
     }

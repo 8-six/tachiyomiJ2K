@@ -17,6 +17,14 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
+- Settings are grouped by subject: Appearance, Library, Reading, Sources and downloads, Tracking,
+  Backup and storage, Security, Advanced and About. General is gone; its rows moved to Appearance,
+  Security and About, and no setting was removed.
+- Appearance: one theme picker shows each theme half light and half dark and sets both, with Auto,
+  Light and Dark below it. Two different themes picked before stay until you pick another.
+- Appearance: contrast, palette, corners, density, toolbar and settings icons are folded under
+  "Advanced appearance".
+- Settings rows are shorter: 48 dp with a title and 56 dp with a one-line summary.
 
 ### Added
 

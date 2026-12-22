@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
@@ -23,7 +22,6 @@ import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import kotlin.math.roundToInt
 
@@ -63,8 +61,7 @@ internal fun SettingsSliderRow(
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth().tachiCard()) {
-            ListItem(
-                colors = tachiItemColors(),
+            SettingsListItem(
                 supportingContent =
                     item.summaryRes?.let { summary ->
                         { Text(text = stringResource(summary)) }

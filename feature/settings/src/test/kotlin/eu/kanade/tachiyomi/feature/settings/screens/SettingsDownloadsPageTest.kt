@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import android.text.format.Formatter
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsActions
@@ -35,20 +34,11 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h1800dp-mdpi", fontScale = 0.85f)
-class SettingsDownloadsContentTest {
+class SettingsDownloadsPageTest {
     @get:Rule
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<SettingsEvent>()
-
-    @Test
-    fun `location shows the folder and asks for the storage page`() {
-        showDownloads(SettingsDownloadState(location = "primary:Tachi/downloads"))
-
-        composeRule.onNodeWithText("primary:Tachi/downloads").performClick()
-
-        assertEquals(SettingsEvent.DownloadLocationRequested, events.last())
-    }
 
     @Test
     fun `switches and lists send j2k's values`() {
@@ -98,7 +88,7 @@ class SettingsDownloadsContentTest {
     fun `browse hides automatic updates while checking is off`() {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsBrowseContent(
+                SettingsSourcesContent(
                     state =
                         SettingsUiState(
                             browse =
@@ -122,32 +112,12 @@ class SettingsDownloadsContentTest {
     }
 
     @Test
-    fun `the page asks for the categories and the storage size as it opens`() {
+    fun `the page asks for the categories as it opens`() {
         showDownloads(SettingsDownloadState())
 
         composeRule.waitForIdle()
 
         assertTrue(events.containsAll(PAGE_LOADS))
-    }
-
-    @Test
-    fun `storage usage shows j2k's summary until the size is known, then the total, and opens the storage page`() {
-        showDownloads(SettingsDownloadState())
-
-        composeRule.onNodeWithText(string(R.string.storage_usage_summary)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.storage_usage)).performClick()
-
-        assertEquals(SettingsEvent.StorageUsageRequested, events.last())
-    }
-
-    @Test
-    fun `storage usage shows the size of the downloads`() {
-        showDownloads(SettingsDownloadState(usedBytes = 2_048L))
-
-        val size = Formatter.formatShortFileSize(RuntimeEnvironment.getApplication(), 2_048L)
-
-        composeRule.onNodeWithText(string(R.string.storage_usage_total, size)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.storage_usage_summary)).assertDoesNotExist()
     }
 
     @Test
@@ -180,7 +150,7 @@ class SettingsDownloadsContentTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsDownloadsContent(
+                SettingsSourcesContent(
                     state =
                         SettingsUiState(
                             downloads =
@@ -189,6 +159,7 @@ class SettingsDownloadsContentTest {
                         ),
                     onEvent = { event -> events += event },
                     onBack = {},
+                    initialTab = SettingsSourcesTab.DOWNLOADS,
                 )
             }
         }
@@ -204,10 +175,11 @@ class SettingsDownloadsContentTest {
     private fun showDownloads(downloads: SettingsDownloadState) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                SettingsDownloadsContent(
+                SettingsSourcesContent(
                     state = SettingsUiState(downloads = downloads),
                     onEvent = { event -> events += event },
                     onBack = {},
+                    initialTab = SettingsSourcesTab.DOWNLOADS,
                 )
             }
         }
@@ -224,6 +196,6 @@ class SettingsDownloadsContentTest {
     ): String = RuntimeEnvironment.getApplication().resources.getQuantityString(id, count, count)
 
     private companion object {
-        val PAGE_LOADS = listOf(SettingsEvent.CategoriesRequested, SettingsEvent.DownloadUsageRequested)
+        val PAGE_LOADS = listOf<SettingsEvent>(SettingsEvent.CategoriesRequested)
     }
 }

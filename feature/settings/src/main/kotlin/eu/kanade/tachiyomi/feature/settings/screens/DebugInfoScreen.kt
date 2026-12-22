@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,9 +19,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.DebugInfo
@@ -110,8 +109,7 @@ private fun DebugInfoRow(
     value: String,
     modifier: Modifier = Modifier,
 ) {
-    ListItem(
-        colors = tachiItemColors(),
+    SettingsListItem(
         supportingContent = { Text(text = value) },
         modifier = modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget),
     ) {

@@ -20,8 +20,8 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w452dp-h1100dp-mdpi", fontScale = 0.85f)
-class SettingsBrowseContentScreenshotTest {
+@Config(qualifiers = "w452dp-h1400dp-mdpi", fontScale = 0.85f)
+class SettingsBrowsePageScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -39,19 +39,19 @@ class SettingsBrowseContentScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w452dp-h1100dp-mdpi", fontScale = 0.85f)
+    @Config(qualifiers = "pt-rBR-w452dp-h1400dp-mdpi", fontScale = 0.85f)
     fun `portuguese light`() {
         capture(state = shizukuBelow12, darkTheme = false)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w452dp-h1100dp-mdpi", fontScale = 0.85f)
+    @Config(qualifiers = "pt-rBR-w452dp-h1400dp-mdpi", fontScale = 0.85f)
     fun `portuguese font scale 1_3`() {
         capture(state = shizukuBelow12, darkTheme = false, fontScale = 1.3f)
     }
 
     @Test
-    @Config(qualifiers = "pt-rBR-w452dp-h1100dp-mdpi", fontScale = 0.85f)
+    @Config(qualifiers = "pt-rBR-w452dp-h1400dp-mdpi", fontScale = 0.85f)
     fun `shizuku missing dialog dark portuguese`() {
         capture(state = SettingsUiState(isShizukuDialogVisible = true), darkTheme = true)
     }
@@ -73,7 +73,7 @@ class SettingsBrowseContentScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides providedDensity) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    SettingsBrowseContent(state = state, onEvent = {}, onBack = {})
+                    SettingsSourcesContent(state = state, onEvent = {}, onBack = {})
                 }
             }
         }

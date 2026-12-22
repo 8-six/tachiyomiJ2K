@@ -32,7 +32,8 @@ internal class SettingsPreferenceBindings(
     private val appUpdate = SettingsAppUpdateBindings(preferences)
 
     // Keys that another preference is restored and marked with.
-    private val linked: Map<String, Preference<*>> = library.linked + novel.linked + downloads.linked
+    private val linked: Map<String, Preference<*>> =
+        library.linked + novel.linked + downloads.linked + (preferences.lightTheme().key() to preferences.darkTheme())
 
     private val byKey: Map<String, Preference<*>> =
         with(preferences) {
@@ -52,7 +53,6 @@ internal class SettingsPreferenceBindings(
                 sideNavIconAlignment(),
                 sideNavExpanded(),
                 lightTheme(),
-                darkTheme(),
                 nightMode(),
                 themeDarkAmoled(),
                 colorContrast(),
@@ -264,18 +264,13 @@ internal class SettingsPreferenceBindings(
                 persistComfort(event)
             }
 
-            is SettingsEvent.LightThemeChanged -> {
-                preferences.lightTheme().set(event.theme.name)
-                persistNightMode(state.nightMode)
+            is SettingsEvent.ThemeChanged -> {
+                preferences.lightTheme().set(state.lightTheme.name)
+                preferences.darkTheme().set(state.darkTheme.name)
             }
 
-            is SettingsEvent.DarkThemeChanged -> {
-                preferences.darkTheme().set(event.theme.name)
-                persistNightMode(state.nightMode)
-            }
-
-            is SettingsEvent.NightModeChanged, is SettingsEvent.FollowSystemThemeChanged -> {
-                persistNightMode(state.nightMode)
+            is SettingsEvent.NightModeChanged -> {
+                persistNightMode(event.mode)
             }
 
             is SettingsEvent.AmoledChanged -> {

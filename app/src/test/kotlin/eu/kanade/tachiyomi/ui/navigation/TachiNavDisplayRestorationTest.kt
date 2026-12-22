@@ -141,13 +141,13 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.openSettingsFromBrowse()
-            composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+            composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
 
             initialStartingTab = 0
             restorationTester.emulateSavedInstanceStateRestore()
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+            composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
             val eventCount = composeRule.runOnIdle { events.size }
 
             composeRule.waitForIdle()
@@ -162,7 +162,7 @@ class TachiNavDisplayRestorationTest {
 
             composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
-            composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
+            composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertDoesNotExist()
 
             composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
             composeRule.waitForIdle()

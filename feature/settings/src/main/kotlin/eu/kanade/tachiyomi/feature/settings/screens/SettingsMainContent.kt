@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -61,11 +60,11 @@ import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsLinks
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
+import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_SECTION_GROUPS
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -74,7 +73,7 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.search
 import eu.kanade.tachiyomi.feature.settings.state.settingsSearchIndex
 
-private val SearchPillHeight = 56.dp
+private val SearchPillHeight = 48.dp
 
 /**
  * J2K's main settings page: the sections in groups, and a search over every section and row. A hit opens its
@@ -219,8 +218,7 @@ private fun SettingsSearchResults(
 
     LazyColumn(modifier = modifier) {
         items(items = results, key = { entry -> "${entry.section}/${entry.key.orEmpty()}" }) { entry ->
-            ListItem(
-                colors = tachiItemColors(),
+            SettingsListItem(
                 supportingContent = {
                     Column {
                         if (entry.summary.isNotBlank()) {
@@ -286,7 +284,7 @@ private fun SettingsSearchPill(onClick: () -> Unit) {
                 .background(tachiCardColor())
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = SearchPillHeight)
-                .padding(horizontal = LocalTachiSpacing.current.large),
+                .padding(horizontal = LocalTachiSpacing.current.medium),
     ) {
         Icon(imageVector = Icons.Default.Search, contentDescription = null)
         Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant)

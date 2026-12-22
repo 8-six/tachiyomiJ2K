@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tracking_title">Monitoramento</string>
+    <string name="tracking_title">Rastreamento</string>
     <string name="tracking_none">Nenhum serviço pode monitorar esta entrada</string>
     <string name="tracking_back">Voltar</string>
     <string name="tracking_add">Adicionar monitoramento</string>

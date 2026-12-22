@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = DOWNLOADS_PAGE, fontScale = 0.85f)
-class SettingsDownloadsContentScreenshotTest {
+class SettingsDownloadsPageScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -75,7 +75,12 @@ class SettingsDownloadsContentScreenshotTest {
 
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 TachiTheme(darkTheme = isDark, dynamicColor = false) {
-                    SettingsDownloadsContent(state = state, onEvent = {}, onBack = {})
+                    SettingsSourcesContent(
+                        state = state,
+                        onEvent = {},
+                        onBack = {},
+                        initialTab = SettingsSourcesTab.DOWNLOADS,
+                    )
                 }
             }
         }
@@ -85,4 +90,4 @@ class SettingsDownloadsContentScreenshotTest {
     }
 }
 
-private const val DOWNLOADS_PAGE = "w452dp-h2100dp-mdpi"
+private const val DOWNLOADS_PAGE = "w452dp-h1400dp-mdpi"

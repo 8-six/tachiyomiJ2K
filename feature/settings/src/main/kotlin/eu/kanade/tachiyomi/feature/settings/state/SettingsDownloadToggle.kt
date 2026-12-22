@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
-/** The switches of Settings > Downloads, with J2K's default of each. */
+/** The switches of the Downloads tab, with J2K's default of each. */
 enum class SettingsDownloadToggle(
     val item: SettingsItem,
     val isOnByDefault: Boolean,

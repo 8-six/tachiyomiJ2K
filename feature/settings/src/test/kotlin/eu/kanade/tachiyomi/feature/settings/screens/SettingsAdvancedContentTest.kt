@@ -8,9 +8,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,8 +18,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
-import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_CLEAN_DOWNLOADS_CONFIRM_TAG
-import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_CLEAN_DOWNLOADS_OPTION_TAG
 import eu.kanade.tachiyomi.feature.settings.state.LibraryRefreshTarget
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedEvent
 import eu.kanade.tachiyomi.feature.settings.state.SettingsAdvancedItems
@@ -89,7 +84,7 @@ class SettingsAdvancedContentTest {
     }
 
     @Test
-    fun `the data rows show the cache size and send their events`() {
+    fun `the data rows send their events`() {
         val events = mutableListOf<SettingsAdvancedEvent>()
 
         composeRule.setContent {
@@ -97,97 +92,24 @@ class SettingsAdvancedContentTest {
                 SettingsAdvancedContent(
                     onImportLegacy = {},
                     onBack = {},
-                    state = SettingsAdvancedUiState(chapterCacheBytes = 0L),
+                    state = SettingsAdvancedUiState(),
                     onEvent = { event -> events += event },
                 )
             }
         }
 
-        composeRule
-            .onNodeWithText(RuntimeEnvironment.getApplication().getString(R.string.used_, "0 B"))
-            .performScrollTo()
-            .assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.clear_chapter_cache)).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.clear_database)).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.refresh_library_covers)).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.refresh_library_metadata)).performScrollTo().performClick()
 
         assertEquals(
             listOf(
-                SettingsAdvancedEvent.ClearChapterCacheRequested,
                 SettingsAdvancedEvent.ClearDatabaseOpened,
                 SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.COVERS),
                 SettingsAdvancedEvent.LibraryRefreshRequested(LibraryRefreshTarget.METADATA),
             ),
             events,
         )
-    }
-
-    @Test
-    fun `clean downloaded chapters keeps orphaned on and sends the picked choices`() {
-        val events = showWithEvents(SettingsAdvancedUiState())
-
-        composeRule.onNodeWithText(string(R.string.clean_up_downloaded_chapters)).performScrollTo().performClick()
-        composeRule.onNodeWithText(string(R.string.clean_orphaned_downloads)).assertIsDisplayed()
-        composeRule.onNodeWithTag(SETTINGS_CLEAN_DOWNLOADS_OPTION_TAG + "0").assertIsNotEnabled().assertIsOn()
-        composeRule
-            .onNodeWithTag(SETTINGS_CLEAN_DOWNLOADS_OPTION_TAG + "1")
-            .assertIsOn()
-            .performClick()
-            .assertIsOff()
-        composeRule
-            .onNodeWithTag(SETTINGS_CLEAN_DOWNLOADS_CONFIRM_TAG)
-            .assertHeightIsAtLeast(48.dp)
-            .performClick()
-
-        assertEquals(
-            listOf(
-                SettingsAdvancedEvent.CleanDownloadedChaptersRequested(
-                    isDeletingRead = false,
-                    isDeletingNonFavorite = true,
-                ),
-            ),
-            events,
-        )
-    }
-
-    @Test
-    fun `a finished cleanup shows the removed folder count once`() {
-        val events = showWithEvents(SettingsAdvancedUiState(cleanedDownloadFolders = 3))
-
-        val message = RuntimeEnvironment.getApplication().resources.getQuantityString(R.plurals.cleanup_done, 3, 3)
-
-        composeRule.onNodeWithText(message).assertIsDisplayed()
-        assertEquals(listOf(SettingsAdvancedEvent.DownloadCleanupResultShown), events)
-    }
-
-    @Test
-    fun `a cleanup that removed nothing says so once`() {
-        val events = showWithEvents(SettingsAdvancedUiState(cleanedDownloadFolders = 0))
-
-        composeRule.onNodeWithText(string(R.string.no_folders_to_cleanup)).assertIsDisplayed()
-        assertEquals(listOf(SettingsAdvancedEvent.DownloadCleanupResultShown), events)
-    }
-
-    @Test
-    fun `a cleared cache shows the deleted count once`() {
-        val events = mutableListOf<SettingsAdvancedEvent>()
-
-        composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                SettingsAdvancedContent(
-                    onImportLegacy = {},
-                    onBack = {},
-                    state = SettingsAdvancedUiState(clearedCacheFiles = 3),
-                    onEvent = { event -> events += event },
-                )
-            }
-        }
-
-        val message = RuntimeEnvironment.getApplication().resources.getQuantityString(R.plurals.cache_cleared, 3, 3)
-
-        composeRule.onNodeWithText(message).assertIsDisplayed()
-        assertEquals(listOf(SettingsAdvancedEvent.ChapterCacheResultShown), events)
     }
 
     @Test

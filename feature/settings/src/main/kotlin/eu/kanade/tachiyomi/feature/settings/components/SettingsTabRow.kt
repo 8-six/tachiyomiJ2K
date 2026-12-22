@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.settings.screens
+package eu.kanade.tachiyomi.feature.settings.components
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.PrimaryTabRow
@@ -10,20 +10,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
-/** J2K's Manga | Novel tabs under the Reader page's toolbar. */
+/** The tabs under the toolbar of a page that holds two sets of settings. */
+@Suppress("UnstableCollections") // The titles come from an enum, so they never change.
 @Composable
-internal fun SettingsReaderTabRow(
-    selected: SettingsReaderTab,
-    onSelect: (SettingsReaderTab) -> Unit,
+internal fun SettingsTabRow(
+    titles: List<Int>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    PrimaryTabRow(selectedTabIndex = selected.ordinal, modifier = modifier) {
-        SettingsReaderTab.entries.forEach { tab ->
+    PrimaryTabRow(selectedTabIndex = selected, modifier = modifier) {
+        titles.forEachIndexed { index, titleRes ->
             Tab(
-                selected = tab == selected,
-                onClick = { onSelect(tab) },
+                selected = index == selected,
+                onClick = { onSelect(index) },
                 modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
-                text = { Text(text = stringResource(tab.titleRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                text = { Text(text = stringResource(titleRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }

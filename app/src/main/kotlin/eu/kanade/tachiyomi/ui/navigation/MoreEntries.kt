@@ -28,6 +28,8 @@ import eu.kanade.tachiyomi.feature.more.screens.StatsDetailsContent
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 import eu.kanade.tachiyomi.feature.more.state.MoreViewModel
 import eu.kanade.tachiyomi.feature.more.state.formatBuildTime
+import eu.kanade.tachiyomi.feature.settings.SettingsGraph
+import eu.kanade.tachiyomi.feature.settings.screens.SettingsAppUpdateSection
 import eu.kanade.tachiyomi.ui.updater.AppUpdateNotice
 import eu.kanade.tachiyomi.ui.updater.AppUpdateViewModel
 
@@ -83,14 +85,17 @@ internal fun EntryProviderScope<NavKey>.moreEntries(
 
 /**
  * The About page with this build's version; links open in the browser and the licenses open on [backStack]. A found
- * update opens the main screen's dialog, which shares the update with this page's check.
+ * update opens the main screen's dialog, which shares the update with this page's check. [highlightKey] is the update
+ * setting a settings search opened.
  */
+@Suppress("LongParameterList") // The page's navigation, plus the one row a settings search can ask for.
 @Composable
 internal fun AppAboutPage(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    highlightKey: String? = null,
     updates: AppUpdateViewModel = viewModel { graph.appUpdateViewModel },
 ) {
     val uriHandler = LocalUriHandler.current
@@ -118,6 +123,12 @@ internal fun AppAboutPage(
         onBack = onBack,
         modifier = modifier,
         isCheckingForUpdates = isChecking,
+        updateSettings = {
+            SettingsAppUpdateSection(
+                viewModel = viewModel { (graph as SettingsGraph).settingsViewModel },
+                highlightKey = highlightKey,
+            )
+        },
     )
 }
 

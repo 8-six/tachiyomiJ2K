@@ -29,7 +29,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
  * [onDownloadLocation] its download storage page, which picks the folder and lists the storage usage.
  * The backup page shows [backup], the manual backup and
  * database export that `SettingsBackupViewModel` runs, sends it [onBackupAction] and names new files with
- * [backupFileName] and [databaseFileName].
+ * [backupFileName] and [databaseFileName]. [about] should show [SettingsAppUpdateSection], where search finds the
+ * update rows.
  */
 @Suppress("LongParameterList", "LongMethod") // Section, state, navigation, search hit, app pages; one branch each.
 @Composable
@@ -79,16 +80,6 @@ fun SettingsScreen(
             )
         }
 
-        SettingsSection.GENERAL -> {
-            SettingsGeneralContent(
-                state = state,
-                onEvent = onEvent,
-                onBack = onBack,
-                modifier = modifier,
-                highlightKey = highlightKey,
-            )
-        }
-
         SettingsSection.APPEARANCE -> {
             SettingsAppearanceContent(
                 state = state,
@@ -119,18 +110,8 @@ fun SettingsScreen(
             )
         }
 
-        SettingsSection.DOWNLOADS -> {
-            SettingsDownloadsContent(
-                state = state,
-                onEvent = onEvent,
-                onBack = onBack,
-                modifier = modifier,
-                highlightKey = highlightKey,
-            )
-        }
-
-        SettingsSection.BROWSE -> {
-            SettingsBrowseContent(
+        SettingsSection.SOURCES -> {
+            SettingsSourcesContent(
                 state = state,
                 onEvent = onEvent,
                 onBack = onBack,
@@ -154,6 +135,8 @@ fun SettingsScreen(
                 highlightKey = highlightKey,
                 fileName = backupFileName,
                 databaseFileName = databaseFileName,
+                advanced = advanced,
+                onAdvancedEvent = onAdvancedEvent,
             )
         }
 

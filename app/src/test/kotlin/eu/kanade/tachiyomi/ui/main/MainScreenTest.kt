@@ -257,12 +257,12 @@ class MainScreenTest {
         }
 
         composeRule.onNodeWithText(string(SettingsR.string.settings_import_legacy)).assertIsDisplayed()
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertDoesNotExist()
 
         composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
         composeRule.onNodeWithText(string(SettingsR.string.settings_import_legacy)).assertDoesNotExist()
     }
 
@@ -333,7 +333,7 @@ class MainScreenTest {
     private fun navigateToAdvancedSettings() {
         composeRule.openSettingsFromBrowse()
         composeRule.waitUntilAtLeastOneExists(
-            hasText(string(SettingsR.string.settings_general)),
+            hasText(string(SettingsR.string.settings_appearance)),
             timeoutMillis = 5_000,
         )
         composeRule.onNodeWithText(string(SettingsR.string.settings_advanced)).performScrollTo().performClick()

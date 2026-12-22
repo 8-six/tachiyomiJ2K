@@ -1,12 +1,9 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -14,7 +11,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -22,8 +18,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -32,9 +26,8 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
-import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
-import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
+import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.AUTO_UPDATE_EXTENSIONS_WIFI
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PACKAGE_INSTALLER
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PRIVATE
@@ -57,53 +50,25 @@ const val SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download"
 private val INSTALLER_VALUES =
     listOf(EXTENSION_INSTALLER_PACKAGE_INSTALLER, EXTENSION_INSTALLER_SHIZUKU, EXTENSION_INSTALLER_PRIVATE)
 
+/** The Sources tab of Settings > Sources and downloads. */
 @Composable
-fun SettingsBrowseContent(
+internal fun SettingsBrowsePage(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
-    onBack: () -> Unit,
+    marks: SettingsMarks,
     modifier: Modifier = Modifier,
-    highlightKey: String? = null,
 ) {
-    val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
-    val snackbars = remember { SnackbarHostState() }
-
-    MigrationSourcesUndoEffect(undo = state.browse.migrationSourcesUndo, snackbars = snackbars, onEvent = onEvent)
-
-    SettingsScaffold(
-        titleRes = R.string.browse,
-        onBack = onBack,
-        modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbars) },
-    ) { padding ->
-        TachiCardGroups(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-        ) {
-            BrowseToggleRow(
-                toggle = SettingsBrowseToggle.HIDE_IN_LIBRARY,
-                state = state,
-                onEvent = onEvent,
-                marks = marks,
-            )
-            BrowseToggleRow(
-                toggle = SettingsBrowseToggle.SHOW_DUPLICATES,
-                state = state,
-                onEvent = onEvent,
-                marks = marks,
-            )
-            ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
-            SearchSection(state = state, onEvent = onEvent, marks = marks)
-            SuggestionsSection(state = state, onEvent = onEvent, marks = marks)
-            SearchHistorySection(state = state, onEvent = onEvent, marks = marks)
-            MigrationSection(state = state, onEvent = onEvent, marks = marks)
-            SettingsCategory(titleRes = R.string.nsfw_sources)
-            BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_NSFW, state = state, onEvent = onEvent, marks = marks)
-            SettingsInfoText(textRes = R.string.does_not_prevent_unofficial_nsfw)
-        }
+    TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
+        ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
+        SettingsCategory(titleRes = R.string.nsfw_sources)
+        BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_NSFW, state = state, onEvent = onEvent, marks = marks)
+        SettingsInfoText(textRes = R.string.does_not_prevent_unofficial_nsfw)
+        SettingsCategory(titleRes = R.string.browsing_a_source)
+        BrowseToggleRow(toggle = SettingsBrowseToggle.HIDE_IN_LIBRARY, state = state, onEvent = onEvent, marks = marks)
+        BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_DUPLICATES, state = state, onEvent = onEvent, marks = marks)
+        SearchSection(state = state, onEvent = onEvent, marks = marks)
+        SearchHistorySection(state = state, onEvent = onEvent, marks = marks)
+        MigrationSection(state = state, onEvent = onEvent, marks = marks)
     }
 
     if (state.isShizukuDialogVisible) {
@@ -253,7 +218,7 @@ private fun MigrationSection(
 }
 
 @Composable
-private fun MigrationSourcesUndoEffect(
+internal fun MigrationSourcesUndoEffect(
     undo: SettingsMigrationSourcesUndo?,
     snackbars: SnackbarHostState,
     onEvent: (SettingsEvent) -> Unit,
@@ -367,16 +332,4 @@ private fun RevokeTrustDialog(onEvent: (SettingsEvent) -> Unit) {
         },
         modifier = Modifier.testTag(SETTINGS_REVOKE_TRUST_DIALOG_TAG),
     )
-}
-
-@Preview
-@Composable
-private fun SettingsBrowsePreview() {
-    TachiTheme(dynamicColor = false) {
-        SettingsBrowseContent(
-            state = SettingsUiState(extensionInstaller = EXTENSION_INSTALLER_SHIZUKU, isBelowAndroid12 = true),
-            onEvent = {},
-            onBack = {},
-        )
-    }
 }

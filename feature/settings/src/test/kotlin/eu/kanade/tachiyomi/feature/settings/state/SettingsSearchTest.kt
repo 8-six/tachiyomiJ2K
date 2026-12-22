@@ -54,7 +54,7 @@ class SettingsSearchTest {
         summary: String = "",
         breadcrumb: String,
     ) = SettingsSearchEntry(
-        section = SettingsSection.GENERAL,
+        section = SettingsSection.APPEARANCE,
         key = key,
         title = title,
         summary = summary,

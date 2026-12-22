@@ -1,0 +1,64 @@
+package eu.kanade.tachiyomi.feature.settings.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+
+/**
+ * The row of every settings page: 48 dp with a title and 56 dp with a one-line summary, as J2K's preferences. The M3
+ * list item is not used because it keeps a two-line row at 72 dp at least. [modifier] is applied over the card color.
+ * A title over its own control is no touch target itself, so it can pass a smaller [minHeight].
+ */
+@Suppress("LongParameterList") // The slots of the M3 list item it stands in for.
+@Composable
+internal fun SettingsListItem(
+    modifier: Modifier = Modifier,
+    leadingContent: (@Composable () -> Unit)? = null,
+    supportingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    minHeight: Dp = TachiTokens.TouchTarget,
+    content: @Composable () -> Unit,
+) {
+    val spacing = LocalTachiSpacing.current
+    val colors = MaterialTheme.colorScheme
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .tachiCard()
+                .then(modifier)
+                .heightIn(min = minHeight)
+                .padding(horizontal = spacing.medium),
+    ) {
+        leadingContent?.invoke()
+
+        Column(modifier = Modifier.weight(1f).padding(vertical = spacing.small)) {
+            CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
+                ProvideTextStyle(MaterialTheme.typography.bodyLarge, content)
+            }
+
+            supportingContent?.let { supporting ->
+                CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
+                    ProvideTextStyle(MaterialTheme.typography.bodySmall, supporting)
+                }
+            }
+        }
+
+        trailingContent?.invoke()
+    }
+}

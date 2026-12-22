@@ -3,10 +3,9 @@
     <string name="settings">Settings</string>
     <string name="settings_general">General</string>
     <string name="settings_appearance">Appearance</string>
-    <string name="settings_general_summary">Start screen, shortcuts, language, updates</string>
-    <string name="settings_appearance_summary">Theme, style, manga page, navigation</string>
+    <string name="settings_appearance_summary">Theme, size, navigation, language</string>
     <string name="settings_advanced">Advanced</string>
-    <string name="settings_advanced_summary">Legacy import</string>
+    <string name="settings_advanced_summary">Debugging, network, data, legacy import</string>
     <string name="settings_import_legacy">Import from TachiyomiJ2K</string>
     <string name="settings_import_legacy_summary">Import works, chapters and categories from tachiyomi.db</string>
     <string name="back">Back</string>
@@ -17,7 +16,6 @@
     <string name="browse">Browse</string>
     <string name="back_to_start">Back to start</string>
     <string name="pressing_back_to_start">Pressing back goes to the starting screen before exiting the app</string>
-    <string name="locale">Locale</string>
     <string name="language">Language</string>
     <string name="system_default">System default</string>
     <string name="language_english">English</string>
@@ -25,7 +23,6 @@
     <string name="language_requires_app_restart">Some languages may require an app relaunch to display correctly</string>
     <string name="app_theme">App theme</string>
     <string name="pure_black_dark_mode">Pure black dark mode</string>
-    <string name="appearance_style">Style</string>
     <string name="navigation">Navigation</string>
     <string name="hide_bottom_nav">Auto-hide bottom navigation</string>
     <string name="hides_on_scroll">Hides when scrolling</string>
@@ -44,7 +41,6 @@
     <string name="expand_side_navigation">Expand side navigation</string>
     <string name="settings_tracking">Tracking</string>
     <string name="settings_tracking_summary">Trackers, reading progress sync</string>
-    <string name="settings_browse_summary">Extensions, global search, NSFW sources</string>
     <string name="settings_extensions">Extensions</string>
     <string name="ext_installer_pref">Installer</string>
     <string name="ext_installer_default">Default</string>
@@ -86,7 +82,7 @@
     <string name="restore_default">Restore default</string>
     <string name="restore_default_">Restore default: %1$s</string>
     <string name="setting_modified_">%1$s, changed</string>
-    <string name="settings_library_summary">Categories, global updates, chapter names</string>
+    <string name="settings_library_summary">Categories, global updates, details page</string>
     <string name="sort_by_ignoring_articles">Sort by ignoring articles</string>
     <string name="when_sorting_ignore_articles">When sorting alphabetically, sort ignoring articles (a, an, the) at the start of a series\' title</string>
     <string name="chapter_names">Chapter names</string>
@@ -144,7 +140,6 @@
     <string name="category_neutral">not set</string>
     <string name="auto_refresh_covers">Automatically refresh covers</string>
     <string name="auto_refresh_covers_summary">Refresh covers in library as well when updating library</string>
-    <string name="reader">Reader</string>
     <string name="default_reading_mode">Default reading mode</string>
     <string name="left_to_right_viewer">Paged (left to right)</string>
     <string name="right_to_left_viewer">Paged (right to left)</string>
@@ -240,7 +235,6 @@
     <string name="amount_of_pages_to_preload">The amount of pages to preload when reading. Higher values will result in a smoother reading experience, at the cost of higher cache and network usage.</string>
     <string name="actions">Actions</string>
     <string name="show_on_long_press">Show on long press</string>
-    <string name="settings_reader_summary">Reading mode, display, navigation, e-ink</string>
     <string name="milliseconds_value">%1$d ms</string>
     <string name="percent_value">%1$d%%</string>
     <string name="dp_value">%1$d dp</string>
@@ -297,7 +291,6 @@
     <string name="times_value">%1$.1f×</string>
     <string name="em_value">%1$.1f em</string>
     <string name="em_fine_value">%1$.2f em</string>
-    <string name="settings_downloads_summary">Location, automatic downloads, removal</string>
     <string name="downloads">Downloads</string>
     <string name="download_location">Download location</string>
     <string name="storage_usage">Storage usage</string>
@@ -362,8 +355,8 @@
     <string name="show_in_sources_and_extensions">Show in sources and extensions lists</string>
     <string name="requires_app_restart">Requires app restart to take effect</string>
     <string name="does_not_prevent_unofficial_nsfw">This does not prevent unofficial or potentially incorrectly flagged extensions from surfacing NSFW (18+) content within the app.</string>
-    <string name="settings_security">Security and privacy</string>
-    <string name="settings_security_summary">App lock, notification content, secure screen</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_security_summary">App lock, secure screen, notifications</string>
     <string name="settings_about">About</string>
     <string name="settings_about_summary">Version, updates, licenses</string>
     <string name="lock_with_biometrics">Require unlock</string>
@@ -378,8 +371,7 @@
     <string name="hide_notification_content">Hide notification content</string>
     <string name="hide_notification_content_summary">Hide the entry and chapter names in update and download notifications</string>
     <!-- Backup and restore -->
-    <string name="backup_and_restore">Backup and restore</string>
-    <string name="settings_backup_summary">Create, restore, automatic backups</string>
+    <string name="settings_backup_summary">Backups, download folder, caches</string>
     <string name="create_backup">Create backup</string>
     <string name="can_be_used_to_restore">Can be used to restore current library</string>
     <string name="restore_backup">Restore backup</string>
@@ -635,4 +627,32 @@
         <item>Fidelity</item>
         <item>Content</item>
     </string-array>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_reading_summary">Manga and novels: mode, display, text, navigation</string>
+    <string name="settings_sources">Sources and downloads</string>
+    <string name="settings_sources_summary">Extensions, search, migration, downloads</string>
+    <string name="sources">Sources</string>
+    <string name="settings_backup">Backup and storage</string>
+    <string name="notifications">Notifications</string>
+    <string name="storage">Storage</string>
+    <string name="organization">Organization</string>
+    <string name="browsing_a_source">Browsing a source</string>
+    <string name="size_and_motion">Size and motion</string>
+    <string name="language_and_date">Language and date</string>
+    <string name="advanced_appearance">Advanced appearance</string>
+    <string name="advanced_appearance_summary">Contrast, palette, corners, density, toolbar</string>
+    <string name="color_theme">Color theme</string>
+    <string name="theme_pair_names">%1$s / %2$s</string>
+    <string name="theme_current">Current</string>
+    <string name="theme_mode">Light or dark theme</string>
+    <string name="theme_mode_auto">Auto</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_dynamic">Dynamic</string>
+    <string name="theme_spring">Spring</string>
+    <string name="theme_strawberry">Strawberry</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_tokyo">Tokyo</string>
+    <string name="theme_yin_yang">Yin Yang</string>
+    <string name="theme_lime">Lime</string>
 </resources>

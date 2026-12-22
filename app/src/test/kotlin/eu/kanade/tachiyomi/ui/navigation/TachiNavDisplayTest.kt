@@ -329,7 +329,7 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(BROWSE_SCREEN_TAG).assertExists()
         composeRule.openSettingsFromBrowse()
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
 
         composeRule.runOnIdle {
             composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -366,7 +366,7 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
         composeRule.openSettingsFromBrowse()
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
 
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).performClick()
         composeRule.waitForIdle()
@@ -374,7 +374,7 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.RECENTS_GROUPED)).assertIsSelected()
         composeRule.onNodeWithTag(sideNavItemTag(MainDestination.BROWSE)).assertIsNotSelected()
         composeRule.waitUntilAtLeastOneExists(hasText(NO_RECENTS), timeoutMillis = 5_000)
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertDoesNotExist()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertDoesNotExist()
     }
 
     @Test
@@ -404,7 +404,7 @@ class TachiNavDisplayTest {
         composeRule.onNodeWithTag(bottomNavItemTag(MainDestination.BROWSE)).assertIsSelected()
 
         composeRule.openSettingsFromBrowse()
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
         composeRule.onNodeWithTag(BOTTOM_NAV_TAG).assertDoesNotExist()
 
         composeRule.runOnIdle {
@@ -441,7 +441,7 @@ class TachiNavDisplayTest {
         }
 
         composeRule.openSettingsFromBrowse()
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(string(SettingsR.string.starting_screen)).assertExists()
@@ -473,7 +473,7 @@ class TachiNavDisplayTest {
 
         composeRule.onNodeWithTag(SIDE_NAV_TAG).assertExists()
         composeRule.openSettingsFromBrowse()
-        composeRule.onNodeWithText(string(SettingsR.string.settings_general)).performClick()
+        composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).performClick()
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText(string(SettingsR.string.starting_screen)).assertExists()
@@ -504,7 +504,7 @@ class TachiNavDisplayTest {
             composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).performClick()
             composeRule.waitForIdle()
 
-            composeRule.onNodeWithText(string(SettingsR.string.settings_general)).assertExists()
+            composeRule.onNodeWithText(string(SettingsR.string.settings_appearance)).assertExists()
             composeRule.onNodeWithTag(MORE_MENU_SETTINGS_TAG).assertDoesNotExist()
         }
     }

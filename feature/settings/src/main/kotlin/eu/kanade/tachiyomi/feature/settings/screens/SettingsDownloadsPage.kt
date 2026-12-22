@@ -1,17 +1,14 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdates
@@ -22,60 +19,43 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMultiChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMultiChoiceRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
-import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
+import eu.kanade.tachiyomi.feature.settings.components.titleRes
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadChoice
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadItems
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsDownloadToggle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
-import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryCategory
 import eu.kanade.tachiyomi.feature.settings.state.SettingsLibraryState
 import eu.kanade.tachiyomi.feature.settings.state.SettingsUiState
 import eu.kanade.tachiyomi.feature.settings.state.isOn
 import eu.kanade.tachiyomi.feature.settings.state.value
 
-/** J2K's Settings > Downloads; the location and storage usage rows open the download storage page. */
+/** The Downloads tab of Settings > Sources and downloads; the folder and its usage are in Backup and storage. */
 @Composable
-fun SettingsDownloadsContent(
+internal fun SettingsDownloadsPage(
     state: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
-    onBack: () -> Unit,
+    marks: SettingsMarks,
     modifier: Modifier = Modifier,
-    highlightKey: String? = null,
 ) {
-    val marks = rememberSettingsMarks(state = state, onEvent = onEvent, highlightKey = highlightKey)
     val downloads = state.downloads
     val library = state.library
 
-    // The category rows list the categories, which can change in Edit categories while this page is away, and the
-    // storage page can delete downloads.
+    // The category rows list the categories, which can change in Edit categories while this page is away.
     LifecycleResumeEffect(onEvent) {
         onEvent(SettingsEvent.CategoriesRequested)
-        onEvent(SettingsEvent.DownloadUsageRequested)
 
         onPauseOrDispose {}
     }
 
-    SettingsScaffold(
-        titleRes = R.string.downloads,
-        onBack = onBack,
-        modifier = modifier,
-    ) { padding ->
-        TachiCardGroups(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-        ) {
-            DownloadStorageRows(downloads = downloads, onEvent = onEvent, marks = marks)
-            RemoveSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)
-            DownloadNewSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)
-            DownloadAheadSection(downloads = downloads, onEvent = onEvent, marks = marks)
-            AutomaticRemovalSection(downloads = downloads, onEvent = onEvent, marks = marks)
-        }
+    TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
+        TachiGroupBreak()
+        DownloadFormatRows(downloads = downloads, onEvent = onEvent, marks = marks)
+        RemoveSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)
+        DownloadNewSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)
+        DownloadAheadSection(downloads = downloads, onEvent = onEvent, marks = marks)
+        AutomaticRemovalSection(downloads = downloads, onEvent = onEvent, marks = marks)
     }
 }
 
@@ -271,25 +251,3 @@ private fun downloadChoice(
 )
 
 private const val NEVER_REMOVE = -1
-
-@Preview
-@Composable
-private fun SettingsDownloadsPreview() {
-    TachiTheme(dynamicColor = false) {
-        SettingsDownloadsContent(
-            state =
-                SettingsUiState(
-                    downloads =
-                        SettingsDownloadState(
-                            toggles = mapOf(SettingsDownloadToggle.DOWNLOAD_NEW to true),
-                            location = "primary:TachiyomiJ2K/downloads",
-                            usedBytes = 734_003_200L,
-                        ),
-                    library =
-                        SettingsLibraryState(categories = listOf(SettingsLibraryCategory(id = 1, name = "Reading"))),
-                ),
-            onEvent = {},
-            onBack = {},
-        )
-    }
-}

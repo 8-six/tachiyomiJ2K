@@ -14,24 +14,16 @@ data class SettingsSectionEntry(
     @StringRes val summaryRes: Int,
 )
 
-// J2K's main page groups, in J2K's order.
+// The main page groups: how the app looks and reads, where works come from, the data it keeps, and the app itself.
 val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
     listOf(
         listOf(
-            SettingsSectionEntry(
-                section = SettingsSection.GENERAL,
-                iconRes = R.drawable.ic_tune_24dp,
-                titleRes = R.string.settings_general,
-                summaryRes = R.string.settings_general_summary,
-            ),
             SettingsSectionEntry(
                 section = SettingsSection.APPEARANCE,
                 iconRes = R.drawable.ic_appearance_outline_24dp,
                 titleRes = R.string.settings_appearance,
                 summaryRes = R.string.settings_appearance_summary,
             ),
-        ),
-        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.LIBRARY,
                 iconRes = R.drawable.ic_library_outline_24dp,
@@ -41,20 +33,16 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
             SettingsSectionEntry(
                 section = SettingsSection.READER,
                 iconRes = R.drawable.ic_read_outline_24dp,
-                titleRes = R.string.reader,
-                summaryRes = R.string.settings_reader_summary,
+                titleRes = R.string.settings_reading,
+                summaryRes = R.string.settings_reading_summary,
             ),
+        ),
+        listOf(
             SettingsSectionEntry(
-                section = SettingsSection.DOWNLOADS,
-                iconRes = R.drawable.ic_download_24dp,
-                titleRes = R.string.downloads,
-                summaryRes = R.string.settings_downloads_summary,
-            ),
-            SettingsSectionEntry(
-                section = SettingsSection.BROWSE,
+                section = SettingsSection.SOURCES,
                 iconRes = R.drawable.ic_browse_outline_24dp,
-                titleRes = R.string.browse,
-                summaryRes = R.string.settings_browse_summary,
+                titleRes = R.string.settings_sources,
+                summaryRes = R.string.settings_sources_summary,
             ),
             SettingsSectionEntry(
                 section = SettingsSection.TRACKING,
@@ -67,7 +55,7 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
             SettingsSectionEntry(
                 section = SettingsSection.BACKUP,
                 iconRes = R.drawable.ic_backup_restore_24dp,
-                titleRes = R.string.backup_and_restore,
+                titleRes = R.string.settings_backup,
                 summaryRes = R.string.settings_backup_summary,
             ),
             SettingsSectionEntry(
@@ -76,14 +64,14 @@ val SETTINGS_SECTION_GROUPS: List<List<SettingsSectionEntry>> =
                 titleRes = R.string.settings_security,
                 summaryRes = R.string.settings_security_summary,
             ),
+        ),
+        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.ADVANCED,
                 iconRes = R.drawable.ic_code_24dp,
                 titleRes = R.string.settings_advanced,
                 summaryRes = R.string.settings_advanced_summary,
             ),
-        ),
-        listOf(
             SettingsSectionEntry(
                 section = SettingsSection.ABOUT,
                 iconRes = R.drawable.ic_info_outline_24dp,

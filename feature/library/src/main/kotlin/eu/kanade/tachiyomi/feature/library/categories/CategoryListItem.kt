@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.library.R
 
 /** J2K's first row, "Create new category". */
@@ -27,7 +27,7 @@ internal fun CreateCategoryItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListItem(
+    TachiListItem(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
         leadingContent = {
             Icon(
@@ -56,7 +56,7 @@ internal fun CategoryListItem(
     modifier: Modifier = Modifier,
     handleModifier: Modifier = Modifier,
 ) {
-    ListItem(
+    TachiListItem(
         modifier = modifier.clickable(onClick = onEdit),
         leadingContent = {
             Box(modifier = handleModifier.size(TachiTokens.TouchTarget), contentAlignment = Alignment.Center) {

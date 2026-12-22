@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.reader.manga.R
 import eu.kanade.tachiyomi.feature.reader.manga.state.LongPressedPages
@@ -66,7 +66,7 @@ internal fun PageActionsSheetContent(
                 .padding(bottom = LocalTachiSpacing.current.medium),
     ) {
         pages.actions.forEach { action ->
-            ListItem(
+            TachiListItem(
                 modifier =
                     Modifier.clickable(role = Role.Button) {
                         onEvent(MangaReaderEvent.PageActionChosen(action))

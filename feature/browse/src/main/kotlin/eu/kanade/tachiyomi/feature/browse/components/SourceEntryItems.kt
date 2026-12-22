@@ -51,10 +51,10 @@ private val ItemPadding = 4.dp
 private val OverlayPadding = 4.dp
 private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
-private val ListCoverSize = 48.dp
-private val ListMinHeight = 64.dp
+private val ListCoverSize = 44.dp
+private val ListMinHeight = 56.dp
 private val ListHorizontalPadding = 16.dp
-private val ListVerticalPadding = 8.dp
+private val ListVerticalPadding = 6.dp
 private val ListTextSpacing = 16.dp
 private val BadgePadding = 4.dp
 

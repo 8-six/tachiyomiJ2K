@@ -69,19 +69,22 @@ coordinator and does not do all implementation itself.
 `.agents/skills/` holds the skills to load before you work on a topic. Load every skill that matches
 the task before you write or review code.
 
-| Skill                 | Load before you                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| `kotlin`              | write or review any `.kt` or `.kts` file                                                  |
-| `kotlin-coroutines`   | use `suspend`, `Flow`, `StateFlow`, `Channel` or a `CoroutineScope`                       |
-| `tachi-architecture`  | add a screen, ViewModel, repository, use case, module or Metro binding                    |
-| `compose-performance` | write a composable, a lazy list or a state-reading modifier                               |
-| `tachi-testing`       | write tests in `src/test`, `src/androidTest` or `e2e/maestro`                             |
-| `tachi-benchmarking`  | touch `benchmark/` or `src/benchmark`, regenerate profiles, or claim a performance change |
-| `m3-*`                | design or review UI with Material 3                                                       |
-| `run-gate`            | run the full gate or the gate of one module                                               |
-| `device-test`         | install and check a build on a phone                                                      |
-| `j2k-parity`          | port or compare a TachiyomiJ2K behavior                                                   |
-| `validate-docs`       | add or change a file in `docs/`, `.agents/` or `AGENTS.md`                                |
+| Skill                                     | Load before you                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `kotlin`                                  | write or review any `.kt` or `.kts` file                                                  |
+| `kotlin-coroutines`                       | use `suspend`, `Flow`, `StateFlow`, `Channel` or a `CoroutineScope`                       |
+| `tachi-architecture`                      | add a screen, ViewModel, repository, use case, module or Metro binding                    |
+| `compose-performance`                     | write a composable, a lazy list or a state-reading modifier                               |
+| `tachi-testing`                           | write tests in `src/test`, `src/androidTest` or `e2e/maestro`                             |
+| `tachi-benchmarking`                      | touch `benchmark/` or `src/benchmark`, regenerate profiles, or claim a performance change |
+| `m3-*`                                    | design or review UI with Material 3                                                       |
+| `run-gate`                                | run the full gate or the gate of one module                                               |
+| `device-test`                             | install and check a build on a phone                                                      |
+| `j2k-parity`                              | port or compare a TachiyomiJ2K behavior                                                   |
+| `validate-docs`                           | add or change a file in `docs/`, `.agents/` or `AGENTS.md`                                |
+| `kotlin-tooling-native-build-performance` | measure or speed up a build: use its measure, fix, re-measure loop                        |
 
-The `m3-*` skills come from an outside source. Do not edit them. Edit the other skills in the same
-commit as the rule change they describe. dprint and the hooks skip `.agents/skills`.
+The `m3-*` and `kotlin-tooling-*` skills come from an outside source. Do not edit them. The build
+skill targets Kotlin/Native; Tachi has no native target, so its `~/.konan`, XCFramework and iOS
+findings do not apply. Edit the other skills in the same commit as the rule change they describe.
+dprint and the hooks skip `.agents/skills`.

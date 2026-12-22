@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -32,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.domain.migration.MigrationMode
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.MigrationCandidateRow
@@ -129,7 +129,7 @@ private fun MigrationForm(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "source_heading") { SectionTitle(stringResource(R.string.migration_source_heading)) }
-        item(key = "source") { ListItem { Text(state.sourceTitle) } }
+        item(key = "source") { TachiListItem { Text(state.sourceTitle) } }
         item(key = "flags") {
             MigrationFlagChips(
                 flags = state.options.values.flags,
@@ -234,7 +234,7 @@ internal fun CandidateItem(
                 ?: sourceName
         }
 
-    ListItem(
+    TachiListItem(
         modifier = modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
         supportingContent = { Text(supporting) },
         trailingContent = { RadioButton(selected = selected, onClick = null) },
@@ -263,7 +263,7 @@ private fun ModeItem(
             MigrationMode.COPY -> stringResource(R.string.migration_mode_copy_supporting)
         }
 
-    ListItem(
+    TachiListItem(
         modifier =
             modifier.selectable(
                 selected = selected,

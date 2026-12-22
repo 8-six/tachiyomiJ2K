@@ -90,6 +90,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-28  | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
 | D-260 | core:extension       | A removed repo.json or legacy index falls back to index.pb                                   | correctness |
 | D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
+| D-262 | core:designsystem    | A compact scale under Material's own sizes                                                   | feature     |
 | D-270 | feature:settings     | Settings sections follow what belongs together, not the J2K order                            | feature     |
 | D-271 | feature:settings     | One theme picker sets the light and the dark theme together                                  | feature     |
 | D-272 | feature:settings     | Contrast, palette, corners and density are folded under Advanced appearance                  | feature     |
@@ -3127,9 +3128,10 @@ WorkManager, notifications and the notified set are wired.
 ### D-254 One top space on the main tabs, and compact search and bottom bar
 
 - **J2K**: the big title starts 52 dp under the toolbar row; the search box shows no helpers.
-- **Tachi**: the big title starts under the 56 dp toolbar row on Library, Recents and Browse alike.
-  The search card is 48 dp and the bottom bar 68 dp, as J2K. The library search shows only recent
-  searches: the field prefixes and "Jump to a category" are gone (the syntax still works).
+- **Tachi**: the big title starts 40 dp from the top on Library, Recents and Browse alike, beside
+  the 48 dp toolbar row. The search card is 48 dp and the bottom bar 60 dp. The library search shows
+  only recent searches: the field prefixes and "Jump to a category" are gone (the syntax still
+  works).
 - **Why**: the owner found the titles misaligned and the app too big.
 - **Risk**: the Library title sits 52 dp higher than in J2K.
 
@@ -3178,6 +3180,17 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner asked for the repositories beside the extension list.
 - **Evidence**: `BrowseContentTest`, `ExtensionsScreenshotTest`. Not run on a device.
 - **Risk**: none.
+
+### D-262 A compact scale under Material's own sizes
+
+- **J2K**: XML layouts with 48 to 56 dp rows and 14 to 16 sp row titles.
+- **Tachi**: the type scale, rows, chips, buttons, search field and large title are smaller than the
+  Material 3 defaults and follow the density setting. `TachiListItem` replaces Material's
+  `ListItem`, whose height is fixed. A control can be drawn under 48 dp; its touch area stays 48 dp.
+- **Why**: the owner found the Material sizes too tall and asked for J2K's proportions.
+- **Evidence**: `ButtonsAndTargetsTest`, `SearchFieldTest` and the baselines of every module. Not
+  run on a device.
+- **Risk**: touch areas of neighbouring small controls can meet; the nearer one takes the touch.
 
 ### D-270 Settings sections follow what belongs together
 

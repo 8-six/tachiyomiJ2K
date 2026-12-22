@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
-private val HeaderTopPadding = 16.dp
+private val HeaderTopPadding = 12.dp
 private val HeaderBottomPadding = 4.dp
 
 /** The J2K section header: Pinned, Last used, a language or a repository. */

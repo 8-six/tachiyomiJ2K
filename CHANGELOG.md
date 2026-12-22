@@ -24,7 +24,8 @@ All notable changes to Tachi are recorded here. The format follows
   Light and Dark below it. Two different themes picked before stay until you pick another.
 - Appearance: contrast, palette, corners, density, toolbar and settings icons are folded under
   "Advanced appearance".
-- Settings rows are shorter: 48 dp with a title and 56 dp with a one-line summary.
+- Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
+  search fields, page titles and bottom bar. Controls still answer a touch in 48 dp.
 
 ### Added
 

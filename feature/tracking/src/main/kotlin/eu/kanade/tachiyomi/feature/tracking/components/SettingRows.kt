@@ -11,7 +11,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
@@ -50,7 +50,7 @@ internal fun SettingsSwitchRow(
     modifier: Modifier = Modifier,
     @StringRes summaryRes: Int? = null,
 ) {
-    ListItem(
+    TachiListItem(
         colors = tachiItemColors(),
         supportingContent = summaryRes?.let { summary -> { Text(text = stringResource(summary)) } },
         trailingContent = { TachiSwitch(checked = isChecked) },
@@ -72,7 +72,7 @@ internal fun SettingsValueRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListItem(
+    TachiListItem(
         colors = tachiItemColors(),
         supportingContent = { Text(text = value) },
         modifier =

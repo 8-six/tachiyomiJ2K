@@ -21,7 +21,7 @@ import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.browse.R
 
-private val IconSize = 40.dp
+private val IconSize = 36.dp
 private val IconShape = RoundedCornerShape(8.dp)
 
 /**

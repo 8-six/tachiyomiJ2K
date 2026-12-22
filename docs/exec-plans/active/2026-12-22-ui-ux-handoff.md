@@ -52,22 +52,24 @@ O owner aceitou as sugestões abaixo e a ordem de trabalho.
 
 ## Next step
 
-Conferir o nightly do lote enviado e, na branch de trabalho, rodar o gate sobre os dois commits
-`wip`.
+Rodar o gate completo na `next`, corrigir o que falhar e revisar os PNGs.
 
 ## Estado
 
-| Onde                             | O que tem                                                              |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `next`                           | Base `e447b17fa`; o lote até `ea67a2e67` vai para lá se passar         |
-| `ea67a2e67` e anteriores         | Transições, barra animada, títulos, tamanhos, busca, link do Keiyoushi |
-| `3f6a093aa` (wip, não conferido) | Folha de Extensões, Repositórios e Migração em Navegar                 |
-| `bf8dd4502` (wip, não conferido) | Tela de detalhes, menus, folha de edição, capas MangaBaka, ADR 0016    |
+**Tudo está na `next`, a pedido do owner, mesmo sem estar verificado.** Se o CI ou o nightly
+falharem, o erro é esperado e o conserto é o primeiro passo.
 
-Os dois commits `wip` foram feitos com os agentes interrompidos: nada neles foi compilado ou testado
-como commit, e há um conflito de documentação resolvido mantendo os dois lados. Eles ficam só na
-branch de trabalho. Antes de ir para a `next`, rode o gate, revise os PNGs e troque a mensagem
-`chore: wip` por commits normais em um commit novo (sem reescrever o que já foi enviado).
+| Commit      | O que tem                                                           | Verificação |
+| ----------- | ------------------------------------------------------------------- | ----------- |
+| até `ea67a2e67` | Transições, barra animada, títulos, tamanhos, busca, link do Keiyoushi | gate interrompido; nenhuma falha até ali |
+| `3f6a093aa` | Folha de Extensões, Repositórios e Migração em Navegar (incompleta) | nenhuma |
+| `bf8dd4502` | Detalhes, menus, folha de edição, capas MangaBaka, ADR 0016 (incompleto) | nenhuma |
+
+- Os commits `chore: wip` foram gravados com os agentes interrompidos no meio: espere erros de
+  compilação, lint e testes, e PNGs de referência não revisados.
+- O último recado do agente de extensões: a alça (`DragHandle`) da folha não desenhava e seria
+  desenhada à mão.
+- `docs/references/j2k-divergences.md` teve um conflito resolvido mantendo os dois lados; revise.
 
 ## Steps
 

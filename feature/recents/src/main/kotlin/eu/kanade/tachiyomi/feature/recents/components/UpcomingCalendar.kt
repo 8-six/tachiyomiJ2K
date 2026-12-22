@@ -63,7 +63,7 @@ internal fun UpcomingCalendar(
         shape = CalendarShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 4.dp)) {
             MonthHeader(
                 title = dates.month(state.month),
                 hasPrevious = state.hasPreviousMonth,

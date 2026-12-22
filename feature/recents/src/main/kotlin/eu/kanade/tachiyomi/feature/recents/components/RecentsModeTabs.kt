@@ -31,10 +31,10 @@ private val RowPadding = 16.dp
 
 /**
  * J2K's Grouped, All, History and Updates row above the feed plus the release calendar, so the view is one tap away
- * in portrait. Each view is a screen of its own, so [scroll] is shared for the row to stay where it was.
+ * in portrait.
  */
 @Composable
-fun RecentsModeTabs(
+internal fun RecentsModeTabs(
     selected: RecentsViewTab,
     onSelect: (RecentsViewTab) -> Unit,
     modifier: Modifier = Modifier,

@@ -15,12 +15,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -28,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
@@ -47,79 +43,44 @@ const val UPCOMING_LIST_TAG = "upcoming_list"
 private val TwoPaneMinWidth = 600.dp
 private val CalendarPaneWidth = 344.dp
 
+/** The month grid stays while the dates load and when there is none, with what is missing under it. */
 @Composable
-internal fun UpcomingBody(
+internal fun UpcomingContent(
     state: UpcomingUiState,
     onEvent: (UpcomingEvent) -> Unit,
     onWorkClick: (WorkKey) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Loading, the calendar and the empty screen fade into each other.
-    val faded =
-        modifier.tachiFadeIn(Triple(first = state.isLoading, second = state.hasError, third = state.days.isEmpty()))
+    val faded = modifier.fillMaxSize().tachiFadeIn(state.hasError)
 
-    when {
-        state.isLoading -> {
-            LoadingState(modifier = faded.fillMaxSize())
-        }
+    if (state.hasError) {
+        ErrorState(title = stringResource(R.string.recents_upcoming_error), modifier = faded)
+    } else {
+        BoxWithConstraints(modifier = faded) {
+            val isTwoPane = maxWidth >= TwoPaneMinWidth
 
-        state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_upcoming_error), modifier = faded.fillMaxSize())
-        }
-
-        state.days.isEmpty() -> {
-            UpcomingEmpty(isSearching = state.query.isNotBlank(), modifier = faded)
-        }
-
-        else -> {
-            BoxWithConstraints(modifier = faded.fillMaxSize()) {
-                val isTwoPane = maxWidth >= TwoPaneMinWidth
-
-                Row {
-                    if (isTwoPane) {
-                        CalendarWithNote(
-                            state = state,
-                            onEvent = onEvent,
-                            modifier =
-                                Modifier
-                                    .width(CalendarPaneWidth)
-                                    .fillMaxHeight()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(start = 8.dp, top = 4.dp, bottom = 16.dp),
-                        )
-                    }
-
-                    UpcomingList(
+            Row {
+                if (isTwoPane) {
+                    CalendarWithNote(
                         state = state,
-                        isCalendarShown = !isTwoPane,
                         onEvent = onEvent,
-                        onWorkClick = onWorkClick,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        modifier =
+                            Modifier
+                                .width(CalendarPaneWidth)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
+                                .padding(start = 8.dp, top = 4.dp, bottom = 16.dp),
                     )
                 }
-            }
-        }
-    }
-}
 
-// Scrollable, so a pull still updates the library, which is what can bring dates.
-@Composable
-private fun UpcomingEmpty(
-    isSearching: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            EmptyState(
-                title =
-                    stringResource(if (isSearching) R.string.recents_no_results else R.string.recents_no_upcoming),
-                message = if (isSearching) null else stringResource(R.string.recents_no_upcoming_message),
-                icon = Icons.Default.DateRange.takeUnless { isSearching },
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = this@BoxWithConstraints.maxHeight / 4),
-            )
+                UpcomingList(
+                    state = state,
+                    isCalendarShown = !isTwoPane,
+                    onEvent = onEvent,
+                    onWorkClick = onWorkClick,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
         }
     }
 }
@@ -145,8 +106,10 @@ private fun UpcomingList(
             }
         }
 
-        if (state.shownDays.isEmpty()) {
-            item(key = "empty|${state.month}", contentType = "empty") { EmptyMonth(state = state) }
+        if (state.isLoading) {
+            item(key = "loading", contentType = "loading") { LoadingState() }
+        } else if (state.shownDays.isEmpty()) {
+            item(key = "empty|${state.month}", contentType = "empty") { NoReleases(state = state) }
         }
 
         upcomingDays(state = state, isReduced = isReduced, onEvent = onEvent, onWorkClick = onWorkClick)
@@ -195,22 +158,41 @@ private fun CalendarWithNote(
 ) {
     Column(modifier = modifier) {
         UpcomingCalendar(state = state, onEvent = onEvent)
-        Text(
-            text = stringResource(R.string.recents_upcoming_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        )
+
+        if (state.days.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.recents_upcoming_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
     }
 }
 
+// The search, a library without dates yet, or only this month.
 @Composable
-private fun EmptyMonth(state: UpcomingUiState) {
+private fun NoReleases(state: UpcomingUiState) {
+    val text =
+        when {
+            state.days.isNotEmpty() -> {
+                stringResource(R.string.recents_no_upcoming_in, rememberUpcomingDates().month(state.month))
+            }
+
+            state.query.isNotBlank() -> {
+                stringResource(R.string.recents_no_results)
+            }
+
+            else -> {
+                stringResource(R.string.recents_no_upcoming_message)
+            }
+        }
+
     Text(
-        text = stringResource(R.string.recents_no_upcoming_in, rememberUpcomingDates().month(state.month)),
-        style = MaterialTheme.typography.bodyMedium,
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = RecentsRowHorizontal, vertical = 24.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = RecentsRowHorizontal, vertical = 16.dp),
     )
 }

@@ -92,7 +92,6 @@
     <string name="recents_upcoming">Upcoming</string>
     <string name="recents_upcoming_note">Dates are estimated from how often each series released its last chapters.</string>
     <string name="recents_upcoming_error">The upcoming releases could not be loaded</string>
-    <string name="recents_no_upcoming">No upcoming releases</string>
     <string name="recents_no_upcoming_message">Ongoing series in the library get an estimated date once they have at least four release days.</string>
     <string name="recents_no_upcoming_in">Nothing expected in %1$s</string>
     <string name="recents_previous_month">Previous month</string>

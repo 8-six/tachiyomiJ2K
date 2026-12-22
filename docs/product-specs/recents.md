@@ -27,12 +27,15 @@ Referência: `feat/novel-support:ui/recents/*`, `master:ui/manga/chapter/*`,
 - **Histórico:** lista cronológica de capítulos lidos, com agrupamento por data, filtro de tipo e
   swipe para remover; estado vazio; toque reabre o capítulo.
 - **Atualizações:** agrupadas por data de atualização, mostrando capítulos novos por obra e
-  contagem; botão/atalho para atualizar biblioteca; estado "sem atualizações"; toque abre
+  contagem; estado "sem atualizações"; toque abre
   detalhes/capítulo novo. O worker de atualização grava os dados usados por esta tela e dispara
   notificação opcional (§6.1).
-- **Barra de modos:** os chips Agrupado, Todos, Histórico, Atualizações e Próximos trocam de rota sem
-  transição. Título, busca, recolhimento do título, rolagem da linha de chips e chip de tipo ficam
-  como estavam enquanto o modo novo carrega.
+- **Barra de modos:** os chips Agrupado, Todos, Histórico, Atualizações e Próximos mudam só a lista.
+  Título, busca, botões, linhas de chips e recolhimento do título são da página e não mudam. A lista
+  anterior fica até a nova carregar, por no máximo 400 ms, e as duas se cruzam num fade; depois disso
+  aparece o carregamento. Um modo já aberto volta na hora, com a rolagem em que estava.
+- **Botões da página:** fila de downloads, opções de exibição e o menu "...", iguais em todos os modos.
+  Atualizar a biblioteca é puxar a lista para baixo ou o primeiro item do menu.
 
 ### Próximos: calendário de lançamentos previstos
 
@@ -85,7 +88,9 @@ uma obra e devolve as próximas datas, ou nada.
 - Histórico vazio mostra estado vazio; Atualizações sem dados mostra "sem atualizações" (acima).
 - O chip de tipo Todos/Mangá/Novel só aparece quando há novel (acima). Em Próximos ele também fica
   enquanto um tipo está escolhido, para haver como voltar a Todos.
-- Próximos sem nenhuma previsão explica o que falta; um mês sem previsão diz isso sob o calendário.
+- Em Próximos o calendário fica visível também sem nenhuma previsão e enquanto carrega. Um texto
+  pequeno embaixo explica o que falta, ou diz que o mês não tem previsão.
+- Uma mudança na biblioteca com Próximos fora da tela só é lida quando ele volta a aparecer.
 
 ## Acceptance criteria
 
@@ -94,7 +99,8 @@ aparelho abrindo histórico/recentes) está em [quality-and-closing.md](quality-
 
 Próximos: cada passo da regra de previsão tem teste em `ReleasePredictorTest`; a consulta, em
 `RecentsRepositoryTest`; filtros, mudança de dia e atualização, em `UpcomingViewModelTest`; tela,
-estados e textos para leitor de tela, em `UpcomingContentTest`.
+estados e textos para leitor de tela, em `UpcomingContentTest`. A troca de modo, em
+`RecentsScreenTest`, `RecentsPageTest` e `TachiNavDisplayTest`.
 
 ## Differences from J2K
 

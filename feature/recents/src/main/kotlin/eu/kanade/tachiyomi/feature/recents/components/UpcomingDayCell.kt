@@ -30,7 +30,7 @@ import eu.kanade.tachiyomi.feature.recents.R
 import java.time.LocalDate
 
 private const val MAX_DOTS = 3
-private val CellHeight = 42.dp
+private val CellHeight = 48.dp
 private val CircleSize = 38.dp
 private val DotSize = 4.dp
 private val TodayOutline = 1.dp

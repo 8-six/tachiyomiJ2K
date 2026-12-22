@@ -15,7 +15,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
-- Recents: the view chips keep their scroll and the type chips stay while another view loads.
+- Recents: the view chips change only the list, which cross-fades; the title, search, chips and
+  buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
 

@@ -3,13 +3,25 @@ id: performance
 type: reference
 status: active
 scope: repo
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 
 # Performance record
 
 Record every measurement here, newest first, with the commit, the date and the machine or device.
 See AGENTS.md, section Performance, for the layers and the regression procedure.
+
+## Release calendar on a generated library (JVM)
+
+2026-12-22, `work/calendar`, cloud VM with 4 cores and 16 GB, JDK 21, SQLite over JDBC on a 182 MB
+file. The library had 5,000 works of 200 chapters, 4,000 of them ongoing, with 230,468 chapter dates
+in the last 400 days. Five runs of `RecentsRepository.releaseHistoriesStream` and the predictor, from
+a temporary test that was not committed. No phone was measured; expect it to be slower.
+
+| Step                                 |    Min | Median |    Max |
+| ------------------------------------ | -----: | -----: | -----: |
+| Read the dates (17 queries by parts) | 428 ms | 493 ms | 571 ms |
+| Predict and group by day             |  94 ms | 118 ms | 273 ms |
 
 ## Device measurements on Moto G53 (debug build)
 

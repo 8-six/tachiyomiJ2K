@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.recents.components
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarState
@@ -16,28 +15,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import eu.kanade.tachiyomi.feature.recents.state.RecentsKindFilter
 
-/** The search text, title fold and chip rows that the Recents modes share, so switching mode keeps them. */
+/** The search text, title fold and chip rows, which stay as they are when the Recents mode changes. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable
-class RecentsHeaderState(
+internal class RecentsHeaderState(
     val field: TextFieldState,
     val topBar: TopAppBarState,
     val tabsScroll: ScrollState,
 ) {
     /** The type chip the last loaded mode showed, for the next one to show while it loads; null hides the row. */
     var kindFilter: RecentsKindFilter? by mutableStateOf(null)
-        internal set
-
-    fun reset() {
-        field.clearText()
-        topBar.heightOffset = 0f
-        topBar.contentOffset = 0f
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun rememberRecentsHeaderState(): RecentsHeaderState {
+internal fun rememberRecentsHeaderState(): RecentsHeaderState {
     val field = rememberTextFieldState()
     val topBar = rememberTopAppBarState()
     val tabsScroll = rememberScrollState()

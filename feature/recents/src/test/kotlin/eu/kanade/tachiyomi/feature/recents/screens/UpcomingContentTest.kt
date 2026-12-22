@@ -3,8 +3,11 @@ package eu.kanade.tachiyomi.feature.recents.screens
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.dp
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asImage
 import coil3.compose.AsyncImagePreviewHandler
@@ -28,13 +32,15 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.release.PredictedRelease
 import eu.kanade.tachiyomi.domain.release.ReleaseConfidence
 import eu.kanade.tachiyomi.domain.release.ReleaseForecast
-import eu.kanade.tachiyomi.feature.recents.components.RecentsModeTabs
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
+import eu.kanade.tachiyomi.feature.recents.components.UPCOMING_CALENDAR_TAG
 import eu.kanade.tachiyomi.feature.recents.state.RecentsKindFilter
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingDaysBuilder
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingForecast
 import eu.kanade.tachiyomi.feature.recents.state.UpcomingUiState
+import eu.kanade.tachiyomi.feature.recents.state.page
+import eu.kanade.tachiyomi.feature.recents.state.toUpcomingEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -159,6 +165,16 @@ class UpcomingContentTest {
     }
 
     @Test
+    fun `a day with releases is a full touch target`() {
+        show(loaded)
+
+        composeRule
+            .onNodeWithContentDescription("Sunday, December 27, 4 estimated releases")
+            .assertHeightIsAtLeast(48.dp)
+            .assertWidthIsAtLeast(48.dp)
+    }
+
+    @Test
     fun `days and months send their events`() {
         val events = mutableListOf<UpcomingEvent>()
 
@@ -208,6 +224,14 @@ class UpcomingContentTest {
     }
 
     @Test
+    fun `without any prediction the month stays and says what is missing`() {
+        show(UpcomingUiState(today = TODAY, isLoading = false))
+
+        composeRule.onNodeWithTag(UPCOMING_CALENDAR_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Ongoing series in the library", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `a search without results says so`() {
         show(UpcomingUiState(today = TODAY, isLoading = false, query = "nothing"))
 
@@ -240,13 +264,20 @@ class UpcomingContentTest {
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    UpcomingContent(
-                        state = state,
-                        onEvent = onEvent,
-                        onWorkClick = onWorkClick,
+                    RecentsPage(
+                        tab = RecentsViewTab.UPCOMING,
+                        state = state.page(),
+                        onEvent = { event -> onEvent(event.toUpcomingEvent()) },
+                        onTabSelect = {},
+                        onDownloadsClick = {},
                         onOptionsClick = {},
-                        modeTabs = { RecentsModeTabs(selected = RecentsViewTab.UPCOMING, onSelect = {}) },
-                    )
+                    ) {
+                        UpcomingContent(
+                            state = state,
+                            onEvent = onEvent,
+                            onWorkClick = onWorkClick,
+                        )
+                    }
                 }
             }
         }

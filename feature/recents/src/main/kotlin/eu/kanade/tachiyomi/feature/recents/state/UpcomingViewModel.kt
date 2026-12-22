@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -66,7 +67,14 @@ class UpcomingViewModel(
                         _state.update { state -> state.copy(isLoading = false, hasError = true) }
                     }
 
-            calendar.collect { next -> _state.update { state -> state.showing(next) } }
+            // The dates of a large library take a while to read, so changes made off screen wait for the next visit.
+            val shown =
+                _state.subscriptionCount
+                    .map { count -> count > 0 }
+                    .distinctUntilChanged()
+                    .flatMapLatest { isShown -> if (isShown) calendar else emptyFlow() }
+
+            shown.collect { next -> _state.update { state -> state.showing(next) } }
         }
     }
 

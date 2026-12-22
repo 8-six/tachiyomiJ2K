@@ -13,9 +13,12 @@ import eu.kanade.tachiyomi.core.testing.MainDispatcherExtension
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.recents.RecentsClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -30,6 +33,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("CoroutineLaunchedInTestWithoutRunTest") // withUpcoming runs every test in runTest.
 class UpcomingViewModelTest {
     @RegisterExtension
     @JvmField
@@ -126,6 +130,24 @@ class UpcomingViewModelTest {
         }
 
     @Test
+    fun `a change made off screen waits for the next visit`() =
+        withUpcoming { fixture ->
+            advanceUntilIdle()
+            fixture.screen.cancel()
+            advanceUntilIdle()
+            fixture.weeklyWork(path = "/blue", title = "Blue Period")
+            advanceUntilIdle()
+
+            assertTrue(fixture.state.days.isEmpty())
+
+            fixture.viewModel.state.launchIn(backgroundScope)
+            runCurrent()
+            advanceUntilIdle()
+
+            assertEquals(setOf("Blue Period"), fixture.titles())
+        }
+
+    @Test
     fun `pulling to refresh starts a library update and reports it once`() =
         withUpcoming { fixture ->
             fixture.viewModel.onEvent(UpcomingEvent.LibraryUpdateRequested)
@@ -164,12 +186,15 @@ class UpcomingViewModelTest {
                         defaultDispatcher = dispatcher,
                     )
 
+                val screen = viewModel.state.launchIn(backgroundScope)
+
                 block(
                     Fixture(
                         database = database,
                         chapters = ChapterRepository(database, dispatcher),
                         preferences = preferences,
                         viewModel = viewModel,
+                        screen = screen,
                         clock = clock,
                         libraryUpdates = libraryUpdates,
                     ),
@@ -183,6 +208,7 @@ class UpcomingViewModelTest {
         private val chapters: ChapterRepository,
         val preferences: Preferences,
         val viewModel: UpcomingViewModel,
+        val screen: Job,
         val clock: FakeClock,
         val libraryUpdates: FakeLibraryUpdateStarter,
     ) {

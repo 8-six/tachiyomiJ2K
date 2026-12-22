@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -238,6 +239,11 @@ private fun BottomBarIcon(
             animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
             label = "bottom bar indicator",
         )
+    val growIndicator: GraphicsLayerScope.() -> Unit = {
+        scaleX = indicator.value
+        alpha = indicator.value.coerceIn(minimumValue = 0f, maximumValue = 1f)
+    }
+
     val tint by animateColorAsState(
         targetValue = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -256,10 +262,8 @@ private fun BottomBarIcon(
             modifier =
                 Modifier
                     .matchParentSize()
-                    .graphicsLayer {
-                        scaleX = indicator.value
-                        alpha = indicator.value.coerceIn(minimumValue = 0f, maximumValue = 1f)
-                    }.background(color = colors.selectedIndicatorColor, shape = CircleShape),
+                    .graphicsLayer(growIndicator)
+                    .background(color = colors.selectedIndicatorColor, shape = CircleShape),
         )
 
         BottomBarAnimatedIcon(

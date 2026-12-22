@@ -86,10 +86,7 @@ class ExtensionRepoClient(
 
             // Keiyoushi removed repo.json and index.min.json: the links that name them still find the store.
             fileName in REMOVABLE_INDEXES && isGone -> {
-                fetchStore(
-                    "${indexUrl.removeSuffix(fileName)}$STORE_INDEX",
-                    error,
-                )
+                fetchStore(indexUrl.removeSuffix("/$fileName"), error)
             }
 
             else -> {
@@ -102,14 +99,15 @@ class ExtensionRepoClient(
         val pointer = attempt { fetch("$baseUrl/$REPO_JSON", fallbackMetadata = null, hops = 0) }
 
         return pointer.getOrNull()
-            ?: fetchStore("$baseUrl/$STORE_INDEX", checkNotNull(pointer.exceptionOrNull()))
+            ?: fetchStore(baseUrl, checkNotNull(pointer.exceptionOrNull()))
     }
 
     // When there is no store either, the failure of the URL the user gave is the one to report.
     private suspend fun fetchStore(
-        url: String,
+        baseUrl: String,
         original: Throwable,
-    ): ResolvedRepo = attempt { fetch(url, fallbackMetadata = null, hops = 0) }.getOrElse { throw original }
+    ): ResolvedRepo =
+        attempt { fetch("$baseUrl/$STORE_INDEX", fallbackMetadata = null, hops = 0) }.getOrElse { throw original }
 
     private suspend fun fetch(
         url: String,
@@ -180,21 +178,6 @@ class ExtensionRepoClient(
         }
     }
 
-    // HttpException is an IllegalStateException and a malformed URL an IllegalArgumentException. Cancellation is an
-    // IllegalStateException too and must pass.
-    private suspend fun <T> attempt(block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: IOException) {
-            Result.failure(e)
-        } catch (e: IllegalStateException) {
-            Result.failure(e)
-        } catch (e: IllegalArgumentException) {
-            Result.failure(e)
-        }
-
     private data class ResolvedRepo(
         val indexUrl: String,
         val extensions: List<AvailableExtension>,
@@ -216,3 +199,18 @@ class ExtensionRepoClient(
         const val MAX_POINTER_HOPS = 4
     }
 }
+
+// HttpException is an IllegalStateException and a malformed URL an IllegalArgumentException. Cancellation is an
+// IllegalStateException too and must pass.
+private suspend fun <T> attempt(block: suspend () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: IOException) {
+        Result.failure(e)
+    } catch (e: IllegalStateException) {
+        Result.failure(e)
+    } catch (e: IllegalArgumentException) {
+        Result.failure(e)
+    }

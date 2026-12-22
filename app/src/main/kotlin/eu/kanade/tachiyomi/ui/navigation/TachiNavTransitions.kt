@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
@@ -48,13 +49,7 @@ private fun PageMotionLayer(
     val transition = LocalNavAnimatedContentScope.current.transition
     val isReduced = LocalReduceMotion.current
     val away by transition.animateFloat(
-        transitionSpec = {
-            if (isReduced || motion.kind == PageMotionKind.SWAP) {
-                snap()
-            } else {
-                tween(durationMillis = PAGE_DURATION_MILLIS, easing = LinearEasing)
-            }
-        },
+        transitionSpec = { pageSpec(isInstant = isReduced || motion.kind == PageMotionKind.SWAP) },
         label = "page motion",
     ) { state -> if (state == EnterExitState.Visible) 0f else 1f }
 
@@ -84,6 +79,9 @@ private fun PageMotionLayer(
         content()
     }
 }
+
+private fun pageSpec(isInstant: Boolean): FiniteAnimationSpec<Float> =
+    if (isInstant) snap() else tween(durationMillis = PAGE_DURATION_MILLIS, easing = LinearEasing)
 
 private fun GraphicsLayerScope.draw(frame: PageFrame) {
     alpha = frame.alpha

@@ -173,7 +173,7 @@ private fun PageLayoutShortcut(
     val icon =
         when {
             current.isDouble(isLandscape = state.isLandscape) -> R.drawable.ic_book_open_variant_24dp
-            state.settings.isWidePageSplit -> R.drawable.ic_book_open_split_24dp
+            state.settings.isWidePageSplit || current == PageLayout.SPLIT_PAGES -> R.drawable.ic_book_open_split_24dp
             else -> R.drawable.ic_single_page_24dp
         }
 

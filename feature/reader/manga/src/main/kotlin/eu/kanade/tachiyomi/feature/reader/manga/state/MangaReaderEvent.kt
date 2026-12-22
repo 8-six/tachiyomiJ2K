@@ -146,6 +146,12 @@ sealed interface MangaReaderEvent {
         val path: String,
     ) : MangaReaderEvent
 
+    /** A colour picked for a chapter's bookmark, which bookmarks it; 0 is the default colour. */
+    data class ChapterBookmarkColored(
+        val path: String,
+        val color: Int,
+    ) : MangaReaderEvent
+
     data object PreviousChapterRequested : MangaReaderEvent
 
     data object NextChapterRequested : MangaReaderEvent

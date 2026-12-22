@@ -7,11 +7,12 @@ enum class PageLayout(
     SINGLE_PAGE(prefValue = 0),
     DOUBLE_PAGES(prefValue = 1),
     AUTOMATIC(prefValue = 2),
+    SPLIT_PAGES(prefValue = 3),
     ;
 
     fun isDouble(isLandscape: Boolean): Boolean =
         when (this) {
-            SINGLE_PAGE -> false
+            SINGLE_PAGE, SPLIT_PAGES -> false
             DOUBLE_PAGES -> true
             AUTOMATIC -> isLandscape
         }

@@ -80,7 +80,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
-import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderChapterSheet
+import eu.kanade.tachiyomi.feature.reader.manga.overlays.ChapterListSlot
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.ReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.manga.state.CutoutBehavior
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
@@ -208,15 +208,7 @@ fun MangaReaderContent(
             onOpenInWebView = onOpenInWebView,
         )
 
-        if (state.isChapterListVisible) {
-            ReaderChapterSheet(
-                chapters = state.chapterList,
-                currentPath = state.currentChapterPath,
-                onPick = { path -> onEvent(MangaReaderEvent.ChapterPicked(path)) },
-                onBookmark = { path -> onEvent(MangaReaderEvent.ChapterBookmarkToggled(path)) },
-                onDismiss = { onEvent(MangaReaderEvent.ChapterListVisibilityChanged(isVisible = false)) },
-            )
-        }
+        ChapterListSlot(state = state, onEvent = onEvent)
 
         if (state.isSettingsSheetVisible) {
             ReaderSettingsSheet(

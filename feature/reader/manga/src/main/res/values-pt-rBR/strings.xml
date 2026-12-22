@@ -31,6 +31,7 @@
     <string name="manga_reader_layout_single">Página única</string>
     <string name="manga_reader_layout_double">Páginas duplas</string>
     <string name="manga_reader_layout_automatic">Automático (paisagem)</string>
+    <string name="manga_reader_layout_split">Dividir páginas duplas</string>
     <string name="manga_reader_invert_double_pages">Inverter páginas duplas</string>
     <string name="manga_reader_split_wide_pages">Dividir páginas largas</string>
     <string name="manga_reader_crop_borders">Cortar bordas</string>
@@ -130,4 +131,13 @@
     <string name="manga_reader_remove_bookmark">Remover marcador</string>
     <string name="manga_reader_reading_in">Lendo em %1$s</string>
     <string name="manga_reader_use_default">Usar padrão</string>
+    <string name="manga_reader_bookmark_color">Cor do marcador</string>
+    <string name="manga_reader_bookmark_default">Padrão</string>
+    <string name="manga_reader_bookmark_red">Vermelho</string>
+    <string name="manga_reader_bookmark_orange">Laranja</string>
+    <string name="manga_reader_bookmark_yellow">Amarelo</string>
+    <string name="manga_reader_bookmark_green">Verde</string>
+    <string name="manga_reader_bookmark_blue">Azul</string>
+    <string name="manga_reader_bookmark_purple">Roxo</string>
+    <string name="manga_reader_bookmark_pink">Rosa</string>
 </resources>

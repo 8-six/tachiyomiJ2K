@@ -27,7 +27,7 @@ class PageZoomState {
     internal fun applyLandscapeZoom(target: LandscapeZoom?) {
         scale = target?.scale ?: 1f
         offsetX = target?.offsetX ?: 0f
-        offsetY = 0f
+        offsetY = target?.offsetY ?: 0f
     }
 
     /** Zooms by [factor] around the viewer's center and keeps the page covering the viewer. */

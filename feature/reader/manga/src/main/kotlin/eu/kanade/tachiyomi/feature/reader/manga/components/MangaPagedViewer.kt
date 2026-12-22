@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
@@ -37,6 +38,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.landscapeZoom
+import eu.kanade.tachiyomi.feature.reader.manga.state.smartFitZoom
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 const val MANGA_READER_PAGER_TAG = "manga_reader_pager"
@@ -86,7 +88,8 @@ internal fun MangaPagedViewer(
 
     ReaderAutomationEffect(state = state, onEvent = onEvent)
 
-    val pageModifier = Modifier.fillMaxSize().testTag(MANGA_READER_PAGER_TAG)
+    val swipeThrough = rememberSwipeThrough(shownTransition = state.shownTransition, onEvent = onEvent)
+    val pageModifier = Modifier.fillMaxSize().nestedScroll(swipeThrough).testTag(MANGA_READER_PAGER_TAG)
 
     if (state.readingMode == ReadingMode.VERTICAL) {
         VerticalPager(state = pagerState, modifier = modifier.then(pageModifier)) { item ->
@@ -184,7 +187,12 @@ private fun ViewerPageContent(
         zoom = zoom,
     )
 
-    Box(modifier = modifier.then(zoomModifier)) {
+    Box(
+        modifier =
+            modifier
+                .ctrlWheelZoom(zoom) { factor, width, height -> zoom.zoomBy(factor, width, height) }
+                .then(zoomModifier),
+    ) {
         PageBody(state = state, page = page, drawing = drawing)
     }
 }
@@ -197,17 +205,16 @@ private fun ApplyLandscapeZoom(
     viewerSize: IntSize,
     zoom: PageZoomState,
 ) {
-    val isEnabled = state.settings.isLandscapeZoomed && state.settings.pageScale == PageScale.FIT_SCREEN
+    val scale = state.settings.pageScale
+    val isSmartFit = scale == PageScale.SMART_FIT
+    val isWideZoomed = state.settings.isLandscapeZoomed && scale == PageScale.FIT_SCREEN
+    val isEnabled = isSmartFit || isWideZoomed
     val bias = state.settings.zoomStart.bias(isRightToLeft = state.readingMode == ReadingMode.RIGHT_TO_LEFT)
     val target =
         if (isEnabled && image != null && viewerSize != IntSize.Zero) {
-            landscapeZoom(
-                viewerWidth = viewerSize.width.toFloat(),
-                viewerHeight = viewerSize.height.toFloat(),
-                imageWidth = image.width,
-                imageHeight = image.height,
-                bias = bias,
-            )
+            val compute = if (isSmartFit) ::smartFitZoom else ::landscapeZoom
+
+            compute(viewerSize.width.toFloat(), viewerSize.height.toFloat(), image.width, image.height, bias)
         } else {
             null
         }

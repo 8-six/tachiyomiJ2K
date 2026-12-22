@@ -171,6 +171,10 @@ class MangaReaderViewModel(
                 toggleBookmark(event.path)
             }
 
+            is MangaReaderEvent.ChapterBookmarkColored -> {
+                setBookmark(path = event.path, isBookmarked = true, color = event.color)
+            }
+
             is MangaReaderEvent.ChapterListVisibilityChanged -> {}
 
             is MangaReaderRetryEvent -> {
@@ -205,6 +209,7 @@ class MangaReaderViewModel(
 
             is MangaReaderEvent.TransitionShown -> {
                 requestPreload()
+                skipTransition(event.side)
             }
 
             is MangaReaderEvent.ActionRequested -> {
@@ -236,6 +241,14 @@ class MangaReaderViewModel(
             is MangaReaderEvent.SettingsSheetVisibilityChanged,
             -> {}
         }
+    }
+
+    private fun skipTransition(side: TransitionSide) {
+        val state = _state.value
+        val transition = if (side == TransitionSide.NEXT) state.nextTransition else state.previousTransition
+        val isSkipped = !state.settings.isTransitionAlwaysShown && transition?.missingChapters == 0
+
+        if (isSkipped && transition.toTitle != null) moveChapter(next = side == TransitionSide.NEXT)
     }
 
     private fun decodeShownPages() {
@@ -338,20 +351,31 @@ class MangaReaderViewModel(
 
     private fun toggleBookmark(path: String) {
         val chapter = _state.value.chapterList.firstOrNull { it.path == path } ?: return
-        val isBookmarked = !chapter.isBookmarked
 
+        setBookmark(path = path, isBookmarked = !chapter.isBookmarked, color = chapter.bookmarkColor)
+    }
+
+    private fun setBookmark(
+        path: String,
+        isBookmarked: Boolean,
+        color: Int,
+    ) {
         viewModelScope.launch {
             services.chapters.setChapterBookmark(
                 key = key,
                 chapterPath = path,
                 isBookmarked = isBookmarked,
-                bookmarkColor = chapter.bookmarkColor,
+                bookmarkColor = color,
             )
             _state.update { state ->
                 state.copy(
                     chapterList =
                         state.chapterList.map { item ->
-                            if (item.path == path) item.copy(isBookmarked = isBookmarked) else item
+                            if (item.path == path) {
+                                item.copy(isBookmarked = isBookmarked, bookmarkColor = color)
+                            } else {
+                                item
+                            }
                         },
                 )
             }

@@ -58,6 +58,8 @@ data class MangaReaderSettings(
     val pageScale: PageScale = PageScale.FIT_SCREEN,
     /** `landscape_zoom`: a wide page in a portrait paged viewer starts zoomed to the viewer's height. */
     val isLandscapeZoomed: Boolean = false,
+    /** `always_show_chapter_transition`: off, J2K goes straight into the next chapter when none are missing. */
+    val isTransitionAlwaysShown: Boolean = true,
     val isReadSkipped: Boolean = false,
     val isDuplicateSkipped: Boolean = false,
     /** `navigate_pan`: a tap at the side of a zoomed page pans across it before it turns the page. */
@@ -164,6 +166,7 @@ data class MangaReaderSettings(
         // How moving between chapters and tapping the sides of a zoomed page behave.
         private fun MangaReaderSettings.withChapterMoves(preferences: Preferences): MangaReaderSettings =
             copy(
+                isTransitionAlwaysShown = preferences.alwaysShowChapterTransition().get(),
                 isReadSkipped = preferences.skipRead().get(),
                 isDuplicateSkipped = preferences.skipDupe().get(),
                 isFilteredSkipped = preferences.skipFiltered().get(),

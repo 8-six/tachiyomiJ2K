@@ -8,7 +8,7 @@ internal fun MangaReaderUiState.layoutOptions(): PageLayoutOptions =
         isDouble = settings.pageLayout.isDouble(isLandscape),
         isRightToLeft = readingMode == ReadingMode.RIGHT_TO_LEFT,
         isInverted = settings.isDoublePageInverted,
-        isSplitWide = settings.isWidePageSplit,
+        isSplitWide = settings.isWidePageSplit || settings.pageLayout == PageLayout.SPLIT_PAGES,
     )
 
 /** Pages a decode found wider than tall; they stay wide after their bitmaps are released. */

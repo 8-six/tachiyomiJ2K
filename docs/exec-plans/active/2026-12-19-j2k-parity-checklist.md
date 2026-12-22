@@ -146,27 +146,20 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Leitor
 
-- [ ] **Reset-to-default snackbar after per-series mode/rotation change** (parcial: reading mode done; rotation open)
-      offering reset to default
-- [ ] **Smart fit page analysis** (parcial): SMART_FIT only fits screen; no per-page aspect analysis
-- [ ] **Landscape zoom** (parcial): Only when scale=FIT_SCREEN, wide/portrait conditions, cap 2x
-      (J2K center-inside slide)
-- [ ] **Split-pages as a page-layout value (`SPLIT_PAGES=3`)** (parcial): Tachi has 3 values;
-      `fromPreference(3)`→AUTOMATIC, no UI option, no backup mapping
+- [x] **Reset-to-default snackbar after per-series mode/rotation change** (done: J2K offers it for the reading mode only)
+- [x] **Smart fit page analysis** (done)
+- [x] **Landscape zoom** (done: same 2x cap as J2K)
+- [x] **Split-pages as a page-layout value (`SPLIT_PAGES=3`)** (done)
 - [ ] **Shift double pages (manual)** (falta): No manual shift control
 - [x] **Confirm keys suppressed while menu hidden** (falta): No DPAD_CENTER/ENTER/A/SPACE consume
       mapping
-- [ ] **Ctrl + mouse wheel zoom** (falta): No wheel-zoom handling in Tachi reader
-- [ ] **Spread long-press actions (second/first/combined)** (parcial): No combined "set cover" for a
-      spread
-- [ ] **Swipe/continue through transition into chapter** (parcial): Adjacent chapter loads only via
-      button, not swipe
-- [ ] **Always-show-transition / transition skip policy** (falta): `always_show_chapter_transition`
-      is a no-op in Tachi reader
+- [x] **Ctrl + mouse wheel zoom** (done)
+- [x] **Spread long-press actions (second/first/combined)** (n/a: J2K has no combined cover action)
+- [x] **Swipe/continue through transition into chapter** (done)
+- [x] **Always-show-transition / transition skip policy** (done)
 - [x] **Chapter list sheet inside reader** (falta): No in-reader chapter list sheet or ViewChapters
       button
-- [ ] **Chapter bookmark toggle + colour** (parcial: toggle in the reader chapter list; no colour picker): No bookmark toggle or colour UI/data path in
-      reader
+- [x] **Chapter bookmark toggle + colour** (done: long press picks the colour)
 - [ ] **Smart background colours (smart page / smart theme)** (falta): No SMART_PAGE/SMART_THEME
       modes
 - [x] **Webtoon forced black background** (parcial): Strips use the chosen background instead of
@@ -285,9 +278,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Search covers runtime preference labels/summaries** (parcial): static titles/summaries only,
       no live values
 - [ ] **Search covers Tracking and Tracker details rows** (falta): tracking rows not in index
-- [ ] **Labeled settings search field** (parcial): placeholder only, no label (tech-debt #20)
-- [ ] **Rows grouped into cards on all settings screens** (falta): grouped cards deferred (tech-debt
-      #20/#24)
+- [x] **Labeled settings search field** (done: search pill)
+- [x] **Rows grouped into cards on all settings screens** (done: D-251)
 - [ ] **App shortcuts: series opens new chapters** (parcial): next-chapter shortcut not wired
       (D-221)
 - [ ] **Mark duplicate read chapters (existing/new)** (parcial): new-chapter option absent

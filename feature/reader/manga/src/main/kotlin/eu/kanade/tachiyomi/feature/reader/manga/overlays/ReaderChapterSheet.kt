@@ -5,8 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -14,27 +12,22 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.domain.Chapter
-import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
+import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 
 private const val READ_ALPHA = 0.5f
 
-/**
- * J2K's chapter list in the reader: every chapter of the session, the open one in bold, a tap opens a chapter and the
- * bookmark button toggles its bookmark.
- */
 @Suppress("CognitiveComplexMethod", "LongMethod", "UnstableCollections") // One sheet with its row.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ReaderChapterSheet(
+private fun ReaderChapterSheet(
     chapters: List<Chapter>,
     currentPath: String,
     onPick: (String) -> Unit,
-    onBookmark: (String) -> Unit,
+    onBookmark: (path: String, color: Int?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val current = chapters.indexOfFirst { it.path == currentPath }.coerceAtLeast(0)
@@ -56,29 +49,12 @@ internal fun ReaderChapterSheet(
                             { Text(text = scanlator, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         },
                     trailingContent = {
-                        IconToggleButton(
-                            checked = chapter.isBookmarked,
-                            onCheckedChange = { onBookmark(chapter.path) },
-                        ) {
-                            Icon(
-                                painter =
-                                    painterResource(
-                                        if (chapter.isBookmarked) {
-                                            R.drawable.ic_bookmark_24dp
-                                        } else {
-                                            R.drawable.ic_bookmark_border_24dp
-                                        },
-                                    ),
-                                contentDescription =
-                                    stringResource(
-                                        if (chapter.isBookmarked) {
-                                            R.string.manga_reader_remove_bookmark
-                                        } else {
-                                            R.string.manga_reader_bookmark
-                                        },
-                                    ),
-                            )
-                        }
+                        ReaderBookmarkButton(
+                            isBookmarked = chapter.isBookmarked,
+                            color = chapter.bookmarkColor,
+                            onToggle = { onBookmark(chapter.path, null) },
+                            onPickColor = { color -> onBookmark(chapter.path, color) },
+                        )
                     },
                     colors =
                         if (isCurrent) {
@@ -99,4 +75,29 @@ internal fun ReaderChapterSheet(
             }
         }
     }
+}
+
+/** The chapter list sheet while it is open, with its picks sent as reader events. */
+@Composable
+internal fun ChapterListSlot(
+    state: MangaReaderUiState,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    if (!state.isChapterListVisible) return
+
+    ReaderChapterSheet(
+        chapters = state.chapterList,
+        currentPath = state.currentChapterPath,
+        onPick = { path -> onEvent(MangaReaderEvent.ChapterPicked(path)) },
+        onBookmark = { path, color ->
+            onEvent(
+                if (color == null) {
+                    MangaReaderEvent.ChapterBookmarkToggled(path)
+                } else {
+                    MangaReaderEvent.ChapterBookmarkColored(path, color)
+                },
+            )
+        },
+        onDismiss = { onEvent(MangaReaderEvent.ChapterListVisibilityChanged(isVisible = false)) },
+    )
 }

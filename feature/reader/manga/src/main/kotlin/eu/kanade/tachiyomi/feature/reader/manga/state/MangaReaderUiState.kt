@@ -176,6 +176,7 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
         }
 
         is MangaReaderEvent.ChapterBookmarkToggled,
+        is MangaReaderEvent.ChapterBookmarkColored,
         is MangaReaderEvent.VisiblePagesChanged,
         is MangaReaderEvent.PagePrefetchRequested,
         is MangaReaderEvent.Tapped,

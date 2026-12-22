@@ -165,7 +165,7 @@ internal fun StripZoomBox(
 
     Box(
         modifier =
-            modifier.fillMaxSize().stripZoomGestures(
+            modifier.fillMaxSize().ctrlWheelZoom(zoom) { factor, _, _ -> zoom.zoomBy(factor) }.stripZoomGestures(
                 zoom = zoom,
                 isPinchEnabled = !settings.isWebtoonPinchZoomDisabled,
                 onTap = { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) },

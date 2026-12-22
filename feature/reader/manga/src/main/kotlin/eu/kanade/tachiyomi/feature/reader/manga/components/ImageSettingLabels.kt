@@ -14,6 +14,7 @@ internal fun PageLayout.labelRes(): Int =
         PageLayout.SINGLE_PAGE -> R.string.manga_reader_layout_single
         PageLayout.DOUBLE_PAGES -> R.string.manga_reader_layout_double
         PageLayout.AUTOMATIC -> R.string.manga_reader_layout_automatic
+        PageLayout.SPLIT_PAGES -> R.string.manga_reader_layout_split
     }
 
 @StringRes

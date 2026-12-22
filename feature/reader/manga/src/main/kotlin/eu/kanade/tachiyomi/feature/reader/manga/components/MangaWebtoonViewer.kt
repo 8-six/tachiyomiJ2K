@@ -126,6 +126,7 @@ internal fun MangaWebtoonViewer(
                         .fillMaxSize()
                         .stripZoomLayer(zoom)
                         .stripLongPress(listState = listState, onLongPress = onLongPress)
+                        .nestedScroll(rememberSwipeThrough(state.shownTransition, onEvent))
                         .nestedScroll(zoomScroll)
                         .nestedScroll(hideOnScroll)
                         .testTag(MANGA_READER_STRIP_TAG),

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerAccount
@@ -40,7 +40,7 @@ internal fun TrackerAccountRow(
             else -> stringResource(R.string.tracking_logged_in_mark)
         }
 
-    ListItem(
+    TachiListItem(
         colors = tachiItemColors(),
         leadingContent = { TrackerLogo(syncId = account.syncId, size = 40.dp) },
         supportingContent = { Text(text = summary) },

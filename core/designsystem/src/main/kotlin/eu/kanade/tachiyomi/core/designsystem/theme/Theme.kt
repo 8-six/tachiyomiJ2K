@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.core.designsystem.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.LocalTonalElevationEnabled
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -21,7 +22,7 @@ fun TachiTheme(
     contrast: ThemeContrast = ThemeContrast.STANDARD,
     corners: ThemeCorners = ThemeCorners.ROUNDED,
     font: ThemeFont = ThemeFont.SYSTEM,
-    density: ThemeDensity = ThemeDensity.SPACIOUS,
+    density: ThemeDensity = ThemeDensity.COMFORTABLE,
     reduceMotion: Boolean = false,
     animationSpeed: Float = 1f,
     paletteStyle: ThemePaletteStyle = ThemePaletteStyle.ORIGINAL,
@@ -78,6 +79,7 @@ fun TachiTheme(
         LocalReduceMotion provides isEffectiveReduceMotion,
         LocalTachiSpacing provides spacing,
         LocalTonalElevationEnabled provides false,
+        LocalMinimumInteractiveComponentSize provides spacing.control,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

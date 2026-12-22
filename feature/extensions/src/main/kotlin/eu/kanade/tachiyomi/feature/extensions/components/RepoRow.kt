@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.RepoCheck
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
@@ -42,7 +42,7 @@ internal fun RepoAddRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ListItem(
+    TachiListItem(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick).testTag(REPO_ADD_TAG),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
@@ -71,7 +71,7 @@ internal fun RepoRow(
     val editLabel =
         stringResource(if (repo.kind == RepoKind.PLUGIN) R.string.repos_edit_plugin else R.string.repos_edit)
 
-    ListItem(
+    TachiListItem(
         modifier = modifier.clickable(onClickLabel = editLabel, role = Role.Button, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {

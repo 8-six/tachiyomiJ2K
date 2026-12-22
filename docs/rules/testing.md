@@ -3,7 +3,7 @@ id: testing
 type: rule
 status: active
 scope: repo
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 
 # Testing
@@ -36,6 +36,8 @@ main user journeys.
   -Proborazzi.test.verify=false -Proborazzi.test.record=true` (use the module of the screen instead
   of `:app`).
 - New screens get baselines in light, dark, font scale 1.3 and pt-BR. Look at the PNGs you record.
+- Never set `forkEvery` on a module: each fork pays a cold Robolectric start. Isolate the one class
+  that needs it.
 - Robolectric runs SDK 36 (`src/test/resources/robolectric.properties`) until it supports 37.
 - To find a failing test after a run: `grep -l "<failure" <module>/build/test-results/*/*.xml`.
 - Never report a test as run when it did not run. Say what you did not verify.

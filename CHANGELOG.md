@@ -19,6 +19,8 @@ All notable changes to Tachi are recorded here. The format follows
   buttons stay, and a view opened again is there at once. "Update library" moved into the menu.
 - Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
   with three tabs.
+- Every screen is more compact, at J2K's proportions: smaller text, lower rows, chips, buttons,
+  search fields, page titles and bottom bar. Controls still answer a touch in 48 dp.
 
 ### Added
 

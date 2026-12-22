@@ -53,8 +53,8 @@ import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 const val BOTTOM_NAV_TAG = "bottom_nav"
 
 // J2K's bottom navigation is 68 dp high.
-private val BottomBarMinHeight = 68.dp
-private val FloatingMinHeight = 64.dp
+private val BottomBarMinHeight = 60.dp
+private val FloatingMinHeight = 56.dp
 private val FloatingMargin = 16.dp
 private val FloatingShadow = 4.dp
 private val BottomBarIndicatorWidth = 64.dp

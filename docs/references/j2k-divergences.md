@@ -3124,9 +3124,10 @@ WorkManager, notifications and the notified set are wired.
 ### D-254 One top space on the main tabs, and compact search and bottom bar
 
 - **J2K**: the big title starts 52 dp under the toolbar row; the search box shows no helpers.
-- **Tachi**: the big title starts under the 56 dp toolbar row on Library, Recents and Browse alike.
-  The search card is 48 dp and the bottom bar 68 dp, as J2K. The library search shows only recent
-  searches: the field prefixes and "Jump to a category" are gone (the syntax still works).
+- **Tachi**: the big title starts 40 dp from the top on Library, Recents and Browse alike, beside
+  the 48 dp toolbar row. The search card is 48 dp and the bottom bar 60 dp. The library search shows
+  only recent searches: the field prefixes and "Jump to a category" are gone (the syntax still
+  works).
 - **Why**: the owner found the titles misaligned and the app too big.
 - **Risk**: the Library title sits 52 dp higher than in J2K.
 
@@ -3175,6 +3176,17 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner asked for the repositories beside the extension list.
 - **Evidence**: `BrowseContentTest`, `ExtensionsScreenshotTest`. Not run on a device.
 - **Risk**: none.
+
+### D-262 A compact scale under Material's own sizes
+
+- **J2K**: XML layouts with 48 to 56 dp rows and 14 to 16 sp row titles.
+- **Tachi**: the type scale, rows, chips, buttons, search field and large title are smaller than the
+  Material 3 defaults and follow the density setting. `TachiListItem` replaces Material's
+  `ListItem`, whose height is fixed. A control can be drawn under 48 dp; its touch area stays 48 dp.
+- **Why**: the owner found the Material sizes too tall and asked for J2K's proportions.
+- **Evidence**: `ButtonsAndTargetsTest`, `SearchFieldTest` and the baselines of every module. Not
+  run on a device.
+- **Risk**: touch areas of neighbouring small controls can meet; the nearer one takes the touch.
 
 ### D-275 Recents has a calendar of predicted releases
 

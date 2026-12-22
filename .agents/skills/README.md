@@ -20,6 +20,15 @@ skill checks this layout.
 | j2k-parity | compare a screen or behavior with TachiyomiJ2K and record a difference |
 | validate-docs | add, move or edit anything in `AGENTS.md`, `docs/` or `.agents/` |
 
+## Kotlin tooling skills
+
+Copied, without its `evals/` folder and with this repo's shell format, from [Kotlin/kotlin-agent-skills](https://github.com/Kotlin/kotlin-agent-skills) (Apache-2.0, see
+`references/license.md`).
+
+| Skill | Load before you |
+| --- | --- |
+| kotlin-tooling-native-build-performance | measure or speed up a build. It targets Kotlin/Native, which Tachi does not use: take its method and its Gradle caching advice, ignore `~/.konan`, XCFramework and iOS findings |
+
 ## Material 3 skills for native Android
 
 They come from an outside source: edit them only to keep them passing `validate-docs`.

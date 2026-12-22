@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.text.languageName
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -64,7 +65,7 @@ internal fun ExtensionRow(
         modifier
             .fillMaxWidth()
             .then(clickable)
-            .heightIn(min = 64.dp)
+            .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
             .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp)
 
     Row(

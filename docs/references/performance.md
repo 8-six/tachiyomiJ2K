@@ -107,6 +107,20 @@ Machine: Linux x86_64, 16 GB RAM, `--max-workers=2`, Gradle heap 2 GB. Task set:
 | ---------- | --------- | ---- | ----- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-13 | bootstrap | 51 s | 1 s   | 13 s        | Cold: daemon stopped, no build output, `--no-build-cache`, dependencies already downloaded. Incremental: one line changed in `StartViewModel.kt`. Times from Gradle's `BUILD SUCCESSFUL in`. |
 
+### Test run, 2026-12-22
+
+Measured on a 4-core, 16 GB cloud machine, with other builds running beside it.
+
+- Compiling is not the bottleneck: `compileDebugKotlin` of every module takes 13 s warm after a
+  change in `:core:ui`. The tests are: 1,956 s of test time summed over the modules.
+- `:feature:library` and `:feature:manga` ran with `forkEvery = 1`, so 74 test classes each started
+  a JVM and a cold Robolectric sandbox. In one filtered run the class took 25 s and the task 81 s.
+  Without the fork each module takes 2 min 20 s, and 114 screenshots match.
+- A larger test heap, C1 only and the serial collector change nothing (24.7 s to 25.5 s for
+  `LibraryContentTest`), so the defaults stay.
+- A test worker with native graphics uses about 1.3 GB. Two Gradle builds with tests side by side
+  run out of 16 GB: run one, or use one machine per build.
+
 ## APK size
 
 Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkReleaseApkSize`.

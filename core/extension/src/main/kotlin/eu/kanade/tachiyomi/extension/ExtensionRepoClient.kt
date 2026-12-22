@@ -96,7 +96,8 @@ class ExtensionRepoClient(
     }
 
     private suspend fun resolveBase(baseUrl: String): ResolvedRepo {
-        val pointer = attempt { fetch("$baseUrl/$REPO_JSON", fallbackMetadata = null, hops = 0) }
+        val repoJsonUrl = "$baseUrl/$REPO_JSON"
+        val pointer = attempt { fetch(repoJsonUrl, fallbackMetadata = null, hops = 0) }
 
         return pointer.getOrNull()
             ?: fetchStore(baseUrl, checkNotNull(pointer.exceptionOrNull()))
@@ -139,8 +140,8 @@ class ExtensionRepoClient(
         hops: Int,
     ): ResolvedRepo {
         val baseUrl = url.removeSuffix(ExtensionIndexParser.LEGACY_INDEX_FILENAME)
-        val repoJson =
-            attempt { parser.parseRepoJson(download("$baseUrl/$REPO_JSON"), "$baseUrl/$REPO_JSON") }.getOrNull()
+        val repoJsonUrl = "$baseUrl/$REPO_JSON"
+        val repoJson = attempt { parser.parseRepoJson(download(repoJsonUrl), repoJsonUrl) }.getOrNull()
         val target = repoJson?.indexUrl
 
         return if (target != null) {

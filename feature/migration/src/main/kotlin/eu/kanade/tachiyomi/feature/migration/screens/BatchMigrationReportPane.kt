@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationOutcomeKind
 import eu.kanade.tachiyomi.feature.migration.state.BatchMigrationReportRow
@@ -114,7 +114,7 @@ private fun ReportRow(row: BatchMigrationReportRow) {
             Color.Unspecified
         }
 
-    ListItem(supportingContent = { Text(text = text, color = color) }) {
+    TachiListItem(supportingContent = { Text(text = text, color = color) }) {
         Text(row.title)
     }
 }

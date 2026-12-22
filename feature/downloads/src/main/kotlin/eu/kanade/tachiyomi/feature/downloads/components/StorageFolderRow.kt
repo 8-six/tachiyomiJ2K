@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadFolderSize
 
@@ -30,7 +31,7 @@ internal fun StorageFolderRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
                 .toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onToggle() })
                 .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

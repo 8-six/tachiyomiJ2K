@@ -3127,11 +3127,12 @@ WorkManager, notifications and the notified set are wired.
   searches: the field prefixes and "Jump to a category" are gone (the syntax still works).
 - **Why**: the owner found the titles misaligned and the app too big.
 - **Risk**: the Library title sits 52 dp higher than in J2K.
+
 ### D-253 Chapter options sit in the selection bar
 
 - **J2K**: a chapter row has a download button; its other actions come from swipes and selection.
-- **Tachi**: the same, and one picked chapter adds a menu to the selection bar with the entries a row
-  menu had (mark previous, bookmark colour, hide, share, open in browser).
+- **Tachi**: the same, and one picked chapter adds a menu to the selection bar with the entries a
+  row menu had (mark previous, bookmark colour, hide, share, open in browser).
 - **Why**: the rows match J2K and no action is lost.
 - **Risk**: the menu takes a long press to reach.
 

@@ -19,8 +19,8 @@ editor did not use them: it only took a picture from the device.
 
 ## Decision
 
-- Opening the editor asks the work's trackers, and the anonymous ones when the settings allow it, for
-  details and every cover (`TrackMetadataSync.lookup`). Nothing is saved until Save.
+- Opening the editor asks the work's trackers, and the anonymous ones when the settings allow it,
+  for details and every cover (`TrackMetadataSync.lookup`). Nothing is saved until Save.
 - MangaBaka (`api.mangabaka.org`) returns every volume, season and other cover, filtered by the
   safe-only cover setting.
 - `:feature:manga` declares `EntryMetadata`; `:app` implements it over `:core:track`.

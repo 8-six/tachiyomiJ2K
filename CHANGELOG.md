@@ -971,8 +971,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
-- Screens move as in J2K: a shared axis on open and back, a fade through between tabs, and an animated
-  back gesture. The cover no longer flies over the chapter list.
+- Screens move as in J2K: a shared axis on open and back, a fade through between tabs, and an
+  animated back gesture. The cover no longer flies over the chapter list.
 - Bottom navigation: J2K's animated icons, the press shows on the pill only, and the bar slides away
   and back.
 - Library, Recents and Browse titles line up; chips, buttons, the search card and the bottom bar are

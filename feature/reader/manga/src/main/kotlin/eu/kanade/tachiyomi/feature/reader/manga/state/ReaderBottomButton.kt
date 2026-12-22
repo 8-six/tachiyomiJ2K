@@ -1,9 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.state
 
-/**
- * The bottom bar shortcuts of `reader_bottom_buttons` this reader has, in J2K's order. J2K's shift double pages
- * button ("sdp") has no counterpart here yet; its stored value is kept and ignored.
- */
+/** The bottom bar shortcuts of `reader_bottom_buttons`, in J2K's order. */
 enum class ReaderBottomButton(
     val prefValue: String,
 ) {
@@ -14,12 +11,13 @@ enum class ReaderBottomButton(
     CROP_BORDERS_PAGED(prefValue = "cbp"),
     CROP_BORDERS_WEBTOON(prefValue = "cbw"),
     PAGE_LAYOUT(prefValue = "pl"),
+    SHIFT_DOUBLE_PAGE(prefValue = "sdp"),
     ;
 
     /** J2K shows the paged buttons only in a paged mode and the long strip crop button only in a strip. */
     fun isShownIn(mode: ReadingMode): Boolean =
         when (this) {
-            CROP_BORDERS_PAGED, PAGE_LAYOUT -> mode.isPaged
+            CROP_BORDERS_PAGED, PAGE_LAYOUT, SHIFT_DOUBLE_PAGE -> mode.isPaged
             CROP_BORDERS_WEBTOON -> !mode.isPaged
             VIEW_CHAPTERS, WEBVIEW, READING_MODE, ROTATION -> true
         }

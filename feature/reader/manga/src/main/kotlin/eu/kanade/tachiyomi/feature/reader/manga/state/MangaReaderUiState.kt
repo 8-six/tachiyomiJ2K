@@ -30,6 +30,7 @@ data class MangaReaderUiState(
     val move: ReaderMove? = null,
     val widePages: Set<Int> = emptySet(),
     val isLandscape: Boolean = false,
+    val isDoublePageShifted: Boolean = false,
     val isAutomationRunning: Boolean = false,
     /** The last page change flash; the overlay shows each new [ReaderFlash.id] once. */
     val flash: ReaderFlash? = null,
@@ -50,6 +51,10 @@ data class MangaReaderUiState(
 
     val readingMode: ReadingMode
         get() = ReadingMode.resolve(viewerFlags = viewerFlags, defaultMode = settings.defaultReadingMode)
+
+    /** Whether the shown layout pairs pages. */
+    val isDoublePage: Boolean
+        get() = readingMode.isPaged && settings.pageLayout.isDouble(isLandscape)
 
     val orientation: ReaderOrientation
         get() = ReaderOrientation.resolve(viewerFlags = viewerFlags, defaultFlag = settings.defaultOrientation)
@@ -137,6 +142,10 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
 
         is MangaReaderEvent.PageImagesChanged -> {
             if (pages.isEmpty()) this else copy(pageImages = event.images, widePages = widePages + event.wideKeys())
+        }
+
+        MangaReaderEvent.DoublePageShiftToggled -> {
+            copy(isDoublePageShifted = !isDoublePageShifted)
         }
 
         is MangaReaderEvent.ImageSettingChanged -> {

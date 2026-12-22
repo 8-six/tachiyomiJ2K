@@ -14,19 +14,21 @@ enum class SettingsReaderSet(
     val default: Set<String>,
     @StringRes val labels: List<Int>,
 ) {
-    // J2K's ReaderBottomButton values this reader has: WebView, reading mode, rotation, both crops and page layout.
+    // J2K's ReaderBottomButton values.
     BOTTOM_BUTTONS(
         item = SettingsReaderItems.bottomButtons,
-        offered = listOf("wb", "rm", "rot", "cbp", "cbw", "pl"),
+        offered = listOf("vc", "wb", "rm", "rot", "cbp", "cbw", "pl", "sdp"),
         default = setOf("vc", "wb", "pl", "cbw"),
         labels =
             listOf(
+                R.string.view_chapters,
                 R.string.open_in_webview,
                 R.string.reading_mode,
                 R.string.rotation,
                 R.string.crop_borders_paged,
                 R.string.crop_borders_webtoon,
                 R.string.page_layout,
+                R.string.shift_double_pages,
             ),
     ),
 

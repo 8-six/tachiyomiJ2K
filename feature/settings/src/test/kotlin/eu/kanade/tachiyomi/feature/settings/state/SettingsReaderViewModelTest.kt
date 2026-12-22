@@ -182,13 +182,16 @@ class SettingsReaderViewModelTest {
     fun `the button row keeps the stored buttons it does not offer`() {
         val viewModel = viewModel()
         val set = SettingsReaderSet.BOTTOM_BUTTONS
+
+        // A value this build does not know, as a newer backup could bring.
+        preferences.readerBottomButtons().set(setOf("xx", "wb"))
         val values = set.merge(stored = preferences.readerBottomButtons().get(), picked = setOf("rot", "cbp"))
 
         viewModel.onEvent(SettingsEvent.ReaderSetChanged(set, values))
 
-        assertEquals(setOf("vc", "rot", "cbp"), preferences.readerBottomButtons().get())
+        assertEquals(setOf("xx", "rot", "cbp"), preferences.readerBottomButtons().get())
         assertEquals(
-            setOf("vc", "rot", "cbp"),
+            setOf("xx", "rot", "cbp"),
             viewModel.state.value.reader
                 .values(set),
         )

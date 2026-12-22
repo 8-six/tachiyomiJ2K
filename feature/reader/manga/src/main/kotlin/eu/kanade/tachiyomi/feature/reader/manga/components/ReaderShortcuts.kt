@@ -50,7 +50,9 @@ internal fun ShortcutRow(
 ) {
     val buttons =
         state.settings.bottomButtons.filter { button ->
-            button.isShownIn(state.readingMode) && (button != ReaderBottomButton.WEBVIEW || onOpenInWebView != null)
+            button.isShownIn(state.readingMode) &&
+                (button != ReaderBottomButton.WEBVIEW || onOpenInWebView != null) &&
+                (button != ReaderBottomButton.SHIFT_DOUBLE_PAGE || state.isDoublePage)
         }
 
     Surface(
@@ -120,6 +122,16 @@ private fun Shortcut(
 
         ReaderBottomButton.CROP_BORDERS_PAGED, ReaderBottomButton.CROP_BORDERS_WEBTOON -> {
             CropShortcut(state = state, onEvent = onEvent, modifier = modifier)
+        }
+
+        ReaderBottomButton.SHIFT_DOUBLE_PAGE -> {
+            Box(modifier = modifier, contentAlignment = Alignment.Center) {
+                ShortcutButton(
+                    painter = painterResource(R.drawable.ic_page_next_outline_24dp),
+                    description = stringResource(R.string.manga_reader_shift_page),
+                    onClick = { onEvent(MangaReaderEvent.DoublePageShiftToggled) },
+                )
+            }
         }
 
         ReaderBottomButton.PAGE_LAYOUT -> {

@@ -13,7 +13,7 @@ private const val DEFAULT_AUTO_FLIP_SECONDS = 5
 private const val DEFAULT_FLASH_MILLIS = 100
 private const val DEFAULT_VERTICAL_SEEKBAR_HEIGHT_PERCENT = 65
 
-// J2K's defaults: the chapter list button ("vc") has no counterpart here.
+// J2K's default buttons.
 private val DEFAULT_BOTTOM_BUTTONS =
     listOf(
         ReaderBottomButton.VIEW_CHAPTERS,

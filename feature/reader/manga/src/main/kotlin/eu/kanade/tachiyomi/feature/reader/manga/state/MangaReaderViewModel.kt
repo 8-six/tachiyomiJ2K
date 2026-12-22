@@ -153,7 +153,9 @@ class MangaReaderViewModel(
                 viewModelScope.launch(services.ioDispatcher) { services.preferences.save(event.change) }
             }
 
-            is MangaReaderEvent.LandscapeChanged -> {
+            MangaReaderEvent.DoublePageShiftToggled,
+            is MangaReaderEvent.LandscapeChanged,
+            -> {
                 decodeShownPages()
             }
 

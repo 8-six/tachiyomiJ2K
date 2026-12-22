@@ -609,4 +609,6 @@
         <item quantity="one">Cleanup done. Removed %d folder</item>
         <item quantity="other">Cleanup done. Removed %d folders</item>
     </plurals>
+    <string name="view_chapters">View chapters</string>
+    <string name="shift_double_pages">Shift double pages</string>
 </resources>

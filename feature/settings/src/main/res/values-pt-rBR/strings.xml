@@ -609,4 +609,6 @@
         <item quantity="many">Limpeza realizada. %d pastas removidas</item>
         <item quantity="other">Limpeza realizada. %d pastas removidas</item>
     </plurals>
+    <string name="view_chapters">Ver capítulos</string>
+    <string name="shift_double_pages">Deslocar páginas duplas</string>
 </resources>

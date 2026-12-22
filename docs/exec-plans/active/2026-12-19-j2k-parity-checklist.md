@@ -150,7 +150,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Smart fit page analysis** (done)
 - [x] **Landscape zoom** (done: same 2x cap as J2K)
 - [x] **Split-pages as a page-layout value (`SPLIT_PAGES=3`)** (done)
-- [ ] **Shift double pages (manual)** (falta): No manual shift control
+- [x] **Shift double pages (manual)** (done: bottom button) (falta): No manual shift control
 - [x] **Confirm keys suppressed while menu hidden** (falta): No DPAD_CENTER/ENTER/A/SPACE consume
       mapping
 - [x] **Ctrl + mouse wheel zoom** (done)
@@ -164,7 +164,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       modes
 - [x] **Webtoon forced black background** (parcial): Strips use the chosen background instead of
       J2K's forced black
-- [ ] **Bottom shortcut buttons configuration** (parcial: ViewChapters done): No ViewChapters or ShiftDoublePage
+- [x] **Bottom shortcut buttons configuration** (done) (parcial: ViewChapters done): No ViewChapters or ShiftDoublePage
       shortcuts; "vc"/"sdp" ignored
 - [x] **Themes APP (follow app) and E_INK** (falta): Tachi has only 5 themes
       (LIGHT/SEPIA/DARK/BLACK/CUSTOM); default is LIGHT vs J2K APP

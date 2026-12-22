@@ -152,6 +152,9 @@ sealed interface MangaReaderEvent {
         val color: Int,
     ) : MangaReaderEvent
 
+    /** J2K's shift one page over in a double page layout. */
+    data object DoublePageShiftToggled : MangaReaderEvent
+
     data object PreviousChapterRequested : MangaReaderEvent
 
     data object NextChapterRequested : MangaReaderEvent

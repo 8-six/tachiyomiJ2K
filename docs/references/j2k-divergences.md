@@ -3116,8 +3116,8 @@ WorkManager, notifications and the notified set are wired.
   `Animator`.
 - **Tachi**: the same times (90 ms out, 210 ms in, 30 dp) with alpha, translation and scale on one
   layer per page. The back gesture shrinks and rounds the page on top over the one under it. The
-  Recents modes are one page that cross-fades its list (D-276). No cover grows from the grid
-  into the details: that container transform drew the cover over the chapter list on the way back.
+  Recents modes are one page that cross-fades its list (D-276). No cover grows from the grid into
+  the details: that container transform drew the cover over the chapter list on the way back.
 - **Why**: transitions were off for jank on a Moto G53 (full-screen offscreen layers).
 - **Risk**: not measured on that phone again; `ModulateAlpha` can show overlap inside a fading page.
 
@@ -3197,8 +3197,8 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner asked for it.
 - **Evidence**: `ReleasePredictorTest`, `RecentsRepositoryTest`, `UpcomingViewModelTest`,
   `UpcomingContentTest`. Not run on a device.
-- **Risk**: a prediction can be wrong; every row says "Estimated". A source that sends the fetch time
-  as the upload date gives a rhythm of library updates, not of releases.
+- **Risk**: a prediction can be wrong; every row says "Estimated". A source that sends the fetch
+  time as the upload date gives a rhythm of library updates, not of releases.
 
 ### D-276 The Recents modes share one page and cross-fade their lists
 

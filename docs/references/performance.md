@@ -15,8 +15,8 @@ See AGENTS.md, section Performance, for the layers and the regression procedure.
 
 2026-12-22, `work/calendar`, cloud VM with 4 cores and 16 GB, JDK 21, SQLite over JDBC on a 182 MB
 file. The library had 5,000 works of 200 chapters, 4,000 of them ongoing, with 230,468 chapter dates
-in the last 400 days. Five runs of `RecentsRepository.releaseHistoriesStream` and the predictor, from
-a temporary test that was not committed. No phone was measured; expect it to be slower.
+in the last 400 days. Five runs of `RecentsRepository.releaseHistoriesStream` and the predictor,
+from a temporary test that was not committed. No phone was measured; expect it to be slower.
 
 | Step                                 |    Min | Median |    Max |
 | ------------------------------------ | -----: | -----: | -----: |

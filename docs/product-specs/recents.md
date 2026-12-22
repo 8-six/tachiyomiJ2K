@@ -27,15 +27,14 @@ Referência: `feat/novel-support:ui/recents/*`, `master:ui/manga/chapter/*`,
 - **Histórico:** lista cronológica de capítulos lidos, com agrupamento por data, filtro de tipo e
   swipe para remover; estado vazio; toque reabre o capítulo.
 - **Atualizações:** agrupadas por data de atualização, mostrando capítulos novos por obra e
-  contagem; estado "sem atualizações"; toque abre
-  detalhes/capítulo novo. O worker de atualização grava os dados usados por esta tela e dispara
-  notificação opcional (§6.1).
+  contagem; estado "sem atualizações"; toque abre detalhes/capítulo novo. O worker de atualização
+  grava os dados usados por esta tela e dispara notificação opcional (§6.1).
 - **Barra de modos:** os chips Agrupado, Todos, Histórico, Atualizações e Próximos mudam só a lista.
   Título, busca, botões, linhas de chips e recolhimento do título são da página e não mudam. A lista
-  anterior fica até a nova carregar, por no máximo 400 ms, e as duas se cruzam num fade; depois disso
-  aparece o carregamento. Um modo já aberto volta na hora, com a rolagem em que estava.
-- **Botões da página:** fila de downloads, opções de exibição e o menu "...", iguais em todos os modos.
-  Atualizar a biblioteca é puxar a lista para baixo ou o primeiro item do menu.
+  anterior fica até a nova carregar, por no máximo 400 ms, e as duas se cruzam num fade; depois
+  disso aparece o carregamento. Um modo já aberto volta na hora, com a rolagem em que estava.
+- **Botões da página:** fila de downloads, opções de exibição e o menu "...", iguais em todos os
+  modos. Atualizar a biblioteca é puxar a lista para baixo ou o primeiro item do menu.
 
 ### Próximos: calendário de lançamentos previstos
 
@@ -62,8 +61,8 @@ uma obra e devolve as próximas datas, ou nada.
    status. O status editado pelo usuário vale mais que o da fonte. Completas, licenciadas,
    encerradas, canceladas e em hiato ficam de fora.
 2. **Dias de lançamento:** o dia local da data de envio de cada capítulo dos últimos 400 dias.
-   Vários capítulos no mesmo dia contam uma vez. Datas zeradas, negativas ou futuras são ignoradas. O
-   mesmo número publicado por outro grupo em até 60 dias não conta como lançamento novo.
+   Vários capítulos no mesmo dia contam uma vez. Datas zeradas, negativas ou futuras são ignoradas.
+   O mesmo número publicado por outro grupo em até 60 dias não conta como lançamento novo.
 3. **Sem data de envio:** quando faltam datas de envio, vale a data em que uma atualização da
    biblioteca achou o capítulo, só para capítulos achados depois de a obra entrar na biblioteca. A
    previsão fica sempre como irregular.
@@ -78,8 +77,8 @@ uma obra e devolve as próximas datas, ou nada.
 9. **Repetição:** obra regular com intervalo de cinco dias ou mais repete até o fim do último mês do
    calendário. As irregulares e as mais frequentes mostram só a próxima data.
 10. **Número:** o inteiro seguinte ao maior número do último dia de lançamento, somando nas
-    repetições a mediana de capítulos por lançamento. Fica de fora quando o último dia não tem número
-    ou não passa do anterior.
+    repetições a mediana de capítulos por lançamento. Fica de fora quando o último dia não tem
+    número ou não passa do anterior.
 
 ## Edge cases
 

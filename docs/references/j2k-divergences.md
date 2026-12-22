@@ -3099,6 +3099,13 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: the owner gave an M3 Expressive settings reference on 2026-12-22.
 - **Risk**: a choice can be inline in one language and a dialog in another, when a label is longer.
 
+### D-252: Smart reader background is one colour per page
+
+- **J2K**: smart page and smart theme can draw a gradient from the page's colour into white.
+- **Tachi**: the page gets one colour, from its corners and margins, or the plain background.
+- **Why**: the gradient heuristic is long and only changes the margins of some scans.
+- **Risk**: a scan with one dark end shows a solid margin where J2K fades.
+
 ## Checked and kept equal
 
 - DNS-over-HTTPS provider numbers 1 to 8 stay the J2K integers, because they are persisted

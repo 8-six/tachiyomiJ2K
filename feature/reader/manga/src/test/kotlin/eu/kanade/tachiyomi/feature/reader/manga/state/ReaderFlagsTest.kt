@@ -30,7 +30,7 @@ class ReaderFlagsTest {
     fun `settings read J2K's defaults`() {
         val settings = MangaReaderSettings.read(testPreferences())
 
-        assertEquals(MangaReaderSettings(), settings)
+        assertEquals(MangaReaderSettings(background = ReaderBackground.SMART_PAGE), settings)
         // J2K's chapter list button has no shortcut here, so its default leaves WebView, the strip crop and layout.
         assertEquals(
             listOf(

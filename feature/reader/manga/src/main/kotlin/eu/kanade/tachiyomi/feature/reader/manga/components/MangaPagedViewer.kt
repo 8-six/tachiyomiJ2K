@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.reader.manga.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -118,7 +119,10 @@ private fun PagerItem(
     onEvent: (MangaReaderEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = modifier.fillMaxSize().background(rememberSmartBackground(state = state, item = item)),
+        contentAlignment = Alignment.Center,
+    ) {
         when (item) {
             0 -> {
                 state.previousTransition?.let { transition ->

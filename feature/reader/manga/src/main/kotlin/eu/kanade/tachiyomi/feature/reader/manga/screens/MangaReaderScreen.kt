@@ -461,7 +461,8 @@ private fun ReaderBackground.color(): Color =
         ReaderBackground.WHITE -> Color.White
         ReaderBackground.BLACK -> Color.Black
         ReaderBackground.GRAY -> Color.DarkGray
-        ReaderBackground.THEME -> MaterialTheme.colorScheme.background
+        ReaderBackground.THEME, ReaderBackground.SMART_THEME -> MaterialTheme.colorScheme.background
+        ReaderBackground.SMART_PAGE -> Color.White
     }
 
 @Composable
@@ -470,7 +471,8 @@ private fun ReaderBackground.contentColor(): Color =
     when (this) {
         ReaderBackground.WHITE -> Color.Black
         ReaderBackground.BLACK, ReaderBackground.GRAY -> Color.White
-        ReaderBackground.THEME -> MaterialTheme.colorScheme.onBackground
+        ReaderBackground.THEME, ReaderBackground.SMART_THEME -> MaterialTheme.colorScheme.onBackground
+        ReaderBackground.SMART_PAGE -> Color.Black
     }
 
 @Preview

@@ -160,7 +160,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Chapter list sheet inside reader** (falta): No in-reader chapter list sheet or ViewChapters
       button
 - [x] **Chapter bookmark toggle + colour** (done: long press picks the colour)
-- [ ] **Smart background colours (smart page / smart theme)** (falta): No SMART_PAGE/SMART_THEME
+- [x] **Smart background colours (smart page / smart theme)** (done: solid colour per page; no gradient between two edge colours) (falta): No SMART_PAGE/SMART_THEME
       modes
 - [x] **Webtoon forced black background** (parcial): Strips use the chosen background instead of
       J2K's forced black

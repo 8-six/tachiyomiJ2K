@@ -26,7 +26,10 @@ internal fun MigrationFlagChips(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionTitle(stringResource(R.string.migration_flags_heading))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             for (flag in MigrationFlag.entries) {
                 TachiFilterChip(
                     label = stringResource(flag.labelRes()),
@@ -52,7 +55,10 @@ internal fun MigrationSourceChips(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             for (source in options.orderedSources) {
                 TachiFilterChip(
                     label = source.label(),

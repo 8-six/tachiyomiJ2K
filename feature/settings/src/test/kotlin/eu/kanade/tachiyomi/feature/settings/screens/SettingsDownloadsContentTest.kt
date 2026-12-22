@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.settings.R
@@ -112,9 +113,7 @@ class SettingsDownloadsContentTest {
         }
 
         composeRule.onNodeWithText(string(R.string.auto_update_extensions)).assertDoesNotExist()
-        composeRule.onNodeWithText(string(R.string.pinned_only)).assertDoesNotExist()
-        composeRule.onNodeWithText(string(R.string.sources_to_search)).performClick()
-        composeRule.onNodeWithText(string(R.string.pinned_only)).performClick()
+        composeRule.onNodeWithText(string(R.string.pinned_only)).performScrollTo().performClick()
 
         assertEquals(
             listOf<SettingsEvent>(SettingsEvent.BrowseToggleChanged(SettingsBrowseToggle.ONLY_SEARCH_PINNED, true)),

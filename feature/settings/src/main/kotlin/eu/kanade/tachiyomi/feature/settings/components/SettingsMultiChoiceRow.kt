@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import android.R as AndroidR
 
@@ -47,6 +48,7 @@ internal fun SettingsMultiChoiceRow(
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         ListItem(
+            colors = tachiItemColors(),
             supportingContent = {
                 Text(
                     text = choice.label(choice.selectedIndices),

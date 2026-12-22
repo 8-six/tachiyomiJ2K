@@ -9,65 +9,76 @@ All notable changes to Tachi are recorded here. The format follows
 
 - The chapter list has a draggable scroll bar with a bubble naming the top chapter, volume, season
   or missing range, and gap dividers say how many chapters are missing as in J2K.
-- The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K does with its missing chapter warnings setting.
+- The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K
+  does with its missing chapter warnings setting.
 - The chapter list scrolls clear of the floating read button.
-- Chapter rows show the upload date beside the scanlator and a download button at the end, as J2K does.
-- While the library search has the focus, chips type `author:`, `artist:`, `tag:`, `source:`, `type:`, `lang:`, `-` and `||` into it, as J2K's advanced search.
-- Recents shows J2K's Grouped, All, History and Updates row above the feed, so the view is one tap away in portrait.
-- The expanded filter drawer lists the trackers you are logged in to and filters the library by one of them, as J2K does.
-- The entry header buttons shrink their label so a Portuguese word no longer breaks across two lines.
-- With one category shown, a search keeps the picked category by name, and the search-all option reacts at once to a
-  change made elsewhere.
+- Chapter rows show the upload date beside the scanlator and a download button at the end, as J2K
+  does.
+- While the library search has the focus, chips type `author:`, `artist:`, `tag:`, `source:`,
+  `type:`, `lang:`, `-` and `||` into it, as J2K's advanced search.
+- Recents shows J2K's Grouped, All, History and Updates row above the feed, so the view is one tap
+  away in portrait.
+- The expanded filter drawer lists the trackers you are logged in to and filters the library by one
+  of them, as J2K does.
+- The entry header buttons shrink their label so a Portuguese word no longer breaks across two
+  lines.
+- With one category shown, a search keeps the picked category by name, and the search-all option
+  reacts at once to a change made elsewhere.
 - The expanded filter drawer has the J2K series type filter (manga, manhwa, manhua, comic, webtoon).
-- The narrow side rail sizes its labels in dp, so a large font scale shrinks them to fit instead of clipping them.
-- Search all categories: with one category shown, a search can look in every category, as in J2K. Pulling down to update is off
-  while a search is typed.
-- A closed drawer drops its display options, the drawer resize follows reduced motion, and the handle has a button
-  role and a label.
-- An unset filter chip is outlined and empty, so only a picked one reads as selected; the display options no longer
-  re-measure the grid while they grow.
-- The open display options no longer close the drawer when they scroll, and a hidden drawer takes no keyboard focus.
-- The side navigation stays narrow below 1200 dp of width, so a phone in landscape keeps its room for the content.
-- Opening an entry from the library grows its cover into the cover of the detail page, as a Material container
-  transform. It is skipped when reduced motion is on.
-- The sort and group sheets keep their last rows above the navigation bar, the filter button steps the drawer from
-  the chips to the options, and the large title folds while entries are selected.
-- The display options open inside the filter drawer as its next stage, the drawer stays composed so its first open
-  does not stall, and every switch row keeps one background whether it is on or off.
-- The library grid, list rows and section headers follow the density setting. The drawer, the layout swap and the
-  selection count stop moving when reduced motion is on, and screen readers get the start reading, refresh and edit
-  category actions by name.
-- The library search offers a row that searches all sources while a query is typed, and an empty search lists the
-  categories to jump to.
-- The library filter drawer keeps the list and the category selector clear of it, steps back to its chips on Back,
-  opens the display options from the filter button when expanded, and hides after a long scroll, as in J2K.
-- The density setting defaults to Comfortable, its roomiest step is named Material, and the Library sort, group and
-  display sheets pack their rows by it.
-- Library category headers swipe right to refresh and left to edit categories. The selection count rolls, icon buttons
-  show a tooltip on long press, the snackbar rides above the filter drawer, and the selector lists item counts. The big title folds in any short window.
-- The library search card centers its content and swaps its icon and hint with a short fade. A cover shows a
-  start reading button that opens the entry for now, with a switch to hide it, and "Always show current
-  category" is a switch that is off by default. The selection, the pull to refresh and the drawer scrim move
-  with the Material motion specs.
-- The library can keep one layout per category, shows one category at a time when "Show all categories"
-  is off, and places the category selector by `hopper_gravity`. The selector's arrows follow what the list
-  can still scroll, with a long press to the start or the end. The search folds the big title while it is
-  active, and the overflow menu has groups, a summary for incognito and an icon on the backup import.
-- The library hides the category refresh button by default, with a switch in the display options. The
-  filter drawer moves with J2K's sheet timings.
+- The narrow side rail sizes its labels in dp, so a large font scale shrinks them to fit instead of
+  clipping them.
+- Search all categories: with one category shown, a search can look in every category, as in J2K.
+  Pulling down to update is off while a search is typed.
+- A closed drawer drops its display options, the drawer resize follows reduced motion, and the
+  handle has a button role and a label.
+- An unset filter chip is outlined and empty, so only a picked one reads as selected; the display
+  options no longer re-measure the grid while they grow.
+- The open display options no longer close the drawer when they scroll, and a hidden drawer takes no
+  keyboard focus.
+- The side navigation stays narrow below 1200 dp of width, so a phone in landscape keeps its room
+  for the content.
+- Opening an entry from the library grows its cover into the cover of the detail page, as a Material
+  container transform. It is skipped when reduced motion is on.
+- The sort and group sheets keep their last rows above the navigation bar, the filter button steps
+  the drawer from the chips to the options, and the large title folds while entries are selected.
+- The display options open inside the filter drawer as its next stage, the drawer stays composed so
+  its first open does not stall, and every switch row keeps one background whether it is on or off.
+- The library grid, list rows and section headers follow the density setting. The drawer, the layout
+  swap and the selection count stop moving when reduced motion is on, and screen readers get the
+  start reading, refresh and edit category actions by name.
+- The library search offers a row that searches all sources while a query is typed, and an empty
+  search lists the categories to jump to.
+- The library filter drawer keeps the list and the category selector clear of it, steps back to its
+  chips on Back, opens the display options from the filter button when expanded, and hides after a
+  long scroll, as in J2K.
+- The density setting defaults to Comfortable, its roomiest step is named Material, and the Library
+  sort, group and display sheets pack their rows by it.
+- Library category headers swipe right to refresh and left to edit categories. The selection count
+  rolls, icon buttons show a tooltip on long press, the snackbar rides above the filter drawer, and
+  the selector lists item counts. The big title folds in any short window.
+- The library search card centers its content and swaps its icon and hint with a short fade. A cover
+  shows a start reading button that opens the entry for now, with a switch to hide it, and "Always
+  show current category" is a switch that is off by default. The selection, the pull to refresh and
+  the drawer scrim move with the Material motion specs.
+- The library can keep one layout per category, shows one category at a time when "Show all
+  categories" is off, and places the category selector by `hopper_gravity`. The selector's arrows
+  follow what the list can still scroll, with a long press to the start or the end. The search folds
+  the big title while it is active, and the overflow menu has groups, a summary for incognito and an
+  icon on the backup import.
+- The library hides the category refresh button by default, with a switch in the display options.
+  The filter drawer moves with J2K's sheet timings.
 - The library's section refresh button turns while its update runs, the sort arrow turns between
   directions and the selection circle scales. The cover badge draws J2K's flag pictures with the
   slanted divider, the section header has no fill, and the search card, selection bar, filter drawer
   and sheets share a 640 dp width.
 - The display options are one sheet with Display, Badges and Categories in turn. The layout is
   picked from small previews of the list and the grids, and the section headers are rounded cards.
-- The cover badge shows the flag of the language, and the cover's top-left corner no longer cuts
-  it. Switching between list and grid fades through, and the drawer and items move with Material
-  motion.
+- The cover badge shows the flag of the language, and the cover's top-left corner no longer cuts it.
+  Switching between list and grid fades through, and the drawer and items move with Material motion.
 - Library display options use Material 3 Expressive: connected buttons for layout, badge mode and
-  tabs, and grouped list items for the switches. Categories adds Hide category selector (Never, While
-  scrolling, Always) and the long press action of the selector: search, fold all, display options,
-  group by or a random series.
+  tabs, and grouped list items for the switches. Categories adds Hide category selector (Never,
+  While scrolling, Always) and the long press action of the selector: search, fold all, display
+  options, group by or a random series.
 - The library has the J2K filter drawer above the navigation bar: it peeks as one row of filter
   chips and expands to group by, fold all and display options. Tapping the current page's navigation
   icon steps it, and the toolbar filter button opens it.
@@ -932,7 +943,11 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Changed
 
-- Screens cross-fade instead of sliding, so opening an entry and going back keeps the frame time near 16 ms.
+- Settings, Tracking, More and About follow Material 3 Expressive: rows sit on grouped cards under a
+  large title, Settings has a labeled search pill, choices of two or three short options are a
+  connected button group on the card, notes carry an info icon and switches show a check while on.
+- Screens cross-fade instead of sliding, so opening an entry and going back keeps the frame time
+  near 16 ms.
 - The library cover badge is a small pill on the cover corner, with 4 dp corners, slanted dividers
   and a thin outline, as in J2K.
 - The library filter and overflow buttons sit on the toolbar row above the big title, as in J2K, and
@@ -976,31 +991,49 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Fixed
 
-- Opening a work shows the cover, title and actions first and the description a frame later, which cuts the slowest frame on a mid-range phone from about 38 to 28 ms.
-- The landscape zoom setting is back: a wide page in a portrait reader starts zoomed to the screen's height, as in J2K.
-- The local source is named in the app's language everywhere, and the work's action and theme labels no longer break inside a word.
-- On a phone on its side the read button waits until the list scrolls instead of covering the header actions, and the side rail gives the three recents views their own icons.
-- Settings no longer show the reader switches for chapter transitions and landscape zoom, or the duplicate choice for fetching new chapters, until they act.
-- The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside the filter drawer.
-- Opening a work shows its screen sooner: the header, a few chapter rows and then the rest appear over three frames, and the cover backdrop no longer blurs the full image.
+- The details page has a back button in its toolbar.
+- Local series no longer offer to download chapters, and their reader no longer offers WebView.
+- A cover that cannot load shows a neutral book placeholder instead of a red warning.
+- The clear button of global search no longer covers the query, and migration option chips no longer
+  touch.
+- Opening a work shows the cover, title and actions first and the description a frame later, which
+  cuts the slowest frame on a mid-range phone from about 38 to 28 ms.
+- The landscape zoom setting is back: a wide page in a portrait reader starts zoomed to the screen's
+  height, as in J2K.
+- The local source is named in the app's language everywhere, and the work's action and theme labels
+  no longer break inside a word.
+- On a phone on its side the read button waits until the list scrolls instead of covering the header
+  actions, and the side rail gives the three recents views their own icons.
+- Settings no longer show the reader switches for chapter transitions and landscape zoom, or the
+  duplicate choice for fetching new chapters, until they act.
+- The library's display options open as a bottom sheet, like Sort by and Group by, instead of inside
+  the filter drawer.
+- Opening a work shows its screen sooner: the header, a few chapter rows and then the rest appear
+  over three frames, and the cover backdrop no longer blurs the full image.
 - A manga page that is being opened no longer waits for the pages preloaded after it.
-- A tap at the side of a zoomed manga page pans across it before it turns the page, as J2K's navigate to pan setting does.
-- Reading a manga chapter to its end marks the unread copies of the same chapter number as read when the duplicate setting asks for it.
-- The read button of a fully read work starts it over as the auto reread setting says: it asks, or marks the chapters unread and opens the first.
-- The chapter list names its rows by the chapter names setting: the source's names, number and title, or the number alone when a title is missing.
-- The manga reader skips the chapters the entry's filters hide when the skip filtered chapters setting is on, as J2K does.
+- A tap at the side of a zoomed manga page pans across it before it turns the page, as J2K's
+  navigate to pan setting does.
+- Reading a manga chapter to its end marks the unread copies of the same chapter number as read when
+  the duplicate setting asks for it.
+- The read button of a fully read work starts it over as the auto reread setting says: it asks, or
+  marks the chapters unread and opens the first.
+- The chapter list names its rows by the chapter names setting: the source's names, number and
+  title, or the number alone when a title is missing.
+- The manga reader skips the chapters the entry's filters hide when the skip filtered chapters
+  setting is on, as J2K does.
 - The side rail hides its label when the navigation labels setting is never.
 - The reader follows the landscape cutout setting while the phone is on its side.
 - The double tap zoom in the reader takes as long as the double tap speed setting says, as in J2K.
-- The manga reader skips another release of the chapter it is on when the skip duplicates setting is on, as J2K does.
+- The manga reader skips another release of the chapter it is on when the skip duplicates setting is
+  on, as J2K does.
 - The reader warms as many pages ahead as the preload size setting says, six by default as in J2K.
 - The bottom bar follows the navigation labels setting: always, selected only or never.
 - Chapter dates follow the date format setting, as in J2K; the default is the system's short date.
 - The filter drawer handle has a 48 dp touch target.
 - The category header no longer shows the swipe's edit icon at rest.
-- Covers from sources that reject Coil's user agent load through the app's own client. The large title
-  no longer lingers under the status bar while the finger holds a scroll, and the search no longer
-  takes the focus when the library comes back.
+- Covers from sources that reject Coil's user agent load through the app's own client. The large
+  title no longer lingers under the status bar while the finger holds a scroll, and the search no
+  longer takes the focus when the library comes back.
 - Overlapping novel highlights show through each other, and a tap edits the innermost one.
 - Novel illustrations no longer draw over the text around them.
 - The novel reader saves J2K's percent left (`pages_left`).

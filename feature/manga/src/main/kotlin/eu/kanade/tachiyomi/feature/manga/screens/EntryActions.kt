@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 /** What the details screen reports: navigation for the app, events for its view model. */
 @Immutable
 data class EntryActions(
+    /** The toolbar's back arrow. */
+    val onBack: () -> Unit = {},
     val onChapterClick: (chapterPath: String) -> Unit = {},
     val onMigrate: () -> Unit = {},
     val onEditEvent: (EntryEditEvent) -> Unit = {},

@@ -79,6 +79,7 @@ internal fun EntryDestination(
         },
         onMigrate = { backStack.add(MigrationRoute(sourceId = route.sourceId, path = route.path)) },
         modifier = modifier,
+        onBack = { backStack.removeLastOrNull() },
         onSearch = { query, sourceName ->
             backStack.add(searchRoute(route = route, query = query, sourceName = sourceName))
         },

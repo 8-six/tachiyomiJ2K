@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.source.local.LocalSource
 import eu.kanade.tachiyomi.ui.main.DestinationRequestsEffect
 import eu.kanade.tachiyomi.ui.main.MainBackDecision
 import eu.kanade.tachiyomi.ui.main.MainContent
@@ -438,7 +439,10 @@ private fun EntryProviderScope<NavKey>.detailEntries(
                 },
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
-            onOpenInWebView = rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key),
+            // A local work has no web page, so the reader leaves the button out.
+            onOpenInWebView =
+                rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
+                    .takeUnless { key.sourceId == LocalSource.ID },
         )
     }
 
@@ -458,7 +462,10 @@ private fun EntryProviderScope<NavKey>.detailEntries(
                 },
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
-            onOpenInWebView = rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key),
+            // A local work has no web page, so the reader leaves the button out.
+            onOpenInWebView =
+                rememberChapterWebViewOpener(graph = graph, backStack = backStack, key = key)
+                    .takeUnless { key.sourceId == LocalSource.ID },
         )
     }
 }

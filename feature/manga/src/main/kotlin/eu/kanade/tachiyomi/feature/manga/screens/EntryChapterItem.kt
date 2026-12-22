@@ -65,6 +65,7 @@ internal fun ChapterItem(
     isTitleHidden: Boolean,
     isSelecting: Boolean,
     isSelected: Boolean,
+    isDownloadable: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onEvent: (EntryChapterEvent) -> Unit,
@@ -117,7 +118,9 @@ internal fun ChapterItem(
                 Checkbox(checked = isSelected, onCheckedChange = null)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+                    // A local chapter is already a file on the device, so J2K shows no download button.
+                    if (isDownloadable) ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+
                     ChapterMenu(chapter = chapter, onEvent = onEvent)
                 }
             }

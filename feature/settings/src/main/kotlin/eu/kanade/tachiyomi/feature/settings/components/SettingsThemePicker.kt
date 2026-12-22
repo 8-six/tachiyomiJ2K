@@ -43,6 +43,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 
 private val CARD_WIDTH = 88.dp
 private val PREVIEW_HEIGHT = 136.dp
@@ -80,6 +81,8 @@ internal fun SettingsThemePicker(
         modifier =
             modifier
                 .fillMaxWidth()
+                .tachiCard()
+                .padding(vertical = spacing.small)
                 .testTag(if (row.isDark) SETTINGS_DARK_THEMES_TAG else SETTINGS_LIGHT_THEMES_TAG),
     ) {
         items(items = row.themes, key = { theme -> theme.name }) { theme ->

@@ -2,20 +2,29 @@ package eu.kanade.tachiyomi.feature.tracking.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 
 /** A settings category title, as J2K's preference categories. */
 @Composable
@@ -26,7 +35,10 @@ internal fun SettingsCategory(
         text = stringResource(titleRes),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+        modifier =
+            Modifier
+                .layoutId(TACHI_GROUP_BREAK)
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 
@@ -39,8 +51,9 @@ internal fun SettingsSwitchRow(
     @StringRes summaryRes: Int? = null,
 ) {
     ListItem(
+        colors = tachiItemColors(),
         supportingContent = summaryRes?.let { summary -> { Text(text = stringResource(summary)) } },
-        trailingContent = { Switch(checked = isChecked, onCheckedChange = null) },
+        trailingContent = { TachiSwitch(checked = isChecked) },
         modifier =
             modifier
                 .fillMaxWidth()
@@ -60,6 +73,7 @@ internal fun SettingsValueRow(
     modifier: Modifier = Modifier,
 ) {
     ListItem(
+        colors = tachiItemColors(),
         supportingContent = { Text(text = value) },
         modifier =
             modifier
@@ -75,10 +89,20 @@ internal fun SettingsValueRow(
 internal fun SettingsInfoText(
     @StringRes textRes: Int,
 ) {
-    Text(
-        text = stringResource(textRes),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.tachiCard().fillMaxWidth().padding(16.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Text(
+            text = stringResource(textRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }

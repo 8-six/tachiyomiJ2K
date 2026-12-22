@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -107,20 +105,21 @@ private fun CoverLoadingPlaceholder() {
     }
 }
 
+// Most works that reach this have no cover file, so it stays as quiet as the loading one.
 @Composable
 private fun CoverErrorPlaceholder() {
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.errorContainer)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .testTag(COVER_ERROR_TAG),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Default.Warning,
+            painter = painterResource(R.drawable.ic_book_24dp),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onErrorContainer,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(TachiTokens.Icon),
         )
     }

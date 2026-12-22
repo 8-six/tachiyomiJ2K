@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -80,7 +80,7 @@ private fun GlobalSearchInput(
             .collect { text -> latestOnEvent(GlobalSearchEvent.SearchTextChanged(text)) }
     }
 
-    Box(contentAlignment = Alignment.CenterStart) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         BasicTextField(
             state = field,
             lineLimits = TextFieldLineLimits.SingleLine,
@@ -91,7 +91,7 @@ private fun GlobalSearchInput(
                 focusManager.clearFocus()
                 onEvent(GlobalSearchEvent.SearchSubmitted)
             },
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(GLOBAL_SEARCH_FIELD_TAG),
+            modifier = Modifier.weight(1f).focusRequester(focus).testTag(GLOBAL_SEARCH_FIELD_TAG),
             decorator = { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (field.text.isEmpty()) {
@@ -113,7 +113,6 @@ private fun GlobalSearchInput(
                 icon = Icons.Default.Close,
                 contentDescription = stringResource(R.string.browse_search_clear),
                 onClick = { field.clearText() },
-                modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
     }

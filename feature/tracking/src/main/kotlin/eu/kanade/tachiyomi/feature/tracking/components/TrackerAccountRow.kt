@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerAccount
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerLoginKind
@@ -40,6 +41,7 @@ internal fun TrackerAccountRow(
         }
 
     ListItem(
+        colors = tachiItemColors(),
         leadingContent = { TrackerLogo(syncId = account.syncId, size = 40.dp) },
         supportingContent = { Text(text = summary) },
         trailingContent = {

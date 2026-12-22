@@ -6,6 +6,7 @@
     <string name="entry_chapter_read">Lido</string>
     <string name="entry_chapter_page">Página %1$d</string>
     <string name="entry_chapter_started">Em andamento</string>
+    <string name="entry_back">Voltar</string>
     <string name="entry_edit">Editar</string>
     <string name="entry_edit_dialog_title">Editar obra</string>
     <string name="entry_edit_title">Título</string>

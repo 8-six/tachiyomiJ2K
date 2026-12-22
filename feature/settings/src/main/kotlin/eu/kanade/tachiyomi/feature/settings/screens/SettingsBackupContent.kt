@@ -6,12 +6,10 @@ import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -24,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.BACKUP_MIME
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -40,7 +39,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreReportDialog
 import eu.kanade.tachiyomi.feature.settings.components.SettingsRestoreRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
+import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.launchPicker
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.SettingsBackupAction
@@ -87,12 +86,13 @@ fun SettingsBackupContent(
     BackupMessages(backup = backup, snackbars = snackbars, onAction = onAction)
     SettingsExportMessages(backup = backup, snackbars = snackbars, onAction = onAction)
 
-    Scaffold(
+    SettingsScaffold(
+        titleRes = R.string.backup_and_restore,
+        onBack = onBack,
         modifier = modifier,
-        topBar = { SettingsTopBar(titleRes = R.string.backup_and_restore, onBack = onBack) },
         snackbarHost = { SnackbarHost(hostState = snackbars) },
     ) { padding ->
-        Column(
+        TachiCardGroups(
             modifier =
                 Modifier
                     .fillMaxSize()

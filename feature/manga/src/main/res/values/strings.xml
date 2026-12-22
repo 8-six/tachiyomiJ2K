@@ -7,6 +7,7 @@
     <!-- %1$d: the page number where reading stopped. -->
     <string name="entry_chapter_page">Page %1$d</string>
     <string name="entry_chapter_started">In progress</string>
+    <string name="entry_back">Back</string>
     <string name="entry_edit">Edit</string>
     <string name="entry_edit_dialog_title">Edit entry</string>
     <string name="entry_edit_title">Title</string>

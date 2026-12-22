@@ -100,7 +100,7 @@ class SettingsReaderContentTest {
 
         composeRule.onNodeWithText("Vertical bar height").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Place vertical bar").performScrollTo().performClick()
-        composeRule.onNodeWithText("Left").performClick()
+        composeRule.onNodeWithText("Left").performScrollTo().performClick()
 
         assertEquals(
             SettingsEvent.ReaderChoiceChanged(SettingsReaderChoice.VERTICAL_SEEKBAR_SIDE, value = 1),

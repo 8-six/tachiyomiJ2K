@@ -1,13 +1,13 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
@@ -69,7 +69,7 @@ internal fun SettingsNovelReaderPage(
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
         NovelGeneralSection(novel = novel, onEvent = onEvent, marks = marks)
         SettingsCategory(titleRes = R.string.novel_theme)
         NovelChoiceRow(

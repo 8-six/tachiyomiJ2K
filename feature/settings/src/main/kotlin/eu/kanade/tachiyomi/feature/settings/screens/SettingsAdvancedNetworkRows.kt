@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -119,6 +120,7 @@ private fun UserAgentRow(
 
     SettingsHighlight(isHighlighted = userAgentItem.key == marks.highlightKey) {
         ListItem(
+            colors = tachiItemColors(),
             supportingContent = { Text(text = state.userAgent) },
             trailingContent =
                 if (state.isUserAgentModified) {

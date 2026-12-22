@@ -28,12 +28,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
+
+/** Marks the card of a choice whose options sit on it. */
+internal const val SETTINGS_CHOICE_TAG = "settings_choice"
+
+private val INLINE_OPTIONS = 2..3
+private const val INLINE_OPTION_LENGTH = 12
 
 @Composable
 internal fun SettingsChoiceRow(
@@ -43,45 +54,38 @@ internal fun SettingsChoiceRow(
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
 ) {
-    var isDialogOpen by remember { mutableStateOf(false) }
-    val isModified = item.key in marks.modifiedKeys
+    // A few short options sit on the card as a connected button group; longer lists open a dialog.
+    val isInline = choice.options.size in INLINE_OPTIONS && choice.options.all { it.length <= INLINE_OPTION_LENGTH }
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        ListItem(
-            supportingContent = {
-                Column {
-                    item.summaryRes?.let { summary ->
-                        Text(text = stringResource(summary), style = MaterialTheme.typography.bodyMedium)
-                    }
+        if (isInline) {
+            Column(modifier = Modifier.fillMaxWidth().tachiCard().testTag(SETTINGS_CHOICE_TAG)) {
+                SettingsChoiceHeader(item = item, choice = choice, marks = marks, isValueShown = false)
 
-                    Text(
-                        text = choice.options.getOrElse(choice.selectedIndex) { "" },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            },
-            trailingContent =
-                if (isModified) {
-                    {
-                        RestoreButton(
-                            item = item,
-                            defaultLabel = choice.options.getOrNull(choice.defaultIndex),
-                            marks = marks,
-                        )
-                    }
-                } else {
-                    null
-                },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = TachiTokens.TouchTarget)
-                    .clickable(role = Role.Button, onClick = { isDialogOpen = true }),
-        ) {
-            SettingsTitle(item = item, isModified = isModified)
+                TachiChoiceButtons(options = choice.options, selected = choice.selectedIndex, onSelect = onSelect)
+            }
+        } else {
+            SettingsDialogChoiceRow(item = item, choice = choice, onSelect = onSelect, marks = marks)
         }
     }
+}
+
+@Composable
+private fun SettingsDialogChoiceRow(
+    item: SettingsItem,
+    choice: SettingsChoice,
+    onSelect: (Int) -> Unit,
+    marks: SettingsMarks,
+) {
+    var isDialogOpen by remember { mutableStateOf(false) }
+
+    SettingsChoiceHeader(
+        item = item,
+        choice = choice,
+        marks = marks,
+        isValueShown = true,
+        modifier = Modifier.clickable(role = Role.Button, onClick = { isDialogOpen = true }),
+    )
 
     if (isDialogOpen) {
         SettingsChoiceDialog(
@@ -93,6 +97,57 @@ internal fun SettingsChoiceRow(
             },
             onDismiss = { isDialogOpen = false },
         )
+    }
+}
+
+@Composable
+private fun SettingsChoiceHeader(
+    item: SettingsItem,
+    choice: SettingsChoice,
+    marks: SettingsMarks,
+    isValueShown: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val isModified = item.key in marks.modifiedKeys
+    val value = choice.options.getOrElse(choice.selectedIndex) { "" }.takeIf { isValueShown }
+
+    ListItem(
+        colors = tachiItemColors(),
+        supportingContent =
+            if (item.summaryRes == null && value == null) {
+                null
+            } else {
+                {
+                    Column {
+                        item.summaryRes?.let { summary ->
+                            Text(text = stringResource(summary), style = MaterialTheme.typography.bodyMedium)
+                        }
+
+                        value?.let { selected ->
+                            Text(
+                                text = selected,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+            },
+        trailingContent =
+            if (isModified) {
+                {
+                    RestoreButton(
+                        item = item,
+                        defaultLabel = choice.options.getOrNull(choice.defaultIndex),
+                        marks = marks,
+                    )
+                }
+            } else {
+                null
+            },
+        modifier = modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget),
+    ) {
+        SettingsTitle(item = item, isModified = isModified)
     }
 }
 
@@ -172,6 +227,7 @@ internal fun SettingsSwitchRow(
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         ListItem(
+            colors = tachiItemColors(),
             supportingContent =
                 item.summaryRes?.let { summary ->
                     { Text(text = stringResource(summary)) }
@@ -185,11 +241,7 @@ internal fun SettingsSwitchRow(
                         RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks)
                     }
 
-                    Switch(
-                        checked = checked,
-                        onCheckedChange = null,
-                        enabled = enabled,
-                    )
+                    TachiSwitch(checked = checked, enabled = enabled)
                 }
             },
             modifier =
@@ -221,6 +273,7 @@ internal fun SettingsActionRow(
 ) {
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         ListItem(
+            colors = tachiItemColors(),
             supportingContent = summary?.let { text -> { Text(text = text) } },
             modifier =
                 Modifier
@@ -250,6 +303,7 @@ internal fun SettingsLabelRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .tachiCard()
                     .heightIn(min = TachiTokens.TouchTarget)
                     .padding(start = spacing.medium, end = spacing.small),
         ) {

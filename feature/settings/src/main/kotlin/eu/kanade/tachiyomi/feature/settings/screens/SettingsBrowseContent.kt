@@ -1,12 +1,10 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -26,6 +24,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
@@ -33,8 +32,8 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsChoice
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
+import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
 import eu.kanade.tachiyomi.feature.settings.components.rememberSettingsMarks
 import eu.kanade.tachiyomi.feature.settings.state.AUTO_UPDATE_EXTENSIONS_WIFI
 import eu.kanade.tachiyomi.feature.settings.state.EXTENSION_INSTALLER_PACKAGE_INSTALLER
@@ -71,12 +70,13 @@ fun SettingsBrowseContent(
 
     MigrationSourcesUndoEffect(undo = state.browse.migrationSourcesUndo, snackbars = snackbars, onEvent = onEvent)
 
-    Scaffold(
+    SettingsScaffold(
+        titleRes = R.string.browse,
+        onBack = onBack,
         modifier = modifier,
-        topBar = { SettingsTopBar(titleRes = R.string.browse, onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbars) },
     ) { padding ->
-        Column(
+        TachiCardGroups(
             modifier =
                 Modifier
                     .fillMaxSize()

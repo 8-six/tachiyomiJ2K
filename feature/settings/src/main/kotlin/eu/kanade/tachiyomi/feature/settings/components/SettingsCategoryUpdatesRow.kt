@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 
@@ -57,6 +58,7 @@ internal fun SettingsCategoryUpdatesRow(
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
         ListItem(
+            colors = tachiItemColors(),
             supportingContent = {
                 Column {
                     Text(

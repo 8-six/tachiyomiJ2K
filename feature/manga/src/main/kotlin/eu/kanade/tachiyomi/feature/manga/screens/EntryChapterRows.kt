@@ -66,6 +66,7 @@ internal fun LazyListScope.chapterRows(
                     isTitleHidden = state.listSettings.shown.isTitleHidden,
                     isSelecting = isSelecting,
                     isSelected = chapter.path in state.selection.paths,
+                    isDownloadable = !state.header.isLocal,
                     onClick = { actions.onChapterTap(chapter.path, isSelecting) },
                     onLongClick = { actions.onSelectionEvent(EntrySelectionEvent.LongPressed(chapter.path)) },
                     onEvent = actions.onChapterEvent,

@@ -20,13 +20,20 @@ internal fun MoreTopBar(
 ) {
     TopAppBar(
         title = { Text(text = title) },
-        navigationIcon = {
-            TachiIconButton(
-                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.more_back),
-                onClick = onBack,
-            )
-        },
+        navigationIcon = { MoreBackButton(onBack = onBack) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun MoreBackButton(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TachiIconButton(
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
+        contentDescription = stringResource(R.string.more_back),
+        onClick = onBack,
         modifier = modifier,
     )
 }

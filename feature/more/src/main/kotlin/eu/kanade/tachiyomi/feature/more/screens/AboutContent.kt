@@ -5,9 +5,6 @@ import android.os.Build
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -17,11 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.TachiGroupBreak
+import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.components.AboutLinksRow
+import eu.kanade.tachiyomi.feature.more.components.MoreBackButton
 import eu.kanade.tachiyomi.feature.more.components.MoreRow
-import eu.kanade.tachiyomi.feature.more.components.MoreTopBar
 import eu.kanade.tachiyomi.feature.more.state.AboutInfo
 import eu.kanade.tachiyomi.feature.more.state.clipboardText
 import kotlinx.coroutines.launch
@@ -44,120 +44,109 @@ fun AboutContent(
     val snackbars = remember { SnackbarHostState() }
     val onCopyInfo = rememberCopyAboutInfo(info = info, snackbars = snackbars)
 
-    Scaffold(
+    TachiLargeScaffold(
+        title = stringResource(R.string.more_about),
+        navigationIcon = { MoreBackButton(onBack = onBack) },
         modifier = modifier.fillMaxSize(),
-        topBar = { MoreTopBar(title = stringResource(R.string.more_about), onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbars) },
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            buildItems(
-                info = info,
-                onLinkClick = onLinkClick,
-                onCheckForUpdates = onCheckForUpdates,
-                onVersionClick = onCopyInfo,
-                isCheckingForUpdates = isCheckingForUpdates,
-            )
-            linkItems(onLinkClick = onLinkClick, onLicensesClick = onLicensesClick)
+            item {
+                TachiCardGroups {
+                    BuildItems(
+                        info = info,
+                        onLinkClick = onLinkClick,
+                        onCheckForUpdates = onCheckForUpdates,
+                        onVersionClick = onCopyInfo,
+                        isCheckingForUpdates = isCheckingForUpdates,
+                    )
+                    TachiGroupBreak()
+                    LinkItems(onLinkClick = onLinkClick, onLicensesClick = onLicensesClick)
+                }
+            }
+
+            item { AboutLinksRow(onLinkClick = onLinkClick) }
         }
     }
 }
 
 @Suppress("LongParameterList") // The build facts, the update check and the version copy row mirror J2K's About rows.
-private fun LazyListScope.buildItems(
+@Composable
+private fun BuildItems(
     info: AboutInfo,
     onLinkClick: (String) -> Unit,
     onCheckForUpdates: () -> Unit,
     onVersionClick: () -> Unit,
     isCheckingForUpdates: Boolean,
 ) {
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_new_releases_outline_24dp,
-            title = stringResource(R.string.about_whats_new),
-            onClick = { onLinkClick(MoreLinks.RELEASES) },
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_new_releases_outline_24dp,
+        title = stringResource(R.string.about_whats_new),
+        onClick = { onLinkClick(MoreLinks.RELEASES) },
+    )
 
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_download_24dp,
-            title = stringResource(R.string.about_check_updates),
-            summary = if (isCheckingForUpdates) stringResource(R.string.about_checking_updates) else null,
-            onClick = onCheckForUpdates.takeUnless { isCheckingForUpdates },
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_download_24dp,
+        title = stringResource(R.string.about_check_updates),
+        summary = if (isCheckingForUpdates) stringResource(R.string.about_checking_updates) else null,
+        onClick = onCheckForUpdates.takeUnless { isCheckingForUpdates },
+    )
 
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_info_outline_24dp,
-            title = stringResource(R.string.about_version),
-            summary =
-                info.shortCommit?.let { commit ->
-                    stringResource(R.string.about_version_commit_value, info.versionName, info.buildType, commit)
-                } ?: stringResource(R.string.about_version_value, info.versionName, info.buildType),
-            onClick = onVersionClick,
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_info_outline_24dp,
+        title = stringResource(R.string.about_version),
+        summary =
+            info.shortCommit?.let { commit ->
+                stringResource(R.string.about_version_commit_value, info.versionName, info.buildType, commit)
+            } ?: stringResource(R.string.about_version_value, info.versionName, info.buildType),
+        onClick = onVersionClick,
+    )
 
     info.buildTime?.let { buildTime ->
-        item {
-            MoreRow(
-                icon = R.drawable.ic_more_settings_24dp,
-                title = stringResource(R.string.about_build_time),
-                summary = buildTime,
-                onClick = null,
-            )
-        }
+        MoreRow(
+            icon = R.drawable.ic_more_settings_24dp,
+            title = stringResource(R.string.about_build_time),
+            summary = buildTime,
+            onClick = null,
+        )
     }
 }
 
-private fun LazyListScope.linkItems(
+@Composable
+private fun LinkItems(
     onLinkClick: (String) -> Unit,
     onLicensesClick: () -> Unit,
 ) {
-    item { HorizontalDivider() }
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_translate_24dp,
-            title = stringResource(R.string.about_help_translate),
-            onClick = { onLinkClick(MoreLinks.TRANSLATE) },
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_translate_24dp,
+        title = stringResource(R.string.about_help_translate),
+        onClick = { onLinkClick(MoreLinks.TRANSLATE) },
+    )
 
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_translate_24dp,
-            title = stringResource(R.string.about_helpful_translation_links),
-            onClick = { onLinkClick(MoreLinks.HELPFUL_TRANSLATION) },
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_translate_24dp,
+        title = stringResource(R.string.about_helpful_translation_links),
+        onClick = { onLinkClick(MoreLinks.HELPFUL_TRANSLATION) },
+    )
 
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_github_24dp,
-            title = stringResource(R.string.about_github),
-            summary = MoreLinks.REPOSITORY.removePrefix("https://"),
-            onClick = { onLinkClick(MoreLinks.REPOSITORY) },
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_github_24dp,
+        title = stringResource(R.string.about_github),
+        summary = MoreLinks.REPOSITORY.removePrefix("https://"),
+        onClick = { onLinkClick(MoreLinks.REPOSITORY) },
+    )
 
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_bug_report_24dp,
-            title = stringResource(R.string.about_issues),
-            onClick = { onLinkClick(MoreLinks.ISSUES) },
-        )
-    }
+    MoreRow(
+        icon = R.drawable.ic_more_bug_report_24dp,
+        title = stringResource(R.string.about_issues),
+        onClick = { onLinkClick(MoreLinks.ISSUES) },
+    )
 
-    item {
-        MoreRow(
-            icon = R.drawable.ic_more_license_24dp,
-            title = stringResource(R.string.about_open_source_licenses),
-            onClick = onLicensesClick,
-        )
-    }
-
-    item { AboutLinksRow(onLinkClick = onLinkClick) }
+    MoreRow(
+        icon = R.drawable.ic_more_license_24dp,
+        title = stringResource(R.string.about_open_source_licenses),
+        onClick = onLicensesClick,
+    )
 }
 
 @Composable

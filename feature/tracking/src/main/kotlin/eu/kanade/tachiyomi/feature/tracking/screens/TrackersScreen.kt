@@ -7,22 +7,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -36,7 +33,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.tracking.components.SettingsInfoText
@@ -119,107 +119,102 @@ fun TrackersContent(
         }
     }
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.tracking_title)) },
-                navigationIcon = {
-                    TachiIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.tracking_back),
-                        onClick = onBack,
-                    )
-                },
+    TachiLargeScaffold(
+        title = stringResource(R.string.tracking_title),
+        navigationIcon = {
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.tracking_back),
+                onClick = onBack,
             )
         },
+        modifier = modifier,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            progressItems(state = state, onEvent = onEvent)
-            serviceItems(state = state, onEvent = onEvent, onDetailsClick = onDetailsClick)
-            enhancedItems(state = state, onEvent = onEvent)
+            item {
+                TachiCardGroups {
+                    ProgressItems(state = state, onEvent = onEvent)
+                    ServiceItems(state = state, onEvent = onEvent, onDetailsClick = onDetailsClick)
+                    EnhancedItems(state = state, onEvent = onEvent)
+                }
+            }
         }
     }
 
     TrackersDialogs(state = state, onEvent = onEvent)
 }
 
-private fun LazyListScope.progressItems(
+@Composable
+private fun ProgressItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
 ) {
-    item(key = "progress") { SettingsCategory(R.string.tracking_progress) }
-    item(key = "after_reading") {
-        SettingsSwitchRow(
-            titleRes = R.string.tracking_update_after_reading,
-            isChecked = state.progress.isUpdatedAfterReading,
-            onChange = { onEvent(TrackersEvent.UpdateAfterReadingToggled(it)) },
-        )
-    }
+    SettingsCategory(R.string.tracking_progress)
+    SettingsSwitchRow(
+        titleRes = R.string.tracking_update_after_reading,
+        isChecked = state.progress.isUpdatedAfterReading,
+        onChange = { onEvent(TrackersEvent.UpdateAfterReadingToggled(it)) },
+    )
 
-    item(key = "marked_read") {
-        SettingsSwitchRow(
-            titleRes = R.string.tracking_update_marked_read,
-            isChecked = state.progress.isUpdatedWhenMarkedRead,
-            onChange = { onEvent(TrackersEvent.UpdateWhenMarkedReadToggled(it)) },
-        )
-    }
+    SettingsSwitchRow(
+        titleRes = R.string.tracking_update_marked_read,
+        isChecked = state.progress.isUpdatedWhenMarkedRead,
+        onChange = { onEvent(TrackersEvent.UpdateWhenMarkedReadToggled(it)) },
+    )
 
-    item(key = "auto_sync") {
-        SettingsSwitchRow(
-            titleRes = R.string.tracking_auto_sync,
-            summaryRes = R.string.tracking_auto_sync_summary,
-            isChecked = state.progress.isAutoSyncedFromTrackers,
-            onChange = { onEvent(TrackersEvent.AutoSyncToggled(it)) },
-        )
-    }
+    SettingsSwitchRow(
+        titleRes = R.string.tracking_auto_sync,
+        summaryRes = R.string.tracking_auto_sync_summary,
+        isChecked = state.progress.isAutoSyncedFromTrackers,
+        onChange = { onEvent(TrackersEvent.AutoSyncToggled(it)) },
+    )
 }
 
-private fun LazyListScope.serviceItems(
+@Composable
+private fun ServiceItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
     onDetailsClick: () -> Unit,
 ) {
-    item(key = "services") { SettingsCategory(R.string.tracking_services) }
+    SettingsCategory(R.string.tracking_services)
 
     state.services.forEach { account ->
-        item(key = "service_${account.syncId}") {
+        key(account.syncId) {
             TrackerAccountRow(account = account, onClick = { onEvent(account.clickEvent()) })
         }
 
         // J2K offers to read AniList's scoring type again while logged in to it.
         if (account.syncId == TrackerIds.ANILIST && account.isLogged) {
-            item(key = "anilist_scoring") {
-                ScoringRow(name = account.name, isUpdating = state.isScoringUpdating, onEvent = onEvent)
-            }
+            ScoringRow(name = account.name, isUpdating = state.isScoringUpdating, onEvent = onEvent)
         }
     }
 
-    item(key = "services_info") { SettingsInfoText(R.string.tracking_info) }
-    item(key = "details") { SettingsCategory(R.string.tracker_details) }
-    item(key = "details_settings") {
-        SettingsValueRow(
-            titleRes = R.string.tracker_details,
-            value = stringResource(R.string.tracker_details_settings_summary),
-            onClick = onDetailsClick,
-            modifier = Modifier.testTag(TRACKERS_DETAILS_TAG),
-        )
-    }
+    SettingsInfoText(R.string.tracking_info)
+    SettingsCategory(R.string.tracker_details)
+    SettingsValueRow(
+        titleRes = R.string.tracker_details,
+        value = stringResource(R.string.tracker_details_settings_summary),
+        onClick = onDetailsClick,
+        modifier = Modifier.testTag(TRACKERS_DETAILS_TAG),
+    )
 }
 
-private fun LazyListScope.enhancedItems(
+@Composable
+private fun EnhancedItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
 ) {
     if (state.enhanced.isEmpty()) return
 
-    item(key = "enhanced") { SettingsCategory(R.string.tracking_enhanced_services) }
-    items(state.enhanced, key = { account -> "enhanced_${account.syncId}" }) { account ->
-        TrackerAccountRow(account = account, onClick = { onEvent(TrackersEvent.EnhancedToggled(account.syncId)) })
+    SettingsCategory(R.string.tracking_enhanced_services)
+    state.enhanced.forEach { account ->
+        key(account.syncId) {
+            TrackerAccountRow(account = account, onClick = { onEvent(TrackersEvent.EnhancedToggled(account.syncId)) })
+        }
     }
 
-    item(key = "enhanced_info") { SettingsInfoText(R.string.tracking_enhanced_info) }
+    SettingsInfoText(R.string.tracking_enhanced_info)
 }
 
 private fun TrackerAccount.clickEvent(): TrackersEvent =
@@ -236,6 +231,7 @@ private fun ScoringRow(
     onEvent: (TrackersEvent) -> Unit,
 ) {
     ListItem(
+        colors = tachiItemColors(),
         trailingContent =
             if (isUpdating) {
                 { CircularProgressIndicator(modifier = Modifier.size(TachiTokens.Icon)) }

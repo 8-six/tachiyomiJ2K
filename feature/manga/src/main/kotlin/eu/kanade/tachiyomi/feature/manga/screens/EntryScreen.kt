@@ -83,6 +83,7 @@ fun EntryScreen(
     onChapterClick: (chapterPath: String, kind: MediaKind) -> Unit,
     onMigrate: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
     /** Searches [query] in the work's source by its name, or in every source when the name is null. */
     onSearch: (query: String, sourceName: String?) -> Unit = { _, _ -> },
     tracking: EntryTracking? = null,
@@ -125,8 +126,10 @@ fun EntryScreen(
                 onOpenWebView,
                 onSuggestionsOpen,
                 onLibrarySearch,
+                onBack,
             ) {
                 EntryActions(
+                    onBack = onBack,
                     onChapterClick = { path -> onChapterClick(path, kind) },
                     onMigrate = onMigrate,
                     // A source that is not installed has no search of its own, so its genres search every source.

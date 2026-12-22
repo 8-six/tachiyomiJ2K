@@ -6,7 +6,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,13 +18,11 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +32,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +47,9 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TACHI_GROUP_BREAK
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 
@@ -53,26 +57,6 @@ private const val HIGHLIGHT_ALPHA = 0.24f
 private const val HIGHLIGHT_FLASHES = 2
 private const val HIGHLIGHT_FLASH_MILLIS = 500
 private val SECTION_ICON_SIZE = 40.dp
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun SettingsTopBar(
-    @StringRes titleRes: Int,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TopAppBar(
-        title = {
-            Text(
-                text = stringResource(titleRes),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        navigationIcon = { SettingsBackButton(onBack = onBack) },
-        modifier = modifier,
-    )
-}
 
 @Composable
 internal fun SettingsBackButton(
@@ -102,11 +86,11 @@ internal fun SettingsCategory(
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier =
-            modifier.padding(
+            modifier.layoutId(TACHI_GROUP_BREAK).padding(
                 start = spacing.medium,
                 end = spacing.medium,
                 top = spacing.medium,
-                bottom = spacing.extraSmall,
+                bottom = spacing.small,
             ),
     )
 }
@@ -121,6 +105,7 @@ internal fun SettingsSectionRow(
     @DrawableRes iconRes: Int? = null,
 ) {
     ListItem(
+        colors = tachiItemColors(),
         leadingContent =
             iconRes?.let { icon ->
                 {
@@ -209,12 +194,26 @@ internal fun SettingsInfoText(
 ) {
     val spacing = LocalTachiSpacing.current
 
-    Text(
-        text = stringResource(textRes),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = spacing.medium, vertical = spacing.small),
-    )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(spacing.medium),
+        modifier =
+            modifier
+                .tachiCard()
+                .fillMaxWidth()
+                .padding(horizontal = spacing.medium, vertical = spacing.medium),
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_info_outline_24dp),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Text(
+            text = stringResource(textRes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** Scrolls a row that search opened into view and flashes a layer over it, as J2K does. */

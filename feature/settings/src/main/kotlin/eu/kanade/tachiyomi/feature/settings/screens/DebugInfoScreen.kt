@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,10 +19,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
+import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
-import eu.kanade.tachiyomi.feature.settings.components.SettingsTopBar
 import eu.kanade.tachiyomi.feature.settings.state.DebugInfo
 import eu.kanade.tachiyomi.feature.settings.state.DebugInfoUiState
 
@@ -35,11 +36,12 @@ fun DebugInfoScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
+    SettingsScaffold(
+        titleRes = R.string.pref_debug_info,
+        onBack = onBack,
         modifier = modifier,
-        topBar = { SettingsTopBar(titleRes = R.string.pref_debug_info, onBack = onBack) },
     ) { padding ->
-        Column(
+        TachiCardGroups(
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -109,6 +111,7 @@ private fun DebugInfoRow(
     modifier: Modifier = Modifier,
 ) {
     ListItem(
+        colors = tachiItemColors(),
         supportingContent = { Text(text = value) },
         modifier = modifier.fillMaxWidth().heightIn(min = TachiTokens.TouchTarget),
     ) {

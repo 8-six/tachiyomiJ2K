@@ -71,7 +71,7 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-98  | feature:library      | Search suggestion persists but search history is session-only                                | limitation  |
 | D-99  | feature:library      | Publication and tracking collapse keys use stable enum names                                 | correctness |
 | D-100 | feature:library      | Active filters and search can hide empty categories and reset selection to All               | feature     |
-| D-101 | feature:library      | Library badge has no flag for five languages                              | limitation  |
+| D-101 | feature:library      | Library badge has no flag for five languages                                                 | limitation  |
 | D-102 | feature:library      | Library filters open in a modal sheet with wrapped groups and an always-shown tracked filter | feature     |
 | D-103 | feature:library      | The group-by sheet always offers tracking status and replaces the filter sheet               | feature     |
 | D-104 | feature:library      | Display options sheet lacks the settings shortcut and the hopper, title and start options    | limitation  |
@@ -1603,15 +1603,15 @@ WorkManager, notifications and the notified set are wired.
   the manga Library route; if a child route is open over the Novel root the child stays until Back
   returns to the Novel root, then the root is replaced; unknown availability keeps a restored Novel
   root intact. `MainContent` renders a custom M3-styled bottom bar with two-line auto-sized labels
-  and an expandable/collapsible side rail (96dp collapsed, 280dp expanded and only from 1200dp of width, 48dp minimum touch
-  targets for collapsed and expanded items) whose toggle and Appearance switch persist
-  `side_nav_expanded`, and applies one `BottomNavScrollConnection` through `Modifier.nestedScroll`
-  around screen content, so any scrollable screen hides and restores the bottom bar without each
-  screen owning the behavior. `MainViewModel` observes preferences and the `NovelAvailability` flow,
-  normalizes ineligible stored dark themes to Monet (the Appearance dark theme list excludes
-  `YOTSUBA`), and Appearance reuses the design-system font and reduce-motion summary strings.
-  Placeholder Recents/History/Updates/Browse screens and Settings use the same shell. Entry,
-  Manga/Novel reader and Migration routes keep their existing screens.
+  and an expandable/collapsible side rail (96dp collapsed, 280dp expanded and only from 1200dp of
+  width, 48dp minimum touch targets for collapsed and expanded items) whose toggle and Appearance
+  switch persist `side_nav_expanded`, and applies one `BottomNavScrollConnection` through
+  `Modifier.nestedScroll` around screen content, so any scrollable screen hides and restores the
+  bottom bar without each screen owning the behavior. `MainViewModel` observes preferences and the
+  `NovelAvailability` flow, normalizes ineligible stored dark themes to Monet (the Appearance dark
+  theme list excludes `YOTSUBA`), and Appearance reuses the design-system font and reduce-motion
+  summary strings. Placeholder Recents/History/Updates/Browse screens and Settings use the same
+  shell. Entry, Manga/Novel reader and Migration routes keep their existing screens.
 - **Why**: the Compose stack has no Conductor or XML navigation menus, and a shell-level nested
   scroll connection keeps the hide-on-scroll behavior reusable across screens instead of duplicating
   it in Library.
@@ -1856,12 +1856,13 @@ WorkManager, notifications and the notified set are wired.
 - **Why**: those five J2K files weigh 656 KB of 756 KB, with coats of arms.
 - **Evidence**: `LibraryItemsTest` screenshots (light, dark, font scale 2.0). No device run with a
   source language.
-- **Risk**: the license of the flag artwork in J2K's files is not checked. A user of an `all`,
-  `sh` or `es_419` source sees a badge without a flag.
+- **Risk**: the license of the flag artwork in J2K's files is not checked. A user of an `all`, `sh`
+  or `es_419` source sees a badge without a flag.
 
 ### D-102 Library filters sit in a drawer row with an always-shown tracked filter
 
-> Superseded in part: the filter row is a persistent drawer under the grid, and D-250 opens the display options as a sheet again.
+> Superseded in part: the filter row is a persistent drawer under the grid, and D-250 opens the
+> display options as a sheet again.
 
 - **J2K**: `FilterBottomSheet` is a persistent sheet under the library. Its peek height shows one
   row of `FilterTagGroup` pills that scrolls sideways, and dragging it up shows `Group library by`,
@@ -3068,25 +3069,35 @@ WorkManager, notifications and the notified set are wired.
 ### D-248 The big title folds in any window that is short
 
 - **J2K**: the big title folds only when the window is short and narrow.
-- **Tachi**: it folds whenever the window is under the short height, so a phone in landscape keeps the
-  search card alone instead of spending most of its height on the title.
+- **Tachi**: it folds whenever the window is under the short height, so a phone in landscape keeps
+  the search card alone instead of spending most of its height on the title.
 - **Why**: at 360 dp tall the title and the card took most of the screen (audit F2).
 - **Risk**: none.
 
 ### D-249 The default density is Comfortable, and the sheets follow it
 
 - **J2K**: `ui_density` defaults to 0, the roomiest step, and the Library sheets ignore it.
-- **Tachi**: it defaults to 1, the middle step. The steps are named Material, Comfortable and Compact. The sort,
-  group and display sheets size their rows from the density.
+- **Tachi**: it defaults to 1, the middle step. The steps are named Material, Comfortable and
+  Compact. The sort, group and display sheets size their rows from the density.
 - **Why**: the sort and group sheets spent too much height on each row.
 - **Risk**: a backup without the key restores Comfortable, not the roomiest step.
 
 ### D-250 The display options open as a bottom sheet (superseded)
 
 - **J2K**: the display options are a separate sheet that replaces the drawer.
-- **Tachi**: the same, a Material 3 bottom sheet like Sort by and Group by. For a while they were the drawer's last stage; the owner asked for the sheet back on 2026-12-19.
+- **Tachi**: the same, a Material 3 bottom sheet like Sort by and Group by. For a while they were
+  the drawer's last stage; the owner asked for the sheet back on 2026-12-19.
 - **Why**: consistency with the other sheets.
 - **Risk**: none.
+
+### D-251 Settings screens are grouped cards with inline choices
+
+- **J2K**: flat preference lists, and every single choice opens a dialog.
+- **Tachi**: Settings, Tracking, More and About group their rows on Material 3 Expressive cards
+  under a large title. A choice of two or three options of up to 12 characters is a connected button
+  group on the card; longer ones keep the dialog.
+- **Why**: the owner gave an M3 Expressive settings reference on 2026-12-22.
+- **Risk**: a choice can be inline in one language and a dialog in another, when a label is longer.
 
 ## Checked and kept equal
 

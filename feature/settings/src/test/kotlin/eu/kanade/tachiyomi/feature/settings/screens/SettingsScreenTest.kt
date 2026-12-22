@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -38,6 +39,7 @@ import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.SettingsLinks
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
+import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_DARK_THEMES_TAG
 import eu.kanade.tachiyomi.feature.settings.components.SETTINGS_LIGHT_THEMES_TAG
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItems
@@ -177,7 +179,7 @@ class SettingsScreenTest {
 
         show(section = SettingsSection.MAIN, onSectionSelect = { section, key -> opened += section to key })
 
-        composeRule.onNodeWithContentDescription(string(R.string.search)).performClick()
+        composeRule.onNodeWithText(string(R.string.search_settings)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("recent series")
 
         val breadcrumb =
@@ -199,7 +201,7 @@ class SettingsScreenTest {
     fun `search says when nothing matches and back closes it`() {
         show(section = SettingsSection.MAIN)
 
-        composeRule.onNodeWithContentDescription(string(R.string.search)).performClick()
+        composeRule.onNodeWithText(string(R.string.search_settings)).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("zzzz")
         composeRule.onNodeWithText(string(R.string.no_results_found)).assertIsDisplayed()
 
@@ -495,8 +497,19 @@ class SettingsScreenTest {
         @StringRes titleRes: Int,
         @StringRes optionRes: Int,
     ) {
-        clickRow(titleRes)
-        composeRule.onNode(hasText(string(optionRes)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        // A few short options sit on the row's card; longer lists open a dialog.
+        val onCard = hasTestTag(SETTINGS_CHOICE_TAG) and hasAnyDescendant(hasText(string(titleRes)))
+        val inline = hasText(string(optionRes)) and hasAnyAncestor(onCard)
+
+        if (composeRule.onAllNodes(inline).fetchSemanticsNodes().isNotEmpty()) {
+            composeRule.onNode(inline).performScrollTo().performClick()
+        } else {
+            clickRow(titleRes)
+            composeRule
+                .onNode(hasText(string(optionRes)) and hasAnyAncestor(isDialog()))
+                .performScrollTo()
+                .performClick()
+        }
     }
 
     private fun pickTheme(

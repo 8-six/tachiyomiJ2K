@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 
 /** A J2K overflow row: icon, title and an optional summary, at least 56dp tall. */
 @Suppress("LongParameterList") // Optional summary and trailing slot mirror ListItem's own slots.
@@ -27,6 +28,7 @@ internal fun MoreRow(
     val clickModifier = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
 
     ListItem(
+        colors = tachiItemColors(),
         supportingContent = summary?.let { text -> { Text(text = text) } },
         leadingContent = { Icon(imageVector = ImageVector.vectorResource(icon), contentDescription = null) },
         trailingContent = trailing,

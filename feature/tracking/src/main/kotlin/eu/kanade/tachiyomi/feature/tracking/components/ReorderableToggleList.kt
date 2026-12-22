@@ -13,7 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.track.metadata.OrderedSelection
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.feature.tracking.R
 
 const val ORDERED_SELECTION_ROW_TAG = "ordered_selection_row_"
@@ -145,7 +145,7 @@ private fun ToggleListRow(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f).padding(end = 12.dp),
         )
-        Switch(checked = item.isEnabled, onCheckedChange = null, enabled = onToggle != null)
+        TachiSwitch(checked = item.isEnabled, enabled = onToggle != null)
     }
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -70,6 +71,13 @@ internal fun EntryTopBar(
             AnimatedVisibility(visible = isTitleShown, enter = fadeIn(), exit = fadeOut()) {
                 Text(state.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        },
+        navigationIcon = {
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.entry_back),
+                onClick = actions.onBack,
+            )
         },
         actions = {
             if (isLoaded && state.chapters.size > 1) {

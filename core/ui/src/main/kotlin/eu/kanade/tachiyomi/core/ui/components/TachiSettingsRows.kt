@@ -123,7 +123,7 @@ private fun SwitchItem(
         shapes = shapes,
         colors = rowColors(),
         supportingContent = item.subtitle?.let { text -> { Text(text, modifier = Modifier.animateContentSize()) } },
-        trailingContent = { Switch(checked = item.isChecked, onCheckedChange = null, enabled = item.isEnabled) },
+        trailingContent = { TachiSwitch(checked = item.isChecked, enabled = item.isEnabled) },
         content = { Text(item.label) },
     )
 }

@@ -44,8 +44,10 @@ Notes:
 
 ## `nightly.yml` and `release.yml`
 
-Both run only when the repository variable `RELEASES_ENABLED` is `true`, which stays off here
-([ADR 0009](../adr/0009-keep-releases-disabled.md)). Steps are in [release-apk.md](release-apk.md).
+`release.yml` runs only when the repository variable `RELEASES_ENABLED` is `true`, which stays off
+here ([ADR 0009](../adr/0009-keep-releases-disabled.md)). `nightly.yml` publishes `tachi-nightly` on
+every push to `next` ([ADR 0015](../adr/0015-publish-tachi-nightlies-under-their-own-tag.md)). Steps
+are in [release-apk.md](release-apk.md).
 
 ## Reading a run
 

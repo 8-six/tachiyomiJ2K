@@ -101,7 +101,7 @@ class AppUpdateCheckerTest {
 
             val result = checker.check(nightlyBuild, AppUpdateChannel.NIGHTLY)
 
-            assertEquals("/repos/8-six/tachiyomiJ2K/releases/tags/nightly", server.takeRequest().url.encodedPath)
+            assertEquals("/repos/8-six/tachiyomiJ2K/releases/tags/tachi-nightly", server.takeRequest().url.encodedPath)
             assertEquals("/repos/8-six/tachiyomiJ2K/compare/0000000...abc1234", server.takeRequest().url.encodedPath)
             val update = result as AppUpdateResult.NewUpdate
 

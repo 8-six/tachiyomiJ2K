@@ -78,10 +78,11 @@ commit. CI runs the check on every push and pull request; the release workflow r
 
 ## Nightly (`nightly.yml`)
 
-- Trigger: push to `next` or manual dispatch; runs only when `RELEASES_ENABLED` is `true`.
-- Steps: version from the commit (`nightly-<yyyymmdd>-<sha>`), optional keystore, `quality`,
-  `unitTest` and `:app:assembleNightly`, then `.github/scripts/collect-apks.sh` and a rolling
-  `nightly` prerelease that replaces the previous one. Notes come from
+- Trigger: push to `next` (docs alone do not count) or manual dispatch
+  ([ADR 0015](../adr/0015-publish-tachi-nightlies-under-their-own-tag.md)).
+- Steps: version from the commit (`nightly-<yyyymmdd>-<sha>`), keystore (required: the `ANDROID_*`
+  secrets, else the J2K nightly's), `:app:assembleNightly`, then `.github/scripts/collect-apks.sh`
+  and a rolling `tachi-nightly` prerelease that replaces the previous one. Notes come from
   `.github/scripts/release-notes.sh`.
 - Installs beside the stable app as **Tachi Nightly** (`eu.kanade.tachiyomi.nightly`).
 

@@ -73,7 +73,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       `filter_order`
 - [x] **Filter tutorial tip / hide-tip action** (falta): first-run tip and hide-tip button
 - [x] **Clear filters via long-press filter button** (falta): long-press clear shortcut
-- [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh; inventory error): drawer refresh action
+- [x] **Refresh action inside filter drawer** (n/a: J2K `filter_bottom_sheet.xml` has no refresh;
+      inventory error): drawer refresh action
 - [ ] **Filtered library screen (status, tracked, series type, sources, languages, tags, score,
       year, length, categories)** (falta): whole filtered-library screen
 - [ ] **Filtered library shell (hides filter sheet, group/display menu, disabled refresh)** (falta):
@@ -88,9 +89,10 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       sort action/menu
 - [x] **Global-update include rule + interval picker (global, 6/12/24/48/72/168h)** (parcial):
       include tri-state present; no interval picker UI
-- [x] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)** (done: picker and sync on tracking save)
-      (falta): status picker; schema/backup field exists
-- [x] **Category update-schedule picker** (done: library-wide runs take due categories only): interval UI and schedule hookup
+- [x] **Smart category tracker status picker (none/reading/completed/planning/on-hold/dropped)**
+      (done: picker and sync on tracking save) (falta): status picker; schema/backup field exists
+- [x] **Category update-schedule picker** (done: library-wide runs take due categories only):
+      interval UI and schedule hookup
 - [x] **Parent category picker with descendant cycle guard** (falta): parent picker/UI; parent
       schema and import mapping exist
 - [x] **Include-subcategory-manga setting and query behavior** (falta): parent/child library query
@@ -102,8 +104,9 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Detalhes da obra e capítulos
 
-- [ ] **Cover save/share/replace and long-press copy/paste** (parcial: save and share in the full cover; replace is in Edit; no copy/paste): Full-cover Save, Share,
-      Replace; long-press Copy/Paste cover.
+- [ ] **Cover save/share/replace and long-press copy/paste** (parcial: save and share in the full
+      cover; replace is in Edit; no copy/paste): Full-cover Save, Share, Replace; long-press
+      Copy/Paste cover.
 - [x] **Title tap actions and long-press copy** (parcial): busca global, copiar e o toque longo que
       copia estão feitos; falta a busca na biblioteca, que precisa de uma consulta na rota da
       Biblioteca.
@@ -146,7 +149,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 
 ## Leitor
 
-- [x] **Reset-to-default snackbar after per-series mode/rotation change** (done: J2K offers it for the reading mode only)
+- [x] **Reset-to-default snackbar after per-series mode/rotation change** (done: J2K offers it for
+      the reading mode only)
 - [x] **Smart fit page analysis** (done)
 - [x] **Landscape zoom** (done: same 2x cap as J2K)
 - [x] **Split-pages as a page-layout value (`SPLIT_PAGES=3`)** (done)
@@ -160,12 +164,12 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Chapter list sheet inside reader** (falta): No in-reader chapter list sheet or ViewChapters
       button
 - [x] **Chapter bookmark toggle + colour** (done: long press picks the colour)
-- [x] **Smart background colours (smart page / smart theme)** (done: solid colour per page; no gradient between two edge colours) (falta): No SMART_PAGE/SMART_THEME
-      modes
+- [x] **Smart background colours (smart page / smart theme)** (done: solid colour per page; no
+      gradient between two edge colours) (falta): No SMART_PAGE/SMART_THEME modes
 - [x] **Webtoon forced black background** (parcial): Strips use the chosen background instead of
       J2K's forced black
-- [x] **Bottom shortcut buttons configuration** (done) (parcial: ViewChapters done): No ViewChapters or ShiftDoublePage
-      shortcuts; "vc"/"sdp" ignored
+- [x] **Bottom shortcut buttons configuration** (done) (parcial: ViewChapters done): No ViewChapters
+      or ShiftDoublePage shortcuts; "vc"/"sdp" ignored
 - [x] **Themes APP (follow app) and E_INK** (falta): Tachi has only 5 themes
       (LIGHT/SEPIA/DARK/BLACK/CUSTOM); default is LIGHT vs J2K APP
 - [x] **Text size slider** (parcial): Max 32 vs J2K 36 (value clamped)
@@ -191,12 +195,13 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       global-search source picking; pref exists unused
 - [ ] **Update progress and cancel running update / update-all** (parcial): Progress shown, second
       tap ignored; no cancel action for update or update-all
-- [x] **Trust extension from list** (done: asks before trusting) (parcial): Trust installs directly with no confirmation dialog /
-      uninstall option
+- [x] **Trust extension from list** (done: asks before trusting) (parcial): Trust installs directly
+      with no confirmation dialog / uninstall option
 - [x] **Uninstall extension by long-press in list** (falta): Long-press uninstall dialog; list row
       has no `combinedClickable`
-- [x] **Extension list language filter entry** (already present: the list menu opens the language picker) (falta): Multi-select extension-language filter UI;
-      pref is read but cannot be edited from Browse/Extensions settings
+- [x] **Extension list language filter entry** (already present: the list menu opens the language
+      picker) (falta): Multi-select extension-language filter UI; pref is read but cannot be edited
+      from Browse/Extensions settings
 - [x] **Extension details menu: open extension repo** (falta): Open-repo action/menu
 - [x] **Extension details menu: clear cookies** (falta): Clear-cookies action
 - [x] **Extension details menu: enable all / disable all sources** (falta): Bulk enable-all and
@@ -232,15 +237,17 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       parsing/application; filter state comes only from local prefs
 - [x] **`APPLICATION_PREFERENCES` deep link** (done) (falta): Manifest intent filter and handler for
       `android.intent.action.APPLICATION_PREFERENCES`
-- [x] **Extensions shortcut `EXTRA_UPDATE_ALL_EXTENSIONS`** (done) (parcial): Opens Extensions list, but
-      update-all extra is not honored
-- [x] **Add-repo / extension-store deep link (`mihon://extension-store`, URL `url` query)** (done: fills the add dialog, the user saves) (falta):
-      Manifest VIEW filter + repo-add prefill route arg in `ReposRoute`/`ReposScreen`
+- [x] **Extensions shortcut `EXTRA_UPDATE_ALL_EXTENSIONS`** (done) (parcial): Opens Extensions list,
+      but update-all extra is not honored
+- [x] **Add-repo / extension-store deep link (`mihon://extension-store`, URL `url` query)** (done:
+      fills the add dialog, the user saves) (falta): Manifest VIEW filter + repo-add prefill route
+      arg in `ReposRoute`/`ReposScreen`
 
 ## Recentes, atualizações, histórico e downloads
 
-- [x] **Content type filter (manga / novel) in Recents** (covered: the chips write `recents_content_type`) (parcial): Tachi uses kind chips that show
-      only when the feed has novels; no content-type preference in the options sheet
+- [x] **Content type filter (manga / novel) in Recents** (covered: the chips write
+      `recents_content_type`) (parcial): Tachi uses kind chips that show only when the feed has
+      novels; no content-type preference in the options sheet
 - [x] **Updates first-row "last updated" library timestamp** (falta): First-row last-update info
       text and source timestamp are absent
 - [x] **Uniform covers toggle in Recents options** (parcial): No Uniform covers row in Recents
@@ -262,15 +269,15 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       the queue model) is absent
 - [x] **Sort queue by chapter number (asc/desc)** (falta): Chapter-number sort (and chapter number
       in the queue model) is absent
-- [x] **Separate error / size-warning notifications** (done) (parcial): No mass-download size warning;
-      single error notification only; separate warning/error IDs absent
+- [x] **Separate error / size-warning notifications** (done) (parcial): No mass-download size
+      warning; single error notification only; separate warning/error IDs absent
 - [x] **Remove when marked as read** (parcial): Setting works on the entry screen, not on
       Recents/Updates read toggles
-- [x] **Per-page automatic retry with backoff** (done: 3 retries, 2, 4 and 8 seconds) (falta): No automatic retry/backoff per page; failed
-      task waits for explicit Retry
-- [x] **Scanlator/series-sort filters on offered Recents/History chapters** (done) (parcial): Per-series
-      chapter sort and scanlator filters are not applied to the next-unread chapter offered in
-      Recents/History
+- [x] **Per-page automatic retry with backoff** (done: 3 retries, 2, 4 and 8 seconds) (falta): No
+      automatic retry/backoff per page; failed task waits for explicit Retry
+- [x] **Scanlator/series-sort filters on offered Recents/History chapters** (done) (parcial):
+      Per-series chapter sort and scanlator filters are not applied to the next-unread chapter
+      offered in Recents/History
 
 ## Rastreamento, backup e configurações
 
@@ -309,7 +316,8 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [ ] **Unified tracker sheet (edit status/progress/score of all linked trackers)** (falta):
       single-tracker sheet only
 - [ ] **Force download cache refresh** (falta): row absent
-- [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse covers together)
+- [x] **Clean up cached covers** (done: one "Clear cover cache" row: Coil keeps library and browse
+      covers together)
 - [x] **Clear cached covers not in library** (done: same "Clear cover cache" row)
 - [x] **Clean up downloaded chapters (read/non-favorite multi-choice)** (falta): row + dialog absent
 - [x] **Clear cookies** (done)

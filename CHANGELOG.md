@@ -7,17 +7,21 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
-- Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom, swipe past a
-  chapter transition into that chapter, the "always show chapter transition" setting and bookmark colours in the
-  chapter list, plus the shift-one-page and view-chapters bottom buttons.
+- Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,
+  swipe past a chapter transition into that chapter, the "always show chapter transition" setting
+  and bookmark colours in the chapter list, plus the shift-one-page and view-chapters bottom
+  buttons.
 - Novel reader: a full screen illustration can be saved or shared.
 - Appearance: palette style and Material color specification.
 - Appearance: animation speed, display size for this app only and a floating bottom bar.
-- Extensions: trusting one asks first; links open the app settings, update every extension or add a repository.
-- Downloads: a page that fails is retried three times, and a large bulk download shows J2K's warning.
-- Recents: the next chapter offered follows the entry's own sort, hidden scanlators and bookmark filter.
-- Reader: the two smart background colours read each page's margins, as J2K does (one colour per page, no
-  gradient).
+- Extensions: trusting one asks first; links open the app settings, update every extension or add a
+  repository.
+- Downloads: a page that fails is retried three times, and a large bulk download shows J2K's
+  warning.
+- Recents: the next chapter offered follows the entry's own sort, hidden scanlators and bookmark
+  filter.
+- Reader: the two smart background colours read each page's margins, as J2K does (one colour per
+  page, no gradient).
 - The chapter list has a draggable scroll bar with a bubble naming the top chapter, volume, season
   or missing range, and gap dividers say how many chapters are missing as in J2K.
 - The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K

@@ -1,14 +1,18 @@
-# Disabled until Tachi has its own repository: releases here would feed the J2K app's updater.
-name: Nightly
+# The rolling Tachi nightly. It publishes under the tag `tachi-nightly`, never `nightly`: that one is the J2K app's,
+# built from master, and its in-app updater reads it (ADR 0015).
+name: Tachi Nightly
 
 on:
   push:
     branches: [next]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
 
   workflow_dispatch:
 
 concurrency:
-  group: nightly
+  group: tachi-nightly
   cancel-in-progress: true
 
 permissions:
@@ -16,7 +20,7 @@ permissions:
 
 jobs:
   nightly:
-    if: vars.RELEASES_ENABLED == 'true'
+    name: Build and publish nightly
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -31,7 +35,8 @@ jobs:
 
       - uses: ./.github/actions/setup
         with:
-          cache-read-only: "true"
+          cache-read-only: ${{ github.ref != 'refs/heads/next' }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Version
         run: |
@@ -42,39 +47,47 @@ jobs:
           echo "TACHI_BUILD_TIME=$(date -u +%Y-%m-%dT%H:%MZ)" >> "$GITHUB_ENV"
           echo "TACHI_VERSION_NAME=nightly-$(date -u +%Y%m%d)-$sha" >> "$GITHUB_ENV"
 
-      - name: Decode keystore (optional)
-        run: .github/scripts/decode-keystore.sh --optional
+      # The same signing secrets as the J2K nightly. Without a stable key an update would not install over the last one.
+      - name: Decode keystore
+        run: .github/scripts/decode-keystore.sh
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.SIGNING_KEY }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEY_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
 
-      - name: Check and build
-        run: ./gradlew quality unitTest :app:assembleNightly
+      # The checks run in ci.yml on the same push.
+      - name: Build app
+        run: ./gradlew :app:assembleNightly
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.KEY_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
 
       - name: Collect APKs
         run: .github/scripts/collect-apks.sh nightly "$TACHI_VERSION_NAME"
 
+      # One rolling release, replaced by every nightly. Delete-then-create keeps its date and files this build's.
       - name: Publish rolling prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          prev=$(git rev-parse -q --verify "refs/tags/nightly" || true)
+          prev=$(git rev-parse -q --verify "refs/tags/tachi-nightly" || true)
 
           {
             echo "Nightly build of \`next\` at $SHORT_SHA ($TACHI_VERSION_NAME, code $TACHI_VERSION_CODE)."
             echo
             echo "Installs beside the stable app as **Tachi Nightly** (\`eu.kanade.tachiyomi.nightly\`)."
             echo
-            .github/scripts/release-notes.sh "${prev:+$prev..}HEAD"
+            .github/scripts/release-notes.sh "${prev:-HEAD~30}..HEAD"
           } > notes.md
 
-          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
-          gh release create nightly dist/* \
-            --prerelease --latest=false --target "$(git rev-parse HEAD)" \
-            --title "Tachi Nightly $TACHI_VERSION_NAME" --notes-file notes.md
+          for attempt in 1 2 3; do
+            gh release delete tachi-nightly --yes --cleanup-tag 2>/dev/null || true
+            gh release create tachi-nightly dist/* \
+              --prerelease --latest=false --target "$(git rev-parse HEAD)" \
+              --title "Tachi Nightly $TACHI_VERSION_NAME" --notes-file notes.md && exit 0
+            echo "Creating the release failed (attempt $attempt), retrying"
+            sleep $((attempt * 10))
+          done
+          exit 1

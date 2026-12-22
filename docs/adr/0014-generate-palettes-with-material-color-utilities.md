@@ -15,8 +15,8 @@ Date: 2026-12-22. Accepted by the owner on 2026-12-22.
 ## Context
 
 The owner asked for Appearance settings that pick a palette style (Tonal Spot, Vibrant, Expressive
-and others) and a Material color specification. Compose Material 3 has no public way to build a color
-scheme from a seed color.
+and others) and a Material color specification. Compose Material 3 has no public way to build a
+color scheme from a seed color.
 
 ## Decision
 

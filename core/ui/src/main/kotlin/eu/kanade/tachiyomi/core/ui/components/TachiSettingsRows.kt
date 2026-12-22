@@ -58,6 +58,7 @@ import eu.kanade.tachiyomi.core.ui.R
 val TachiSettingsEdge = 16.dp
 private val SheetBlockGap = 8.dp
 private val ChoiceGap = 8.dp
+private val ChoicePadding = 8.dp
 private const val ARROW_EXPANDED_DEGREES = 180f
 private const val STACK_FONT_SCALE = 1.3f
 
@@ -261,6 +262,8 @@ private fun ChoiceButton(
         checked = index == selected,
         onCheckedChange = { onSelect(index) },
         modifier = modifier,
+        // Narrow side padding and a second line, so a phone does not cut a label such as "More rounded".
+        contentPadding = PaddingValues(horizontal = ChoicePadding, vertical = ChoicePadding),
         shapes =
             when (index) {
                 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
@@ -271,7 +274,7 @@ private fun ChoiceButton(
         Text(
             text = options[index],
             style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )

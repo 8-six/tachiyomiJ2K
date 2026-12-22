@@ -83,6 +83,27 @@ object SettingsItems {
             summaryRes = DesignSystemR.string.reduce_motion_summary,
         )
 
+    val animationSpeed =
+        style(
+            key = "ui_animation_speed",
+            titleRes = R.string.animation_speed,
+            summaryRes = R.string.animation_speed_summary,
+        )
+
+    val displayScale =
+        style(
+            key = "ui_display_scale",
+            titleRes = R.string.display_scale,
+            summaryRes = R.string.display_scale_summary,
+        )
+
+    val floatingNavBar =
+        style(
+            key = "ui_floating_nav_bar",
+            titleRes = R.string.floating_nav_bar,
+            summaryRes = R.string.floating_nav_bar_summary,
+        )
+
     val settingsIcons =
         style(
             key = "ui_settings_icons",
@@ -330,6 +351,9 @@ object SettingsItems {
             largeToolbar,
             density,
             reduceMotion,
+            animationSpeed,
+            displayScale,
+            floatingNavBar,
             settingsIcons,
             mangaDetailsTheme,
             descriptionImages,

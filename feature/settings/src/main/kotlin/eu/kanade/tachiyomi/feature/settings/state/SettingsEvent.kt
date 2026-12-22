@@ -16,6 +16,21 @@ sealed interface SettingsEvent {
 
     sealed interface Appearance : SettingsEvent
 
+    /** Motion, size and navigation bar shape. */
+    sealed interface Comfort : Appearance
+
+    data class AnimationSpeedChanged(
+        val percent: Int,
+    ) : Comfort
+
+    data class DisplayScaleChanged(
+        val percent: Int,
+    ) : Comfort
+
+    data class FloatingNavBarChanged(
+        val isEnabled: Boolean,
+    ) : Comfort
+
     sealed interface DetailsPage : SettingsEvent
 
     sealed interface Browse : SettingsEvent

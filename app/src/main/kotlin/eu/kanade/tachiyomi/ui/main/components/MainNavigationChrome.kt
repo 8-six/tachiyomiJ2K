@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +48,9 @@ import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 const val BOTTOM_NAV_TAG = "bottom_nav"
 
 private val BottomBarMinHeight = 80.dp
+private val FloatingMinHeight = 64.dp
+private val FloatingMargin = 16.dp
+private val FloatingShadow = 4.dp
 private val BottomBarIndicatorWidth = 64.dp
 private val BottomBarIndicatorHeight = 32.dp
 private val BottomBarIconSize = 24.dp
@@ -59,23 +63,44 @@ fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${desti
 internal fun MainBottomBar(
     destination: MainDestination,
     isNovelTabVisible: Boolean,
-    navLabels: Int,
+    style: BottomBarStyle,
     onDestinationSelect: (MainDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val items = bottomBarDestinations(isNovelTabVisible = isNovelTabVisible)
 
+    val frame =
+        if (style.isFloating) {
+            modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .padding(horizontal = FloatingMargin, vertical = LocalTachiSpacing.current.small)
+        } else {
+            modifier.fillMaxWidth()
+        }
+
+    val minHeight = if (style.isFloating) FloatingMinHeight else BottomBarMinHeight
+
+    val inner =
+        if (style.isFloating) {
+            Modifier.padding(horizontal = LocalTachiSpacing.current.small)
+        } else {
+            Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets)
+        }
+
     Surface(
-        modifier = modifier.fillMaxWidth().testTag(BOTTOM_NAV_TAG),
+        modifier = frame.testTag(BOTTOM_NAV_TAG),
+        shape = if (style.isFloating) CircleShape else RectangleShape,
         color = NavigationBarDefaults.containerColor,
         tonalElevation = NavigationBarDefaults.Elevation,
+        shadowElevation = if (style.isFloating) FloatingShadow else 0.dp,
     ) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                    .heightIn(min = BottomBarMinHeight)
+                    .then(inner)
+                    .heightIn(min = minHeight)
                     .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -83,7 +108,7 @@ internal fun MainBottomBar(
                 BottomBarItem(
                     item = item,
                     isSelected = item.isSelected(destination = destination),
-                    navLabels = navLabels,
+                    navLabels = style.navLabels,
                     onDestinationSelect = onDestinationSelect,
                 )
             }

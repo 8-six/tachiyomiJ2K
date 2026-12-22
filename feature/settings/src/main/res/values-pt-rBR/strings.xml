@@ -611,4 +611,15 @@
     </plurals>
     <string name="view_chapters">Ver capítulos</string>
     <string name="shift_double_pages">Deslocar páginas duplas</string>
+    <string name="animation_speed">Velocidade das animações</string>
+    <string name="animation_speed_summary">Rapidez com que botões, chaves e painéis se movem</string>
+    <string name="display_scale">Tamanho de exibição</string>
+    <string name="display_scale_summary">Deixa tudo neste app maior ou menor</string>
+    <string name="floating_nav_bar">Barra inferior flutuante</string>
+    <string name="floating_nav_bar_summary">A barra inferior como uma pílula arredondada sobre a página</string>
+    <plurals name="percent_value">
+        <item quantity="one">%d%%</item>
+        <item quantity="many">%d%%</item>
+        <item quantity="other">%d%%</item>
+    </plurals>
 </resources>

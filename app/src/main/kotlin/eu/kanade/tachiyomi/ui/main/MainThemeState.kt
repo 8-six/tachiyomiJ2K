@@ -19,6 +19,9 @@ data class MainThemeState(
     val font: ThemeFont = ThemeFont.SYSTEM,
     val density: ThemeDensity = ThemeDensity.COMFORTABLE,
     val isReduceMotion: Boolean = false,
+    val animationSpeed: Int = 100,
+    val displayScale: Int = 100,
+    val isFloatingNavBar: Boolean = false,
 )
 
 fun MainThemeState.activeTheme(systemDark: Boolean): Themes =

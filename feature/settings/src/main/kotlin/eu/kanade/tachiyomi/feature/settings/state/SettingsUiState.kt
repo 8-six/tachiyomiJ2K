@@ -36,6 +36,9 @@ data class SettingsUiState(
     val font: ThemeFont = ThemeFont.SYSTEM,
     val density: ThemeDensity = ThemeDensity.COMFORTABLE,
     val isReduceMotion: Boolean = false,
+    val animationSpeed: Int = 100,
+    val displayScale: Int = 100,
+    val isFloatingNavBar: Boolean = false,
     val isLargeToolbar: Boolean = true,
     val isSettingsIconsVisible: Boolean = true,
     val isMangaDetailsThemed: Boolean = true,
@@ -155,8 +158,19 @@ private fun SettingsUiState.reduceNavigation(event: SettingsEvent.Navigation): S
         }
     }
 
+private fun SettingsUiState.reduceComfort(event: SettingsEvent.Comfort): SettingsUiState =
+    when (event) {
+        is SettingsEvent.AnimationSpeedChanged -> copy(animationSpeed = event.percent)
+        is SettingsEvent.DisplayScaleChanged -> copy(displayScale = event.percent)
+        is SettingsEvent.FloatingNavBarChanged -> copy(isFloatingNavBar = event.isEnabled)
+    }
+
 private fun SettingsUiState.reduceAppearance(event: SettingsEvent.Appearance): SettingsUiState =
     when (event) {
+        is SettingsEvent.Comfort -> {
+            reduceComfort(event)
+        }
+
         // J2K's picker: a theme picked while the app does not follow the system also switches to its mode.
         is SettingsEvent.LightThemeChanged -> {
             copy(lightTheme = event.theme, nightMode = pickedMode(ThemeNightMode.LIGHT))

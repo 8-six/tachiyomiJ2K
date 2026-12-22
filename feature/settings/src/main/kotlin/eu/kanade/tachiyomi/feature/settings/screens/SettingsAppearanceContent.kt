@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
 import eu.kanade.tachiyomi.feature.settings.components.SettingsLabelRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
+import eu.kanade.tachiyomi.feature.settings.components.SettingsSliderRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSwitchRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsThemePicker
 import eu.kanade.tachiyomi.feature.settings.components.SettingsThemeRow
@@ -39,6 +40,10 @@ private val NOVELS_TAB_VALUES = listOf(0, 1, 2)
 private val ALIGNMENT_VALUES = listOf(0, 1, 2)
 private val NAV_LABEL_VALUES = listOf(0, 1, 2)
 private val DEFAULTS = SettingsUiState()
+private val ANIMATION_SPEEDS = 50..200
+private const val ANIMATION_SPEED_STEP = 25
+private val DISPLAY_SCALES = 80..120
+private const val DISPLAY_SCALE_STEP = 5
 
 @Composable
 fun SettingsAppearanceContent(
@@ -145,6 +150,7 @@ private fun StyleSection(
     SettingsCategory(titleRes = R.string.appearance_style)
 
     StyleChoiceRows(state = state, onEvent = onEvent, marks = marks)
+    SizeAndSpeedRows(state = state, onEvent = onEvent, marks = marks)
 
     SettingsSwitchRow(
         item = SettingsItems.largeToolbar,
@@ -166,6 +172,34 @@ private fun StyleSection(
         marks = marks,
     )
     SettingsInfoText(textRes = R.string.settings_modified_hint)
+}
+
+@Composable
+private fun SizeAndSpeedRows(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    SettingsSliderRow(
+        item = SettingsItems.animationSpeed,
+        value = state.animationSpeed,
+        range = ANIMATION_SPEEDS,
+        step = ANIMATION_SPEED_STEP,
+        defaultValue = DEFAULTS.animationSpeed,
+        labelRes = R.plurals.percent_value,
+        onValueChange = { onEvent(SettingsEvent.AnimationSpeedChanged(it)) },
+        marks = marks,
+    )
+    SettingsSliderRow(
+        item = SettingsItems.displayScale,
+        value = state.displayScale,
+        range = DISPLAY_SCALES,
+        step = DISPLAY_SCALE_STEP,
+        defaultValue = DEFAULTS.displayScale,
+        labelRes = R.plurals.percent_value,
+        onValueChange = { onEvent(SettingsEvent.DisplayScaleChanged(it)) },
+        marks = marks,
+    )
 }
 
 @Composable
@@ -341,6 +375,13 @@ private fun NavigationSection(
                 defaultIndex = NOVELS_TAB_VALUES.indexOf(DEFAULTS.novelsTab),
             ),
         onSelect = { index -> onEvent(SettingsEvent.NovelsTabChanged(NOVELS_TAB_VALUES[index])) },
+        marks = marks,
+    )
+
+    SettingsSwitchRow(
+        item = SettingsItems.floatingNavBar,
+        checked = state.isFloatingNavBar,
+        onCheckedChange = { onEvent(SettingsEvent.FloatingNavBarChanged(it)) },
         marks = marks,
     )
 

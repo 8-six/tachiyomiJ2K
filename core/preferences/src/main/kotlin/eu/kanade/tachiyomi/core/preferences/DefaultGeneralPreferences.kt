@@ -4,6 +4,8 @@ import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+private const val FULL_PERCENT = 100
+
 @Suppress("TooManyFunctions") // One accessor per J2K preference key in this category.
 internal class DefaultGeneralPreferences(
     private val store: PreferenceStore,
@@ -153,6 +155,12 @@ internal class DefaultGeneralPreferences(
     override fun appFont(): Preference<Int> = store.getInt("ui_app_font", 0)
 
     override fun reduceMotion(): Preference<Boolean> = store.getBoolean("ui_reduce_motion", false)
+
+    override fun animationSpeed(): Preference<Int> = store.getInt("ui_animation_speed", FULL_PERCENT)
+
+    override fun displayScale(): Preference<Int> = store.getInt(PreferenceKeys.DISPLAY_SCALE, FULL_PERCENT)
+
+    override fun floatingNavBar(): Preference<Boolean> = store.getBoolean("ui_floating_nav_bar", false)
 
     override fun settingsIcons(): Preference<Boolean> = store.getBoolean("ui_settings_icons", true)
 

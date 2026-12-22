@@ -3113,3 +3113,5 @@ WorkManager, notifications and the notified set are wired.
 - RAR and CBR read through `com.github.junrar:junrar:8.0.0`, the J2K version. Encrypted entries are
   skipped.
 - Natural chapter order in `source-local` matches J2K (`2d1053b66`).
+- Appearance adds three settings J2K does not have, asked for by the owner: animation speed, a display
+  size for this app only and a floating bottom bar.

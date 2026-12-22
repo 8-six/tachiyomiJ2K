@@ -68,6 +68,8 @@ fun MainScreen(
         )
     }
 
+    DisplayScaleEffect(state.theme.displayScale)
+
     LifecycleResumeEffect(Unit) {
         if (!AppLocale.requiresRecreate()) {
             AppLocale.syncPlatformLocale(context = context)
@@ -86,6 +88,7 @@ fun MainScreen(
         font = state.theme.font,
         density = state.theme.density,
         reduceMotion = state.theme.isReduceMotion,
+        animationSpeed = state.theme.animationSpeed / 100f,
     ) {
         // The lock covers the navigation without replacing it, so an unlock returns to the same screen.
         LockGate(isLocked = isLocked, onUnlock = onUnlock, modifier = modifier.fillMaxSize()) {

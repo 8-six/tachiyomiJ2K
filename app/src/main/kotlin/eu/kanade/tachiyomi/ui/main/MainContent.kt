@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.ui.main.components.BottomBarStyle
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
 import eu.kanade.tachiyomi.ui.main.components.MainSideRail
@@ -108,7 +109,7 @@ private fun MainBottomScaffold(
                 MainBottomBar(
                     destination = bottomBarDestination,
                     isNovelTabVisible = state.isNovelTabVisible,
-                    navLabels = state.navLabels,
+                    style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
                     onDestinationSelect = onDestinationSelect,
                 )
             }

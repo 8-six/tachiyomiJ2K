@@ -58,6 +58,9 @@ internal class SettingsPreferenceBindings(
                 appFont(),
                 uiDensity(),
                 reduceMotion(),
+                animationSpeed(),
+                displayScale(),
+                floatingNavBar(),
                 useLargeToolbar(),
                 settingsIcons(),
                 themeMangaDetails(),
@@ -108,6 +111,9 @@ internal class SettingsPreferenceBindings(
                 font = ThemeFont.fromLevel(appFont().get()),
                 density = ThemeDensity.fromLevel(uiDensity().get()),
                 isReduceMotion = reduceMotion().get(),
+                animationSpeed = animationSpeed().get(),
+                displayScale = displayScale().get(),
+                isFloatingNavBar = floatingNavBar().get(),
                 isLargeToolbar = useLargeToolbar().get(),
                 isSettingsIconsVisible = settingsIcons().get(),
                 isMangaDetailsThemed = themeMangaDetails().get(),
@@ -248,6 +254,10 @@ internal class SettingsPreferenceBindings(
         state: SettingsUiState,
     ) {
         when (event) {
+            is SettingsEvent.Comfort -> {
+                persistComfort(event)
+            }
+
             is SettingsEvent.LightThemeChanged -> {
                 preferences.lightTheme().set(event.theme.name)
                 persistNightMode(state.nightMode)
@@ -293,6 +303,14 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.SettingsIconsChanged -> {
                 preferences.settingsIcons().set(event.isEnabled)
             }
+        }
+    }
+
+    private fun persistComfort(event: SettingsEvent.Comfort) {
+        when (event) {
+            is SettingsEvent.AnimationSpeedChanged -> preferences.animationSpeed().set(event.percent)
+            is SettingsEvent.DisplayScaleChanged -> preferences.displayScale().set(event.percent)
+            is SettingsEvent.FloatingNavBarChanged -> preferences.floatingNavBar().set(event.isEnabled)
         }
     }
 

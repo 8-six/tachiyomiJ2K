@@ -26,6 +26,7 @@ fun TachiTheme(
     font: ThemeFont = ThemeFont.SYSTEM,
     density: ThemeDensity = ThemeDensity.SPACIOUS,
     reduceMotion: Boolean = false,
+    animationSpeed: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -84,7 +85,7 @@ fun TachiTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            motionScheme = motionSchemeFor(isEffectiveReduceMotion),
+            motionScheme = motionSchemeFor(isEffectiveReduceMotion, animationSpeed),
             typography = typography,
             shapes = shapes,
             content = content,
@@ -93,5 +94,11 @@ fun TachiTheme(
 }
 
 // Expressive spring motion as in Material 3 Expressive; reduced motion keeps the calmer standard scheme.
-internal fun motionSchemeFor(reduceMotion: Boolean): MotionScheme =
-    if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive()
+internal fun motionSchemeFor(
+    reduceMotion: Boolean,
+    speed: Float = 1f,
+): MotionScheme {
+    val scheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive()
+
+    return if (speed == 1f) scheme else ScaledMotionScheme(base = scheme, speed = speed)
+}

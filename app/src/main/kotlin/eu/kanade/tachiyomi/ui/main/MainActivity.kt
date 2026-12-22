@@ -23,7 +23,7 @@ class MainActivity : FragmentActivity() {
     private val appLock by lazy { (application as App).graph.appLock }
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLocale.wrapBaseContext(newBase))
+        super.attachBaseContext(DisplayScale.wrapBaseContext(AppLocale.wrapBaseContext(newBase)))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

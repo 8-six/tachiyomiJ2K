@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
 const val SETTINGS_SLIDER_TAG = "settings_slider_"
 
 /**
- * J2K's slider preference: [range] in steps of one, the value named by [labelRes]. The value is stored when the
+ * J2K's slider preference: [range] in steps of [step], the value named by [labelRes]. The value is stored when the
  * finger lifts, so dragging across the range does not write every step.
  */
 @Suppress("LongParameterList") // The row mirrors the M3 Slider, with the marks and the value's label.
@@ -44,12 +44,17 @@ internal fun SettingsSliderRow(
     onValueChange: (Int) -> Unit,
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
+    step: Int = 1,
 ) {
     val isModified = item.key in marks.modifiedKeys
     val title = stringResource(item.titleRes)
     val slider =
         remember(value, range) {
-            SliderState(value.toFloat(), range.last - range.first - 1, range.first.toFloat()..range.last.toFloat())
+            SliderState(
+                value.toFloat(),
+                (range.last - range.first) / step - 1,
+                range.first.toFloat()..range.last.toFloat(),
+            )
         }
 
     val shown = slider.value.roundToInt()

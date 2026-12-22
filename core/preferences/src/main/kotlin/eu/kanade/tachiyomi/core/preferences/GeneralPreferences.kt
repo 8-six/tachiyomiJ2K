@@ -100,6 +100,14 @@ interface GeneralPreferences {
 
     fun reduceMotion(): Preference<Boolean>
 
+    /** Percent of the normal speed of component animations. */
+    fun animationSpeed(): Preference<Int>
+
+    /** Percent of the system's display density, applied to this app only. */
+    fun displayScale(): Preference<Int>
+
+    fun floatingNavBar(): Preference<Boolean>
+
     fun settingsIcons(): Preference<Boolean>
 
     fun navLabels(): Preference<Int>

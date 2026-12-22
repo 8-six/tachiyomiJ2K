@@ -78,6 +78,9 @@ class MainViewModel(
             font = ThemeFont.fromLevel(preferences.appFont().get()),
             density = ThemeDensity.fromLevel(preferences.uiDensity().get()),
             isReduceMotion = preferences.reduceMotion().get(),
+            animationSpeed = preferences.animationSpeed().get(),
+            displayScale = preferences.displayScale().get(),
+            isFloatingNavBar = preferences.floatingNavBar().get(),
         )
 
     private fun observePreferences() {
@@ -138,6 +141,18 @@ class MainViewModel(
 
         observe(preferences.reduceMotion().changes()) {
             updateTheme { theme -> theme.copy(isReduceMotion = preferences.reduceMotion().get()) }
+        }
+
+        observe(preferences.animationSpeed().changes()) {
+            updateTheme { theme -> theme.copy(animationSpeed = preferences.animationSpeed().get()) }
+        }
+
+        observe(preferences.displayScale().changes()) {
+            updateTheme { theme -> theme.copy(displayScale = preferences.displayScale().get()) }
+        }
+
+        observe(preferences.floatingNavBar().changes()) {
+            updateTheme { theme -> theme.copy(isFloatingNavBar = preferences.floatingNavBar().get()) }
         }
     }
 

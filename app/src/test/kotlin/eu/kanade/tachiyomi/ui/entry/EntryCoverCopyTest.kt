@@ -28,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.nio.ByteBuffer
 
 /** Copying needs the app's own FileProvider, so the details' cover is copied here and not in its module. */
 @RunWith(RobolectricTestRunner::class)
@@ -46,11 +47,13 @@ class EntryCoverCopyTest {
         val clipboard = context.getSystemService(ClipboardManager::class.java)
         val picture = folder.newFile("cover.png")
 
-        picture.outputStream().use { output ->
-            Bitmap
-                .createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
-                .compress(Bitmap.CompressFormat.PNG, 100, output)
-        }
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+
+        // Robolectric looks up the buffer classes on their first native use, and aborts the JVM when that happens on
+        // one of Coil's threads. This makes it happen here.
+        bitmap.copyPixelsToBuffer(ByteBuffer.allocate(bitmap.byteCount))
+        picture.outputStream().use { output -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, output) }
+
 
         val cover = EntryCover(key = WorkKey(sourceId = 1L, path = "/blue"), url = "file://${picture.path}")
 

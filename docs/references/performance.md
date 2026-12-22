@@ -115,6 +115,8 @@ Budget: `tachi.apkSizeBudgetKiB` in `gradle.properties`, checked by `:app:checkR
 
 | Date       | Commit    | Universal | arm64-v8a | Budget    | Notes                                               |
 | ---------- | --------- | --------- | --------- | --------- | --------------------------------------------------- |
+| 2026-12-22 | next      | 50110 KiB | 25626 KiB | 65536 KiB | Release, R8, unsigned. `imagedecoder` 18, ADR 0017  |
+| 2026-12-22 | ed96b7dd3 | 24478 KiB | 19562 KiB | 65536 KiB | Published nightly, before `imagedecoder`            |
 | 2026-12-17 | 8f5cee901 | 20104 KiB | 15189 KiB | 65536 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-17 | d4319910e | 17431 KiB | 12516 KiB | 19456 KiB | Release, R8, unsigned. Budget raised, reason below  |
 | 2026-12-14 | next      | 15557 KiB | 10642 KiB | 17408 KiB | Release, R8, unsigned. Budget raised, reason below  |

@@ -10,6 +10,8 @@
 -keep class okhttp3.** { public protected *; }
 -keep,allowoptimization class okio.** { public protected *; }
 -keep class org.jsoup.** { public protected *; }
+# Its native code also reads members by name.
+-keep class ca.mpreg.imagedecoder.** { *; }
 -keep,allowoptimization class rx.** { public protected *; }
 -keep,allowoptimization class com.squareup.zstd.** { public protected *; }
 -keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }

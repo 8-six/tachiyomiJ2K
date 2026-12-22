@@ -5,6 +5,17 @@ All notable changes to Tachi are recorded here. The format follows
 
 ## Unreleased
 
+### Fixed
+
+- Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
+  `index.pb` is read instead, also for a list that still holds the old address, and extensions get
+  the app's version.
+
+### Changed
+
+- Browse: extensions, repositories and migration moved from the overflow menu into a bottom sheet
+  with three tabs.
+
 ### Added
 
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -49,6 +50,17 @@ class ExtensionsScreenshotTest {
     @Test
     fun listEmpty() {
         show(ExtensionsUiState(isLoading = false, query = "zzz"))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun sheetPage() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                Surface { ExtensionsPaneContent(state = EXTENSIONS_STATE, onEvent = {}) }
+            }
+        }
+
         composeRule.onRoot().captureRoboImage()
     }
 

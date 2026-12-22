@@ -159,6 +159,7 @@ class BrowseScreenshotTest {
                         onEvent = {},
                         onSourceClick = { _, _ -> },
                         onFilterClick = {},
+                        sheetPage = {},
                     )
                 }
             }

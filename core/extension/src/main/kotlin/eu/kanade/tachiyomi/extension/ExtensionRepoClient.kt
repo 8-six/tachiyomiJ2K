@@ -16,8 +16,8 @@ import java.io.IOException
 
 /**
  * Fetches the repository indexes. A repository stored as a bare base URL is retried at `/repo.json` and then at
- * `/index.pb`, and a `repo.json` or a legacy index that is gone (404) is retried at its sibling `index.pb`. A `repo.json`
- * or a legacy index is followed to the real index. The repositories are fetched at the same time.
+ * `/index.pb`, and a `repo.json` or a legacy index that is gone (404) is retried at its sibling `index.pb`. A
+ * `repo.json` or a legacy index is followed to the real index. The repositories are fetched at the same time.
  *
  * The [client] provider is read on every fetch, so a changed network setting applies to the next fetch. A body
  * above [maxBodyBytes] is rejected.
@@ -68,24 +68,41 @@ class ExtensionRepoClient(
     private suspend fun resolve(indexUrl: String): ResolvedRepo {
         val first = attempt { fetch(indexUrl, fallbackMetadata = null, hops = 0) }
 
-        first.getOrNull()?.let { return it }
+        return first.getOrNull() ?: resolveElsewhere(indexUrl, checkNotNull(first.exceptionOrNull()))
+    }
 
-        val error = checkNotNull(first.exceptionOrNull())
+    private suspend fun resolveElsewhere(
+        indexUrl: String,
+        error: Throwable,
+    ): ResolvedRepo {
         val fileName = indexUrl.substringAfterLast('/')
+        val isGone = (error as? HttpException)?.code == HTTP_NOT_FOUND
 
-        // A bare base URL is how every repository was stored before the index file name was kept.
-        if (!fileName.contains('.')) {
-            val pointer = attempt { fetch("$indexUrl/$REPO_JSON", fallbackMetadata = null, hops = 0) }
+        return when {
+            // A bare base URL is how every repository was stored before the index file name was kept.
+            !fileName.contains('.') -> {
+                resolveBase(indexUrl)
+            }
 
-            return pointer.getOrNull() ?: fetchStore("$indexUrl/$STORE_INDEX", checkNotNull(pointer.exceptionOrNull()))
+            // Keiyoushi removed repo.json and index.min.json: the links that name them still find the store.
+            fileName in REMOVABLE_INDEXES && isGone -> {
+                fetchStore(
+                    "${indexUrl.removeSuffix(fileName)}$STORE_INDEX",
+                    error,
+                )
+            }
+
+            else -> {
+                throw error
+            }
         }
+    }
 
-        // Keiyoushi removed repo.json and index.min.json: the links that name them still find the store beside them.
-        if (fileName in REMOVABLE_INDEXES && (error as? HttpException)?.code == HTTP_NOT_FOUND) {
-            return fetchStore("${indexUrl.removeSuffix(fileName)}$STORE_INDEX", error)
-        }
+    private suspend fun resolveBase(baseUrl: String): ResolvedRepo {
+        val pointer = attempt { fetch("$baseUrl/$REPO_JSON", fallbackMetadata = null, hops = 0) }
 
-        throw error
+        return pointer.getOrNull()
+            ?: fetchStore("$baseUrl/$STORE_INDEX", checkNotNull(pointer.exceptionOrNull()))
     }
 
     // When there is no store either, the failure of the URL the user gave is the one to report.

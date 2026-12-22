@@ -16,6 +16,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -63,53 +64,112 @@ internal fun ExtensionsTopBar(
                 )
             },
             actions = {
-                TachiIconButton(
-                    icon = ImageVector.vectorResource(R.drawable.ic_language_24dp),
-                    contentDescription = stringResource(R.string.extensions_filter_languages),
-                    onClick = { onEvent(ExtensionsEvent.LanguagesClicked) },
-                    modifier = Modifier.testTag(EXTENSIONS_LANGUAGES_TAG),
-                )
+                LanguagesAction(onEvent = onEvent)
                 TachiIconButton(
                     icon = ImageVector.vectorResource(R.drawable.ic_extension_repos_24dp),
                     contentDescription = stringResource(R.string.repos_title),
                     onClick = onReposClick,
                     modifier = Modifier.testTag(EXTENSIONS_REPOS_TAG),
                 )
-                TachiIconButton(
-                    icon = Icons.Default.Refresh,
-                    contentDescription = stringResource(R.string.extensions_refresh),
-                    onClick = { onEvent(ExtensionsEvent.Refreshed) },
-                    enabled = !state.isRefreshing,
-                    modifier = Modifier.testTag(EXTENSIONS_REFRESH_TAG),
-                )
-                TachiIconButton(
-                    icon = Icons.Default.Settings,
-                    contentDescription = stringResource(R.string.extensions_settings),
-                    onClick = onSettingsClick,
-                    modifier = Modifier.testTag(EXTENSIONS_SETTINGS_TAG),
-                )
+                RefreshAction(state = state, onEvent = onEvent)
+                SettingsAction(onClick = onSettingsClick)
             },
         )
 
-        TachiSearchField(
-            query = state.query,
-            onQueryChange = { onEvent(ExtensionsEvent.QueryChanged(it)) },
-            placeholder = stringResource(R.string.extensions_search),
-            clearContentDescription = stringResource(R.string.extensions_search_clear),
-            modifier =
-                Modifier
-                    .padding(horizontal = TachiTokens.ListHorizontalMargin)
-                    .testTag(EXTENSIONS_SEARCH_TAG),
+        ExtensionsSearch(
+            state = state,
+            onEvent = onEvent,
+            modifier = Modifier.padding(horizontal = TachiTokens.ListHorizontalMargin),
         )
-
-        if (state.isShowingKinds) {
-            KindChips(selected = state.kind, onPick = { onEvent(ExtensionsEvent.KindPicked(it)) })
-        }
-
-        if (state.isRefreshing) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-        }
+        ExtensionsStatus(state = state, onEvent = onEvent)
     }
+}
+
+/** The header of the Extensions page in the Browse sheet: the search and its actions on one row. */
+@Composable
+internal fun ExtensionsSheetHeader(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+    onSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = TachiTokens.ListHorizontalMargin, end = 4.dp),
+        ) {
+            ExtensionsSearch(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
+            LanguagesAction(onEvent = onEvent)
+            RefreshAction(state = state, onEvent = onEvent)
+            SettingsAction(onClick = onSettingsClick)
+        }
+
+        ExtensionsStatus(state = state, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun ExtensionsSearch(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TachiSearchField(
+        query = state.query,
+        onQueryChange = { onEvent(ExtensionsEvent.QueryChanged(it)) },
+        placeholder = stringResource(R.string.extensions_search),
+        clearContentDescription = stringResource(R.string.extensions_search_clear),
+        modifier = modifier.testTag(EXTENSIONS_SEARCH_TAG),
+    )
+}
+
+// The type chips when both kinds are listed, then the progress of a running read.
+@Composable
+private fun ExtensionsStatus(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+) {
+    if (state.isShowingKinds) {
+        KindChips(selected = state.kind, onPick = { onEvent(ExtensionsEvent.KindPicked(it)) })
+    }
+
+    if (state.isRefreshing) {
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun LanguagesAction(onEvent: (ExtensionsEvent) -> Unit) {
+    TachiIconButton(
+        icon = ImageVector.vectorResource(R.drawable.ic_language_24dp),
+        contentDescription = stringResource(R.string.extensions_filter_languages),
+        onClick = { onEvent(ExtensionsEvent.LanguagesClicked) },
+        modifier = Modifier.testTag(EXTENSIONS_LANGUAGES_TAG),
+    )
+}
+
+@Composable
+private fun RefreshAction(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+) {
+    TachiIconButton(
+        icon = Icons.Default.Refresh,
+        contentDescription = stringResource(R.string.extensions_refresh),
+        onClick = { onEvent(ExtensionsEvent.Refreshed) },
+        enabled = !state.isRefreshing,
+        modifier = Modifier.testTag(EXTENSIONS_REFRESH_TAG),
+    )
+}
+
+@Composable
+private fun SettingsAction(onClick: () -> Unit) {
+    TachiIconButton(
+        icon = Icons.Default.Settings,
+        contentDescription = stringResource(R.string.extensions_settings),
+        onClick = onClick,
+        modifier = Modifier.testTag(EXTENSIONS_SETTINGS_TAG),
+    )
 }
 
 @Composable

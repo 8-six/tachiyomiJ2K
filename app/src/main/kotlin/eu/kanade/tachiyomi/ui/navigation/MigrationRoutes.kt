@@ -11,5 +11,9 @@ internal fun migrationRouteFor(keys: List<WorkKey>): NavKey? =
         else -> BatchMigrationRoute.forWorks(keys)
     }
 
-/** A finished migration returns to the list it was started from: the migration sources, or else the library. */
-internal fun isMigrationOrigin(route: NavKey): Boolean = route is LibraryRoute || route == MigrationSourcesRoute
+/**
+ * A finished migration returns to the list it was started from: the migration sources, on their own screen or in the
+ * Browse sheet, or else the library.
+ */
+internal fun isMigrationOrigin(route: NavKey): Boolean =
+    route is LibraryRoute || route == BrowseRoute || route == MigrationSourcesRoute

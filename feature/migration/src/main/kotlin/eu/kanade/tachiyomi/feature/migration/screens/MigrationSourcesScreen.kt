@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,9 +18,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,13 +52,17 @@ import eu.kanade.tachiyomi.feature.migration.state.MigrationSourcesViewModel
 const val MIGRATION_SOURCES_LIST_TAG = "migration_sources_list"
 const val MIGRATION_WORKS_LIST_TAG = "migration_works_list"
 
-/** J2K's migration tab of Browse. [onMigrate] gets one work, or every work of a source from its "All" button. */
+/**
+ * J2K's migration tab of Browse. [onMigrate] gets one work, or every work of a source from its "All" button. With
+ * [isEmbedded] it is a page of the Browse sheet: no window insets, and no back arrow or title until a source is open.
+ */
 @Composable
 fun MigrationSourcesScreen(
     viewModel: MigrationSourcesViewModel,
     onBack: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     modifier: Modifier = Modifier,
+    isEmbedded: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -68,9 +75,11 @@ fun MigrationSourcesScreen(
         onBack = onBack,
         onMigrate = onMigrate,
         modifier = modifier,
+        isEmbedded = isEmbedded,
     )
 }
 
+@Suppress("LongParameterList") // The state, its events, the two ways out and where it is drawn.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MigrationSourcesContent(
@@ -79,6 +88,7 @@ fun MigrationSourcesContent(
     onBack: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     modifier: Modifier = Modifier,
+    isEmbedded: Boolean = false,
 ) {
     val selected = state.selectedSource
     val back = { if (selected != null) onEvent(MigrationSourcesEvent.SourceClosed) else onBack() }
@@ -88,29 +98,58 @@ fun MigrationSourcesContent(
 
     Scaffold(
         modifier = modifier.nestedScroll(scroll.nestedScrollConnection),
+        contentWindowInsets = if (isEmbedded) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets,
         topBar = {
-            TopAppBar(
-                title = { Text(selected?.displayName ?: stringResource(R.string.migration_sources_title)) },
-                navigationIcon = {
-                    TachiIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.migration_back),
-                        onClick = back,
-                    )
-                },
-                actions = {
-                    if (selected == null) {
-                        MigrationSortMenu(order = state.order, onSelect = { order ->
-                            onEvent(MigrationSourcesEvent.OrderSelected(order))
-                        })
-                    }
-                },
+            MigrationSourcesTopBar(
+                state = state,
+                onEvent = onEvent,
+                onBack = back,
+                isEmbedded = isEmbedded,
                 scrollBehavior = scroll,
             )
         },
     ) { padding ->
         MigrationSourcesBody(state = state, onEvent = onEvent, onMigrate = onMigrate, contentPadding = padding)
     }
+}
+
+// In the sheet the tab already names the page, so the bar only holds the sort menu until a source is open.
+@Suppress("LongParameterList") // The state, its events, the back action and the two ways the bar is drawn.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MigrationSourcesTopBar(
+    state: MigrationSourcesUiState,
+    onEvent: (MigrationSourcesEvent) -> Unit,
+    onBack: () -> Unit,
+    isEmbedded: Boolean,
+    scrollBehavior: TopAppBarScrollBehavior,
+) {
+    val selected = state.selectedSource
+    val isTitled = selected != null || !isEmbedded
+
+    TopAppBar(
+        windowInsets = if (isEmbedded) WindowInsets(0) else TopAppBarDefaults.windowInsets,
+        title = {
+            if (isTitled) Text(selected?.displayName ?: stringResource(R.string.migration_sources_title))
+        },
+        navigationIcon = {
+            if (isTitled) {
+                TachiIconButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.migration_back),
+                    onClick = onBack,
+                )
+            }
+        },
+        actions = {
+            if (selected == null) {
+                MigrationSortMenu(order = state.order, onSelect = { order ->
+                    onEvent(MigrationSourcesEvent.OrderSelected(order))
+                })
+            }
+        },
+        scrollBehavior = scrollBehavior,
+    )
 }
 
 @Composable

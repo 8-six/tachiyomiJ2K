@@ -119,5 +119,6 @@
         <item quantity="other">%1$d de %2$d fontes pesquisadas</item>
     </plurals>
     <string name="browse_migration">Migração</string>
+    <string name="browse_repositories">Repositórios</string>
     <string name="source_local_help_guide">Guia sobre a fonte local</string>
 </resources>

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.feature.extensions.screens
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionLanguageDialog
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionRow
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSectionHeader
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsSheetHeader
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
@@ -93,19 +95,8 @@ fun ExtensionsContent(
     onSettingsClick: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val resources = LocalResources.current
-    val latestOnEvent by rememberUpdatedState(onEvent)
 
-    LaunchedEffect(state.message) {
-        val message = state.message
-
-        if (message != null) {
-            latestOnEvent(ExtensionsEvent.MessageShown)
-            withContext(NonCancellable) {
-                snackbar.showSnackbar(message.text(resources))
-            }
-        }
-    }
+    ExtensionsMessageEffect(state = state, host = snackbar, onEvent = onEvent)
 
     Scaffold(
         modifier = modifier,
@@ -120,32 +111,114 @@ fun ExtensionsContent(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        when {
-            state.isLoading -> {
-                LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
-            }
-
-            state.isEmpty -> {
-                Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    EmptyState(
-                        title = stringResource(R.string.extensions_empty),
-                        icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
-                    )
-                }
-            }
-
-            else -> {
-                ExtensionsList(
-                    state = state,
-                    onEvent = onEvent,
-                    onExtensionClick = onExtensionClick,
-                    contentPadding = padding,
-                )
-            }
-        }
+        ExtensionsBody(state = state, onEvent = onEvent, onExtensionClick = onExtensionClick, contentPadding = padding)
     }
 
     ExtensionsDialogs(state = state, onEvent = onEvent)
+}
+
+/** The Extensions page of the Browse sheet: the full screen's list under a compact header. */
+@Composable
+fun ExtensionsPane(
+    viewModel: ExtensionsViewModel,
+    onExtensionClick: (String) -> Unit,
+    onSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    ExtensionsPaneContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onExtensionClick = onExtensionClick,
+        onSettingsClick = onSettingsClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun ExtensionsPaneContent(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onExtensionClick: (String) -> Unit = {},
+    onSettingsClick: () -> Unit = {},
+) {
+    val snackbar = remember { SnackbarHostState() }
+
+    ExtensionsMessageEffect(state = state, host = snackbar, onEvent = onEvent)
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            ExtensionsSheetHeader(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick)
+            ExtensionsBody(
+                state = state,
+                onEvent = onEvent,
+                onExtensionClick = onExtensionClick,
+                contentPadding = PaddingValues(),
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+
+    ExtensionsDialogs(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun ExtensionsMessageEffect(
+    state: ExtensionsUiState,
+    host: SnackbarHostState,
+    onEvent: (ExtensionsEvent) -> Unit,
+) {
+    val resources = LocalResources.current
+    val latestOnEvent by rememberUpdatedState(onEvent)
+
+    LaunchedEffect(state.message) {
+        val message = state.message
+
+        if (message != null) {
+            latestOnEvent(ExtensionsEvent.MessageShown)
+            withContext(NonCancellable) {
+                host.showSnackbar(message.text(resources))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExtensionsBody(
+    state: ExtensionsUiState,
+    onEvent: (ExtensionsEvent) -> Unit,
+    onExtensionClick: (String) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> {
+            LoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
+        }
+
+        state.isEmpty -> {
+            Box(modifier = modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    title = stringResource(R.string.extensions_empty),
+                    icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
+                )
+            }
+        }
+
+        else -> {
+            ExtensionsList(
+                state = state,
+                onEvent = onEvent,
+                onExtensionClick = onExtensionClick,
+                contentPadding = contentPadding,
+                modifier = modifier,
+            )
+        }
+    }
 }
 
 @Composable
@@ -174,10 +247,11 @@ private fun ExtensionsList(
     onEvent: (ExtensionsEvent) -> Unit,
     onExtensionClick: (String) -> Unit,
     contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         contentPadding = contentPadding,
-        modifier = Modifier.fillMaxSize().testTag(EXTENSIONS_LIST_TAG),
+        modifier = modifier.fillMaxSize().testTag(EXTENSIONS_LIST_TAG),
     ) {
         state.sections.forEach { section ->
             item(key = section.key, contentType = "header") {

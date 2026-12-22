@@ -3,11 +3,12 @@ package eu.kanade.tachiyomi.feature.browse.screens
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,6 +31,9 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.components.BrowseContentTypeChips
 import eu.kanade.tachiyomi.feature.browse.components.BrowseOverflowMenu
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheet
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPeekHeight
 import eu.kanade.tachiyomi.feature.browse.components.BrowseTopBar
 import eu.kanade.tachiyomi.feature.browse.components.rememberBrowseSearchField
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
@@ -41,7 +45,7 @@ const val BROWSE_FILTER_TAG = "browse_filter_action"
 
 /**
  * What leaving Browse can lead to: a source, its latest titles, the filter screen, local folders, a source's own
- * settings, a global search or the app's main overflow (Settings among it).
+ * settings, a global search, the pages of the bottom sheet or the app's main overflow (Settings among it).
  */
 @Suppress("LongParameterList") // The ViewModel and the ways out of the screen.
 @Composable
@@ -53,8 +57,7 @@ fun BrowseScreen(
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
-    onExtensionsClick: (() -> Unit)? = null,
-    onMigrationClick: (() -> Unit)? = null,
+    sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,8 +71,7 @@ fun BrowseScreen(
         onLocalFoldersClick = onLocalFoldersClick,
         onSourceSettingsClick = onSourceSettingsClick,
         onGlobalSearch = onGlobalSearch,
-        onExtensionsClick = onExtensionsClick,
-        onMigrationClick = onMigrationClick,
+        sheetPage = sheetPage,
         overflowItems = overflowItems,
     )
 }
@@ -86,8 +88,7 @@ fun BrowseContent(
     onLocalFoldersClick: (() -> Unit)? = null,
     onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
     onGlobalSearch: ((String) -> Unit)? = null,
-    onExtensionsClick: (() -> Unit)? = null,
-    onMigrationClick: (() -> Unit)? = null,
+    sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -109,8 +110,14 @@ fun BrowseContent(
             )
         }
 
-    Scaffold(
-        modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection).testTag(BROWSE_SCREEN_TAG),
+    val sheet = rememberBottomSheetScaffoldState()
+
+    BottomSheetScaffold(
+        scaffoldState = sheet,
+        sheetContent = { sheetPage?.let { page -> BrowseSheet(sheetState = sheet.bottomSheetState, page = page) } },
+        sheetPeekHeight = if (sheetPage == null) 0.dp else BrowseSheetPeekHeight,
+        sheetDragHandle = null,
+        modifier = modifier.testTag(BROWSE_SCREEN_TAG),
         topBar = {
             BrowseTopBar(
                 field = searchField,
@@ -127,8 +134,6 @@ fun BrowseContent(
                         isGroupedByRepository = state.grouping == BrowseGrouping.REPOSITORY,
                         onGroupingClick = { onEvent(BrowseEvent.GroupingToggled) },
                         onLocalFoldersClick = onLocalFoldersClick,
-                        onExtensionsClick = onExtensionsClick,
-                        onMigrationClick = onMigrationClick,
                         overflowItems = overflowItems,
                     )
                 },
@@ -136,7 +141,8 @@ fun BrowseContent(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+        // Only the list collapses the title: scrolling inside the sheet leaves it alone.
+        Column(modifier = Modifier.padding(padding).fillMaxSize().nestedScroll(topBarScroll.nestedScrollConnection)) {
             if (state.isShowingContentTypeFilter) {
                 BrowseContentTypeChips(
                     selected = state.contentType,

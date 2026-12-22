@@ -88,6 +88,8 @@ Add an entry in the same commit as the change. Each entry has the same fields:
 | D-91  | app                  | Downloads run through a unique WorkManager worker with network guard and basic notifications | reliability |
 | D-92  | app                  | Tall image splitting serializes full-bitmap splits and keeps the original on failure         | robustness  |
 | D-28  | all                  | minSdk 29 and ext-lib 1.7                                                                    | platform    |
+| D-260 | core:extension       | A removed repo.json or legacy index falls back to index.pb                                   | correctness |
+| D-261 | feature:browse       | The Browse sheet has a Repositories tab                                                      | feature     |
 
 ## core:extension
 
@@ -3136,3 +3138,22 @@ WorkManager, notifications and the notified set are wired.
 - Appearance adds three settings J2K does not have, asked for by the owner: animation speed, a
   display size for this app only and a floating bottom bar. Also a palette style and a color
   specification.
+
+### D-260 A removed `repo.json` or legacy index falls back to `index.pb`
+
+- **J2K**: reads the address the repository was added with. Keiyoushi removed `repo.json` and
+  `index.min.json`, so a J2K repository list that names them gets a 404. Not re-checked on a device.
+- **Tachi**: a 404 on either file name, or a bare base URL, is retried at the sibling `index.pb`,
+  and the stored address is replaced. The default repository is the `index.pb` address.
+- **Why**: the old default listed no extension at all.
+- **Evidence**: `ExtensionRepoClientTest`.
+- **Risk**: none for a repository that still serves its files.
+
+### D-261 The Browse sheet has a Repositories tab
+
+- **J2K**: the Browse sheet has Extensions and Migration tabs; repositories are a settings screen.
+- **Tachi**: the sheet has Extensions, Repositories and Migration tabs, and the repositories screen
+  stays for settings and repository links.
+- **Why**: the owner asked for the repositories beside the extension list.
+- **Evidence**: `BrowseContentTest`, `ExtensionsScreenshotTest`. Not run on a device.
+- **Risk**: none.

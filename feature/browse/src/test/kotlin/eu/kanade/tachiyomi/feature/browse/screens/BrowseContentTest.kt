@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.browse.screens
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,14 +27,15 @@ import eu.kanade.tachiyomi.domain.browse.BrowseSource
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceGroup
 import eu.kanade.tachiyomi.domain.browse.BrowseSourceRow
 import eu.kanade.tachiyomi.domain.browse.SourceContentType
-import eu.kanade.tachiyomi.feature.browse.components.BROWSE_EXTENSIONS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GLOBAL_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BROWSE_GROUPING_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_LOCAL_FOLDERS_TAG
-import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MIGRATION_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_SETTINGS_TAG
+import eu.kanade.tachiyomi.feature.browse.components.browseSheetTabTag
 import eu.kanade.tachiyomi.feature.browse.state.BrowseEvent
 import eu.kanade.tachiyomi.feature.browse.state.BrowseUiState
 import org.junit.Assert.assertEquals
@@ -232,7 +234,6 @@ class BrowseContentTest {
 
         show(
             loaded,
-            onMigrationClick = {},
             overflowItems = { onDismiss ->
                 DropdownMenuItem(
                     text = { Text("Settings") },
@@ -248,10 +249,10 @@ class BrowseContentTest {
         composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
         composeRule.onNodeWithTag(BROWSE_LOCAL_FOLDERS_TAG).assertDoesNotExist()
 
-        val migrationTop = composeRule.onNodeWithTag(BROWSE_MIGRATION_TAG).getUnclippedBoundsInRoot().top
+        val groupingTop = composeRule.onNodeWithTag(BROWSE_GROUPING_TAG).getUnclippedBoundsInRoot().top
         val appItemTop = composeRule.onNodeWithTag(APP_ITEM_TAG).getUnclippedBoundsInRoot().top
 
-        assertTrue(appItemTop > migrationTop)
+        assertTrue(appItemTop > groupingTop)
 
         composeRule.onNodeWithTag(APP_ITEM_TAG).performClick()
 
@@ -260,28 +261,21 @@ class BrowseContentTest {
     }
 
     @Test
-    fun `the extensions entry opens the extension list`() {
-        var isExtensionsOpened = false
+    fun `the sheet peeks with its three tabs and composes a page only once opened`() {
+        val shown = mutableListOf<BrowseSheetPage>()
 
-        show(loaded, onExtensionsClick = { isExtensionsOpened = true })
+        show(loaded, sheetPage = { page -> SideEffect { shown += page } })
 
-        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
-        composeRule.onNodeWithTag(BROWSE_EXTENSIONS_TAG).performClick()
+        for (page in BrowseSheetPage.entries) {
+            composeRule.onNodeWithTag(browseSheetTabTag(page)).assertIsDisplayed()
+        }
 
-        assertTrue(isExtensionsOpened)
-    }
+        assertEquals(emptyList<BrowseSheetPage>(), shown)
 
-    @Test
-    fun `the migration entry sits after extensions and opens the migration sources`() {
-        var isMigrationOpened = false
+        composeRule.onNodeWithTag(browseSheetTabTag(BrowseSheetPage.MIGRATION)).performClick()
+        composeRule.waitForIdle()
 
-        show(loaded, onExtensionsClick = {}, onMigrationClick = { isMigrationOpened = true })
-
-        composeRule.onNodeWithTag(BROWSE_MORE_TAG).performClick()
-        composeRule.onNodeWithText("Migration").assertIsDisplayed()
-        composeRule.onNodeWithTag(BROWSE_MIGRATION_TAG).performClick()
-
-        assertTrue(isMigrationOpened)
+        assertEquals(BrowseSheetPage.MIGRATION, shown.last())
     }
 
     @Test
@@ -329,8 +323,7 @@ class BrowseContentTest {
         onFilterClick: () -> Unit = {},
         onSourceSettingsClick: ((BrowseSource) -> Unit)? = null,
         onGlobalSearch: ((String) -> Unit)? = null,
-        onExtensionsClick: (() -> Unit)? = null,
-        onMigrationClick: (() -> Unit)? = null,
+        sheetPage: (@Composable (BrowseSheetPage) -> Unit)? = null,
         overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     ) {
         composeRule.setContent {
@@ -342,8 +335,7 @@ class BrowseContentTest {
                     onFilterClick = onFilterClick,
                     onSourceSettingsClick = onSourceSettingsClick,
                     onGlobalSearch = onGlobalSearch,
-                    onExtensionsClick = onExtensionsClick,
-                    onMigrationClick = onMigrationClick,
+                    sheetPage = sheetPage,
                     overflowItems = overflowItems,
                 )
             }

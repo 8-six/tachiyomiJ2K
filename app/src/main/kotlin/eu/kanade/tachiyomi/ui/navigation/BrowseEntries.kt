@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
@@ -8,6 +9,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.browse.BrowseGraph
+import eu.kanade.tachiyomi.feature.browse.components.BrowseSheetPage
 import eu.kanade.tachiyomi.feature.browse.screens.BrowseScreen
 import eu.kanade.tachiyomi.feature.browse.screens.GlobalSearchScreen
 import eu.kanade.tachiyomi.feature.browse.screens.LocalFoldersScreen
@@ -16,8 +18,12 @@ import eu.kanade.tachiyomi.feature.browse.screens.SourceSettingsScreen
 import eu.kanade.tachiyomi.feature.browse.screens.SourcesFilterScreen
 import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
+import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsPane
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
+import eu.kanade.tachiyomi.feature.extensions.screens.ReposPane
 import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
+import eu.kanade.tachiyomi.feature.migration.MigrationGraph
+import eu.kanade.tachiyomi.feature.migration.screens.MigrationSourcesScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
 internal fun EntryProviderScope<NavKey>.browseEntries(
@@ -37,8 +43,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.add(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
-            onExtensionsClick = { backStack.add(ExtensionsRoute()) },
-            onMigrationClick = { backStack.add(MigrationSourcesRoute) },
+            sheetPage = { page -> BrowseSheetContent(page = page, graph = graph, backStack = backStack) },
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
@@ -75,7 +80,38 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
     sourceEntries(graph = graph, backStack = backStack)
 }
 
-// The extension list, an extension's details and the repositories, all opened from Browse.
+// The pages of the Browse sheet, the screens of the extension, repository and migration features.
+@Composable
+private fun BrowseSheetContent(
+    page: BrowseSheetPage,
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+) {
+    when (page) {
+        BrowseSheetPage.EXTENSIONS -> {
+            ExtensionsPane(
+                viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
+                onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
+                onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
+            )
+        }
+
+        BrowseSheetPage.REPOSITORIES -> {
+            ReposPane(viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel })
+        }
+
+        BrowseSheetPage.MIGRATION -> {
+            MigrationSourcesScreen(
+                viewModel = viewModel { (graph as MigrationGraph).migrationViewModelFactory.createSources() },
+                onBack = {},
+                onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
+                isEmbedded = true,
+            )
+        }
+    }
+}
+
+// The full screens that settings, deep links and the sheet's pages lead to.
 private fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,

@@ -1,0 +1,130 @@
+package eu.kanade.tachiyomi.feature.browse.components
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.feature.browse.R
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+
+const val BROWSE_SHEET_TAG = "browse_sheet"
+
+/** The tag of a tab of the Browse sheet. */
+fun browseSheetTabTag(page: BrowseSheetPage): String = "browse_sheet_tab_${page.name.lowercase()}"
+
+/** The pages of J2K's Browse sheet. The app draws them: their screens belong to other features. */
+enum class BrowseSheetPage(
+    internal val title: Int,
+) {
+    EXTENSIONS(R.string.browse_extensions),
+    REPOSITORIES(R.string.browse_repositories),
+    MIGRATION(R.string.browse_migration),
+}
+
+private val HandlePadding = 8.dp
+private const val SHEET_HEIGHT_FRACTION = 0.92f
+
+/** What shows of the sheet while it rests at the bottom: the drag handle and the tabs. */
+internal val BrowseSheetPeekHeight = 68.dp
+
+/**
+ * J2K's Browse sheet: it peeks at the bottom with its tabs, and a drag or a tap on a tab opens it. A page is only
+ * composed once the sheet was pulled up, so the repositories are not read before anyone looks.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BrowseSheet(
+    sheetState: SheetState,
+    page: @Composable (BrowseSheetPage) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pages = BrowseSheetPage.entries
+    val pager = rememberPagerState { pages.size }
+    val scope = rememberCoroutineScope()
+    var isOpened by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(sheetState) {
+        var resting: Float? = null
+
+        // The offset throws until the sheet is laid out; it shrinks as soon as a drag starts.
+        snapshotFlow { runCatching { sheetState.requireOffset() }.getOrNull() }
+            .filterNotNull()
+            .collect { offset ->
+                val start = resting ?: offset.also { resting = it }
+
+                if (offset < start) isOpened = true
+            }
+    }
+
+    BackHandler(enabled = sheetState.currentValue == SheetValue.Expanded) {
+        scope.launch { sheetState.partialExpand() }
+    }
+
+    Column(modifier = modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT_FRACTION).testTag(BROWSE_SHEET_TAG)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxWidth().padding(vertical = HandlePadding),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(width = 32.dp, height = 4.dp)
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape),
+            )
+        }
+
+        PrimaryTabRow(selectedTabIndex = pager.currentPage, containerColor = Color.Transparent) {
+            pages.forEachIndexed { index, entry ->
+                Tab(
+                    selected = index == pager.currentPage,
+                    onClick = {
+                        isOpened = true
+                        scope.launch { sheetState.expand() }
+                        scope.launch { pager.animateScrollToPage(index) }
+                    },
+                    modifier = Modifier.heightIn(min = TachiTokens.TouchTarget).testTag(browseSheetTabTag(entry)),
+                    text = { Text(text = stringResource(entry.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                )
+            }
+        }
+
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { index ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (isOpened || sheetState.currentValue == SheetValue.Expanded) page(pages[index])
+            }
+        }
+    }
+}

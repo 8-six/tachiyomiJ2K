@@ -99,26 +99,44 @@ fun ReposContent(
         topBar = { ReposTopBar(state = state, onEvent = onEvent, onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        when {
-            state.isLoading -> {
-                LoadingState(modifier = Modifier.fillMaxSize().padding(padding))
-            }
-
-            state.isFailed -> {
-                ErrorState(
-                    title = stringResource(R.string.repos_failed),
-                    retryLabel = stringResource(R.string.extensions_retry),
-                    onRetry = { onEvent(ReposEvent.Retried) },
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
-            }
-
-            else -> {
-                ReposList(state = state, onEvent = onEvent, contentPadding = padding)
-            }
-        }
+        ReposBody(state = state, onEvent = onEvent, contentPadding = padding)
     }
 
+    ReposDialogs(state = state, onEvent = onEvent)
+}
+
+@Composable
+internal fun ReposBody(
+    state: ReposUiState,
+    onEvent: (ReposEvent) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> {
+            LoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
+        }
+
+        state.isFailed -> {
+            ErrorState(
+                title = stringResource(R.string.repos_failed),
+                retryLabel = stringResource(R.string.extensions_retry),
+                onRetry = { onEvent(ReposEvent.Retried) },
+                modifier = modifier.fillMaxSize().padding(contentPadding),
+            )
+        }
+
+        else -> {
+            ReposList(state = state, onEvent = onEvent, contentPadding = contentPadding, modifier = modifier)
+        }
+    }
+}
+
+@Composable
+internal fun ReposDialogs(
+    state: ReposUiState,
+    onEvent: (ReposEvent) -> Unit,
+) {
     state.editor?.let { editor -> RepoEditDialog(editor = editor, onEvent = onEvent) }
     state.removing?.let { repo -> RepoDeleteDialog(repo = repo, onEvent = onEvent) }
 }
@@ -166,6 +184,7 @@ private fun ReposList(
     state: ReposUiState,
     onEvent: (ReposEvent) -> Unit,
     contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
     val shown = state.shown
@@ -181,7 +200,7 @@ private fun ReposList(
     LazyColumn(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(GroupGap),
-        modifier = Modifier.fillMaxSize().testTag(REPOS_LIST_TAG),
+        modifier = modifier.fillMaxSize().testTag(REPOS_LIST_TAG),
     ) {
         item(key = "info", contentType = "info") { ReposNote(kind = state.kind) }
 
@@ -259,7 +278,7 @@ private fun groupShape(
 }
 
 @Composable
-private fun ReposMessageEffect(
+internal fun ReposMessageEffect(
     message: ReposMessage,
     host: SnackbarHostState,
     onEvent: (ReposEvent) -> Unit,

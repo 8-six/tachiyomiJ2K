@@ -23,6 +23,8 @@ private const val COUNT_ROLL_MILLIS = 150
 private const val SHEET_ENTER_MILLIS = 400
 private const val SHEET_EXIT_MILLIS = 200
 private const val SHEET_FADE_MILLIS = 150
+private const val BAR_ENTER_MILLIS = 200
+private const val BAR_EXIT_MILLIS = 150
 
 // The Material 3 emphasized curves: a sheet decelerates in and accelerates out.
 private val EmphasizedDecelerate = CubicBezierEasing(a = 0.05f, b = 0.7f, c = 0.1f, d = 1f)
@@ -85,4 +87,20 @@ fun tachiSheetSlideSpec(
         isReduced -> tween(durationMillis = 0)
         isEntering -> tween(SHEET_ENTER_MILLIS, easing = EmphasizedDecelerate)
         else -> tween(SHEET_EXIT_MILLIS, easing = EmphasizedAccelerate)
+    }
+
+/** The bottom navigation slides up from below, as J2K's does; [isReduced] shows it at once. */
+fun tachiBottomBarEnter(isReduced: Boolean): EnterTransition =
+    if (isReduced) {
+        EnterTransition.None
+    } else {
+        slideInVertically(tween(BAR_ENTER_MILLIS, easing = EmphasizedDecelerate)) { height -> height }
+    }
+
+/** The bottom navigation slides down out of the way. */
+fun tachiBottomBarExit(isReduced: Boolean): ExitTransition =
+    if (isReduced) {
+        ExitTransition.None
+    } else {
+        slideOutVertically(tween(BAR_EXIT_MILLIS, easing = EmphasizedAccelerate)) { height -> height }
     }

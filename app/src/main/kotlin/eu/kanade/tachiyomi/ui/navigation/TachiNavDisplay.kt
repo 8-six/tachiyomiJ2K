@@ -6,11 +6,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -28,9 +25,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
-import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedCoverKey
-import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedTransitionScope
-import eu.kanade.tachiyomi.core.ui.components.tachiCoverKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.library.LibraryGraph
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesScreen
@@ -48,7 +42,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.screens.MangaReaderScreen
 import eu.kanade.tachiyomi.feature.reader.novel.NovelReaderGraph
 import eu.kanade.tachiyomi.feature.reader.novel.screens.NovelReaderScreen
 import eu.kanade.tachiyomi.feature.recents.RecentsGraph
+import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.components.RecentsViewTab
+import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.screens.HistoryScreen
 import eu.kanade.tachiyomi.feature.recents.screens.RecentsScreen
 import eu.kanade.tachiyomi.feature.recents.screens.UpdatesScreen
@@ -73,7 +69,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 @Suppress("LongParameterList") // Graph, state and navigation/import callbacks are stable Compose parameters.
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun TachiNavDisplay(
     graph: AppGraph,
@@ -96,6 +91,17 @@ fun TachiNavDisplay(
     val latestOnEvent by rememberUpdatedState(onEvent)
 
     SideEffect(currentDestination) { latestOnEvent(MainEvent.DestinationShown(currentDestination)) }
+
+    val motion = remember { PageMotionState() }
+
+    motion.onDestination(currentDestination)
+
+    // One title, search text and fold for the four Recents modes, so their chips feel like one screen.
+    val recentsHeader = rememberRecentsHeaderState()
+
+    LaunchedEffect(currentDestination?.isRecents) {
+        if (currentDestination?.isRecents == false) recentsHeader.reset()
+    }
 
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
@@ -122,34 +128,30 @@ fun TachiNavDisplay(
         onDestinationSelect = handleDestinationSelect,
         modifier = modifier,
     ) {
-        // The cover of a tapped entry grows into the detail's cover, as a container transform.
-        SharedTransitionLayout {
-            CompositionLocalProvider(LocalTachiSharedTransitionScope provides this) {
-                NavDisplay(
-                    backStack = backStack,
-                    modifier = Modifier.fillMaxSize(),
-                    onBack = handleBack,
-                    transitionSpec = FadeSpec,
-                    popTransitionSpec = FadeSpec,
-                    predictivePopTransitionSpec = { FadeThrough },
-                    entryDecorators = tachiEntryDecorators(),
-                    entryProvider =
-                        entryProvider {
-                            tachiEntries(
-                                graph = graph,
-                                backStack = backStack,
-                                onBack = handleBack,
-                                onImportLegacy = onImportLegacy,
-                                libraryReloadEvents = libraryReloadEvents,
-                                libraryReselectEvents = reselectEvents,
-                                librarySearches = librarySearches,
-                                onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
-                                onDestinationSelect = handleDestinationSelect,
-                            )
-                        },
-                )
-            }
-        }
+        NavDisplay(
+            backStack = backStack,
+            modifier = Modifier.fillMaxSize(),
+            onBack = handleBack,
+            transitionSpec = { motion.onPush(isRoot = backStack.size == 1) },
+            popTransitionSpec = { motion.onPop() },
+            predictivePopTransitionSpec = { motion.onPredictivePop() },
+            entryDecorators = tachiEntryDecorators(motion),
+            entryProvider =
+                entryProvider {
+                    tachiEntries(
+                        graph = graph,
+                        backStack = backStack,
+                        onBack = handleBack,
+                        onImportLegacy = onImportLegacy,
+                        libraryReloadEvents = libraryReloadEvents,
+                        libraryReselectEvents = reselectEvents,
+                        librarySearches = librarySearches,
+                        recentsHeader = recentsHeader,
+                        onBrowseClick = { handleDestinationSelect(MainDestination.BROWSE) },
+                        onDestinationSelect = handleDestinationSelect,
+                    )
+                },
+        )
     }
 }
 
@@ -232,6 +234,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
     libraryReloadEvents: Flow<Unit>,
     libraryReselectEvents: Flow<Unit>,
     librarySearches: Channel<String>,
+    recentsHeader: RecentsHeaderState,
     onBrowseClick: () -> Unit,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
@@ -248,6 +251,7 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         onBack = onBack,
         onImportLegacy = onImportLegacy,
+        recentsHeader = recentsHeader,
         onDestinationSelect = onDestinationSelect,
     )
     detailEntries(graph = graph, backStack = backStack, librarySearches = librarySearches)
@@ -276,28 +280,26 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
             }
         }
 
-        NavSharedScope {
-            LibraryScreen(
-                viewModel = libraryViewModel,
-                onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
-                onBrowseClick = onBrowseClick,
-                modifier = Modifier.fillMaxSize(),
-                onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
-                onLibrarySettings = { backStack.add(SettingsRoute(section = SettingsSection.LIBRARY)) },
-                onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
-                overflowItems = { onDismiss ->
-                    MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
-                },
-                reselectEvents = libraryReselectEvents,
-                onStartReading = { key ->
-                    val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
+        LibraryScreen(
+            viewModel = libraryViewModel,
+            onEntryClick = { key -> backStack.add(EntryRoute(sourceId = key.sourceId, path = key.path)) },
+            onBrowseClick = onBrowseClick,
+            modifier = Modifier.fillMaxSize(),
+            onEditCategories = { kind -> backStack.add(CategoriesRoute(kind = kind)) },
+            onLibrarySettings = { backStack.add(SettingsRoute(section = SettingsSection.LIBRARY)) },
+            onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::add) },
+            overflowItems = { onDismiss ->
+                MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
+            },
+            reselectEvents = libraryReselectEvents,
+            onStartReading = { key ->
+                val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
 
-                    scope.launch { backStack.add(graph.nextChapterRoutes.routeFor(entry) ?: entry) }
-                },
-                onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
-                searchRequests = remember(librarySearches) { librarySearches.receiveAsFlow() },
-            )
-        }
+                scope.launch { backStack.add(graph.nextChapterRoutes.routeFor(entry) ?: entry) }
+            },
+            onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
+            searchRequests = remember(librarySearches) { librarySearches.receiveAsFlow() },
+        )
     }
 
     entry<CategoriesRoute> { route ->
@@ -315,10 +317,12 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
+    recentsHeader: RecentsHeaderState,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
     entry<RecentsRoute> { route ->
         RecentsScreen(
+            header = recentsHeader,
             viewModel = viewModel { (graph as RecentsGraph).recentsViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             isGrouped = route.mode == RecentsMode.GROUPED,
@@ -343,6 +347,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 
     entry<HistoryRoute> {
         HistoryScreen(
+            header = recentsHeader,
             modeTabs = recentsTabs(selected = RecentsViewTab.HISTORY, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).historyViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
@@ -361,6 +366,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 
     entry<UpdatesRoute> {
         UpdatesScreen(
+            header = recentsHeader,
             modeTabs = recentsTabs(selected = RecentsViewTab.UPDATES, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).updatesViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
@@ -391,20 +397,16 @@ private fun EntryProviderScope<NavKey>.detailEntries(
     librarySearches: Channel<String>,
 ) {
     entry<EntryRoute> { route ->
-        CompositionLocalProvider(LocalTachiSharedCoverKey provides tachiCoverKey(route.sourceId, route.path)) {
-            NavSharedScope {
-                EntryDestination(
-                    graph = graph,
-                    route = route,
-                    backStack = backStack,
-                    modifier = Modifier.fillMaxSize(),
-                    onLibrarySearch = { query, kind ->
-                        librarySearches.trySend(query)
-                        backStack.openLibrary(kind)
-                    },
-                )
-            }
-        }
+        EntryDestination(
+            graph = graph,
+            route = route,
+            backStack = backStack,
+            modifier = Modifier.fillMaxSize(),
+            onLibrarySearch = { query, kind ->
+                librarySearches.trySend(query)
+                backStack.openLibrary(kind)
+            },
+        )
     }
 
     entry<SuggestionsRoute> { route ->

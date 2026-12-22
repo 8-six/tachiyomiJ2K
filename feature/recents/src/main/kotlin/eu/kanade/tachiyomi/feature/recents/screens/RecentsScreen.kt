@@ -33,17 +33,20 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
 import eu.kanade.tachiyomi.feature.recents.components.RecentsGroupHeader
+import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
+import eu.kanade.tachiyomi.feature.recents.components.SyncRecentsSearch
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowBody
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
-import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
+import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.RecentsDownloadButtons
 import eu.kanade.tachiyomi.feature.recents.state.RecentsEntry
@@ -72,6 +75,7 @@ fun RecentsScreen(
     onDownloadsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modeTabs: (@Composable () -> Unit)? = null,
+    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -94,6 +98,7 @@ fun RecentsScreen(
         onDownloadsClick = onDownloadsClick,
         overflowItems = overflowItems,
         modeTabs = modeTabs,
+        header = header,
     )
 
     if (isOptionsShown) {
@@ -119,9 +124,11 @@ fun RecentsContent(
     onDownloadsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modeTabs: (@Composable () -> Unit)? = null,
+    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
-    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val searchField = rememberRecentsSearchField(state.query) { query -> onEvent(RecentsEvent.QueryChanged(query)) }
+    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(header.topBar)
+
+    SyncRecentsSearch(header.field, state.query) { query -> onEvent(RecentsEvent.QueryChanged(query)) }
 
     var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -147,7 +154,7 @@ fun RecentsContent(
         topBar = {
             RecentsTopBar(
                 title = stringResource(R.string.recents_title),
-                field = searchField,
+                field = header.field,
                 scrollBehavior = topBarScroll,
                 actions = { RecentsTopBarButtons(onDownloads = onDownloadsClick, onOptions = onOptionsClick) },
                 overflowItems = overflowItems,
@@ -239,13 +246,16 @@ private fun RecentsBody(
     actions: RecentsListActions,
     modifier: Modifier = Modifier,
 ) {
+    // Loading, the list and the empty screen fade into each other.
+    val faded = modifier.tachiFadeIn(Triple(state.isLoading, state.hasError, state.sections.isEmpty()))
+
     when {
         state.isLoading -> {
-            LoadingState(modifier = modifier.fillMaxSize())
+            LoadingState(modifier = faded.fillMaxSize())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_error), modifier = modifier.fillMaxSize())
+            ErrorState(title = stringResource(R.string.recents_error), modifier = faded.fillMaxSize())
         }
 
         state.sections.isEmpty() -> {
@@ -254,12 +264,12 @@ private fun RecentsBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_recents else R.string.recents_no_results,
                     ),
-                modifier = modifier.fillMaxSize(),
+                modifier = faded.fillMaxSize(),
             )
         }
 
         else -> {
-            RecentsList(state = state, actions = actions, modifier = modifier)
+            RecentsList(state = state, actions = actions, modifier = faded)
         }
     }
 }

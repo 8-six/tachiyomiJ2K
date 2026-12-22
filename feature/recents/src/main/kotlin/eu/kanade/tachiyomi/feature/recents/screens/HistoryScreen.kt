@@ -31,14 +31,17 @@ import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.components.HistoryResetDialog
 import eu.kanade.tachiyomi.feature.recents.components.HistoryRowStyle
+import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
-import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
+import eu.kanade.tachiyomi.feature.recents.components.SyncRecentsSearch
+import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryEvent
 import eu.kanade.tachiyomi.feature.recents.state.HistoryUiState
 import eu.kanade.tachiyomi.feature.recents.state.HistoryViewModel
@@ -58,6 +61,7 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modeTabs: (@Composable () -> Unit)? = null,
+    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -77,6 +81,7 @@ fun HistoryScreen(
         onOptionsClick = { isOptionsShown = true },
         overflowItems = overflowItems,
         modeTabs = modeTabs,
+        header = header,
     )
 
     if (isOptionsShown) {
@@ -101,10 +106,11 @@ fun HistoryContent(
     onOptionsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modeTabs: (@Composable () -> Unit)? = null,
+    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
-    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val searchField =
-        rememberRecentsSearchField(initialQuery = state.query) { query -> onEvent(HistoryEvent.QueryChanged(query)) }
+    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(header.topBar)
+
+    SyncRecentsSearch(header.field, state.query) { query -> onEvent(HistoryEvent.QueryChanged(query)) }
 
     var resetTarget by remember { mutableStateOf<HistoryResetTarget?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -121,8 +127,8 @@ fun HistoryContent(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
         topBar = {
             RecentsTopBar(
-                title = stringResource(R.string.recents_history),
-                field = searchField,
+                title = stringResource(R.string.recents_title),
+                field = header.field,
                 scrollBehavior = topBarScroll,
                 actions = { onOptionsClick?.let { onClick -> RecentsOptionsButton(onClick = onClick) } },
                 overflowItems = overflowItems,
@@ -187,13 +193,16 @@ private fun HistoryBody(
     actions: HistoryListActions,
     modifier: Modifier = Modifier,
 ) {
+    // Loading, the list and the empty screen fade into each other.
+    val faded = modifier.tachiFadeIn(Triple(state.isLoading, state.hasError, state.items.isEmpty()))
+
     when {
         state.isLoading -> {
-            LoadingState(modifier = modifier.fillMaxSize())
+            LoadingState(modifier = faded.fillMaxSize())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_history_error), modifier = modifier.fillMaxSize())
+            ErrorState(title = stringResource(R.string.recents_history_error), modifier = faded.fillMaxSize())
         }
 
         state.items.isEmpty() -> {
@@ -202,12 +211,12 @@ private fun HistoryBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_history else R.string.recents_no_results,
                     ),
-                modifier = modifier.fillMaxSize(),
+                modifier = faded.fillMaxSize(),
             )
         }
 
         else -> {
-            HistoryList(state = state, actions = actions, modifier = modifier)
+            HistoryList(state = state, actions = actions, modifier = faded)
         }
     }
 }

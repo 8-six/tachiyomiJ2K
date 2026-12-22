@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -18,8 +20,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarEnter
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiBottomBarExit
 import eu.kanade.tachiyomi.ui.main.components.BottomBarStyle
 import eu.kanade.tachiyomi.ui.main.components.BottomNavScrollConnection
 import eu.kanade.tachiyomi.ui.main.components.MainBottomBar
@@ -101,17 +106,30 @@ private fun MainBottomScaffold(
     val bottomBarDestination =
         destination?.takeIf { it.isBottomBarDestination() }
 
+    // The bar keeps the last tab lit while it slides out over a screen that has none.
+    val lastDestination = remember { mutableStateOf(bottomBarDestination) }
+
+    if (bottomBarDestination != null) lastDestination.value = bottomBarDestination
+
+    val isReduced = LocalReduceMotion.current
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(left = 0, top = 0, right = 0, bottom = 0),
         bottomBar = {
-            if (bottomBarDestination != null && state.isBottomNavVisible) {
-                MainBottomBar(
-                    destination = bottomBarDestination,
-                    isNovelTabVisible = state.isNovelTabVisible,
-                    style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
-                    onDestinationSelect = onDestinationSelect,
-                )
+            AnimatedVisibility(
+                visible = bottomBarDestination != null && state.isBottomNavVisible,
+                enter = tachiBottomBarEnter(isReduced),
+                exit = tachiBottomBarExit(isReduced),
+            ) {
+                lastDestination.value?.let { shownDestination ->
+                    MainBottomBar(
+                        destination = shownDestination,
+                        isNovelTabVisible = state.isNovelTabVisible,
+                        style = BottomBarStyle(navLabels = state.navLabels, isFloating = state.theme.isFloatingNavBar),
+                        onDestinationSelect = onDestinationSelect,
+                    )
+                }
             }
         },
     ) { padding ->

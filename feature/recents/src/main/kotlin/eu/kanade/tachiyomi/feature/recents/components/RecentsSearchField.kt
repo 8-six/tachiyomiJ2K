@@ -1,28 +1,31 @@
 package eu.kanade.tachiyomi.feature.recents.components
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.flow.drop
 
-/** The field owns the text so typing never waits for the state; the state follows it. */
+/**
+ * The field owns the text so typing never waits for the state; the state follows it. An empty field takes
+ * the query the state restored, and a field kept from another mode sends its text to this one.
+ */
 @Composable
-internal fun rememberRecentsSearchField(
-    initialQuery: String,
+internal fun SyncRecentsSearch(
+    field: TextFieldState,
+    query: String,
     onQueryChange: (String) -> Unit,
-): TextFieldState {
-    val field = rememberTextFieldState(initialQuery)
+) {
+    val latestQuery by rememberUpdatedState(query)
     val latestOnQueryChange by rememberUpdatedState(onQueryChange)
 
     LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }
-            .drop(1)
-            .collect { query -> latestOnQueryChange(query) }
-    }
+        if (field.text.isEmpty()) field.setTextAndPlaceCursorAtEnd(latestQuery)
 
-    return field
+        snapshotFlow { field.text.toString() }.collect { text ->
+            if (text != latestQuery) latestOnQueryChange(text)
+        }
+    }
 }

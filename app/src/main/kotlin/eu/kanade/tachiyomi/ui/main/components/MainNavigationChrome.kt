@@ -1,8 +1,11 @@
 package eu.kanade.tachiyomi.ui.main.components
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,21 +20,22 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,14 +51,15 @@ import eu.kanade.tachiyomi.core.designsystem.R as DesignSystemR
 
 const val BOTTOM_NAV_TAG = "bottom_nav"
 
-private val BottomBarMinHeight = 80.dp
+// J2K's bottom navigation is 68 dp high.
+private val BottomBarMinHeight = 68.dp
 private val FloatingMinHeight = 64.dp
 private val FloatingMargin = 16.dp
 private val FloatingShadow = 4.dp
 private val BottomBarIndicatorWidth = 64.dp
 private val BottomBarIndicatorHeight = 32.dp
 private val BottomBarIconSize = 24.dp
-private val BottomBarLabelMinFontSize = 8.sp
+private val BottomBarLabelMinFontSize = 10.sp
 private val BottomBarLabelMaxFontSize = 12.sp
 
 fun bottomNavItemTag(destination: MainDestination): String = "bottom_nav_${destination.name.lowercase()}"
@@ -146,11 +151,15 @@ private fun RowScope.BottomBarItem(
     val spacing = LocalTachiSpacing.current
     val colors = NavigationBarItemDefaults.colors()
     val tabName = stringResource(item.labelRes)
+    // The press shows on the pill alone; the cell keeps the whole touch target and draws nothing.
+    val interactionSource = remember { MutableInteractionSource() }
     val itemModifier =
         Modifier
             .weight(1f)
             .selectable(
                 selected = isSelected,
+                interactionSource = interactionSource,
+                indication = null,
                 onClick = { onDestinationSelect(item.destination) },
                 role = Role.Tab,
             )
@@ -168,6 +177,7 @@ private fun RowScope.BottomBarItem(
             item = item,
             isSelected = isSelected,
             colors = colors,
+            interactionSource = interactionSource,
         )
 
         if (showsNavLabel(navLabels = navLabels, isSelected = isSelected)) {
@@ -204,8 +214,8 @@ private fun BottomBarLabel(
         color = if (isSelected) colors.selectedTextColor else colors.unselectedTextColor,
         style = MaterialTheme.typography.labelMedium,
         textAlign = TextAlign.Center,
-        maxLines = 2,
-        softWrap = true,
+        maxLines = 1,
+        softWrap = false,
         overflow = TextOverflow.Clip,
         autoSize =
             TextAutoSize
@@ -219,20 +229,44 @@ private fun BottomBarIcon(
     item: BottomDestination,
     isSelected: Boolean,
     colors: NavigationBarItemColors,
+    interactionSource: MutableInteractionSource,
 ) {
+    // The indicator grows from the middle of the pill, as the Material 3 navigation bar does.
+    val indicator =
+        animateFloatAsState(
+            targetValue = if (isSelected) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+            label = "bottom bar indicator",
+        )
+    val tint by animateColorAsState(
+        targetValue = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "bottom bar icon tint",
+    )
+
     Box(
         modifier =
             Modifier
                 .size(width = BottomBarIndicatorWidth, height = BottomBarIndicatorHeight)
                 .clip(CircleShape)
-                .background(if (isSelected) colors.selectedIndicatorColor else Color.Transparent),
+                .indication(interactionSource = interactionSource, indication = ripple()),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = painterResource(if (isSelected) item.selectedIconRes else item.iconRes),
-            contentDescription = null,
-            tint = if (isSelected) colors.selectedIconColor else colors.unselectedIconColor,
-            modifier = Modifier.size(BottomBarIconSize),
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer {
+                        scaleX = indicator.value
+                        alpha = indicator.value.coerceIn(minimumValue = 0f, maximumValue = 1f)
+                    }.background(color = colors.selectedIndicatorColor, shape = CircleShape),
+        )
+
+        BottomBarAnimatedIcon(
+            icons = item.icons,
+            isSelected = isSelected,
+            tint = tint,
+            size = BottomBarIconSize,
         )
     }
 }
@@ -240,31 +274,48 @@ private fun BottomBarIcon(
 private enum class BottomDestination(
     val destination: MainDestination,
     @StringRes val labelRes: Int,
-    @DrawableRes val iconRes: Int,
-    @DrawableRes val selectedIconRes: Int,
+    val icons: BottomBarIconSet,
 ) {
     LIBRARY(
         destination = MainDestination.LIBRARY,
         labelRes = R.string.library,
-        iconRes = R.drawable.ic_library_outline_24dp,
-        selectedIconRes = R.drawable.ic_library_filled_24dp,
+        icons =
+            BottomBarIconSet(
+                outline = R.drawable.ic_library_outline_24dp,
+                filled = R.drawable.ic_library_filled_24dp,
+                toFilled = R.drawable.anim_lib_outline_to_filled,
+                toOutline = R.drawable.anim_lib_filled_to_outline,
+            ),
     ),
     NOVELS(
         destination = MainDestination.NOVELS,
         labelRes = R.string.novels,
-        iconRes = DesignSystemR.drawable.ic_novels_outline_24dp,
-        selectedIconRes = DesignSystemR.drawable.ic_novels_filled_24dp,
+        icons =
+            BottomBarIconSet(
+                outline = DesignSystemR.drawable.ic_novels_outline_24dp,
+                filled = DesignSystemR.drawable.ic_novels_filled_24dp,
+            ),
     ),
     RECENTS(
         destination = MainDestination.RECENTS_GROUPED,
         labelRes = R.string.recents,
-        iconRes = R.drawable.ic_recents_outline_24dp,
-        selectedIconRes = R.drawable.ic_recents_filled_24dp,
+        icons =
+            BottomBarIconSet(
+                outline = R.drawable.ic_recents_outline_24dp,
+                filled = R.drawable.ic_recents_filled_24dp,
+                toFilled = R.drawable.anim_recents_outline_to_filled,
+                toOutline = R.drawable.anim_recents_filled_to_outline,
+            ),
     ),
     BROWSE(
         destination = MainDestination.BROWSE,
         labelRes = R.string.browse,
-        iconRes = R.drawable.ic_browse_outline_24dp,
-        selectedIconRes = R.drawable.ic_browse_filled_24dp,
+        icons =
+            BottomBarIconSet(
+                outline = R.drawable.ic_browse_outline_24dp,
+                filled = R.drawable.ic_browse_filled_24dp,
+                toFilled = R.drawable.anim_browse_outline_to_filled,
+                toOutline = R.drawable.anim_browse_filled_to_outline,
+            ),
     ),
 }

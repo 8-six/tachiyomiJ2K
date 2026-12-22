@@ -34,14 +34,17 @@ import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.recents.R
+import eu.kanade.tachiyomi.feature.recents.components.RecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.components.RecentsKindChips
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsSheet
 import eu.kanade.tachiyomi.feature.recents.components.RecentsOptionsTab
 import eu.kanade.tachiyomi.feature.recents.components.RecentsTopBar
+import eu.kanade.tachiyomi.feature.recents.components.SyncRecentsSearch
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesDayHeader
 import eu.kanade.tachiyomi.feature.recents.components.UpdatesRowStyle
-import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsSearchField
+import eu.kanade.tachiyomi.feature.recents.components.rememberRecentsHeaderState
 import eu.kanade.tachiyomi.feature.recents.state.RecentsOptionsViewModel
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesEvent
 import eu.kanade.tachiyomi.feature.recents.state.UpdatesSection
@@ -60,6 +63,7 @@ fun UpdatesScreen(
     modifier: Modifier = Modifier,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modeTabs: (@Composable () -> Unit)? = null,
+    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val options by optionsViewModel.options.collectAsStateWithLifecycle()
@@ -79,6 +83,7 @@ fun UpdatesScreen(
         onOptionsClick = { isOptionsShown = true },
         overflowItems = overflowItems,
         modeTabs = modeTabs,
+        header = header,
     )
 
     if (isOptionsShown) {
@@ -103,10 +108,11 @@ fun UpdatesContent(
     onOptionsClick: (() -> Unit)? = null,
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     modeTabs: (@Composable () -> Unit)? = null,
+    header: RecentsHeaderState = rememberRecentsHeaderState(),
 ) {
-    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val searchField =
-        rememberRecentsSearchField(initialQuery = state.query) { query -> onEvent(UpdatesEvent.QueryChanged(query)) }
+    val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(header.topBar)
+
+    SyncRecentsSearch(header.field, state.query) { query -> onEvent(UpdatesEvent.QueryChanged(query)) }
 
     val snackbar = remember { SnackbarHostState() }
     val swipe = rememberUpdatesReadToggle(host = snackbar, onEvent = onEvent)
@@ -122,8 +128,8 @@ fun UpdatesContent(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
         topBar = {
             RecentsTopBar(
-                title = stringResource(R.string.recents_updates),
-                field = searchField,
+                title = stringResource(R.string.recents_title),
+                field = header.field,
                 scrollBehavior = topBarScroll,
                 actions = {
                     TachiIconButton(
@@ -177,13 +183,16 @@ private fun UpdatesBody(
     actions: UpdatesListActions,
     modifier: Modifier = Modifier,
 ) {
+    // Loading, the list and the empty screen fade into each other.
+    val faded = modifier.tachiFadeIn(Triple(state.isLoading, state.hasError, state.sections.isEmpty()))
+
     when {
         state.isLoading -> {
-            LoadingState(modifier = modifier.fillMaxSize())
+            LoadingState(modifier = faded.fillMaxSize())
         }
 
         state.hasError -> {
-            ErrorState(title = stringResource(R.string.recents_updates_error), modifier = modifier.fillMaxSize())
+            ErrorState(title = stringResource(R.string.recents_updates_error), modifier = faded.fillMaxSize())
         }
 
         state.sections.isEmpty() -> {
@@ -192,12 +201,12 @@ private fun UpdatesBody(
                     stringResource(
                         if (state.query.isBlank()) R.string.recents_no_updates else R.string.recents_no_results,
                     ),
-                modifier = modifier.fillMaxSize(),
+                modifier = faded.fillMaxSize(),
             )
         }
 
         else -> {
-            UpdatesList(state = state, actions = actions, modifier = modifier)
+            UpdatesList(state = state, actions = actions, modifier = faded)
         }
     }
 }

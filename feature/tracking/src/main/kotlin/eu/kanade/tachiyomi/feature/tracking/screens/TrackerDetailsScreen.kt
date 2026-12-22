@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -92,6 +91,7 @@ fun TrackerDetailsContent(
     TrackerDetailsDialogs(state = state, onEvent = onEvent)
 }
 
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
 @Composable
 private fun SyncItems(
     state: TrackerDetailsUiState,
@@ -144,6 +144,7 @@ private fun SyncItems(
     )
 }
 
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
 @Composable
 private fun CoverItems(
     state: TrackerDetailsUiState,
@@ -167,6 +168,7 @@ private fun CoverItems(
     )
 }
 
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
 @Composable
 private fun TagItems(
     state: TrackerDetailsUiState,
@@ -212,6 +214,7 @@ private fun TagItems(
     )
 }
 
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
 @Composable
 private fun MangaBakaItems(
     state: TrackerDetailsUiState,

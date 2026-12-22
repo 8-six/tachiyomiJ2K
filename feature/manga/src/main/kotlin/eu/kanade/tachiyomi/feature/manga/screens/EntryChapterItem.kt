@@ -117,16 +117,25 @@ internal fun ChapterItem(
             if (isSelecting) {
                 Checkbox(checked = isSelected, onCheckedChange = null)
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // A local chapter is already a file on the device, so J2K shows no download button.
-                    if (isDownloadable) ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
-
-                    ChapterMenu(chapter = chapter, onEvent = onEvent)
-                }
+                ChapterActions(chapter = chapter, isDownloadable = isDownloadable, onEvent = onEvent)
             }
         },
     ) {
         Text(title, color = color)
+    }
+}
+
+@Composable
+private fun ChapterActions(
+    chapter: EntryChapterRow,
+    isDownloadable: Boolean,
+    onEvent: (EntryChapterEvent) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        // A local chapter is already a file on the device, so J2K shows no download button.
+        if (isDownloadable) ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+
+        ChapterMenu(chapter = chapter, onEvent = onEvent)
     }
 }
 

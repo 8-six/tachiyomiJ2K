@@ -271,7 +271,6 @@ private fun SettingsSectionList(
     }
 }
 
-/** The pill under the title that opens the search over every row. */
 @Composable
 private fun SettingsSearchPill(onClick: () -> Unit) {
     val label = stringResource(R.string.search_settings)

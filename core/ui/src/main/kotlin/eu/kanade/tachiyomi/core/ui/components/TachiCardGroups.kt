@@ -8,8 +8,10 @@ import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
@@ -37,39 +39,68 @@ fun TachiCardGroups(
         val width = constraints.maxWidth
         val inner = (width - edge * 2).coerceAtLeast(0)
         val childConstraints = constraints.copy(minWidth = inner, maxWidth = inner, minHeight = 0)
-        val children =
-            measurables
-                .map { measurable ->
-                    (measurable.layoutId == TACHI_GROUP_BREAK) to measurable.measure(childConstraints)
-                }.filter { (_, placeable) -> placeable.height > 0 }
-
-        val gap = CardGap.roundToPx()
-
-        fun isCard(index: Int) = children.getOrNull(index)?.first == false
-
-        var y = 0
-        val positions =
-            children.mapIndexed { index, (_, placeable) ->
-                if (isCard(index) && isCard(index - 1)) y += gap
-                y.also { y += placeable.height }
+        val measured =
+            measurables.map { measurable ->
+                CardChild(
+                    isCard = measurable.layoutId != TACHI_GROUP_BREAK,
+                    placeable = measurable.measure(childConstraints),
+                )
             }
 
-        // A height below the minimum would be centred, leaving a hole under the title.
-        layout(width, constraints.constrainHeight(y + edge)) {
-            children.forEachIndexed { index, (isBreak, placeable) ->
-                if (isBreak) {
-                    placeable.place(edge, positions[index])
-                } else {
-                    val top = if (isCard(index - 1)) InnerCorner else OuterCorner
-                    val bottom = if (isCard(index + 1)) InnerCorner else OuterCorner
+        val children = measured.filter { child -> child.placeable.height > 0 }
+        val positions = stackPositions(children = children, gap = CardGap.roundToPx())
+        val bottom = children.lastOrNull()?.let { last -> positions.last() + last.placeable.height } ?: 0
 
-                    placeable.placeWithLayer(edge, positions[index]) {
-                        shape = RoundedCornerShape(top, top, bottom, bottom)
-                        clip = true
-                    }
+        // A height below the minimum would be centred, leaving a hole under the title.
+        layout(width = width, height = constraints.constrainHeight(bottom + edge)) {
+            children.forEachIndexed { index, child ->
+                if (child.isCard) {
+                    placeCard(
+                        placeable = child.placeable,
+                        x = edge,
+                        y = positions[index],
+                        isFirst = children.getOrNull(index - 1)?.isCard != true,
+                        isLast = children.getOrNull(index + 1)?.isCard != true,
+                    )
+                } else {
+                    child.placeable.place(x = edge, y = positions[index])
                 }
             }
         }
+    }
+}
+
+private data class CardChild(
+    val isCard: Boolean,
+    val placeable: Placeable,
+)
+
+private fun stackPositions(
+    children: List<CardChild>,
+    gap: Int,
+): List<Int> {
+    var y = 0
+
+    return children.mapIndexed { index, child ->
+        if (child.isCard && children.getOrNull(index - 1)?.isCard == true) y += gap
+
+        y.also { y += child.placeable.height }
+    }
+}
+
+private fun Placeable.PlacementScope.placeCard(
+    placeable: Placeable,
+    x: Int,
+    y: Int,
+    isFirst: Boolean,
+    isLast: Boolean,
+) {
+    placeable.placeWithLayer(x = x, y = y) {
+        val top = if (isFirst) OuterCorner else InnerCorner
+        val bottom = if (isLast) OuterCorner else InnerCorner
+
+        shape = RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
+        clip = true
     }
 }
 
@@ -80,6 +111,7 @@ fun TachiGroupBreak(modifier: Modifier = Modifier) {
 }
 
 @Composable
+@ReadOnlyComposable
 fun tachiCardColor() = MaterialTheme.colorScheme.surfaceContainerHigh
 
 @Composable
@@ -87,4 +119,5 @@ fun tachiItemColors(): ListItemColors = ListItemDefaults.colors(containerColor =
 
 /** For rows that are not a list item. */
 @Composable
+@ReadOnlyComposable
 fun Modifier.tachiCard(): Modifier = background(tachiCardColor())

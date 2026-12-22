@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
 
 const val TACHI_SMALL_TITLE_TAG = "tachi_small_title"
 
-/** The toolbar row above the big title, the same on every main tab so their titles line up. */
+// The toolbar row above the big title, the same on every main tab so their titles line up.
 private val TitleTopPadding = 56.dp
 
 private const val BIG_TITLE_ID = "big"

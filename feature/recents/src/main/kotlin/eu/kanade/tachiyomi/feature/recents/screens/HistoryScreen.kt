@@ -194,7 +194,8 @@ private fun HistoryBody(
     modifier: Modifier = Modifier,
 ) {
     // Loading, the list and the empty screen fade into each other.
-    val faded = modifier.tachiFadeIn(Triple(state.isLoading, state.hasError, state.items.isEmpty()))
+    val faded =
+        modifier.tachiFadeIn(Triple(first = state.isLoading, second = state.hasError, third = state.items.isEmpty()))
 
     when {
         state.isLoading -> {

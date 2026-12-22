@@ -31,14 +31,6 @@ internal enum class PageMotionKind {
     SWAP,
 }
 
-/** How one page is drawn at one moment; only layer properties, so nothing is laid out again. */
-internal data class PageFrame(
-    val alpha: Float = 1f,
-    val translationDp: Float = 0f,
-    val scale: Float = 1f,
-    val cornerDp: Float = 0f,
-)
-
 /**
  * The frame of the page that enters or leaves at [fraction] of the motion, as J2K's `PageChangeHandler`:
  * shared axis X over 30 dp for a push or a pop and a fade through between tabs. The page that leaves is
@@ -65,7 +57,7 @@ private fun sharedAxis(
     val move = EmphasizedDecelerate.transform(fraction)
 
     return if (isEntering) {
-        PageFrame(alpha = incomingAlpha(fraction), translationDp = direction * SLIDE_DP * (1f - move))
+        PageFrame(alpha = incomingAlpha(fraction), translationDp = direction * SLIDE_DP * (1f - move) + 0f)
     } else {
         PageFrame(alpha = outgoingAlpha(fraction), translationDp = -direction * SLIDE_DP * move)
     }
@@ -94,16 +86,18 @@ private fun predictive(
     val fade = (fraction - PREDICTIVE_FADE_START) / (1f - PREDICTIVE_FADE_START)
 
     return PageFrame(
-        alpha = 1f - LinearEasing.transform(fade.coerceIn(0f, 1f)),
+        alpha = 1f - LinearEasing.transform(fade.coerceIn(minimumValue = 0f, maximumValue = 1f)),
         translationDp = SLIDE_DP * fraction,
         scale = 1f - PREDICTIVE_SCALE_LOSS * fraction,
         cornerDp = PREDICTIVE_CORNER_DP * (fraction * PREDICTIVE_CORNER_SPEED).coerceAtMost(1f),
     )
 }
 
-private fun outgoingAlpha(fraction: Float): Float = (1f - fraction * PAGE_MILLIS / FADE_OUT_MILLIS).coerceIn(0f, 1f)
+private fun outgoingAlpha(fraction: Float): Float =
+    (1f - fraction * PAGE_MILLIS / FADE_OUT_MILLIS).coerceIn(minimumValue = 0f, maximumValue = 1f)
 
 private fun afterFadeOut(fraction: Float): Float =
-    ((fraction * PAGE_MILLIS - FADE_OUT_MILLIS) / (PAGE_MILLIS - FADE_OUT_MILLIS)).coerceIn(0f, 1f)
+    ((fraction * PAGE_MILLIS - FADE_OUT_MILLIS) / (PAGE_MILLIS - FADE_OUT_MILLIS))
+        .coerceIn(minimumValue = 0f, maximumValue = 1f)
 
 private fun incomingAlpha(fraction: Float): Float = Standard.transform(afterFadeOut(fraction))

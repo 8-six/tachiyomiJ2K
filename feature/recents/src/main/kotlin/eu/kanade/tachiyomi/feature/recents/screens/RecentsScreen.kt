@@ -247,7 +247,8 @@ private fun RecentsBody(
     modifier: Modifier = Modifier,
 ) {
     // Loading, the list and the empty screen fade into each other.
-    val faded = modifier.tachiFadeIn(Triple(state.isLoading, state.hasError, state.sections.isEmpty()))
+    val faded =
+        modifier.tachiFadeIn(Triple(first = state.isLoading, second = state.hasError, third = state.sections.isEmpty()))
 
     when {
         state.isLoading -> {

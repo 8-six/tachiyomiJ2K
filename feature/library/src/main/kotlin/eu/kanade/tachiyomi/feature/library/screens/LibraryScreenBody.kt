@@ -63,7 +63,9 @@ internal fun LibraryScreenBody(
                 onSortClick = callbacks.onSortClick,
                 searchField = searchField,
                 // Loading, the grid and the empty screen fade into each other.
-                modifier = Modifier.tachiFadeIn(Pair(state.isLoading && !state.hasEntries, state.hasEntries)),
+                modifier =
+                    Modifier
+                        .tachiFadeIn(Pair(first = state.isLoading && !state.hasEntries, second = state.hasEntries)),
             )
 
             LibraryPullIndicator(

@@ -92,16 +92,8 @@ fun TachiNavDisplay(
 
     SideEffect(currentDestination) { latestOnEvent(MainEvent.DestinationShown(currentDestination)) }
 
-    val motion = remember { PageMotionState() }
-
-    motion.onDestination(currentDestination)
-
-    // One title, search text and fold for the four Recents modes, so their chips feel like one screen.
-    val recentsHeader = rememberRecentsHeaderState()
-
-    LaunchedEffect(currentDestination?.isRecents) {
-        if (currentDestination?.isRecents == false) recentsHeader.reset()
-    }
+    val motion = rememberPageMotion(currentDestination)
+    val recentsHeader = rememberSharedRecentsHeader(currentDestination)
 
     NovelFallbackEffect(backStack = backStack, currentDestination = currentDestination, state = state)
 
@@ -153,6 +145,27 @@ fun TachiNavDisplay(
                 },
         )
     }
+}
+
+@Composable
+private fun rememberPageMotion(destination: MainDestination?): PageMotionState {
+    val motion = remember { PageMotionState() }
+
+    motion.onDestination(destination)
+
+    return motion
+}
+
+// One title, search text and fold for the four Recents modes, so their chips feel like one screen.
+@Composable
+private fun rememberSharedRecentsHeader(destination: MainDestination?): RecentsHeaderState {
+    val header = rememberRecentsHeaderState()
+
+    SideEffect(destination?.isRecents) {
+        if (destination?.isRecents == false) header.reset()
+    }
+
+    return header
 }
 
 @Composable
@@ -251,7 +264,11 @@ private fun EntryProviderScope<NavKey>.tachiEntries(
         backStack = backStack,
         onBack = onBack,
         onImportLegacy = onImportLegacy,
-        recentsHeader = recentsHeader,
+    )
+    recentsEntries(
+        graph = graph,
+        backStack = backStack,
+        header = recentsHeader,
         onDestinationSelect = onDestinationSelect,
     )
     detailEntries(graph = graph, backStack = backStack, librarySearches = librarySearches)
@@ -317,12 +334,23 @@ private fun EntryProviderScope<NavKey>.shellEntries(
     backStack: NavBackStack<NavKey>,
     onBack: () -> Unit,
     onImportLegacy: () -> Unit,
-    recentsHeader: RecentsHeaderState,
+) {
+    browseEntries(graph = graph, backStack = backStack)
+    downloadsEntries(graph = graph, backStack = backStack)
+
+    settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)
+    moreEntries(graph = graph, backStack = backStack, onBack = onBack)
+}
+
+private fun EntryProviderScope<NavKey>.recentsEntries(
+    graph: AppGraph,
+    backStack: NavBackStack<NavKey>,
+    header: RecentsHeaderState,
     onDestinationSelect: (MainDestination) -> Unit,
 ) {
     entry<RecentsRoute> { route ->
         RecentsScreen(
-            header = recentsHeader,
+            header = header,
             viewModel = viewModel { (graph as RecentsGraph).recentsViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
             isGrouped = route.mode == RecentsMode.GROUPED,
@@ -347,7 +375,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 
     entry<HistoryRoute> {
         HistoryScreen(
-            header = recentsHeader,
+            header = header,
             modeTabs = recentsTabs(selected = RecentsViewTab.HISTORY, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).historyViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
@@ -366,7 +394,7 @@ private fun EntryProviderScope<NavKey>.shellEntries(
 
     entry<UpdatesRoute> {
         UpdatesScreen(
-            header = recentsHeader,
+            header = header,
             modeTabs = recentsTabs(selected = RecentsViewTab.UPDATES, onSelect = onDestinationSelect),
             viewModel = viewModel { (graph as RecentsGraph).updatesViewModel },
             optionsViewModel = viewModel { (graph as RecentsGraph).recentsOptionsViewModel },
@@ -382,12 +410,6 @@ private fun EntryProviderScope<NavKey>.shellEntries(
             },
         )
     }
-
-    browseEntries(graph = graph, backStack = backStack)
-    downloadsEntries(graph = graph, backStack = backStack)
-
-    settingsEntries(graph = graph, backStack = backStack, onBack = onBack, onImportLegacy = onImportLegacy)
-    moreEntries(graph = graph, backStack = backStack, onBack = onBack)
 }
 
 @Suppress("LongMethod") // Every detail destination in one place.

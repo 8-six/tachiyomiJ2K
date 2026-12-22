@@ -12,10 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private data object FirstKey : NavKey
-
-private data object SecondKey : NavKey
-
 @RunWith(RobolectricTestRunner::class)
 class PageMotionDisplayTest {
     @get:Rule
@@ -23,7 +19,7 @@ class PageMotionDisplayTest {
 
     @Test
     fun `the page that leaves stays until the motion ends`() {
-        val backStack = mutableStateListOf<NavKey>(FirstKey)
+        val backStack = mutableStateListOf<NavKey>(HistoryRoute)
         val motion = PageMotionState()
 
         composeRule.setContent {
@@ -34,15 +30,16 @@ class PageMotionDisplayTest {
                 entryDecorators = tachiEntryDecorators(motion),
                 entryProvider =
                     entryProvider {
-                        entry<FirstKey> { Text(text = "first") }
-                        entry<SecondKey> { Text(text = "second") }
+                        entry<HistoryRoute> { Text(text = "first") }
+                        entry<UpdatesRoute> { Text(text = "second") }
                     },
             )
         }
 
         composeRule.waitForIdle()
         composeRule.mainClock.autoAdvance = false
-        composeRule.runOnUiThread { backStack.add(SecondKey) }
+        composeRule.runOnUiThread { backStack.add(UpdatesRoute) }
+        composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(150)
 
         composeRule.onNodeWithText("first").assertExists()

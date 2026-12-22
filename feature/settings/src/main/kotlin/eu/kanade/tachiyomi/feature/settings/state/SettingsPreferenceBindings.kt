@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import android.os.Build
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeColorSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.Preference
@@ -61,6 +63,8 @@ internal class SettingsPreferenceBindings(
                 animationSpeed(),
                 displayScale(),
                 floatingNavBar(),
+                paletteStyle(),
+                colorSpec(),
                 useLargeToolbar(),
                 settingsIcons(),
                 themeMangaDetails(),
@@ -114,6 +118,8 @@ internal class SettingsPreferenceBindings(
                 animationSpeed = animationSpeed().get(),
                 displayScale = displayScale().get(),
                 isFloatingNavBar = floatingNavBar().get(),
+                paletteStyle = ThemePaletteStyle.fromLevel(paletteStyle().get()),
+                colorSpec = ThemeColorSpec.fromLevel(colorSpec().get()),
                 isLargeToolbar = useLargeToolbar().get(),
                 isSettingsIconsVisible = settingsIcons().get(),
                 isMangaDetailsThemed = themeMangaDetails().get(),
@@ -311,6 +317,8 @@ internal class SettingsPreferenceBindings(
             is SettingsEvent.AnimationSpeedChanged -> preferences.animationSpeed().set(event.percent)
             is SettingsEvent.DisplayScaleChanged -> preferences.displayScale().set(event.percent)
             is SettingsEvent.FloatingNavBarChanged -> preferences.floatingNavBar().set(event.isEnabled)
+            is SettingsEvent.PaletteStyleChanged -> preferences.paletteStyle().set(event.style.ordinal)
+            is SettingsEvent.ColorSpecChanged -> preferences.colorSpec().set(event.spec.ordinal)
         }
     }
 

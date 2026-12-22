@@ -38,6 +38,7 @@ quickjs-kt = "1.1.3"
 slf4j = "2.0.17"
 coil = "3.6.3"
 palette = "1.1.0"
+material-color-utilities = "5.0.1"
 material-icons = "1.7.8"
 shizuku = "13.1.5"
 aboutlibraries = "15.3.0"
@@ -71,6 +72,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
 kotlinx-serialization-protobuf = { module = "org.jetbrains.kotlinx:kotlinx-serialization-protobuf", version.ref = "kotlinx-serialization" }
 androidx-preference = { module = "androidx.preference:preference", version.ref = "androidx-preference" }
+material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "material-color-utilities" }
 androidx-palette-ktx = { module = "androidx.palette:palette-ktx", version.ref = "palette" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }

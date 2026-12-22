@@ -5,12 +5,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalTonalElevationEnabled
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 
 // TachiTheme exposes every Appearance preference from Settings in one call.
 @Suppress("LongParameterList")
@@ -27,9 +24,10 @@ fun TachiTheme(
     density: ThemeDensity = ThemeDensity.SPACIOUS,
     reduceMotion: Boolean = false,
     animationSpeed: Float = 1f,
+    paletteStyle: ThemePaletteStyle = ThemePaletteStyle.ORIGINAL,
+    colorSpec: ThemeColorSpec = ThemeColorSpec.SPEC_2021,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
     val isDark =
         when (nightMode) {
             ThemeNightMode.FOLLOW_SYSTEM -> {
@@ -45,21 +43,19 @@ fun TachiTheme(
             }
         }
 
+    val isDynamic = theme == Themes.MONET && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val colorScheme =
-        when {
-            theme == Themes.MONET && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-
-            isDark -> {
-                DarkThemePalettes.paletteFor(theme)
-            }
-
-            else -> {
-                LightThemePalettes.paletteFor(theme)
-            }
-        }.withAmoled(isDark && amoled)
-            .withContrast(contrast)
+        tachiColorScheme(
+            themed = themeColorScheme(theme = theme, isDark = isDark, isDynamic = isDynamic),
+            options =
+                PaletteOptions(
+                    style = paletteStyle,
+                    spec = colorSpec,
+                    isDark = isDark,
+                    isAmoled = isDark && amoled,
+                    contrast = contrast,
+                ),
+        )
     val isEffectiveReduceMotion = rememberReduceMotion(reduceMotion)
     val appearance =
         TachiAppearance(

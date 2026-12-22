@@ -6,15 +6,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiAppearance
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeColorSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
@@ -139,6 +142,46 @@ private fun ThemeSection(
     )
 
     ContrastRow(state = state, onEvent = onEvent, marks = marks)
+    PaletteRows(state = state, onEvent = onEvent, marks = marks)
+}
+
+@Composable
+private fun PaletteRows(
+    state: SettingsUiState,
+    onEvent: (SettingsEvent) -> Unit,
+    marks: SettingsMarks,
+) {
+    val styles = ThemePaletteStyle.entries
+
+    SettingsChoiceRow(
+        item = SettingsItems.paletteStyle,
+        choice =
+            SettingsChoice(
+                options =
+                    stringArrayResource(R.array.palette_styles).toList(),
+                selectedIndex = styles.indexOf(state.paletteStyle),
+                defaultIndex = styles.indexOf(DEFAULTS.paletteStyle),
+            ),
+        onSelect = { index -> onEvent(SettingsEvent.PaletteStyleChanged(styles[index])) },
+        marks = marks,
+    )
+
+    // The specification only shapes generated palettes, so the theme's own colors have nothing to pick.
+    if (state.paletteStyle != ThemePaletteStyle.ORIGINAL) {
+        val specs = ThemeColorSpec.entries
+
+        SettingsChoiceRow(
+            item = SettingsItems.colorSpec,
+            choice =
+                SettingsChoice(
+                    options = listOf("Spec 2021", "Spec 2025"),
+                    selectedIndex = specs.indexOf(state.colorSpec),
+                    defaultIndex = specs.indexOf(DEFAULTS.colorSpec),
+                ),
+            onSelect = { index -> onEvent(SettingsEvent.ColorSpecChanged(specs[index])) },
+            marks = marks,
+        )
+    }
 }
 
 @Composable

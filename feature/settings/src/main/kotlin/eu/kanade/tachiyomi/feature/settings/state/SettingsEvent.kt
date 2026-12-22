@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeColorSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
@@ -16,7 +18,7 @@ sealed interface SettingsEvent {
 
     sealed interface Appearance : SettingsEvent
 
-    /** Motion, size and navigation bar shape. */
+    /** Motion, size, palette and navigation bar shape. */
     sealed interface Comfort : Appearance
 
     data class AnimationSpeedChanged(
@@ -29,6 +31,14 @@ sealed interface SettingsEvent {
 
     data class FloatingNavBarChanged(
         val isEnabled: Boolean,
+    ) : Comfort
+
+    data class PaletteStyleChanged(
+        val style: ThemePaletteStyle,
+    ) : Comfort
+
+    data class ColorSpecChanged(
+        val spec: ThemeColorSpec,
     ) : Comfort
 
     sealed interface DetailsPage : SettingsEvent

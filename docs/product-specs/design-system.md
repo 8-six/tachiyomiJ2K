@@ -24,7 +24,8 @@ Cobre o antigo §3 (Design system: §3.1 a §3.5), o parágrafo introdutório do
   J2K: `ui_color_contrast`, `ui_corner_style`, `ui_app_font`, `use_large_toolbar`, `ui_density`,
   `ui_reduce_motion`, `ui_settings_icons`, `ui_nav_labels`. Extras próprios, pedidos pelo dono:
   `ui_animation_speed` (50 a 200%, só o movimento dos componentes), `ui_display_scale` (80 a 120% da
-  densidade do sistema, só neste app) e `ui_floating_nav_bar` (barra inferior em pílula).
+  densidade do sistema, só neste app), `ui_floating_nav_bar` (barra inferior em pílula),
+  `ui_palette_style` e `ui_color_spec` (paleta gerada a partir da cor do tema, ADR 0014).
 - Cores derivadas da capa (`CoverPalette` em `:core:ui`) usam AndroidX Palette e geram
   `ColorScheme`/scrim do cabeçalho de detalhes e do leitor de mangá quando `theme_manga_details`
   estiver ativo. Cores de capa são apenas tokens calculados no tema; composables não têm literais de

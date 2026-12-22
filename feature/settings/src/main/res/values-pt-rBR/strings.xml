@@ -622,4 +622,18 @@
         <item quantity="many">%d%%</item>
         <item quantity="other">%d%%</item>
     </plurals>
+    <string name="palette_style">Estilo de paleta</string>
+    <string name="color_spec">Especificação de cor</string>
+    <string-array name="palette_styles">
+        <item>Cores do tema</item>
+        <item>Tonal Spot</item>
+        <item>Neutral</item>
+        <item>Vibrant</item>
+        <item>Expressive</item>
+        <item>Rainbow</item>
+        <item>Fruit Salad</item>
+        <item>Monochrome</item>
+        <item>Fidelity</item>
+        <item>Content</item>
+    </string-array>
 </resources>

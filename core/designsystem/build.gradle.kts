@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "eu.kanade.tachiyomi.core.designsystem"
 }
+
+dependencies {
+    implementation(libs.material.color.utilities)
+}

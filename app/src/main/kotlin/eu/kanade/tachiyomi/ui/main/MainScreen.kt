@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.locale.AppLocale
 import eu.kanade.tachiyomi.ui.importlegacy.LegacyImportDialog
@@ -78,18 +77,7 @@ fun MainScreen(
         onPauseOrDispose {}
     }
 
-    TachiTheme(
-        darkTheme = isSystemDark,
-        theme = state.theme.activeTheme(systemDark = isSystemDark),
-        nightMode = state.theme.nightMode,
-        amoled = state.theme.isAmoled,
-        contrast = state.theme.contrast,
-        corners = state.theme.corners,
-        font = state.theme.font,
-        density = state.theme.density,
-        reduceMotion = state.theme.isReduceMotion,
-        animationSpeed = state.theme.animationSpeed / 100f,
-    ) {
+    AppTheme(theme = state.theme, isSystemDark = isSystemDark) {
         // The lock covers the navigation without replacing it, so an unlock returns to the same screen.
         LockGate(isLocked = isLocked, onUnlock = onUnlock, modifier = modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize()) {

@@ -58,6 +58,10 @@ object SettingsItems {
 
     val contrast = theme("ui_color_contrast", DesignSystemR.string.color_contrast)
 
+    val paletteStyle = theme(key = "ui_palette_style", titleRes = R.string.palette_style)
+
+    val colorSpec = theme(key = "ui_color_spec", titleRes = R.string.color_spec)
+
     val corners = style("ui_corner_style", DesignSystemR.string.corner_style)
 
     val font =
@@ -346,6 +350,8 @@ object SettingsItems {
             followSystemTheme,
             amoled,
             contrast,
+            paletteStyle,
+            colorSpec,
             corners,
             font,
             largeToolbar,

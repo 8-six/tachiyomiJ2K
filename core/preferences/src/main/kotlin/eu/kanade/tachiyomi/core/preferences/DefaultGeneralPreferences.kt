@@ -162,6 +162,10 @@ internal class DefaultGeneralPreferences(
 
     override fun floatingNavBar(): Preference<Boolean> = store.getBoolean("ui_floating_nav_bar", false)
 
+    override fun paletteStyle(): Preference<Int> = store.getInt("ui_palette_style", 0)
+
+    override fun colorSpec(): Preference<Int> = store.getInt("ui_color_spec", 0)
+
     override fun settingsIcons(): Preference<Boolean> = store.getBoolean("ui_settings_icons", true)
 
     override fun navLabels(): Preference<Int> = store.getInt("ui_nav_labels", 0)

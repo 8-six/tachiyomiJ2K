@@ -3114,4 +3114,4 @@ WorkManager, notifications and the notified set are wired.
   skipped.
 - Natural chapter order in `source-local` matches J2K (`2d1053b66`).
 - Appearance adds three settings J2K does not have, asked for by the owner: animation speed, a display
-  size for this app only and a floating bottom bar.
+  size for this app only and a floating bottom bar. Also a palette style and a color specification.

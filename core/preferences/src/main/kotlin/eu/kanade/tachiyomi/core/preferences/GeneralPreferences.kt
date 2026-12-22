@@ -108,6 +108,10 @@ interface GeneralPreferences {
 
     fun floatingNavBar(): Preference<Boolean>
 
+    fun paletteStyle(): Preference<Int>
+
+    fun colorSpec(): Preference<Int>
+
     fun settingsIcons(): Preference<Boolean>
 
     fun navLabels(): Preference<Int>

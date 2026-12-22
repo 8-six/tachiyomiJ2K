@@ -3,11 +3,13 @@ package eu.kanade.tachiyomi.ui.main
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeColorSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.Preference
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -81,6 +84,8 @@ class MainViewModel(
             animationSpeed = preferences.animationSpeed().get(),
             displayScale = preferences.displayScale().get(),
             isFloatingNavBar = preferences.floatingNavBar().get(),
+            paletteStyle = ThemePaletteStyle.fromLevel(preferences.paletteStyle().get()),
+            colorSpec = ThemeColorSpec.fromLevel(preferences.colorSpec().get()),
         )
 
     private fun observePreferences() {
@@ -143,16 +148,24 @@ class MainViewModel(
             updateTheme { theme -> theme.copy(isReduceMotion = preferences.reduceMotion().get()) }
         }
 
-        observe(preferences.animationSpeed().changes()) {
-            updateTheme { theme -> theme.copy(animationSpeed = preferences.animationSpeed().get()) }
-        }
-
-        observe(preferences.displayScale().changes()) {
-            updateTheme { theme -> theme.copy(displayScale = preferences.displayScale().get()) }
-        }
-
-        observe(preferences.floatingNavBar().changes()) {
-            updateTheme { theme -> theme.copy(isFloatingNavBar = preferences.floatingNavBar().get()) }
+        observe(
+            merge(
+                preferences.animationSpeed().changes(),
+                preferences.displayScale().changes(),
+                preferences.floatingNavBar().changes(),
+                preferences.paletteStyle().changes(),
+                preferences.colorSpec().changes(),
+            ),
+        ) {
+            updateTheme { theme ->
+                theme.copy(
+                    animationSpeed = preferences.animationSpeed().get(),
+                    displayScale = preferences.displayScale().get(),
+                    isFloatingNavBar = preferences.floatingNavBar().get(),
+                    paletteStyle = ThemePaletteStyle.fromLevel(preferences.paletteStyle().get()),
+                    colorSpec = ThemeColorSpec.fromLevel(preferences.colorSpec().get()),
+                )
+            }
         }
     }
 

@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.feature.settings.state
 
 import androidx.compose.runtime.Immutable
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemeColorSpec
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeContrast
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeCorners
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeFont
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
+import eu.kanade.tachiyomi.core.designsystem.theme.ThemePaletteStyle
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.preferences.AppLanguage
 import eu.kanade.tachiyomi.core.preferences.PreferenceValues
@@ -39,6 +41,8 @@ data class SettingsUiState(
     val animationSpeed: Int = 100,
     val displayScale: Int = 100,
     val isFloatingNavBar: Boolean = false,
+    val paletteStyle: ThemePaletteStyle = ThemePaletteStyle.ORIGINAL,
+    val colorSpec: ThemeColorSpec = ThemeColorSpec.SPEC_2021,
     val isLargeToolbar: Boolean = true,
     val isSettingsIconsVisible: Boolean = true,
     val isMangaDetailsThemed: Boolean = true,
@@ -163,6 +167,8 @@ private fun SettingsUiState.reduceComfort(event: SettingsEvent.Comfort): Setting
         is SettingsEvent.AnimationSpeedChanged -> copy(animationSpeed = event.percent)
         is SettingsEvent.DisplayScaleChanged -> copy(displayScale = event.percent)
         is SettingsEvent.FloatingNavBarChanged -> copy(isFloatingNavBar = event.isEnabled)
+        is SettingsEvent.PaletteStyleChanged -> copy(paletteStyle = event.style)
+        is SettingsEvent.ColorSpecChanged -> copy(colorSpec = event.spec)
     }
 
 private fun SettingsUiState.reduceAppearance(event: SettingsEvent.Appearance): SettingsUiState =

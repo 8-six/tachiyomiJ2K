@@ -121,8 +121,8 @@ As seções são as do owner, agrupadas pelo que o usuário procura junto, e nã
 
 - `starting_tab` ausente: padrão Biblioteca (Aparência, acima).
 - `app_language` restaurado com valor fora de en/pt-BR cai em Seguir sistema (Aparência, acima).
-- Estado de navegação salvo com uma seção que não existe mais (Geral, Navegar, Downloads) abre a tela
-  principal de Configurações.
+- Estado de navegação salvo com uma seção que não existe mais (Geral, Navegar, Downloads) abre a
+  tela principal de Configurações.
 - Escrita vertical não é preferência; segue o `writing-mode` do conteúdo (Leitura, acima).
 - `ClearDatabase` nunca apaga obras/capítulos da biblioteca, downloads, backup ou `tachiyomi.db`, e
   executa em transação (§4.15, acima).

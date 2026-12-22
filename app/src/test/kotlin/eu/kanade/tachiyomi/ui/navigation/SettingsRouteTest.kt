@@ -40,6 +40,5 @@ class SettingsRouteTest {
         )
     }
 
-    private fun restore(state: Bundle): SettingsRoute =
-        decodeFromSavedState(SettingsRoute.serializer(), state)
+    private fun restore(state: Bundle): SettingsRoute = decodeFromSavedState(SettingsRoute.serializer(), state)
 }

@@ -148,6 +148,7 @@ object ReleasePredictor {
 
                 ChronoUnit.DAYS.between(first, day) !in 1..SAME_CHAPTER_DAYS
             }
+
         val numbersByDay = fresh.groupBy({ (day, _) -> day }, { (_, number) -> number })
 
         return numbersByDay.map { (day, numbers) ->

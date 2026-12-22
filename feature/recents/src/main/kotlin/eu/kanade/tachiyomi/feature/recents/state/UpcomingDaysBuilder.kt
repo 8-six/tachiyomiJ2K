@@ -31,6 +31,7 @@ internal object UpcomingDaysBuilder {
             forecasts.filter { (work, _) ->
                 kindFilter.accepts(work.kind) && work.title.contains(trimmed, ignoreCase = true)
             }
+
         val dated =
             shown.flatMap { (work, forecast) ->
                 forecast.releases.map { release ->
@@ -44,6 +45,7 @@ internal object UpcomingDaysBuilder {
                         )
                 }
             }
+
         val byDate = dated.groupBy({ (date, _) -> date }, { (_, release) -> release })
 
         return byDate.toSortedMap().map { (date, releases) ->

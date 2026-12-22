@@ -95,6 +95,12 @@ internal fun ChapterItem(
         label = "row",
     )
 
+    val selectLabel = stringResource(R.string.entry_select)
+    val select = {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        onLongClick()
+    }
+
     Row(
         modifier =
             Modifier
@@ -102,14 +108,8 @@ internal fun ChapterItem(
                 .heightIn(min = RowMinHeight)
                 .background(container)
                 .semantics { if (isSelecting) selected = isSelected }
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onLongClick()
-                    },
-                    onLongClickLabel = stringResource(R.string.entry_select),
-                ).padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                .combinedClickable(onClick = onClick, onLongClick = select, onLongClickLabel = selectLabel)
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (chapter.isBookmarked) {

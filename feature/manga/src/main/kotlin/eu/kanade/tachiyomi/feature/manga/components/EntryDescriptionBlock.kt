@@ -122,7 +122,7 @@ internal fun EntryDescriptionBlock(
         }
 
         // A cut text has its chevron over the fade above; only tags or pictures to unfold put it here.
-        if (isExpanded || (isToggleShown && !isCut)) {
+        if (isExpanded || isToggleShown && !isCut) {
             ToggleButton(
                 isExpanded = isExpanded,
                 onClick = onToggle,

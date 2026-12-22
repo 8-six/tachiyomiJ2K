@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import kotlin.math.roundToInt
@@ -61,7 +62,7 @@ internal fun SettingsSliderRow(
     val spacing = LocalTachiSpacing.current
 
     SettingsHighlight(isHighlighted = item.key == marks.highlightKey, modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().tachiCard()) {
             ListItem(
                 colors = tachiItemColors(),
                 supportingContent =

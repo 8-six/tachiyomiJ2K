@@ -54,6 +54,21 @@ class AndroidNetworkHelperTest {
         client.cache?.close()
     }
 
+    // Keiyoushi's extension library refuses a client without these interceptors, found by their simple names.
+    @Test
+    fun `client has the interceptors extensions look for by name`() {
+        val client = AndroidNetworkHelper(context, config, noChallenge).client
+        val names = client.interceptors.map { interceptor -> interceptor.javaClass.simpleName }
+
+        for (required in listOf("UncaughtExceptionInterceptor", "UserAgentInterceptor", "CloudflareInterceptor")) {
+            assertTrue(required, required in names)
+        }
+
+        assertFalse("BrotliInterceptor" in names)
+        assertFalse("IgnoreGzipInterceptor" in names)
+        client.cache?.close()
+    }
+
     @Test
     fun `every configured DoH provider is installed and the default keeps the system resolver`() {
         val providers =

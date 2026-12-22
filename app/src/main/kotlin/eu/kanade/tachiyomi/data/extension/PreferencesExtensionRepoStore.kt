@@ -141,8 +141,8 @@ class PreferencesExtensionRepoStore(
     companion object {
         const val PREFERENCES_NAME = "extension_repos"
 
-        /** The pointer Keiyoushi publishes; the index it names is followed and stored by the repository client. */
-        const val KEIYOUSHI_REPO_URL = "https://github.com/keiyoushi/extensions/raw/repo/repo.json"
+        /** The store index Keiyoushi publishes. A list that still holds its removed `repo.json` is moved to it. */
+        const val KEIYOUSHI_REPO_URL = "https://github.com/keiyoushi/extensions/raw/repo/index.pb"
 
         private const val REPOS_KEY = "repos"
         private const val METADATA_KEY = "metadata"

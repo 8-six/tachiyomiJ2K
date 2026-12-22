@@ -4,6 +4,9 @@ import android.app.Application
 import android.util.Log
 import androidx.work.WorkManager
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.AppInfo
+import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.core.preferences.Preferences
 import eu.kanade.tachiyomi.di.ApplicationScope
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.ExtensionUpdateSettings
@@ -11,6 +14,7 @@ import eu.kanade.tachiyomi.extension.PackageChangeReceiver
 import eu.kanade.tachiyomi.extension.novel.NovelPluginManager
 import eu.kanade.tachiyomi.extension.update.scheduleExtensionUpdateCheck
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -34,9 +38,18 @@ class ExtensionStartup(
     private val manager: ExtensionManager,
     private val novelPlugins: NovelPluginManager,
     private val updateSettings: ExtensionUpdateSettings,
+    private val preferences: Preferences,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     fun start() {
+        AppInfo.configure(
+            versionCode = BuildConfig.VERSION_CODE,
+            versionName = BuildConfig.VERSION_NAME,
+            maxContentRating = {
+                if (preferences.showNsfwSources().get()) SManga.ContentRating.Adults else SManga.ContentRating.Teen
+            },
+        )
+
         Injekt.addSingleton(fullType<Application>(), application)
         Injekt.addSingleton(fullType<NetworkHelper>(), networkHelper)
         Injekt.addSingleton(fullType<Json>(), json)

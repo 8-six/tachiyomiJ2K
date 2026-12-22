@@ -195,6 +195,45 @@ class ExtensionRepoClientTest {
         }
 
     @Test
+    fun `a removed repo json or legacy index falls back to the store beside it`() =
+        runTest {
+            routes["/repo/index.pb"] = storeIndex()
+
+            for (removed in listOf("repo.json", "index.min.json")) {
+                store.repos.clear()
+                store.repos += "$base/repo/$removed"
+
+                val result = client().findExtensions()
+
+                assertEquals(1, result.extensions.size, removed)
+                assertEquals(listOf("$base/repo/index.pb"), store.repos, removed)
+            }
+        }
+
+    @Test
+    fun `a bare base url without a repo json is retried at the store`() =
+        runTest {
+            routes["/index.pb"] = storeIndex()
+            store.repos += base
+
+            val result = client().findExtensions()
+
+            assertEquals(1, result.extensions.size)
+            assertEquals(listOf("$base/index.pb"), store.repos)
+        }
+
+    @Test
+    fun `without a store either the removed address is the one reported`() =
+        runTest {
+            store.repos += "$base/repo.json"
+
+            val result = client().findExtensions()
+
+            assertEquals(listOf("$base/repo.json"), result.failures.map { it.indexUrl })
+            assertEquals(404, (result.failures.single().cause as HttpException).code)
+        }
+
+    @Test
     fun `validateRepo throws for an unreachable repository`() =
         runTest {
             val error =

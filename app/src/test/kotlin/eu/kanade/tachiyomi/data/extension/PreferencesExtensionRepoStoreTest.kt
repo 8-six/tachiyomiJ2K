@@ -30,7 +30,7 @@ class PreferencesExtensionRepoStoreTest {
     fun `the default list holds only the Keiyoushi pointer`() {
         assertEquals(listOf(PreferencesExtensionRepoStore.KEIYOUSHI_REPO_URL), store().enabledRepos())
         assertEquals(
-            "https://github.com/keiyoushi/extensions/raw/repo/repo.json",
+            "https://github.com/keiyoushi/extensions/raw/repo/index.pb",
             PreferencesExtensionRepoStore.KEIYOUSHI_REPO_URL,
         )
     }

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.awaitSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -14,8 +15,9 @@ import okhttp3.OkHttpClient
 import java.io.IOException
 
 /**
- * Fetches the repository indexes. A repository stored as a bare base URL is retried once at `/repo.json`, and a
- * `repo.json` or a legacy index is followed to the real index. The repositories are fetched at the same time.
+ * Fetches the repository indexes. A repository stored as a bare base URL is retried at `/repo.json` and then at
+ * `/index.pb`, and a `repo.json` or a legacy index that is gone (404) is retried at its sibling `index.pb`. A `repo.json`
+ * or a legacy index is followed to the real index. The repositories are fetched at the same time.
  *
  * The [client] provider is read on every fetch, so a changed network setting applies to the next fetch. A body
  * above [maxBodyBytes] is rejected.
@@ -68,16 +70,29 @@ class ExtensionRepoClient(
 
         first.getOrNull()?.let { return it }
 
-        // A bare base URL is how every repository was stored before the index file name was kept.
         val error = checkNotNull(first.exceptionOrNull())
-        val isFileUrl = indexUrl.substringAfterLast('/').contains('.')
+        val fileName = indexUrl.substringAfterLast('/')
 
-        if (isFileUrl) {
-            throw error
+        // A bare base URL is how every repository was stored before the index file name was kept.
+        if (!fileName.contains('.')) {
+            val pointer = attempt { fetch("$indexUrl/$REPO_JSON", fallbackMetadata = null, hops = 0) }
+
+            return pointer.getOrNull() ?: fetchStore("$indexUrl/$STORE_INDEX", checkNotNull(pointer.exceptionOrNull()))
         }
 
-        return fetch("$indexUrl/$REPO_JSON", fallbackMetadata = null, hops = 0)
+        // Keiyoushi removed repo.json and index.min.json: the links that name them still find the store beside them.
+        if (fileName in REMOVABLE_INDEXES && (error as? HttpException)?.code == HTTP_NOT_FOUND) {
+            return fetchStore("${indexUrl.removeSuffix(fileName)}$STORE_INDEX", error)
+        }
+
+        throw error
     }
+
+    // When there is no store either, the failure of the URL the user gave is the one to report.
+    private suspend fun fetchStore(
+        url: String,
+        original: Throwable,
+    ): ResolvedRepo = attempt { fetch(url, fallbackMetadata = null, hops = 0) }.getOrElse { throw original }
 
     private suspend fun fetch(
         url: String,
@@ -176,6 +191,9 @@ class ExtensionRepoClient(
 
     private companion object {
         const val REPO_JSON = "repo.json"
+        const val STORE_INDEX = "index.pb"
+        const val HTTP_NOT_FOUND = 404
+        val REMOVABLE_INDEXES = setOf(REPO_JSON, "index.min.json")
 
         // J2K follows pointers without a limit, so two repo.json files that point at each other never end.
         const val MAX_POINTER_HOPS = 4

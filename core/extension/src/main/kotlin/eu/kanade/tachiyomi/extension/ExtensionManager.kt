@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.logging.Level
+import java.util.logging.Logger
 
 /**
  * The state of installed, untrusted and available extensions, and the sources of the installed ones in [registry].
@@ -30,6 +32,7 @@ class ExtensionManager(
     private val ioDispatcher: CoroutineDispatcher,
 ) : PackageChangeListener {
     private val lock = Mutex()
+    private val logger = Logger.getLogger(ExtensionManager::class.java.name)
 
     // Only read or written while holding [lock].
     private val installedByPackage = mutableMapOf<String, LoadedExtension>()
@@ -174,6 +177,13 @@ class ExtensionManager(
     ) {
         val loaded = (result as? ExtensionLoadResult.Loaded)?.extension
         val untrusted = (result as? ExtensionLoadResult.Untrusted)?.extension
+
+        // A failed extension leaves the list, so the log is the only record of why.
+        if (result is ExtensionLoadResult.Failed) {
+            val cause = (result.failure as? LoadFailure.SourceClassFailed)?.cause
+
+            logger.log(Level.WARNING, "Loading $pkgName failed: ${result.failure}", cause)
+        }
 
         installedByPackage.putOrRemove(pkgName, loaded)
         untrustedByPackage.putOrRemove(pkgName, untrusted)

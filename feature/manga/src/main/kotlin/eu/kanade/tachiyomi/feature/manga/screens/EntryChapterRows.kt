@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,6 +11,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
@@ -51,7 +57,13 @@ internal fun LazyListScope.chapterRows(
 ) {
     val isSelecting = state.selection.isActive
 
-    chapters.forEach { chapter ->
+    chapters.forEachIndexed { index, chapter ->
+        // A card group ends at the list's ends and at each missing-chapters divider, as J2K's groups do.
+        val previous = chapters.getOrNull(index - 1)
+        val next = chapters.getOrNull(index + 1)
+        val isFirst = previous == null || chapter.missingBefore > 0 || previous.missingAfter > 0
+        val isLast = next == null || chapter.missingAfter > 0 || next.missingBefore > 0
+
         if (chapter.missingBefore > 0) {
             item(key = missingKey(chapter, isAfter = false), contentType = "missing") {
                 MissingChaptersDivider(count = chapter.missingBefore)
@@ -59,7 +71,16 @@ internal fun LazyListScope.chapterRows(
         }
 
         item(key = chapter.path, contentType = "chapter") {
-            SwipeableChapterRow(chapter = chapter, isEnabled = !isSelecting, onEvent = actions.onChapterEvent) {
+            SwipeableChapterRow(
+                chapter = chapter,
+                isEnabled = !isSelecting,
+                onEvent = actions.onChapterEvent,
+                modifier =
+                    Modifier
+                        .animateItem()
+                        .padding(start = 12.dp, end = 12.dp, bottom = CardGap)
+                        .clip(chapterShape(isFirst = isFirst, isLast = isLast)),
+            ) {
                 ChapterItem(
                     chapter = chapter,
                     kind = state.kind,
@@ -80,6 +101,20 @@ internal fun LazyListScope.chapterRows(
             }
         }
     }
+}
+
+private val CardGap = 2.dp
+private val OuterCorner = 16.dp
+private val InnerCorner = 3.dp
+
+private fun chapterShape(
+    isFirst: Boolean,
+    isLast: Boolean,
+): Shape {
+    val top = if (isFirst) OuterCorner else InnerCorner
+    val bottom = if (isLast) OuterCorner else InnerCorner
+
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
 }
 
 private fun missingKey(

@@ -16,6 +16,12 @@ sealed interface EntryMessage {
 
     data object SourceUnavailable : EntryMessage
 
+    data object TrackingRefreshed : EntryMessage
+
+    data class DetailsSynced(
+        val result: EntrySyncResult,
+    ) : EntryMessage
+
     data object LinkUnavailable : EntryMessage
 
     /** The work left the library; [EntryWorkEvent.RemovalUndone] puts it back. */

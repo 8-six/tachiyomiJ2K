@@ -87,54 +87,6 @@ internal fun EntryDownloadMenuButton(
     }
 }
 
-/**
- * The overflow's mark all and remove downloads entries. Remove downloads opens its own list in place, as J2K's
- * submenu does; [onPick] closes the overflow first.
- */
-@Composable
-internal fun EntryMassOverflowEntries(
-    choices: EntryMassChoices,
-    onPick: (() -> Unit) -> Unit,
-    onAction: (EntryMassAction) -> Unit,
-    onSelectionEvent: (EntrySelectionEvent) -> Unit,
-) {
-    var isRemoveOpen by remember { mutableStateOf(false) }
-
-    if (choices.hasUnread) {
-        MassEntry(stringResource(R.string.entry_mark_all_read)) { onPick { onAction(EntryMassAction.MARK_ALL_READ) } }
-    }
-
-    if (choices.hasRead) {
-        MassEntry(stringResource(R.string.entry_mark_all_unread)) {
-            onPick { onAction(EntryMassAction.MARK_ALL_UNREAD) }
-        }
-    }
-
-    if (choices.hasDownloads) {
-        Box {
-            MassEntry(stringResource(R.string.entry_remove_downloads)) { isRemoveOpen = true }
-
-            DropdownMenu(expanded = isRemoveOpen, onDismissRequest = { isRemoveOpen = false }) {
-                MassEntry(stringResource(R.string.entry_remove_all)) { onPick { onAction(EntryMassAction.REMOVE_ALL) } }
-
-                if (choices.hasBookmarks) {
-                    MassEntry(stringResource(R.string.entry_remove_non_bookmarked)) {
-                        onPick { onAction(EntryMassAction.REMOVE_NON_BOOKMARKED) }
-                    }
-                }
-
-                MassEntry(stringResource(R.string.entry_remove_read)) {
-                    onPick { onAction(EntryMassAction.REMOVE_READ) }
-                }
-
-                MassEntry(stringResource(R.string.entry_download_custom_range)) {
-                    onPick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)) }
-                }
-            }
-        }
-    }
-}
-
 /** J2K asks before it removes downloads or marks every chapter. */
 @Composable
 internal fun EntryMassConfirmDialog(

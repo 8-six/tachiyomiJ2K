@@ -19,6 +19,11 @@ data class WorkEditState(
     val coverRevision: Long = 0L,
     val cover: CoverChange = CoverChange.Keep,
     val coverProblem: CoverProblem? = null,
+    /** Null until the trackers answered. */
+    val lookup: EntryLookup? = null,
+    /** The offered cover that was picked, outlined in the row. */
+    val pickedCoverUrl: String? = null,
+    val isCoverLoading: Boolean = false,
 )
 
 /** What the dialog's cover shows: a picked file, the stored custom cover or the source thumbnail. */

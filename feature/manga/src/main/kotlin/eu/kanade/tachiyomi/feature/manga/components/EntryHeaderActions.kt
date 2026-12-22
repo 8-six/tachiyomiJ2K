@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
@@ -21,18 +21,19 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -43,7 +44,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.screens.EntryTracking
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
@@ -51,14 +51,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 const val ENTRY_FAVORITE_BUTTON_TAG = "entry_favorite_button"
 const val ENTRY_TRACKING_BUTTON_TAG = "entry_tracking_button"
 
-private val ActionMinHeight = 64.dp
-private val ActionShape = RoundedCornerShape(20.dp)
-private val ActionLabelMinSize = 9.sp
-private val ActionLabelMaxSize = 14.sp
-private val ActionLabelStep = 1.sp
-
-// "WebView" fits a button at the full size; "Compartilhar" and "Monitoramento" do not.
-private const val AUTO_SIZE_MIN_CHARS = 8
+private val ActionMinHeight = 56.dp
+private const val BOUNCE_FROM = 0.6f
 
 /**
  * J2K's header buttons: favorite, tracking, web view and share. The local source has no web page, so its works show
@@ -75,8 +69,8 @@ internal fun EntryHeaderActions(
     tracking: EntryTracking? = null,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         FavoriteAction(
             isFavorite = isFavorite,
@@ -175,6 +169,7 @@ private fun FavoriteAction(
     }
 }
 
+// J2K's flat button: the icon over its label, no container; the primary color and a small bounce mark it on.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HeaderAction(
@@ -185,50 +180,54 @@ private fun HeaderAction(
     toggle: HeaderActionToggle = HeaderActionToggle(),
 ) {
     val colors = MaterialTheme.colorScheme
-    val container = if (toggle.isChecked) colors.primaryContainer else colors.surfaceContainerHigh
-    val content = if (toggle.isChecked) colors.onPrimaryContainer else colors.onSurface
+    val tint by animateColorAsState(
+        targetValue = if (toggle.isChecked) colors.primary else colors.onSurfaceVariant,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "action",
+    )
+    val scale = remember { Animatable(1f) }
+    val bounce = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    var isShownChecked by remember { mutableStateOf(toggle.isChecked) }
 
-    Surface(
-        color = container,
-        contentColor = content,
-        shape = ActionShape,
-        modifier = modifier,
+    // Only a change bounces the icon, never the first frame.
+    LaunchedEffect(toggle.isChecked) {
+        if (isShownChecked != toggle.isChecked) {
+            isShownChecked = toggle.isChecked
+            scale.snapTo(BOUNCE_FROM)
+            scale.animateTo(targetValue = 1f, animationSpec = bounce)
+        }
+    }
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .combinedClickable(role = Role.Button, onLongClick = toggle.onLongClick, onClick = onClick)
+                .heightIn(min = ActionMinHeight)
+                .padding(horizontal = 2.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(
+        Icon(
+            painter = icon,
+            contentDescription = null,
+            tint = tint,
             modifier =
                 Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = ActionMinHeight)
-                    .combinedClickable(role = Role.Button, onLongClick = toggle.onLongClick, onClick = onClick)
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(painter = icon, contentDescription = null, modifier = Modifier.size(24.dp))
-            val isOneWord = label.none { character -> character.isWhitespace() }
-            val isScaledUp = LocalDensity.current.fontScale > 1f
-            val isLongWord = isOneWord && label.length > AUTO_SIZE_MIN_CHARS
-
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-                maxLines = if (isOneWord) 1 else 2,
-                overflow = TextOverflow.Ellipsis,
-                // Shrink a long single-word label instead of breaking it; multi-word labels wrap between words.
-                // Each size the search tries is a text layout in the entry's first frame, so labels that fit skip it.
-                autoSize =
-                    if (isScaledUp || isLongWord) {
-                        TextAutoSize.StepBased(
-                            minFontSize = ActionLabelMinSize,
-                            maxFontSize = ActionLabelMaxSize,
-                            stepSize = ActionLabelStep,
-                        )
-                    } else {
-                        null
+                    .size(24.dp)
+                    .graphicsLayer {
+                        scaleX = scale.value
+                        scaleY = scale.value
                     },
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = tint,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

@@ -37,6 +37,10 @@ sealed interface EntryEvent {
 
     data object CategoryPickClosed : EntryEvent
 
+    data class ServicePickChanged(
+        val pick: EntryServicePick?,
+    ) : EntryEvent
+
     data object LinkHandled : EntryEvent
 
     data object MessageShown : EntryEvent

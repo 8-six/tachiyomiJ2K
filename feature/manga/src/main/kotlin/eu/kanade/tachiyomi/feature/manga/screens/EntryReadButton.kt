@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 internal fun ReadButton(
     target: EntryReadingTarget,
     actions: EntryActions,
+    isExpanded: Boolean = true,
 ) {
     var isAsking by remember { mutableStateOf(false) }
     val open = { actions.onChapterClick(target.chapterPath) }
@@ -41,6 +42,7 @@ internal fun ReadButton(
         }
 
     ExtendedFloatingActionButton(
+        expanded = isExpanded,
         onClick = {
             when (target.reread) {
                 EntryReread.NONE -> open()
@@ -48,7 +50,8 @@ internal fun ReadButton(
                 EntryReread.RESET -> reset()
             }
         },
-        icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
+        // Shrunk on a scroll down, the icon alone still names the action.
+        icon = { Icon(Icons.Filled.PlayArrow, contentDescription = label.takeUnless { isExpanded }) },
         text = { Text(label) },
         modifier = Modifier.testTag(ENTRY_READ_BUTTON_TAG),
     )

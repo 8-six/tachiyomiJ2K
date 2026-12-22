@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubRequest
 import eu.kanade.tachiyomi.feature.manga.state.EntryLink
 import eu.kanade.tachiyomi.feature.manga.state.EntryMessage
+import eu.kanade.tachiyomi.feature.manga.state.EntrySyncResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 
 @Composable
@@ -82,6 +83,14 @@ private fun messageText(message: EntryMessage): String =
             refreshFailedText(message)
         }
 
+        EntryMessage.TrackingRefreshed -> {
+            stringResource(R.string.entry_tracking_refreshed)
+        }
+
+        is EntryMessage.DetailsSynced -> {
+            syncText(message.result)
+        }
+
         EntryMessage.SourceUnavailable -> {
             stringResource(R.string.entry_source_unavailable)
         }
@@ -107,6 +116,18 @@ private fun messageText(message: EntryMessage): String =
                 ?: stringResource(R.string.entry_epub_failed)
         }
     }
+
+@Composable
+@ReadOnlyComposable
+private fun syncText(result: EntrySyncResult): String =
+    stringResource(
+        when (result) {
+            EntrySyncResult.SYNCED -> R.string.entry_sync_done
+            EntrySyncResult.UNCHANGED -> R.string.entry_sync_unchanged
+            EntrySyncResult.NO_SOURCES -> R.string.entry_sync_no_sources
+            EntrySyncResult.FAILED -> R.string.entry_sync_failed
+        },
+    )
 
 @Composable
 @ReadOnlyComposable

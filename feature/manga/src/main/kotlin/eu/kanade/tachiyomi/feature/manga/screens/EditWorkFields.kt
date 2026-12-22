@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.feature.manga.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
@@ -10,6 +11,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -23,18 +26,19 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
@@ -59,6 +63,8 @@ internal val WorkEditFieldsSaver =
     )
 
 private const val SAVED_TEXT_FIELDS = 5
+private const val DESCRIPTION_MIN_LINES = 3
+private const val DESCRIPTION_MAX_LINES = 8
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,69 +104,195 @@ internal fun StatusField(
 }
 
 @Composable
-internal fun GenresField(
+internal fun EditTextFields(
+    fields: WorkEditFields,
+    source: WorkEditFields,
+    onChange: (WorkEditFields) -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    EditField(
+        value = fields.title,
+        source = source.title,
+        label = R.string.entry_edit_title,
+        onChange = { onChange(fields.copy(title = it)) },
+        isOriginalShown = true,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        EditField(
+            value = fields.author,
+            source = source.author,
+            label = R.string.entry_edit_author,
+            onChange = { onChange(fields.copy(author = it)) },
+            modifier = Modifier.weight(1f),
+        )
+        EditField(
+            value = fields.artist,
+            source = source.artist,
+            label = R.string.entry_edit_artist,
+            onChange = { onChange(fields.copy(artist = it)) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+
+    EditField(
+        value = fields.description,
+        source = source.description,
+        label = R.string.entry_edit_description,
+        onChange = { onChange(fields.copy(description = it)) },
+        minLines = DESCRIPTION_MIN_LINES,
+    )
+}
+
+// A field that differs from the source offers to go back to it.
+@Suppress("LongParameterList") // The field's value, its source, label and layout.
+@Composable
+private fun EditField(
+    value: String,
+    source: String,
+    label: Int,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    isOriginalShown: Boolean = false,
+    minLines: Int = 1,
+) {
+    val name = stringResource(label)
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(name) },
+        singleLine = minLines == 1,
+        minLines = minLines,
+        maxLines = if (minLines == 1) 1 else DESCRIPTION_MAX_LINES,
+        trailingIcon =
+            if (value == source) {
+                null
+            } else {
+                {
+                    IconButton(onClick = { onChange(source) }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_history_24dp),
+                            contentDescription = stringResource(R.string.entry_edit_reset_field, name),
+                        )
+                    }
+                }
+            },
+        supportingText =
+            if (isOriginalShown && source.isNotEmpty()) {
+                { Text(stringResource(R.string.entry_edit_original, source)) }
+            } else {
+                null
+            },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+/** J2K's tags: each one removable, a field that takes several split by commas, and the source tags left out. */
+@Composable
+internal fun TagsField(
     fields: WorkEditFields,
     source: WorkEditFields,
     onChange: (WorkEditFields) -> Unit,
 ) {
-    val genres = fields.genres
-    val onGenresChange = { list: List<String> -> onChange(fields.copy(genres = list)) }
+    val tags = fields.genres
+    val onTagsChange = { list: List<String> -> onChange(fields.copy(genres = list)) }
     var typed by rememberSaveable { mutableStateOf("") }
     val add = {
-        val genre = typed.trim()
-        val isNew = genre.isNotEmpty() && genres.none { it.equals(genre, ignoreCase = true) }
+        val added =
+            typed
+                .split(',')
+                .map(String::trim)
+                .filter(String::isNotEmpty)
 
-        if (isNew) onGenresChange(genres + genre)
+        onTagsChange((tags + added).distinctBy { it.lowercase() })
         typed = ""
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(TachiTokens.Spacing)) {
-        Text(
-            text = stringResource(R.string.entry_edit_genres),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(TachiTokens.GridGap)) {
-            genres.forEach { genre -> GenreChip(genre = genre, onRemove = { onGenresChange(genres - genre) }) }
+    val unused = source.genres.filter { genre -> tags.none { it.equals(genre, ignoreCase = true) } }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.entry_edit_tags),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+            )
+
+            if (tags != source.genres) {
+                IconButton(onClick = { onTagsChange(source.genres) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_history_24dp),
+                        contentDescription =
+                            stringResource(R.string.entry_edit_reset_field, stringResource(R.string.entry_edit_tags)),
+                    )
+                }
+            }
+        }
+
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            tags.forEach { tag -> TagChip(tag = tag, onRemove = { onTagsChange(tags - tag) }) }
         }
 
         OutlinedTextField(
             value = typed,
             onValueChange = { typed = it },
-            label = { Text(stringResource(R.string.entry_edit_add_genre)) },
+            label = { Text(stringResource(R.string.entry_edit_add_tag)) },
             singleLine = true,
             trailingIcon = {
                 IconButton(onClick = add, enabled = typed.isNotBlank()) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_genre))
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.entry_edit_add_tag))
                 }
             },
+            supportingText = { Text(stringResource(R.string.entry_edit_tags_hint)) },
             keyboardOptions =
                 KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { add() }),
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(onClick = { onGenresChange(source.genres) }) {
-            Text(stringResource(R.string.entry_edit_reset_genres))
+
+        if (unused.isNotEmpty()) {
+            Text(text = stringResource(R.string.entry_edit_unused_tags), style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                unused.forEach { tag -> UnusedTagChip(tag = tag, onAdd = { onTagsChange(tags + tag) }) }
+            }
         }
     }
 }
 
 @Composable
-private fun GenreChip(
-    genre: String,
+private fun TagChip(
+    tag: String,
     onRemove: () -> Unit,
 ) {
-    val removeLabel = stringResource(R.string.entry_edit_remove_genre, genre)
+    val removeLabel = stringResource(R.string.entry_edit_remove_genre, tag)
 
     InputChip(
         selected = false,
         onClick = onRemove,
-        label = { Text(genre) },
+        label = { Text(tag) },
         trailingIcon = {
             Icon(
                 Icons.Filled.Close,
                 contentDescription = removeLabel,
                 modifier = Modifier.size(InputChipDefaults.IconSize),
             )
+        },
+    )
+}
+
+@Composable
+private fun UnusedTagChip(
+    tag: String,
+    onAdd: () -> Unit,
+) {
+    val addLabel = stringResource(R.string.entry_edit_use_tag, tag)
+
+    AssistChip(
+        onClick = onAdd,
+        label = { Text(tag) },
+        leadingIcon = {
+            Icon(Icons.Filled.Add, contentDescription = addLabel, modifier = Modifier.size(AssistChipDefaults.IconSize))
         },
     )
 }

@@ -31,8 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.ui.components.LocalTachiSharedCoverKey
 import eu.kanade.tachiyomi.core.ui.components.tachiSharedCover
@@ -43,8 +43,8 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryHeader
 
 const val ENTRY_COVER_TAG = "entry_cover"
 
-private val CoverWidth = 116.dp
-private val InfoIconSize = 18.dp
+private val CoverWidth = 100.dp
+private val InfoIconSize = 16.dp
 private const val COVER_RATIO = 2f / 3f
 private const val BACKDROP_ALPHA = 0.35f
 private const val TITLE_LINES = 4
@@ -62,6 +62,8 @@ internal fun EntryHeaderTop(
     onAccent: ((Int?) -> Unit)?,
     modifier: Modifier = Modifier,
     onGlobalSearch: (String) -> Unit = {},
+    /** The height of the bar over the header: the backdrop runs under it and the cover starts below. */
+    topInset: Dp = 0.dp,
 ) {
     val model = header.cover?.model
     val surface = MaterialTheme.colorScheme.surface
@@ -79,7 +81,7 @@ internal fun EntryHeaderTop(
         )
 
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = topInset + 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CoverCard(model = model, title = title, onClick = onCoverClick, onAccent = onAccent)
@@ -103,7 +105,7 @@ private fun CoverCard(
     val description = stringResource(R.string.entry_cover_of, title)
 
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         shadowElevation = 4.dp,
         modifier =
             Modifier
@@ -130,7 +132,7 @@ private fun HeaderInfo(
     onGlobalSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         EntryTextActions(
             text = title,
             copiedLabel = R.string.entry_text_title,
@@ -139,7 +141,6 @@ private fun HeaderInfo(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
                 maxLines = TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
                 modifier = taps,

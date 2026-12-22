@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterEvent
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryListSettings
 import eu.kanade.tachiyomi.feature.manga.state.EntryReadingTarget
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelection
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
 import org.junit.Assert.assertEquals
@@ -79,7 +80,7 @@ class EntryContentTest {
     }
 
     @Test
-    fun topBarAndChapterMenuSendTheirEvents() {
+    fun topBarAndOverflowSendTheirEvents() {
         val work = mutableListOf<EntryWorkEvent>()
         val chapters = mutableListOf<EntryChapterEvent>()
 
@@ -88,10 +89,29 @@ class EntryContentTest {
         composeRule.onNodeWithText("Remove from library").performClick()
         composeRule.onNodeWithContentDescription("More options").performClick()
         composeRule.onNodeWithText("Refresh").performClick()
-        composeRule.onAllNodesWithContentDescription("Chapter options")[0].performClick()
-        composeRule.onNodeWithText("Mark previous as read").performClick()
 
         assertEquals(listOf(EntryWorkEvent.FavoriteToggled, EntryWorkEvent.Refreshed), work)
+        assertEquals(emptyList<EntryChapterEvent>(), chapters)
+    }
+
+    @Test
+    fun theTopBarHasBackSearchDownloadAndOverflow() {
+        show(loaded)
+
+        listOf("Back", "Search chapters", "Download", "More options").forEach { label ->
+            composeRule.onAllNodesWithContentDescription(label)[0].assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun onePickedChapterOffersItsMenu() {
+        val chapters = mutableListOf<EntryChapterEvent>()
+        val picked = loaded.copy(selection = EntrySelection(paths = setOf("/3")))
+
+        show(picked, actions = EntryActions(onChapterEvent = { chapters += it }))
+        composeRule.onNodeWithContentDescription("Chapter options").performClick()
+        composeRule.onNodeWithText("Mark previous as read").performClick()
+
         assertEquals(listOf(EntryChapterEvent.PreviousMarked(path = "/3", isRead = true)), chapters)
     }
 

@@ -3,7 +3,7 @@ id: manga-details
 type: spec
 status: active
 scope: feature/manga
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 
 # Detalhes da obra
@@ -34,6 +34,14 @@ Referência: `feat/novel-support:ui/manga/*` (inclui `MangaDetailsController`, `
   disponíveis offline.
 - **Sugestões:** linha de obras relacionadas/recomendadas como J2K (`SuggestionsController`), com
   carregamento assíncrono e estado vazio.
+- **Tela:** barra transparente sobre o fundo (voltar, busca, baixar, menu), ações planas, descrição
+  com fade, contagem com o botão de filtro, capítulos em grupos de cartões com botão de download
+  redondo. As opções de um capítulo ficam na barra de seleção quando só ele está marcado.
+- **Editar:** bottom sheet com Cancelar/Salvar fixos; carrossel com a capa atual e as capas dos
+  rastreadores (volumes do MangaBaka, ADR 0016), ordenadas por volume, idioma ou fonte; imagem do
+  aparelho; restaurar por campo; título, autor, artista, descrição, estado; tags com adicionar,
+  remover e as tags da fonte fora de uso; preenchimento pelos rastreadores. Nada é salvo antes de
+  Salvar.
 - **Merge:** seção/ações de fontes mescladas quando existirem (`Merged sources`, adicionar/remover
   fonte, prioridade, detalhes, updates, unmerge) ligadas na fase D.
 

@@ -1,14 +1,20 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -21,11 +27,12 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadStatus
 
-private val IconSize = 24.dp
+private val CircleSize = 28.dp
+private val GlyphSize = 18.dp
 
 /**
- * J2K's trailing download button on a chapter row: a download arrow to queue it, the progress ring or the queue arrow
- * to cancel it, a check once it is saved and a retry after a failure.
+ * J2K's round download button on a chapter row: a filled arrow to queue it, the progress ring or the outlined arrow
+ * to cancel it, a filled check once it is saved and a warning to retry after a failure.
  */
 @Composable
 internal fun ChapterDownloadIcon(
@@ -37,19 +44,15 @@ internal fun ChapterDownloadIcon(
     val action = status.rowAction()
     val label = stringResource(action?.label() ?: R.string.entry_downloaded)
 
-    if (action == null) {
-        Icon(
-            imageVector = Icons.Filled.CheckCircle,
-            contentDescription = label,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = modifier.size(IconSize),
-        )
-    } else {
-        IconButton(
-            onClick = { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = action)) },
-            modifier = modifier,
-        ) {
-            ActionGlyph(status = status, progress = chapter.download?.progress ?: 0f, label = label)
+    IconButton(
+        onClick = {
+            action?.let { onEvent(EntryChapterEvent.DownloadRequested(path = chapter.path, action = it)) }
+        },
+        enabled = action != null,
+        modifier = modifier.semantics { contentDescription = label },
+    ) {
+        Crossfade(targetState = status, label = "download") { shown ->
+            DownloadGlyph(status = shown, progress = chapter.download?.progress ?: 0f)
         }
     }
 }
@@ -64,33 +67,57 @@ private fun EntryDownloadStatus.rowAction(): EntryDownloadAction? =
     }
 
 @Composable
-private fun ActionGlyph(
+private fun DownloadGlyph(
     status: EntryDownloadStatus,
     progress: Float,
-    label: String,
 ) {
-    val tint =
-        if (status == EntryDownloadStatus.NOT_DOWNLOADED) {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        } else {
-            MaterialTheme.colorScheme.primary
+    val colors = MaterialTheme.colorScheme
+    val isFilled = status == EntryDownloadStatus.NOT_DOWNLOADED || status == EntryDownloadStatus.DOWNLOADED
+    val container =
+        when {
+            isFilled -> Modifier.background(colors.primary, CircleShape)
+            status == EntryDownloadStatus.QUEUED -> Modifier.border(1.5.dp, colors.primary, CircleShape)
+            else -> Modifier
         }
 
-    when (status) {
-        EntryDownloadStatus.DOWNLOADING -> {
+    val tint =
+        when {
+            isFilled -> colors.onPrimary
+            status == EntryDownloadStatus.ERROR -> colors.error
+            else -> colors.primary
+        }
+
+    Box(modifier = Modifier.size(CircleSize).then(container), contentAlignment = Alignment.Center) {
+        if (status == EntryDownloadStatus.DOWNLOADING) {
             CircularProgressIndicator(
                 progress = { progress },
-                modifier = Modifier.size(IconSize).semantics { contentDescription = label },
+                modifier = Modifier.size(CircleSize),
                 strokeWidth = 2.dp,
             )
         }
 
-        EntryDownloadStatus.ERROR -> {
-            Icon(imageVector = Icons.Filled.Warning, contentDescription = label, tint = tint)
-        }
+        when (status) {
+            EntryDownloadStatus.DOWNLOADED -> {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(GlyphSize),
+                )
+            }
 
-        EntryDownloadStatus.NOT_DOWNLOADED, EntryDownloadStatus.QUEUED, EntryDownloadStatus.DOWNLOADED -> {
-            Icon(painter = painterResource(R.drawable.ic_file_download_24dp), contentDescription = label, tint = tint)
+            EntryDownloadStatus.ERROR -> {
+                Icon(Icons.Filled.Warning, contentDescription = null, tint = tint)
+            }
+
+            EntryDownloadStatus.NOT_DOWNLOADED, EntryDownloadStatus.QUEUED, EntryDownloadStatus.DOWNLOADING -> {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_downward_24dp),
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(GlyphSize),
+                )
+            }
         }
     }
 }

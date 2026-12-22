@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.core.track.suggest.TrackSuggestionsRepository
 import eu.kanade.tachiyomi.core.track.sync.TrackSyncer
 import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
+import eu.kanade.tachiyomi.data.entry.TrackerEntryMetadata
 import eu.kanade.tachiyomi.data.track.AppTrackers
 import eu.kanade.tachiyomi.data.track.MetadataLibraryTrackSync
 import eu.kanade.tachiyomi.data.track.MetadataTrackLinkListener
@@ -33,6 +34,7 @@ import eu.kanade.tachiyomi.domain.track.LibraryTrackSync
 import eu.kanade.tachiyomi.domain.track.TrackProgressSync
 import eu.kanade.tachiyomi.extension.SourceRegistry
 import eu.kanade.tachiyomi.feature.browse.state.BrowseSources
+import eu.kanade.tachiyomi.feature.manga.state.EntryMetadata
 import eu.kanade.tachiyomi.feature.tracking.TrackingIoDispatcher
 import eu.kanade.tachiyomi.feature.tracking.state.TrackLinkListener
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerCatalog
@@ -143,6 +145,13 @@ object TrackingBindings {
             settings = { details.read().metadataSettings() },
         )
     }
+
+    @Provides
+    fun provideEntryMetadata(
+        metadata: TrackMetadataSync,
+        tracking: LibraryTrackSync,
+        @IoDispatcher dispatcher: CoroutineDispatcher,
+    ): EntryMetadata = TrackerEntryMetadata(metadata = metadata, tracking = tracking, ioDispatcher = dispatcher)
 
     @Provides
     fun provideTrackLinkListener(

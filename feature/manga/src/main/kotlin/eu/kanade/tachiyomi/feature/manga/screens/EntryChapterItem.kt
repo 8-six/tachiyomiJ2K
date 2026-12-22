@@ -1,9 +1,15 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import android.text.format.DateUtils
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Checkbox
@@ -11,8 +17,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +34,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.domain.library.LibraryBookmarkColors
@@ -40,6 +46,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntryChapterRow
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 
 private const val READ_ALPHA = 0.6f
+private val RowMinHeight = 56.dp
 
 // The colors J2K's bookmark menu offers, by the names the library filter also reads.
 private val BookmarkColorNames =
@@ -54,10 +61,11 @@ private val BookmarkColorNames =
     )
 
 /**
- * One chapter row. While [isSelecting], a tap picks or unpicks the row and its menu gives way to a checkbox; a long
- * press starts the selection or extends it to this row.
+ * One chapter row, J2K's card: the title over the date and scanlator, and a round download button. While
+ * [isSelecting], a tap picks or unpicks the row and the button gives way to a checkbox; a long press starts the
+ * selection or extends it to this row, and one picked chapter offers its menu in the selection bar.
  */
-@Suppress("LongParameterList") // The row, how it shows and its three gestures.
+@Suppress("LongParameterList", "LongMethod") // The row, how it shows and its three gestures.
 @Composable
 internal fun ChapterItem(
     chapter: EntryChapterRow,
@@ -71,8 +79,8 @@ internal fun ChapterItem(
     onEvent: (EntryChapterEvent) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    val color =
-        MaterialTheme.colorScheme.onSurface.copy(alpha = if (chapter.isRead || chapter.isHidden) READ_ALPHA else 1f)
+    val scheme = MaterialTheme.colorScheme
+    val alpha = if (chapter.isRead || chapter.isHidden) READ_ALPHA else 1f
     val title = chapterTitle(chapter, isTitleHidden)
     val hiddenLabel = stringResource(R.string.entry_chapter_hidden).takeIf { chapter.isHidden }
     val uploaded =
@@ -81,10 +89,18 @@ internal fun ChapterItem(
         }
 
     val details = listOfNotNull(hiddenLabel, progress(chapter, kind), uploaded, chapter.scanlator)
+    val container by animateColorAsState(
+        targetValue = if (isSelected) scheme.secondaryContainer else scheme.surfaceContainer,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "row",
+    )
 
-    ListItem(
+    Row(
         modifier =
             Modifier
+                .fillMaxWidth()
+                .heightIn(min = RowMinHeight)
+                .background(container)
                 .semantics { if (isSelecting) selected = isSelected }
                 .combinedClickable(
                     onClick = onClick,
@@ -93,49 +109,41 @@ internal fun ChapterItem(
                         onLongClick()
                     },
                     onLongClickLabel = stringResource(R.string.entry_select),
-                ),
-        colors =
-            if (isSelected) {
-                ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            } else {
-                ListItemDefaults.colors()
-            },
-        leadingContent =
-            if (chapter.isBookmarked) {
-                { BookmarkIcon(color = chapter.bookmarkColor) }
-            } else {
-                null
-            },
-        supportingContent =
-            if (details.isEmpty()) {
-                null
-            } else {
-                { Text(details.joinToString(separator = " • "), color = color) }
-            },
-        trailingContent = {
-            // The checkbox only shows the pick; the whole row takes the tap.
-            if (isSelecting) {
-                Checkbox(checked = isSelected, onCheckedChange = null)
-            } else {
-                ChapterActions(chapter = chapter, isDownloadable = isDownloadable, onEvent = onEvent)
-            }
-        },
+                )
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = color)
-    }
-}
+        if (chapter.isBookmarked) {
+            Box(modifier = Modifier.padding(end = 12.dp)) { BookmarkIcon(color = chapter.bookmarkColor) }
+        }
 
-@Composable
-private fun ChapterActions(
-    chapter: EntryChapterRow,
-    isDownloadable: Boolean,
-    onEvent: (EntryChapterEvent) -> Unit,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        // A local chapter is already a file on the device, so J2K shows no download button.
-        if (isDownloadable) ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurface.copy(alpha = alpha),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
 
-        ChapterMenu(chapter = chapter, onEvent = onEvent)
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details.joinToString(separator = " • "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant.copy(alpha = alpha),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+
+        // The checkbox only shows the pick; the whole row takes the tap.
+        if (isSelecting) {
+            Checkbox(checked = isSelected, onCheckedChange = null, modifier = Modifier.padding(horizontal = 14.dp))
+        } else if (isDownloadable) {
+            // A local chapter is already a file on the device, so J2K shows no download button.
+            ChapterDownloadIcon(chapter = chapter, onEvent = onEvent)
+        }
     }
 }
 
@@ -163,7 +171,7 @@ private fun BookmarkIcon(color: Int) {
 
 @Suppress("LongMethod", "CognitiveComplexMethod") // One menu with the read, bookmark, download and link entries.
 @Composable
-private fun ChapterMenu(
+internal fun ChapterMenu(
     chapter: EntryChapterRow,
     onEvent: (EntryChapterEvent) -> Unit,
 ) {

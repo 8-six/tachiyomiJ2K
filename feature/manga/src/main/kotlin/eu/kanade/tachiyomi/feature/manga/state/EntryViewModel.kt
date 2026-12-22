@@ -70,6 +70,7 @@ class EntryViewModel(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod") // One branch per event.
     fun onWorkEvent(event: EntryWorkEvent) {
         when (event) {
             EntryWorkEvent.FavoriteToggled -> {
@@ -107,6 +108,10 @@ class EntryViewModel(
                 }
             }
 
+            is EntryTrackingEvent -> {
+                onTrackingEvent(event)
+            }
+
             EntryWorkEvent.Shared, EntryWorkEvent.OpenedInBrowser -> {
                 workLink(isShare = event == EntryWorkEvent.Shared)
             }
@@ -137,6 +142,16 @@ class EntryViewModel(
             is EntryEpubEvent -> {
                 onEpubEvent(event)
             }
+        }
+    }
+
+    private fun onTrackingEvent(event: EntryTrackingEvent) {
+        when (event) {
+            EntryTrackingEvent.Refreshed -> refreshTracking()
+            EntryTrackingEvent.DetailsSyncRequested -> syncDetails()
+            EntryTrackingEvent.PreferredServiceRequested -> openServicePick()
+            is EntryTrackingEvent.PreferredServicePicked -> pickService(event.id)
+            EntryTrackingEvent.PreferredServiceDismissed -> onEvent(EntryEvent.ServicePickChanged(null))
         }
     }
 
@@ -187,11 +202,29 @@ class EntryViewModel(
 
     fun onEditEvent(event: EntryEditEvent) {
         when (event) {
-            EntryEditEvent.Opened -> viewModelScope.launch { openEditor() }
-            EntryEditEvent.Dismissed -> _state.update { it.copy(edit = null) }
-            is EntryEditEvent.CoverPicked -> viewModelScope.launch { pickCover(event.uri) }
-            EntryEditEvent.CoverReset -> updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null) }
-            is EntryEditEvent.Saved -> viewModelScope.launch { save(event.fields) }
+            EntryEditEvent.Opened -> {
+                viewModelScope.launch { openEditor() }
+            }
+
+            EntryEditEvent.Dismissed -> {
+                _state.update { it.copy(edit = null) }
+            }
+
+            is EntryEditEvent.CoverPicked -> {
+                viewModelScope.launch { pickCover(event.uri) }
+            }
+
+            EntryEditEvent.CoverReset -> {
+                updateEdit { it.copy(cover = CoverChange.Remove, coverProblem = null, pickedCoverUrl = null) }
+            }
+
+            is EntryEditEvent.CoverChosen -> {
+                chooseCover(event.url)
+            }
+
+            is EntryEditEvent.Saved -> {
+                viewModelScope.launch { save(event.fields) }
+            }
         }
     }
 
@@ -398,6 +431,68 @@ class EntryViewModel(
                         ),
                 )
             }
+
+            lookupDetails()
+        }
+    }
+
+    // The trackers answer after the editor is up; a failure leaves it with the stored details only.
+    private fun lookupDetails() {
+        viewModelScope.launch {
+            val lookup = services.metadata.lookup(key)
+
+            updateEdit { it.copy(lookup = lookup) }
+        }
+    }
+
+    private fun chooseCover(url: String) {
+        if (_state.value.edit?.isCoverLoading != false) return
+
+        updateEdit { it.copy(isCoverLoading = true, coverProblem = null) }
+        viewModelScope.launch {
+            val change = services.metadata.cover(url)
+
+            updateEdit { edit ->
+                if (change is CoverChange.Replace) {
+                    edit.copy(cover = change, pickedCoverUrl = url, isCoverLoading = false)
+                } else {
+                    edit.copy(coverProblem = CoverProblem.UNREADABLE, isCoverLoading = false)
+                }
+            }
+        }
+    }
+
+    private fun refreshTracking() {
+        viewModelScope.launch {
+            services.metadata.refreshTracking(key)
+            onEvent(EntryEvent.MessageRaised(EntryMessage.TrackingRefreshed))
+            load()
+        }
+    }
+
+    private fun syncDetails() {
+        viewModelScope.launch {
+            val result = services.metadata.sync(key)
+
+            coverRevision = null
+            onEvent(EntryEvent.MessageRaised(EntryMessage.DetailsSynced(result)))
+            load()
+        }
+    }
+
+    private fun openServicePick() {
+        viewModelScope.launch {
+            val found = services.metadata.services(key)
+            val selected = library.getWorkMetadata(key)?.preferredTracker ?: 0
+
+            onEvent(EntryEvent.ServicePickChanged(EntryServicePick(services = found, selected = selected)))
+        }
+    }
+
+    private fun pickService(id: Int) {
+        onEvent(EntryEvent.ServicePickChanged(null))
+        viewModelScope.launch {
+            library.getWorkMetadata(key)?.let { editing.updateWorkMetadata(key, it.copy(preferredTracker = id)) }
         }
     }
 
@@ -406,9 +501,17 @@ class EntryViewModel(
 
         updateEdit { edit ->
             when (file) {
-                is CoverFile.Read -> edit.copy(cover = CoverChange.Replace(file.bytes), coverProblem = null)
-                CoverFile.TooLarge -> edit.copy(coverProblem = CoverProblem.TOO_LARGE)
-                CoverFile.Unreadable -> edit.copy(coverProblem = CoverProblem.UNREADABLE)
+                is CoverFile.Read -> {
+                    edit.copy(cover = CoverChange.Replace(file.bytes), coverProblem = null, pickedCoverUrl = null)
+                }
+
+                CoverFile.TooLarge -> {
+                    edit.copy(coverProblem = CoverProblem.TOO_LARGE)
+                }
+
+                CoverFile.Unreadable -> {
+                    edit.copy(coverProblem = CoverProblem.UNREADABLE)
+                }
             }
         }
     }

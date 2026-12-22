@@ -1,0 +1,256 @@
+package eu.kanade.tachiyomi.feature.manga.screens
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.domain.MediaKind
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.feature.manga.R
+import eu.kanade.tachiyomi.feature.manga.state.EntryBulkAction
+import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryEpubEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryMassAction
+import eu.kanade.tachiyomi.feature.manga.state.EntrySelectionEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryTrackingEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
+import eu.kanade.tachiyomi.feature.manga.state.EntryWorkEvent
+import eu.kanade.tachiyomi.feature.manga.state.isEpubExportable
+import eu.kanade.tachiyomi.feature.manga.state.readAsTarget
+
+private enum class MenuPage(
+    val title: Int,
+) {
+    ROOT(R.string.entry_more),
+    TRACKING(R.string.entry_tracking),
+    REMOVE_DOWNLOADS(R.string.entry_remove_downloads),
+}
+
+/**
+ * J2K's overflow menu, with its icons. Tracking and remove downloads open their entries in place, under their title,
+ * as J2K's submenus do. [state] is null until the work loads; only migrate and merge show then.
+ */
+@Composable
+internal fun EntryOverflowMenu(
+    state: EntryUiState?,
+    actions: EntryActions,
+    onScanlators: () -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(MenuPage.ROOT) }
+    val pick = { action: () -> Unit ->
+        isOpen = false
+        action()
+    }
+
+    Box {
+        TachiIconButton(
+            icon = Icons.Filled.MoreVert,
+            contentDescription = stringResource(R.string.entry_more),
+            onClick = {
+                page = MenuPage.ROOT
+                isOpen = true
+            },
+        )
+
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            Column(modifier = Modifier.animateContentSize()) {
+                if (page != MenuPage.ROOT) PageTitle(page = page, onBack = { page = MenuPage.ROOT })
+
+                when (page) {
+                    MenuPage.ROOT -> {
+                        RootEntries(
+                            state = state,
+                            actions = actions,
+                            onPick = pick,
+                            onPage = { page = it },
+                            onScanlators = onScanlators,
+                            onMassAction = onMassAction,
+                        )
+                    }
+
+                    MenuPage.TRACKING -> {
+                        TrackingEntries(actions = actions, onPick = pick)
+                    }
+
+                    MenuPage.REMOVE_DOWNLOADS -> {
+                        RemoveEntries(
+                            hasBookmarks = state?.run { massChoices.hasBookmarks } == true,
+                            onPick = pick,
+                            onMassAction = onMassAction,
+                            onSelectionEvent = actions.onSelectionEvent,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.PageTitle(
+    page: MenuPage,
+    onBack: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(page.title)) },
+        leadingIcon = {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.entry_menu_back))
+        },
+        onClick = onBack,
+    )
+    HorizontalDivider()
+}
+
+@Suppress("LongParameterList", "CyclomaticComplexMethod", "CognitiveComplexMethod") // One flat list of entries.
+@Composable
+private fun ColumnScope.RootEntries(
+    state: EntryUiState?,
+    actions: EntryActions,
+    onPick: (() -> Unit) -> Unit,
+    onPage: (MenuPage) -> Unit,
+    onScanlators: () -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
+) {
+    val loaded = state
+
+    if (loaded != null) {
+        val choices = loaded.massChoices
+
+        if (choices.hasUnread) {
+            Entry(R.string.entry_mark_all_read, painterResource(R.drawable.ic_done_all_24dp)) {
+                onPick { onMassAction(EntryMassAction.MARK_ALL_READ) }
+            }
+        }
+
+        if (choices.hasRead) {
+            Entry(R.string.entry_mark_all_unread, painterResource(R.drawable.ic_eye_off_24dp)) {
+                onPick { onMassAction(EntryMassAction.MARK_ALL_UNREAD) }
+            }
+        }
+
+        if (actions.tracking != null) {
+            Entry(R.string.entry_tracking, painterResource(R.drawable.ic_sync_24dp), hasMore = true) {
+                onPage(MenuPage.TRACKING)
+            }
+
+            Entry(R.string.entry_tracking_refresh, rememberVectorPainter(Icons.Filled.Refresh)) {
+                onPick { actions.onWorkEvent(EntryTrackingEvent.Refreshed) }
+            }
+        }
+
+        if (choices.hasDownloads) {
+            Entry(R.string.entry_remove_downloads, painterResource(R.drawable.ic_download_off_24dp), hasMore = true) {
+                onPage(MenuPage.REMOVE_DOWNLOADS)
+            }
+        }
+
+        Entry(R.string.entry_edit, rememberVectorPainter(Icons.Filled.Edit)) {
+            onPick { actions.onEditEvent(EntryEditEvent.Opened) }
+        }
+
+        HorizontalDivider()
+        Entry(R.string.entry_refresh) { onPick { actions.onWorkEvent(EntryWorkEvent.Refreshed) } }
+
+        if (loaded.scanlators.order.size > 1) {
+            Entry(R.string.entry_scanlators) { onPick(onScanlators) }
+        }
+
+        loaded.readAsTarget?.let { kind ->
+            val label = if (kind == MediaKind.NOVEL) R.string.entry_read_as_book else R.string.entry_read_as_comic
+
+            Entry(label) { onPick { actions.onWorkEvent(EntryWorkEvent.ReadAs(kind)) } }
+        }
+
+        if (loaded.isEpubExportable) {
+            Entry(R.string.entry_export_epub) { onPick { actions.onWorkEvent(EntryEpubEvent.Opened) } }
+        }
+    }
+
+    actions.merge?.let { merge ->
+        Entry(if (merge.isMerged) R.string.entry_merged_sources else R.string.entry_merge_with) {
+            onPick(merge.onClick)
+        }
+    }
+
+    // J2K's canMigrate: a library work from an online source that is not merged.
+    val isMigratable = state != null && state.isFavorite && !state.header.isLocal && actions.merge?.isMerged != true
+
+    if (isMigratable) Entry(R.string.entry_migrate) { onPick(actions.onMigrate) }
+}
+
+@Composable
+private fun ColumnScope.TrackingEntries(
+    actions: EntryActions,
+    onPick: (() -> Unit) -> Unit,
+) {
+    Entry(R.string.entry_tracking_edit_all) { onPick { actions.tracking?.run { onClick() } } }
+    Entry(R.string.entry_tracking_preferred) {
+        onPick { actions.onWorkEvent(EntryTrackingEvent.PreferredServiceRequested) }
+    }
+
+    Entry(R.string.entry_tracking_sync) { onPick { actions.onWorkEvent(EntryTrackingEvent.DetailsSyncRequested) } }
+}
+
+@Composable
+private fun ColumnScope.RemoveEntries(
+    hasBookmarks: Boolean,
+    onPick: (() -> Unit) -> Unit,
+    onMassAction: (EntryMassAction) -> Unit,
+    onSelectionEvent: (EntrySelectionEvent) -> Unit,
+) {
+    Entry(R.string.entry_remove_all) { onPick { onMassAction(EntryMassAction.REMOVE_ALL) } }
+
+    if (hasBookmarks) {
+        Entry(R.string.entry_remove_non_bookmarked) {
+            onPick { onMassAction(EntryMassAction.REMOVE_NON_BOOKMARKED) }
+        }
+    }
+
+    Entry(R.string.entry_remove_read) { onPick { onMassAction(EntryMassAction.REMOVE_READ) } }
+    Entry(R.string.entry_download_custom_range) {
+        onPick { onSelectionEvent(EntrySelectionEvent.RangeStarted(EntryBulkAction.DELETE_DOWNLOAD)) }
+    }
+}
+
+@Composable
+private fun Entry(
+    label: Int,
+    icon: Painter? = null,
+    hasMore: Boolean = false,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = icon?.let { painter -> { Icon(painter, contentDescription = null) } },
+        trailingIcon =
+            if (hasMore) {
+                { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+            } else {
+                null
+            },
+        onClick = onClick,
+    )
+}

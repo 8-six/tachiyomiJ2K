@@ -31,6 +31,7 @@ internal fun SwipeableChapterRow(
     chapter: EntryChapterRow,
     isEnabled: Boolean,
     onEvent: (EntryChapterEvent) -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val swipeState = rememberSwipeToDismissBoxState()
@@ -38,6 +39,7 @@ internal fun SwipeableChapterRow(
 
     SwipeToDismissBox(
         state = swipeState,
+        modifier = modifier,
         gesturesEnabled = isEnabled,
         onDismiss = { value ->
             when (value) {
@@ -50,7 +52,7 @@ internal fun SwipeableChapterRow(
         },
         backgroundContent = { SwipeBackground(chapter = chapter, direction = swipeState.dismissDirection) },
     ) {
-        Box(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) { content() }
+        content()
     }
 }
 

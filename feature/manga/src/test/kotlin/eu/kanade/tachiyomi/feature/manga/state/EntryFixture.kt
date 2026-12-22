@@ -39,6 +39,7 @@ internal class EntryFixture(
     val source = FakeUpdateSource()
     val files = mutableMapOf<String, CoverFile>()
     val epub = FakeEntryEpubExport()
+    val metadata = FakeEntryMetadata()
     var isLocalEpub = false
 
     /** What the app would classify a refresh failure as. */
@@ -155,6 +156,7 @@ internal class EntryFixture(
                         tracking = tracking,
                         epub = epub,
                         localFiles = { isLocalEpub },
+                        metadata = metadata,
                     ),
             )
 

@@ -8,9 +8,14 @@ import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackService
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.Field
 import eu.kanade.tachiyomi.core.track.sync.toTrack
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import okhttp3.OkHttpClient
+import java.io.IOException
 
 /**
  * J2K's `TrackMetadataSync`: gets a work's details from its trackers and saves them as the user's edits of the work.
@@ -160,6 +165,41 @@ class TrackMetadataSync(
 
         return if (current.isSyncingOnRefresh) sync(key, overwrite = current.isOverwritingEdits) else null
     }
+
+    /**
+     * What the work's trackers say of it and every cover they have, without saving anything: what the editor offers to
+     * pick from. A tracker that fails is named in [MetadataLookup.failures].
+     */
+    suspend fun lookup(key: WorkKey): MetadataLookup =
+        coroutineScope {
+            val current =
+                settings().copy(fields = Field.entries.toSet(), trackerFields = emptyMap(), isPickingBestCover = false)
+            val sources = sources(key)
+            val details = async { if (sources.isEmpty()) null to emptyList() else fetch(sources, current) }
+            val pending =
+                sources.map { (track, service) ->
+                    async {
+                        try {
+                            service.covers(track).map { it.copy(source = service.id) } to null
+                        } catch (e: IOException) {
+                            emptyList<CoverCandidate>() to "${service.name}: ${e.message ?: e.javaClass.simpleName}"
+                        }
+                    }
+                }
+
+            val covers = pending.awaitAll()
+            val (metadata, failures) = details.await()
+
+            MetadataLookup(
+                metadata = metadata,
+                covers = covers.flatMap { it.first }.distinctBy { it.url },
+                names = trackers.associate { it.id to it.name },
+                failures = (failures + covers.mapNotNull { it.second }).distinct(),
+            )
+        }
+
+    /** The cover at [url] as a custom cover, or [CoverChange.Keep] when it can't be loaded. */
+    suspend fun loadCover(url: String): CoverChange = covers.load(url).first
 
     private suspend fun fetch(
         sources: List<Pair<Track, TrackService>>,

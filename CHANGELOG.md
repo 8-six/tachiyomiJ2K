@@ -18,6 +18,8 @@ All notable changes to Tachi are recorded here. The format follows
 
 ### Added
 
+- Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
+  source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,
   swipe past a chapter transition into that chapter, the "always show chapter transition" setting
   and bookmark colours in the chapter list, plus the shift-one-page and view-chapters bottom

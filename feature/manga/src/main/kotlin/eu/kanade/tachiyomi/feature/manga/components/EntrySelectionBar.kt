@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
  * J2K's action mode over the chapter list: close, the count, select all and invert. Back ends the selection, as the
  * close button does. A novel adds "Export as EPUB" while [onExportEpub] is set.
  */
+@Suppress("LongParameterList") // One input per optional bar action.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EntrySelectionBar(
@@ -36,6 +37,8 @@ internal fun EntrySelectionBar(
     modifier: Modifier = Modifier,
     onExportEpub: (() -> Unit)? = null,
     rangeHint: Int? = null,
+    /** The menu of the one picked chapter. */
+    chapterMenu: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -86,6 +89,8 @@ internal fun EntrySelectionBar(
                     contentDescription = stringResource(R.string.entry_select_inverse),
                 )
             }
+
+            chapterMenu?.invoke()
         },
         colors =
             TopAppBarDefaults.topAppBarColors(

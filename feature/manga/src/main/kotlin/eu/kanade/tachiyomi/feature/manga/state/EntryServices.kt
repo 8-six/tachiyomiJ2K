@@ -19,4 +19,5 @@ data class EntryServices(
     val tracking: TrackProgressSync,
     val epub: EntryEpubExport,
     val localFiles: EntryLocalFiles,
+    val metadata: EntryMetadata,
 )

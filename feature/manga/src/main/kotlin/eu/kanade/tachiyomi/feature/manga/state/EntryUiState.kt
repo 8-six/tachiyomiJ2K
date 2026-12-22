@@ -21,6 +21,7 @@ data class EntryUiState(
     val scanlators: EntryScanlators = EntryScanlators(),
     val isRefreshing: Boolean = false,
     val categoryPick: EntryCategoryPick? = null,
+    val servicePick: EntryServicePick? = null,
     val link: EntryLink? = null,
     val message: EntryMessage? = null,
     val edit: WorkEditState? = null,
@@ -70,6 +71,10 @@ fun EntryUiState.reduce(event: EntryEvent): EntryUiState =
 
         is EntryEvent.MessageRaised -> {
             copy(message = event.message)
+        }
+
+        is EntryEvent.ServicePickChanged -> {
+            copy(servicePick = event.pick)
         }
 
         EntryEvent.CategoryPickClosed -> {

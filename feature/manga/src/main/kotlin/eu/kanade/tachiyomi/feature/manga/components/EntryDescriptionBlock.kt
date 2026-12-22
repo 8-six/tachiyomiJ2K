@@ -2,12 +2,13 @@ package eu.kanade.tachiyomi.feature.manga.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,18 +19,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -55,6 +58,8 @@ const val ENTRY_DESCRIPTION_TOGGLE_TAG = "entry_description_toggle"
 fun entryGenreTag(genre: String): String = "entry_genre_$genre"
 
 private const val COLLAPSED_LINES = 3
+private const val FADE_START = 0.3f
+private const val FADE_END_ALPHA = 0.85f
 
 // Far more than the folded lines hold on any screen width, so a cut text still reads as cut.
 private const val COLLAPSED_CHARS = 600
@@ -78,12 +83,36 @@ internal fun EntryDescriptionBlock(
     val isToggleShown = isExpanded || isCut || description.images.isNotEmpty() || header.genres.isNotEmpty()
 
     Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize()) {
-        DescriptionText(
-            description = description,
-            isExpanded = isExpanded,
-            onToggle = onToggle.takeIf { isToggleShown },
-            onCut = { cut -> isCut = cut },
-        )
+        // Folded, the text fades out under the chevron, as J2K's does.
+        Box(modifier = Modifier.fillMaxWidth()) {
+            DescriptionText(
+                description = description,
+                isExpanded = isExpanded,
+                onToggle = onToggle.takeIf { isToggleShown },
+                onCut = { cut -> isCut = cut },
+            )
+
+            if (!isExpanded && isCut) {
+                val background = MaterialTheme.colorScheme.background
+
+                Box(
+                    modifier =
+                        Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    FADE_START to background.copy(alpha = 0f),
+                                    1f to background.copy(alpha = FADE_END_ALPHA),
+                                ),
+                            ),
+                )
+                ToggleButton(
+                    isExpanded = false,
+                    onClick = onToggle,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+        }
 
         if (isExpanded) {
             description.images.forEach { url -> DescriptionPicture(url = url) }
@@ -92,7 +121,14 @@ internal fun EntryDescriptionBlock(
             GenreRow(header = header, onGenreSearch = onGenreSearch)
         }
 
-        if (isToggleShown) ToggleButton(isExpanded = isExpanded, onClick = onToggle)
+        // A cut text has its chevron over the fade above; only tags or pictures to unfold put it here.
+        if (isExpanded || isToggleShown && !isCut) {
+            ToggleButton(
+                isExpanded = isExpanded,
+                onClick = onToggle,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
     }
 }
 
@@ -217,8 +253,8 @@ private fun GenreTag(
     val globalLabel = stringResource(R.string.entry_genre_search_all)
 
     Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = MaterialTheme.shapes.small,
         modifier =
             Modifier
@@ -235,28 +271,26 @@ private fun GenreTag(
     ) {
         Text(
             text = genre,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         )
     }
 }
 
+// J2K's chevron alone; its label stays for screen readers.
 @Composable
 private fun ToggleButton(
     isExpanded: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        TextButton(onClick = onClick, modifier = Modifier.testTag(ENTRY_DESCRIPTION_TOGGLE_TAG)) {
-            Text(
+    IconButton(onClick = onClick, modifier = modifier.testTag(ENTRY_DESCRIPTION_TOGGLE_TAG)) {
+        Icon(
+            imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription =
                 stringResource(if (isExpanded) R.string.entry_description_less else R.string.entry_description_more),
-            )
-            Icon(
-                imageVector = if (isExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-        }
+            tint = MaterialTheme.colorScheme.primary,
+        )
     }
 }

@@ -111,6 +111,12 @@ abstract class TrackService(
      */
     open suspend fun metadata(track: Track): TrackWorkMetadata = throw UnsupportedOperationException()
 
+    /**
+     * Every cover the tracker has for [track]'s series, for the editor to offer. Only the one [metadata] gives, unless
+     * the tracker keeps more.
+     */
+    open suspend fun covers(track: Track): List<TrackWorkMetadata.CoverCandidate> = metadata(track).coverCandidates()
+
     abstract suspend fun login(
         username: String,
         password: String,

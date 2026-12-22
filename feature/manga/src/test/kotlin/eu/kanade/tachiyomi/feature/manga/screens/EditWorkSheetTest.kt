@@ -4,8 +4,6 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -13,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import coil3.annotation.ExperimentalCoilApi
@@ -25,7 +24,10 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.PublicationStatus
 import eu.kanade.tachiyomi.feature.manga.state.CoverProblem
+import eu.kanade.tachiyomi.feature.manga.state.EntryCoverChoice
 import eu.kanade.tachiyomi.feature.manga.state.EntryEditEvent
+import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
+import eu.kanade.tachiyomi.feature.manga.state.EntryLookupFields
 import eu.kanade.tachiyomi.feature.manga.state.EntryUiState
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditState
@@ -40,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
-class EditWorkDialogTest {
+class EditWorkSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -65,7 +67,8 @@ class EditWorkDialogTest {
     fun `the edit action opens the editor`() {
         show(EntryUiState(isLoading = false, title = "Blue Period"))
 
-        composeRule.onNodeWithContentDescription("Edit").performClick()
+        composeRule.onNodeWithContentDescription("More options").performClick()
+        composeRule.onNodeWithText("Edit").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.Opened), events)
     }
@@ -75,9 +78,12 @@ class EditWorkDialogTest {
         show(EntryUiState(isLoading = false, title = "Blue Period", edit = edit))
 
         composeRule.onNode(hasSetTextAction() and hasText("Blue Period (edited)")).performTextReplacement("Ao")
-        composeRule.onNode(hasSetTextAction() and hasText("Add genre")).performTextInput("Slice of life")
-        composeRule.onNodeWithContentDescription("Add genre").performClick()
-        composeRule.onNodeWithContentDescription("Remove Art").performClick()
+        composeRule
+            .onNode(hasSetTextAction() and hasText("Add tag"))
+            .performScrollTo()
+            .performTextInput("Slice of life")
+        composeRule.onNodeWithContentDescription("Add tag").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Remove Art").performScrollTo().performClick()
         composeRule.onNodeWithText("Save").performClick()
 
         val expected = source.copy(title = "Ao", genres = listOf("Drama", "Slice of life"))
@@ -89,8 +95,7 @@ class EditWorkDialogTest {
     fun `reset cover is offered only when a custom cover is stored or picked`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(hasCustomCover = true)))
 
-        composeRule.onNodeWithText("Reset cover").assertIsEnabled().performClick()
-        composeRule.onNodeWithText("Change cover").assertIsEnabled()
+        composeRule.onNodeWithContentDescription("Reset cover").performClick()
 
         assertEquals(listOf<EntryEditEvent>(EntryEditEvent.CoverReset), events)
     }
@@ -99,7 +104,28 @@ class EditWorkDialogTest {
     fun `reset cover is off without a custom cover`() {
         show(EntryUiState(isLoading = false, edit = edit.copy(cover = CoverChange.Remove, hasCustomCover = true)))
 
-        composeRule.onNodeWithText("Reset cover").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Reset cover").assertDoesNotExist()
+    }
+
+    @Test
+    fun `an offered cover is picked and auto fill takes the trackers' details`() {
+        val lookup =
+            EntryLookup(
+                fields = EntryLookupFields(author = "Found"),
+                covers =
+                    listOf(
+                        EntryCoverChoice(url = "cover://1", service = "MangaBaka", type = "volume", index = "1"),
+                    ),
+            )
+
+        show(EntryUiState(isLoading = false, edit = edit.copy(lookup = lookup)))
+
+        composeRule.onNodeWithText("Volume 1").performClick()
+        composeRule.onNodeWithContentDescription("Fill in from trackers").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+
+        assertEquals(EntryEditEvent.CoverChosen("cover://1"), events.first())
+        assertEquals("Found", (events.last() as EntryEditEvent.Saved).fields.author)
     }
 
     @Test
@@ -110,21 +136,21 @@ class EditWorkDialogTest {
     }
 
     @Test
-    fun editWorkDialog() {
+    fun editWorkSheet() {
         showDialog(darkTheme = false)
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun editWorkDialogDark() {
+    fun editWorkSheetDark() {
         showDialog(darkTheme = true)
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
-    fun editWorkDialogPtBr() {
+    fun editWorkSheetPtBr() {
         showDialog(darkTheme = false, problem = CoverProblem.UNREADABLE)
         composeRule.onNode(isDialog()).captureRoboImage()
     }
@@ -143,7 +169,7 @@ class EditWorkDialogTest {
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                    EditWorkDialog(
+                    EditWorkSheet(
                         state = edit.copy(coverProblem = problem),
                         onPickCover = {},
                         onEvent = {},

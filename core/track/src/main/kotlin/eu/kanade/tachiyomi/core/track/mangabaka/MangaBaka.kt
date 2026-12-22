@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.core.track.TrackStatusLabel
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRedirect
 import eu.kanade.tachiyomi.core.track.oauth.OAuthRequest
 import eu.kanade.tachiyomi.core.track.oauth.OAuthTracker
@@ -177,6 +178,36 @@ class MangaBaka(
         val item = api.getSeriesDetails(track.mediaId) ?: throw TrackerException.NotFound(id)
 
         return MangaBakaMetadataBuilder(api = api, options = metadataOptions()).build(item)
+    }
+
+    /** The series cover and every volume, season or other cover MangaBaka keeps for it. */
+    override suspend fun covers(track: Track): List<CoverCandidate> {
+        val item = api.getSeriesDetails(track.mediaId) ?: throw TrackerException.NotFound(id)
+        val options = metadataOptions()
+        val raw = item.cover.raw
+        val series = raw?.url?.let { url -> CoverCandidate(url = url, width = raw.width, height = raw.height) }
+        val extras =
+            api
+                .getSeriesImages(item.id)
+                .filter { !options.isCoverSafeOnly || it.contentRating == null || it.contentRating == "safe" }
+                .mapNotNull(::candidate)
+
+        return listOfNotNull(series) + extras
+    }
+
+    private fun candidate(image: MangaBakaImage): CoverCandidate? {
+        val file = image.raw
+        val url = file?.url ?: return null
+
+        return CoverCandidate(
+            url = url,
+            width = file.width,
+            height = file.height,
+            type = image.type,
+            index = image.index,
+            language = image.language,
+            note = image.note,
+        )
     }
 
     /** [track] with the user's library entry; [TrackerException.NotFound] when it isn't in the library. */

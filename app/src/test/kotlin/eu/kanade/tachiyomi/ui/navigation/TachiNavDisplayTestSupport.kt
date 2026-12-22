@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryRepository
 import eu.kanade.tachiyomi.core.data.ChapterRepository
+import eu.kanade.tachiyomi.core.data.CoverChange
 import eu.kanade.tachiyomi.core.data.HistoryRepository
 import eu.kanade.tachiyomi.core.data.LibraryEditingRepository
 import eu.kanade.tachiyomi.core.data.LibraryRepository
@@ -37,12 +38,15 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
 import eu.kanade.tachiyomi.feature.manga.EntryGraph
 import eu.kanade.tachiyomi.feature.manga.state.CoverFile
 import eu.kanade.tachiyomi.feature.manga.state.EntryChapterDownload
+import eu.kanade.tachiyomi.feature.manga.state.EntryDetailsService
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloadAction
 import eu.kanade.tachiyomi.feature.manga.state.EntryDownloads
 import eu.kanade.tachiyomi.feature.manga.state.EntryEpubResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryLibraryIndexSource
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinkChapter
 import eu.kanade.tachiyomi.feature.manga.state.EntryLinks
+import eu.kanade.tachiyomi.feature.manga.state.EntryLookup
+import eu.kanade.tachiyomi.feature.manga.state.EntryMetadata
 import eu.kanade.tachiyomi.feature.manga.state.EntryRefresher
 import eu.kanade.tachiyomi.feature.manga.state.EntryServices
 import eu.kanade.tachiyomi.feature.manga.state.EntrySourceSuggestionsCache
@@ -50,6 +54,7 @@ import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestion
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionSearch
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsLoader
 import eu.kanade.tachiyomi.feature.manga.state.EntrySuggestionsViewModelFactory
+import eu.kanade.tachiyomi.feature.manga.state.EntrySyncResult
 import eu.kanade.tachiyomi.feature.manga.state.EntryTrackerSuggestions
 import eu.kanade.tachiyomi.feature.manga.state.EntryViewModelFactory
 import eu.kanade.tachiyomi.feature.manga.state.SuggestedWork
@@ -177,6 +182,7 @@ internal fun graphWithLibrary(
                     tracking = FakeTrackProgressSync(),
                     epub = { _, _, _ -> EntryEpubResult.NothingToExport },
                     localFiles = { false },
+                    metadata = noEntryMetadata(),
                 ),
         )
 
@@ -192,6 +198,19 @@ internal fun graphWithLibrary(
         trackingSheetViewModelFactory = { trackingSheetViewModelFactory },
     )
 }
+
+private fun noEntryMetadata(): EntryMetadata =
+    object : EntryMetadata {
+        override suspend fun lookup(key: WorkKey): EntryLookup = EntryLookup()
+
+        override suspend fun cover(url: String): CoverChange = CoverChange.Keep
+
+        override suspend fun services(key: WorkKey): List<EntryDetailsService> = emptyList()
+
+        override suspend fun sync(key: WorkKey): EntrySyncResult = EntrySyncResult.NO_SOURCES
+
+        override suspend fun refreshTracking(key: WorkKey) = Unit
+    }
 
 // The seeded works have no installed source, so the details screen searches no suggestions.
 private fun noEntrySuggestionSearch(): EntrySuggestionSearch =

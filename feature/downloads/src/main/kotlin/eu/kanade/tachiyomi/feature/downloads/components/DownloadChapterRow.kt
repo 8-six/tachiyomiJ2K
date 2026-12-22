@@ -17,6 +17,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
@@ -38,7 +39,7 @@ internal fun DownloadChapterRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
                 .padding(start = TachiTokens.ListHorizontalMargin, end = TachiTokens.Spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {

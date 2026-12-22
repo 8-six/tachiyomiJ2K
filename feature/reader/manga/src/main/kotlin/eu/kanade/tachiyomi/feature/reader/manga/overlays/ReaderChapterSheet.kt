@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.domain.Chapter
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 
@@ -43,7 +43,7 @@ private fun ReaderChapterSheet(
                         alpha = if (chapter.isRead && !isCurrent) READ_ALPHA else 1f,
                     )
 
-                ListItem(
+                TachiListItem(
                     supportingContent =
                         chapter.scanlator?.takeIf { it.isNotBlank() }?.let { scanlator ->
                             { Text(text = scanlator, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis) }

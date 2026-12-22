@@ -294,7 +294,7 @@ fun TachiSettingsSection(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = TachiSettingsEdge, end = TachiSettingsEdge, top = 20.dp, bottom = 4.dp)
+                .padding(start = TachiSettingsEdge, end = TachiSettingsEdge, top = 12.dp, bottom = 4.dp)
                 .semantics { heading() },
     )
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.extensions.R
 
@@ -37,7 +38,7 @@ internal fun ExtensionIncognitoRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 64.dp)
+                .heightIn(min = LocalTachiSpacing.current.twoLineRowHeight)
                 .toggleable(value = isIncognito, role = Role.Switch, onValueChange = onToggle)
                 .testTag(EXTENSION_INCOGNITO_TAG)
                 .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = 8.dp),

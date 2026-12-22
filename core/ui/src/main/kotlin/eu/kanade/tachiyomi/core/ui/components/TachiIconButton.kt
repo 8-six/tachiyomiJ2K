@@ -13,6 +13,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,7 +28,7 @@ fun TachiIconButton(
     val button = @Composable {
         IconButton(
             onClick = onClick,
-            modifier = modifier.size(TachiTokens.TouchTarget),
+            modifier = modifier.size(LocalTachiSpacing.current.control),
             enabled = enabled,
         ) {
             Icon(

@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 const val TACHI_SMALL_TITLE_TAG = "tachi_small_title"
 
 // The toolbar row above the big title, the same on every main tab so their titles line up.
-private val TitleTopPadding = 56.dp
+private val TitleTopPadding = 40.dp
 
 private const val BIG_TITLE_ID = "big"
 private const val SMALL_TITLE_ID = "small"
@@ -79,7 +79,7 @@ fun TachiCollapsingTitle(
                 modifier =
                     Modifier
                         .layoutId(BIG_TITLE_ID)
-                        .padding(start = 16.dp, end = 12.dp, top = TitleTopPadding, bottom = 12.dp),
+                        .padding(start = 16.dp, end = 12.dp, top = TitleTopPadding, bottom = 8.dp),
             )
 
             if (isSmallTitleShown) {

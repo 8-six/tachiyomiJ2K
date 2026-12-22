@@ -7,13 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.state.BatchManualSearch
@@ -113,7 +113,7 @@ private fun ManualResult(
 ) {
     val supporting = listOfNotNull(row.author, row.sourceName).joinToString(separator = " · ")
 
-    ListItem(
+    TachiListItem(
         modifier = Modifier.clickable(enabled = isEnabled, onClick = onClick),
         supportingContent = supporting.takeIf { text -> text.isNotEmpty() }?.let { text -> { Text(text) } },
     ) {

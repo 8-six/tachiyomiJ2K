@@ -59,11 +59,11 @@ Rodar o gate completo na `next`, corrigir o que falhar e revisar os PNGs.
 **Tudo está na `next`, a pedido do owner, mesmo sem estar verificado.** Se o CI ou o nightly
 falharem, o erro é esperado e o conserto é o primeiro passo.
 
-| Commit      | O que tem                                                           | Verificação |
-| ----------- | ------------------------------------------------------------------- | ----------- |
-| até `ea67a2e67` | Transições, barra animada, títulos, tamanhos, busca, link do Keiyoushi | gate interrompido; nenhuma falha até ali |
-| `3f6a093aa` | Folha de Extensões, Repositórios e Migração em Navegar (incompleta) | nenhuma |
-| `bf8dd4502` | Detalhes, menus, folha de edição, capas MangaBaka, ADR 0016 (incompleto) | nenhuma |
+| Commit          | O que tem                                                                | Verificação                              |
+| --------------- | ------------------------------------------------------------------------ | ---------------------------------------- |
+| até `ea67a2e67` | Transições, barra animada, títulos, tamanhos, busca, link do Keiyoushi   | gate interrompido; nenhuma falha até ali |
+| `3f6a093aa`     | Folha de Extensões, Repositórios e Migração em Navegar (incompleta)      | nenhuma                                  |
+| `bf8dd4502`     | Detalhes, menus, folha de edição, capas MangaBaka, ADR 0016 (incompleto) | nenhuma                                  |
 
 - Os commits `chore: wip` foram gravados com os agentes interrompidos no meio: espere erros de
   compilação, lint e testes, e PNGs de referência não revisados.

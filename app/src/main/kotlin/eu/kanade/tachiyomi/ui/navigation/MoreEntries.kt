@@ -86,9 +86,9 @@ internal fun EntryProviderScope<NavKey>.moreEntries(
 /**
  * The About page with this build's version; links open in the browser and the licenses open on [backStack]. A found
  * update opens the main screen's dialog, which shares the update with this page's check. [highlightKey] is the update
- * setting a settings search opened.
+ * setting a settings search opened; [info] is this build's, which a screenshot replaces.
  */
-@Suppress("LongParameterList") // The page's navigation, plus the one row a settings search can ask for.
+@Suppress("LongParameterList") // The page's navigation, the row a settings search can ask for and the build facts.
 @Composable
 internal fun AppAboutPage(
     graph: AppGraph,
@@ -96,6 +96,7 @@ internal fun AppAboutPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     highlightKey: String? = null,
+    info: AboutInfo = ABOUT_INFO,
     updates: AppUpdateViewModel = viewModel { graph.appUpdateViewModel },
 ) {
     val uriHandler = LocalUriHandler.current
@@ -116,7 +117,7 @@ internal fun AppAboutPage(
     }
 
     AboutContent(
-        info = ABOUT_INFO,
+        info = info,
         onLinkClick = uriHandler::openUri,
         onCheckForUpdates = updates::checkNow,
         onLicensesClick = { backStack.add(LicensesRoute) },

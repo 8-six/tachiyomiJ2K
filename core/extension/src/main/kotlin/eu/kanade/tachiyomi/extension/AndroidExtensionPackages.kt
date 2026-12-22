@@ -136,9 +136,14 @@ class AndroidExtensionPackages(
         const val EXTENSION_FEATURE = "tachiyomi.extension"
 
         private const val LABEL_PREFIX = "Tachiyomi: "
+
+        // GET_SIGNATURES as in J2K: older Android versions read the signers of an APK file only when it is set, and an
+        // APK without signers is rejected as not signed.
+        @Suppress("DEPRECATION")
         private const val PACKAGE_FLAGS =
             PackageManager.GET_CONFIGURATIONS or
                 PackageManager.GET_META_DATA or
+                PackageManager.GET_SIGNATURES or
                 PackageManager.GET_SIGNING_CERTIFICATES
     }
 }

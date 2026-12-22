@@ -10,6 +10,8 @@ All notable changes to Tachi are recorded here. The format follows
 - Extensions: the default repository listed nothing because Keiyoushi removed `repo.json`. Its
   `index.pb` is read instead, also for a list that still holds the old address, and extensions get
   the app's version.
+- Extensions: a downloaded APK was refused as "not signed" on Android versions that read its signers
+  only when the older signature flag is asked for too.
 
 ### Changed
 

@@ -5,4 +5,6 @@ import kotlinx.serialization.Serializable
 
 /** The extension and LNReader plugin repositories, opened from the extension list. */
 @Serializable
-data object ReposRoute : NavKey
+data class ReposRoute(
+    val addUrl: String? = null,
+) : NavKey

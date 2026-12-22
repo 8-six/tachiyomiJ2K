@@ -55,6 +55,22 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- The system's "additional settings in the app" link and shared extension repositories. -->
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="extension-store"
+                    android:scheme="mihon" />
+            </intent-filter>
             <intent-filter android:label="@string/global_search_title">
                 <action android:name="android.intent.action.SEND" />
 

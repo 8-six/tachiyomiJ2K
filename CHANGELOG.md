@@ -13,6 +13,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Novel reader: a full screen illustration can be saved or shared.
 - Appearance: palette style and Material color specification.
 - Appearance: animation speed, display size for this app only and a floating bottom bar.
+- Extensions: trusting one asks first; links open the app settings, update every extension or add a repository.
 - Downloads: a page that fails is retried three times, and a large bulk download shows J2K's warning.
 - Recents: the next chapter offered follows the entry's own sort, hidden scanlators and bookmark filter.
 - Reader: the two smart background colours read each page's margins, as J2K does (one colour per page, no

@@ -57,7 +57,7 @@ class ReposContentTest {
 
         assertEquals(
             listOf(
-                ReposEvent.AddClicked,
+                ReposEvent.AddClicked(),
                 ReposEvent.EditClicked(TestRepos.keiyoushi),
                 ReposEvent.EnabledToggled(TestRepos.disabled),
                 ReposEvent.KindPicked(RepoKind.PLUGIN),

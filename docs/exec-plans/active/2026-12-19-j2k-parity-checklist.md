@@ -191,11 +191,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       global-search source picking; pref exists unused
 - [ ] **Update progress and cancel running update / update-all** (parcial): Progress shown, second
       tap ignored; no cancel action for update or update-all
-- [ ] **Trust extension from list** (parcial): Trust installs directly with no confirmation dialog /
+- [x] **Trust extension from list** (done: asks before trusting) (parcial): Trust installs directly with no confirmation dialog /
       uninstall option
 - [x] **Uninstall extension by long-press in list** (falta): Long-press uninstall dialog; list row
       has no `combinedClickable`
-- [ ] **Extension list language filter entry** (falta): Multi-select extension-language filter UI;
+- [x] **Extension list language filter entry** (already present: the list menu opens the language picker) (falta): Multi-select extension-language filter UI;
       pref is read but cannot be edited from Browse/Extensions settings
 - [x] **Extension details menu: open extension repo** (falta): Open-repo action/menu
 - [x] **Extension details menu: clear cookies** (falta): Clear-cookies action
@@ -230,11 +230,11 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
       global search
 - [ ] **`INTENT_SEARCH` `filter` extra (global search/extension filter)** (falta): No `filter` extra
       parsing/application; filter state comes only from local prefs
-- [ ] **`APPLICATION_PREFERENCES` deep link** (falta): Manifest intent filter and handler for
+- [x] **`APPLICATION_PREFERENCES` deep link** (done) (falta): Manifest intent filter and handler for
       `android.intent.action.APPLICATION_PREFERENCES`
-- [ ] **Extensions shortcut `EXTRA_UPDATE_ALL_EXTENSIONS`** (parcial): Opens Extensions list, but
+- [x] **Extensions shortcut `EXTRA_UPDATE_ALL_EXTENSIONS`** (done) (parcial): Opens Extensions list, but
       update-all extra is not honored
-- [ ] **Add-repo / extension-store deep link (`mihon://extension-store`, URL `url` query)** (falta):
+- [x] **Add-repo / extension-store deep link (`mihon://extension-store`, URL `url` query)** (done: fills the add dialog, the user saves) (falta):
       Manifest VIEW filter + repo-add prefill route arg in `ReposRoute`/`ReposScreen`
 
 ## Recentes, atualizações, histórico e downloads

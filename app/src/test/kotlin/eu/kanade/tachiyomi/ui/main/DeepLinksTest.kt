@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
+import eu.kanade.tachiyomi.ui.navigation.ReposRoute
+import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
 import eu.kanade.tachiyomi.ui.navigation.SourceRoute
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -28,7 +30,7 @@ class DeepLinksTest {
             requestFor(DeepLinkIntent(SHORTCUT_DOWNLOADS)),
         )
         assertEquals(
-            MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute)),
+            MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute())),
             requestFor(DeepLinkIntent(SHORTCUT_EXTENSIONS)),
         )
     }
@@ -85,5 +87,20 @@ class DeepLinksTest {
     fun `an intent that names no screen opens nothing`() {
         assertNull(requestFor(DeepLinkIntent("android.intent.action.MAIN")))
         assertNull(requestFor(DeepLinkIntent(null)))
+    }
+
+    @Test
+    fun `the system's app preferences link opens Settings`() {
+        val request = requestFor(DeepLinkIntent(action = "android.intent.action.APPLICATION_PREFERENCES"))
+
+        assertEquals(MainRequest(MainDestination.LIBRARY, listOf(SettingsRoute())), request)
+    }
+
+    @Test
+    fun `a shared repository link opens the repositories with the address filled in`() {
+        val link = DeepLinkIntent(action = "android.intent.action.VIEW", repoUrl = "https://example.org/index.min.json")
+        val routes = listOf(ExtensionsRoute(), ReposRoute(addUrl = "https://example.org/index.min.json"))
+
+        assertEquals(MainRequest(MainDestination.BROWSE, routes), requestFor(link))
     }
 }

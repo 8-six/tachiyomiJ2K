@@ -20,6 +20,8 @@ fun Intent.toDeepLinkIntent(): DeepLinkIntent {
         sourceId = if (hasExtra(EXTRA_SOURCE_ID)) getLongExtra(EXTRA_SOURCE_ID, 0L) else null,
         sourceName = getStringExtra(EXTRA_SOURCE_NAME),
         entryPath = getStringExtra(EXTRA_ENTRY_PATH),
+        repoUrl = repoUrl(),
+        isUpdateAllExtensions = getBooleanExtra(EXTRA_UPDATE_ALL_EXTENSIONS, false),
     )
 }
 
@@ -32,4 +34,11 @@ fun DeepLinkIntent.toShortcutIntent(context: Context): Intent {
     entryPath?.let { path -> intent.putExtra(EXTRA_ENTRY_PATH, path) }
 
     return intent
+}
+
+// J2K and Mihon share a repository as mihon://extension-store?url=…
+private fun Intent.repoUrl(): String? {
+    val link = data?.takeIf { uri -> uri.scheme == "mihon" && uri.host == "extension-store" }
+
+    return link?.getQueryParameter("url")?.takeIf(String::isNotBlank)
 }

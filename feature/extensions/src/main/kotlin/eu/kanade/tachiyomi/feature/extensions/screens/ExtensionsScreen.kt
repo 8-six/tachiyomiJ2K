@@ -13,9 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,8 +56,18 @@ fun ExtensionsScreen(
     onReposClick: () -> Unit,
     modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit = {},
+    isUpdateAllRequested: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var isUpdateAllDone by rememberSaveable { mutableStateOf(false) }
+
+    // The "update all" link waits for the list, then presses the button once.
+    SideEffect(state.isLoading) {
+        if (isUpdateAllRequested && !isUpdateAllDone && !state.isLoading) {
+            isUpdateAllDone = true
+            viewModel.onEvent(ExtensionsEvent.UpdateAll)
+        }
+    }
 
     ExtensionsContent(
         state = state,

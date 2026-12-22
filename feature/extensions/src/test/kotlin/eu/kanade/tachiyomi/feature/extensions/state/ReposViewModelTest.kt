@@ -252,7 +252,7 @@ class ReposViewModelTest {
         viewModel: ReposViewModel,
         url: String,
     ) {
-        if (viewModel.state.value.editor == null) viewModel.onEvent(ReposEvent.AddClicked)
+        if (viewModel.state.value.editor == null) viewModel.onEvent(ReposEvent.AddClicked())
         viewModel.onEvent(ReposEvent.TextChanged(url))
         viewModel.onEvent(ReposEvent.EditSaved)
         advanceUntilIdle()

@@ -107,4 +107,5 @@
     <string name="extensions_filter_languages">Filter languages</string>
     <string name="extensions_done">Done</string>
     <string name="extensions_no_languages">No languages</string>
+    <string name="extensions_trust_warning">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
 </resources>

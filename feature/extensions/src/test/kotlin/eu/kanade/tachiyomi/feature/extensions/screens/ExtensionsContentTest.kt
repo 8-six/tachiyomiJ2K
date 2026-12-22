@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REPOS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SORT_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsMessage
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
@@ -62,6 +63,7 @@ class ExtensionsContentTest {
 
         composeRule.onNodeWithTag(EXTENSIONS_UPDATE_ALL_TAG).performClick()
         composeRule.onNodeWithText("Trust").performClick()
+        composeRule.onNodeWithTag(EXTENSION_TRUST_CONFIRM_TAG).performClick()
         composeRule.onNodeWithContentDescription("Update").performClick()
         composeRule.onNodeWithTag(EXTENSIONS_REFRESH_TAG).performClick()
 

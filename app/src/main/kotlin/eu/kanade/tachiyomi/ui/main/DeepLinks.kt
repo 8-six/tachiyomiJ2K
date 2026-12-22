@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.ExtensionsRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
+import eu.kanade.tachiyomi.ui.navigation.ReposRoute
+import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
 import eu.kanade.tachiyomi.ui.navigation.SourceRoute
 
 // J2K's shortcut and search actions, kept so launcher shortcuts, Tasker setups and assistants made for J2K still work.
@@ -29,6 +31,10 @@ const val EXTRA_SOURCE_QUERY = "searchQuery"
 
 /** A work is keyed by its source and its path here, where J2K used its database id. */
 const val EXTRA_ENTRY_PATH = "entryPath"
+const val EXTRA_UPDATE_ALL_EXTENSIONS = "eu.kanade.tachiyomi.UPDATE_ALL_EXTENSIONS"
+
+private const val ACTION_APPLICATION_PREFERENCES = "android.intent.action.APPLICATION_PREFERENCES"
+private const val ACTION_VIEW = "android.intent.action.VIEW"
 
 private const val ACTION_SEARCH = "android.intent.action.SEARCH"
 private const val ACTION_SEND = "android.intent.action.SEND"
@@ -52,7 +58,11 @@ fun requestFor(
 
         SHORTCUT_BROWSE -> MainRequest(MainDestination.BROWSE)
 
-        SHORTCUT_EXTENSIONS -> MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute))
+        SHORTCUT_EXTENSIONS -> extensionsRequest(intent)
+
+        ACTION_APPLICATION_PREFERENCES -> MainRequest(MainDestination.LIBRARY, listOf(SettingsRoute()))
+
+        ACTION_VIEW -> repoRequest(intent.repoUrl)
 
         // J2K shows the queue as a sheet over Recents.
         SHORTCUT_DOWNLOADS -> MainRequest(MainDestination.RECENTS_GROUPED, listOf(DownloadsRoute))
@@ -64,6 +74,14 @@ fun requestFor(
         INTENT_SEARCH, ACTION_SEARCH, ACTION_SEND, GOOGLE_SEARCH_ACTION -> globalSearchRequest(intent.query)
 
         else -> null
+    }
+
+private fun extensionsRequest(intent: DeepLinkIntent): MainRequest =
+    MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute(intent.isUpdateAllExtensions)))
+
+private fun repoRequest(url: String?): MainRequest? =
+    url?.let { address ->
+        MainRequest(MainDestination.BROWSE, listOf(ExtensionsRoute(), ReposRoute(addUrl = address)))
     }
 
 private fun entryRequest(intent: DeepLinkIntent): MainRequest? {

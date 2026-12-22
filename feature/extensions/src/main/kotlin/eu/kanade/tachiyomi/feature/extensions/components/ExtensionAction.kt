@@ -3,11 +3,17 @@ package eu.kanade.tachiyomi.feature.extensions.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,6 +28,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 
 const val EXTENSION_ACTION_TAG = "extension_action"
+const val EXTENSION_TRUST_CONFIRM_TAG = "extension_trust_confirm"
 
 /**
  * J2K's trailing control: the install or update button, Trust for an untrusted extension, Retry after a failed
@@ -49,9 +56,7 @@ internal fun ExtensionAction(
         }
 
         extension.state == ExtensionState.UNTRUSTED -> {
-            OutlinedButton(onClick = onTrust, modifier = tagged) {
-                Text(text = stringResource(R.string.extensions_trust))
-            }
+            TrustButton(onTrust = onTrust, modifier = tagged)
         }
 
         extension.state == ExtensionState.HAS_UPDATE -> {
@@ -73,6 +78,42 @@ internal fun ExtensionAction(
         }
 
         else -> {}
+    }
+}
+
+// J2K asks before trusting: a trusted extension runs its own code with the app's access.
+@Composable
+private fun TrustButton(
+    onTrust: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var isAsking by rememberSaveable { mutableStateOf(false) }
+
+    OutlinedButton(onClick = { isAsking = true }, modifier = modifier) {
+        Text(text = stringResource(R.string.extensions_trust))
+    }
+
+    if (isAsking) {
+        AlertDialog(
+            onDismissRequest = { isAsking = false },
+            text = { Text(text = stringResource(R.string.extensions_trust_warning)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        isAsking = false
+                        onTrust()
+                    },
+                    modifier = Modifier.testTag(EXTENSION_TRUST_CONFIRM_TAG),
+                ) {
+                    Text(text = stringResource(R.string.extensions_trust))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { isAsking = false }) {
+                    Text(text = stringResource(android.R.string.cancel))
+                }
+            },
+        )
     }
 }
 

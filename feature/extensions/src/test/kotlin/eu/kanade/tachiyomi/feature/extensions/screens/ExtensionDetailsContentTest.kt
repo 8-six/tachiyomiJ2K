@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_APP_INFO_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_INCOGNITO_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_UNINSTALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_WARNING_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionDetailsEvent
@@ -96,6 +97,7 @@ class ExtensionDetailsContentTest {
         show(UNTRUSTED_STATE)
 
         composeRule.onNodeWithText("Trust").performClick()
+        composeRule.onNodeWithTag(EXTENSION_TRUST_CONFIRM_TAG).performClick()
         composeRule.onNodeWithTag(EXTENSION_WARNING_TAG).assertIsDisplayed()
         assertEquals(listOf<ExtensionDetailsEvent>(ExtensionDetailsEvent.TrustClicked), events)
     }

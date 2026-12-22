@@ -39,7 +39,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             highlightKey = route.highlightKey,
             onEditCategories = { backStack.add(CategoriesRoute()) },
             onDownloadLocation = { backStack.add(DownloadStorageRoute) },
-            onExtensionRepos = { backStack.add(ReposRoute) },
+            onExtensionRepos = { backStack.add(ReposRoute()) },
             onFindDuplicates = { backStack.add(DuplicatesRoute) },
             onMigration = { backStack.add(MigrationSourcesRoute) },
             backup = backup,

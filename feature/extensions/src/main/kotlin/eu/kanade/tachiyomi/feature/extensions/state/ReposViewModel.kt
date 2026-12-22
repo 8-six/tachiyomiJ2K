@@ -45,19 +45,57 @@ class ReposViewModel(
 
     fun onEvent(event: ReposEvent) {
         when (event) {
-            is ReposEvent.KindPicked -> _state.update { state -> state.copy(kind = event.kind) }
-            ReposEvent.AddClicked -> _state.update { state -> state.copy(editor = RepoEditor(kind = state.kind)) }
-            is ReposEvent.EditClicked -> edit(event.repo)
-            is ReposEvent.TextChanged -> updateEditor { editor -> editor.copy(text = event.text, error = null) }
-            ReposEvent.EditSaved -> save()
-            ReposEvent.EditDismissed -> dismissEditor()
-            is ReposEvent.EnabledToggled -> toggle(event.repo)
-            ReposEvent.RemoveClicked -> askRemoval()
-            ReposEvent.RemoveConfirmed -> remove()
-            ReposEvent.RemoveDismissed -> _state.update { state -> state.copy(removing = null) }
-            is ReposEvent.RemoveUndone -> restore(event.repo)
-            ReposEvent.MessageShown -> _state.update { state -> state.copy(message = null) }
-            ReposEvent.Retried -> watch()
+            is ReposEvent.KindPicked -> {
+                _state.update { state -> state.copy(kind = event.kind) }
+            }
+
+            is ReposEvent.AddClicked -> {
+                _state.update { state -> state.copy(editor = RepoEditor(kind = state.kind, text = event.url)) }
+            }
+
+            is ReposEvent.EditClicked -> {
+                edit(event.repo)
+            }
+
+            is ReposEvent.TextChanged -> {
+                updateEditor { editor -> editor.copy(text = event.text, error = null) }
+            }
+
+            ReposEvent.EditSaved -> {
+                save()
+            }
+
+            ReposEvent.EditDismissed -> {
+                dismissEditor()
+            }
+
+            is ReposEvent.EnabledToggled -> {
+                toggle(event.repo)
+            }
+
+            ReposEvent.RemoveClicked -> {
+                askRemoval()
+            }
+
+            ReposEvent.RemoveConfirmed -> {
+                remove()
+            }
+
+            ReposEvent.RemoveDismissed -> {
+                _state.update { state -> state.copy(removing = null) }
+            }
+
+            is ReposEvent.RemoveUndone -> {
+                restore(event.repo)
+            }
+
+            ReposEvent.MessageShown -> {
+                _state.update { state -> state.copy(message = null) }
+            }
+
+            ReposEvent.Retried -> {
+                watch()
+            }
         }
     }
 

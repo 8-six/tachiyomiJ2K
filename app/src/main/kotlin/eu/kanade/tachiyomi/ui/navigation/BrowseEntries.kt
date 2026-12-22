@@ -37,7 +37,7 @@ internal fun EntryProviderScope<NavKey>.browseEntries(
                 backStack.add(SourceSettingsRoute(sourceId = source.id, name = source.name))
             },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
-            onExtensionsClick = { backStack.add(ExtensionsRoute) },
+            onExtensionsClick = { backStack.add(ExtensionsRoute()) },
             onMigrationClick = { backStack.add(MigrationSourcesRoute) },
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
@@ -80,20 +80,22 @@ private fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
 ) {
-    entry<ExtensionsRoute> {
+    entry<ExtensionsRoute> { route ->
         ExtensionsScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
             onBack = { backStack.removeLastOrNull() },
             onExtensionClick = { id -> backStack.add(ExtensionDetailsRoute(id)) },
-            onReposClick = { backStack.add(ReposRoute) },
+            onReposClick = { backStack.add(ReposRoute()) },
+            isUpdateAllRequested = route.isUpdateAllRequested,
             modifier = Modifier.fillMaxSize(),
             onSettingsClick = { backStack.add(SettingsRoute(section = SettingsSection.BROWSE)) },
         )
     }
 
-    entry<ReposRoute> {
+    entry<ReposRoute> { route ->
         ReposScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
+            addUrl = route.addUrl,
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.fillMaxSize(),
         )

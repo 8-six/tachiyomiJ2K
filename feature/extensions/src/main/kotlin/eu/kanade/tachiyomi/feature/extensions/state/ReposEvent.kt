@@ -5,7 +5,10 @@ sealed interface ReposEvent {
         val kind: RepoKind,
     ) : ReposEvent
 
-    data object AddClicked : ReposEvent
+    /** Opens the add dialog, filled with [url] when a link asked for it; the user still has to save it. */
+    data class AddClicked(
+        val url: String = "",
+    ) : ReposEvent
 
     data class EditClicked(
         val repo: RepoInfo,

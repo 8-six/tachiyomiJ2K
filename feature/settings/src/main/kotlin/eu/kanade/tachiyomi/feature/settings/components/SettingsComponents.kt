@@ -85,8 +85,8 @@ internal fun SettingsCategory(
         color = MaterialTheme.colorScheme.primary,
         modifier =
             modifier.layoutId(TACHI_GROUP_BREAK).padding(
-                start = spacing.medium,
-                end = spacing.medium,
+                start = TachiTokens.ListHorizontalMargin,
+                end = TachiTokens.ListHorizontalMargin,
                 top = spacing.small,
                 bottom = spacing.extraSmall,
             ),
@@ -206,7 +206,7 @@ internal fun SettingsInfoText(
             modifier
                 .tachiCard()
                 .fillMaxWidth()
-                .padding(horizontal = spacing.medium, vertical = spacing.small),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin, vertical = spacing.small),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_info_outline_24dp),

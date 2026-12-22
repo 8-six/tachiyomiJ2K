@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 
 /**
@@ -42,7 +43,7 @@ internal fun SettingsListItem(
                 .tachiCard()
                 .then(modifier)
                 .heightIn(min = minHeight)
-                .padding(horizontal = spacing.medium),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin),
     ) {
         leadingContent?.invoke()
 

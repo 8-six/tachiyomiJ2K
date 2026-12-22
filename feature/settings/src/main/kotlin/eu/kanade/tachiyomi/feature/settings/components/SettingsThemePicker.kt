@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeNightMode
 import eu.kanade.tachiyomi.core.designsystem.theme.Themes
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
@@ -115,7 +116,7 @@ internal fun SettingsThemePicker(
 
     LazyRow(
         state = listState,
-        contentPadding = PaddingValues(horizontal = spacing.medium),
+        contentPadding = PaddingValues(horizontal = TachiTokens.ListHorizontalMargin),
         horizontalArrangement = Arrangement.spacedBy(CardGap),
         modifier =
             modifier

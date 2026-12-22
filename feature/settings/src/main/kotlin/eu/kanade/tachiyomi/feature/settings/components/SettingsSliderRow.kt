@@ -91,7 +91,7 @@ internal fun SettingsSliderRow(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = TachiTokens.TouchTarget)
-                        .padding(horizontal = spacing.medium)
+                        .padding(horizontal = TachiTokens.ListHorizontalMargin)
                         .semantics { contentDescription = title }
                         .testTag(SETTINGS_SLIDER_TAG + item.key),
             )

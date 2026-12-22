@@ -171,7 +171,7 @@ class SettingsSearchIndexTest {
         val hits = settingsSearchIndex(resources).search("keep screen on")
 
         assertEquals(
-            setOf("Reading > Manga > Display", "Reading > Novel > General"),
+            setOf("Reading > Manga > Display", "Reading > Novel > Reading mode and screen"),
             hits.map { it.breadcrumb }.toSet(),
         )
     }

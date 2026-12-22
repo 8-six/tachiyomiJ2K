@@ -261,7 +261,7 @@ private fun SettingsSearchPill(onClick: () -> Unit) {
                 .background(tachiCardColor())
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = SearchPillHeight)
-                .padding(horizontal = LocalTachiSpacing.current.medium),
+                .padding(horizontal = TachiTokens.ListHorizontalMargin),
     ) {
         Icon(imageVector = Icons.Default.Search, contentDescription = null)
         Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant)

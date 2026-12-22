@@ -31,6 +31,7 @@ All notable changes to Tachi are recorded here. The format follows
 
 - Details: copy and paste the cover with a long press, replace it from the full cover, compare each
   detail with the trackers' in the editor, and add a source from the merged sources sheet.
+- Extensions: the image decoder library J2K ships, which GalleryEpic needs to read its pages.
 - Details: the edit sheet offers MangaBaka volume covers, auto fill, per-field reset and unused
   source tags; the page follows J2K's header, grouped chapter cards, filter button and menus.
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom,

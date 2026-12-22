@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelPopup
 internal fun NovelPopupLayer(
     popup: NovelPopup,
     onDismiss: () -> Unit,
+    onExport: (source: String, isShare: Boolean) -> Unit,
 ) {
     when (popup) {
         is NovelPopup.Footnote -> {
@@ -35,7 +36,12 @@ internal fun NovelPopupLayer(
         }
 
         is NovelPopup.Image -> {
-            NovelImageViewer(source = popup.source, description = popup.description, onDismiss = onDismiss)
+            NovelImageViewer(
+                source = popup.source,
+                description = popup.description,
+                onDismiss = onDismiss,
+                onExport = { isShare -> onExport(popup.source, isShare) },
+            )
         }
     }
 }

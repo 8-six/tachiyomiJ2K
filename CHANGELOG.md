@@ -10,6 +10,7 @@ All notable changes to Tachi are recorded here. The format follows
 - Reader: smart fit page scaling, split double pages as a page layout, Ctrl + mouse wheel zoom, swipe past a
   chapter transition into that chapter, the "always show chapter transition" setting and bookmark colours in the
   chapter list, plus the shift-one-page and view-chapters bottom buttons.
+- Novel reader: a full screen illustration can be saved or shared.
 - The chapter list has a draggable scroll bar with a bubble naming the top chapter, volume, season
   or missing range, and gap dividers say how many chapters are missing as in J2K.
 - The chapter list marks gaps in the chapter numbers and the count says how many are missing, as J2K

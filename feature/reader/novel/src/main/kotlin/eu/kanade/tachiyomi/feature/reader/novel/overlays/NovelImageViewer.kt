@@ -3,15 +3,19 @@ package eu.kanade.tachiyomi.feature.reader.novel.overlays
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,9 +58,15 @@ internal fun NovelImageViewer(
     source: String,
     description: String?,
     onDismiss: () -> Unit,
+    onExport: (isShare: Boolean) -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        NovelImageViewerContent(source = source, description = description, onDismiss = onDismiss)
+        NovelImageViewerContent(
+            source = source,
+            description = description,
+            onDismiss = onDismiss,
+            onExport = onExport,
+        )
     }
 }
 
@@ -66,6 +76,7 @@ internal fun NovelImageViewerContent(
     description: String?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onExport: (isShare: Boolean) -> Unit = {},
 ) {
     val request = rememberDetailRequest(source)
     var zoom by remember(source) { mutableStateOf(NovelImageZoom()) }
@@ -106,6 +117,14 @@ internal fun NovelImageViewerContent(
                         translationY = zoom.offset.y
                     },
         )
+        ExportButtons(
+            onExport = onExport,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .safeDrawingPadding()
+                    .padding(LocalTachiSpacing.current.small),
+        )
         FilledTonalIconButton(
             onClick = onDismiss,
             modifier =
@@ -120,6 +139,17 @@ internal fun NovelImageViewerContent(
 }
 
 private const val PERCENT = 100
+
+@Composable
+private fun ExportButtons(
+    onExport: (isShare: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LocalTachiSpacing.current.medium)) {
+        FilledTonalButton(onClick = { onExport(false) }) { Text(stringResource(R.string.novel_reader_save_image)) }
+        FilledTonalButton(onClick = { onExport(true) }) { Text(stringResource(R.string.novel_reader_share_image)) }
+    }
+}
 
 // Decoded at twice the screen's long side, capped, so a zoomed illustration stays sharp without an unbounded bitmap.
 @Composable

@@ -17,6 +17,7 @@ data class NovelTextToolsState(
     val sheet: NovelToolSheet = NovelToolSheet.NONE,
     val contents: List<NovelTocEntry> = emptyList(),
     val popup: NovelPopup? = null,
+    val imageOutcome: NovelImageOutcome? = null,
 ) {
     val editing: HighlightRecord?
         get() = editingId?.let { id -> highlights.firstOrNull { highlight -> highlight.id == id } }

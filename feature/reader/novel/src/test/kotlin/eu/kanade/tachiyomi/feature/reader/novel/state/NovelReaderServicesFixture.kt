@@ -35,6 +35,7 @@ internal fun TestScope.novelServices(
     downloads: ReaderDownloads = RecordingReaderDownloads(),
     highlights: NovelHighlightStore = InMemoryHighlightStore(),
     fonts: NovelFontFiles = InMemoryFontFiles(),
+    images: NovelImageExport = NoImageExport,
 ): NovelReaderServices =
     NovelReaderServices(
         library = library,
@@ -47,6 +48,7 @@ internal fun TestScope.novelServices(
         downloads = downloads,
         highlights = highlights,
         fonts = fonts,
+        images = images,
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 

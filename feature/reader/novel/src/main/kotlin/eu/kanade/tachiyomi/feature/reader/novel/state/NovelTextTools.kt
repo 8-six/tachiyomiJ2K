@@ -50,6 +50,9 @@ internal class NovelTextTools(
             NovelReaderToolEvent.SearchNext,
             NovelReaderToolEvent.SearchPrevious,
             is NovelReaderToolEvent.ImageTapped,
+            is NovelReaderToolEvent.ImageExportRequested,
+            is NovelReaderToolEvent.ImageExported,
+            NovelReaderToolEvent.ImageOutcomeShown,
             NovelReaderToolEvent.PopupDismissed,
             -> Unit
         }

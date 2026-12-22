@@ -88,5 +88,17 @@ sealed interface NovelReaderToolEvent : NovelReaderEvent {
         val description: String?,
     ) : NovelContentsEvent
 
+    /** Saves or shares the illustration shown full screen. */
+    data class ImageExportRequested(
+        val source: String,
+        val isShare: Boolean,
+    ) : NovelContentsEvent
+
+    data class ImageExported(
+        val outcome: NovelImageOutcome,
+    ) : NovelContentsEvent
+
+    data object ImageOutcomeShown : NovelContentsEvent
+
     data object PopupDismissed : NovelContentsEvent
 }

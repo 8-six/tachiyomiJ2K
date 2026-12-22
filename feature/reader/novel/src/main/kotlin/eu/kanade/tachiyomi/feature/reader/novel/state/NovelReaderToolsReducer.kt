@@ -148,6 +148,18 @@ private fun NovelReaderUiState.reduceContents(event: NovelContentsEvent): NovelR
             withTools { copy(popup = NovelPopup.Image(source = event.source, description = event.description)) }
         }
 
+        is NovelReaderToolEvent.ImageExportRequested -> {
+            this
+        }
+
+        is NovelReaderToolEvent.ImageExported -> {
+            withTools { copy(imageOutcome = event.outcome) }
+        }
+
+        NovelReaderToolEvent.ImageOutcomeShown -> {
+            withTools { copy(imageOutcome = null) }
+        }
+
         NovelReaderToolEvent.PopupDismissed -> {
             withTools { copy(popup = null) }
         }

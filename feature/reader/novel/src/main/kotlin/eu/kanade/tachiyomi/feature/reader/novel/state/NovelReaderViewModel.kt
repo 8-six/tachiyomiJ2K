@@ -149,6 +149,26 @@ class NovelReaderViewModel(
         }
     }
 
+    private fun exportImage(event: NovelReaderToolEvent.ImageExportRequested) {
+        val workTitle = _state.value.title
+
+        viewModelScope.launch {
+            val outcome =
+                if (event.isShare) {
+                    services.images
+                        .share(source = event.source, workTitle = workTitle)
+                        ?.let(NovelImageOutcome::ReadyToShare)
+                        ?: NovelImageOutcome.Failed
+                } else if (services.images.save(source = event.source, workTitle = workTitle)) {
+                    NovelImageOutcome.Saved
+                } else {
+                    NovelImageOutcome.Failed
+                }
+
+            onEvent(NovelReaderToolEvent.ImageExported(outcome))
+        }
+    }
+
     @Suppress("CyclomaticComplexMethod") // One short branch per event.
     fun onEvent(event: NovelReaderEvent) {
         val before = _state.value
@@ -179,6 +199,8 @@ class NovelReaderViewModel(
             NovelReaderEvent.PreviousChapterRequested -> moveChapter(isAllowed = hasPrevious) { it.movedToPrevious() }
 
             NovelReaderEvent.BookmarkToggled -> toggleBookmark()
+
+            is NovelReaderToolEvent.ImageExportRequested -> exportImage(event)
 
             is NovelReaderToolEvent -> tools.handle(event)
 

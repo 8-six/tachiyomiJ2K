@@ -173,7 +173,7 @@ teste. O checklist fecha quando não sobra `[ ]` e a última revisão não acha 
 - [x] **Jump to chapter start item** (falta): No "chapter start" action
 - [x] **Chapter bookmark toggle** (falta): No bookmark toggle in novel reader
 - [x] **Open in WebView** (parcial): Only offered on the error screen; no toolbar WebView button
-- [ ] **Illustration save/share** (falta): Viewer has zoom/close only; no save or share
+- [x] **Illustration save/share** (done) (falta): Viewer has zoom/close only; no save or share
 
 ## Navegar: fontes, extensões, busca global, migração
 

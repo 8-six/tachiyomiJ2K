@@ -112,4 +112,8 @@
     <string name="novel_reader_webview">Open in WebView</string>
     <string name="novel_reader_theme_app">App theme</string>
     <string name="novel_reader_theme_e_ink">E-ink</string>
+    <string name="novel_reader_save_image">Save</string>
+    <string name="novel_reader_share_image">Share</string>
+    <string name="novel_reader_image_saved">Picture saved</string>
+    <string name="novel_reader_image_failed">Could not read the picture</string>
 </resources>

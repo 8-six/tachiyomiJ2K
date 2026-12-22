@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.NovelSelectionBar
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelContentsSheet
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelHighlightEditor
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelHighlightsSheet
+import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelImageOutcomeEffect
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelPopupLayer
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelHighlightDraft
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
@@ -112,9 +113,29 @@ internal fun BoxScope.NovelTextToolsLayer(
 
     HighlightEditor(state = state, onEvent = onEvent)
     ToolSheet(state = state, onEvent = onEvent)
-    tools.popup?.let { popup ->
-        NovelPopupLayer(popup = popup, onDismiss = { onEvent(NovelReaderToolEvent.PopupDismissed) })
+    PopupSlot(state = state, onEvent = onEvent)
+}
+
+// The footnote, link or illustration a tap opened, and what came of saving or sharing the illustration.
+@Composable
+private fun PopupSlot(
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+) {
+    state.tools.popup?.let { popup ->
+        NovelPopupLayer(
+            popup = popup,
+            onDismiss = { onEvent(NovelReaderToolEvent.PopupDismissed) },
+            onExport = { source, isShare ->
+                onEvent(NovelReaderToolEvent.ImageExportRequested(source = source, isShare = isShare))
+            },
+        )
     }
+
+    NovelImageOutcomeEffect(
+        outcome = state.tools.imageOutcome,
+        onShow = { onEvent(NovelReaderToolEvent.ImageOutcomeShown) },
+    )
 }
 
 @Composable

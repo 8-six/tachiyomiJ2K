@@ -26,5 +26,6 @@ data class NovelReaderServices(
     val downloads: ReaderDownloads,
     val highlights: NovelHighlightStore,
     val fonts: NovelFontFiles,
+    val images: NovelImageExport,
     @param:NovelReaderIoDispatcher val ioDispatcher: CoroutineDispatcher,
 )

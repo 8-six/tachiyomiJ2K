@@ -9,11 +9,19 @@ internal fun Project.registerLifecycleTasks(
     lint: String?,
     unitTest: String?,
 ) {
+    // The same detekt tasks as `quality`, so CI can run them on a machine of their own. `detektMain` would add every
+    // variant of an Android module.
+    tasks.register("typedDetekt") {
+        group = "verification"
+        description = "detekt with type resolution for this module."
+        dependsOn(detekt)
+    }
+
     tasks.register("quality") {
         group = "verification"
         description = "ktlint, detekt and Android Lint (debug) for this module."
         dependsOn("ktlintCheck")
-        dependsOn(detekt)
+        dependsOn("typedDetekt")
         lint?.let { dependsOn(it) }
     }
 

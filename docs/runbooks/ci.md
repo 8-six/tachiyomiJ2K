@@ -20,13 +20,14 @@ Trigger: push and pull request to `next`, and manual dispatch. A new push cancel
 request run. The Gradle cache is read-only except on `next`; the configuration cache is encrypted
 with the secret `GRADLE_ENCRYPTION_KEY`.
 
-| Job                                     | Runs                                                                                                                        | Reproduce locally                                                              |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Format and secrets                      | `dprint check`, gitleaks over the full history of `HEAD`, `./gradlew ktlintCheck`                                           | `dprint check`, `gitleaks git --redact .`, `./gradlew ktlintCheck`             |
-| Shell scripts                           | ShellCheck and shfmt (4-space indent) on every tracked `*.sh`, bats tests in `.github/scripts/test`                         | `shellcheck`, `shfmt --diff --indent 4`, `bats .github/scripts/test`           |
-| detekt, Android Lint, Compose stability | `./gradlew quality checkComposeStability -Ptachi.composeReports=true`                                                       | same command; uploads `**/build/reports/` on failure                           |
-| JVM tests and screenshots               | `./gradlew unitTest` (JUnit, Robolectric, Roborazzi verification)                                                           | same command; uploads test results and Roborazzi diffs on failure              |
-| Assemble and APK size                   | `:app:assembleDebug :app:assembleRelease :app:checkReleaseApkSize :benchmark:assembleBenchmarkRelease`, with the commit SHA | same command; uploads the universal debug APK as `app-debug-<sha>` for 14 days |
+| Job                             | Runs                                                                                                                        | Reproduce locally                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Format and secrets              | `dprint check`, gitleaks over the full history of `HEAD`, `./gradlew ktlintCheck`                                           | `dprint check`, `gitleaks git --redact .`, `./gradlew ktlintCheck`             |
+| Shell scripts                   | ShellCheck and shfmt (4-space indent) on every tracked `*.sh`, bats tests in `.github/scripts/test`                         | `shellcheck`, `shfmt --diff --indent 4`, `bats .github/scripts/test`           |
+| detekt                          | `./gradlew typedDetekt --continue`                                                                                          | same command; uploads `**/build/reports/` on failure                           |
+| Android Lint, Compose stability | `./gradlew lintDebug checkComposeStability -Ptachi.composeReports=true --continue`                                          | same command; uploads `**/build/reports/` on failure                           |
+| JVM tests and screenshots       | `./gradlew unitTest --continue` (JUnit, Robolectric, Roborazzi verification)                                                | same command; uploads test results and Roborazzi diffs on failure              |
+| Assemble and APK size           | `:app:assembleDebug :app:assembleRelease :app:checkReleaseApkSize :benchmark:assembleBenchmarkRelease`, with the commit SHA | same command; uploads the universal debug APK as `app-debug-<sha>` for 14 days |
 
 The docs and agents contract adds `check_docs.py` (skill `validate-docs`) as its own step: it fails
 on missing or invalid frontmatter, bad file names, broken relative links, absolute paths, private IP

@@ -36,7 +36,7 @@ fun EmptyState(
                 .fillMaxWidth()
                 .padding(horizontal = spacing.medium, vertical = spacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(spacing.small),
+        verticalArrangement = Arrangement.spacedBy(spacing.small, Alignment.CenterVertically),
     ) {
         if (icon != null) {
             Icon(
@@ -49,7 +49,7 @@ fun EmptyState(
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )

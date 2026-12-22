@@ -71,13 +71,12 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCollapsingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.feature.library.R
 
-private val SearchCardHeight = 56.dp
-private val SearchCardShape = RoundedCornerShape(28.dp)
+// J2K's search card: the 56 dp action bar less its 4 dp margins.
+private val SearchCardHeight = 48.dp
+private val SearchCardShape = RoundedCornerShape(24.dp)
 private val SubtitleSize = 12.sp
 
-// J2K's big title starts under its toolbar row plus the title's own 52dp top margin.
 private val ToolbarRowHeight = 56.dp
-private val LargeTitleTopPadding = ToolbarRowHeight + 52.dp
 
 // J2K lifts the search card with a 4dp shadow once it floats alone over the list.
 private val FloatingCardElevation = 4.dp
@@ -215,7 +214,6 @@ private fun LargeTitle(
             TachiCollapsingTitle(
                 title = title,
                 scrollBehavior = scrollBehavior,
-                topPadding = LargeTitleTopPadding,
                 toolbarRowHeight = ToolbarRowHeight,
                 modifier = Modifier.testTag(LIBRARY_LARGE_TITLE_TAG),
             )
@@ -260,9 +258,6 @@ internal data class LibrarySearchBarState(
     val suggestion: String? = null,
     val history: List<String> = emptyList(),
     val onHistoryClear: () -> Unit = {},
-    // The titles the empty search offers to jump to, and the jump itself.
-    val categories: List<String> = emptyList(),
-    val onCategoryJump: (Int) -> Unit = {},
     // Bumped to move the focus into the field, as the category selector's long press does.
     val focusRequest: Int = 0,
 )
@@ -317,7 +312,7 @@ private fun LibrarySearchCard(
     Surface(
         modifier = modifier.heightIn(min = SearchCardHeight),
         shape = SearchCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shadowElevation = elevation,
     ) {
         Column {
@@ -350,32 +345,13 @@ private fun LibrarySearchCard(
                 actions()
             }
 
-            SearchSuggestions(
+            LibrarySearchHistory(
                 searchState = searchState,
                 isVisible = isFocused && searchState.field.text.isEmpty(),
-                isFocused = isFocused,
                 onSearch = search,
-                onCategoryPick = { index ->
-                    searchState.onCategoryJump(index)
-                    close()
-                },
             )
         }
     }
-}
-
-// Under the open, empty card: the categories to jump to, then this session's recent searches.
-@Composable
-private fun SearchSuggestions(
-    searchState: LibrarySearchBarState,
-    isVisible: Boolean,
-    isFocused: Boolean,
-    onSearch: (String) -> Unit,
-    onCategoryPick: (Int) -> Unit,
-) {
-    LibrarySearchTokenChips(field = searchState.field, isVisible = isFocused)
-    LibrarySearchCategories(titles = searchState.categories, isVisible = isVisible, onPick = onCategoryPick)
-    LibrarySearchHistory(searchState = searchState, isVisible = isVisible, onSearch = onSearch)
 }
 
 // The J2K search action: a tap opens the search and a long press searches the current hint.

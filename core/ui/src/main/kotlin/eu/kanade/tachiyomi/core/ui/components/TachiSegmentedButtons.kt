@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.core.ui.components
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -8,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 
 // Lists are allowlisted as stable in config/compose-stability.conf.
 @Suppress("UnstableCollections")
@@ -25,7 +23,6 @@ fun TachiSegmentedButtons(
                 selected = index == selectedIndex,
                 onClick = { onSelect(index) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                modifier = Modifier.heightIn(min = TachiTokens.TouchTarget),
                 label = {
                     Text(
                         text = option,

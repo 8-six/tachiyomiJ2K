@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.library.components.LibraryDrawerStage
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterTip
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridModel
@@ -61,6 +62,8 @@ internal fun LibraryScreenBody(
                 onBrowseClick = callbacks.onBrowseClick,
                 onSortClick = callbacks.onSortClick,
                 searchField = searchField,
+                // Loading, the grid and the empty screen fade into each other.
+                modifier = Modifier.tachiFadeIn(Pair(state.isLoading && !state.hasEntries, state.hasEntries)),
             )
 
             LibraryPullIndicator(

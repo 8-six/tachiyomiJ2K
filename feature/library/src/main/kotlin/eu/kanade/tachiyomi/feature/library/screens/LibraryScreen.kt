@@ -30,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -221,16 +220,6 @@ fun LibraryContent(
     val density = LocalDensity.current
 
     val drawerHeightDp = with(density) { drawerHeight.toDp() }
-    val scope = rememberCoroutineScope()
-    val categoryJump: (Int) -> Unit =
-        sections?.let { found ->
-            libraryHopperJump(
-                sections = found,
-                scroller = scroller,
-                scope = scope,
-                onSelectSingle = hopperState.onSelectSingle,
-            )
-        } ?: {}
 
     // The display options are a bottom sheet like Sort by and Group by, so the drawer's last stage opens it instead.
     val openDrawer: (LibraryDrawerStage) -> Unit = { stage ->
@@ -270,8 +259,6 @@ fun LibraryContent(
                 searchField = searchField,
                 subtitle = sections?.takeIf { state.display.isCurrentCategoryShown }?.run { titles.getOrNull(current) },
                 searchFocusRequest = searchRequest,
-                categories = sections?.titles.orEmpty(),
-                onCategoryJump = categoryJump,
                 scrollBehavior = topBarScroll,
                 isLargeToolbar = isLargeToolbar,
                 onEvent = onEvent,
@@ -366,8 +353,6 @@ private fun LibraryScreenTopBar(
     onImportClick: () -> Unit,
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
     onFilterClick: () -> Unit,
-    categories: List<String>,
-    onCategoryJump: (Int) -> Unit,
     isFilterActive: Boolean,
     searchFocusRequest: Int,
 ) {
@@ -384,8 +369,6 @@ private fun LibraryScreenTopBar(
                 history = state.searchHistory,
                 onHistoryClear = { onEvent(LibraryEvent.SearchHistoryCleared) },
                 focusRequest = searchFocusRequest,
-                categories = categories,
-                onCategoryJump = onCategoryJump,
             ),
         scrollBehavior = scrollBehavior,
         isLargeToolbar = isLargeToolbar,

@@ -4,8 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -38,7 +38,7 @@ class TabsAndChipsTest {
             }
         }
 
-        composeRule.onNodeWithText("Manga").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Manga").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
         composeRule.onNodeWithText("Novel").performClick()
         composeRule.runOnIdle {
             assertEquals(1, selectedIndex)
@@ -64,7 +64,7 @@ class TabsAndChipsTest {
             assertEquals(0, selectedIndex)
         }
 
-        composeRule.onNodeWithText("Details").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Details").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
     }
 
     @Test
@@ -79,7 +79,7 @@ class TabsAndChipsTest {
 
         composeRule
             .onNodeWithText("Completed")
-            .assertHeightIsAtLeast(48.dp)
+            .assertTouchHeightIsEqualTo(48.dp)
             .assertWidthIsAtLeast(48.dp)
             .performClick()
         composeRule.runOnIdle {
@@ -99,7 +99,7 @@ class TabsAndChipsTest {
             }
         }
 
-        composeRule.onNodeWithText("English").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("English").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
         composeRule.onNodeWithText("English").performClick()
         composeRule.runOnIdle {
             assertEquals(false, isSelected)
@@ -120,7 +120,7 @@ class TabsAndChipsTest {
             }
         }
 
-        composeRule.onNodeWithText("Light").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Light").assertIsSelected().assertTouchHeightIsEqualTo(48.dp)
         composeRule.onNodeWithText("Dark").performClick()
         composeRule.runOnIdle {
             assertEquals(1, selectedIndex)

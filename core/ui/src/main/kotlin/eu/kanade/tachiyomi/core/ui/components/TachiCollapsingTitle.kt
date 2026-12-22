@@ -28,6 +28,9 @@ import kotlin.math.roundToInt
 
 const val TACHI_SMALL_TITLE_TAG = "tachi_small_title"
 
+/** The toolbar row above the big title, the same on every main tab so their titles line up. */
+private val TitleTopPadding = 56.dp
+
 private const val BIG_TITLE_ID = "big"
 private const val SMALL_TITLE_ID = "small"
 
@@ -38,8 +41,7 @@ private const val SMALL_FADE_START = 0.05f
 
 /**
  * The big J2K tab title that scrolls away with the content under it, as the library, recents and
- * browse tabs show it above their floating search card. [topPadding] is the space above it, J2K's
- * toolbar row on the library.
+ * browse tabs show it above their floating search card, under the space of J2K's toolbar row.
  *
  * With a [toolbarRowHeight], as on J2K's library, the top of that space is the toolbar row: while the
  * big title folds and fades, a small centered title fades in there and stays pinned, then the row
@@ -51,7 +53,6 @@ fun TachiCollapsingTitle(
     title: String,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
-    topPadding: Dp = 24.dp,
     toolbarRowHeight: Dp = 0.dp,
 ) {
     val state = scrollBehavior.state
@@ -78,7 +79,7 @@ fun TachiCollapsingTitle(
                 modifier =
                     Modifier
                         .layoutId(BIG_TITLE_ID)
-                        .padding(start = 16.dp, end = 12.dp, top = topPadding, bottom = 12.dp),
+                        .padding(start = 16.dp, end = 12.dp, top = TitleTopPadding, bottom = 12.dp),
             )
 
             if (isSmallTitleShown) {

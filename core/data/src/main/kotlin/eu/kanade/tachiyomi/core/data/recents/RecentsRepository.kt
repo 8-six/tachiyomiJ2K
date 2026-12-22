@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.data.recents
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import eu.kanade.tachiyomi.core.database.LibraryQueries
+import eu.kanade.tachiyomi.core.database.LibraryReleaseDates
 import eu.kanade.tachiyomi.core.database.NextUnreadChapters
 import eu.kanade.tachiyomi.core.database.RecentsAdded
 import eu.kanade.tachiyomi.core.database.RecentsHistory
@@ -17,8 +18,12 @@ import eu.kanade.tachiyomi.domain.chapter.ChapterListSettings
 import eu.kanade.tachiyomi.domain.chapter.ChapterListing
 import eu.kanade.tachiyomi.domain.chapter.ChapterTriState
 import eu.kanade.tachiyomi.domain.chapter.ScanlatorSettings
+import eu.kanade.tachiyomi.domain.release.ReleaseChapter
+import eu.kanade.tachiyomi.domain.release.ReleaseHistory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -64,6 +69,23 @@ class RecentsRepository(
             .mapToList(ioDispatcher)
             .map { rows -> rows.map(::added) }
     }
+
+    /**
+     * The chapter dates of every library work whose publishing status is in [statuses], from [since] on, in epoch
+     * milliseconds. A chapter without an upload date counts by the date it was fetched.
+     */
+    fun releaseHistoriesStream(
+        statuses: Set<Int>,
+        since: Long,
+    ): Flow<List<RecentsReleaseHistory>> =
+        queries
+            .libraryReleaseDates(statuses = statuses.map { status -> status.toLong() }, since = since)
+            .asFlow()
+            .mapToList(ioDispatcher)
+            // Reading progress rewrites chapter rows without touching their dates.
+            .distinctUntilChanged()
+            .map { rows -> rows.groupBy { row -> row.work_id }.values.map(::releaseHistory) }
+            .flowOn(ioDispatcher)
 
     /**
      * The chapter J2K offers next for each work: the first unread one in reading order under the work's own sort,
@@ -222,6 +244,35 @@ private fun offered(
     val next = ChapterListing.nextUnread(visible = visible, sort = settings.sort)
 
     return rows.firstOrNull { row -> row.chapter_path == next?.path }
+}
+
+private fun releaseHistory(rows: List<LibraryReleaseDates>): RecentsReleaseHistory {
+    val work = rows.first()
+
+    return RecentsReleaseHistory(
+        work =
+            RecentsWork(
+                id = work.work_id,
+                key = WorkKey(sourceId = work.source_id, path = work.work_path),
+                title = work.work_title,
+                kind = MediaKind.valueOf(work.kind),
+                coverUrl = work.thumbnail_url,
+                isFavorite = work.favorite,
+            ),
+        history =
+            ReleaseHistory(
+                status = work.status.toInt(),
+                dateAdded = work.date_added,
+                chapters =
+                    rows.map { row ->
+                        ReleaseChapter(
+                            number = row.chapter_number,
+                            dateUpload = row.date_upload,
+                            dateFetch = row.date_fetch,
+                        )
+                    },
+            ),
+    )
 }
 
 private fun domainChapter(row: NextUnreadChapters): Chapter =

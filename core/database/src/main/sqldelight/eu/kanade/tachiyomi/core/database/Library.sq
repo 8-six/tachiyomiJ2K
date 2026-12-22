@@ -682,6 +682,28 @@ WHERE work.favorite = 1 AND work.date_added > 0
 ORDER BY work.date_added DESC, work.id
 LIMIT :limit;
 
+libraryReleaseDates:
+SELECT
+    work.id AS work_id,
+    work.source_id AS source_id,
+    work.path AS work_path,
+    COALESCE(work_custom_info.title, work.title) AS work_title,
+    work.kind AS kind,
+    work.thumbnail_url AS thumbnail_url,
+    work.favorite AS favorite,
+    work.date_added AS date_added,
+    COALESCE(work_custom_info.status, work.status) AS status,
+    chapter.chapter_number AS chapter_number,
+    chapter.date_upload AS date_upload,
+    chapter.date_fetch AS date_fetch
+FROM work
+JOIN chapter ON chapter.work_id = work.id
+LEFT JOIN work_custom_info ON work_custom_info.work_id = work.id
+WHERE work.favorite = 1 AND chapter.blacklisted = 0
+    AND COALESCE(work_custom_info.status, work.status) IN :statuses
+    AND (chapter.date_upload >= :since OR (chapter.date_upload <= 0 AND chapter.date_fetch >= :since))
+ORDER BY work.id;
+
 nextUnreadChapters:
 SELECT
     chapter.work_id AS work_id,

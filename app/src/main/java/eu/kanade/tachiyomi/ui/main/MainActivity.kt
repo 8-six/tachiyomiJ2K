@@ -83,12 +83,16 @@ import com.google.common.primitives.Ints.max
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.Migrations
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.DatabaseSnapshots
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.data.preference.PreferenceValues.NOVELS_TAB_ALWAYS
+import eu.kanade.tachiyomi.data.preference.PreferenceValues.NOVELS_TAB_NEVER
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
 import eu.kanade.tachiyomi.data.preference.toggle
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
@@ -100,6 +104,7 @@ import eu.kanade.tachiyomi.data.updater.RELEASE_URL
 import eu.kanade.tachiyomi.databinding.MainActivityBinding
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.api.ExtensionApi
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
 import eu.kanade.tachiyomi.source.isIncognitoModeForSource
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.MaterialMenuSheet
@@ -111,6 +116,7 @@ import eu.kanade.tachiyomi.ui.base.controller.PageChangeHandler
 import eu.kanade.tachiyomi.ui.base.controller.SharedAxisChangeHandler
 import eu.kanade.tachiyomi.ui.base.controller.currentIncognitoSourceId
 import eu.kanade.tachiyomi.ui.library.LibraryController
+import eu.kanade.tachiyomi.ui.library.NovelLibraryController
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.more.AboutController
 import eu.kanade.tachiyomi.ui.more.OverflowDialog
@@ -573,6 +579,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 when (router.backstack.firstOrNull()?.controller) {
                     is RecentsController -> R.id.nav_recents
                     is BrowseController -> R.id.nav_browse
+                    is NovelLibraryController -> R.id.nav_novels
                     else -> R.id.nav_library
                 }
         }
@@ -635,6 +642,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
                 setRoot(
                     when (id) {
                         R.id.nav_library -> LibraryController()
+                        R.id.nav_novels -> NovelLibraryController()
                         R.id.nav_recents -> RecentsController()
                         else -> BrowseController()
                     },
@@ -927,6 +935,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         when (router.backstack.firstOrNull()?.controller) {
             is RecentsController -> R.id.nav_recents
             is BrowseController -> R.id.nav_browse
+            is NovelLibraryController -> R.id.nav_novels
             else -> R.id.nav_library
         }
 
@@ -1153,7 +1162,44 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         DownloadJob.callListeners()
         showDLQueueTutorial()
         reEnableBackPressedCallBack()
+        updateNovelsTab()
     }
+
+    // 8SIX -->
+
+    /**
+     * Shows the Novels tab when Settings → Appearance asks for it: always, never, or automatically when the library has a
+     * novel or a novel plugin is installed.
+     */
+    fun updateNovelsTab() {
+        if (!isBindingInitialized || this is SearchActivity) return
+        lifecycleScope.launch {
+            val show =
+                when (preferences.novelsTab().get()) {
+                    NOVELS_TAB_ALWAYS -> true
+                    NOVELS_TAB_NEVER -> false
+                    else -> withContext(Dispatchers.IO) { hasNovels() }
+                }
+            listOfNotNull(binding.bottomNav, binding.sideNav).forEach { it.menu.findItem(R.id.nav_novels)?.isVisible = show }
+            if (!show && currentTabId() == R.id.nav_novels && router.backstackSize == 1) nav.selectedItemId = R.id.nav_library
+        }
+    }
+
+    private fun hasNovels(): Boolean {
+        if (Injekt
+                .get<NovelPluginManager>()
+                .installedFlow.value
+                .isNotEmpty()
+        ) {
+            return true
+        }
+        return Injekt
+            .get<DatabaseHelper>()
+            .openHelper.readableDatabase
+            .query("SELECT 1 FROM mangas WHERE favorite = 1 AND content_type = ${ContentType.NOVEL} LIMIT 1")
+            .use { it.moveToFirst() }
+    }
+    // 8SIX <--
 
     private fun showDLQueueTutorial() {
         if (router.backstackSize != 1 || this is SearchActivity || preferences.shownDownloadQueueTutorial().get()) return
@@ -1476,6 +1522,7 @@ open class MainActivity : BaseActivity<MainActivityBinding>() {
         if (this is SearchActivity || !isBindingInitialized) return
         val tabId = currentTabId()
         if (tabId != R.id.nav_browse &&
+            tabId != R.id.nav_novels &&
             preferences.startingTab().get() >= 0
         ) {
             preferences.startingTab().set(

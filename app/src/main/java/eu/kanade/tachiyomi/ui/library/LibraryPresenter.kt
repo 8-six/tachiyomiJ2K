@@ -7,9 +7,11 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Chapter.Companion.copy
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.LibraryManga
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaCategory
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.library.CustomMangaManager
 import eu.kanade.tachiyomi.data.preference.DelayedLibrarySuggestionsJob
@@ -82,6 +84,8 @@ data class BulkSharedTag(
  * Presenter of [LibraryController].
  */
 class LibraryPresenter(
+    // 8SIX: the Library tab shows manga, the Novels tab novels; each with its own categories
+    val contentType: Int = ContentType.MANGA,
     val db: DatabaseHelper = Injekt.get(),
     private val preferences: PreferencesHelper = Injekt.get(),
     private val trackManager: TrackManager = Injekt.get(),
@@ -99,9 +103,17 @@ class LibraryPresenter(
     private val viewContext
         get() = view?.view?.context
 
+    // 8SIX: the Library and Novels tabs remember their own last category
+    private val lastUsedCategoryPref
+        get() = if (contentType == ContentType.NOVEL) preferences.novelLastUsedCategory() else preferences.lastUsedCategory()
+
     private val loggedServices by lazy { trackManager.services.filter { it.isLogged } }
 
-    var groupType = preferences.groupLibraryBy().get()
+    // 8SIX: each tab keeps its own grouping
+    val groupLibraryByPref
+        get() = if (contentType == ContentType.NOVEL) preferences.novelGroupLibraryBy() else preferences.groupLibraryBy()
+
+    var groupType = groupLibraryByPref.get()
 
     val isLoggedIntoTracking
         get() = loggedServices.isNotEmpty()
@@ -191,21 +203,18 @@ class LibraryPresenter(
         val isSubController = controllerIsSubClass
         super.onDestroy()
         if (!isSubController) {
-            lastLibraryItems = libraryItems
-            lastCategories = categories
-            lastAllLibraryItems = allLibraryItems
+            lastLibraryItems[contentType] = libraryItems
+            lastCategories[contentType] = categories
+            lastAllLibraryItems[contentType] = allLibraryItems
         }
     }
 
     override fun onCreate() {
         super.onCreate()
         if (!controllerIsSubClass) {
-            lastLibraryItems?.let { libraryItems = it }
-            lastCategories?.let { categories = it }
-            lastAllLibraryItems?.let { allLibraryItems = it }
-            lastCategories = null
-            lastLibraryItems = null
-            lastAllLibraryItems = null
+            lastLibraryItems.remove(contentType)?.let { libraryItems = it }
+            lastCategories.remove(contentType)?.let { categories = it }
+            lastAllLibraryItems.remove(contentType)?.let { allLibraryItems = it }
         }
         getLibrary()
         downloadBadgeJob =
@@ -266,13 +275,17 @@ class LibraryPresenter(
                 if (categories.isEmpty()) {
                     val loaded =
                         withContext(Dispatchers.IO) {
-                            val dbCategories = db.getCategories().executeAsBlocking()
+                            val dbCategories = db.getCategories().executeAsBlocking().ofType(contentType)
                             if ((dbCategories + Category.createDefault(context)).distinctBy { it.order }.size !=
                                 dbCategories.size + 1
                             ) {
                                 reorderCategories(dbCategories)
                             }
-                            lastCategories ?: db.getCategories().executeAsBlocking().toMutableList()
+                            lastCategories[contentType] ?: db
+                                .getCategories()
+                                .executeAsBlocking()
+                                .ofType(contentType)
+                                .toMutableList()
                         }
                     withContext(Dispatchers.Main) { if (categories.isEmpty()) categories = loaded }
                 }
@@ -311,7 +324,7 @@ class LibraryPresenter(
     }
 
     fun switchSection(order: Int) {
-        preferences.lastUsedCategory().set(order)
+        lastUsedCategoryPref.set(order)
         val category = categories.find { it.order == order }?.id ?: return
         currentCategory = category
         view?.onNextLibraryUpdate(sectionedLibraryItems[currentCategory] ?: blankItem())
@@ -333,7 +346,7 @@ class LibraryPresenter(
         if (!show && currentCategory == -1) {
             currentCategory = categories
                 .find {
-                    it.order == preferences.lastUsedCategory().get()
+                    it.order == lastUsedCategoryPref.get()
                 }?.id ?: 0
         }
         view?.onNextLibraryUpdate(
@@ -367,7 +380,7 @@ class LibraryPresenter(
         if (!showAll && currentCategory == -1) {
             currentCategory = categories
                 .find {
-                    it.order == preferences.lastUsedCategory().get()
+                    it.order == lastUsedCategoryPref.get()
                 }?.id ?: 0
         }
         withUIContext {
@@ -885,8 +898,17 @@ class LibraryPresenter(
 
     private fun getLibraryFromDB(): Pair<List<LibraryItem>, List<LibraryItem>> {
         removeArticles = preferences.removeArticles().get()
-        val categories = db.getCategories().executeAsBlocking().toMutableList()
-        var libraryManga = db.getLibraryMangas(preferences.includeSubcategoryManga().get()).executeAsBlocking()
+        val categories =
+            db
+                .getCategories()
+                .executeAsBlocking()
+                .ofType(contentType)
+                .toMutableList()
+        var libraryManga =
+            db
+                .getLibraryMangas(preferences.includeSubcategoryManga().get())
+                .executeAsBlocking()
+                .filter { it.contentType == contentType }
         // KMK -->
         if (preferences.smartScanlatorMerge().get() || libraryManga.any { it.smart_merge_mode == 1 }) applySmartMergeCounts(libraryManga)
         // KMK <--
@@ -1845,9 +1867,10 @@ class LibraryPresenter(
     }
 
     companion object {
-        private var lastLibraryItems: List<LibraryItem>? = null
-        private var lastCategories: List<Category>? = null
-        private var lastAllLibraryItems: List<LibraryItem>? = null
+        // 8SIX: one saved list per content type (Library and Novels tabs)
+        private val lastLibraryItems = java.util.concurrent.ConcurrentHashMap<Int, List<LibraryItem>>()
+        private val lastCategories = java.util.concurrent.ConcurrentHashMap<Int, List<Category>>()
+        private val lastAllLibraryItems = java.util.concurrent.ConcurrentHashMap<Int, List<LibraryItem>>()
 
         @Suppress("ktlint:standard:property-naming")
         private const val sourceSplitter = "◘•◘"
@@ -1877,9 +1900,9 @@ class LibraryPresenter(
         private const val randomGroupOfTagsNegate = 2
 
         fun onLowMemory() {
-            lastLibraryItems = null
-            lastCategories = null
-            lastAllLibraryItems = null
+            lastLibraryItems.clear()
+            lastCategories.clear()
+            lastAllLibraryItems.clear()
         }
 
         suspend fun setSearchSuggestion(

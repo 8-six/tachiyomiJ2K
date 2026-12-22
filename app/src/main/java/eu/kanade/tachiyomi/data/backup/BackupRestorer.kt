@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringSetPreferenceValue
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaCategory
@@ -30,6 +31,7 @@ import eu.kanade.tachiyomi.data.preference.PreferenceKeys
 import eu.kanade.tachiyomi.data.preference.PreferenceStore
 import eu.kanade.tachiyomi.extension.ExtensionUpdateJob
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlightRepository
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.online.all.MERGED_SOURCE_ID
 import eu.kanade.tachiyomi.source.sourcePreferences
@@ -41,6 +43,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.serialization.protobuf.ProtoBuf
 import okio.source
+import timber.log.Timber
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
@@ -155,7 +158,8 @@ class BackupRestorer(
                 for (dbCategory in dbCategories) {
                     // If the category is already in the db, assign the id to the file's category
                     // and do nothing
-                    if (category.name == dbCategory.name) {
+                    // 8SIX: manga and novel categories may share a name
+                    if (category.name == dbCategory.name && category.contentType == dbCategory.contentType) {
                         category.id = dbCategory.id
                         found = true
                         break
@@ -173,8 +177,12 @@ class BackupRestorer(
             // KMK -->
             val allCategories = db.getCategories().executeAsBlocking()
             backupCategories.forEach { backup ->
-                val parent = backup.parentName?.let { name -> allCategories.firstOrNull { it.name == name } }
-                val child = allCategories.firstOrNull { it.name == backup.name } ?: return@forEach
+                val parent =
+                    backup.parentName?.let { name ->
+                        allCategories.firstOrNull { it.name == name && it.contentType == backup.contentType }
+                    }
+                val child =
+                    allCategories.firstOrNull { it.name == backup.name && it.contentType == backup.contentType } ?: return@forEach
                 val parentId = parent?.id ?: 0
                 if (parent != null && child.parentId != parentId) {
                     child.parentId = parentId
@@ -223,6 +231,11 @@ class BackupRestorer(
                 manga.scanlator_priority = dbManga.scanlator_priority
                 manga.smart_merge_mode = dbManga.smart_merge_mode
                 manga.preferred_tracker = dbManga.preferred_tracker
+                // 8SIX: a backup without a type (older app, other apps) keeps the type the entry already has here
+                if (dbManga.contentTypeLocked || (!manga.contentTypeLocked && manga.contentType == ContentType.MANGA)) {
+                    manga.contentType = dbManga.contentType
+                    manga.contentTypeLocked = dbManga.contentTypeLocked
+                }
                 manga.copyFrom(dbManga)
                 db.insertManga(manga).executeAsBlocking()
                 // Fetch rest of manga information
@@ -237,6 +250,12 @@ class BackupRestorer(
                     customManga,
                 )
             }
+            // 8SIX -->
+            if (backupManga.highlights.isNotEmpty()) {
+                runCatching { NovelHighlightRepository.get().restore(manga.id!!, backupManga.highlights) }
+                    .onFailure { Timber.w(it, "Could not restore highlights for %s", manga.title) }
+            }
+            // 8SIX <--
             if (manga.source == MERGED_SOURCE_ID) restoreMergedMembers(manga, backupManga.mergedMembers)
             // KMK -->
             if (backupManga.scanlatorPriority.isNotEmpty() || backupManga.smartMergeMode != 0 || backupManga.preferredTracker != 0) {
@@ -405,7 +424,7 @@ class BackupRestorer(
                 }?.let { backupCategory ->
                     dbCategories
                         .firstOrNull { dbCategory ->
-                            dbCategory.name == backupCategory.name
+                            dbCategory.name == backupCategory.name && dbCategory.contentType == backupCategory.contentType
                         }?.let { dbCategory ->
                             mangaCategoriesToUpdate += MangaCategory.create(manga, dbCategory)
                         }

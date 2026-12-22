@@ -2,12 +2,15 @@ package eu.kanade.tachiyomi.ui.source.browse.repos
 
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.extension.api.ExtensionApi
+import eu.kanade.tachiyomi.extension.model.RepoMetadata
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import kotlin.coroutines.cancellation.CancellationException
@@ -33,6 +36,24 @@ class RepoPresenter(
                 .sorted()
                 .toSet()
         set(value) = preferences.extensionRepos().set(value)
+
+    // 8SIX: LNReader plugin repositories live in the same list; the index format tells them apart
+    private val novelPlugins: NovelPluginManager = Injekt.get()
+
+    private var novelRepos: Set<String>
+        get() = preferences.novelPluginRepos().get()
+        set(value) = preferences.novelPluginRepos().set(value)
+
+    private val allRepos: List<String> get() = (repos + novelRepos).sortedBy { it.lowercase() }
+
+    fun isNovelRepo(repo: String) = repo in novelRepos
+
+    /** Validates [url] as an LNReader plugin index and saves a display name for it. Throws when it is not one. */
+    private suspend fun validateNovelRepo(url: String) {
+        novelPlugins.fetchIndex(url)
+        val name = githubRepoRegex.find(url)?.destructured?.let { (_, repoName) -> repoName } ?: url.toHttpUrlOrNull()?.host ?: url
+        preferences.extensionRepoMetadata().set(preferences.extensionRepoMetadata().get() + (url to RepoMetadata(name, getRepoUrl(url))))
+    }
 
     /**
      * Called when the presenter is created.
@@ -61,6 +82,10 @@ class RepoPresenter(
      */
     private suspend fun refreshRepoMetadata(reposToRefresh: Set<String>) {
         for (repo in reposToRefresh) {
+            if (repo in novelRepos) {
+                runCatching { validateNovelRepo(repo) }
+                continue
+            }
             try {
                 val resolvedUrl = ExtensionApi().validateRepo(repo)
                 if (resolvedUrl != repo) {
@@ -78,8 +103,8 @@ class RepoPresenter(
     fun getReposWithCreate(): List<RepoItem> {
         val metadataByUrl = preferences.extensionRepoMetadata().get()
         val disabled = preferences.disabledExtensionRepos().get()
-        return (listOf(CREATE_REPO_ITEM) + repos).map { repo ->
-            RepoItem(repo, if (repo == CREATE_REPO_ITEM) null else metadataByUrl[repo], repo !in disabled)
+        return (listOf(CREATE_REPO_ITEM) + allRepos).map { repo ->
+            RepoItem(repo, if (repo == CREATE_REPO_ITEM) null else metadataByUrl[repo], repo !in disabled, isNovel = repo in novelRepos)
         }
     }
 
@@ -144,12 +169,28 @@ class RepoPresenter(
 
         scope.launch(Dispatchers.IO) {
             try {
-                val resolvedUrl = ExtensionApi().validateRepo(newName)
+                // An extension store, or else an LNReader plugin repository
+                val resolvedUrl =
+                    try {
+                        ExtensionApi().validateRepo(newName)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        validateNovelRepo(newName)
+                        null
+                    }
                 oldRepo?.let {
                     repos -= it
+                    novelRepos -= it
                     val disabled = preferences.disabledExtensionRepos().get()
                     preferences.disabledExtensionRepos().set(disabled - it)
                     preferences.extensionRepoMetadata().set(preferences.extensionRepoMetadata().get() - it)
+                }
+                if (resolvedUrl == null) {
+                    novelRepos += newName
+                    runCatching { novelPlugins.findAvailable() }
+                    withContext(Dispatchers.Main) { onResult(true) }
+                    return@launch
                 }
                 repos += resolvedUrl
                 // validateRepo() above already fetched and saved metadata for resolvedUrl, but
@@ -178,6 +219,7 @@ class RepoPresenter(
     fun deleteRepo(repo: String?) {
         val safeRepo = repo ?: return
         repos -= safeRepo
+        novelRepos -= safeRepo
         preferences.disabledExtensionRepos().set(preferences.disabledExtensionRepos().get() - safeRepo)
         preferences.extensionRepoMetadata().set(preferences.extensionRepoMetadata().get() - safeRepo)
         controller.updateRepos()
@@ -186,7 +228,7 @@ class RepoPresenter(
     /**
      * Returns true if a repo with the given name already exists.
      */
-    private fun repoExists(name: String): Boolean = repos.any { it.equals(name, true) }
+    private fun repoExists(name: String): Boolean = allRepos.any { it.equals(name, true) }
 
     companion object {
         private val repoRegex = """^https://\S+$""".toRegex()

@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.backup.models
 
 import eu.kanade.tachiyomi.data.database.memoAdapter
 import eu.kanade.tachiyomi.data.database.models.ChapterImpl
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaImpl
 import eu.kanade.tachiyomi.data.database.models.TrackImpl
@@ -56,6 +57,10 @@ data class BackupManga(
     @ProtoNumber(811) var scanlatorPriority: List<String> = emptyList(),
     @ProtoNumber(812) var smartMergeMode: Int = 0,
     @ProtoNumber(813) var preferredTracker: Int = 0,
+    // 8SIX: novel support. Older backups and other apps leave them out: the entry is manga
+    @ProtoNumber(900) var contentType: Int = 0,
+    @ProtoNumber(901) var contentTypeLocked: Boolean = false,
+    @ProtoNumber(902) var highlights: List<BackupHighlight> = emptyList(),
     @ProtoNumber(810) var mergedMembers: List<BackupMergedMember> = emptyList(),
 ) {
     fun getMangaImpl(): MangaImpl =
@@ -79,6 +84,10 @@ data class BackupManga(
             chapter_flags = this@BackupManga.chapterFlags
             update_strategy = this@BackupManga.updateStrategy
             memo = memoAdapter.decode(this@BackupManga.memo)
+            // 8SIX -->
+            contentType = ContentType.sanitize(this@BackupManga.contentType)
+            contentTypeLocked = this@BackupManga.contentTypeLocked
+            // 8SIX <--
         }
 
     fun getChaptersImpl(): List<ChapterImpl> =
@@ -137,6 +146,8 @@ data class BackupManga(
                 scanlatorPriority = ChapterUtil.getScanlators(manga.scanlator_priority),
                 smartMergeMode = manga.smart_merge_mode,
                 preferredTracker = manga.preferred_tracker,
+                contentType = manga.contentType,
+                contentTypeLocked = manga.contentTypeLocked,
                 memo = memoAdapter.encode(manga.memo),
             ).also { backupManga ->
                 customMangaManager?.getManga(manga)?.let {

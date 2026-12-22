@@ -874,6 +874,10 @@ class BrowseController :
      */
     fun setLastUsedSource(item: SourceItem?) {
         adapter?.removeAllScrollableHeaders()
+        // 8SIX: All | Manga | Novel
+        if (presenter.showTypeFilter) {
+            adapter?.addScrollableHeader(ContentTypeFilterItem(presenter::contentType, presenter::setContentType))
+        }
         if (item != null) {
             adapter?.addScrollableHeader(item)
             adapter?.addScrollableHeader(LangItem(SourcePresenter.LAST_USED_KEY))

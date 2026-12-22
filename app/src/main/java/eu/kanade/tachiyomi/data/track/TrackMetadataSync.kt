@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.library.CustomMangaManager
 import eu.kanade.tachiyomi.data.track.metadata.CoverChooser
 import eu.kanade.tachiyomi.data.track.metadata.ImageDimensions
@@ -126,7 +127,10 @@ class TrackMetadataSync {
         if (manga.isLocal()) return emptyList()
         val services =
             trackManager.services.filter { service ->
-                service.supportsAnonymousMetadata && tracked.none { it.second.id == service.id } && wanted(service)
+                service.supportsAnonymousMetadata &&
+                    (!manga.isNovel || service.supportsNovels) &&
+                    tracked.none { it.second.id == service.id } &&
+                    wanted(service)
             }
         if (services.isEmpty()) return emptyList()
         val titles = listOf(manga.title, manga.originalTitle).map(::normalizeTitle).filter { it.isNotEmpty() }.toSet()
@@ -140,7 +144,7 @@ class TrackMetadataSync {
                             anonymousMatches.getOrPut(key) {
                                 try {
                                     service
-                                        .search(manga.originalTitle)
+                                        .search(manga.originalTitle, manga.isNovel)
                                         .firstOrNull { normalizeTitle(it.title) in titles }
                                         ?.also { it.sync_id = service.id }
                                         .let(::Match)

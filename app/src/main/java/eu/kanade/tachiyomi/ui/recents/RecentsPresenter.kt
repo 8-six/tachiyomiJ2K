@@ -8,11 +8,14 @@ import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.HistoryImpl
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.MangaChapterHistory
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.download.model.DownloadQueue
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
+import eu.kanade.tachiyomi.data.preference.PreferenceValues.RECENTS_TYPE_MANGA
+import eu.kanade.tachiyomi.data.preference.PreferenceValues.RECENTS_TYPE_NOVEL
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
@@ -108,6 +111,7 @@ class RecentsPresenter(
             preferences.groupChaptersHistory(),
             preferences.showReadInAllRecents(),
             preferences.sortFetchedTime(),
+            preferences.recentsContentType(),
         ).forEach {
             it
                 .asFlow()
@@ -305,6 +309,13 @@ class RecentsPresenter(
             cReading
                 .distinctBy {
                     if (query.isEmpty() && viewType.isAll) it.manga.id else it.chapter.id
+                }.filter { mch ->
+                    // 8SIX: Recents type filter
+                    when (preferences.recentsContentType().get()) {
+                        RECENTS_TYPE_MANGA -> !mch.manga.isNovel
+                        RECENTS_TYPE_NOVEL -> mch.manga.isNovel
+                        else -> true
+                    }
                 }.filter { mch ->
                     if (updatePageCount && !isOnFirstPage && query.isEmpty()) {
                         if (viewType.isAll) {

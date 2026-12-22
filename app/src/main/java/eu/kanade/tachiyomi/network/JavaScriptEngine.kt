@@ -21,6 +21,7 @@ class JavaScriptEngine(
     @Suppress("UNUSED", "UNCHECKED_CAST")
     suspend fun <T> evaluate(script: String): T =
         withIOContext {
+            // 8SIX: QuickJs is now the compatibility layer over quickjs-kt (app/cash/quickjs/QuickJs.kt)
             QuickJs.create().use {
                 it.evaluate(script) as T
             }

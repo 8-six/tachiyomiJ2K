@@ -40,6 +40,14 @@ jobs:
           mkdir -p ~/.gradle
           cp .github/runner-files/ci-gradle.properties ~/.gradle/gradle.properties
 
+      - name: Check the novel runtime bundle
+        # app/src/main/assets/novel/runtime.js must be the build of scripts/novel-runtime at its locked versions
+        run: |
+          cd scripts/novel-runtime
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- ../../app/src/main/assets/novel/runtime.js
+
       - name: Build app
         run: ./gradlew assembleStandardRelease
 

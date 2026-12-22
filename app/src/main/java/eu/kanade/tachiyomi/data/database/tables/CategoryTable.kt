@@ -27,6 +27,9 @@ object CategoryTable {
     const val COL_DATE_ADDED = "date_added"
 
     const val COL_DATE_MODIFIED = "date_modified"
+
+    /** [eu.kanade.tachiyomi.data.database.models.ContentType]: the library tab (manga or novels) showing it. */
+    const val COL_CONTENT_TYPE = "content_type"
     // 8SIX <--
 
     val createTableQuery: String
@@ -42,7 +45,8 @@ object CategoryTable {
             $COL_UPDATE_INTERVAL INTEGER NOT NULL DEFAULT 0,
             $COL_UPDATE_LAST_RUN INTEGER NOT NULL DEFAULT 0,
             $COL_DATE_ADDED INTEGER NOT NULL DEFAULT 0,
-            $COL_DATE_MODIFIED INTEGER NOT NULL DEFAULT 0
+            $COL_DATE_MODIFIED INTEGER NOT NULL DEFAULT 0,
+            $COL_CONTENT_TYPE INTEGER NOT NULL DEFAULT 0
             )"""
 
     // KMK -->
@@ -67,6 +71,9 @@ object CategoryTable {
 
     val addDateModified: String
         get() = "ALTER TABLE $TABLE ADD COLUMN $COL_DATE_MODIFIED INTEGER NOT NULL DEFAULT 0"
+
+    val addContentType: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_CONTENT_TYPE INTEGER NOT NULL DEFAULT 0"
     // 8SIX <--
 
     val addMangaOrder: String

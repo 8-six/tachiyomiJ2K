@@ -11,6 +11,8 @@ import com.pushtorefresh.storio.sqlite.queries.InsertQuery
 import com.pushtorefresh.storio.sqlite.queries.UpdateQuery
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.CategoryImpl
+import eu.kanade.tachiyomi.data.database.models.ContentType
+import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_CONTENT_TYPE
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_DATE_ADDED
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_DATE_MODIFIED
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable.COL_FLAGS
@@ -47,8 +49,9 @@ class CategoryPutResolver : DefaultPutResolver<Category>() {
             .build()
 
     override fun mapToContentValues(obj: Category) =
-        ContentValues(10).apply {
+        ContentValues(11).apply {
             // 8SIX -->
+            put(COL_CONTENT_TYPE, obj.contentType)
             put(COL_DATE_ADDED, obj.dateAdded)
             put(COL_DATE_MODIFIED, obj.dateModified)
             // 8SIX <--
@@ -84,6 +87,7 @@ class CategoryGetResolver : DefaultGetResolver<Category>() {
             // 8SIX -->
             cursor.getColumnIndex(COL_DATE_ADDED).takeIf { it >= 0 }?.let { dateAdded = cursor.getLong(it) }
             cursor.getColumnIndex(COL_DATE_MODIFIED).takeIf { it >= 0 }?.let { dateModified = cursor.getLong(it) }
+            cursor.getColumnIndex(COL_CONTENT_TYPE).takeIf { it >= 0 }?.let { contentType = ContentType.sanitize(cursor.getInt(it)) }
             // 8SIX <--
             cursor.getColumnIndex("parent_name").takeIf { it >= 0 }?.let { parentName = cursor.getString(it) }
             // KMK <--

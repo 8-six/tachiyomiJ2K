@@ -32,6 +32,11 @@ class SourcePresenter(
     private val preferences: PreferencesHelper = Injekt.get(),
 ) {
     private var scope = CoroutineScope(Job() + Dispatchers.Default)
+
+    // 8SIX: whether Browse shows the All | Manga | Novel row
+    var showTypeFilter = false
+        private set
+
     var sources = getEnabledSources()
 
     var sourceItems = emptyList<SourceItem>()
@@ -112,15 +117,26 @@ class SourcePresenter(
     }
 
     private fun getLastUsedSource(value: Long): SourceItem? =
-        (sourceManager.get(value) as? CatalogueSource)?.let { source ->
-            val pinnedCatalogues = preferences.pinnedCatalogues().get()
-            val isPinned = source.id.toString() in pinnedCatalogues
-            if (isPinned) {
-                null
-            } else {
-                SourceItem(source, LangItem(LAST_USED_KEY), isPinned)
+        (sourceManager.get(value) as? CatalogueSource)
+            ?.takeIf { source ->
+                // 8SIX: All | Manga | Novel applies to the last used source too
+                !showTypeFilter || SourceContentTypeFilter.matches(source, preferences.sourceContentType().get())
+            }?.let { source ->
+                val pinnedCatalogues = preferences.pinnedCatalogues().get()
+                val isPinned = source.id.toString() in pinnedCatalogues
+                if (isPinned) {
+                    null
+                } else {
+                    SourceItem(source, LangItem(LAST_USED_KEY), isPinned)
+                }
             }
-        }
+
+    fun setContentType(type: Int) {
+        preferences.sourceContentType().set(type)
+        updateSources()
+    }
+
+    fun contentType() = preferences.sourceContentType().get()
 
     fun updateSources() {
         sources = getEnabledSources()
@@ -150,12 +166,18 @@ class SourcePresenter(
             }
         // KMK <--
 
-        return sourceManager
-            .getCatalogueSources()
-            .filter { it.lang in languages || it.id == LocalSource.ID }
-            .filterNot { it.id.toString() in hiddenCatalogues }
-            .filter { categoryIds == null || it.id in categoryIds }
-            .sortedBy { "(${it.lang}) ${it.name}" }
+        val enabled =
+            sourceManager
+                .getCatalogueSources()
+                .filter { it.lang in languages || it.id == LocalSource.ID }
+                .filterNot { it.id.toString() in hiddenCatalogues }
+                .filter { categoryIds == null || it.id in categoryIds }
+                .sortedBy { "(${it.lang}) ${it.name}" }
+        // 8SIX: All | Manga | Novel
+        showTypeFilter = SourceContentTypeFilter.isUseful(enabled)
+        if (!showTypeFilter) return enabled
+        val type = preferences.sourceContentType().get()
+        return enabled.filter { SourceContentTypeFilter.matches(it, type) }
     }
 
     companion object {

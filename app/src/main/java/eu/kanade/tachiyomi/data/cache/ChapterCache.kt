@@ -51,6 +51,9 @@ class ChapterCache(
 
         /** The maximum number of bytes this cache should use to store.  */
         const val PARAMETER_CACHE_SIZE = 50L * 1024 * 1024
+
+        // 8SIX: novel chapter texts share the cache with page lists and images
+        private const val NOVEL_KEY_PREFIX = "novel:"
     }
 
     /** Google Json class used for parsing JSON files.  */
@@ -177,6 +180,53 @@ class ChapterCache(
             editor?.abortUnlessCommitted()
         }
     }
+
+    // 8SIX -->
+
+    /** The HTML of a novel chapter read before, or null. */
+    fun getNovelText(chapter: Chapter): String? =
+        try {
+            diskCache.get(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter)))?.use { it.getString(0) }
+        } catch (e: IOException) {
+            null
+        }
+
+    /** Removes only the invalid response the caller read, in case another reader has already refreshed it. */
+    fun removeNovelText(
+        chapter: Chapter,
+        invalid: String,
+    ) {
+        synchronized(diskCache) {
+            if (getNovelText(chapter) != invalid) return
+            try {
+                diskCache.remove(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter)))
+            } catch (e: IOException) {
+                // A damaged cache entry can be replaced by the next successful load.
+            }
+        }
+    }
+
+    /** Keeps validated HTML, so reading it again needs no network. */
+    fun putNovelText(
+        chapter: Chapter,
+        html: String,
+    ) = synchronized(diskCache) {
+        var editor: DiskLruCache.Editor? = null
+        try {
+            editor = diskCache.edit(DiskUtil.hashKeyForDisk(NOVEL_KEY_PREFIX + getKey(chapter))) ?: return
+            editor.newOutputStream(0).sink().buffer().use {
+                it.write(html.toByteArray())
+                it.flush()
+            }
+            diskCache.flush()
+            editor.commit()
+        } catch (e: Exception) {
+            // Ignore: the chapter is fetched again next time
+        } finally {
+            editor?.abortUnlessCommitted()
+        }
+    }
+    // 8SIX <--
 
     /**
      * Returns true if image is in cache.

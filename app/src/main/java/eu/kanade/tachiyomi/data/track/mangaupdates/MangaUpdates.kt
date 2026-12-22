@@ -150,6 +150,15 @@ class MangaUpdates(
                 it.toTrackSearch(id)
             }
 
+    // 8SIX -->
+    override val supportsNovels = true
+
+    override suspend fun search(
+        query: String,
+        novel: Boolean,
+    ): List<TrackSearch> = api.search(query, novel).map { it.toTrackSearch(id) }
+    // 8SIX <--
+
     override suspend fun refresh(track: Track): Track {
         val (series, rating) = api.getSeriesListItem(track)
         series.copyTo(track)

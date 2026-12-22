@@ -82,6 +82,20 @@
                         tools:ignore="ContentDescription"
                         tools:src="@mipmap/ic_launcher" />
 
+                    <!-- 8SIX: marks a novel in the mixed Recents list -->
+                    <ImageView
+                        android:id="@+id/novel_badge"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="2dp"
+                        android:background="@drawable/novel_badge_background"
+                        android:importantForAccessibility="no"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_novels_filled_24dp"
+                        android:visibility="gone"
+                        app:tint="?attr/colorOnSecondaryContainer" />
+
                 </com.google.android.material.card.MaterialCardView>
             </FrameLayout>
 

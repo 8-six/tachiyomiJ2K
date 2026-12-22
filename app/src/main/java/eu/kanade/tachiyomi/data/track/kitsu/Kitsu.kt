@@ -139,6 +139,15 @@ class Kitsu(
 
     override suspend fun search(query: String): List<TrackSearch> = api.search(query)
 
+    // 8SIX -->
+    override val supportsNovels = true
+
+    override suspend fun search(
+        query: String,
+        novel: Boolean,
+    ): List<TrackSearch> = api.search(query, novel)
+    // 8SIX <--
+
     override suspend fun refresh(track: Track): Track {
         val remoteTrack = api.getLibManga(track)
         track.copyPersonalFrom(remoteTrack)

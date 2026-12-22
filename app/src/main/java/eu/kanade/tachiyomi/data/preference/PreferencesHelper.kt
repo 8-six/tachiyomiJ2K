@@ -397,6 +397,79 @@ class PreferencesHelper(
 
     fun extensionRepos() = flowPrefs.getStringSet("extension_repos", emptySet())
 
+    // 8SIX: LNReader plugin repositories (index URLs), added in the same screen as extension repositories
+    fun novelPluginRepos() = flowPrefs.getStringSet("novel_plugin_repos", emptySet())
+
+    // 8SIX: sources shown in Browse and global search by content type (-1 all, 0 manga, 1 novel)
+    fun sourceContentType() = flowPrefs.getInt("source_content_type", -1)
+
+    // 8SIX: Novels tab in the navigation (PreferenceValues.NOVELS_TAB_*)
+    fun novelsTab() = flowPrefs.getInt("novels_tab", 0)
+
+    // 8SIX: Recents shows all entries, only manga or only novels (PreferenceValues.RECENTS_TYPE_*)
+    fun recentsContentType() = flowPrefs.getInt("recents_content_type", 0)
+
+    fun novelGroupLibraryBy() = flowPrefs.getInt("novel_group_library_by", 0)
+
+    fun novelLastUsedCategory() = flowPrefs.getInt("novel_last_used_category", 0)
+
+    fun novelLastUsedCategoryAtTop() = flowPrefs.getBoolean("novel_last_used_category_at_top", true)
+
+    // 8SIX: novel reader (0 continuous scroll, 1 one chapter at a time, 2 paged)
+    fun novelReadingMode() = flowPrefs.getInt("novel_reading_mode", 0)
+
+    fun novelSeriesReadingMode(seriesKey: String) = flowPrefs.getInt("novel_reading_mode_$seriesKey", -1)
+
+    fun novelAlignment() = flowPrefs.getInt("novel_alignment", if (novelJustify().get()) 3 else 0)
+
+    fun novelFont() = flowPrefs.getString("novel_font", "default")
+
+    /** Text size in sp. */
+    fun novelTextSize() = flowPrefs.getInt("novel_text_size_sp", 18)
+
+    /** Line height in tenths of the text size. */
+    fun novelLineHeight() = flowPrefs.getInt("novel_line_height_tenths", 15)
+
+    /** Letter spacing in hundredths of an em. */
+    fun novelLetterSpacing() = flowPrefs.getInt("novel_letter_spacing", 0)
+
+    /** Space after a paragraph, in tenths of the text size. */
+    fun novelParagraphSpacing() = flowPrefs.getInt("novel_paragraph_spacing_tenths", 8)
+
+    /** First-line indent, in tenths of the text size. */
+    fun novelParagraphIndent() = flowPrefs.getInt("novel_paragraph_indent_tenths", 0)
+
+    fun novelHorizontalMargin() = flowPrefs.getInt("novel_margin_horizontal", 20)
+
+    fun novelVerticalMargin() = flowPrefs.getInt("novel_margin_vertical", 16)
+
+    fun novelJustify() = flowPrefs.getBoolean("novel_justify", false)
+
+    fun novelHyphenation() = flowPrefs.getBoolean("novel_hyphenation", true)
+
+    fun novelTheme() = flowPrefs.getInt("novel_theme", 0)
+
+    fun novelCustomBackground() = flowPrefs.getInt("novel_custom_background", 0xFFF4ECD8.toInt())
+
+    fun novelSavedThemes() = flowPrefs.getStringSet("novel_saved_themes", emptySet())
+
+    /** 0: chosen by contrast with the background. */
+    fun novelCustomText() = flowPrefs.getInt("novel_custom_text", 0)
+
+    fun novelVolumeKeys() = flowPrefs.getBoolean("novel_volume_keys", false)
+
+    fun novelVolumeKeysInverted() = flowPrefs.getBoolean("novel_volume_keys_inverted", false)
+
+    fun novelKeepScreenOn() = flowPrefs.getBoolean("novel_keep_screen_on", true)
+
+    fun novelPageAnimation() = flowPrefs.getBoolean("novel_page_animation", true)
+
+    // 8SIX: novel reader, bold the start of each word
+    fun novelBionicReading() = flowPrefs.getBoolean("novel_bionic_reading", false)
+
+    // 8SIX: novel reader auto scroll speed (NovelAutoScroll.MIN_SPEED..MAX_SPEED)
+    fun novelAutoScrollSpeed() = flowPrefs.getInt("novel_auto_scroll_speed", 4)
+
     /** Repo URLs (as stored in [extensionRepos]) that are kept in the list but skipped when fetching extensions. */
     fun disabledExtensionRepos() = flowPrefs.getStringSet("disabled_repos", emptySet())
 

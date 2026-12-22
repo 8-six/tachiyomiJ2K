@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.data.backup.BackupConst.BACKUP_TRACK_MASK
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupHighlight
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupMergedMember
@@ -46,6 +47,7 @@ import eu.kanade.tachiyomi.data.library.CustomMangaManager
 import eu.kanade.tachiyomi.data.preference.Preference
 import eu.kanade.tachiyomi.data.preference.PreferenceStore
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.novel.highlight.NovelHighlightRepository
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.online.all.MERGED_SOURCE_ID
@@ -237,6 +239,23 @@ class BackupCreator(
             if (chapters.isNotEmpty()) {
                 mangaObject.chapters = chapters.map { BackupChapter.copyFrom(it) }
             }
+
+            // 8SIX -->
+            mangaObject.highlights =
+                runCatching {
+                    NovelHighlightRepository.get().forManga(manga.id!!).map { entry ->
+                        BackupHighlight(
+                            chapterUrl = entry.chapterUrl,
+                            start = entry.highlight.start,
+                            end = entry.highlight.end,
+                            text = entry.highlight.text,
+                            color = entry.highlight.color,
+                            note = entry.highlight.note,
+                            dateCreated = entry.highlight.dateCreated,
+                        )
+                    }
+                }.getOrDefault(emptyList())
+            // 8SIX <--
         }
 
         // Check if user wants category information in backup

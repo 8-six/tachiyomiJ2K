@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.backup.models
 
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.CategoryImpl
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
@@ -22,6 +23,7 @@ class BackupCategory(
     // 8SIX -->
     @ProtoNumber(806) var dateAdded: Long = 0,
     @ProtoNumber(807) var dateModified: Long = 0,
+    @ProtoNumber(808) var contentType: Int = 0,
     // 8SIX <--
 ) {
     fun getCategoryImpl(): CategoryImpl =
@@ -35,6 +37,7 @@ class BackupCategory(
             // 8SIX -->
             dateAdded = this@BackupCategory.dateAdded
             dateModified = this@BackupCategory.dateModified
+            contentType = ContentType.sanitize(this@BackupCategory.contentType)
             // 8SIX <--
         }
 
@@ -51,6 +54,7 @@ class BackupCategory(
                 // 8SIX -->
                 dateAdded = category.dateAdded,
                 dateModified = category.dateModified,
+                contentType = category.contentType,
                 // 8SIX <--
             )
     }

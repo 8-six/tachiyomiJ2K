@@ -25,6 +25,7 @@ class RecentsGeneralView
             binding.uniformCovers.text =
                 uniformText
                     .withSubtitle(binding.uniformCovers.context, R.string.affects_library_grid)
+            binding.recentsContentType.bindToPreference(preferences.recentsContentType())
             binding.showRecentsDownload.bindToPreference(preferences.showRecentsDownloads())
             binding.showRemoveHistory.bindToPreference(preferences.showRecentsRemHistory())
             binding.showReadInAll.bindToPreference(preferences.showReadInAllRecents())

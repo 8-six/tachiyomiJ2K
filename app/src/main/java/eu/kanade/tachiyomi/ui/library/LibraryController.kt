@@ -66,6 +66,7 @@ import eu.davidea.flexibleadapter.items.IHeader
 import eu.davidea.flexibleadapter.items.ISectionable
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Category
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.LibraryManga
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.download.DownloadJob
@@ -171,12 +172,18 @@ open class LibraryController(
         retainViewMode = RetainViewMode.RETAIN_DETACH
     }
 
+    // 8SIX: the Library and Novels tabs remember their own last category
+    private val lastUsedCategoryPref
+        get() = if (contentType == ContentType.NOVEL) preferences.novelLastUsedCategory() else preferences.lastUsedCategory()
+    private val lastUsedCategoryAtTopPref
+        get() = if (contentType == ContentType.NOVEL) preferences.novelLastUsedCategoryAtTop() else preferences.lastUsedCategoryAtTop()
+
     /**
      * Position of the active category.
      */
-    private var activeCategory: Int = preferences.lastUsedCategory().get()
-    private var lastUsedCategory: Int = preferences.lastUsedCategory().get()
-    private var lastUsedCategoryAtTop: Boolean = preferences.lastUsedCategoryAtTop().get()
+    private var activeCategory: Int = lastUsedCategoryPref.get()
+    private var lastUsedCategory: Int = lastUsedCategoryPref.get()
+    private var lastUsedCategoryAtTop: Boolean = lastUsedCategoryAtTopPref.get()
 
     private var justStarted = true
 
@@ -214,7 +221,10 @@ open class LibraryController(
     private var lastItemPosition: Int? = null
     private var lastItem: IFlexible<*>? = null
 
-    override var presenter = LibraryPresenter()
+    /** 8SIX: what this library lists; the Novels tab overrides it. */
+    open val contentType: Int get() = ContentType.MANGA
+
+    override var presenter = LibraryPresenter(contentType)
 
     private var observeLater: Boolean = false
     var searchItem = SearchGlobalItem()
@@ -291,7 +301,7 @@ open class LibraryController(
 
     override fun getTitle(): String? {
         setSubtitle()
-        return view?.context?.getString(R.string.library)
+        return view?.context?.getString(if (contentType == ContentType.NOVEL) R.string.novels else R.string.library)
     }
 
     override fun getSearchTitle(): String? {
@@ -387,8 +397,8 @@ open class LibraryController(
                     lastUsedCategory = savedCurrentCategory.order
                     lastUsedCategoryAtTop = isFirstCategory(savedCurrentCategory)
                     if (!isSubClass) {
-                        preferences.lastUsedCategory().set(savedCurrentCategory.order)
-                        preferences.lastUsedCategoryAtTop().set(lastUsedCategoryAtTop)
+                        lastUsedCategoryPref.set(savedCurrentCategory.order)
+                        lastUsedCategoryAtTopPref.set(lastUsedCategoryAtTop)
                     }
                 }
             }
@@ -630,7 +640,7 @@ open class LibraryController(
             presenter.groupType,
         ) { _, item ->
             if (!isSubClass) {
-                preferences.groupLibraryBy().set(item)
+                presenter.groupLibraryByPref.set(item)
             }
             presenter.groupType = item
             shouldScrollToTop = true
@@ -1280,9 +1290,9 @@ open class LibraryController(
                 if (hasActiveFilters) {
                     R.string.no_matches_for_filters
                 } else {
-                    R.string.library_is_empty_add_from_browse
+                    if (contentType == ContentType.NOVEL) R.string.novel_library_is_empty else R.string.library_is_empty_add_from_browse
                 },
-                if (!hasActiveFilters) {
+                if (!hasActiveFilters && contentType != ContentType.NOVEL) {
                     listOf(
                         EmptyView.Action(R.string.getting_started_guide) {
                             activity?.openInBrowser("https://mihon.app/docs/guides/getting-started#adding-sources")
@@ -1564,8 +1574,8 @@ open class LibraryController(
             activeCategory = pos
             lastUsedCategoryAtTop = index == 0
             if (!isSubClass) {
-                preferences.lastUsedCategory().set(pos)
-                preferences.lastUsedCategoryAtTop().set(lastUsedCategoryAtTop)
+                lastUsedCategoryPref.set(pos)
+                lastUsedCategoryAtTopPref.set(lastUsedCategoryAtTop)
             }
             binding.libraryGridRecycler.recycler.post {
                 if (isControllerVisible) {
@@ -2427,7 +2437,7 @@ open class LibraryController(
     }
 
     fun showCategoriesController() {
-        router.pushController(CategoryController().withFadeTransaction())
+        router.pushController(CategoryController(contentType).withFadeTransaction())
         displaySheet?.dismiss()
     }
 

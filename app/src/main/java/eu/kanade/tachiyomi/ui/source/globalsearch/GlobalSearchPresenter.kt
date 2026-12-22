@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.base.presenter.BaseCoroutinePresenter
+import eu.kanade.tachiyomi.ui.source.SourceContentTypeFilter
 import eu.kanade.tachiyomi.ui.source.searchhistory.FilterApplyResult
 import eu.kanade.tachiyomi.ui.source.searchhistory.SavedFilter
 import eu.kanade.tachiyomi.ui.source.searchhistory.applyTo
@@ -118,6 +119,14 @@ open class GlobalSearchPresenter(
         search(query, force = true)
     }
 
+    // 8SIX: whether the All | Manga | Novel row is shown
+    val showTypeFilter: Boolean
+        get() {
+            val languages = preferences.enabledLanguages().get()
+            return sourceFilterEnabled &&
+                SourceContentTypeFilter.isUseful(sourceManager.getCatalogueSources().filter { it.lang in languages })
+        }
+
     /**
      * Returns a list of enabled sources ordered by language and name.
      *
@@ -128,12 +137,18 @@ open class GlobalSearchPresenter(
         val hiddenCatalogues = preferences.hiddenSources().get()
         val pinnedCatalogues = preferences.pinnedCatalogues().get()
 
-        val list =
+        var list =
             sourceManager
                 .getCatalogueSources()
                 .filter { it.lang in languages }
                 .filterNot { it.id.toString() in hiddenCatalogues }
                 .sortedBy { "(${it.lang}) ${it.name}" }
+
+        // 8SIX: All | Manga | Novel
+        if (sourceFilterEnabled && SourceContentTypeFilter.isUseful(list)) {
+            val type = preferences.sourceContentType().get()
+            list = list.filter { SourceContentTypeFilter.matches(it, type) }
+        }
 
         // KMK -->
         val categoryIds = if (sourceFilterEnabled) SourceCategories(preferences).activeIds() else null

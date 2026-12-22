@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.ui.main.SearchActivity
 import eu.kanade.tachiyomi.ui.main.SearchControllerInterface
 import eu.kanade.tachiyomi.ui.manga.MangaDetailsController
 import eu.kanade.tachiyomi.ui.setting.SourceCategoriesDialog
+import eu.kanade.tachiyomi.ui.source.ContentTypeFilterItem
 import eu.kanade.tachiyomi.ui.source.browse.BrowseSourceController
 import eu.kanade.tachiyomi.ui.source.searchhistory.FilterApplyResult
 import eu.kanade.tachiyomi.ui.source.searchhistory.SearchHistoryDelegate
@@ -474,6 +475,15 @@ open class GlobalSearchController(
                     onHasResultsClick = ::setHasResultsFilter,
                 ),
             )
+            // 8SIX: All | Manga | Novel
+            if (presenter.showTypeFilter) {
+                adapter?.addScrollableHeader(
+                    ContentTypeFilterItem({ preferences.sourceContentType().get() }) { type ->
+                        preferences.sourceContentType().set(type)
+                        presenter.refreshSourceFilter()
+                    },
+                )
+            }
         }
         // in case items were already pushed by the presenter before this ran
         adapter?.updateDataSet(applyResultsFilter(lastSearchResult))

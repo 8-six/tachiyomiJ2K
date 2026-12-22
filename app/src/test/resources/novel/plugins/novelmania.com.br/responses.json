@@ -1,0 +1,76 @@
+[
+    {
+        "method": "GET",
+        "url": "https://novelmania.com.br/api/novels?page=1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelmania.com.br/api/novels?page=1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=utf-8"
+            ],
+            [
+                "set-cookie",
+                "nm_vid=63498d58-5817-4122-9023-81d22e879b67; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelmania.com.br/api/novels?q=Para%C3%ADso&page=1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelmania.com.br/api/novels?q=Para%C3%ADso&page=1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=utf-8"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelmania.com.br/api/novels/3225-alem-do-paraiso",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelmania.com.br/api/novels/3225-alem-do-paraiso",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=utf-8"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelmania.com.br/api/novels/3225-alem-do-paraiso/chapters?page=1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelmania.com.br/api/novels/3225-alem-do-paraiso/chapters?page=1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "application/json; charset=utf-8"
+            ]
+        ],
+        "file": "003.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://novelmania.com.br/novels/3225-alem-do-paraiso/capitulos/volume-1-arco-1-capitulo-1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://novelmania.com.br/novels/3225-alem-do-paraiso/capitulos/volume-1-arco-1-capitulo-1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=utf-8"
+            ]
+        ],
+        "file": "004.gz"
+    }
+]

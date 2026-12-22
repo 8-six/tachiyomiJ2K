@@ -3,6 +3,14 @@ package eu.kanade.tachiyomi.source
 import android.content.Context
 import com.github.junrar.Archive
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.models.ContentType
+import eu.kanade.tachiyomi.novel.NovelTextSource
+import eu.kanade.tachiyomi.novel.document.ChapterHtml
+import eu.kanade.tachiyomi.novel.document.ChapterKey
+import eu.kanade.tachiyomi.novel.document.HtmlDocumentSource
+import eu.kanade.tachiyomi.novel.document.NovelDocumentSource
+import eu.kanade.tachiyomi.novel.epub.LocalEpubBooks
+import eu.kanade.tachiyomi.novel.epub.NovelEpub
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -30,7 +38,8 @@ import java.util.zip.ZipFile
 class LocalSource(
     private val context: Context,
 ) : CatalogueSource,
-    UnmeteredSource {
+    UnmeteredSource,
+    NovelTextSource {
     companion object {
         const val ID = 0L
         const val HELP_URL = "https://mihon.app/docs/guides/local-source/"
@@ -179,6 +188,17 @@ class LocalSource(
                                 EpubFile(format.file).use { epub ->
                                     epub.fillMangaMetadata(manga)
                                 }
+                                // 8SIX: a book's real details
+                                runCatching {
+                                    NovelEpub(format.file).use { book ->
+                                        val meta = book.metadata
+                                        if (meta.authors.isNotEmpty()) author = meta.authors.joinToString(", ")
+                                        meta.description?.let { description = it }
+                                        if (chapters.distinctBy { it.url.substringBefore(LocalEpubBooks.SECTION_SEPARATOR) }.size == 1) {
+                                            meta.title?.let { title = it }
+                                        }
+                                    }
+                                }
                             }
 
                             // Copy the cover from the first chapter found.
@@ -267,6 +287,18 @@ class LocalSource(
     }
 
     override suspend fun getChapterList(manga: SManga): List<SChapter> {
+        // 8SIX: EPUB books are novels, one chapter per section
+        val files =
+            getBaseDirectories(context)
+                .asSequence()
+                .mapNotNull { File(it, manga.url).listFiles()?.toList() }
+                .flatten()
+                .filter { it.isDirectory || isSupportedFile(it.extension) }
+                .distinctBy { it.name }
+                .toList()
+        if (LocalEpubBooks.typeFor(manga, files) == ContentType.NOVEL) {
+            return LocalEpubBooks.chapters(context, manga.url, files.filter { it.extension.equals("epub", true) })
+        }
         val chapters =
             getBaseDirectories(context)
                 .asSequence()
@@ -289,6 +321,8 @@ class LocalSource(
                             EpubFile(format.file).use { epub ->
                                 epub.fillChapterMetadata(this)
                             }
+                            // 8SIX: an empty or unreadable title keeps the file name
+                            if (name.isBlank()) name = chapterFile.nameWithoutExtension
                         } else {
                             ComicInfoReader.apply(chapterFile, this)
                         }
@@ -305,13 +339,23 @@ class LocalSource(
 
     override suspend fun getPageList(chapter: SChapter) = throw Exception("Unused")
 
+    // 8SIX: a section of a local EPUB book
+    override suspend fun getChapterText(chapter: SChapter): String = chapterHtml(chapter).html
+
+    internal fun documentSource(key: ChapterKey): NovelDocumentSource = HtmlDocumentSource(key, read = ::chapterHtml)
+
+    private fun chapterHtml(chapter: SChapter): ChapterHtml {
+        val format = getFormat(chapter) as? Format.Epub ?: throw Exception(context.getString(R.string.local_invalid_format))
+        return LocalEpubBooks.readDocumentInput(context, format.file, chapter.url.substringAfter(LocalEpubBooks.SECTION_SEPARATOR, ""))
+    }
+
     private fun isSupportedFile(extension: String): Boolean = extension.lowercase() in SUPPORTED_ARCHIVE_TYPES
 
     fun getFormat(chapter: SChapter): Format {
         val baseDirs = getBaseDirectories(context)
 
         for (dir in baseDirs) {
-            val chapFile = File(dir, chapter.url)
+            val chapFile = File(dir, chapter.url.substringBefore(LocalEpubBooks.SECTION_SEPARATOR))
             if (!chapFile.exists()) continue
 
             return getFormat(chapFile)
@@ -368,6 +412,10 @@ class LocalSource(
                     }
                 }
                 is Format.Epub -> {
+                    // 8SIX: the cover the book declares
+                    val declared =
+                        runCatching { NovelEpub(format.file).use { book -> book.metadata.coverPath?.let(book::readBytes) } }.getOrNull()
+                    if (declared != null) return updateCover(context, manga, declared.inputStream())
                     EpubFile(format.file).use { epub ->
                         val entry =
                             epub

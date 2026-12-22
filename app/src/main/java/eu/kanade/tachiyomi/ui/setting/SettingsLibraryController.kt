@@ -4,6 +4,8 @@ import androidx.preference.PreferenceScreen
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
+import eu.kanade.tachiyomi.data.database.models.ContentType
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.preference.DEVICE_BATTERY_NOT_LOW
 import eu.kanade.tachiyomi.data.preference.DEVICE_CHARGING
@@ -135,7 +137,12 @@ class SettingsLibraryController : SettingsController() {
                 preference {
                     key = "edit_categories"
                     isPersistent = false
-                    val catCount = db.getCategories().executeAsBlocking().size
+                    val catCount =
+                        db
+                            .getCategories()
+                            .executeAsBlocking()
+                            .ofType(ContentType.MANGA)
+                            .size
                     titleRes = if (catCount > 0) R.string.edit_categories else R.string.add_categories
                     if (catCount > 0) summary = context.resources.getQuantityString(R.plurals.category_plural, catCount, catCount)
                     onClick { router.pushController(CategoryController().withFadeTransaction()) }

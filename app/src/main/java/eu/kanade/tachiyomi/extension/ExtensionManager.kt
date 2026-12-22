@@ -10,10 +10,12 @@ import eu.kanade.tachiyomi.extension.api.ExtensionApi
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.LoadResult
+import eu.kanade.tachiyomi.extension.model.NOVEL_PLUGIN_PREFIX
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallReceiver
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.extension.util.TrustExtension
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.extension.ExtensionIntallInfo
 import eu.kanade.tachiyomi.util.system.launchNow
@@ -85,11 +87,15 @@ class ExtensionManager(
                     .flatMap { ext -> ext.sources.map { it.id to ext.pkgName } }
                     .toMap()
                     .also { packageIndex = installed to it }
-        return index[sourceId]
+        return index[sourceId] ?: novelPlugins.pluginIdOfSource(sourceId)?.let { NOVEL_PLUGIN_PREFIX + it }
     }
+
+    // 8SIX: LNReader plugins (lazy: the plugin manager reads this manager's update count)
+    private val novelPlugins by lazy { Injekt.get<NovelPluginManager>() }
 
     private fun getAppIconForSource(sourceId: Long): Drawable? {
         val pkgName = getPackageName(sourceId)
+        if (pkgName?.startsWith(NOVEL_PLUGIN_PREFIX) == true) return novelPlugins.icon(pkgName.removePrefix(NOVEL_PLUGIN_PREFIX))
         return if (pkgName != null) {
             try {
                 return iconMap.getOrPut(pkgName) {
@@ -219,7 +225,7 @@ class ExtensionManager(
      */
     private fun updatedInstalledExtensionsStatuses(availableExtensions: List<Extension.Available>) {
         if (availableExtensions.isEmpty()) {
-            preferences.extensionUpdatesCount().set(0)
+            preferences.extensionUpdatesCount().set(novelPlugins.updateCount)
             return
         }
         val mutInstalledExtensions = installedExtensionsFlow.value.toMutableList()
@@ -249,7 +255,7 @@ class ExtensionManager(
         if (changed) {
             _installedExtensionsFlow.value = mutInstalledExtensions
         }
-        preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
+        preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate } + novelPlugins.updateCount)
     }
 
     /**
@@ -444,12 +450,12 @@ class ExtensionManager(
     private inner class InstallationListener : ExtensionInstallReceiver.Listener {
         override fun onExtensionInstalled(extension: Extension.Installed) {
             registerNewExtension(extension.withUpdateCheck())
-            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
+            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate } + novelPlugins.updateCount)
         }
 
         override fun onExtensionUpdated(extension: Extension.Installed) {
             registerUpdatedExtension(extension.withUpdateCheck())
-            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
+            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate } + novelPlugins.updateCount)
         }
 
         override fun onExtensionUntrusted(extension: Extension.Untrusted) {
@@ -463,7 +469,7 @@ class ExtensionManager(
 
         override fun onPackageUninstalled(pkgName: String) {
             unregisterExtension(pkgName)
-            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate })
+            preferences.extensionUpdatesCount().set(installedExtensionsFlow.value.count { it.hasUpdate } + novelPlugins.updateCount)
         }
     }
 

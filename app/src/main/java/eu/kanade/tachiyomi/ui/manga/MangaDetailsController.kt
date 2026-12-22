@@ -59,6 +59,7 @@ import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.data.database.models.Manga
+import eu.kanade.tachiyomi.data.database.models.isNovel
 import eu.kanade.tachiyomi.data.download.DownloadJob
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.image.coil.getBestColor
@@ -68,6 +69,7 @@ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.databinding.MangaDetailsControllerBinding
+import eu.kanade.tachiyomi.novel.epub.NovelEpubExporter
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.SourceManager
@@ -103,11 +105,13 @@ import eu.kanade.tachiyomi.ui.source.globalsearch.GlobalSearchController
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.addOrRemoveToFavorites
 import eu.kanade.tachiyomi.util.chapter.ChapterFilter
+import eu.kanade.tachiyomi.util.chapter.ChapterSort
 import eu.kanade.tachiyomi.util.chapter.ChapterUtil
 import eu.kanade.tachiyomi.util.chapter.ScanlatorCoverage
 import eu.kanade.tachiyomi.util.chapter.updateTrackChapterMarkedAsRead
 import eu.kanade.tachiyomi.util.isLocal
 import eu.kanade.tachiyomi.util.moveCategories
+import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.activityOptionsBackgroundOptions
 import eu.kanade.tachiyomi.util.system.addCheckBoxPrompt
@@ -125,11 +129,13 @@ import eu.kanade.tachiyomi.util.system.isLandscape
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isPromptChecked
 import eu.kanade.tachiyomi.util.system.isTablet
+import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.launchUI
 import eu.kanade.tachiyomi.util.system.rootWindowInsetsCompat
 import eu.kanade.tachiyomi.util.system.setCustomTitleAndMessage
 import eu.kanade.tachiyomi.util.system.timeSpanFromNow
 import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.GroupedRowDivider
 import eu.kanade.tachiyomi.util.view.activityBinding
 import eu.kanade.tachiyomi.util.view.backgroundColor
@@ -1134,8 +1140,10 @@ class MangaDetailsController :
     val canMerge: Boolean
         get() {
             val mergeManager = MergeManager()
+            // 8SIX: novel sources do not merge with manga sources
             return !presenter.isLockedFromSearch &&
                 presenter.manga.favorite &&
+                !presenter.manga.isNovel &&
                 (mergeManager.isMerged(presenter.manga) || mergeManager.canMerge(presenter.manga))
         }
 
@@ -1447,6 +1455,17 @@ class MangaDetailsController :
             presenter.hasDownloads() &&
             !presenter.isLockedFromSearch &&
             !presenter.manga.isLocal()
+        menu.findItem(R.id.action_read_as)?.apply {
+            isVisible =
+                presenter.manga.isLocal() &&
+                presenter.manga.favorite &&
+                presenter.allChapters.any { it.url.contains(".epub", true) }
+            setTitle(if (presenter.manga.isNovel) R.string.read_as_comic else R.string.read_as_book)
+        }
+        menu.findItem(R.id.action_export_epub)?.isVisible =
+            presenter.manga.isNovel &&
+            presenter.hasDownloads() &&
+            !presenter.isLockedFromSearch
         menu.findItem(R.id.remove_non_bookmarked)?.isVisible =
             presenter.hasBookmark() &&
             !presenter.isLockedFromSearch
@@ -1490,6 +1509,8 @@ class MangaDetailsController :
                     .show()
             }
             R.id.remove_all, R.id.remove_read, R.id.remove_non_bookmarked, R.id.remove_custom -> massDeleteChapters(item.itemId)
+            R.id.action_export_epub -> chooseEpubChapters()
+            R.id.action_read_as -> presenter.switchLocalContentType()
             R.id.action_mark_all_as_unread -> {
                 activity!!
                     .coverAlertDialog(themeColors.accent)
@@ -2599,11 +2620,66 @@ class MangaDetailsController :
         openEditMangaDialogWithCover(uri)
     }
 
+    // 8SIX -->
+    private var epubChapters: List<Chapter> = emptyList()
+
+    /** Export as EPUB: pick downloaded chapters (all checked, in reading order), then the file to write. */
+    private fun chooseEpubChapters() {
+        val activity = activity ?: return
+        val downloaded =
+            presenter.chapters
+                .filter { it.isDownloaded }
+                .map { it.chapter }
+                .sortedWith(ChapterSort(presenter.manga, Injekt.get<ChapterFilter>(), presenter.preferences).sortComparator(true))
+        if (downloaded.isEmpty()) return
+        val checked = BooleanArray(downloaded.size) { true }
+        activity
+            .coverAlertDialog(themeColors.accent)
+            .setTitle(R.string.export_as_epub)
+            .setMultiChoiceItems(downloaded.map { it.name }.toTypedArray(), checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton(R.string.export_epub_action) { _, _ ->
+                epubChapters = downloaded.filterIndexed { index, _ -> checked[index] }
+                if (epubChapters.isEmpty()) return@setPositiveButton
+                val intent =
+                    Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/epub+zip")
+                        .putExtra(Intent.EXTRA_TITLE, DiskUtil.buildValidFilename(presenter.manga.title) + ".epub")
+                startActivityForResult(intent, CODE_EXPORT_EPUB)
+            }.setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun exportEpub(uri: android.net.Uri) {
+        val activity = activity ?: return
+        val chapters = epubChapters
+        val manga = presenter.manga
+        activity.toast(R.string.exporting_epub)
+        viewScope.launchIO {
+            val result = runCatching { NovelEpubExporter(activity.applicationContext).export(manga, chapters, uri) }
+            withUIContext {
+                result
+                    .onSuccess { count ->
+                        activity.toast(activity.resources.getQuantityString(R.plurals.exported_epub_chapters, count, count))
+                    }.onFailure {
+                        Timber.e(it, "EPUB export failed")
+                        activity.toast(it.message ?: activity.getString(R.string.unknown_error))
+                    }
+            }
+        }
+    }
+    // 8SIX <--
+
     override fun onActivityResult(
         requestCode: Int,
         resultCode: Int,
         data: Intent?,
     ) {
+        // 8SIX: EPUB export target
+        if (requestCode == CODE_EXPORT_EPUB) {
+            data?.data?.takeIf { resultCode == Activity.RESULT_OK }?.let(::exportEpub)
+            return
+        }
         if (requestCode == 101) {
             if (data == null || resultCode != Activity.RESULT_OK) return
             val activity = activity ?: return
@@ -2656,6 +2732,7 @@ class MangaDetailsController :
 
         const val FROM_CATALOGUE_EXTRA = "from_catalogue"
         const val MANGA_EXTRA = "manga"
+        private const val CODE_EXPORT_EPUB = 8603
 
         // 8SIX -->
 

@@ -86,6 +86,18 @@ abstract class TrackService(
 
     abstract suspend fun search(query: String): List<TrackSearch>
 
+    // 8SIX -->
+
+    /** Whether the service tracks novels too. Only these services are offered for a novel. */
+    open val supportsNovels: Boolean = false
+
+    /** Searches for [query]; with [novel], novels instead of manga. A service without novels searches manga. */
+    open suspend fun search(
+        query: String,
+        novel: Boolean,
+    ): List<TrackSearch> = search(query)
+    // 8SIX <--
+
     abstract suspend fun refresh(track: Track): Track
 
     /** Whether [getMangaMetadata] is implemented by this service. */

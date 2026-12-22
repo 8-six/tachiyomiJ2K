@@ -4,6 +4,7 @@ import android.content.Context
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
+import eu.kanade.tachiyomi.novel.NovelSourceRegistry
 import eu.kanade.tachiyomi.source.SourceManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
@@ -52,6 +53,15 @@ interface Manga : SManga {
     @Suppress("ktlint:standard:property-naming")
     var preferred_tracker: Int
     // KMK <--
+
+    // 8SIX -->
+
+    /** [ContentType] of this entry: which library tab and which reader it uses. */
+    var contentType: Int
+
+    /** True when the user chose the type by hand; detection and source updates then leave it alone. */
+    var contentTypeLocked: Boolean
+    // 8SIX <--
 
     fun isBlank() = id == Long.MIN_VALUE
 
@@ -122,7 +132,9 @@ interface Manga : SManga {
     ): String =
         context
             .getString(
-                when (seriesType(sourceManager = sourceManager)) {
+                // 8SIX: a novel is named as such wherever the series type is shown
+                when (if (contentType == ContentType.NOVEL) -1 else seriesType(sourceManager = sourceManager)) {
+                    -1 -> R.string.novel
                     TYPE_WEBTOON -> R.string.webtoon
                     TYPE_MANHWA -> R.string.manhwa
                     TYPE_MANHUA -> R.string.manhua
@@ -364,6 +376,8 @@ interface Manga : SManga {
         fun create(source: Long): Manga =
             MangaImpl().apply {
                 this.source = source
+                // 8SIX: entries from novel sources are novels
+                if (NovelSourceRegistry.isNovelSource(source)) contentType = ContentType.NOVEL
             }
 
         fun create(
@@ -375,6 +389,8 @@ interface Manga : SManga {
                 url = pathUrl
                 this.title = title
                 this.source = source
+                // 8SIX: entries from novel sources are novels
+                if (NovelSourceRegistry.isNovelSource(source)) contentType = ContentType.NOVEL
             }
     }
 }

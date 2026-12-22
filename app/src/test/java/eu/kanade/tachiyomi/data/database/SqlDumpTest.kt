@@ -10,10 +10,12 @@ import eu.kanade.tachiyomi.data.database.queries.getRecentsQuery
 import eu.kanade.tachiyomi.data.database.queries.libraryQuery
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable
+import eu.kanade.tachiyomi.data.database.tables.HighlightTable
 import eu.kanade.tachiyomi.data.database.tables.HistoryTable
 import eu.kanade.tachiyomi.data.database.tables.MangaCategoryTable
 import eu.kanade.tachiyomi.data.database.tables.MangaTable
 import eu.kanade.tachiyomi.data.database.tables.MergedMangaTable
+import eu.kanade.tachiyomi.data.database.tables.NovelPluginStorageTable
 import eu.kanade.tachiyomi.data.database.tables.TrackTable
 import org.junit.Test
 import java.io.File
@@ -36,6 +38,8 @@ class SqlDumpTest {
                 MangaCategoryTable.createTableQuery,
                 HistoryTable.createTableQuery,
                 MergedMangaTable.createTableQuery,
+                HighlightTable.createTableQuery,
+                NovelPluginStorageTable.createTableQuery,
                 MangaTable.createUrlIndexQuery,
                 MangaTable.createLibraryIndexQuery,
                 MangaTable.createSourceIndexQuery,
@@ -49,6 +53,19 @@ class SqlDumpTest {
                 MangaCategoryTable.createCategoryIdIndexQuery,
                 HistoryTable.createLastReadIndexQuery,
                 MergedMangaTable.createMangaIdIndexQuery,
+                HighlightTable.createChapterIdIndexQuery,
+                HighlightTable.createMangaIdIndexQuery,
+            ).joinToString(";\n", postfix = ";\n"),
+        )
+        File(dir, "migrate_29_30.sql").writeText(
+            listOf(
+                MangaTable.addContentType,
+                MangaTable.addContentTypeLocked,
+                CategoryTable.addContentType,
+                HighlightTable.createTableQuery,
+                HighlightTable.createChapterIdIndexQuery,
+                HighlightTable.createMangaIdIndexQuery,
+                NovelPluginStorageTable.createTableQuery,
             ).joinToString(";\n", postfix = ";\n"),
         )
         File(dir, "migrate_22_28.sql").writeText(

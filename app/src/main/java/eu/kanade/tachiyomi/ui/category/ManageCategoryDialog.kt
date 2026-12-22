@@ -11,6 +11,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
+import eu.kanade.tachiyomi.data.database.models.ContentType
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.library.LibraryUpdateJob
 import eu.kanade.tachiyomi.data.preference.PreferencesHelper
 import eu.kanade.tachiyomi.databinding.MangaCategoryDialogBinding
@@ -24,10 +26,19 @@ import uy.kohesive.injekt.injectLazy
 class ManageCategoryDialog(
     bundle: Bundle? = null,
 ) : DialogController(bundle) {
-    constructor(category: Category?, updateLibrary: ((Int?) -> Unit)) : this() {
+    constructor(
+        category: Category?,
+        updateLibrary: ((Int?) -> Unit),
+    ) : this(category, category?.contentType ?: ContentType.MANGA, updateLibrary)
+
+    // 8SIX: a new category belongs to the library it is made from (manga or novels)
+    constructor(category: Category?, contentType: Int, updateLibrary: ((Int?) -> Unit)) : this() {
         this.updateLibrary = updateLibrary
         this.category = category
+        this.contentType = contentType
     }
+
+    private var contentType = ContentType.MANGA
 
     private var updateLibrary: ((Int?) -> Unit)? = null
     private var category: Category? = null
@@ -85,7 +96,7 @@ class ManageCategoryDialog(
     private fun onPositiveButtonClick(): Boolean {
         val text = binding.title.text.toString()
         val categoryExists = categoryExists(text)
-        val category = this.category ?: Category.create(text)
+        val category = this.category ?: Category.create(text).also { it.contentType = contentType }
         if (category.id != 0) {
             if (text.isNotBlank() &&
                 !categoryExists &&
@@ -159,7 +170,7 @@ class ManageCategoryDialog(
      * Returns true if a category with the given name already exists.
      */
     private fun categoryExists(name: String): Boolean =
-        db.getCategories().executeAsBlocking().any {
+        db.getCategories().executeAsBlocking().ofType(contentType).any {
             it.name.equals(name, true) && category?.id != it.id
         }
 
@@ -174,7 +185,7 @@ class ManageCategoryDialog(
         // KMK <--
         binding.editCategories.setOnClickListener {
             router.popCurrentController()
-            router.pushController(CategoryController().withFadeTransaction())
+            router.pushController(CategoryController(contentType).withFadeTransaction())
         }
         binding.title.addTextChangedListener {
             binding.categoryTextLayout.error = null
@@ -300,7 +311,7 @@ class ManageCategoryDialog(
             return
         }
         selectedParentId = current?.parentId ?: 0
-        val all = db.getCategories().executeAsBlocking().filter { (it.id ?: 0) > 0 }
+        val all = db.getCategories().executeAsBlocking().filter { (it.id ?: 0) > 0 && it.contentType == contentType }
 
         // A category can't become a child of itself or of one of its own descendants.
         fun descendantIds(id: Int): Set<Int> {

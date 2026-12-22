@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.source.browse
 
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
 
 open class BrowseSourcePager(
     val source: CatalogueSource,
@@ -20,6 +21,9 @@ open class BrowseSourcePager(
 
         if (mangasPage.mangas.isNotEmpty()) {
             onPageReceived(mangasPage)
+        } else if (page > 1) {
+            // 8SIX: an empty later page ends the list (LNReader plugins cannot tell the last page in advance)
+            onPageReceived(MangasPage(emptyList(), false))
         } else {
             throw NoResultsException()
         }

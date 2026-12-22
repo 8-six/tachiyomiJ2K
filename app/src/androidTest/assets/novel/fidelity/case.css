@@ -1,0 +1,9 @@
+html, body { margin: 0; padding: 0; }
+body { font-family: fixture, sans-serif; line-height: 1.2; }
+h2, p, pre, table, img { margin: 0 0 8px; }
+h2 { font-size: 1.25em; }
+pre { font-family: fixture, monospace; }
+img { display: block; }
+table { width: 100%; border-collapse: collapse; }
+td, th { border: 1px solid #555; padding: 2px; }
+#opener strong { font-weight: bold !important; }

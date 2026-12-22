@@ -67,6 +67,13 @@ object MangaTable {
 
     const val COL_MEMO = "memo"
 
+    // 8SIX -->
+    const val COL_CONTENT_TYPE = "content_type"
+
+    /** 1 when the user picked "Read as book/comic": library updates and detection keep their choice. */
+    const val COL_CONTENT_TYPE_LOCKED = "content_type_locked"
+    // 8SIX <--
+
     val createTableQuery: String
         get() =
             """CREATE TABLE $TABLE(
@@ -92,7 +99,9 @@ object MangaTable {
             $COL_SMART_MERGE_MODE INTEGER NOT NULL DEFAULT 0,
             $COL_PREFERRED_TRACKER INTEGER NOT NULL DEFAULT 0,
             $COL_UPDATE_STRATEGY INTEGER NOT NULL DEFAULT 0,
-            $COL_MEMO TEXT NOT NULL DEFAULT '{}'
+            $COL_MEMO TEXT NOT NULL DEFAULT '{}',
+            $COL_CONTENT_TYPE INTEGER NOT NULL DEFAULT 0,
+            $COL_CONTENT_TYPE_LOCKED INTEGER NOT NULL DEFAULT 0
 
             )"""
 
@@ -130,4 +139,12 @@ object MangaTable {
 
     val addMemo: String
         get() = "ALTER TABLE $TABLE ADD COLUMN $COL_MEMO TEXT NOT NULL DEFAULT '{}'"
+
+    // 8SIX -->
+    val addContentType: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_CONTENT_TYPE INTEGER NOT NULL DEFAULT 0"
+
+    val addContentTypeLocked: String
+        get() = "ALTER TABLE $TABLE ADD COLUMN $COL_CONTENT_TYPE_LOCKED INTEGER NOT NULL DEFAULT 0"
+    // 8SIX <--
 }

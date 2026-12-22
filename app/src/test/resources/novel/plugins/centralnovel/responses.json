@@ -1,0 +1,58 @@
+[
+    {
+        "method": "GET",
+        "url": "https://centralnovel.com/series/?page=1",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://centralnovel.com/series/?page=1",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "000.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://centralnovel.com/page/1/?s=Eighty",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://centralnovel.com/page/1/?s=Eighty",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "001.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://centralnovel.com/series/86-eighty-six/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://centralnovel.com/series/86-eighty-six/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "002.gz"
+    },
+    {
+        "method": "GET",
+        "url": "https://centralnovel.com/86-eighty-six-volume-1-prologo/",
+        "bodySha": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+        "finalUrl": "https://centralnovel.com/86-eighty-six-volume-1-prologo/",
+        "status": 200,
+        "headers": [
+            [
+                "content-type",
+                "text/html; charset=UTF-8"
+            ]
+        ],
+        "file": "003.gz"
+    }
+]

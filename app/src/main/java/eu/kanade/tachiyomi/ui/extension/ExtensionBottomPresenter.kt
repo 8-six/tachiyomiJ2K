@@ -7,7 +7,11 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.InstalledExtensionsOrder
+import eu.kanade.tachiyomi.extension.model.NOVEL_PLUGIN_PREFIX
+import eu.kanade.tachiyomi.extension.model.isNovelPlugin
+import eu.kanade.tachiyomi.extension.model.novelPluginId
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import eu.kanade.tachiyomi.novel.plugin.NovelPluginManager
 import eu.kanade.tachiyomi.ui.migration.BaseMigrationPresenter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import eu.kanade.tachiyomi.util.system.isOnline
@@ -16,8 +20,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import uy.kohesive.injekt.injectLazy
 
 typealias ExtensionTuple =
     Triple<List<Extension.Installed>, List<Extension.Untrusted>, List<Extension.Available>>
@@ -33,24 +39,39 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
 
     private var firstLoad = true
 
+    // 8SIX: LNReader plugins are listed with the extensions
+    private val novelPlugins: NovelPluginManager by injectLazy()
+
+    private fun currentTuple(): ExtensionTuple =
+        Triple(
+            extensionManager.installedExtensionsFlow.value + novelPlugins.installedAsExtensions(),
+            extensionManager.untrustedExtensionsFlow.value,
+            extensionManager.availableExtensionsFlow.value + novelPlugins.availableAsExtensions(),
+        )
+
     override fun onCreate() {
         super.onCreate()
         presenterScope.launch {
             val extensionJob =
                 async {
-                    extensionManager.findAvailableExtensions()
+                    listOf(
+                        async { extensionManager.findAvailableExtensions() },
+                        async { runCatching { novelPlugins.findAvailable() } },
+                    ).awaitAll()
                     extensions =
                         toItems(
-                            Triple(
-                                extensionManager.installedExtensionsFlow.value,
-                                extensionManager.untrustedExtensionsFlow.value,
-                                extensionManager.availableExtensionsFlow.value,
-                            ),
+                            currentTuple(),
                         )
                     withContext(Dispatchers.Main) { view?.setExtensions(extensions, false) }
                 }
             val migrationJob = async { firstTimeMigration() }
             listOf(migrationJob, extensionJob).awaitAll()
+        }
+        presenterScope.launch {
+            novelPlugins.installedFlow.drop(1).collect {
+                extensions = toItems(currentTuple())
+                withContext(NonCancellable + Dispatchers.Main) { view?.setExtensions(extensions) }
+            }
         }
         presenterScope.launch {
             extensionManager.downloadSharedFlow
@@ -62,11 +83,7 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
                         }
                         extensions =
                             toItems(
-                                Triple(
-                                    extensionManager.installedExtensionsFlow.value,
-                                    extensionManager.untrustedExtensionsFlow.value,
-                                    extensionManager.availableExtensionsFlow.value,
-                                ),
+                                currentTuple(),
                             )
                         withContext(NonCancellable + Dispatchers.Main) { view?.setExtensions(extensions) }
                         return@collect
@@ -95,11 +112,7 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         presenterScope.launch {
             extensions =
                 toItems(
-                    Triple(
-                        extensionManager.installedExtensionsFlow.value,
-                        extensionManager.untrustedExtensionsFlow.value,
-                        extensionManager.availableExtensionsFlow.value,
-                    ),
+                    currentTuple(),
                 )
             withContext(Dispatchers.Main) { view?.setExtensions(extensions, false) }
         }
@@ -256,6 +269,10 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
             context.toast(R.string.no_network_connection)
             return
         }
+        if (extension.isNovelPlugin) {
+            installNovelPlugin(extension)
+            return
+        }
         presenterScope.launch {
             extensionManager
                 .installExtension(
@@ -278,7 +295,37 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         }
     }
 
+    /** Plugins install in-process: download, check that the code loads, save. */
+    private fun installNovelPlugin(extension: Extension) {
+        val entry = novelPlugins.availableEntry(extension.novelPluginId) ?: return
+        presenterScope.launch {
+            setNovelPluginStep(extension, InstallStep.Installing)
+            val result = runCatching { novelPlugins.install(entry) }
+            setNovelPluginStep(extension, if (result.isSuccess) InstallStep.Installed else InstallStep.Error)
+            result.exceptionOrNull()?.let { error ->
+                withContext(Dispatchers.Main) { view?.context?.toast(error.message ?: error.javaClass.simpleName) }
+            }
+        }
+    }
+
+    private suspend fun setNovelPluginStep(
+        extension: Extension,
+        step: InstallStep,
+    ) {
+        if (step == InstallStep.Installed || step == InstallStep.Error) {
+            currentDownloads.remove(extension.pkgName)
+        } else {
+            currentDownloads[extension.pkgName] = step to null
+        }
+        val item = updateInstallStep(extension, step, null) ?: return
+        withContext(NonCancellable + Dispatchers.Main) { view?.downloadUpdate(item) }
+    }
+
     fun updateExtension(extension: Extension.Installed) {
+        if (extension.isNovelPlugin) {
+            installNovelPlugin(extension)
+            return
+        }
         val availableExt =
             extensionManager.availableExtensionsFlow.value.find { it.pkgName == extension.pkgName } ?: return
         installExtension(availableExt)
@@ -288,7 +335,9 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
         updateExtensions(extensionManager.installedExtensionsFlow.value.filter { it.hasUpdate })
     }
 
-    fun updateExtensions(extensions: List<Extension.Installed>) {
+    fun updateExtensions(all: List<Extension.Installed>) {
+        val (plugins, extensions) = all.partition { it.isNovelPlugin }
+        plugins.forEach(::installNovelPlugin)
         if (extensions.isEmpty()) return
         val context = view?.context ?: return
         extensions.forEach {
@@ -306,12 +355,20 @@ class ExtensionBottomPresenter : BaseMigrationPresenter<ExtensionBottomSheet>() 
     }
 
     fun uninstallExtension(pkgName: String) {
+        if (pkgName.startsWith(NOVEL_PLUGIN_PREFIX)) {
+            presenterScope.launch { novelPlugins.uninstall(pkgName.removePrefix(NOVEL_PLUGIN_PREFIX)) }
+            return
+        }
         extensionManager.uninstallExtension(pkgName)
     }
 
     fun findAvailableExtensions() {
         presenterScope.launch {
             extensionManager.findAvailableExtensions()
+        }
+        presenterScope.launch {
+            runCatching { novelPlugins.findAvailable() }
+            refreshExtensions()
         }
     }
 

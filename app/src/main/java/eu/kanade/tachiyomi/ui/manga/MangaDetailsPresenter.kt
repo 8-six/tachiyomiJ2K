@@ -13,9 +13,12 @@ import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.database.DatabaseHelper
 import eu.kanade.tachiyomi.data.database.models.Category
 import eu.kanade.tachiyomi.data.database.models.Chapter
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.data.database.models.History
 import eu.kanade.tachiyomi.data.database.models.Manga
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.database.models.isNovel
+import eu.kanade.tachiyomi.data.database.models.ofType
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.download.model.DownloadQueue
@@ -30,6 +33,7 @@ import eu.kanade.tachiyomi.data.track.TrackMetadataSync
 import eu.kanade.tachiyomi.data.track.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackService
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
+import eu.kanade.tachiyomi.novel.epub.LocalEpubBooks
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.LocalSource
 import eu.kanade.tachiyomi.source.Source
@@ -113,7 +117,10 @@ class MangaDetailsPresenter(
     var isLoading = false
     var scrollType = 0
 
-    private val loggedServices by lazy { Injekt.get<TrackManager>().services.filter { it.isLogged } }
+    private val allLoggedServices by lazy { Injekt.get<TrackManager>().services.filter { it.isLogged } }
+
+    // 8SIX: a novel is offered only the services that track novels
+    private val loggedServices get() = allLoggedServices.filter { !manga.isNovel || it.supportsNovels }
     private var tracks = emptyList<Track>()
 
     var trackList: List<TrackItem> = emptyList()
@@ -631,6 +638,28 @@ class MangaDetailsPresenter(
         return dbManga
     }
 
+    // 8SIX -->
+
+    /** The local source may have found that the entry is a book (or the reverse): take the saved type. */
+    private fun syncLocalContentType() {
+        if (!manga.isLocal()) return
+        db.getManga(manga.id!!).executeAsBlocking()?.let {
+            manga.contentType = it.contentType
+            manga.contentTypeLocked = it.contentTypeLocked
+        }
+    }
+
+    /** Local EPUB entries: switch between reading as a book and as a comic, and keep the choice. */
+    fun switchLocalContentType() {
+        manga.contentType = if (manga.contentType == ContentType.NOVEL) ContentType.MANGA else ContentType.NOVEL
+        manga.contentTypeLocked = true
+        presenterScope.launch {
+            withContext(Dispatchers.IO) { LocalEpubBooks.save(manga) }
+            refreshAll()
+        }
+    }
+    // 8SIX <--
+
     /** Refresh Manga Info and Chapter List (not tracking) */
     fun refreshAll() {
         if (view?.isNotOnline() == true && !manga.isLocal()) return
@@ -653,6 +682,7 @@ class MangaDetailsPresenter(
                     }
                 }
 
+            withContext(Dispatchers.IO) { syncLocalContentType() }
             val networkManga = update?.manga
             if (networkManga != null) {
                 manga.copyFrom(networkManga)
@@ -748,6 +778,7 @@ class MangaDetailsPresenter(
                     return@launch
                 }
             isLoading = false
+            syncLocalContentType()
             try {
                 syncChaptersWithSource(db, chapters, manga, source)
 
@@ -1010,7 +1041,7 @@ class MangaDetailsPresenter(
      *
      * @return List of categories, not including the default category
      */
-    fun getCategories(): List<Category> = db.getCategories().executeAsBlocking()
+    fun getCategories(): List<Category> = db.getCategories().executeAsBlocking().ofType(manga.contentType) // 8SIX: this entry's type
 
     fun confirmDeletion() {
         launchIO {
@@ -1283,7 +1314,7 @@ class MangaDetailsPresenter(
             presenterScope.launch(Dispatchers.IO) {
                 val results =
                     try {
-                        service.search(query)
+                        service.search(query, manga.isNovel)
                     } catch (e: Exception) {
                         withContext(Dispatchers.Main) { view?.trackSearchError(e) }
                         return@launch

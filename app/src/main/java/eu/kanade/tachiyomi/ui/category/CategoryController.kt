@@ -6,6 +6,7 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -13,6 +14,7 @@ import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
 import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.database.models.ContentType
 import eu.kanade.tachiyomi.databinding.CategoriesControllerBinding
 import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
 import eu.kanade.tachiyomi.ui.base.controller.BaseController
@@ -35,6 +37,11 @@ class CategoryController(
     FlexibleAdapter.OnItemMoveListener,
     SmallToolbarInterface,
     CategoryAdapter.CategoryItemListener {
+    // 8SIX: the categories of manga or of novels
+    constructor(contentType: Int) : this(bundleOf(CONTENT_TYPE to contentType))
+
+    val contentType: Int get() = args.getInt(CONTENT_TYPE, ContentType.MANGA)
+
     /**
      * Adapter containing category items.
      */
@@ -53,7 +60,8 @@ class CategoryController(
     /**
      * Returns the toolbar title to show when this controller is attached.
      */
-    override fun getTitle(): String? = resources?.getString(R.string.edit_categories)
+    override fun getTitle(): String? =
+        resources?.getString(if (contentType == ContentType.NOVEL) R.string.edit_novel_categories else R.string.edit_categories)
 
     // 8SIX -->
     override fun onCreateOptionsMenu(
@@ -268,5 +276,9 @@ class CategoryController(
      */
     fun onCategoryExistsError() {
         activity?.toast(R.string.category_with_name_exists)
+    }
+
+    private companion object {
+        const val CONTENT_TYPE = "content_type"
     }
 }

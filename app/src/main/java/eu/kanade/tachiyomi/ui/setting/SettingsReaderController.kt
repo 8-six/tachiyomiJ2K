@@ -3,17 +3,31 @@ package eu.kanade.tachiyomi.ui.setting
 import android.app.Activity
 import android.content.Intent
 import android.hardware.display.DisplayManager
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.view.Display
 import androidx.core.content.getSystemService
+import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
+import com.bluelinelabs.conductor.ControllerChangeHandler
+import com.bluelinelabs.conductor.ControllerChangeType
+import com.google.android.material.tabs.TabLayout
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.preference.PreferenceValues
 import eu.kanade.tachiyomi.data.preference.asImmediateFlow
 import eu.kanade.tachiyomi.data.preference.asImmediateFlowIn
+import eu.kanade.tachiyomi.ui.base.SmallToolbarInterface
+import eu.kanade.tachiyomi.ui.base.controller.DialogController
+import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.TabbedInterface
 import eu.kanade.tachiyomi.ui.reader.gpu.CubeLut
 import eu.kanade.tachiyomi.ui.reader.gpu.ReaderGpuEffects
+import eu.kanade.tachiyomi.ui.reader.novel.NovelAutoScroll
+import eu.kanade.tachiyomi.ui.reader.novel.NovelColorDialog
+import eu.kanade.tachiyomi.ui.reader.novel.NovelFonts
+import eu.kanade.tachiyomi.ui.reader.novel.NovelReaderTheme
 import eu.kanade.tachiyomi.ui.reader.settings.FlashColor
 import eu.kanade.tachiyomi.ui.reader.settings.OrientationType
 import eu.kanade.tachiyomi.ui.reader.settings.PageLayout
@@ -27,10 +41,20 @@ import eu.kanade.tachiyomi.util.system.launchIO
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.withUIContext
 import eu.kanade.tachiyomi.util.view.activityBinding
+import eu.kanade.tachiyomi.util.view.isControllerVisible
+import eu.kanade.tachiyomi.widget.preference.ListMatPreference
 import kotlinx.coroutines.flow.launchIn
+import java.util.Locale
 import eu.kanade.tachiyomi.data.preference.PreferenceKeys as Keys
 
-class SettingsReaderController : SettingsController() {
+class SettingsReaderController :
+    SettingsController(),
+    TabbedInterface {
+    // 8SIX: the screen has a Manga and a Novel tab; each shows its own groups
+    private var novelTab = false
+    private val mangaGroups = mutableListOf<Preference>()
+    private val novelGroups = mutableListOf<Preference>()
+
     override fun setupPreferenceScreen(screen: PreferenceScreen) =
         screen.apply {
             titleRes = R.string.reader
@@ -545,7 +569,281 @@ class SettingsReaderController : SettingsController() {
                     summaryRes = R.string.create_folders_by_manga_title
                 }
             }
+
+            // 8SIX -->
+            mangaGroups.clear()
+            novelGroups.clear()
+            for (index in 0 until preferenceCount) mangaGroups += getPreference(index)
+            setupNovelPreferences(this)
+            for (index in mangaGroups.size until preferenceCount) novelGroups += getPreference(index)
+            if (preferenceKey?.startsWith("novel_") == true) novelTab = true
+            showTab()
+            // 8SIX <--
         }
+
+    // 8SIX -->
+    private fun showTab() {
+        mangaGroups.forEach { it.isVisible = !novelTab }
+        novelGroups.forEach { it.isVisible = novelTab }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(NOVEL_TAB, novelTab)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        novelTab = savedInstanceState.getBoolean(NOVEL_TAB)
+        showTab()
+    }
+
+    override fun onChangeStarted(
+        handler: ControllerChangeHandler,
+        type: ControllerChangeType,
+    ) {
+        super.onChangeStarted(handler, type)
+        if (type.isEnter) {
+            if (isControllerVisible) setupTabs()
+        } else {
+            val next = router.backstack.lastOrNull()?.controller
+            if (next !is DialogController) (activity as? MainActivity)?.showTabBar(show = false, animate = next !is SmallToolbarInterface)
+        }
+    }
+
+    private fun setupTabs() {
+        val tabs = activityBinding?.mainTabs ?: return
+        tabs.removeAllTabs()
+        tabs.clearOnTabSelectedListeners()
+        listOf(R.string.manga, R.string.novel).forEachIndexed { index, title ->
+            tabs.addTab(tabs.newTab().setText(title).also { it.view.tooltipText = null }, (index == 1) == novelTab)
+        }
+        tabs.addOnTabSelectedListener(
+            object : TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(tab: TabLayout.Tab?) {
+                    novelTab = tab?.position == 1
+                    showTab()
+                    listView.scrollToPosition(0)
+                }
+
+                override fun onTabUnselected(tab: TabLayout.Tab?) = Unit
+
+                override fun onTabReselected(tab: TabLayout.Tab?) = listView.smoothScrollToPosition(0)
+            },
+        )
+        (activity as? MainActivity)?.showTabBar(true)
+        activityBinding?.appBar?.useTabsInPreLayout = true
+        listView.requestApplyInsets()
+    }
+
+    private fun setupNovelPreferences(screen: PreferenceScreen) =
+        with(screen) {
+            preferenceCategory {
+                titleRes = R.string.general
+                intListPreference(activity) {
+                    bindTo(preferences.novelReadingMode())
+                    titleRes = R.string.reading_mode
+                    entriesRes = arrayOf(R.string.novel_mode_continuous, R.string.novel_mode_chapter, R.string.paged)
+                    entryValues = listOf(0, 1, 2)
+                }
+                switchPreference {
+                    bindTo(preferences.novelPageAnimation())
+                    titleRes = R.string.animate_page_transitions
+                    visibleIf(preferences.novelReadingMode()) { it == 2 }
+                }
+                switchPreference {
+                    bindTo(preferences.novelKeepScreenOn())
+                    titleRes = R.string.keep_screen_on
+                }
+            }
+
+            preferenceCategory {
+                titleRes = R.string.novel_theme
+                intListPreference(activity) {
+                    bindTo(preferences.novelTheme())
+                    titleRes = R.string.novel_theme
+                    entriesRes = NovelReaderTheme.entries.map { it.stringRes }.toTypedArray()
+                    entryValues = NovelReaderTheme.entries.map { it.prefValue }
+                }
+                preference {
+                    key = "novel_custom_background_picker"
+                    isPersistent = false
+                    titleRes = R.string.background_color
+                    visibleIf(preferences.novelTheme()) { it == NovelReaderTheme.CUSTOM.prefValue }
+                    preferences.novelCustomBackground().asImmediateFlowIn(viewScope) { summary = NovelReaderTheme.hex(it) }
+                    onClick {
+                        NovelColorDialog.show(
+                            activity ?: return@onClick,
+                            R.string.background_color,
+                            preferences.novelCustomBackground().get(),
+                            NovelReaderTheme.SWATCHES,
+                            automatic = false,
+                        ) { preferences.novelCustomBackground().set(it) }
+                    }
+                }
+                preference {
+                    key = "novel_custom_text_picker"
+                    isPersistent = false
+                    titleRes = R.string.novel_text_color
+                    visibleIf(preferences.novelTheme()) { it == NovelReaderTheme.CUSTOM.prefValue }
+                    preferences.novelCustomText().asImmediateFlowIn(viewScope) {
+                        summary = if (it == 0) context.getString(R.string.automatic) else NovelReaderTheme.hex(it)
+                    }
+                    onClick {
+                        NovelColorDialog.show(
+                            activity ?: return@onClick,
+                            R.string.novel_text_color,
+                            preferences.novelCustomText().get(),
+                            TEXT_SWATCHES,
+                            automatic = true,
+                        ) { preferences.novelCustomText().set(it) }
+                    }
+                }
+            }
+
+            preferenceCategory {
+                titleRes = R.string.novel_text
+                listPreference(activity) {
+                    bindTo(preferences.novelFont())
+                    titleRes = R.string.app_font
+                    val fonts = NovelFonts.imported(context)
+                    entries =
+                        listOf(
+                            context.getString(R.string.font_system),
+                            context.getString(R.string.font_serif),
+                            context.getString(R.string.font_monospace),
+                            context.getString(R.string.novel_font_nunito),
+                        ) + fonts.map(NovelFonts::displayName)
+                    entryValues =
+                        listOf(NovelFonts.DEFAULT, NovelFonts.SERIF, NovelFonts.MONOSPACE, NovelFonts.NUNITO) +
+                        fonts.map { NovelFonts.FILE_PREFIX + it.name }
+                    fontList = this
+                }
+                preference {
+                    key = "novel_import_font"
+                    isPersistent = false
+                    titleRes = R.string.novel_import_font
+                    summaryRes = R.string.novel_font_summary
+                    onClick {
+                        val intent =
+                            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                addCategory(Intent.CATEGORY_OPENABLE)
+                                type = "*/*"
+                            }
+                        startActivityForResult(intent, CODE_FONT_FILE)
+                    }
+                }
+                sliderPreference {
+                    bindTo(preferences.novelTextSize())
+                    titleRes = R.string.novel_text_size
+                    entryValues = (12..36).toList()
+                }
+                sliderPreference {
+                    bindTo(preferences.novelLineHeight())
+                    titleRes = R.string.novel_line_height
+                    entryValues = (10..25).toList()
+                    valueFormatter = ::tenths
+                }
+                sliderPreference {
+                    bindTo(preferences.novelLetterSpacing())
+                    titleRes = R.string.novel_letter_spacing
+                    entryValues = (-5..20).toList()
+                    valueFormatter = { String.format(Locale.getDefault(), "%.2f", it / 100f) }
+                }
+                sliderPreference {
+                    bindTo(preferences.novelParagraphSpacing())
+                    titleRes = R.string.novel_paragraph_spacing
+                    entryValues = (0..20).toList()
+                    valueFormatter = ::tenths
+                }
+                sliderPreference {
+                    bindTo(preferences.novelParagraphIndent())
+                    titleRes = R.string.novel_paragraph_indent
+                    entryValues = (0..40 step 5).toList()
+                    valueFormatter = ::tenths
+                }
+                intListPreference(activity) {
+                    bindTo(preferences.novelAlignment())
+                    titleRes = R.string.novel_text_alignment
+                    entriesRes =
+                        arrayOf(R.string.novel_align_start, R.string.novel_align_center, R.string.novel_align_end, R.string.novel_justify)
+                    entryValues = (0..3).toList()
+                }
+                switchPreference {
+                    bindTo(preferences.novelHyphenation())
+                    titleRes = R.string.novel_hyphenation
+                    summaryRes = R.string.novel_hyphenation_summary
+                }
+                switchPreference {
+                    bindTo(preferences.novelBionicReading())
+                    titleRes = R.string.novel_bionic_reading
+                    summaryRes = R.string.novel_bionic_reading_summary
+                }
+            }
+
+            preferenceCategory {
+                titleRes = R.string.novel_margins
+                sliderPreference {
+                    bindTo(preferences.novelHorizontalMargin())
+                    titleRes = R.string.novel_side_margins
+                    entryValues = (0..64 step 4).toList()
+                    valueFormatter = { "$it dp" }
+                }
+                sliderPreference {
+                    bindTo(preferences.novelVerticalMargin())
+                    titleRes = R.string.novel_vertical_margins
+                    entryValues = (0..64 step 4).toList()
+                    valueFormatter = { "$it dp" }
+                }
+            }
+
+            preferenceCategory {
+                titleRes = R.string.navigation
+                sliderPreference {
+                    bindTo(preferences.novelAutoScrollSpeed())
+                    titleRes = R.string.novel_auto_scroll_speed
+                    entryValues = (NovelAutoScroll.MIN_SPEED..NovelAutoScroll.MAX_SPEED).toList()
+                }
+                switchPreference {
+                    bindTo(preferences.novelVolumeKeys())
+                    titleRes = R.string.volume_keys
+                }
+                switchPreference {
+                    bindTo(preferences.novelVolumeKeysInverted())
+                    titleRes = R.string.invert_volume_keys
+                    visibleIf(preferences.novelVolumeKeys()) { it }
+                }
+            }
+        }
+
+    private var fontList: ListMatPreference? = null
+
+    private fun tenths(value: Int) = String.format(Locale.getDefault(), "%.1f", value / 10f)
+
+    /** Adds an imported font to the font list and selects it. */
+    private fun importFont(uri: Uri) {
+        val context = applicationContext ?: return
+        viewScope.launchIO {
+            val name = UniFile.fromUri(context, uri)?.name ?: "font.ttf"
+            val result = runCatching { NovelFonts.import(context, uri, name) }
+            withUIContext {
+                result
+                    .onSuccess { choice ->
+                        preferences.novelFont().set(choice)
+                        fontList?.let { list ->
+                            val file = NovelFonts.imported(context).find { NovelFonts.FILE_PREFIX + it.name == choice }
+                            if (file != null && choice !in list.entryValues) {
+                                list.entries = list.entries + NovelFonts.displayName(file)
+                                list.entryValues = list.entryValues + choice
+                            }
+                        }
+                        listView.adapter?.notifyDataSetChanged()
+                        context.toast(R.string.novel_font_imported)
+                    }.onFailure { context.toast(context.getString(R.string.novel_font_invalid, it.message.orEmpty())) }
+            }
+        }
+    }
+    // 8SIX <--
 
     // 8SIX -->
     override fun onActivityResult(
@@ -553,8 +851,13 @@ class SettingsReaderController : SettingsController() {
         resultCode: Int,
         data: Intent?,
     ) {
-        if (requestCode != CODE_LUT_FILE || resultCode != Activity.RESULT_OK) return
+        if (resultCode != Activity.RESULT_OK) return
         val uri = data?.data ?: return
+        if (requestCode == CODE_FONT_FILE) {
+            importFont(uri)
+            return
+        }
+        if (requestCode != CODE_LUT_FILE) return
         val context = applicationContext ?: return
         viewScope.launchIO {
             val result =
@@ -580,6 +883,28 @@ class SettingsReaderController : SettingsController() {
 
     private companion object {
         const val CODE_LUT_FILE = 8601
+        const val CODE_FONT_FILE = 8602
+        const val NOVEL_TAB = "novel_tab"
+
+        /** Text colors offered for a custom theme. */
+        val TEXT_SWATCHES =
+            intArrayOf(
+                0xFF000000.toInt(),
+                0xFF1F1F1F.toInt(),
+                0xFF3C3C3C.toInt(),
+                0xFF5B4636.toInt(),
+                0xFF2E3440.toInt(),
+                0xFF1A3A2A.toInt(),
+                0xFF3B2F5C.toInt(),
+                0xFF7A7A7A.toInt(),
+                0xFFB0B0B0.toInt(),
+                0xFFC4C4C4.toInt(),
+                0xFFDDDDDD.toInt(),
+                0xFFEFE3C8.toInt(),
+                0xFFE8DCC0.toInt(),
+                0xFFF5F5F5.toInt(),
+                0xFFFFFFFF.toInt(),
+            )
     }
     // 8SIX <--
 }

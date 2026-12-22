@@ -59,6 +59,7 @@ class RepoHolder(
         repo: String,
         metadata: RepoMetadata?,
         enabled: Boolean = true,
+        isNovel: Boolean = false,
     ) {
         isRepoEnabled = enabled
         // Set capitalized title.
@@ -86,6 +87,8 @@ class RepoHolder(
             binding.title.paintFlags = binding.title.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
         } else {
             binding.title.text = metadata?.name?.takeIf { it.isNotBlank() } ?: repo
+            // 8SIX: LNReader plugin repositories carry a Novel label
+            if (isNovel) binding.title.text = "${binding.title.text} • ${itemView.context.getString(R.string.novel)}"
             binding.title.maxLines = 2
             binding.title.setTextColor(itemView.context.getResourceColor(R.attr.colorOnBackground))
             regularDrawable = ContextCompat.getDrawable(itemView.context, R.drawable.ic_open_in_webview_24dp)

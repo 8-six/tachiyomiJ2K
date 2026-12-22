@@ -179,7 +179,10 @@ class KitsuApi(
                 }
         }
 
-    suspend fun search(query: String): List<TrackSearch> =
+    suspend fun search(
+        query: String,
+        novel: Boolean = false,
+    ): List<TrackSearch> =
         withIOContext {
             with(json) {
                 authClient
@@ -188,7 +191,7 @@ class KitsuApi(
                     .parseAs<JsonObject>()
                     .let {
                         val key = it["media"]!!.jsonObject["key"]!!.jsonPrimitive.content
-                        algoliaSearch(key, query)
+                        algoliaSearch(key, query, novel)
                     }
             }
         }
@@ -196,11 +199,12 @@ class KitsuApi(
     private suspend fun algoliaSearch(
         key: String,
         query: String,
+        novel: Boolean,
     ): List<TrackSearch> =
         withIOContext {
             val jsonObject =
                 buildJsonObject {
-                    put("params", "query=$query$algoliaFilter")
+                    put("params", "query=$query" + if (novel) ALGOLIA_NOVEL_FILTER else algoliaFilter)
                 }
             with(json) {
                 client
@@ -222,7 +226,7 @@ class KitsuApi(
                         it["hits"]!!
                             .jsonArray
                             .map { KitsuSearchManga(it.jsonObject) }
-                            .filter { it.subType != "novel" }
+                            .filter { (it.subType == "novel") == novel }
                             .map { it.toTrack() }
                     }
             }
@@ -393,6 +397,10 @@ class KitsuApi(
         @Suppress("ktlint:standard:property-naming")
         private const val algoliaFilter =
             "&facetFilters=%5B%22kind%3Amanga%22%5D&attributesToRetrieve=%5B%22synopsis%22%2C%22canonicalTitle%22%2C%22chapterCount%22%2C%22posterImage%22%2C%22startDate%22%2C%22subtype%22%2C%22endDate%22%2C%20%22id%22%5D"
+
+        // 8SIX: Kitsu files novels as manga of the novel subtype
+        internal const val ALGOLIA_NOVEL_FILTER =
+            "&facetFilters=%5B%22kind%3Amanga%22%2C%22subtype%3Anovel%22%5D&attributesToRetrieve=%5B%22synopsis%22%2C%22canonicalTitle%22%2C%22chapterCount%22%2C%22posterImage%22%2C%22startDate%22%2C%22subtype%22%2C%22endDate%22%2C%20%22id%22%5D"
 
         fun mangaUrl(remoteId: Long): String = baseMangaUrl + remoteId
 

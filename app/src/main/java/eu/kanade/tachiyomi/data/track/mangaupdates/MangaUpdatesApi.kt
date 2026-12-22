@@ -159,18 +159,11 @@ class MangaUpdatesApi(
                 .parseAs<JsonObject>()
         }
 
-    suspend fun search(query: String): List<Record> {
-        val body =
-            buildJsonObject {
-                put("search", query)
-                put(
-                    "filter_types",
-                    buildJsonArray {
-                        add("drama cd")
-                        add("novel")
-                    },
-                )
-            }
+    suspend fun search(
+        query: String,
+        novel: Boolean = false,
+    ): List<Record> {
+        val body = searchBody(query, novel)
         return with(json) {
             client
                 .newCall(
@@ -214,6 +207,27 @@ class MangaUpdatesApi(
                         null
                     }
                 }
+        }
+    }
+
+    companion object {
+        // 8SIX: manga leave out novels and drama CDs; novels ask for the Novel type only
+        fun searchBody(
+            query: String,
+            novel: Boolean,
+        ) = buildJsonObject {
+            put("search", query)
+            if (novel) {
+                put("type", buildJsonArray { add("Novel") })
+            } else {
+                put(
+                    "filter_types",
+                    buildJsonArray {
+                        add("drama cd")
+                        add("novel")
+                    },
+                )
+            }
         }
     }
 }

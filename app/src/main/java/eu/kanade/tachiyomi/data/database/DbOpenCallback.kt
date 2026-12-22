@@ -5,10 +5,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import eu.kanade.tachiyomi.data.database.tables.CategoryTable
 import eu.kanade.tachiyomi.data.database.tables.ChapterTable
+import eu.kanade.tachiyomi.data.database.tables.HighlightTable
 import eu.kanade.tachiyomi.data.database.tables.HistoryTable
 import eu.kanade.tachiyomi.data.database.tables.MangaCategoryTable
 import eu.kanade.tachiyomi.data.database.tables.MangaTable
 import eu.kanade.tachiyomi.data.database.tables.MergedMangaTable
+import eu.kanade.tachiyomi.data.database.tables.NovelPluginStorageTable
 import eu.kanade.tachiyomi.data.database.tables.TrackTable
 import timber.log.Timber
 import java.io.File
@@ -27,7 +29,7 @@ class DbOpenCallback(
         /**
          * Version of the database.
          */
-        const val DATABASE_VERSION = 29
+        const val DATABASE_VERSION = 30
     }
 
     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -55,6 +57,10 @@ class DbOpenCallback(
             execSQL(MangaCategoryTable.createTableQuery)
             execSQL(HistoryTable.createTableQuery)
             execSQL(MergedMangaTable.createTableQuery)
+            // 8SIX -->
+            execSQL(HighlightTable.createTableQuery)
+            execSQL(NovelPluginStorageTable.createTableQuery)
+            // 8SIX <--
 
             // DB indexes
             execSQL(MangaTable.createUrlIndexQuery)
@@ -70,6 +76,10 @@ class DbOpenCallback(
             execSQL(MangaCategoryTable.createCategoryIdIndexQuery)
             execSQL(HistoryTable.createLastReadIndexQuery)
             execSQL(MergedMangaTable.createMangaIdIndexQuery)
+            // 8SIX -->
+            execSQL(HighlightTable.createChapterIdIndexQuery)
+            execSQL(HighlightTable.createMangaIdIndexQuery)
+            // 8SIX <--
         }
 
     override fun onUpgrade(
@@ -190,6 +200,16 @@ class DbOpenCallback(
             // 0 for existing categories: sorting by date falls back to the creation order (id)
             db.execSQL(CategoryTable.addDateAdded)
             db.execSQL(CategoryTable.addDateModified)
+        }
+        if (oldVersion < 30) {
+            // Novel support: every existing entry and category is manga
+            db.execSQL(MangaTable.addContentType)
+            db.execSQL(MangaTable.addContentTypeLocked)
+            db.execSQL(CategoryTable.addContentType)
+            db.execSQL(HighlightTable.createTableQuery)
+            db.execSQL(HighlightTable.createChapterIdIndexQuery)
+            db.execSQL(HighlightTable.createMangaIdIndexQuery)
+            db.execSQL(NovelPluginStorageTable.createTableQuery)
         }
         // 8SIX <--
     }

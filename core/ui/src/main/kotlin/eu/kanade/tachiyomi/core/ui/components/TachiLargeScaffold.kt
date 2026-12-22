@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
@@ -23,6 +24,7 @@ fun TachiLargeScaffold(
     title: String,
     navigationIcon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -34,6 +36,7 @@ fun TachiLargeScaffold(
             LargeTopAppBar(
                 title = { Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = navigationIcon,
+                actions = actions,
                 expandedHeight = ExpandedHeight,
                 scrollBehavior = scrollBehavior,
             )

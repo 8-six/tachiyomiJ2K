@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 
 /**
@@ -29,7 +28,7 @@ internal fun SettingsListItem(
     leadingContent: (@Composable () -> Unit)? = null,
     supportingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
-    minHeight: Dp = TachiTokens.TouchTarget,
+    minHeight: Dp = LocalTachiSpacing.current.rowHeight,
     content: @Composable () -> Unit,
 ) {
     val spacing = LocalTachiSpacing.current

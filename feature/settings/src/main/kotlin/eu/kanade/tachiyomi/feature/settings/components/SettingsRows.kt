@@ -143,7 +143,7 @@ private fun SettingsChoiceHeader(
             },
         modifier = modifier.fillMaxWidth(),
         // Only the row that opens a dialog is a button; the options below the other one are.
-        minHeight = if (isValueShown) TachiTokens.TouchTarget else 0.dp,
+        minHeight = if (isValueShown) LocalTachiSpacing.current.rowHeight else 0.dp,
     ) {
         SettingsTitle(item = item, isModified = isModified)
     }

@@ -23,15 +23,12 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -42,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
@@ -65,6 +61,7 @@ import eu.kanade.tachiyomi.feature.settings.SettingsLinks
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 import eu.kanade.tachiyomi.feature.settings.components.SettingsBackButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
+import eu.kanade.tachiyomi.feature.settings.components.SettingsScaffold
 import eu.kanade.tachiyomi.feature.settings.components.SettingsSectionRow
 import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_SECTION_GROUPS
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -105,10 +102,11 @@ fun SettingsMainContent(
             )
         }
     } else {
-        SettingsMainScaffold(
-            onHelp = { uriHandler.openUri(SettingsLinks.HELP) },
+        SettingsScaffold(
+            titleRes = R.string.settings,
             onBack = onBack,
             modifier = modifier,
+            actions = { HelpButton(onClick = { uriHandler.openUri(SettingsLinks.HELP) }) },
         ) { padding ->
             SettingsSectionList(
                 isIconsVisible = state.isSettingsIconsVisible,
@@ -120,35 +118,14 @@ fun SettingsMainContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SettingsMainScaffold(
-    onHelp: () -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-
-    Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(text = stringResource(R.string.settings)) },
-                navigationIcon = { SettingsBackButton(onBack = onBack) },
-                actions = {
-                    IconButton(onClick = onHelp, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_help_outline_24dp),
-                            contentDescription = stringResource(R.string.help),
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
-        },
-        content = content,
-    )
+private fun HelpButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.heightIn(min = TachiTokens.TouchTarget)) {
+        Icon(
+            painter = painterResource(R.drawable.ic_help_outline_24dp),
+            contentDescription = stringResource(R.string.help),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
